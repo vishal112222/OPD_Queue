@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException, ConflictException,Inject } from '@nestjs/common';
 import { UserDto } from '../dtos/userdto';
-import { UserDocument, UserModel } from '../models/user.model';
+import { UserDocument, User } from '../models/user.model';
 import { InjectModel } from '@nestjs/mongoose';
 import { Connection, Model } from 'mongoose';
 import { RegisterRequestDto, RegisterResponseDto } from 'src/modules/authentication/dtos/RegisterDtos';
 
 @Injectable()
-export class UserService {
+export class UsersService {
   constructor(
-    @InjectModel(UserModel.name) private userModel: Model<UserDocument>, // Inject the Mongoose model
+    @InjectModel(User.name) private userModel: Model<UserDocument>, // Inject the Mongoose model
   ) {}
 
   // Create a new user

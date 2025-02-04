@@ -1,10 +1,10 @@
 import { Controller, Post, Get, Put, Param, Body } from '@nestjs/common';
-import { UserService } from '../services/user.service';
+import { UsersService } from '../services/user.service';
 import { UserDto } from '../dtos/userdto';
 
 @Controller('users') // This sets the base route for the controller
-export class UserController {
-  constructor(private readonly userService: UserService) {}
+export class UsersController {
+  constructor(private readonly userService: UsersService) {}
 
   // Endpoint to get a user by ID
   @Get(':id')

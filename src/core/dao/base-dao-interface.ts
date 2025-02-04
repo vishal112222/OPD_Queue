@@ -1,4 +1,4 @@
-import { DocumentType, ReturnModelType } from '@typegoose/typegoose';
+import { DocumentType } from '@typegoose/typegoose';
 import { ClientSession } from 'mongoose';
 import { BaseModel } from '../model/base-model';
 

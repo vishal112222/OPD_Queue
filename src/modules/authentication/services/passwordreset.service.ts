@@ -3,7 +3,7 @@ import {
     NotFoundException,
     InternalServerErrorException,
 } from '@nestjs/common';
-import { UserService } from 'src/modules/user/services/user.service';
+import { UsersService } from 'src/modules/user/services/user.service';
 import { JwtService } from '@nestjs/jwt';
 import { MailService } from 'src/modules/email/mail.service';
 import { UserDto } from 'src/modules/user/dtos/userdto';
@@ -13,7 +13,7 @@ import * as bcrypt from 'bcrypt';
 @Injectable()
 export class PasswordResetService {
     constructor(
-        private readonly userService: UserService,
+        private readonly userService: UsersService,
         private readonly jwtService: JwtService,
         private readonly mailService: MailService,
     ) { }

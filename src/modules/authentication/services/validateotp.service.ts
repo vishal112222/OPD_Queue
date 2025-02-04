@@ -1,5 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UserService } from 'src/modules/user/services/user.service';
+import { UsersService } from 'src/modules/user/services/user.service';
 import { OtpService } from './otp.service'; // Import your OTP service to retrieve OTPs
 import { ValidateOtpRequestDto } from '../dtos/OtpDtos';
 
@@ -7,7 +7,7 @@ import { ValidateOtpRequestDto } from '../dtos/OtpDtos';
 @Injectable()
 export class ValidateOtpService {
   constructor(
-    private readonly userService: UserService,
+    private readonly userService: UsersService,
     private readonly otpService: OtpService, // Service for handling OTP operations
   ) {}
 

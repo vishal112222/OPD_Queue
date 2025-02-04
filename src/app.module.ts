@@ -5,7 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/authentication/AuthModule';
 import configuration from './config/configuration';
-import { UserModule } from './modules/user/UserModule';
+import { UserModule } from './modules/user/user.module';
 import { TypegooseCoreModule } from './typegoose-core/typegoose-core.module';
 
 @Module({

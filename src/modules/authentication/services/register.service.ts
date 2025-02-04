@@ -1,12 +1,12 @@
 import { Injectable, ConflictException, InternalServerErrorException } from '@nestjs/common';
-import { UserService } from 'src/modules/user/services/user.service';
+import { UsersService } from 'src/modules/user/services/user.service';
 import { UserDto } from 'src/modules/user/dtos/userdto';
 import { RegisterRequestDto, RegisterResponseDto } from '../dtos/RegisterDtos';
 import * as bcrypt from 'bcrypt'; // bcrypt for password hashing
 
 @Injectable()
 export class RegisterService {
-  constructor(private readonly userService: UserService) {}
+  constructor(private readonly userService: UsersService) {}
 
   async register(registerRequestDto: RegisterRequestDto): Promise<RegisterResponseDto> {
     // Destructure email and password from the DTO

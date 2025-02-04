@@ -1,14 +1,14 @@
 import { Injectable, UnauthorizedException, InternalServerErrorException } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import Redis from 'ioredis';
-import { UserService } from 'src/modules/user/services/user.service';
+import { UsersService } from 'src/modules/user/services/user.service';
 import { MailService } from 'src/modules/email/mail.service';
 import { GenerateOtpRequestDto, ValidateOtpRequestDto } from '../dtos/OtpDtos';
 
 @Injectable()
 export class OtpService {
   constructor(
-    private readonly userService: UserService,
+    private readonly userService: UsersService,
     private readonly mailService: MailService,
     @Inject('REDIS_CLIENT') private readonly redisClient: Redis, // Inject Redis client
   ) {}

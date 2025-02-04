@@ -1,5 +1,5 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { UserService } from 'src/modules/user/services/user.service';
+import { UsersService } from 'src/modules/user/services/user.service';
 import { MailService } from 'src/modules/email/mail.service';
 import { GenerateOtpRequestDto } from '../dtos/OtpDtos';
 import * as crypto from 'crypto'; // For generating random OTP
@@ -7,7 +7,7 @@ import * as crypto from 'crypto'; // For generating random OTP
 @Injectable()
 export class GenerateOtpService {
   constructor(
-    private readonly userService: UserService,
+    private readonly userService: UsersService,
     private readonly mailService: MailService,
   ) {}
 
