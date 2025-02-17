@@ -1,24 +1,24 @@
-import { SchemaFactory } from '@nestjs/mongoose';
-import { prop, getModelForClass } from '@typegoose/typegoose';
+import { Schema, SchemaFactory,Prop } from '@nestjs/mongoose';
 import { BaseModel } from 'src/core/model/base-model';
 
-export type UserDocument = User & Document;
-
+@Schema()
 export class User extends BaseModel {
-    @prop({ required: true, unique: true })
-    email: string;
+    @Prop({ required: true, unique: true })
+    public email: string;
 
-    @prop({ required: true })
-    username: string;
+    @Prop({ required: true })
+    public username: string;
 
-    @prop({ required: true })
-    password: string;
+    @Prop({ required: true })
+    public password: string;
 
-    @prop()
-    firstName?: string;
+    @Prop()
+    public firstName?: string;
 
-    @prop()
-    lastName?: string;
+    @Prop()
+    public lastName?: string;
+    
 }
 
+export type UserDocument = User & Document;
 export const UserSchema = SchemaFactory.createForClass(User);

@@ -13,11 +13,9 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { TokenService } from './services/token.service';
 import { MailService } from '../email/mail.service';
 import { ConfigService } from '../config/config.service';
-import { TypegooseCoreModule } from 'src/typegoose-core/typegoose-core.module';
 
 @Module({
   imports: [
-    TypegooseCoreModule,
   ],
   controllers: [AuthController],
   providers: [

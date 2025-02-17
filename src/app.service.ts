@@ -1,14 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from './modules/config/config.service';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AppService {
   private readonly logger = new Logger(AppService.name);
 
-  constructor(private readonly configService: ConfigService) {
-    this.logger.log(`AppService initialized in ${this.configService.getEnvironment()} environment`);
-    this.logger.log(`Using database URL: ${this.configService.databaseUrl}`);
-  }
+  constructor(private readonly configService: ConfigService) {}
+
 
   checkHealth(): { status: string; uptime: number } {
     this.logger.log('Health check performed');
@@ -16,10 +14,6 @@ export class AppService {
       status: 'UP',
       uptime: process.uptime(),
     };
-  }
-
-  getAppSettings() {
-    return this.configService.getAppSettings();
   }
 
 }

@@ -2,7 +2,8 @@ import { IsString, IsEmail, IsArray, IsOptional, MinLength } from 'class-validat
 
 export class UserDto {
   @IsString()
-  id: string;
+  @IsOptional()
+  id?: string;
 
   @IsString()
   username: string;
@@ -17,4 +18,12 @@ export class UserDto {
   @IsArray()
   @IsOptional() // Makes the roles field optional
   roles?: string[];
+
+  @IsString()
+  @IsOptional()
+  firstName?: string;
+
+  @IsString()
+  @IsOptional()
+  lastName?: string;
 }

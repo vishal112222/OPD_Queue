@@ -1,6 +1,7 @@
 import { Controller, Post, Get, Put, Param, Body } from '@nestjs/common';
 import { UsersService } from '../services/user.service';
 import { UserDto } from '../dtos/userdto';
+import UserPolicy from "../policy/user.policy"
 
 @Controller('users') // This sets the base route for the controller
 export class UsersController {
@@ -22,6 +23,14 @@ export class UsersController {
   @Get('email/:email')
   async getUserByEmail(@Param('email') email: string): Promise<UserDto> {
     return await this.userService.findByEmail(email);
+  }
+
+  @Post("createuser")
+  async createUser(@Body() userDto: UserDto): Promise<UserDto>
+  {
+    const dataUser = UserPolicy.create(userDto);
+    console.log("datauser controller", dataUser)
+    return await this.userService.createUser(dataUser)
   }
 
 }

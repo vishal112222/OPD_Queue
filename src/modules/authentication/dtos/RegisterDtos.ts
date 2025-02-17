@@ -7,6 +7,9 @@ export class RegisterRequestDto {
   email: string;
 
   @IsString()
+  username: string;
+
+  @IsString()
   @MinLength(8) // Minimum password length of 8 characters
   password: string;
 

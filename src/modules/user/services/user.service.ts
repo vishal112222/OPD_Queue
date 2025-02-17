@@ -2,25 +2,28 @@ import { Injectable, NotFoundException, ConflictException,Inject } from '@nestjs
 import { UserDto } from '../dtos/userdto';
 import { UserDocument, User } from '../models/user.model';
 import { InjectModel } from '@nestjs/mongoose';
-import { Connection, Model } from 'mongoose';
+import { Model } from 'mongoose';
 import { RegisterRequestDto, RegisterResponseDto } from 'src/modules/authentication/dtos/RegisterDtos';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectModel(User.name) private userModel: Model<UserDocument>, // Inject the Mongoose model
+    @InjectModel(User.name) private readonly userModel: Model<UserDocument>, // Inject the Mongoose model
   ) {}
 
   // Create a new user
   async createUser(registerRequestDto: RegisterRequestDto): Promise<UserDto> {
+    console.log("service called service", registerRequestDto)
+    console.log({ email: registerRequestDto.email });
     const existingUser = await this.userModel.findOne({ email: registerRequestDto.email });
     if (existingUser) {
       throw new ConflictException('User with this email already exists');
     }
 
-    const createdUser = new this.userModel(registerRequestDto);
-    await createdUser.save();
-    return createdUser.toObject() as UserDto; // Convert to UserDto
+    const savedUser = await this.userModel.create(registerRequestDto);
+    console.log('Created User Instance:', savedUser);
+    
+    return savedUser.toObject() as UserDto;
   }
 
   // Update user information
