@@ -1,5 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UsersService } from 'src/modules/user/services/user.service';
+import { UserService } from 'src/modules/user/services/user.service';
 import { OtpService } from './otp.service'; // Import your OTP service to retrieve OTPs
 import { ValidateOtpRequestDto } from '../dtos/OtpDtos';
 
@@ -7,7 +7,7 @@ import { ValidateOtpRequestDto } from '../dtos/OtpDtos';
 @Injectable()
 export class ValidateOtpService {
   constructor(
-    private readonly userService: UsersService,
+    private readonly userService: UserService,
     private readonly otpService: OtpService, // Service for handling OTP operations
   ) {}
 
@@ -15,7 +15,7 @@ export class ValidateOtpService {
     const { email, otp } = validateOtpRequestDto;
 
     // Find the user associated with the provided email
-    const user = await this.userService.findByEmail(email);
+    const user = await this.userService.findUserByEmail(email);
     if (!user) {
       throw new UnauthorizedException('User not found');
     }

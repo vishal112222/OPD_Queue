@@ -1,5 +1,5 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { UsersService } from 'src/modules/user/services/user.service';
+import { UserService } from 'src/modules/user/services/user.service';
 import { MailService } from 'src/modules/email/mail.service';
 import { GenerateOtpRequestDto } from '../dtos/OtpDtos';
 import * as crypto from 'crypto'; // For generating random OTP
@@ -7,13 +7,13 @@ import * as crypto from 'crypto'; // For generating random OTP
 @Injectable()
 export class GenerateOtpService {
   constructor(
-    private readonly userService: UsersService,
+    private readonly userService: UserService,
     private readonly mailService: MailService,
   ) {}
 
   async generateOtp(generateOtpRequestDto: GenerateOtpRequestDto): Promise<{ message: string }> {
     // Find the user by email
-    const user = await this.userService.findByEmail(generateOtpRequestDto.email);
+    const user = await this.userService.findUserById(generateOtpRequestDto.email);
     if (!user) {
       throw new InternalServerErrorException('User not found');
     }

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
-import { UsersService } from 'src/modules/user/services/user.service';
+import { UserService } from 'src/modules/user/services/user.service';
 import { MailService } from 'src/modules/email/mail.service';
 import { ForgotPasswordRequestDto } from '../dtos/LoginDtos';
 import { TokenService } from '../services/token.service'; // Import TokenService
@@ -8,7 +8,7 @@ import { UserDto } from 'src/modules/user/dtos/userdto';
 @Injectable()
 export class ForgotPasswordService {
   constructor(
-    private readonly userService: UsersService,
+    private readonly userService: UserService,
     private readonly mailService: MailService, // Inject MailService for sending emails
     private readonly tokenService: TokenService, // Inject TokenService
   ) {}
@@ -17,7 +17,7 @@ export class ForgotPasswordService {
     const { email } = forgotPasswordRequestDto;
 
     // Find user by email
-    const user: UserDto | null = await this.userService.findByEmail(email);
+    const user: UserDto | null = await this.userService.findUserByEmail(email);
     if (!user) {
       throw new NotFoundException('User not found'); // Do not reveal whether the email is valid for security reasons
     }

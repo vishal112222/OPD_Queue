@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException, InternalServerErrorException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UsersService } from 'src/modules/user/services/user.service';
+import { UserService } from 'src/modules/user/services/user.service';
 import { UserDto } from 'src/modules/user/dtos/userdto';
 import { LoginRequestDto, LoginResponseDto } from '../dtos/LoginDtos';
 import * as bcrypt from 'bcrypt'; // bcrypt for password hashing
@@ -9,7 +9,7 @@ import * as bcrypt from 'bcrypt'; // bcrypt for password hashing
 export class LoginService {
   constructor(
     private readonly jwtService: JwtService,
-    private readonly userService: UsersService, // Inject User Service
+    private readonly userService: UserService, // Inject User Service
   ) {}
 
   async login(LoginRequestDto: LoginRequestDto): Promise<LoginResponseDto> {
@@ -44,7 +44,7 @@ export class LoginService {
 
   private async validateUser(email: string, password: string): Promise<UserDto | null> {
     // Find user by email
-    const user = await this.userService.findByEmail(email); // Assumes findByEmail returns a User entity or null
+    const user = await this.userService.findUserById(email); // Assumes findByEmail returns a User entity or null
 
     // Check if user exists and password matches
     if (user && await bcrypt.compare(password, user.password)) { // Compare hashed password

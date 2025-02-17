@@ -3,7 +3,7 @@ import {
     NotFoundException,
     InternalServerErrorException,
 } from '@nestjs/common';
-import { UsersService } from 'src/modules/user/services/user.service';
+import { UserService } from 'src/modules/user/services/user.service';
 import { JwtService } from '@nestjs/jwt';
 import { MailService } from 'src/modules/email/mail.service';
 import { UserDto } from 'src/modules/user/dtos/userdto';
@@ -13,7 +13,7 @@ import * as bcrypt from 'bcrypt';
 @Injectable()
 export class PasswordResetService {
     constructor(
-        private readonly userService: UsersService,
+        private readonly userService: UserService,
         private readonly jwtService: JwtService,
         private readonly mailService: MailService,
     ) { }
@@ -31,7 +31,7 @@ export class PasswordResetService {
         }
 
         // Step 2: Find the user and update the password
-        const user: UserDto = await this.userService.findByEmail(email);
+        const user: UserDto = await this.userService.findUserByEmail(email);
         if (!user) {
             throw new NotFoundException('User not found');
         }
@@ -41,7 +41,7 @@ export class PasswordResetService {
 
         // Step 4: Update the user with the new password
         user.password = hashedPassword;
-        await this.userService.updateUser(user); // You need to implement this method in UserService
+       // await this.userService.(user); // You need to implement this method in UserService
 
         return { message: 'Password successfully updated.' };
     }

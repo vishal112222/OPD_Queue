@@ -26,4 +26,13 @@ export class UserDto {
   @IsString()
   @IsOptional()
   lastName?: string;
+
+  @IsOptional()
+   createDtTime?: Date;
+
+   @IsOptional()
+   updateDtTime?: Date;
+
+   @IsOptional()
+   __v?: number; 
 }

@@ -1,14 +1,14 @@
 import { Injectable, UnauthorizedException, InternalServerErrorException } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import Redis from 'ioredis';
-import { UsersService } from 'src/modules/user/services/user.service';
+import { UserService } from 'src/modules/user/services/user.service';
 import { MailService } from 'src/modules/email/mail.service';
 import { GenerateOtpRequestDto, ValidateOtpRequestDto } from '../dtos/OtpDtos';
 
 @Injectable()
 export class OtpService {
   constructor(
-    private readonly userService: UsersService,
+    private readonly userService: UserService,
     private readonly mailService: MailService,
     @Inject('REDIS_CLIENT') private readonly redisClient: Redis, // Inject Redis client
   ) {}
@@ -18,7 +18,7 @@ export class OtpService {
     const { email } = generateOtpRequestDto;
 
     // Find the user by email
-    const user = await this.userService.findByEmail(email);
+    const user = await this.userService.findUserByEmail(email);
     if (!user) {
       throw new InternalServerErrorException('User not found');
     }
@@ -42,7 +42,7 @@ export class OtpService {
     const { email, otp } = validateOtpRequestDto;
 
     // Find the user associated with the provided email
-    const user = await this.userService.findByEmail(email);
+    const user = await this.userService.findUserByEmail(email);
     if (!user) {
       throw new UnauthorizedException('User not found');
     }

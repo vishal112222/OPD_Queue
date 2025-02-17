@@ -1,20 +1,17 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { TypegooseModule } from 'nestjs-typegoose';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { DatabaseModule } from './core/database/database.module';
 import { UserModule } from './modules/user/user.module';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
-		MongooseModule.forRoot(process.env.MONGO_URL,{ useNewUrlParser: true,
-      useUnifiedTopology: true,
-      serverSelectionTimeoutMS: 5000}),
+    ConfigModule.forRoot({
+          isGlobal: true, // Make the configuration globally available
+        }),
+    DatabaseModule,
     UserModule,
   ],
-  controllers: [AppController],
-  providers: [AppService], // Remove ConfigModule from providers
 })
 export class AppModule {}

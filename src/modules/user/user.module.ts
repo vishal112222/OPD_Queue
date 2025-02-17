@@ -1,13 +1,21 @@
 import { Module } from '@nestjs/common';
-import { UsersService } from './services/user.service';
 import { UsersController } from './controllers/users.controller';
 import { User, UserSchema } from './models/user.model';
-import { MongooseModule } from '@nestjs/mongoose';
+import {  MongooseModule } from '@nestjs/mongoose';
+import { DATABASE_CONSTANTS } from '../../core/database/constant';
+import { UserService } from './services/user.service';
+import { UserDAO } from './dao/UserDao';
 
 @Module({
   imports: [MongooseModule.forFeature([{ name: User.name, schema: UserSchema }])],
   controllers: [UsersController],
-  providers: [UsersService],
-  exports: [UsersService]
+  providers: [
+    UserService,
+    {
+      provide: DATABASE_CONSTANTS.USER_DAO,
+      useClass: UserDAO
+    }
+  ],
+  exports: [UserService],
 })
 export class UserModule {}

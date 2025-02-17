@@ -22,4 +22,26 @@ export default class UserPolicy extends UserDto {
         return data;
       }
 
+      public static update(userDto: UserDto): UserDto {
+        
+        const  {
+            id,
+            username,
+            email,
+            password,
+            firstName,
+            lastName
+          } = userDto;
+
+          const data : UserDto = {
+            id,
+            username,
+            email,
+            firstName,
+            lastName,
+            password,
+          }
+        return data;
+      }
+
 }

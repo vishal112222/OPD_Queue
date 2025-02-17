@@ -1,19 +1,19 @@
 import { Injectable, ConflictException, InternalServerErrorException } from '@nestjs/common';
-import { UsersService } from 'src/modules/user/services/user.service';
+import { UserService } from 'src/modules/user/services/user.service';
 import { UserDto } from 'src/modules/user/dtos/userdto';
 import { RegisterRequestDto, RegisterResponseDto } from '../dtos/RegisterDtos';
 import * as bcrypt from 'bcrypt'; // bcrypt for password hashing
 
 @Injectable()
 export class RegisterService {
-  constructor(private readonly userService: UsersService) {}
+  constructor(private readonly userService: UserService) {}
 
   async register(registerRequestDto: RegisterRequestDto): Promise<RegisterResponseDto> {
     // Destructure email and password from the DTO
     const { email, password } = registerRequestDto;
 
     // Check if the user already exists
-    const existingUser = await this.userService.findByEmail(email);
+    const existingUser = await this.userService.findUserByEmail(email);
     if (existingUser) {
       throw new ConflictException('User already exists with this email');
     }
