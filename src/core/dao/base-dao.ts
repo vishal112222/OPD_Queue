@@ -2,19 +2,26 @@ import { BaseDAOInterface, UpdateData } from './base-dao-interface';
 import { CheckReferentialIntegrity } from '../decorators/referential-integrity-decorator';
 import { Injectable } from '@nestjs/common';
 import { Model, Document, ClientSession } from 'mongoose';
+import { TransactionContext } from '../database/transaction-context';
 
 @Injectable()
 export abstract class BaseDAO<T extends Document> implements BaseDAOInterface<T> {
   constructor(protected readonly model: Model<T>) {}
 
+  private getSession(): ClientSession | undefined {
+    const clientSession = TransactionContext.getInstance().getSession();
+    console.log("clientSession",clientSession.id)
+    return clientSession;
+  }
+
   @CheckReferentialIntegrity('create')
-  async create(data: Partial<T>, session?: ClientSession): Promise<T> {
+  async create(data: Partial<T>): Promise<T> {
     const createdDocument = new this.model(data);
-    return await createdDocument.save({ session });
+    return await createdDocument.save({ session: this.getSession() });
   }
 
   @CheckReferentialIntegrity('update')
-async update(id: string, data: UpdateData<T>, session?: ClientSession): Promise<T | null> {
+async update(id: string, data: UpdateData<T>): Promise<T | null> {
     const document = await this.model.findById(id).exec();
     if (!document) {
         throw new Error('Document not found.');
@@ -37,19 +44,19 @@ async update(id: string, data: UpdateData<T>, session?: ClientSession): Promise<
             updateDtTime: new Date(),
             $inc: { __v: 1 }  // Only increment __v, don't set it directly
         },
-        { new: true, session }
+        { new: true, session: this.getSession() }
     ).exec();
 }
   
 
   @CheckReferentialIntegrity('delete')
-  async delete(id: string, session?: ClientSession): Promise<void> {
+  async delete(id: string): Promise<void> {
     const document = await this.model.findById(id).exec();
     if (!document) {
       throw new Error('Document not found.');
     }
 
-    await this.model.deleteOne({ _id: id }, { session });
+    await this.model.deleteOne({ _id: id }, { session: this.getSession() });
   }
 
   async findById(
@@ -61,26 +68,26 @@ async update(id: string, data: UpdateData<T>, session?: ClientSession): Promise<
   }
 
   async findAll(
-    readPreference: 'primary' | 'secondary' = 'primary',
-    session?: ClientSession
+    readPreference: 'primary' | 'secondary' = 'primary'
+    
   ): Promise<T[]> {
-    return await this.model.find().read(readPreference).session(session).exec();
+    return await this.model.find().read(readPreference).session(this.getSession()).exec();
   }
 
-  async count(query: any = {}, session?: ClientSession): Promise<number> {
-    return await this.model.countDocuments(query).session(session).exec();
+  async count(query: any = {}): Promise<number> {
+   
+    return await this.model.countDocuments(query).session(this.getSession()).exec();
   }
 
-  async exists(query: any, session?: ClientSession): Promise<boolean> {
-    const count = await this.model.countDocuments(query).session(session);
+  async exists(query: any): Promise<boolean> {
+    const count = await this.model.countDocuments(query).session(this.getSession());
     return count > 0;
   }
 
   async find(
     query: any,
-    readPreference: 'primary' | 'secondary' = 'primary',
-    session?: ClientSession
+    readPreference: 'primary' | 'secondary' = 'primary'
   ): Promise<T[]> {
-    return await this.model.find(query).read(readPreference).session(session).exec();
+    return await this.model.find(query).read(readPreference).session(this.getSession()).exec();
   }
 }

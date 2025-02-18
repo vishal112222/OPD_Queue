@@ -22,8 +22,8 @@ export class UserService extends baseService implements UserServiceInterface  {
   }
 
   @Transactional()
-  async createUser(userData: UserDto, session?): Promise<User> {
-    return this.userDAO.create(userData, session);
+  async createUser(userData: UserDto): Promise<User> {
+    return this.userDAO.create(userData);
   }
 
   async findUserById(id: string): Promise<User | null> {

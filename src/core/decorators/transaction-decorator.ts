@@ -1,6 +1,6 @@
 import { Connection, ClientSession } from 'mongoose';
+import { TransactionContext } from '../database/transaction-context';
 
-// Decorator that wraps code in service method in one single transaction
 export function Transactional() {
   return function (
     target: any,
@@ -10,20 +10,30 @@ export function Transactional() {
     const originalMethod = descriptor.value;
 
     descriptor.value = async function (...args: any[]) {
-      const connection: Connection = this.connection; // Get the connection from the service class
+      const txContext = TransactionContext.getInstance();
+      const existingSession = txContext.getSession();
+
+      // If already in a transaction, reuse it
+      if (existingSession) {
+        return await originalMethod.apply(this, args);
+      }
+
+      // Start new transaction
+      const connection: Connection = this.connection;
       const session: ClientSession = await connection.startSession();
       session.startTransaction();
 
       try {
-        // Execute the original method wrapped in a transaction
-        const result = await originalMethod.apply(this, [...args, session]);
+        const result = await txContext.run(session, () => {
+          return originalMethod.apply(this, args);
+        });
         await session.commitTransaction();
         return result;
       } catch (error) {
         await session.abortTransaction();
         throw error;
       } finally {
-        session.endSession();
+        await session.endSession();
       }
     };
 
