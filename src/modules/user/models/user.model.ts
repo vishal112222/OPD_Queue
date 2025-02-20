@@ -17,6 +17,12 @@ export class User extends BaseModel {
 
     @Prop()
     public lastName?: string;
+
+    @Prop({ type: String, ref: 'Role' })
+    public role: string;
+
+    @Prop({ required: true })
+    public tenantId: string;
     
 }
 

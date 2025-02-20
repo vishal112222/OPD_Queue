@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from './core/database/database.module';
 import { UserModule } from './modules/user/user.module';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { MongooseModule } from '@nestjs/mongoose';
+import { ConfigModule } from '@nestjs/config';
+import { AuthModule } from './modules/authentication/authModule';
 
 
 @Module({
@@ -12,6 +12,7 @@ import { MongooseModule } from '@nestjs/mongoose';
         }),
     DatabaseModule,
     UserModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

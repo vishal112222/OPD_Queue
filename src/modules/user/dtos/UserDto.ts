@@ -16,8 +16,7 @@ export class UserDto {
   password: string; // Add password field to store the hashed value
 
   @IsArray()
-  @IsOptional() // Makes the roles field optional
-  roles?: string[];
+  role: string;
 
   @IsString()
   @IsOptional()

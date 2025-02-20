@@ -5,6 +5,8 @@ import {  MongooseModule } from '@nestjs/mongoose';
 import { DATABASE_CONSTANTS } from '../../core/database/constant';
 import { UserService } from './services/user.service';
 import { UserDAO } from './dao/UserDao';
+import { TenantContextService } from '../authentication/tenant/tenant-context.service';
+import { PasswordHashingService } from '../authentication/services/password-hasing.service';
 
 @Module({
   imports: [MongooseModule.forFeature([{ name: User.name, schema: UserSchema }])],
@@ -14,7 +16,9 @@ import { UserDAO } from './dao/UserDao';
     {
       provide: DATABASE_CONSTANTS.USER_DAO,
       useClass: UserDAO
-    }
+    },
+    TenantContextService,
+    PasswordHashingService,
   ],
   exports: [UserService],
 })

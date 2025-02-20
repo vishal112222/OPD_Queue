@@ -66,7 +66,6 @@ export function CheckReferentialIntegrity(action: 'create' | 'update' | 'delete'
 
       if (action === 'create' || action === 'update') {
         const referencedFields = getReferencedFields(model);
-
         for (const field of referencedFields) {
           // Cast the path to access options
           const schemaPath = model.schema.path(field);

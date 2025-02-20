@@ -2,10 +2,12 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { AllExceptionsFilter } from './core/filters/exceptionloggingfilter';
+import { HttpErrorFilter } from './core/filters/httperrorfilter';
+import { DatabaseExceptionFilter } from './core/filters/database-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-console.log("Hello world")
   // To make class-validator work globally in NestJS application, ValidationPipe needs to be added in main.ts file
   // This enables validation for incoming requests.
   // Global validation pipe setup
@@ -17,9 +19,10 @@ console.log("Hello world")
   // app.enableCors();
     // Set the global prefix
     app.setGlobalPrefix('api');
-    Logger.log(`Backend is running on: http://localhost:8000`);
+    app.useGlobalFilters(new AllExceptionsFilter(), new HttpErrorFilter(),new DatabaseExceptionFilter(),);
+    Logger.log(`Backend is running on: http://localhost:${process.env.PORT}`);
     console.log('NestJS application started successfully.');
     console.log("process.env display",process.env)
-  await app.listen(8000);
+  await app.listen(process.env.PORT);
 }
 bootstrap();
