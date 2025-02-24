@@ -1,25 +1,54 @@
 import { Module } from '@nestjs/common';
-import { UserModule } from '../user/user.module';
-import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
-import { RegisterService } from './services/register.service';
-import { LoginService } from './services/login.service';
-import { LogOutService } from './services/logout.service';
-import { ForgotPasswordService } from './services/forgotpassword.service';
-import { PasswordResetService } from './services/passwordreset.service';
-import { OtpService } from './services/otp.service';
-import { AuthController } from './controllers/auth.controller';
-import { JwtStrategy } from './strategies/jwt.strategy';
-import { TokenService } from './services/token.service';
-import { MailService } from '../email/mail.service';
-import { ConfigService } from '../config/config.service';
+import { PassportModule } from '@nestjs/passport';
+import { MongooseModule } from '@nestjs/mongoose';
+import { User, UserSchema } from '../user/models/user.model';
+import { Role, RoleSchema } from './model/role.model';
+import { UserDAO } from '../user/dao/UserDao';
+import { RoleDAO } from './dao/role.dao';
+import { AuthService } from './services/auth.service';
+import { RoleService } from './services/role.service';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { PermissionsGuard } from './guards/permissions.guards';
+import { TenantContextService } from './tenant/tenant-context.service';
+import { DATABASE_CONSTANTS } from '../../core/database/constant';
+import { PasswordHashingModule } from './password-hasing.module';
+import { DatabaseModule } from 'src/core/database/database.module';
+import { AuthController } from './controller/auth.controller';
 
 @Module({
   imports: [
+    PassportModule,
+    JwtModule.register({
+      secret: DATABASE_CONSTANTS.JWT_SECRET,
+      signOptions: { expiresIn: DATABASE_CONSTANTS.JWT_EXPIRES_IN },
+    }),
+    DatabaseModule,
+    PasswordHashingModule,
   ],
   controllers: [AuthController],
   providers: [
-    RegisterService,
+    AuthService,
+    RoleService,
+    TenantContextService,
+    JwtAuthGuard,
+    PermissionsGuard,
+    {
+      provide: DATABASE_CONSTANTS.USER_DAO,
+      useClass: UserDAO,
+    },
+    {
+      provide: DATABASE_CONSTANTS.ROLE_DAO,
+      useClass: RoleDAO,
+    },
+
+  ],
+  exports: [
+    AuthService,
+    RoleService,
+    JwtAuthGuard,
+    PermissionsGuard,
+    TenantContextService,
   ],
 })
-export class AuthModule { }
+export class AuthModule {}

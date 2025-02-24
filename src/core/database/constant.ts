@@ -1,5 +1,8 @@
 export const DATABASE_CONSTANTS = {
     USER_DAO: 'IUserDAO',
-    // Add other DAO tokens here
+    ROLE_DAO: 'IRoleDAO',
+    JWT_SECRET: 'supersecret',
+    JWT_EXPIRES_IN: '24h',
+    saltRounds :10,
   };
   

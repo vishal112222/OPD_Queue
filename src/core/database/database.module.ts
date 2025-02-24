@@ -1,6 +1,8 @@
 import { Module, Global } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { User, UserSchema } from 'src/modules/user/models/user.model';
+import { Role, RoleSchema } from 'src/modules/authentication/model/role.model';
  
 @Global()
 @Module({
@@ -27,6 +29,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         },
       }),
     }),
+    MongooseModule.forFeature([
+      { name: User.name, schema: UserSchema },
+      { name: Role.name, schema: RoleSchema },
+    ]),
   ],
   exports: [MongooseModule],
 })

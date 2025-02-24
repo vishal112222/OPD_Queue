@@ -7,7 +7,7 @@ import { BaseServiceInterface } from './base.service.interface';
 
 
 @Injectable()
-export abstract class baseService implements BaseServiceInterface {
+export abstract class BaseService implements BaseServiceInterface {
 
     constructor( 
         @InjectConnection() protected readonly connection: Connection,

@@ -1,17 +1,55 @@
 import { BaseDAOInterface, UpdateData } from './base-dao-interface';
 import { CheckReferentialIntegrity } from '../decorators/referential-integrity-decorator';
-import { Injectable } from '@nestjs/common';
-import { Model, Document, ClientSession } from 'mongoose';
+import { Injectable, Inject } from '@nestjs/common';
+import { Model, Document, ClientSession, FilterQuery } from 'mongoose';
 import { TransactionContext } from '../database/transaction-context';
+import { TenantContextService } from '../../modules/authentication/tenant/tenant-context.service';
 
 @Injectable()
 export abstract class BaseDAO<T extends Document> implements BaseDAOInterface<T> {
-  constructor(protected readonly model: Model<T>) {}
+  constructor(protected readonly model: Model<T>,
+    protected readonly tenantContext?: TenantContextService
+   ) {}
 
-  private getSession(): ClientSession | undefined {
-    const clientSession = TransactionContext.getInstance().getSession();
-    console.log("clientSession",clientSession.id)
-    return clientSession;
+  public getSession(): ClientSession | undefined {
+    return TransactionContext.getInstance().getSession();
+  }
+
+  protected getTenantId(): string | undefined {
+    try {
+      return this.tenantContext?.getTenantId();
+    } catch (error) {
+      // Allow operations without tenant ID in specific cases
+      return undefined;
+    }
+  }
+  // Check if current user is super admin
+  protected isSuperAdmin(): boolean {
+    try {
+      return this.tenantContext?.isSuperAdmin() || false;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  protected applyTenantFilter(query: any = {}): FilterQuery<T> {
+    const tenantId = this.getTenantId();
+    const isSuperAdmin = this.isSuperAdmin();
+    // Super admins can access all tenants if they explicitly set a tenantId in query
+    if (isSuperAdmin && query.tenantId) {
+      return query;
+    }
+    // Super admins can access all tenants if they pass a special flag
+    if (isSuperAdmin && query._bypassTenantFilter === true) {
+      // Remove the special flag before sending to MongoDB
+      const { _bypassTenantFilter, ...cleanQuery } = query;
+      return cleanQuery;
+    }
+    // Otherwise enforce tenant isolation
+    if (tenantId) {
+      return { ...query, tenantId };
+    }
+    return query;
   }
 
   @CheckReferentialIntegrity('create')
@@ -21,7 +59,7 @@ export abstract class BaseDAO<T extends Document> implements BaseDAOInterface<T>
   }
 
   @CheckReferentialIntegrity('update')
-async update(id: string, data: UpdateData<T>): Promise<T | null> {
+  async update(id: string, data: UpdateData<T>): Promise<T | null> {
     const document = await this.model.findById(id).exec();
     if (!document) {
         throw new Error('Document not found.');

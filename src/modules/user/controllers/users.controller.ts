@@ -22,16 +22,14 @@ export class UsersController {
   @Post("createuser")
   async createUser(@Body() userDto: UserDto): Promise<UserDto>
   {
-    const dataUser = UserPolicy.create(userDto); // Roles and Permissions
-    console.log("datauser controller", dataUser)
-    return await this.userService.createUser(dataUser)
+    return await this.userService.createUser(userDto)
   }
 
   @Post("updateuser") 
   async updateUser(@Body() userDto: UserDto): Promise<UserDto>
   {
-    const dataUser = UserPolicy.update(userDto);
-    return await this.userService.updateUser(dataUser)
+    //const dataUser = UserPolicy.update(userDto);
+    return await this.userService.updateUser(userDto)
   }
 
 }
