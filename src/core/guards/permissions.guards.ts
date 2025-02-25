@@ -5,7 +5,11 @@ import {
   ForbiddenException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { PERMISSIONS_KEY } from "../../../core/decorators/permissions.decorator";
+import { SetMetadata } from "@nestjs/common";
+
+export const PERMISSIONS_KEY = "permissions";
+export const Permissions = (...permissions: string[]) =>
+  SetMetadata(PERMISSIONS_KEY, permissions);
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -23,7 +27,7 @@ export class PermissionsGuard implements CanActivate {
 
     // const { user } = context.switchToHttp().getRequest();
     const request = context.switchToHttp().getRequest();
-    const { user } = request.user;
+    const { user } = request;
 
     if (!user || !user.permissions) {
       throw new ForbiddenException("No permissions assigned");

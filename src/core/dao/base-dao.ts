@@ -4,7 +4,7 @@ import { CheckReferentialIntegrity } from "../decorators/referential-integrity-d
 import { Injectable } from "@nestjs/common";
 import { Model, Document, ClientSession, FilterQuery } from "mongoose";
 import { TransactionContext } from "../database/transaction-context";
-import { TenantContextService } from "../../modules/authentication/tenant/tenant-context.service";
+import { TenantContextService } from "../tenant/tenant-context.service";
 
 @Injectable()
 export abstract class BaseDAO<T extends Document>

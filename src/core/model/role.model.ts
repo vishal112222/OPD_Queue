@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Document } from "mongoose";
-import { BaseModel } from "../../../core/model/base-model";
+import { BaseModel } from "./base-model";
 
 export type RoleDocument = Role & Document;
 

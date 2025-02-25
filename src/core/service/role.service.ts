@@ -1,9 +1,9 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { Transactional } from "../../../core/decorators/transaction-decorator";
+import { Transactional } from "../decorators/transaction-decorator";
 import { Role } from "../model/role.model";
 import { IRoleDAO } from "../dao/role.dao.interface";
-import { DATABASE_CONSTANTS } from "../../../core/database/constant";
-import { BaseService } from "../../../core/service/base.service";
+import { DATABASE_CONSTANTS } from "../database/constant";
+import { BaseService } from "./base.service";
 import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 

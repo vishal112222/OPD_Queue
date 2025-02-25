@@ -10,12 +10,13 @@ import { Transactional } from "../../../core/decorators/transaction-decorator";
 import { TenantDAO } from "../dao/tenant.dao";
 import { UserDto } from "src/modules/user/dtos/userdto";
 import { Tenant } from "../model/tenant.models";
+import { UserService } from "src/modules/user/services/user.service";
 
 @Injectable()
 export class AuthService extends BaseService {
   constructor(
     @InjectConnection() connection: Connection,
-    @Inject(DATABASE_CONSTANTS.USER_DAO) private readonly userDAO: IUserDAO,
+   private readonly userService: UserService,
     @Inject(DATABASE_CONSTANTS.Tenant_DAO)
     private readonly tenantDAO: TenantDAO,
     private readonly jwtService: JwtService,
@@ -24,7 +25,7 @@ export class AuthService extends BaseService {
   }
 
   async validateUser(email: string, password: string): Promise<any> {
-    const user = await this.userDAO.validateCredentials(email, password);
+    const user = await this.userService.validateCredentials(email, password);
     if (!user) {
       return null;
     }
@@ -72,7 +73,7 @@ export class AuthService extends BaseService {
       tenantId: userResponse._id as string,
     };
     console.log("userCreate", userCreate);
-    await this.userDAO.createSuperAdmin(userCreate);
+    await this.userService.createSuperAdmin(userCreate);
     return userResponse;
   }
 }

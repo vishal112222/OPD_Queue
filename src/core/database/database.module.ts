@@ -2,7 +2,7 @@ import { Module, Global } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { User, UserSchema } from "src/modules/user/models/user.model";
-import { Role, RoleSchema } from "src/modules/authentication/model/role.model";
+import { Role, RoleSchema } from "src/core/model/role.model";
 import { Tenant } from "src/modules/authentication/dto/TenantDto";
 import { TenantSchema } from "src/modules/authentication/model/tenant.models";
 

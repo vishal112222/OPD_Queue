@@ -8,9 +8,8 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { AuthService } from "../services/auth.service";
-import { JwtAuthGuard } from "../guards/jwt-auth.guard";
-import { Permissions } from "../../../core/decorators/permissions.decorator";
-import { PermissionsGuard } from "../guards/permissions.guards";
+import { JwtAuthGuard } from "../../../core/guards/jwt-auth.guard";
+import { PermissionsGuard } from "../../../core/guards/permissions.guards";
 import { Tenant } from "../dto/TenantDto";
 
 @Controller("auth")
@@ -42,7 +41,6 @@ export class AuthController {
 
   @Get("admin-data")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @Permissions("read:admin-data")
   getAdminData() {
     return { message: "This is protected admin data" };
   }

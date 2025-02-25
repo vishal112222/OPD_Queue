@@ -2,24 +2,26 @@ import { Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
 import { UserDAO } from "../user/dao/UserDao";
-import { RoleDAO } from "./dao/role.dao";
+import { RoleDAO } from "../../core/dao/role.dao";
 import { AuthService } from "./services/auth.service";
-import { RoleService } from "./services/role.service";
-import { JwtAuthGuard } from "./guards/jwt-auth.guard";
-import { PermissionsGuard } from "./guards/permissions.guards";
-import { TenantContextService } from "./tenant/tenant-context.service";
+import { RoleService } from "../../core/service/role.service";
+import { JwtAuthGuard } from "../../core/guards/jwt-auth.guard";
+import { PermissionsGuard } from "../../core/guards/permissions.guards";
+import { TenantContextService } from "../../core/tenant/tenant-context.service";
+import { authConfig } from "../../config/authConfig";
 import { DATABASE_CONSTANTS } from "../../core/database/constant";
 import { PasswordHashingModule } from "./password-hasing.module";
 import { DatabaseModule } from "src/core/database/database.module";
 import { AuthController } from "./controller/auth.controller";
 import { TenantDAO } from "./dao/tenant.dao";
+import { UserService } from "../user/services/user.service";
 
 @Module({
   imports: [
     PassportModule,
     JwtModule.register({
-      secret: DATABASE_CONSTANTS.JWT_SECRET,
-      signOptions: { expiresIn: DATABASE_CONSTANTS.JWT_EXPIRES_IN },
+      secret: authConfig.JWT_SECRET,
+      signOptions: { expiresIn: authConfig.JWT_EXPIRES_IN },
     }),
     DatabaseModule,
     PasswordHashingModule,
@@ -31,6 +33,7 @@ import { TenantDAO } from "./dao/tenant.dao";
     TenantContextService,
     JwtAuthGuard,
     PermissionsGuard,
+    UserService,
     {
       provide: DATABASE_CONSTANTS.USER_DAO,
       useClass: UserDAO,

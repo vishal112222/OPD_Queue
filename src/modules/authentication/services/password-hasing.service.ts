@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import * as bcrypt from "bcrypt";
-import { DATABASE_CONSTANTS } from "src/core/database/constant";
+import * as bcrypt from "bcryptjs";
+import { authConfig } from "src/config/authConfig";
 
 @Injectable()
 export class PasswordHashingService {
   async hashPassword(password: string): Promise<string> {
-    return await bcrypt.hash(password, DATABASE_CONSTANTS.saltRounds);
+    return await bcrypt.hash(password, authConfig.saltRounds);
   }
 
   async comparePassword(password: string, hash: string): Promise<boolean> {
