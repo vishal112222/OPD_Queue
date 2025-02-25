@@ -12,7 +12,7 @@ export abstract class BaseDAO<T extends Document>
 {
   constructor(
     protected readonly model: Model<T>,
-    protected readonly tenantContext?: TenantContextService,
+    protected readonly tenantContext?: TenantContextService
   ) {}
 
   public getSession(): ClientSession | undefined {
@@ -74,7 +74,7 @@ export abstract class BaseDAO<T extends Document>
 
     if (incomingVersion && currentVersion !== incomingVersion) {
       throw new Error(
-        "Stale write detected. Document has been updated by another process.",
+        "Stale write detected. Document has been updated by another process."
       );
     }
 
@@ -89,7 +89,7 @@ export abstract class BaseDAO<T extends Document>
           updateDtTime: new Date(),
           $inc: { __v: 1 }, // Only increment __v, don't set it directly
         },
-        { new: true, session: this.getSession() },
+        { new: true, session: this.getSession() }
       )
       .exec();
   }
@@ -117,7 +117,7 @@ export abstract class BaseDAO<T extends Document>
   }
 
   async findAll(
-    readPreference: "primary" | "secondary" = "primary",
+    readPreference: "primary" | "secondary" = "primary"
   ): Promise<T[]> {
     return await this.model
       .find()
@@ -142,7 +142,7 @@ export abstract class BaseDAO<T extends Document>
 
   async find(
     query: any,
-    readPreference: "primary" | "secondary" = "primary",
+    readPreference: "primary" | "secondary" = "primary"
   ): Promise<T[]> {
     return await this.model
       .find(query)
