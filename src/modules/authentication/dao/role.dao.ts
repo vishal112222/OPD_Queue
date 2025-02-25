@@ -1,10 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Role, RoleDocument } from '../model/role.model';
-import { BaseDAO } from '../../../core/dao/base-dao';
-import { IRoleDAO } from '../dao/role.dao.interface';
-import { TenantContextService } from '../tenant/tenant-context.service';
+import { Inject, Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { Role, RoleDocument } from "../model/role.model";
+import { BaseDAO } from "../../../core/dao/base-dao";
+import { IRoleDAO } from "../dao/role.dao.interface";
+import { TenantContextService } from "../tenant/tenant-context.service";
 
 @Injectable()
 export class RoleDAO extends BaseDAO<Role> implements IRoleDAO {

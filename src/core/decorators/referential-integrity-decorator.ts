@@ -1,4 +1,4 @@
-import { Model, Document } from 'mongoose';
+import { Model, Document } from "mongoose";
 
 // Helper function to get all fields referencing other collections
 export function getReferencedFields(model: Model<any>): string[] {
@@ -44,7 +44,7 @@ export async function getModelsReferencingThis(
 
 //Generic decorator for referential integrity checks
 export function CheckReferentialIntegrity(
-  action: 'create' | 'update' | 'delete',
+  action: "create" | "update" | "delete",
 ) {
   return function (
     target: any,
@@ -59,13 +59,13 @@ export function CheckReferentialIntegrity(
 
       const model: Model<any> = this.model;
 
-      if (action === 'delete') {
+      if (action === "delete") {
         const referencingModels = await getModelsReferencingThis(model);
 
         await Promise.all(
           referencingModels.map(async (name) => {
             const refModel = model.db.model(name);
-            const refPath = (refModel.schema.path('_id') as any)?.options?.ref; // Safe type assertion
+            const refPath = (refModel.schema.path("_id") as any)?.options?.ref; // Safe type assertion
 
             if (
               refPath &&
@@ -79,7 +79,7 @@ export function CheckReferentialIntegrity(
         );
       }
 
-      if (action === 'create' || action === 'update') {
+      if (action === "create" || action === "update") {
         const referencedFields = getReferencedFields(model);
         for (const field of referencedFields) {
           // Cast the path to access options

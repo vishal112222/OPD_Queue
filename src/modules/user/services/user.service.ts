@@ -1,13 +1,13 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { IUserDAO } from '../dao/user-dao.interface';
-import { User } from '../models/user.model';
-import { DATABASE_CONSTANTS } from '../../../core/database/constant';
-import { UserDto } from '../dtos/userdto';
-import { UserServiceInterface } from './user.interface';
-import { BaseService } from 'src/core/service/base.service';
-import { InjectConnection } from '@nestjs/mongoose';
-import { Connection } from 'mongoose';
-import { Transactional } from 'src/core/decorators/transaction-decorator';
+import { Injectable, Inject } from "@nestjs/common";
+import { IUserDAO } from "../dao/user-dao.interface";
+import { User } from "../models/user.model";
+import { DATABASE_CONSTANTS } from "../../../core/database/constant";
+import { UserDto } from "../dtos/userdto";
+import { UserServiceInterface } from "./user.interface";
+import { BaseService } from "src/core/service/base.service";
+import { InjectConnection } from "@nestjs/mongoose";
+import { Connection } from "mongoose";
+import { Transactional } from "src/core/decorators/transaction-decorator";
 
 @Injectable()
 export class UserService extends BaseService implements UserServiceInterface {
@@ -35,7 +35,7 @@ export class UserService extends BaseService implements UserServiceInterface {
   }
 
   async updateUser(userData: UserDto): Promise<User> {
-    console.log('userDaata service', userData);
+    console.log("userDaata service", userData);
     return this.userDAO.update(userData.id, userData);
   }
 }

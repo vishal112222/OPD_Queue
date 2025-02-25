@@ -1,18 +1,18 @@
-import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
-import { UserDAO } from '../user/dao/UserDao';
-import { RoleDAO } from './dao/role.dao';
-import { AuthService } from './services/auth.service';
-import { RoleService } from './services/role.service';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { PermissionsGuard } from './guards/permissions.guards';
-import { TenantContextService } from './tenant/tenant-context.service';
-import { DATABASE_CONSTANTS } from '../../core/database/constant';
-import { PasswordHashingModule } from './password-hasing.module';
-import { DatabaseModule } from 'src/core/database/database.module';
-import { AuthController } from './controller/auth.controller';
-import { TenantDAO } from './dao/tenant.dao';
+import { Module } from "@nestjs/common";
+import { JwtModule } from "@nestjs/jwt";
+import { PassportModule } from "@nestjs/passport";
+import { UserDAO } from "../user/dao/UserDao";
+import { RoleDAO } from "./dao/role.dao";
+import { AuthService } from "./services/auth.service";
+import { RoleService } from "./services/role.service";
+import { JwtAuthGuard } from "./guards/jwt-auth.guard";
+import { PermissionsGuard } from "./guards/permissions.guards";
+import { TenantContextService } from "./tenant/tenant-context.service";
+import { DATABASE_CONSTANTS } from "../../core/database/constant";
+import { PasswordHashingModule } from "./password-hasing.module";
+import { DatabaseModule } from "src/core/database/database.module";
+import { AuthController } from "./controller/auth.controller";
+import { TenantDAO } from "./dao/tenant.dao";
 
 @Module({
   imports: [

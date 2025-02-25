@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
-import { DATABASE_CONSTANTS } from 'src/core/database/constant';
+import { Injectable } from "@nestjs/common";
+import * as bcrypt from "bcrypt";
+import { DATABASE_CONSTANTS } from "src/core/database/constant";
 
 @Injectable()
 export class PasswordHashingService {

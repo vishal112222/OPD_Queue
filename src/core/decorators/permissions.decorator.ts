@@ -1,13 +1,13 @@
-import { SetMetadata } from '@nestjs/common';
+import { SetMetadata } from "@nestjs/common";
 
-export const PERMISSIONS_KEY = 'permissions';
+export const PERMISSIONS_KEY = "permissions";
 export const Permissions = (...permissions: string[]) =>
   SetMetadata(PERMISSIONS_KEY, permissions);
 
 // core/auth/tenant/tenant-context.service.ts
-import { Injectable, Scope, Inject } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, Scope, Inject } from "@nestjs/common";
+import { REQUEST } from "@nestjs/core";
+import { Request } from "express";
 
 @Injectable({ scope: Scope.REQUEST })
 export class TenantContextService {
@@ -21,7 +21,7 @@ export class TenantContextService {
   getTenantId(): string {
     if (!this.tenantId) {
       throw new Error(
-        'Tenant context not initialized. Ensure JwtAuthGuard is applied.',
+        "Tenant context not initialized. Ensure JwtAuthGuard is applied.",
       );
     }
     return this.tenantId;

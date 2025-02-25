@@ -1,6 +1,6 @@
-import { Injectable, Scope, Inject } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, Scope, Inject } from "@nestjs/common";
+import { REQUEST } from "@nestjs/core";
+import { Request } from "express";
 
 @Injectable({ scope: Scope.REQUEST })
 export class TenantContextService {
@@ -14,7 +14,7 @@ export class TenantContextService {
   getTenantId(): string {
     if (!this.tenantId) {
       throw new Error(
-        'Tenant context not initialized. Ensure JwtAuthGuard is applied234.',
+        "Tenant context not initialized. Ensure JwtAuthGuard is applied234.",
       );
     }
     return this.tenantId;
@@ -25,6 +25,6 @@ export class TenantContextService {
   }
 
   isSuperAdmin(): boolean {
-    return (this.request as any).user?.role === 'SUPER_ADMIN';
+    return (this.request as any).user?.role === "SUPER_ADMIN";
   }
 }

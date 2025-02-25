@@ -1,5 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Injectable, Logger } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 
 @Injectable()
 export class AppService {
@@ -8,9 +8,9 @@ export class AppService {
   constructor(private readonly configService: ConfigService) {}
 
   checkHealth(): { status: string; uptime: number } {
-    this.logger.log('Health check performed');
+    this.logger.log("Health check performed");
     return {
-      status: 'UP',
+      status: "UP",
       uptime: process.uptime(),
     };
   }

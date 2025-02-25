@@ -4,8 +4,8 @@ import {
   ExceptionFilter,
   ArgumentsHost,
   HttpException,
-} from '@nestjs/common';
-import { Request, Response } from 'express';
+} from "@nestjs/common";
+import { Request, Response } from "express";
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -22,7 +22,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       statusCode: status,
       timestamp: new Date().toISOString(),
       path: request.url,
-      message: (exception as any).message || 'Internal server error',
+      message: (exception as any).message || "Internal server error",
     };
 
     this.logger.error(`Status ${status} Error: ${errorResponse.message}`);

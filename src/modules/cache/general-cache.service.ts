@@ -1,11 +1,9 @@
-import { Injectable, Inject } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Injectable, Inject } from "@nestjs/common";
+import Redis from "ioredis";
 
 @Injectable()
 export class GeneralCacheService {
-  constructor(
-    @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
-  ) {}
+  constructor(@Inject("REDIS_CLIENT") private readonly redisClient: Redis) {}
 
   async set(key: string, value: any, ttl?: number): Promise<void> {
     const data = JSON.stringify(value);

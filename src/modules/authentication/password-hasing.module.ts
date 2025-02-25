@@ -1,5 +1,5 @@
-import { Module } from '@nestjs/common';
-import { PasswordHashingService } from './services/password-hasing.service';
+import { Module } from "@nestjs/common";
+import { PasswordHashingService } from "./services/password-hasing.service";
 
 @Module({
   providers: [PasswordHashingService],

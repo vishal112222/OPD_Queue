@@ -1,9 +1,9 @@
-import { Logger } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { AllExceptionsFilter } from './core/filters/exceptionloggingfilter';
-import { HttpErrorFilter } from './core/filters/httperrorfilter';
-import { DatabaseExceptionFilter } from './core/filters/database-exception.filter';
+import { Logger } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "./app.module";
+import { AllExceptionsFilter } from "./core/filters/exceptionloggingfilter";
+import { HttpErrorFilter } from "./core/filters/httperrorfilter";
+import { DatabaseExceptionFilter } from "./core/filters/database-exception.filter";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -17,15 +17,15 @@ async function bootstrap() {
   // }));
   // app.enableCors();
   // Set the global prefix
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix("api");
   app.useGlobalFilters(
     new AllExceptionsFilter(),
     new HttpErrorFilter(),
     new DatabaseExceptionFilter(),
   );
   Logger.log(`Backend is running on: http://localhost:${process.env.PORT}`);
-  console.log('NestJS application started successfully.');
-  console.log('process.env display', process.env);
+  console.log("NestJS application started successfully.");
+  console.log("process.env display", process.env);
   await app.listen(process.env.PORT);
 }
 bootstrap();

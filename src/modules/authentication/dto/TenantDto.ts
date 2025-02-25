@@ -1,5 +1,5 @@
-import { IsString, IsEmail, IsOptional, MinLength } from 'class-validator';
-import { ObjectId } from 'mongoose';
+import { IsString, IsEmail, IsOptional, MinLength } from "class-validator";
+import { ObjectId } from "mongoose";
 
 export class Tenant {
   @IsString()

@@ -1,12 +1,12 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { User } from '../models/user.model';
-import { BaseDAO } from '../../../core/dao/base-dao';
-import { IUserDAO } from './user-dao.interface';
-import { TenantContextService } from '../../authentication/tenant/tenant-context.service';
-import { PasswordHashingService } from 'src/modules/authentication/services/password-hasing.service';
-import { UserDto } from '../dtos/userdto';
+import { Injectable, Logger } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { User } from "../models/user.model";
+import { BaseDAO } from "../../../core/dao/base-dao";
+import { IUserDAO } from "./user-dao.interface";
+import { TenantContextService } from "../../authentication/tenant/tenant-context.service";
+import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
+import { UserDto } from "../dtos/userdto";
 
 @Injectable()
 export class UserDAO extends BaseDAO<User> implements IUserDAO {

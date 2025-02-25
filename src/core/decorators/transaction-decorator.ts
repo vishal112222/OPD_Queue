@@ -1,5 +1,5 @@
-import { Connection, ClientSession } from 'mongoose';
-import { TransactionContext } from '../database/transaction-context';
+import { Connection, ClientSession } from "mongoose";
+import { TransactionContext } from "../database/transaction-context";
 
 export function Transactional() {
   return function (

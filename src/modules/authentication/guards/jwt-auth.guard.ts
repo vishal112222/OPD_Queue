@@ -3,10 +3,10 @@ import {
   CanActivate,
   ExecutionContext,
   UnauthorizedException,
-} from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { TenantContextService } from '../tenant/tenant-context.service';
-import { RoleService } from '../services/role.service';
+} from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import { TenantContextService } from "../tenant/tenant-context.service";
+import { RoleService } from "../services/role.service";
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -21,7 +21,7 @@ export class JwtAuthGuard implements CanActivate {
     const token = this.extractTokenFromHeader(request);
 
     if (!token) {
-      throw new UnauthorizedException('Missing JWT token');
+      throw new UnauthorizedException("Missing JWT token");
     }
 
     try {
@@ -41,12 +41,12 @@ export class JwtAuthGuard implements CanActivate {
 
       return true;
     } catch (error) {
-      throw new UnauthorizedException('Invalid JWT token', error);
+      throw new UnauthorizedException("Invalid JWT token", error);
     }
   }
 
   private extractTokenFromHeader(request: any): string | undefined {
-    const [type, token] = request.headers.authorization?.split(' ') ?? [];
-    return type === 'Bearer' ? token : undefined;
+    const [type, token] = request.headers.authorization?.split(" ") ?? [];
+    return type === "Bearer" ? token : undefined;
   }
 }

@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { BaseDAO } from 'src/core/dao/base-dao';
-import { Tenant, TenantDocument } from '../model/tenant.models';
-import { Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { PasswordHashingService } from '../services/password-hasing.service';
+import { Injectable } from "@nestjs/common";
+import { BaseDAO } from "src/core/dao/base-dao";
+import { Tenant, TenantDocument } from "../model/tenant.models";
+import { Model } from "mongoose";
+import { InjectModel } from "@nestjs/mongoose";
+import { PasswordHashingService } from "../services/password-hasing.service";
 
 @Injectable()
 export class TenantDAO extends BaseDAO<Tenant> {

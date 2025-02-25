@@ -1,7 +1,7 @@
-import { Connection, ClientSession } from 'mongoose';
-import { Injectable } from '@nestjs/common';
-import { InjectConnection } from '@nestjs/mongoose';
-import { BaseServiceInterface } from './base.service.interface';
+import { Connection, ClientSession } from "mongoose";
+import { Injectable } from "@nestjs/common";
+import { InjectConnection } from "@nestjs/mongoose";
+import { BaseServiceInterface } from "./base.service.interface";
 
 @Injectable()
 export abstract class BaseService implements BaseServiceInterface {

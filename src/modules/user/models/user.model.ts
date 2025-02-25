@@ -1,5 +1,5 @@
-import { Schema, SchemaFactory, Prop } from '@nestjs/mongoose';
-import { BaseModel } from 'src/core/model/base-model';
+import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
+import { BaseModel } from "src/core/model/base-model";
 
 @Schema()
 export class User extends BaseModel {
@@ -18,7 +18,7 @@ export class User extends BaseModel {
   @Prop()
   public lastName?: string;
 
-  @Prop({ type: String, ref: 'Role', required: true })
+  @Prop({ type: String, ref: "Role", required: true })
   public role: string;
 
   @Prop({ required: true })

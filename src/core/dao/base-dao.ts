@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { BaseDAOInterface, UpdateData } from './base-dao-interface';
-import { CheckReferentialIntegrity } from '../decorators/referential-integrity-decorator';
-import { Injectable } from '@nestjs/common';
-import { Model, Document, ClientSession, FilterQuery } from 'mongoose';
-import { TransactionContext } from '../database/transaction-context';
-import { TenantContextService } from '../../modules/authentication/tenant/tenant-context.service';
+import { BaseDAOInterface, UpdateData } from "./base-dao-interface";
+import { CheckReferentialIntegrity } from "../decorators/referential-integrity-decorator";
+import { Injectable } from "@nestjs/common";
+import { Model, Document, ClientSession, FilterQuery } from "mongoose";
+import { TransactionContext } from "../database/transaction-context";
+import { TenantContextService } from "../../modules/authentication/tenant/tenant-context.service";
 
 @Injectable()
 export abstract class BaseDAO<T extends Document>
@@ -56,17 +56,17 @@ export abstract class BaseDAO<T extends Document>
     return query;
   }
 
-  @CheckReferentialIntegrity('create')
+  @CheckReferentialIntegrity("create")
   async create(data: Partial<T>): Promise<T> {
     const createdDocument = new this.model(data);
     return await createdDocument.save({ session: this.getSession() });
   }
 
-  @CheckReferentialIntegrity('update')
+  @CheckReferentialIntegrity("update")
   async update(id: string, data: UpdateData<T>): Promise<T | null> {
     const document = await this.model.findById(id).exec();
     if (!document) {
-      throw new Error('Document not found.');
+      throw new Error("Document not found.");
     }
 
     const currentVersion = document.__v || 0;
@@ -74,7 +74,7 @@ export abstract class BaseDAO<T extends Document>
 
     if (incomingVersion && currentVersion !== incomingVersion) {
       throw new Error(
-        'Stale write detected. Document has been updated by another process.',
+        "Stale write detected. Document has been updated by another process.",
       );
     }
 
@@ -94,11 +94,11 @@ export abstract class BaseDAO<T extends Document>
       .exec();
   }
 
-  @CheckReferentialIntegrity('delete')
+  @CheckReferentialIntegrity("delete")
   async delete(id: string): Promise<void> {
     const document = await this.model.findById(id).exec();
     if (!document) {
-      throw new Error('Document not found.');
+      throw new Error("Document not found.");
     }
 
     await this.model.deleteOne({ _id: id }, { session: this.getSession() });
@@ -106,7 +106,7 @@ export abstract class BaseDAO<T extends Document>
 
   async findById(
     id: string,
-    readPreference: 'primary' | 'secondary' = 'primary',
+    readPreference: "primary" | "secondary" = "primary",
     session?: ClientSession,
   ): Promise<T | null> {
     return await this.model
@@ -117,7 +117,7 @@ export abstract class BaseDAO<T extends Document>
   }
 
   async findAll(
-    readPreference: 'primary' | 'secondary' = 'primary',
+    readPreference: "primary" | "secondary" = "primary",
   ): Promise<T[]> {
     return await this.model
       .find()
@@ -142,7 +142,7 @@ export abstract class BaseDAO<T extends Document>
 
   async find(
     query: any,
-    readPreference: 'primary' | 'secondary' = 'primary',
+    readPreference: "primary" | "secondary" = "primary",
   ): Promise<T[]> {
     return await this.model
       .find(query)

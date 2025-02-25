@@ -1,15 +1,15 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { Injectable, Inject } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { IUserDAO } from '../../user/dao/user-dao.interface';
-import { DATABASE_CONSTANTS } from '../../../core/database/constant';
-import { BaseService } from '../../../core/service/base.service';
-import { Connection } from 'mongoose';
-import { InjectConnection } from '@nestjs/mongoose';
-import { Transactional } from '../../../core/decorators/transaction-decorator';
-import { TenantDAO } from '../dao/tenant.dao';
-import { UserDto } from 'src/modules/user/dtos/userdto';
-import { Tenant } from '../model/tenant.models';
+import { Injectable, Inject } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import { IUserDAO } from "../../user/dao/user-dao.interface";
+import { DATABASE_CONSTANTS } from "../../../core/database/constant";
+import { BaseService } from "../../../core/service/base.service";
+import { Connection } from "mongoose";
+import { InjectConnection } from "@nestjs/mongoose";
+import { Transactional } from "../../../core/decorators/transaction-decorator";
+import { TenantDAO } from "../dao/tenant.dao";
+import { UserDto } from "src/modules/user/dtos/userdto";
+import { Tenant } from "../model/tenant.models";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -58,20 +58,20 @@ export class AuthService extends BaseService {
   async register(userData: Partial<Tenant>): Promise<Tenant> {
     const existingUser = await this.tenantDAO.findByEmail(userData.tenantEmail);
     if (existingUser) {
-      throw new Error('User with this email already exists');
+      throw new Error("User with this email already exists");
     }
 
     const userResponse: Tenant = await this.tenantDAO.create(userData);
     const userCreate: UserDto = {
-      username: 'superadmin',
+      username: "superadmin",
       email: userResponse.tenantEmail,
       password: userResponse.password,
       firstName: userResponse.tenantName,
       lastName: userResponse.tenantName,
-      role: 'superadmin',
+      role: "superadmin",
       tenantId: userResponse._id as string,
     };
-    console.log('userCreate', userCreate);
+    console.log("userCreate", userCreate);
     await this.userDAO.createSuperAdmin(userCreate);
     return userResponse;
   }
