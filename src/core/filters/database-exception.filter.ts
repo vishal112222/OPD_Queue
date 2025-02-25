@@ -1,4 +1,11 @@
-import { Catch, ExceptionFilter, ArgumentsHost, ConflictException, InternalServerErrorException, Logger } from '@nestjs/common';
+import {
+  Catch,
+  ExceptionFilter,
+  ArgumentsHost,
+  ConflictException,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
 import { MongoServerError } from 'mongodb';
 import { Response } from 'express';
 
@@ -17,7 +24,9 @@ export class DatabaseExceptionFilter implements ExceptionFilter {
     if (exception.code === 11000) {
       errorResponse = new ConflictException('Duplicate record found');
     } else {
-      errorResponse = new InternalServerErrorException('Database error occurred');
+      errorResponse = new InternalServerErrorException(
+        'Database error occurred',
+      );
     }
 
     response.status(errorResponse.getStatus()).json({

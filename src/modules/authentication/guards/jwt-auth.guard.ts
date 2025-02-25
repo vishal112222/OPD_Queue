@@ -1,4 +1,9 @@
-import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { TenantContextService } from '../tenant/tenant-context.service';
 import { RoleService } from '../services/role.service';
@@ -8,33 +13,35 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly roleService: RoleService,
-    private readonly tenantContext: TenantContextService
+    private readonly tenantContext: TenantContextService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
     const token = this.extractTokenFromHeader(request);
-    
+
     if (!token) {
       throw new UnauthorizedException('Missing JWT token');
     }
 
     try {
       const payload = this.jwtService.verify(token);
-      
+
       // Attach user to request
       request.user = payload;
-      
+
       // Set tenant context
       this.tenantContext.setTenantId(payload.tenantId);
-      
+
       // Fetch and attach permissions
-      const permissions = await this.roleService.getPermissionsForRole(payload.role);
+      const permissions = await this.roleService.getPermissionsForRole(
+        payload.role,
+      );
       request.user.permissions = permissions;
-      
+
       return true;
     } catch (error) {
-      throw new UnauthorizedException('Invalid JWT token');
+      throw new UnauthorizedException('Invalid JWT token', error);
     }
   }
 

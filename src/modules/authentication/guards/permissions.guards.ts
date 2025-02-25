@@ -1,4 +1,9 @@
-import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PERMISSIONS_KEY } from '../../../core/decorators/permissions.decorator';
 
@@ -9,23 +14,23 @@ export class PermissionsGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const requiredPermissions = this.reflector.getAllAndOverride<string[]>(
       PERMISSIONS_KEY,
-      [context.getHandler(), context.getClass()]
+      [context.getHandler(), context.getClass()],
     );
-    
+
     if (!requiredPermissions || requiredPermissions.length === 0) {
       return true; // No permissions required
     }
 
     const { user } = context.switchToHttp().getRequest();
-    
+
     if (!user || !user.permissions) {
       throw new ForbiddenException('No permissions assigned');
     }
 
-    const hasAllRequiredPermissions = requiredPermissions.every(
-      permission => user.permissions.includes(permission)
+    const hasAllRequiredPermissions = requiredPermissions.every((permission) =>
+      user.permissions.includes(permission),
     );
-    
+
     if (!hasAllRequiredPermissions) {
       throw new ForbiddenException('Insufficient permissions');
     }

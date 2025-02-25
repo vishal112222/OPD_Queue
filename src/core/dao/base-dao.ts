@@ -1,15 +1,19 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { BaseDAOInterface, UpdateData } from './base-dao-interface';
 import { CheckReferentialIntegrity } from '../decorators/referential-integrity-decorator';
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Model, Document, ClientSession, FilterQuery } from 'mongoose';
 import { TransactionContext } from '../database/transaction-context';
 import { TenantContextService } from '../../modules/authentication/tenant/tenant-context.service';
 
 @Injectable()
-export abstract class BaseDAO<T extends Document> implements BaseDAOInterface<T> {
-  constructor(protected readonly model: Model<T>,
-    protected readonly tenantContext?: TenantContextService
-   ) {}
+export abstract class BaseDAO<T extends Document>
+  implements BaseDAOInterface<T>
+{
+  constructor(
+    protected readonly model: Model<T>,
+    protected readonly tenantContext?: TenantContextService,
+  ) {}
 
   public getSession(): ClientSession | undefined {
     return TransactionContext.getInstance().getSession();
@@ -20,7 +24,7 @@ export abstract class BaseDAO<T extends Document> implements BaseDAOInterface<T>
       return this.tenantContext?.getTenantId();
     } catch (error) {
       // Allow operations without tenant ID in specific cases
-      return undefined;
+      return error;
     }
   }
   // Check if current user is super admin
@@ -62,30 +66,33 @@ export abstract class BaseDAO<T extends Document> implements BaseDAOInterface<T>
   async update(id: string, data: UpdateData<T>): Promise<T | null> {
     const document = await this.model.findById(id).exec();
     if (!document) {
-        throw new Error('Document not found.');
+      throw new Error('Document not found.');
     }
- 
+
     const currentVersion = document.__v || 0;
     const incomingVersion = (data.__v as number | undefined) || 0;
- 
+
     if (incomingVersion && currentVersion !== incomingVersion) {
-        throw new Error('Stale write detected. Document has been updated by another process.');
+      throw new Error(
+        'Stale write detected. Document has been updated by another process.',
+      );
     }
- 
+
     // Remove __v from the data object if it exists
     const { __v, ...updateData } = data;
- 
-    return await this.model.findOneAndUpdate(
+
+    return await this.model
+      .findOneAndUpdate(
         { _id: id, __v: currentVersion },
-        { 
-            ...updateData,
-            updateDtTime: new Date(),
-            $inc: { __v: 1 }  // Only increment __v, don't set it directly
+        {
+          ...updateData,
+          updateDtTime: new Date(),
+          $inc: { __v: 1 }, // Only increment __v, don't set it directly
         },
-        { new: true, session: this.getSession() }
-    ).exec();
-}
-  
+        { new: true, session: this.getSession() },
+      )
+      .exec();
+  }
 
   @CheckReferentialIntegrity('delete')
   async delete(id: string): Promise<void> {
@@ -100,32 +107,47 @@ export abstract class BaseDAO<T extends Document> implements BaseDAOInterface<T>
   async findById(
     id: string,
     readPreference: 'primary' | 'secondary' = 'primary',
-    session?: ClientSession
+    session?: ClientSession,
   ): Promise<T | null> {
-    return await this.model.findById(id).read(readPreference).session(session).exec();
+    return await this.model
+      .findById(id)
+      .read(readPreference)
+      .session(session)
+      .exec();
   }
 
   async findAll(
-    readPreference: 'primary' | 'secondary' = 'primary'
-    
+    readPreference: 'primary' | 'secondary' = 'primary',
   ): Promise<T[]> {
-    return await this.model.find().read(readPreference).session(this.getSession()).exec();
+    return await this.model
+      .find()
+      .read(readPreference)
+      .session(this.getSession())
+      .exec();
   }
 
   async count(query: any = {}): Promise<number> {
-   
-    return await this.model.countDocuments(query).session(this.getSession()).exec();
+    return await this.model
+      .countDocuments(query)
+      .session(this.getSession())
+      .exec();
   }
 
   async exists(query: any): Promise<boolean> {
-    const count = await this.model.countDocuments(query).session(this.getSession());
+    const count = await this.model
+      .countDocuments(query)
+      .session(this.getSession());
     return count > 0;
   }
 
   async find(
     query: any,
-    readPreference: 'primary' | 'secondary' = 'primary'
+    readPreference: 'primary' | 'secondary' = 'primary',
   ): Promise<T[]> {
-    return await this.model.find(query).read(readPreference).session(this.getSession()).exec();
+    return await this.model
+      .find(query)
+      .read(readPreference)
+      .session(this.getSession())
+      .exec();
   }
 }

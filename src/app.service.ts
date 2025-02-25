@@ -7,7 +7,6 @@ export class AppService {
 
   constructor(private readonly configService: ConfigService) {}
 
-
   checkHealth(): { status: string; uptime: number } {
     this.logger.log('Health check performed');
     return {
@@ -15,5 +14,4 @@ export class AppService {
       uptime: process.uptime(),
     };
   }
-
 }

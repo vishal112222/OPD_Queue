@@ -13,7 +13,9 @@ export class TenantContextService {
 
   getTenantId(): string {
     if (!this.tenantId) {
-      throw new Error('Tenant context not initialized. Ensure JwtAuthGuard is applied234.');
+      throw new Error(
+        'Tenant context not initialized. Ensure JwtAuthGuard is applied234.',
+      );
     }
     return this.tenantId;
   }

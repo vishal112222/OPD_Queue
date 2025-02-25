@@ -1,7 +1,7 @@
-import { Controller, Post, Get, Put, Param, Body } from '@nestjs/common';
+import { Controller, Post, Get, Param, Body } from '@nestjs/common';
 import { UserService } from '../services/user.service';
+import { User } from '../models/user.model';
 import { UserDto } from '../dtos/userdto';
-import UserPolicy from "../policy/user.policy"
 
 @Controller('users') // This sets the base route for the controller
 export class UsersController {
@@ -9,27 +9,24 @@ export class UsersController {
 
   // Endpoint to get a user by ID
   @Get(':id')
-  async getUser(@Param('id') id: string): Promise<UserDto> {
+  async getUser(@Param('id') id: string): Promise<User> {
     return await this.userService.findUserById(id);
   }
 
   // Endpoint to find a user by email
   @Get('email/:email')
-  async getUserByEmail(@Param('email') email: string): Promise<UserDto> {
+  async getUserByEmail(@Param('email') email: string): Promise<User> {
     return await this.userService.findByEmail(email);
   }
 
-  @Post("createuser")
-  async createUser(@Body() userDto: UserDto): Promise<UserDto>
-  {
-    return await this.userService.createUser(userDto)
+  @Post('createuser')
+  async createUser(@Body() userDto: UserDto): Promise<User> {
+    return await this.userService.createUser(userDto);
   }
 
-  @Post("updateuser") 
-  async updateUser(@Body() userDto: UserDto): Promise<UserDto>
-  {
+  @Post('updateuser')
+  async updateUser(@Body() userDto: UserDto): Promise<User> {
     //const dataUser = UserPolicy.update(userDto);
-    return await this.userService.updateUser(userDto)
+    return await this.userService.updateUser(userDto);
   }
-
 }

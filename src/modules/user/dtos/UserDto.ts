@@ -1,4 +1,10 @@
-import { IsString, IsEmail, IsArray, IsOptional, MinLength } from 'class-validator';
+import {
+  IsString,
+  IsEmail,
+  IsArray,
+  IsOptional,
+  MinLength,
+} from 'class-validator';
 
 export class UserDto {
   @IsString()
@@ -27,11 +33,17 @@ export class UserDto {
   lastName?: string;
 
   @IsOptional()
-   createDtTime?: Date;
+  createDtTime?: Date;
 
-   @IsOptional()
-   updateDtTime?: Date;
+  @IsOptional()
+  updateDtTime?: Date;
 
-   @IsOptional()
-   __v?: number; 
+  @IsOptional()
+  __v?: number;
+
+  @IsOptional()
+  _id?: object;
+
+  @IsOptional()
+  tenantId?: string;
 }

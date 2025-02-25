@@ -1,5 +1,4 @@
-
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './core/filters/exceptionloggingfilter';
@@ -17,12 +16,16 @@ async function bootstrap() {
   //   transform: true,  // Automatically transform payloads to DTO instances
   // }));
   // app.enableCors();
-    // Set the global prefix
-    app.setGlobalPrefix('api');
-    app.useGlobalFilters(new AllExceptionsFilter(), new HttpErrorFilter(),new DatabaseExceptionFilter(),);
-    Logger.log(`Backend is running on: http://localhost:${process.env.PORT}`);
-    console.log('NestJS application started successfully.');
-    console.log("process.env display",process.env)
+  // Set the global prefix
+  app.setGlobalPrefix('api');
+  app.useGlobalFilters(
+    new AllExceptionsFilter(),
+    new HttpErrorFilter(),
+    new DatabaseExceptionFilter(),
+  );
+  Logger.log(`Backend is running on: http://localhost:${process.env.PORT}`);
+  console.log('NestJS application started successfully.');
+  console.log('process.env display', process.env);
   await app.listen(process.env.PORT);
 }
 bootstrap();

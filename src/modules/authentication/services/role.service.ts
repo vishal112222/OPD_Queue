@@ -11,7 +11,7 @@ import { InjectConnection } from '@nestjs/mongoose';
 export class RoleService extends BaseService {
   constructor(
     @InjectConnection() connection: Connection,
-    @Inject(DATABASE_CONSTANTS.ROLE_DAO) private readonly roleDAO: IRoleDAO
+    @Inject(DATABASE_CONSTANTS.ROLE_DAO) private readonly roleDAO: IRoleDAO,
   ) {
     super(connection);
   }
@@ -30,10 +30,13 @@ export class RoleService extends BaseService {
   }
 
   @Transactional()
-  async updateRolePermissions(roleName: string, permissions: string[]): Promise<Role | null> {
+  async updateRolePermissions(
+    roleName: string,
+    permissions: string[],
+  ): Promise<Role | null> {
     const role = await this.roleDAO.findByName(roleName);
     if (!role) return null;
-    
+
     return await this.roleDAO.update(role._id as string, { permissions });
   }
 }

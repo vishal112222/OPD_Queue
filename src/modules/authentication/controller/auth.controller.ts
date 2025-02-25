@@ -1,8 +1,17 @@
-import { Controller, Post, Body, UseGuards, Request, Get, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Request,
+  Get,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { AuthService } from '../services/auth.service';
-import { JwtAuthGuard } from "../guards/jwt-auth.guard";
+import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { Permissions } from '../../../core/decorators/permissions.decorator';
 import { PermissionsGuard } from '../guards/permissions.guards';
+import { Tenant } from '../dto/TenantDto';
 
 @Controller('auth')
 export class AuthController {
@@ -10,7 +19,10 @@ export class AuthController {
 
   @Post('login')
   async login(@Body() loginDto: { email: string; password: string }) {
-    const user = await this.authService.validateUser(loginDto.email, loginDto.password);
+    const user = await this.authService.validateUser(
+      loginDto.email,
+      loginDto.password,
+    );
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -18,7 +30,7 @@ export class AuthController {
   }
 
   @Post('register')
-  async register(@Body() registerDto: any) {
+  async register(@Body() registerDto: Tenant) {
     return this.authService.register(registerDto);
   }
 

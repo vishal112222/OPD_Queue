@@ -10,16 +10,15 @@ import { Connection } from 'mongoose';
 import { Transactional } from 'src/core/decorators/transaction-decorator';
 
 @Injectable()
-export class UserService extends BaseService implements UserServiceInterface  {
+export class UserService extends BaseService implements UserServiceInterface {
   constructor(
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.USER_DAO) private readonly userDAO: IUserDAO,
-    
   ) {
     super(connection);
   }
   findByEmail(email: string): Promise<User | null> {
-    throw new Error('Method not implemented.');
+    throw new Error(`Method not implemented.${email}`);
   }
 
   @Transactional()
@@ -35,9 +34,8 @@ export class UserService extends BaseService implements UserServiceInterface  {
     return this.userDAO.findByEmail(email);
   }
 
-  async updateUser(userData: UserDto): Promise<User> 
-  {
-    console.log("userDaata service", userData)
-    return this.userDAO.update(userData.id,userData);
+  async updateUser(userData: UserDto): Promise<User> {
+    console.log('userDaata service', userData);
+    return this.userDAO.update(userData.id, userData);
   }
 }

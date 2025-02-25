@@ -10,16 +10,19 @@ import { TenantContextService } from '../tenant/tenant-context.service';
 export class RoleDAO extends BaseDAO<Role> implements IRoleDAO {
   constructor(
     @InjectModel(Role.name) private readonly roleModel: Model<RoleDocument>,
-     @Inject(TenantContextService) protected readonly tenantContext?: TenantContextService
+    @Inject(TenantContextService)
+    protected readonly tenantContext?: TenantContextService,
   ) {
-    super(roleModel,tenantContext);
+    super(roleModel, tenantContext);
   }
 
   async findByName(name: string): Promise<Role | null> {
-    return this.model.findOne({ 
-      name,
-      tenantId: this.tenantContext.getTenantId()
-    }).exec();
+    return this.model
+      .findOne({
+        name,
+        tenantId: this.tenantContext.getTenantId(),
+      })
+      .exec();
   }
 
   async getPermissionsForRole(roleName: string): Promise<string[]> {
@@ -29,16 +32,20 @@ export class RoleDAO extends BaseDAO<Role> implements IRoleDAO {
 
   // Override find methods to enforce tenant isolation
   async findById(id: string): Promise<Role | null> {
-    return this.model.findOne({
-      _id: id,
-      tenantId: this.tenantContext.getTenantId()
-    }).exec();
+    return this.model
+      .findOne({
+        _id: id,
+        tenantId: this.tenantContext.getTenantId(),
+      })
+      .exec();
   }
 
   async find(query: any = {}): Promise<Role[]> {
-    return this.model.find({
-      ...query,
-      tenantId: this.tenantContext.getTenantId()
-    }).exec();
+    return this.model
+      .find({
+        ...query,
+        tenantId: this.tenantContext.getTenantId(),
+      })
+      .exec();
   }
 }

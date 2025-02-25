@@ -1,19 +1,24 @@
-import { Injectable, Inject, UnauthorizedException } from '@nestjs/common';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { Injectable, Inject } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { IUserDAO } from '../../user/dao/user-dao.interface';
 import { DATABASE_CONSTANTS } from '../../../core/database/constant';
 import { BaseService } from '../../../core/service/base.service';
 import { Connection } from 'mongoose';
 import { InjectConnection } from '@nestjs/mongoose';
-import { User } from '../../user/models/user.model';
 import { Transactional } from '../../../core/decorators/transaction-decorator';
+import { TenantDAO } from '../dao/tenant.dao';
+import { UserDto } from 'src/modules/user/dtos/userdto';
+import { Tenant } from '../model/tenant.models';
 
 @Injectable()
 export class AuthService extends BaseService {
   constructor(
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.USER_DAO) private readonly userDAO: IUserDAO,
-    private readonly jwtService: JwtService
+    @Inject(DATABASE_CONSTANTS.Tenant_DAO)
+    private readonly tenantDAO: TenantDAO,
+    private readonly jwtService: JwtService,
   ) {
     super(connection);
   }
@@ -23,7 +28,7 @@ export class AuthService extends BaseService {
     if (!user) {
       return null;
     }
-    
+
     // Don't include password in the returned user object
     const { password: _, ...result } = user.toObject();
     return result;
@@ -35,27 +40,39 @@ export class AuthService extends BaseService {
       email: user.email,
       name: user.name,
       role: user.role,
-      tenantId: user.tenantId
+      tenantId: user.tenantId,
     };
-    
+
     return {
       access_token: this.jwtService.sign(payload),
       user: {
         id: user._id,
         email: user.email,
         name: user.name,
-        role: user.role
-      }
+        role: user.role,
+      },
     };
   }
 
   @Transactional()
-  async register(userData: Partial<User>): Promise<User> {
-    const existingUser = await this.userDAO.findByEmail(userData.email);
+  async register(userData: Partial<Tenant>): Promise<Tenant> {
+    const existingUser = await this.tenantDAO.findByEmail(userData.tenantEmail);
     if (existingUser) {
       throw new Error('User with this email already exists');
     }
-    
-    return await this.userDAO.create(userData);
+
+    const userResponse: Tenant = await this.tenantDAO.create(userData);
+    const userCreate: UserDto = {
+      username: 'superadmin',
+      email: userResponse.tenantEmail,
+      password: userResponse.password,
+      firstName: userResponse.tenantName,
+      lastName: userResponse.tenantName,
+      role: 'superadmin',
+      tenantId: userResponse._id as string,
+    };
+    console.log('userCreate', userCreate);
+    await this.userDAO.createSuperAdmin(userCreate);
+    return userResponse;
   }
 }

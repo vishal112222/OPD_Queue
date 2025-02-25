@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User } from '../models/user.model';
@@ -6,6 +6,7 @@ import { BaseDAO } from '../../../core/dao/base-dao';
 import { IUserDAO } from './user-dao.interface';
 import { TenantContextService } from '../../authentication/tenant/tenant-context.service';
 import { PasswordHashingService } from 'src/modules/authentication/services/password-hasing.service';
+import { UserDto } from '../dtos/userdto';
 
 @Injectable()
 export class UserDAO extends BaseDAO<User> implements IUserDAO {
@@ -13,7 +14,7 @@ export class UserDAO extends BaseDAO<User> implements IUserDAO {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<User>,
     protected readonly tenantContext: TenantContextService,
-    private readonly passwordHashingService: PasswordHashingService
+    private readonly passwordHashingService: PasswordHashingService,
   ) {
     super(userModel);
   }
@@ -22,27 +23,47 @@ export class UserDAO extends BaseDAO<User> implements IUserDAO {
     return this.model.findOne({ email }).exec();
   }
 
-  async validateCredentials(email: string, password: string): Promise<User | null> {
+  async validateCredentials(
+    email: string,
+    password: string,
+  ): Promise<User | null> {
     const user = await this.model.findOne({ email }).exec();
     if (!user) return null;
-    
-    const isPasswordValid = await this.passwordHashingService.comparePassword(password, user.password);
+
+    const isPasswordValid = await this.passwordHashingService.comparePassword(
+      password,
+      user.password,
+    );
     return isPasswordValid ? user : null;
   }
 
   // Override create to enforce tenant ID and password
   async create(data: Partial<User>): Promise<User> {
-     const tenantId = this.tenantContext.getTenantId();
+    const tenantId = this.tenantContext.getTenantId();
 
     if (data.password) {
-      data.password = await this.passwordHashingService.hashPassword(data.password);
+      data.password = await this.passwordHashingService.hashPassword(
+        data.password,
+      );
     }
 
     const createdDocument = new this.model({
       ...data,
-      tenantId
+      tenantId,
     });
     return await createdDocument.save({ session: this.getSession() });
-    
+  }
+
+  async createSuperAdmin(userCreate: UserDto): Promise<User> {
+    if (userCreate.password) {
+      userCreate.password = await this.passwordHashingService.hashPassword(
+        userCreate.password,
+      );
+    }
+
+    const createdDocument = new this.model({
+      ...userCreate,
+    });
+    return await createdDocument.save({ session: this.getSession() });
   }
 }

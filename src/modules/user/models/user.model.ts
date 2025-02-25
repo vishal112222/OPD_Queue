@@ -1,29 +1,28 @@
-import { Schema, SchemaFactory,Prop } from '@nestjs/mongoose';
+import { Schema, SchemaFactory, Prop } from '@nestjs/mongoose';
 import { BaseModel } from 'src/core/model/base-model';
 
 @Schema()
 export class User extends BaseModel {
-    @Prop({ required: true, unique: true })
-    public email: string;
+  @Prop({ required: true, unique: true })
+  public email: string;
 
-    @Prop({ required: true })
-    public username: string;
+  @Prop({ required: true })
+  public username: string;
 
-    @Prop({ required: true })
-    public password: string;
+  @Prop({ required: true })
+  public password: string;
 
-    @Prop()
-    public firstName?: string;
+  @Prop()
+  public firstName?: string;
 
-    @Prop()
-    public lastName?: string;
+  @Prop()
+  public lastName?: string;
 
-    @Prop({ type: String, ref: 'Role' })
-    public role: string;
+  @Prop({ type: String, ref: 'Role', required: true })
+  public role: string;
 
-    @Prop({ required: true })
-    public tenantId: string;
-    
+  @Prop({ required: true })
+  public tenantId: string;
 }
 
 export type UserDocument = User & Document;
