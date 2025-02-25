@@ -21,7 +21,9 @@ export class PermissionsGuard implements CanActivate {
       return true; // No permissions required
     }
 
-    const { user } = context.switchToHttp().getRequest();
+    // const { user } = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest();
+    const { user } = request.user;
 
     if (!user || !user.permissions) {
       throw new ForbiddenException("No permissions assigned");
