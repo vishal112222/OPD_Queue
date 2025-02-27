@@ -12,15 +12,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
-      
+        
+      - name: Deploy .env file from GitHub Secrets
+        run: |
+          echo "${{ secrets.ENV_FILE }}" >> /server/.env
+          
       - name: Install Dependencies
         run: |
           chmod +x scripts/build.sh
           ./scripts/build.sh
-      
-      - name: Deploy to Server
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-        run: |
-          chmod +x scripts/deploy.sh
-          ./scripts/deploy.sh
