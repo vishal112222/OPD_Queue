@@ -7,11 +7,12 @@ echo "🚀 Starting Build Process..."
 # Build React frontend
 pwd
 ls -a
-cd client
-rm -rf build
-npm install
-npm run build
-cd ..
+
+# cd client
+# rm -rf build
+# npm install
+# npm run build
+# cd ..
 
 # Build NestJS backend
 cd server
