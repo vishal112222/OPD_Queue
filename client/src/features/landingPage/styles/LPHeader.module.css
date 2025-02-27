@@ -1,0 +1,55 @@
+.lpHeaderContainer{
+    background-color: white;
+    display: inline-flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.5rem;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 5%);
+    height: 60px;
+    z-index: 1000;
+}
+
+.lpHeaderIcons{
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: center;
+}
+.notificationContainer{
+    position: relative;
+}
+
+.notificationNumber{
+    position:absolute;
+    background:#DB1F42;
+    color: white;
+    border-radius: 100%;
+    display: flex;
+    place-items: center;
+    justify-content:center;
+    top: -0.1rem;
+    right: -0.1rem;
+    padding: 5%;
+    width: 1rem;
+    height: 1rem;
+    font-size: 10px;
+    border: 2px solid white;
+
+}
+
+.profileSettingContainer{
+    display: flex;
+    justify-content: center;
+    gap:1rem;
+    align-items: center;
+}
+
+.profileAvatar{
+    background-color: #4B4B4B;
+    border-radius: 100%;
+    color:white;
+    width: 28px;
+    height: 28px;
+    text-align: center;
+    font-size: 1.25rem;
+}

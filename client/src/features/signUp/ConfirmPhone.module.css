@@ -1,0 +1,252 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #fff6f7;
+}
+
+.b_confirm-phone-container {
+  text-align: center;
+}
+
+.b_header-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  height: 20vh;
+  margin-top: -40px;
+  margin-bottom: 20px;
+}
+
+.b_progress-header {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.b_logo {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  width: 30%;
+  margin-top: 35px;
+  gap: 10px;
+}
+
+
+.progress-header {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  padding: 0 20px;
+}
+
+
+.progressbar {
+  display: flex;
+  flex-direction: row;
+  width: 40%;
+  justify-content: center; /* Centers the progress bar */
+  align-items: center;
+  margin-top: 40px;
+}
+
+
+.b_logo-text {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.b_infosec {
+  color: red;
+  margin-left: 2px;
+}
+
+.b_main-content {
+  display: flex;
+  justify-content: center;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+  margin-top: 150px !important;
+}
+
+.b_verification-card {
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  width: 583px;
+  height: 300px;
+  /* padding-top: 20px; */
+  border-radius: 29px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.b_verification-card-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: left;
+  align-content: center;
+  /* margin-left: 50px; */
+  /* padding-top: 20px; */
+}
+
+.b_back-button {
+  display: block;
+  color: #d1435b;
+  background: none;
+  border: none;
+  font-size: 14px;
+  margin-top: 20px;
+  cursor: pointer;
+  margin-left: 50px;
+  text-align: left;
+}
+
+.b_verification-card-content h2 {
+  display: flex;
+  font-size: 20px;
+  margin-bottom: 10px;
+  font-weight: 700;
+  margin-left: 50px;
+}
+
+.b_verification-card-content p {
+  display: flex;
+  color: #555;
+  font-size: 11px;
+  margin-bottom: 20px;
+  font-weight: 400;
+  margin-left: 50px;
+}
+
+.b_otp-inputs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.b_otp-input {
+  min-width: 38px;
+  min-height: 36px;
+  width: 45px;
+  height: 44px;
+  font-size: 18px;
+  text-align: center;
+  border: 1px solid #545454;
+  border-radius: 5px;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.b_verification-card-footer {
+  display:flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+   /* margin-left: 50px; */
+  /*width: 100%; */
+}
+
+.b_resend-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+}
+
+.b_resend-subcontainer {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.b_resend-info {
+  display: flex;
+  justify-content: center;
+  flex-grow: 1; 
+  color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 10px;
+  width: 65%;
+}
+
+.b_resend-button {
+  background-color: white;
+  color: rgb(255, 6, 6);
+  border: none;
+  width: 45%;
+  font-size: 12px;
+  cursor: not-allowed;
+  opacity: 0.6;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.b_resend-button:enabled {
+  cursor: pointer;
+  color: red;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.b_resend-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  color: rgb(150, 84, 84);
+}
+
+.b_verify-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  background-color: #f06b7c;
+  width: 75%;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;  
+}
+
+.b_modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.b_modal-overlay .b_confirmation-modal {
+  background-color: white;  /* Solid white background for the modal content */
+  padding: 20px;
+  border-radius: 10px;
+  width: 500px;  /* Adjust width as needed */
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25); /* Add a shadow for better contrast */
+  z-index: 10000; /* Make sure modal is on top of the overlay */
+}
+
+.b_resend-info {
+  /* display: flex; */
+  text-align: left;
+  font-size: 10px;
+  font-weight: 400;
+  color: #888;
+}
