@@ -11,6 +11,7 @@ import { TenantDAO } from "../dao/tenant.dao";
 import { UserDto } from "src/modules/user/dtos/userdto";
 import { Tenant } from "../model/tenant.models";
 import { UserService } from "src/modules/user/services/user.service";
+import { PasswordHashingService } from "./password-hasing.service";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -20,6 +21,7 @@ export class AuthService extends BaseService {
     @Inject(DATABASE_CONSTANTS.Tenant_DAO)
     private readonly tenantDAO: TenantDAO,
     private readonly jwtService: JwtService,
+    private readonly passwordHashingService: PasswordHashingService,
   ) {
     super(connection);
   }
@@ -62,18 +64,25 @@ export class AuthService extends BaseService {
       throw new Error("User with this email already exists");
     }
 
+    if (userData.password) {
+      userData.password = await this.passwordHashingService.hashPassword(
+        userData.password,
+      );
+    }
+
     const userResponse: Tenant = await this.tenantDAO.create(userData);
+
     const userCreate: UserDto = {
-      username: "superadmin",
+      username: "SuperAdmin",
       email: userResponse.tenantEmail,
       password: userResponse.password,
       firstName: userResponse.tenantName,
       lastName: userResponse.tenantName,
-      role: "superadmin",
+      role: "SuperAdmin",
       tenantId: userResponse._id as string,
     };
-    console.log("userCreate", userCreate);
+
     await this.userService.createSuperAdmin(userCreate);
     return userResponse;
-  }
+  }x
 }

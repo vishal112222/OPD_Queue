@@ -1,7 +1,8 @@
-import { Controller, Post, Get, Param, Body } from "@nestjs/common";
+import { Controller, Post, Get, Param, Body, UseGuards } from "@nestjs/common";
 import { UserService } from "../services/user.service";
 import { User } from "../models/user.model";
 import { UserDto } from "../dtos/userdto";
+import { PermissionsGuard } from "src/core/guards/permissions.guards";
 
 @Controller("users") // This sets the base route for the controller
 export class UsersController {
@@ -20,6 +21,7 @@ export class UsersController {
   }
 
   @Post("createuser")
+  @UseGuards(PermissionsGuard)
   async createUser(@Body() userDto: UserDto): Promise<User> {
     return await this.userService.createUser(userDto);
   }

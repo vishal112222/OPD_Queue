@@ -5,7 +5,10 @@ import { authConfig } from "src/config/authConfig";
 @Injectable()
 export class PasswordHashingService {
   async hashPassword(password: string): Promise<string> {
-    return await bcrypt.hash(password, authConfig.saltRounds);
+    if (!authConfig.saltRounds || typeof authConfig.saltRounds !== "number") {
+      throw new Error("Invalid saltRounds value in authConfig");
+    }
+    return bcrypt.hash(password, authConfig.saltRounds);
   }
 
   async comparePassword(password: string, hash: string): Promise<boolean> {

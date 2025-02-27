@@ -7,6 +7,8 @@ import { UserService } from "./services/user.service";
 import { UserDAO } from "./dao/UserDao";
 import { TenantContextService } from "../../core/tenant/tenant-context.service";
 import { PasswordHashingService } from "../authentication/services/password-hasing.service";
+import { RoleService } from "src/core/service/role.service";
+import { RoleDAO } from "src/core/dao/role.dao";
 
 @Module({
   imports: [
@@ -19,8 +21,13 @@ import { PasswordHashingService } from "../authentication/services/password-hasi
       provide: DATABASE_CONSTANTS.USER_DAO,
       useClass: UserDAO,
     },
+    {
+      provide: DATABASE_CONSTANTS.ROLE_DAO,
+      useClass: RoleDAO,
+    },
     TenantContextService,
     PasswordHashingService,
+    RoleService
   ],
   exports: [UserService],
 })

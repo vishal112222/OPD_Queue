@@ -9,6 +9,8 @@ import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
+
+
 @Injectable()
 export class UserService extends BaseService implements UserServiceInterface {
   constructor(
@@ -41,16 +43,11 @@ export class UserService extends BaseService implements UserServiceInterface {
   }
 
   async updateUser(userData: UserDto): Promise<User> {
-    console.log("userDaata service", userData);
     return this.userDAO.update(userData.id, userData);
   }
 
+
   async createSuperAdmin(userCreate: UserDto): Promise<User> {
-    if (userCreate.password) {
-      userCreate.password = await this.passwordHashingService.hashPassword(
-        userCreate.password,
-      );
-    }
     return this.userDAO.create(userCreate);
   }
 
