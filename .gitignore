@@ -1,8 +1,10 @@
 # compiled output
-/dist
-/node_modules
-/build
+/server/dist
+/server/node_modules
 
+
+/client/build
+/client/node_modules
 # Logs
 logs
 *.log
@@ -36,11 +38,11 @@ lerna-debug.log*
 !.vscode/extensions.json
 
 # dotenv environment variable files
-.env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
+/server/.env
+/server/.env.development.local
+/server/.env.test.local
+/server/.env.production.local
+/server/.env.local
 
 # temp directory
 .temp
