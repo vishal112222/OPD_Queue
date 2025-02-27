@@ -8,15 +8,15 @@ echo "🚀 Starting Build Process..."
 pwd
 ls -a
 
-# cd client
+cd client
 # rm -rf build
-# npm install
-# npm run build
-# cd ..
+npm install
+npm run build
+cd ..
 
 # Build NestJS backend
 cd server
-rm -rf dist
+# rm -rf dist
 npm install
 npm run build
 cd ..
