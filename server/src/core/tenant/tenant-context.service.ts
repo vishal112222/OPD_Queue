@@ -7,14 +7,13 @@ export class TenantContextService {
   private tenantId: string;
 
   constructor(@Inject(REQUEST) private readonly request: Request) {
-    // Will be set by JwtAuthGuard when token is verified
     this.tenantId = (request as any).user?.tenantId;
   }
 
   getTenantId(): string {
     if (!this.tenantId) {
       throw new Error(
-        "Tenant context not initialized. Ensure JwtAuthGuard is applied234.",
+        "Tenant context not initialized. Ensure JwtAuthGuard is applied.",
       );
     }
     return this.tenantId;

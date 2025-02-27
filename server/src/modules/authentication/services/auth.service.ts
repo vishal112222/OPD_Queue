@@ -12,6 +12,8 @@ import { UserDto } from "src/modules/user/dtos/userdto";
 import { Tenant } from "../model/tenant.models";
 import { UserService } from "src/modules/user/services/user.service";
 import { PasswordHashingService } from "./password-hasing.service";
+import { RoleService } from "src/core/service/role.service";
+import { User } from "src/modules/user/models/user.model";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -22,12 +24,13 @@ export class AuthService extends BaseService {
     private readonly tenantDAO: TenantDAO,
     private readonly jwtService: JwtService,
     private readonly passwordHashingService: PasswordHashingService,
+    private readonly roleService: RoleService,
   ) {
     super(connection);
   }
 
   async validateUser(email: string, password: string): Promise<any> {
-    const user = await this.userService.validateCredentials(email, password);
+    const user: User = await this.userService.validateCredentials(email, password);
     if (!user) {
       return null;
     }
@@ -37,23 +40,31 @@ export class AuthService extends BaseService {
     return result;
   }
 
-  async login(user: any) {
+  async login(user: UserDto) {
     const payload = {
       sub: user._id,
       email: user.email,
-      name: user.name,
       role: user.role,
       tenantId: user.tenantId,
     };
-
+    const permissions = await this.roleService.getPermissionsForRole(user.role);
+    const mappedMenuItems = permissions.map((menu, index) => ({
+      id: `${menu}-${index}`,
+      path:  "DefaultPath", // If path is empty, keep it as an empty string
+      icon:  "DefaultIcon", // Provide default icon if missing
+      label: menu, // Use menu name if label is missing
+      tooltip: menu, // Use menu name as tooltip if missing
+    }));
+    
     return {
       access_token: this.jwtService.sign(payload),
       user: {
         id: user._id,
         email: user.email,
-        name: user.name,
         role: user.role,
+        tenantId: user.tenantId
       },
+      mappedMenuItems: mappedMenuItems
     };
   }
 

@@ -25,8 +25,12 @@ export class RoleDAO extends BaseDAO<Role> implements IRoleDAO {
       .exec();
   }
 
-  async getPermissionsForRole(roleName: string): Promise<string[]> {
-    const role = await this.findByName(roleName);
+  async getPermissionsForRole(name: string): Promise<string[]> {
+    const role = await this.model
+    .findOne({
+      name
+    })
+    .exec();
     return role ? role.permissions : [];
   }
 
