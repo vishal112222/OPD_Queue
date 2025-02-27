@@ -1,26 +1,29 @@
-#!/bin/bash
+# #!/bin/bash
 
-set -e
+# set -e
 
-echo "🚀 Starting Deployment..."
+# echo "🚀 Starting Deployment..."
+
+# pwd 
+
 
 # Sync frontend build to production
-rsync -avz --delete \
-  client/build \
-  user@prod-server:/var/www/myapp/client
+# rsync -avz --delete \
+#   client/build \
+#   user@prod-server:/var/www/pi-audit/client
 
 # Sync backend `dist/` & package files
-rsync -avz --delete \
-  server/dist \
-  server/package.json \
-  server/node_modules \
-  user@prod-server:/var/www/myapp/server
+# rsync -avz --delete \
+#   server/dist \
+#   server/package.json \
+#   server/node_modules \
+#   user@prod-server:/var/www/pi-audit/server
 
-# Restart backend and nginx
-ssh user@prod-server << 'EOF'
-  cd /var/www/myapp/server
-  pm2 restart pm2.config.js
-  sudo systemctl restart nginx
-EOF
+# # Restart backend and nginx
+# ssh user@prod-server << 'EOF'
+#   cd /var/www/myapp/server
+#   pm2 restart pm2.config.js
+#   sudo systemctl restart nginx
+# EOF
 
-echo "✅ Deployment Completed!"
+# echo "✅ Deployment Completed!"
