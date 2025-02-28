@@ -54,16 +54,16 @@ const ClientManagementGridView = () => {
         handleMenuClose();
     };
 
-    const handleConfirmDelete = () => {
-        if (selectedClientId) {
-            dispatch(deleteClient(selectedClientId));
-            dispatch(closeDeleteModal());
-        }
-    };
+    // const handleConfirmDelete = () => {
+    //     if (selectedClientId) {
+    //         dispatch(deleteClient(selectedClientId));
+    //         dispatch(closeDeleteModal());
+    //     }
+    // };
 
-    const handleCancelDelete = () => {
-        dispatch(closeDeleteModal());
-    };
+    // const handleCancelDelete = () => {
+    //     dispatch(closeDeleteModal());
+    // };
 
     return (
         <Grid container spacing={2} sx={{ mt: 2 }}>

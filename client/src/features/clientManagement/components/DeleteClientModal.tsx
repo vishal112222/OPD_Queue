@@ -1,11 +1,8 @@
-import * as React from 'react';
 import Box from '@mui/material/Box';
 import styles from './DeleteClientModal.module.css';
 import CloseIcon from '@mui/icons-material/Close';
 import { Modal } from '@mui/material';
 import PrimaryButton from '../../../common/ui/PrimaryButton';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../../redux/store';
 
 interface DeleteClientModalProps {
     open: boolean;

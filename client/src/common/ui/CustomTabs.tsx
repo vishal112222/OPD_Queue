@@ -1,4 +1,3 @@
-import React from "react";
 import { Tabs, Tab } from "@mui/material";
 
 const CustomTabs = ({ value, onChange, labels }: { value: number; onChange: (event: any, newValue: number) => void; labels: string[] }) => (

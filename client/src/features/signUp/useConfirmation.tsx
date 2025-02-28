@@ -34,7 +34,7 @@ export const useConfirmation = () => {
     // }
   };
 
-  const navigation = async (e) => {
+  const navigation = async () => {
     e.preventDefault();
     navigate("/Login");
     // try {

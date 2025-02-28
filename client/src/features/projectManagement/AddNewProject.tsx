@@ -69,16 +69,6 @@ console.log("open", setOpen);
               options={["Option 1", "Option 2", "Option 3"]}
               title="Industry"
               value={""}
-              onChange={function (event: any): void {
-                throw new Error("Function not implemented.");
-              }}
-              sx={{ borderRadius: "8px" }}
-            />
-            <SelectDropdown
-              // label="Phase"
-              options={["Option 1", "Option 2", "Option 3"]}
-              title="Industry"
-              value={""}
               onChange={function (): void {
                 throw new Error("Function not implemented.");
               }}
@@ -99,7 +89,17 @@ console.log("open", setOpen);
               options={["Option 1", "Option 2", "Option 3"]}
               title="Industry"
               value={""}
-              onChange={function (event: any): void {
+              onChange={function (): void {
+                throw new Error("Function not implemented.");
+              }}
+              sx={{ borderRadius: "8px" }}
+            />
+            <SelectDropdown
+              // label="Phase"
+              options={["Option 1", "Option 2", "Option 3"]}
+              title="Industry"
+              value={""}
+              onChange={function (): void {
                 throw new Error("Function not implemented.");
               }}
               sx={{ borderRadius: "8px" }}

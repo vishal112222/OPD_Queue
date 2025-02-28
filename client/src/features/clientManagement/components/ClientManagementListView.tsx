@@ -1,15 +1,22 @@
-import React, { useState } from 'react'
-import EnhancedTable from '../../../common/ui/EnhancedTable'
-import { useDispatch, useSelector } from 'react-redux'
-import { Delete, Edit } from '@mui/icons-material'
-import { IconButton, Switch, Tooltip, Typography } from '@mui/material'
-import Pagination from '../../../common/ui/Pagination'
-import useClientManagementTable from '../hooks/useClientManagementTable'
-import { deleteClient, setCurrentPage, setEditingClient } from '../../../redux/clientManagementSlice'
-import { openEditClientModal } from '../../../redux/EditClientSlice'
-import { closeDeleteModal, openDeleteModal } from '../../../redux/DeleteClientModalSlice'
-import DeleteClientModal from './DeleteClientModal'
-import { RootState } from '../../../redux/store'
+import React, { useState } from "react";
+import EnhancedTable from "../../../common/ui/EnhancedTable";
+import { useDispatch, useSelector } from "react-redux";
+import { Delete, Edit } from "@mui/icons-material";
+import { IconButton, Switch, Tooltip } from "@mui/material";
+import Pagination from "../../../common/ui/Pagination";
+import useClientManagementTable from "../hooks/useClientManagementTable";
+import {
+  deleteClient,
+  setCurrentPage,
+  setEditingClient,
+} from "../../../redux/clientManagementSlice";
+import { openEditClientModal } from "../../../redux/EditClientSlice";
+import {
+  closeDeleteModal,
+  openDeleteModal,
+} from "../../../redux/DeleteClientModalSlice";
+import DeleteClientModal from "./DeleteClientModal";
+import { RootState } from "../../../redux/store";
 
 interface Client {
   id: number;
@@ -25,8 +32,11 @@ interface Client {
 
 const ClientMangementListView: React.FC = () => {
   const dispatch = useDispatch();
-  const { currentPageData, totalPages, currentPage, rowsPerPage, clients } = useClientManagementTable();
-  const isDeleteModalOpen = useSelector((state: RootState) => state.clientDeleteModal.isDeleteModalOpen);
+  const { currentPageData, totalPages, currentPage, rowsPerPage, clients } =
+    useClientManagementTable();
+  const isDeleteModalOpen = useSelector(
+    (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
+  );
   // const clientIdToDelete = useSelector((state: RootState) => state.clientManagement.clients);
   // console.log("clientIdToDelete", clientIdToDelete)
 
@@ -34,8 +44,8 @@ const ClientMangementListView: React.FC = () => {
 
   const handleEditClient = (client: Client) => {
     console.log("This is client from the handleEditClient", client);
-    dispatch(setEditingClient(client));  // Save client to state
-    dispatch(openEditClientModal());   // Open modal
+    dispatch(setEditingClient(client)); // Save client to state
+    dispatch(openEditClientModal()); // Open modal
   };
 
   const handleDeleteClient = (clientId: number) => {
@@ -52,7 +62,7 @@ const ClientMangementListView: React.FC = () => {
     {
       key: "clientStatus",
       header: "Status",
-      render: (_, row) => (
+      render: (_: number, row: Client) => (
         <Tooltip title={row.clientStatus}>
           <Switch
             checked={row.clientStatus === "Active"}
@@ -72,20 +82,22 @@ const ClientMangementListView: React.FC = () => {
     {
       key: "actions",
       header: "Actions",
-      render: (_, row) => (
+      render: (_: number, row: Client) => (
         <>
           <IconButton onClick={() => handleEditClient(row)}>
             <Edit />
           </IconButton>
-          <IconButton onClick={() => {
-            handleDeleteClient(row.id);
-          }}>
-            <Delete color='error' />
+          <IconButton
+            onClick={() => {
+              handleDeleteClient(row.id);
+            }}
+          >
+            <Delete color="error" />
           </IconButton>
         </>
       ),
     },
-  ]
+  ];
 
   return (
     <div style={{ marginTop: "20px" }}>
@@ -106,12 +118,13 @@ const ClientMangementListView: React.FC = () => {
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
         clientId={selectedClientId}
-        onDelete={() => {dispatch(deleteClient(selectedClientId));
+        onDelete={() => {
+          dispatch(deleteClient(selectedClientId));
           dispatch(closeDeleteModal());
         }}
       />
     </div>
-  )
-}
+  );
+};
 
 export default ClientMangementListView;

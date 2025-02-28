@@ -29,7 +29,6 @@ const Confirmation = ({ onClose }) => {
             onClick={async () => {
               // await sendEmailAndNavigate();
               dispatch(setOpenConfirmationModal(false)); // Closes the modal
-              navigation();
             }}
           >
             Got it

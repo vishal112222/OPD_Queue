@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Typography } from "@mui/material";
 import styles from "./Login.module.css";
@@ -6,18 +5,16 @@ import logo from "../../common/assets/logo.png";
 import Signin_image from "../../common/assets/Signin-image.png";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useSelector } from "react-redux";
-import { RootState } from "../../redux/store";
+
 import useLogin from "./useLogin"; // Import the custom hook
 
 const Login = () => {
-  const navigate = useNavigate();
+ 
   const { username, password, message, showPassword, handleChange, handlePasswordVisibility, handleSubmit } =
     useLogin();
-  const userMenu = useSelector((state: RootState) => state.login.userMenu);
+  // const userMenu = useSelector((state: RootState) => state.login.userMenu);
   // const isAuthenticated = useSelector((state: RootState) => state.login.isAuthenticated);
   // const handleSubmit = () => {
-  //  console.log("Crazy Rajdeep");
 
   // };
   return (

@@ -1,11 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { setUsername, setPassword, setMessage, togglePasswordVisibility, resetLoginState, setLoginDetails, resetLoginDetails, updateLoginDetails, setAuthDetails } from '../../redux/loginSlice';
-import axios from 'axios';
-import { toast } from 'react-toastify';
-import { useState, useEffect } from "react";
-import { getUsers } from "../api/user";
-import useAxios from "../api/useAxios";
+import { setUsername, setPassword, setMessage, togglePasswordVisibility, setAuthDetails } from '../../redux/loginSlice';
 
 const useLogin = () => {
   const dispatch = useDispatch();

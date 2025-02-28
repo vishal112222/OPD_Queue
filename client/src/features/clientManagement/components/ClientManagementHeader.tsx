@@ -1,4 +1,3 @@
-import React, { useState } from 'react'
 import styles from '../ClientManagement.module.css'
 import PrimaryButton from '../../../common/ui/PrimaryButton'
 import SearchBar from '../../../common/ui/SearchBar'

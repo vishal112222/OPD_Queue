@@ -1,4 +1,3 @@
-import React from "react";
 import { Snackbar, Alert } from "@mui/material";
 
 const ToastNotification = ({ open, onClose, message, severity }: { open: boolean; onClose: () => void; message: string; severity: "success" | "error" | "warning" | "info" }) => (
