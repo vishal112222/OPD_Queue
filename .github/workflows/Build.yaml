@@ -2,9 +2,9 @@ name: Deploy to Production
 
 on:
   workflow_dispatch:
-  # push:
-  #   branches:
-  #     - main
+  push:
+    branches:
+      - main
 
 jobs:
 
@@ -45,6 +45,10 @@ jobs:
               ###### Copy server files
               echo "copying /server/dist"
               scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@13.126.133.4:/home/ubuntu/server/dist
+
+              echo "copying /server/.env"
+              scp -o StrictHostKeyChecking=no -r ./server/.env ubuntu@13.126.133.4:/home/ubuntu/server/.env
+              
               ###### echo "copying /server/node_modules"
               ###### scp -o StrictHostKeyChecking=no -r ./server/node_modules ubuntu@13.126.133.4:/home/ubuntu/server/node_modules
               echo "copying /server/package.json"
