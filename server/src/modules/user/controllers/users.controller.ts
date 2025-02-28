@@ -1,7 +1,7 @@
 import { Controller, Post, Get, Param, Body, UseGuards } from "@nestjs/common";
 import { UserService } from "../services/user.service";
 import { User } from "../models/user.model";
-import { UserDto } from "../dtos/UserDto";
+import { UserDto } from "../dtos/User.dto";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 
 @Controller("users") // This sets the base route for the controller

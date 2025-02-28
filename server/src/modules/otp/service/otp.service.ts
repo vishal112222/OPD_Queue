@@ -1,7 +1,8 @@
 import { Injectable, BadRequestException } from "@nestjs/common";
+import { BaseService } from "src/core/service/base.service";
 
 @Injectable()
-export class OtpService {
+export class OtpService extends BaseService {
   private otpStore = new Map<string, string>(); // Replace with DB/Redis in production
 
   generateOtp(userId: string): string {

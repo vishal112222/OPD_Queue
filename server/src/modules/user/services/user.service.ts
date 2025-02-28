@@ -2,7 +2,7 @@ import { Injectable, Inject } from "@nestjs/common";
 import { IUserDAO } from "../dao/user-dao.interface";
 import { User } from "../models/user.model";
 import { DATABASE_CONSTANTS } from "../../../core/database/constant";
-import { UserDto } from "../dtos/UserDto";
+import { UserDto } from "../dtos/User.dto";
 import { UserServiceInterface } from "./user.interface";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";

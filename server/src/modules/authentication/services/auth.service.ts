@@ -7,7 +7,7 @@ import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Transactional } from "../../../core/decorators/transaction-decorator";
 import { TenantDAO } from "../dao/tenant.dao";
-import { UserDto } from "src/modules/user/dtos/UserDto";
+import { UserDto } from "src/modules/user/dtos/User.dto";
 import { Tenant } from "../model/tenant.models";
 import { UserService } from "src/modules/user/services/user.service";
 import { PasswordHashingService } from "./password-hasing.service";

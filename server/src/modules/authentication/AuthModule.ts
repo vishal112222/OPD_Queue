@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
-import { UserDAO } from "../user/dao/UserDao";
+import { UserDAO } from "../user/dao/User.dao";
 import { RoleDAO } from "../../core/dao/role.dao";
 import { AuthService } from "./services/auth.service";
 import { RoleService } from "../../core/service/role.service";
