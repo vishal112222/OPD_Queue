@@ -13,6 +13,7 @@ import { UserService } from "src/modules/user/services/user.service";
 import { PasswordHashingService } from "./password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
 import { User } from "src/modules/user/models/user.model";
+import { LoginResponseDto } from "../dto/login-response.dto";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -68,7 +69,7 @@ export class AuthService extends BaseService {
   }
 
   @Transactional()
-  async register(userData: Partial<Tenant>): Promise<Tenant> {
+  async register(userData: Partial<Tenant>): Promise<LoginResponseDto> {
     const existingUser = await this.tenantDAO.findByEmail(userData.tenantEmail);
     if (existingUser) {
       throw new Error("User with this email already exists");
@@ -80,19 +81,32 @@ export class AuthService extends BaseService {
       );
     }
 
-    const userResponse: Tenant = await this.tenantDAO.create(userData);
+    if (!userData.status) {
+      userData.status = "inActive"
+    }
 
-    const userCreate: UserDto = {
-      username: "SuperAdmin",
-      email: userResponse.tenantEmail,
-      password: userResponse.password,
-      firstName: userResponse.tenantName,
-      lastName: userResponse.tenantName,
-      role: "SuperAdmin",
-      tenantId: userResponse._id as string,
-    };
+    const response = await this.tenantDAO.create(userData);
 
-    await this.userService.createSuperAdmin(userCreate);
+    // const userCreate: UserDto = {
+    //   username: "SuperAdmin",
+    //   email: userResponse.tenantEmail,
+    //   password: userResponse.password,
+    //   firstName: userResponse.tenantName,
+    //   lastName: userResponse.tenantName,
+    //   role: "SuperAdmin",
+    //   tenantId: userResponse._id as string,
+    // };
+
+    // await this.userService.createSuperAdmin(userCreate);
+
+    const userResponse = {
+      "success": true,
+      "message": "OTP sent to registered email and phone.",
+      "tenantId": response._id as string,
+      "emailOtpSent": true,
+      "phoneOtpSent": true,
+      "nextStep": "VERIFY_OTP"
+    }
     return userResponse;
-  }x
+  }
 }

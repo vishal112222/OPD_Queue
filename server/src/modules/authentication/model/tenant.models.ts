@@ -23,6 +23,12 @@ export class Tenant extends BaseModel {
 
   @Prop({ required: true })
   status: string;
+
+  @Prop({ required: true })
+  tenantPhoneCountryCode: number;
+
+  @Prop({ required: true })
+  tenantPhone: number;
 }
 
 export const TenantSchema = SchemaFactory.createForClass(Tenant);

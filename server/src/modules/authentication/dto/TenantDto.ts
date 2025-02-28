@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsOptional, MinLength } from "class-validator";
+import { IsString, IsEmail, IsOptional, MinLength, IsNumber } from "class-validator";
 import { ObjectId } from "mongoose";
 
 export class Tenant {
@@ -20,7 +20,7 @@ export class Tenant {
   createDtTime?: Date;
 
   @IsString()
-  status: string;
+  status?: string;
 
   @IsOptional()
   updateDtTime?: Date;
@@ -30,4 +30,10 @@ export class Tenant {
 
   @IsOptional()
   _id: ObjectId;
+
+  @IsNumber()
+  tenantPhoneCountryCode: number
+
+  @IsNumber()
+  tenantPhone: number
 }

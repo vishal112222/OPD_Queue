@@ -4,6 +4,7 @@ import { AppModule } from "./app.module";
 import { AllExceptionsFilter } from "./core/filters/exceptionloggingfilter";
 import { HttpErrorFilter } from "./core/filters/httperrorfilter";
 import { DatabaseExceptionFilter } from "./core/filters/database-exception.filter";
+import cookieParser from "cookie-parser";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -23,6 +24,7 @@ async function bootstrap() {
     new HttpErrorFilter(),
     new DatabaseExceptionFilter(),
   );
+  app.use(cookieParser());
   Logger.log(`Backend is running on: http://localhost:${process.env.PORT}`);
   console.log("NestJS application started successfully.");
   console.log("process.env display", process.env);
