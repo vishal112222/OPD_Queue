@@ -13,13 +13,6 @@ interface DeleteUserModalProps {
 }
 
 function DeleteUserModal({ open, onClose, onDelete }: DeleteUserModalProps) {
-  //  const handleDeleteClick = () => {
-  //     if (selectedUserId !== null) {
-  //         handleDeleteUser(selectedUserId); // Delete the user with the given ID
-  //         console.log("User Delete clicked", selectedUserId);
-  //     }
-  //     onClose();  // Close the modal after the deletion
-  // };
 
   return (
     <div>
@@ -40,7 +33,7 @@ function DeleteUserModal({ open, onClose, onDelete }: DeleteUserModalProps) {
             <button onClick={onClose} className={styles.cancelButton}>
               Cancel
             </button>
-            <PrimaryButton className={styles.deleteButton} onClick={onDelete}>
+            <PrimaryButton className={styles.deleteButton} onClick={() => onDelete}>
               Delete
             </PrimaryButton>
           </div>

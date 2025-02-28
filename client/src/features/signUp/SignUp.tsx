@@ -27,11 +27,11 @@ const Signup = () => {
     dispatch(generateCaptcha());
   }, [dispatch]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    dispatch(updateField({ name, value }));
-    dispatch(validateField({ name, value }));
-  };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const { name, value } = e.target;
+  dispatch(updateField({ name, value }));
+  dispatch(validateField({ name, value }));
+};
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

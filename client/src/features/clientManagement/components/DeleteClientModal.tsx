@@ -11,13 +11,7 @@ interface DeleteClientModalProps {
     onDelete: (clientId: number) => void;
 }
 
-function DeleteClientModal({ open, onClose, clientId, onDelete }: DeleteClientModalProps) {
-    // const handleDelete = () => {
-    //     if (clientId !== null) {
-    //       onDelete(clientId); // Pass clientId to onDelete when Delete is clicked
-    //     }
-    //   };
-    console.log("Client ID", clientId);
+function DeleteClientModal({ open, onClose, onDelete }: DeleteClientModalProps) {
     return (
         <div>
             <Modal
@@ -37,7 +31,7 @@ function DeleteClientModal({ open, onClose, clientId, onDelete }: DeleteClientMo
                         <button onClick={onClose} className={styles.cancelButton}>
                             Cancel
                         </button>
-                        <PrimaryButton className={styles.deleteButton} onClick={onDelete}>
+                        <PrimaryButton className={styles.deleteButton} onClick={() => onDelete}>
                             Delete
                         </PrimaryButton>
                     </div>

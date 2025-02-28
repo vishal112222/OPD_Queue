@@ -5,7 +5,7 @@ import { setOpenConfirmationModal} from '../../redux/confirmPhoneSlice'; // Veri
 
 // import { navigation } from './useConfirmation';
 
-const Confirmation = ({ onClose }) => {
+const Confirmation = ({ onClose }: { onClose: () => void }) => {
   const dispatch = useDispatch();
 
   return (

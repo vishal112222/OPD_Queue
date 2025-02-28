@@ -11,7 +11,7 @@ const ProjectManagement = () => {
         {
             key: 'name',
             header: 'Name',
-            render: (value, row) => (
+            render: (value:any, row:any) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     {row.icon} {/* This would be your cart/energy/bank icon */}
                     {value}
@@ -25,7 +25,7 @@ const ProjectManagement = () => {
         {
             key: 'status',
             header: 'Status',
-            render: (value) => (
+            render: (value:any) => (
                 <span style={{ color: value === 'active' ? 'green' : 'red' }}>
                     {value}
                 </span>

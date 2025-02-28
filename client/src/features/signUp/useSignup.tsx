@@ -106,9 +106,8 @@ const useSignup = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Final validation before submitting
     Object.keys(formData).forEach((field) => {
-      validateField(field, formData[field as keyof FormData]);
+      validateField(field, formData[field as keyof FormData] ?? ""); 
     });
 
     if (!Object.values(validation).every((valid) => valid)) {

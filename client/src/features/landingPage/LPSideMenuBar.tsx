@@ -18,7 +18,7 @@ const LPSideMenuBar: React.FC = () => {
     isCollapsed,
     menuItems,
     handleToggleSidebar,
-    selectedMenuItem,
+    // selectedMenuItem,
   } = useLPSideMenuBar();
   console.log('These are the imported menuItems', menuItems);
   
@@ -27,7 +27,7 @@ const LPSideMenuBar: React.FC = () => {
       <div className={styles.menuList}>
         {menuItems.map((item) => {
           const Icon = iconMap[item.icon];
-          const isActive = selectedMenuItem === item.label;
+          // const isActive = selectedMenuItem === item.label;
           return (
             <NavLink
               key={item.label}

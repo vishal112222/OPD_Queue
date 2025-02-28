@@ -60,7 +60,7 @@ const UserFilter = () => {
         <ToggleButtonGroup
           value={viewMode}
           exclusive
-          onChange={( newView) => {
+          onChange={(_, newView) => {
             if (newView !== null) {
               dispatch(setViewMode(newView));
             }

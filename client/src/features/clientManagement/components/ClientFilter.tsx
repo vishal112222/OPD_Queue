@@ -69,7 +69,7 @@ const ClientFilter = () => {
         <ToggleButtonGroup
           value={viewMode}
           exclusive
-          onChange={(newView) => {
+          onChange={(_, newView) => {
             if (newView !== null) {
               console.log("View Mode Changed to: ", newView);
               dispatch(setViewMode(newView));

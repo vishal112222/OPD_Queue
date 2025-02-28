@@ -37,15 +37,13 @@ const ClientMangementListView: React.FC = () => {
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
   );
-  // const clientIdToDelete = useSelector((state: RootState) => state.clientManagement.clients);
-  // console.log("clientIdToDelete", clientIdToDelete)
 
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
 
   const handleEditClient = (client: Client) => {
     console.log("This is client from the handleEditClient", client);
-    dispatch(setEditingClient(client)); // Save client to state
-    dispatch(openEditClientModal()); // Open modal
+    dispatch(setEditingClient(client)); 
+    dispatch(openEditClientModal()); 
   };
 
   const handleDeleteClient = (clientId: number) => {
@@ -117,10 +115,12 @@ const ClientMangementListView: React.FC = () => {
       <DeleteClientModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        clientId={selectedClientId}
+        clientId={selectedClientId ?? 0}
         onDelete={() => {
-          dispatch(deleteClient(selectedClientId));
-          dispatch(closeDeleteModal());
+          if (selectedClientId) {
+            dispatch(deleteClient(selectedClientId));
+            dispatch(closeDeleteModal());
+          }
         }}
       />
     </div>

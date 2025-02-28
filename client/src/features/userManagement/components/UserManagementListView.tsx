@@ -44,7 +44,7 @@ const UserManagementListView: React.FC = () => {
       {
         key: "status",
         header: "Status",
-        render: (_, row) => (
+        render: (_:number, row:User) => (
           <Tooltip title={row.status}>
             <Switch
           checked={row.status === "Active"}
@@ -64,7 +64,7 @@ const UserManagementListView: React.FC = () => {
       {
           key: "actions",
           header: "Actions",
-          render: (_: any, row : any) => {
+          render: (_:number, row:User) => {
             console.log("Row inside render function:", row);
             return (
                 <>

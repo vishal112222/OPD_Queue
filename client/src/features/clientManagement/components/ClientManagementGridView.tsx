@@ -1,8 +1,8 @@
 import { Box, Card, CardActions, CardContent, Grid, IconButton, Menu, MenuItem, Switch, Typography } from '@mui/material'
+import { MoreVert as MoreVertIcon, Edit, Delete } from "@mui/icons-material";
 import React, { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
-import { MoreVert as MoreVertIcon, Edit, Delete } from "@mui/icons-material";
 import { deleteClient, setEditingClient } from '../../../redux/clientManagementSlice';
 import { openEditClientModal } from '../../../redux/EditClientSlice';
 import DeleteClientModal from './DeleteClientModal';
@@ -54,17 +54,6 @@ const ClientManagementGridView = () => {
         handleMenuClose();
     };
 
-    // const handleConfirmDelete = () => {
-    //     if (selectedClientId) {
-    //         dispatch(deleteClient(selectedClientId));
-    //         dispatch(closeDeleteModal());
-    //     }
-    // };
-
-    // const handleCancelDelete = () => {
-    //     dispatch(closeDeleteModal());
-    // };
-
     return (
         <Grid container spacing={2} sx={{ mt: 2 }}>
             {filteredRows.map((row) => (
@@ -113,10 +102,12 @@ const ClientManagementGridView = () => {
             <DeleteClientModal
                 open={isDeleteModalOpen}
                 onClose={() => dispatch(closeDeleteModal())}
-                clientId={selectedClientId}
+                clientId={selectedClientId ?? 0}
                 onDelete={() => {
-                    dispatch(deleteClient(selectedClientId));
-                    dispatch(closeDeleteModal());
+                    if (selectedClientId !== null) { // Ensure not null before dispatching
+                        dispatch(deleteClient(selectedClientId));
+                        dispatch(closeDeleteModal());
+                    }
                 }}
             />
         </Grid>
