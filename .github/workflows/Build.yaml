@@ -8,15 +8,12 @@ on:
 
 jobs:
 
-  checkout-code:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
 
-  build:
-    runs-on: ubuntu-latest
-    steps:
       - name: Deploy .env file from GitHub Secrets
         run: | 
          echo "${{ secrets.ENV_FILE }}" >> server/.env
@@ -29,17 +26,12 @@ jobs:
           chmod +x scripts/build.sh
           ./scripts/build.sh
 
-  SSH:
-    runs-on: ubuntu-latest
-    steps:
       - name: Set up SSH
         uses: webfactory/ssh-agent@v0.5.3
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
           
-  Moving-artifact:
-    runs-on: ubuntu-latest
-    steps:
+
       - name: Copying Artifact to Server 
         run: | 
             ./scripts/deploy.sh
