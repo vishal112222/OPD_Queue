@@ -134,4 +134,25 @@ export class AuthService extends BaseService {
       }
     }
   }
+
+  async resendOTP(tenantId: string, otp: string )
+  {
+    const responseOtp = this.otpService.reSendOtp(tenantId, otp);
+
+    const tenant = await this.tenantDAO.findById(tenantId,"primary");
+    if (!tenant) {
+      throw new NotFoundException("Tenant not found");
+    }
+    if(responseOtp)
+    {
+      return {
+        "success": true,
+        "message": "OTP resent succesfully",
+        "tenantId": tenant._id as string,
+        "emailOtpSent": true,
+        "phoneOtpSent": true,
+        "nextStep": "VERIFY_OTP"
+      }
+    }
+  }
 }
