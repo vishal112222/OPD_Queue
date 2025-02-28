@@ -14,17 +14,17 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v2
 
-      - name: Deploy .env file from GitHub Secrets
-        run: | 
-         echo "${{ secrets.ENV_FILE }}" >> server/.env
-         cd server
-         pwd
-         ls -a
+      # - name: Deploy .env file from GitHub Secrets
+      #   run: | 
+      #    echo "${{ secrets.ENV_FILE }}" >> server/.env
+      #    cd server
+      #    pwd
+      #    ls -a
           
-      - name: Install Dependencies
-        run: |
-          chmod +x scripts/build.sh
-          ./scripts/build.sh
+      # - name: Install Dependencies
+      #   run: |
+      #     chmod +x scripts/build.sh
+      #     ./scripts/build.sh
 
       - name: Set up SSH
         uses: webfactory/ssh-agent@v0.5.3
@@ -34,6 +34,7 @@ jobs:
 
       - name: Copying Artifact to Server 
         run: | 
+            chmod +x ./scripts/deploy.sh
             ./scripts/deploy.sh
             # scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
             # echo "Connected to the server!"
