@@ -5,9 +5,7 @@ set -e
 echo "🚀 Starting Build Process..."
 
 # Build React frontend
-pwd
-ls -a
-
+echo "Building CLient"
 cd client
 # rm -rf build
 npm install
