@@ -13,6 +13,7 @@ import { AuthService } from "../services/auth.service";
 import { JwtAuthGuard } from "../../../core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../../../core/guards/permissions.guards";
 import { Tenant } from "../dto/TenantDto";
+import { verifyOtpDTO } from "../dto/verify-otp.dto";
 
 interface Response extends ExpressResponse {
   cookie(name: string, value: string, options?: any): this;
@@ -24,16 +25,16 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post("login")
-  async login(@Body() loginDto: { email: string; password: string },
+  async login(@Body() loginDto: { userEmail: string; password: string },
   @Res({ passthrough: true }) response: Response) {
     const user = await this.authService.validateUser(
-      loginDto.email,
+      loginDto.userEmail,
       loginDto.password,
     );
     if (!user) {
       throw new UnauthorizedException("Invalid credentials");
     }
-    const { access_token, user: userDetails } = await this.authService.login(user);
+    const { access_token, user: userDetails, sucess, message,menuItem } = await this.authService.login(user);
     
     // Set JWT in HTTP-only cookie
     response.cookie('Authentication', access_token, {
@@ -44,7 +45,7 @@ export class AuthController {
     });
     
     // Return user details (but not the token)
-    return { user: userDetails };
+    return { sucess,message,user: userDetails,menuItem };
   }
 
   @Post("register")
@@ -67,8 +68,18 @@ export class AuthController {
   @Post('logout')
   logout(@Res({ passthrough: true }) response: Response) {
     response.clearCookie('Authentication');
-    return { message: 'Logged out successfully' };
+    return { sucess: true,message: 'Logged out successfully',nextStep:"LOGIN" };
   }
 
- 
+  @Post('verify-otp')
+  @UseGuards(PermissionsGuard)
+  async verifyOtp(@Body() verifyDto: verifyOtpDTO)
+  {
+    const tenant = await this.authService.otpVerify(
+      verifyDto.tenantId,
+      verifyDto.phoneOtp,
+    );
+
+    return tenant;
+  }
 }

@@ -23,6 +23,9 @@ export class User extends BaseModel {
 
   @Prop({ required: true })
   public tenantId: string;
+
+  @Prop({ required: true })
+  public status: string;
 }
 
 export type UserDocument = User & Document;

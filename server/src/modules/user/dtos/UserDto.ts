@@ -46,4 +46,7 @@ export class UserDto {
 
   @IsOptional()
   tenantId?: string;
+
+  @IsOptional()
+  status: string;
 }

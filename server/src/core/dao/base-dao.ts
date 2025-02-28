@@ -2,7 +2,7 @@
 import { BaseDAOInterface, UpdateData } from "./base-dao-interface";
 import { CheckReferentialIntegrity } from "../decorators/referential-integrity-decorator";
 import { Injectable } from "@nestjs/common";
-import { Model, Document, ClientSession, FilterQuery } from "mongoose";
+import mongoose, { Model, Document, ClientSession, FilterQuery } from "mongoose";
 import { TransactionContext } from "../database/transaction-context";
 import { TenantContextService } from "../tenant/tenant-context.service";
 
@@ -109,8 +109,10 @@ export abstract class BaseDAO<T extends Document>
     readPreference: "primary" | "secondary" = "primary",
     session?: ClientSession,
   ): Promise<T | null> {
+
+    const objectId = new mongoose.Types.ObjectId(id);
     return await this.model
-      .findById(id)
+      .findById(objectId)
       .read(readPreference)
       .session(session)
       .exec();

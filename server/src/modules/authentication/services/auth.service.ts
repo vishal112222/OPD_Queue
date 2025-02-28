@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { Injectable, Inject } from "@nestjs/common";
+import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { DATABASE_CONSTANTS } from "../../../core/database/constant";
 import { BaseService } from "../../../core/service/base.service";
@@ -14,6 +14,8 @@ import { PasswordHashingService } from "./password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
 import { User } from "src/modules/user/models/user.model";
 import { LoginResponseDto } from "../dto/login-response.dto";
+import { OtpService } from "src/modules/otp/service/otp.service";
+import { throwError } from "rxjs";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -25,6 +27,7 @@ export class AuthService extends BaseService {
     private readonly jwtService: JwtService,
     private readonly passwordHashingService: PasswordHashingService,
     private readonly roleService: RoleService,
+    private readonly otpService: OtpService
   ) {
     super(connection);
   }
@@ -57,6 +60,8 @@ export class AuthService extends BaseService {
     }));
     
     return {
+      sucess: true,
+      message: "Login successful.",
       access_token: this.jwtService.sign(payload),
       user: {
         id: user._id,
@@ -64,7 +69,7 @@ export class AuthService extends BaseService {
         role: user.role,
         tenantId: user.tenantId
       },
-      mappedMenuItems: mappedMenuItems
+      menuItem: mappedMenuItems
     };
   }
 
@@ -87,17 +92,18 @@ export class AuthService extends BaseService {
 
     const response = await this.tenantDAO.create(userData);
 
-    // const userCreate: UserDto = {
-    //   username: "SuperAdmin",
-    //   email: userResponse.tenantEmail,
-    //   password: userResponse.password,
-    //   firstName: userResponse.tenantName,
-    //   lastName: userResponse.tenantName,
-    //   role: "SuperAdmin",
-    //   tenantId: userResponse._id as string,
-    // };
+    const userCreate: UserDto = {
+      username: "SuperAdmin",
+      email: response.tenantEmail,
+      password: response.password,
+      firstName: response.tenantName,
+      lastName: response.tenantName,
+      role: "SuperAdmin",
+      tenantId: response._id as string,
+      status: response.tenantName
+    };
 
-    // await this.userService.createSuperAdmin(userCreate);
+    await this.userService.createSuperAdmin(userCreate);
 
     const userResponse = {
       "success": true,
@@ -108,5 +114,24 @@ export class AuthService extends BaseService {
       "nextStep": "VERIFY_OTP"
     }
     return userResponse;
+  }
+
+  async otpVerify(tenantId: string, otp: string )
+  {
+    const responseOtp = this.otpService.verifyOtp(tenantId, otp);
+
+    const tenant = await this.tenantDAO.findById(tenantId,"primary");
+    if (!tenant) {
+      throw new NotFoundException("Tenant not found");
+    }
+    if(responseOtp)
+    {
+      return {
+        "success": true,
+        "message": "OTP verified, Check email for Login credentials.",
+        "tenantId": tenant._id as string,
+        "nextStep": "UPDATE_PASSWORD"
+      }
+    }
   }
 }
