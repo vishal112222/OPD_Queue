@@ -7,12 +7,13 @@ on:
       - main
 
 jobs:
-  build-and-deploy:
+
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
-        
+
       - name: Deploy .env file from GitHub Secrets
         run: | 
          echo "${{ secrets.ENV_FILE }}" >> server/.env
@@ -29,11 +30,12 @@ jobs:
         uses: webfactory/ssh-agent@v0.5.3
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
-  
-      
+          
+
       - name: Copying Artifact to Server 
-        run: |
-            scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
-            echo "Connected to the server!"
-            ls
+        run: | 
+            ./scripts/deploy.sh
+            # scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
+            # echo "Connected to the server!"
+            # ls
       
