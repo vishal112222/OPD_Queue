@@ -42,8 +42,8 @@ jobs:
           
               # Copy server files
               scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@13.126.133.4:/home/ubuntu/server/dist
-              scp -o StrictHostKeyChecking=no ./server/package.json ubuntu@13.126.133.4:/home/ubuntu/server/package.json
               scp -o StrictHostKeyChecking=no -r ./server/node_modules ubuntu@13.126.133.4:/home/ubuntu/server/node_modules
+              scp -o StrictHostKeyChecking=no ./server/package.json ubuntu@13.126.133.4:/home/ubuntu/server/package.json
               scp -o StrictHostKeyChecking=no ./server/pm2.config.js ubuntu@13.126.133.4:/home/ubuntu/server/pm2.config.js
               
               # Copy client files
