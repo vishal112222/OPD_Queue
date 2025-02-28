@@ -13,6 +13,7 @@ npm install
 cd /home/ubuntu/client
 npm install 
 
+mv -f nginx.conf /etc/nginx/sites-enabled/default
 
 # # Restart backend and nginx
 # ssh user@prod-server << 'EOF'
