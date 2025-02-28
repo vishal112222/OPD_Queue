@@ -1,0 +1,25 @@
+.headerContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rightSection {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.createQstnrbutton {
+
+  min-height: 40px !important;  
+  width: 250px !important;
+  
+}
+.createQstnrsearchBar .MuiOutlinedInput-root {
+  height: 10px !important;
+}
+.createQstnrsearchBar .MuiInputBase-input {
+  padding: 12px 14px; 
+}
+  
