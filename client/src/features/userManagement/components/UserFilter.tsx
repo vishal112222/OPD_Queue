@@ -1,4 +1,4 @@
-import React from "react";
+
 import { Button, Stack } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import {
@@ -60,7 +60,7 @@ const UserFilter = () => {
         <ToggleButtonGroup
           value={viewMode}
           exclusive
-          onChange={(event, newView) => {
+          onChange={( newView) => {
             if (newView !== null) {
               dispatch(setViewMode(newView));
             }

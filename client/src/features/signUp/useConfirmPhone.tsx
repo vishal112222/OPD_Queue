@@ -6,7 +6,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../../redux/store';
 import {
   setOtp,
-  setAttempts,
   setErrorMessage,
   setTimer,
   setIsResendDisabled,

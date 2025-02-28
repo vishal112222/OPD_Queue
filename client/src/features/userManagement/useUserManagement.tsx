@@ -28,7 +28,6 @@ export const useUserManagement = () => {
     };
 
     const handleViewChange = (
-        event: React.MouseEvent<HTMLElement>,
         newViewMode: "list" | "grid" | null
     ) => {
         if (newViewMode) {

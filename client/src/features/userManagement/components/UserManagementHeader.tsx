@@ -11,7 +11,7 @@ import EditUser from "./EditUser";
 const UserManagementHeader = () => {
   const dispatch = useDispatch();
   const search = useSelector((state: RootState) => state.userManagement.search);
-  const { handleAddNewUserClick, handleAddNewUserClose } = useUserManagement();
+  const { handleAddNewUserClick } = useUserManagement();
 
   return (
     <div>

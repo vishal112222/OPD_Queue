@@ -1,16 +1,10 @@
-import React, { useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { RootState, AppDispatch } from '../../redux/store';
+import {  useDispatch } from 'react-redux';
+import {  AppDispatch } from '../../redux/store';
 import { useNavigate } from 'react-router-dom';
 import styles from './ConfirmPhone.module.css';
 import {
-  setOtp,
-  setAttempts,
-  setErrorMessage,
-  setTimer,
-  setIsResendDisabled,
   setOpenConfirmationModal,
-  setActiveStep,
+
 } from '../../redux/confirmPhoneSlice';
 import logo from '../../common/assets/logo.png';
 import useConfirmPhone from './useConfirmPhone';
@@ -26,7 +20,6 @@ const ConfirmPhone = () => {
   const {
     otp,
     isOtpComplete,
-    attempts,
     errorMessage,
     timer,
     isResendDisabled,

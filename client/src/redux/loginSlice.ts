@@ -89,7 +89,7 @@ const loginSlice = createSlice({
     },
 
     setAuthDetails: (state, action: PayloadAction<AuthState>) => {
-      const { user, token, allowedMenuItems, isAuthenticated } = action.payload;
+      const { user, allowedMenuItems, isAuthenticated } = action.payload;
       console.log("action.payload", action.payload);
       state.user = {
         email: user?.id || "",

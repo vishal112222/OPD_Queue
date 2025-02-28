@@ -1,14 +1,12 @@
-import React from 'react';
 import Correct from '../../common/assets/correct.png'; // Ensure this image path is correct
 import styles from './Confirmation.module.css';
 import { useDispatch } from 'react-redux';
 import { setOpenConfirmationModal} from '../../redux/confirmPhoneSlice'; // Verify action exists
-import { useConfirmation } from './useConfirmation';
+
 // import { navigation } from './useConfirmation';
 
 const Confirmation = ({ onClose }) => {
   const dispatch = useDispatch();
-  const { sendEmailAndNavigate } = useConfirmation();
 
   return (
     <div className={styles["main-container"]}>

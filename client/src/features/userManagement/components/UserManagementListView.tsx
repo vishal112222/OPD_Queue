@@ -1,14 +1,13 @@
 import React from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { setCurrentPage, setEditingUser, deleteUser } from "../../../redux/userManagementSlice";
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import { Edit, Delete } from "@mui/icons-material";
 import { IconButton, Switch, Tooltip } from "@mui/material";
-import DeleteUserModal from "./DeleteUserModal";
-import { RootState } from "../../../redux/store";
+
 
 interface User {
   id: number;
@@ -23,8 +22,6 @@ interface User {
 const UserManagementListView: React.FC = () => {
   const dispatch = useDispatch();
   const { currentPageData, totalPages, currentPage, rowsPerPage, users } = useUserManagementTable();
-  const isDeleteModalOpen = useSelector((state: RootState) => state.modal.isDeleteModalOpen);
-  // const selectedUser = useSelector((state: RootState) => state.userManagement.editingUser);
 
   const handleEditUser = (user: User) => {
       console.log("This is user from the handleEditUser", user);
@@ -67,7 +64,7 @@ const UserManagementListView: React.FC = () => {
       {
           key: "actions",
           header: "Actions",
-          render: (_, row) => {
+          render: (_: any, row : any) => {
             console.log("Row inside render function:", row);
             return (
                 <>

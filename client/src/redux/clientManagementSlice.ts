@@ -94,7 +94,7 @@ const clientManagementSlice = createSlice({
 // **🔹 Selector Function to Get Filtered Users**
 
 export const selectFilteredClients = (state: { clientManagement: ClientFilter }) => {
-    const { search, clientRole, clientStatus, currentPage, rowsPerPage, clients } = state.clientManagement;
+    const { search, clientRole, clientStatus,  clients } = state.clientManagement;
 
     return clients.filter((client) => {
         return (
