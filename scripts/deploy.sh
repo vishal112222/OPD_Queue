@@ -7,7 +7,6 @@ echo "🚀 Starting Deployment..."
 pwd 
 
 
-scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:/etc/nginx/sites-enabled/default
 
 # mkdir 
 # scp -o StrictHostKeyChecking=no  ubuntu@13.126.133.4:nginx.conf
