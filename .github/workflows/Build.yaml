@@ -31,33 +31,33 @@ jobs:
 
       - name: Copying Artifact to Server 
         run: | 
-              # set -e
+              set -e
              
-              # ###### Copy deploy script and Nginx config
-              # echo "copying deploy.sh"
-              # scp -o StrictHostKeyChecking=no ./scripts/deploy.sh ubuntu@13.126.133.4:deploy.sh
-              # echo "copying nginx.conf"
-              # scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
+              ###### Copy deploy script and Nginx config
+              echo "copying deploy.sh"
+              scp -o StrictHostKeyChecking=no ./scripts/deploy.sh ubuntu@13.126.133.4:deploy.sh
+              echo "copying nginx.conf"
+              scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
               
-              # ###### Create required directories on the server
-              # ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "mkdir -p /home/ubuntu/server /home/ubuntu/client"
+              ###### Create required directories on the server
+              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "mkdir -p /home/ubuntu/server /home/ubuntu/client"
           
-              # ###### Copy server files
-              # echo "copying /server/dist"
-              # scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@13.126.133.4:/home/ubuntu/server/dist
+              ###### Copy server files
+              echo "copying /server/dist"
+              scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@13.126.133.4:/home/ubuntu/server/dist
 
-              # echo "copying /server/.env"
-              # scp -o StrictHostKeyChecking=no -r ./server/.env ubuntu@13.126.133.4:/home/ubuntu/server/.env
+              echo "copying /server/.env"
+              scp -o StrictHostKeyChecking=no -r ./server/.env ubuntu@13.126.133.4:/home/ubuntu/server/.env
 
-              # echo "copying /server/tsconfig.json"
-              # scp -o StrictHostKeyChecking=no -r ./server/tsconfig.json ubuntu@13.126.133.4:/home/ubuntu/server/tsconfig.json
+              echo "copying /server/tsconfig.json"
+              scp -o StrictHostKeyChecking=no -r ./server/tsconfig.json ubuntu@13.126.133.4:/home/ubuntu/server/tsconfig.json
               
-              # ###### echo "copying /server/node_modules"
-              # ###### scp -o StrictHostKeyChecking=no -r ./server/node_modules ubuntu@13.126.133.4:/home/ubuntu/server/node_modules
-              # echo "copying /server/package.json"
-              # scp -o StrictHostKeyChecking=no ./server/package.json ubuntu@13.126.133.4:/home/ubuntu/server/package.json
-              # echo "copying /server/ecosystem.config.js"
-              # scp -o StrictHostKeyChecking=no ./server/ecosystem.config.js ubuntu@13.126.133.4:/home/ubuntu/server/ecosystem.config.js
+              ###### echo "copying /server/node_modules"
+              ###### scp -o StrictHostKeyChecking=no -r ./server/node_modules ubuntu@13.126.133.4:/home/ubuntu/server/node_modules
+              echo "copying /server/package.json"
+              scp -o StrictHostKeyChecking=no ./server/package.json ubuntu@13.126.133.4:/home/ubuntu/server/package.json
+              echo "copying /server/ecosystem.config.js"
+              scp -o StrictHostKeyChecking=no ./server/ecosystem.config.js ubuntu@13.126.133.4:/home/ubuntu/server/ecosystem.config.js
 
 
               cd client
