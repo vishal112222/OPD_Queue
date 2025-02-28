@@ -17,6 +17,7 @@ jobs:
         run: |
          pwd 
          echo "${{ secrets.ENV_FILE }}" >> server/.env
+         cd server
          ls -a
           
       - name: Install Dependencies
