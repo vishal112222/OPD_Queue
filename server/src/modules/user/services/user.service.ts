@@ -20,9 +20,6 @@ export class UserService extends BaseService implements UserServiceInterface {
   ) {
     super(connection);
   }
-  findByEmail(email: string): Promise<User | null> {
-    throw new Error(`Method not implemented.${email}`);
-  }
 
   @Transactional()
   async createUser(userData: UserDto): Promise<User> {

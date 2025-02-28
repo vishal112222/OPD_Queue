@@ -17,7 +17,7 @@ export class UsersController {
   // Endpoint to find a user by email
   @Get("email/:email")
   async getUserByEmail(@Param("email") email: string): Promise<User> {
-    return await this.userService.findByEmail(email);
+    return await this.userService.findUserByEmail(email);
   }
 
   @Post("createuser")

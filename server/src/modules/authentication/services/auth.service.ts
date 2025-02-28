@@ -155,4 +155,20 @@ export class AuthService extends BaseService {
       }
     }
   }
+
+  async forgotPassword(email: string )
+  {
+    const response = await this.userService.findUserByEmail(email);
+    if(!response)
+    {
+      throw new NotFoundException("Email Id not found");
+    }
+    else{
+      return {
+        "success": true,
+        "message": "Password reset link has been sent to your email.",
+        "nextStep": "LOGIN"
+      }
+    }
+  }
 }

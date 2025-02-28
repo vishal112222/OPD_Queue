@@ -88,13 +88,19 @@ export class AuthController {
   @UseGuards(PermissionsGuard)
   async resendOtp(@Body() verifyDto:resendOtpDTO)
   {
-
-    console.log("resendFor",verifyDto.resendFor)
     const tenant = await this.authService.resendOTP(
       verifyDto.tenantId,
       verifyDto.resendFor,
     );
 
     return tenant;
+  }
+
+  @Post('forgot-password')
+  @UseGuards(PermissionsGuard)
+  async forgotPassword(@Body("userEmail") userEmail:string)
+  {
+    const response = this.authService.forgotPassword(userEmail)
+    return response;
   }
 }
