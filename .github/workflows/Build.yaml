@@ -22,8 +22,9 @@ jobs:
         run: |
           chmod +x scripts/build.sh
           ./scripts/build.sh
-           ls /server/
-           ls /client/
+           pwd
+           ls 
+           ls client
 
       - name: Set up SSH
         uses: webfactory/ssh-agent@v0.5.3
