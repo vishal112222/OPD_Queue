@@ -14,10 +14,10 @@ jobs:
         uses: actions/checkout@v2
         
       - name: Deploy .env file from GitHub Secrets
-        run: |
-         pwd 
+        run: | 
          echo "${{ secrets.ENV_FILE }}" >> server/.env
          cd server
+         pwd
          ls -a
           
       - name: Install Dependencies
