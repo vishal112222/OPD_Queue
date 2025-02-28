@@ -34,7 +34,7 @@ jobs:
 
       - name: Copying Artifact to Server 
         run: | 
-              set -e
+              # set -e
               
               scp -o StrictHostKeyChecking=no ./scripts/deploy.sh ubuntu@13.126.133.4:deploy.sh
               scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
