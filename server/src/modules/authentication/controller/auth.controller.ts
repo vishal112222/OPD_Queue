@@ -4,20 +4,28 @@ import {
   Body,
   UseGuards,
   Request,
+  Res,
   Get,
   UnauthorizedException,
 } from "@nestjs/common";
+import { Response as ExpressResponse} from 'express'
 import { AuthService } from "../services/auth.service";
 import { JwtAuthGuard } from "../../../core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../../../core/guards/permissions.guards";
 import { Tenant } from "../dto/TenantDto";
+
+interface Response extends ExpressResponse {
+  cookie(name: string, value: string, options?: any): this;
+  clearCookie(name: string, options?: any): this;
+}
 
 @Controller("auth")
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post("login")
-  async login(@Body() loginDto: { email: string; password: string }) {
+  async login(@Body() loginDto: { email: string; password: string },
+  @Res({ passthrough: true }) response: Response) {
     const user = await this.authService.validateUser(
       loginDto.email,
       loginDto.password,
@@ -25,7 +33,18 @@ export class AuthController {
     if (!user) {
       throw new UnauthorizedException("Invalid credentials");
     }
-    return this.authService.login(user);
+    const { access_token, user: userDetails } = await this.authService.login(user);
+    
+    // Set JWT in HTTP-only cookie
+    response.cookie('Authentication', access_token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== 'development', // Only HTTPS
+      sameSite: 'strict', // Prevents CSRF
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    });
+    
+    // Return user details (but not the token)
+    return { user: userDetails };
   }
 
   @Post("register")
@@ -44,4 +63,12 @@ export class AuthController {
   getAdminData() {
     return { message: "This is protected admin data" };
   }
+
+  @Post('logout')
+  logout(@Res({ passthrough: true }) response: Response) {
+    response.clearCookie('Authentication');
+    return { message: 'Logged out successfully' };
+  }
+
+ 
 }

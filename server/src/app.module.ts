@@ -1,8 +1,9 @@
-import { Module } from "@nestjs/common";
+import { Module, NestModule, MiddlewareConsumer } from "@nestjs/common";
 import { DatabaseModule } from "./core/database/database.module";
 import { UserModule } from "./modules/user/user.module";
 import { ConfigModule } from "@nestjs/config";
 import { AuthModule } from "./modules/authentication/AuthModule";
+import cookieParser from 'cookie-parser';
 
 @Module({
   imports: [
@@ -14,4 +15,8 @@ import { AuthModule } from "./modules/authentication/AuthModule";
     AuthModule,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(cookieParser()).forRoutes('*');
+  }
+}
