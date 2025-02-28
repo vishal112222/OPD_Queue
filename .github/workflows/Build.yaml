@@ -61,6 +61,7 @@ jobs:
 
               pwd 
               ls
+              ls /client/
               ##### Copy client files
               echo "copying /client/dist"
               scp -o StrictHostKeyChecking=no -r client/dist ubuntu@13.126.133.4:/home/ubuntu/client/dist
