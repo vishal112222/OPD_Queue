@@ -59,17 +59,17 @@ jobs:
               # echo "copying /server/ecosystem.config.js"
               # scp -o StrictHostKeyChecking=no ./server/ecosystem.config.js ubuntu@13.126.133.4:/home/ubuntu/server/ecosystem.config.js
 
-              pwd 
-              ls
+
               cd client
               ls
+              cd ..
               
               ##### Copy client files
               echo "copying /client/dist"
-              scp -o StrictHostKeyChecking=no -r client/dist ubuntu@13.126.133.4:/home/ubuntu/client/dist
+              scp -o StrictHostKeyChecking=no -r ./client/dist ubuntu@13.126.133.4:/home/ubuntu/client/dist
 
               echo "copying /client/package.json"
-              scp -o StrictHostKeyChecking=no -r client/package.json ubuntu@13.126.133.4:/home/ubuntu/client/package.json
+              scp -o StrictHostKeyChecking=no -r ./client/package.json ubuntu@13.126.133.4:/home/ubuntu/client/package.json
               
               ##### Execute the deployment script on the server
               echo "executing deploy.sh"
