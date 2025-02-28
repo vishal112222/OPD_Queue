@@ -1,14 +1,13 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { Injectable, Inject } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { IUserDAO } from "../../user/dao/user-dao.interface";
 import { DATABASE_CONSTANTS } from "../../../core/database/constant";
 import { BaseService } from "../../../core/service/base.service";
 import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Transactional } from "../../../core/decorators/transaction-decorator";
 import { TenantDAO } from "../dao/tenant.dao";
-import { UserDto } from "src/modules/user/dtos/userdto";
+import { UserDto } from "src/modules/user/dtos/UserDto";
 import { Tenant } from "../model/tenant.models";
 import { UserService } from "src/modules/user/services/user.service";
 import { PasswordHashingService } from "./password-hasing.service";
@@ -29,7 +28,7 @@ export class AuthService extends BaseService {
     super(connection);
   }
 
-  async validateUser(email: string, password: string): Promise<any> {
+  async validateUser(email: string, password: string): Promise<Omit<User, "password">> {
     const user: User = await this.userService.validateCredentials(email, password);
     if (!user) {
       return null;
@@ -40,7 +39,7 @@ export class AuthService extends BaseService {
     return result;
   }
 
-  async login(user: UserDto) {
+  async login(user: Omit<User, "password">) {
     const payload = {
       sub: user._id,
       email: user.email,
