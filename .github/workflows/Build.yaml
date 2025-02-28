@@ -56,7 +56,7 @@ jobs:
               ls
               ##### Copy client files
               echo "copying /client/build"
-              scp -o StrictHostKeyChecking=no -r ./client/build ubuntu@13.126.133.4:/home/ubuntu/client/build
+              scp -o StrictHostKeyChecking=no -r client/build ubuntu@13.126.133.4:/home/ubuntu/client/build
               
               ##### Execute the deployment script on the server
               echo "executing deploy.sh"
