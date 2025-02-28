@@ -4,21 +4,24 @@ set -e
 
 echo "🚀 Starting Build Process..."
 
-# Build React frontend
-pwd
-ls -a
-
+echo "Build React frontend "
 cd client
+pwd
 # rm -rf build
 npm install
 npm run build
+ls
 cd ..
 
-# Build NestJS backend
+
+echo "Build NestJS backend"
 cd server
+pwd
 # rm -rf dist
 npm install
 npm run build
-cd ..
+ls
+cd ..  
+
 
 echo "✅ Build Completed Successfully!"
