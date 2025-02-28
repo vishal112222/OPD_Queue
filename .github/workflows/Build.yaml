@@ -38,12 +38,12 @@ jobs:
               
               ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "mkdir -p /home/ubuntu/server /home/ubuntu/client"
               exit
-              scp -o StrictHostKeyChecking=no -r server/dist ubuntu@13.126.133.4:~/server/dist
-              scp -o StrictHostKeyChecking=no -r server/package.json ubuntu@13.126.133.4:~/server/package.json
-              scp -o StrictHostKeyChecking=no -r server/node_modules ubuntu@13.126.133.4:~/server/node_modules
-              scp -o StrictHostKeyChecking=no -r server/pm2.config.js ubuntu@13.126.133.4:~/server/pm2.config.js
+              scp -o StrictHostKeyChecking=no  ./server/dist ubuntu@13.126.133.4:~/server/dist
+              scp -o StrictHostKeyChecking=no  ./server/package.json ubuntu@13.126.133.4:~/server/package.json
+              scp -o StrictHostKeyChecking=no  ./server/node_modules ubuntu@13.126.133.4:~/server/node_modules
+              scp -o StrictHostKeyChecking=no  ./server/pm2.config.js ubuntu@13.126.133.4:~/server/pm2.config.js
               
-              scp -o StrictHostKeyChecking=no -r client/build ubuntu@13.126.133.4:~/client/build
+              scp -o StrictHostKeyChecking=no  ./client/build ubuntu@13.126.133.4:~/client/build
               
               ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "./deploy.sh"
               exit
