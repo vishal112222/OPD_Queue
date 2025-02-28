@@ -34,6 +34,7 @@ jobs:
 
       - name: Copying Artifact to Server 
         run: | 
+            chmod +x ./scripts/deploy.sh
             ./scripts/deploy.sh
             # scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
             # echo "Connected to the server!"
