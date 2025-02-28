@@ -17,9 +17,6 @@ jobs:
       - name: Deploy .env file from GitHub Secrets
         run: | 
          echo "${{ secrets.ENV_FILE }}" >> server/.env
-         cd server
-         pwd
-         ls -a
           
       - name: Install Dependencies
         run: |
