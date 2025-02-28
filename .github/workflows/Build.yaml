@@ -40,6 +40,9 @@ jobs:
               exit
               scp -o StrictHostKeyChecking=no -r server/dist server/package.json server/node_modules ubuntu@13.126.133.4:~/server/
               scp -o StrictHostKeyChecking=no -r client/build ubuntu@13.126.133.4:~/client/
-            
+              
+              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "./deploy.sh"
+              exit
+              
               echo "Connected to the server!"
       
