@@ -4,7 +4,7 @@ set -e
 
 echo "🚀 Starting Build Process..."
 
-echo" Build React frontend "
+echo "Build React frontend "
 cd client
 pwd
 # rm -rf build
