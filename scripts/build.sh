@@ -2,9 +2,9 @@
 
 set -e
 
-echo "🚀 Starting Build Process..."
+echo "🚀🚀🚀 Starting Build Process..."
 
-echo "Build React frontend "
+echo "🔨🔨🔨🔨Building Client🔨🔨🔨🔨 "
 cd client
 pwd
 # rm -rf build
@@ -12,9 +12,9 @@ npm install
 npm run build
 ls
 cd ..
+echo "Client Build Successfully😉😉😉 "
 
-
-echo "Build NestJS backend"
+echo "🔨🔨🔨🔨Building Server🔨🔨🔨🔨"
 cd server
 pwd
 # rm -rf dist
@@ -22,6 +22,6 @@ npm install
 npm run build
 ls
 cd ..  
+echo "Server Build Successfully😉😉😉 "
 
-
-echo "✅ Build Completed Successfully!"
+echo "✅✅🐳🐳😏😏Build Completed Successfully!"
