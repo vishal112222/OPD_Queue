@@ -8,7 +8,6 @@ pwd
 
 cd /home/ubuntu/server
 npm install
-npm start
 
 cd /home/ubuntu/client
 npm install
