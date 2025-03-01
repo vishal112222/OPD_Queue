@@ -8,7 +8,7 @@ echo "🔨🔨🔨🔨Building Client🔨🔨🔨🔨 "
 cd client
 pwd
 # rm -rf build
-npm install
+npm ci
 npm run build
 ls
 cd ..
@@ -18,7 +18,7 @@ echo "🔨🔨🔨🔨Building Server🔨🔨🔨🔨"
 cd server
 pwd
 # rm -rf dist
-npm install
+npm ci
 npm run build
 ls
 cd ..  
