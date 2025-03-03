@@ -7,7 +7,7 @@ module.exports = {
       cwd: "/home/ubuntu/server",
       env: {
         NODE_ENV: "production",
-        PORT: 8000
+        PORT: 3000
       },
       instances: 1,
       autorestart: true,
