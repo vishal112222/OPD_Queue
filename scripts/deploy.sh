@@ -1,4 +1,4 @@
-#!/bin/bash
+i#!/bin/bash
 
 set -e
 
@@ -27,11 +27,9 @@ echo "🔃🔃Restarting Nginx🔃🔃"
 sudo nginx -t
 sudo systemctl reload nginx
 
-# # Restart backend and nginx
-# ssh user@prod-server << 'EOF'
-#   cd /var/www/myapp/server
-#   pm2 restart pm2.config.js
-#   sudo systemctl restart nginx
-# EOF
+echo "Starting PM2 🚅🚅🚅"
+cd /home/ubuntu/server
+pm2 restart ecosystem.config.js
+pm2 save
 
 echo "✅ Deployment Completed!"
