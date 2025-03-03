@@ -1,30 +1,18 @@
 module.exports = {
-  apps : [{
-    name: "client",
-    script:'dist/index.js',
-    cwd: '/home/ubuntu/client/',
-    watch: true,
-    exec_mode: "cluster",
-    instances: 4,
-    env: {
-      NODE_ENV: "development",
-      PORT: 3000
+  apps: [
+    {
+      name: "next-app",
+      script: "npm",
+      args: "start",
+      cwd: "/home/ubuntu/server",
+      env: {
+        NODE_ENV: "production",
+        PORT: 8000
+      },
+      instances: 1,
+      autorestart: true,
+      watch: true,
+      max_memory_restart: "1G"
     }
-  },
-  {
-    name: 'server',
-    instances: 4,
-    exec_mode: "cluster",
-    cwd: "/home/ubuntu/server",
-    script: "node_modules/next/dist/bin/next",
-    args: 'start',
-    env: {
-      NODE_ENV: "development",
-      PORT: 3001
-    }
-  },
-
-  ],
+  ]
 };
-
-;
