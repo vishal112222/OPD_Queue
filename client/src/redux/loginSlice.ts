@@ -15,7 +15,7 @@ interface User {
 
 interface AuthState {
   user: { id: string; name: string; role: string } | null;
-  token: string | null;
+  // token: string | null;
   allowedMenuItems: MenuItem[];
   isAuthenticated: boolean;
 }

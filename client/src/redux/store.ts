@@ -12,6 +12,7 @@ import clientManagementReducer from "./clientManagementSlice";
 import editClientReducer from "./EditClientSlice";
 import newClientModalReducer from "./AddNewClientSlice";
 import clientDeleteModalReducer from "./DeleteClientModalSlice";
+import logoutReducer from "./LogoutSlice";
 
 const store = configureStore({
   reducer: {
@@ -29,6 +30,7 @@ const store = configureStore({
     clientManagement: clientManagementReducer,
     clientmodal: newClientModalReducer,
     editClient: editClientReducer,
+    logout: logoutReducer,
   },
 });
 

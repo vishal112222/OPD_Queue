@@ -9,6 +9,7 @@ interface ConfirmPhoneState {
   isResendDisabled: boolean;
   openConfirmationModal: boolean;
   activeStep: number;
+  // phoneNumber: string;
 }
 
 const initialState: ConfirmPhoneState = {
@@ -20,6 +21,7 @@ const initialState: ConfirmPhoneState = {
   isResendDisabled: false,
   openConfirmationModal: false,
   activeStep: 1,
+  // phoneNumber: '',
 };
 
 const confirmPhoneSlice = createSlice({
@@ -62,6 +64,11 @@ const confirmPhoneSlice = createSlice({
       state.activeStep = action.payload;
     },
 
+
+    // setPhoneNumber: (state, action: PayloadAction<string>) => {
+    //   state.phoneNumber = action.payload;
+    // },
+
     // Reset state to initial values (e.g., when user goes back to the start)
     resetState: (state) => {
       state.otp = Array(6).fill('');
@@ -72,6 +79,7 @@ const confirmPhoneSlice = createSlice({
       state.isResendDisabled = false;
       state.openConfirmationModal = false;
       state.activeStep = 1;
+      // state.phoneNumber = '';
     }
   },
 });
@@ -85,6 +93,7 @@ export const {
   setOpenConfirmationModal,
   setActiveStep,
   resetState, // Export resetState to be used when needed
+  // setPhoneNumber,
 } = confirmPhoneSlice.actions;
 
 export default confirmPhoneSlice.reducer;
