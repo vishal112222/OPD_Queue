@@ -1,13 +1,13 @@
 module.exports = {
   apps: [
     {
-      name: "next-app",
+      name: "pi-audit-app",
       script: "npm",
       args: "start",
       cwd: "/home/ubuntu/server",
       env: {
         NODE_ENV: "production",
-        PORT: 3000
+        PORT: 8000
       },
       instances: 1,
       autorestart: true,
