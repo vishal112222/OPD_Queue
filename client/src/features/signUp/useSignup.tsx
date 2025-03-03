@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
@@ -18,7 +18,7 @@ const useSignup = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    dispatch(updateField({ name, value }));
+    dispatch(updateField({ name: name as keyof typeof formData, value }));
     dispatch(validateField({ name, value }));
   };
 
@@ -31,7 +31,7 @@ const useSignup = () => {
     e.preventDefault();
 
     Object.keys(formData).forEach((field) => {
-      dispatch(validateField({ name: field, value: formData[field as keyof typeof formData] ?? '' }));
+      dispatch(validateField({ name: field, value: String(formData[field as keyof typeof formData] ?? '') }));
     });
 
     if (!Object.values(validation).every(Boolean)) {

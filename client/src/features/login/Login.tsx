@@ -1,5 +1,4 @@
-// import { useNavigate } from "react-router-dom";
-import { Snackbar, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import styles from "./Login.module.css";
 import logo from "../../common/assets/logo.png";
 import Signin_image from "../../common/assets/Signin-image.png";
@@ -9,8 +8,8 @@ import "react-toastify/dist/ReactToastify.css";
 import useLogin from "./useLogin"; // Import the custom hook
 
 const Login = () => {
- 
-  const { username, password, message, showPassword, handleChange, handlePasswordVisibility, handleSubmit } =
+
+  const { username, password, showPassword, handleChange, handlePasswordVisibility, handleSubmit } =
     useLogin();
   return (
     <div className={styles["c_signin-container"]}>
@@ -23,65 +22,47 @@ const Login = () => {
         </div>
 
         {/* {!isAuthenticated ? ( */}
-          <div className={styles["c_form-card"]}>
-            <p>
-              Don't have an account yet?{" "}
-              <a href="/Signup">
-                <strong style={{ textDecoration: "underline", fontWeight: "700" }}>Sign up now</strong>
-              </a>
-            </p>
+        <div className={styles["c_form-card"]}>
+          <p>
+            Don't have an account yet?{" "}
+            <a href="/Signup">
+              <strong style={{ textDecoration: "underline", fontWeight: "700" }}>Sign up now</strong>
+            </a>
+          </p>
 
-            <form className={styles["c_form"]} onSubmit={handleSubmit}>
-              <input type="email" name="username" value={username} onChange={handleChange} placeholder="Email address" required />
+          <form className={styles["c_form"]} onSubmit={handleSubmit}>
+            <input type="email" name="username" value={username} onChange={handleChange} placeholder="Email address" required />
 
-              <div className={styles["c_password-input"]}>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  value={password}
-                  onChange={handleChange}
-                  placeholder="Password"
-                  required
-                />
-                <button type="button" className={styles["c_toggle-password"]} onClick={handlePasswordVisibility}>
-                  👁
-                </button>
-              </div>
-
-              <div className={styles["c_form-footer"]}>
-                <div className={styles["c_remember-me"]}>
-                  <input type="checkbox" /> Remember me
-                </div>
-                <a href="#" className={styles["c_forgot-password"]}>
-                  Forgot password?
-                </a>
-              </div>
-
-              <button type="submit" className={styles["c_login-button"]}>
-                Login
+            <div className={styles["c_password-input"]}>
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={password}
+                onChange={handleChange}
+                placeholder="Password"
+                required
+              />
+              <button type="button" className={styles["c_toggle-password"]} onClick={handlePasswordVisibility}>
+                👁
               </button>
-            </form>
-            {/* {message && <p className={styles["c_message"]}>{message}</p>} */}
-          </div>
-        {/* ) : ( */}
-          {/* <div className={styles["c_menu-card"]}>
-            <h3>Welcome!</h3>
-            <ul>
-              {userMenu?.map((item) => (
-                <li key={item.id}>
-                  <a href={item.path}>
-                    {item.icon} - {item.label} ({item.tooltip})
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <button className={styles["c_login-button"]} onClick={() => navigate(userMenu?.[0]?.path || "/")}>
-              Go to Dashboard
-            </button>
-          </div>
-        )} */}
-      </div>
+            </div>
 
+            <div className={styles["c_form-footer"]}>
+              <div className={styles["c_remember-me"]}>
+                <input type="checkbox" /> Remember me
+              </div>
+              <a href="#" className={styles["c_forgot-password"]}>
+                Forgot password?
+              </a>
+            </div>
+
+            <button type="submit" className={styles["c_login-button"]}>
+              Login
+            </button>
+          </form>
+          {/* {message && <p className={styles["c_message"]}>{message}</p>} */}
+        </div>
+      </div>
       <div className={styles["c_right-container"]}>
         <img src={Signin_image} alt="Secure login illustration" />
       </div>

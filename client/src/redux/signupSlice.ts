@@ -14,7 +14,8 @@ interface SignupState {
     tenantPhone: number;
     tenantPhoneCountryCode: number;
     captcha: string;
-   
+    user: User;
+
   };
 
   validation: {
@@ -30,7 +31,6 @@ interface SignupState {
   showRepeatPassword: boolean;
   captchaText: string;
   activeStep: number;
-  user: User;
 }
 
 const initialState: SignupState = {
@@ -42,7 +42,11 @@ const initialState: SignupState = {
     tenantPhone: 0,
     tenantPhoneCountryCode: 0,
     captcha: "",
-    
+    user: {
+      tenantEmail: "",
+      password: "",
+    },
+
   },
   validation: {
     tenantName: true,
@@ -57,10 +61,7 @@ const initialState: SignupState = {
   showRepeatPassword: false,
   captchaText: "",
   activeStep: 0,
-  user: {
-    tenantEmail: "",
-    password: "",
-  },
+  
 };
 
 const signupSlice = createSlice({
@@ -68,9 +69,9 @@ const signupSlice = createSlice({
   initialState,
   reducers: {
 
-    updateField(state, action) {
+    updateField(state, action: PayloadAction<{ name: keyof SignupState["formData"]; value: string | number }>) {
       const { name, value } = action.payload;
-      state.formData[name] = value;
+      (state.formData[name] as typeof value) = value;
     },
     validateField: (state, action: PayloadAction<{ name: string; value: string }>) => {
       const { name, value } = action.payload;
@@ -110,13 +111,13 @@ const signupSlice = createSlice({
     setSignupDetails: (state, action: PayloadAction<User>) => {
       const { tenantEmail, password } = action.payload;
       console.log("action.payload", action.payload);
-      state.user = {
+      state.formData.user = {
         tenantEmail,
         password,
       };
     },
     resetSignupDetails: (state) => {
-      state.user = {
+      state.formData.user = {
         tenantEmail: "",
         password: "",
       };
@@ -135,6 +136,6 @@ export const {
   resetSignupDetails,
 } = signupSlice.actions;
 
-export const getSignupDetails = (state: { signup: SignupState }) => state.signup.user;
+export const getSignupDetails = (state: { signup: SignupState }) => state.signup.formData.user;
 
 export default signupSlice.reducer;

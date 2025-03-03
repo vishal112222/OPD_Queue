@@ -1,7 +1,5 @@
-
-import React from 'react';
 import { useDispatch } from 'react-redux';
-import { generateCaptcha, setActiveStep, togglePasswordVisibility, toggleRepeatPasswordVisibility } from '../../redux/signupSlice';
+import { generateCaptcha, togglePasswordVisibility, toggleRepeatPasswordVisibility } from '../../redux/signupSlice';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import useSignup from './useSignup';
@@ -46,12 +44,12 @@ const Signup = () => {
           <form className={styles["a_form"]} onSubmit={handleSubmit}>
             {/* Username Field */}
             <label>
-              Username <span className={styles["a_required"]}>*</span>
+              Username <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <input
                 type="email"
                 name="tenantEmail"
                 value={formData.tenantEmail}
-                onChange={handleChange}
+                onChange={(e) => handleChange(e)}
                 placeholder="Enter your business email here"
                 required
                 style={{
@@ -72,13 +70,13 @@ const Signup = () => {
 
             {/* Password Field */}
             <label>
-              Password <span className={styles["a_required"]}>*</span>
+              Password <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <div className={styles["a_password-input"]}>
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   value={formData.password}
-                  onChange={handleChange}
+                  onChange={(e) => handleChange(e)}
                   placeholder="Enter 8-14 characters password"
                   required
                   style={{
@@ -109,7 +107,7 @@ const Signup = () => {
 
             {/* Repeat Password Field */}
             <label>
-              Repeat Password <span className={styles["a_required"]}>*</span>
+              Repeat Password <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <div className={styles["a_password-input"]}>
                 <input
                   type={showRepeatPassword ? "text" : "password"}
@@ -143,12 +141,12 @@ const Signup = () => {
 
             {/* Phone Number Field */}
             <label>
-              Phone number <span className={styles["a_required"]}>*</span>
+              Phone number <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <div className={styles["a_phone-input"]}>
                 <select
                   name="tenantPhoneCountryCode"
                   value={formData.tenantPhoneCountryCode}
-                  onChange={handleChange}
+                  onChange={() => handleChange}
                   required
                   style={{
                     border: "1px solid #ccc",
@@ -195,7 +193,7 @@ const Signup = () => {
             </label>
 
             <label style={{ width: "65%" }}>
-              Enter Captcha <span className={styles["a_required"]}>*</span>
+              Enter Captcha <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <div className={styles["a_captcha-container"]}>
                 {/* Displaying the CAPTCHA text */}
                 <input

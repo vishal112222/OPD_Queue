@@ -4,7 +4,6 @@ import Bookmark from "./components/Bookmark";
 import Notification from "./components/Notification";
 import ProfileSetting from "./components/ProfileSetting";
 import styles from './styles/LPHeader.module.css';
-import LogOut from './components/LogOut';
 
 const LPHeader: React.FC = () => {
   return (
@@ -16,11 +15,6 @@ const LPHeader: React.FC = () => {
           <Bookmark />
           <Notification />
           <ProfileSetting />
-          <LogOut open={false} onClose={function (): void {
-          throw new Error('Function not implemented.');
-        } } onLogout={function (): void {
-          throw new Error('Function not implemented.');
-        } } />
         </div>
     </div>
   )

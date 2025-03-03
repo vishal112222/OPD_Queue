@@ -93,8 +93,6 @@ useEffect(()=>{
 
     try {
       console.log('Verifying OTP...');
-      const tenantId = localStorage.getItem('tenantId');
-      // console.log('tenant', );
       const response = await axios.post('http://localhost:8000/api/auth/verify-otp', { phoneOtp: otp.join(''), tenantId: tenantIdVerify }, { withCredentials: true });
 
       if (response.data.message === 'OTP verified, Check email for Login credentials.') {
@@ -104,7 +102,6 @@ useEffect(()=>{
         setTimeout(() => {
           dispatch(setActiveStep(3));
           dispatch(setOpenConfirmationModal(true)); // Show modal instead of redirecting
-          // sessionStorage.removeItem('userSignupData');
         }, 1500);
       } else {
         dispatch(setErrorMessage('Incorrect OTP.'));
