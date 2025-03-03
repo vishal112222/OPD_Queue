@@ -29,7 +29,6 @@ sudo systemctl reload nginx
 
 echo "Starting PM2 🚅🚅🚅"
 cd /home/ubuntu/server
-pm2 restart ecosystem.config.js
-pm2 save
+sudo -u ubuntu pm2 restart ecosystem.config.js
 
 echo "✅ Deployment Completed!"
