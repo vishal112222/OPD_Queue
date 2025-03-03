@@ -5,15 +5,13 @@ import { User } from "../models/user.model";
 import { BaseDAO } from "../../../core/dao/base-dao";
 import { IUserDAO } from "./user-dao.interface";
 import { TenantContextService } from "../../../core/tenant/tenant-context.service";
-import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
 
 @Injectable()
 export class UserDAO extends BaseDAO<User> implements IUserDAO {
   private readonly logger = new Logger(UserDAO.name);
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<User>,
-    protected readonly tenantContext: TenantContextService,
-    private readonly passwordHashingService: PasswordHashingService,
+    protected readonly tenantContext: TenantContextService
   ) {
     super(userModel);
   }

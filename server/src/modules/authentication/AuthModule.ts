@@ -55,6 +55,7 @@ import { OtpService } from "../otp/service/otp.service";
     JwtAuthGuard,
     PermissionsGuard,
     TenantContextService,
+    JwtModule
   ],
 })
 export class AuthModule {}

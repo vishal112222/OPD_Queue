@@ -9,6 +9,8 @@ import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
+import { updateUserDto } from "../dtos/updateUser.dto";
+import { AuthenticatedRequest } from "../customTypes";
 
 
 @Injectable()
@@ -22,11 +24,14 @@ export class UserService extends BaseService implements UserServiceInterface {
   }
 
   @Transactional()
-  async createUser(userData: UserDto): Promise<User> {
+  async createUser(userData: UserDto,request: AuthenticatedRequest): Promise<User> {
     if (userData.password) {
       userData.password = await this.passwordHashingService.hashPassword(
         userData.password,
       );
+    }
+    if(request.user){
+      userData.createdBy = request.user.sub;
     }
     return this.userDAO.create(userData);
   }
@@ -39,8 +44,8 @@ export class UserService extends BaseService implements UserServiceInterface {
     return this.userDAO.findByEmail(email);
   }
 
-  async updateUser(userData: UserDto): Promise<User> {
-    return this.userDAO.update(userData.id, userData);
+  async updateUser(id: string,userData: updateUserDto): Promise<User> {
+    return this.userDAO.update(id, userData);
   }
 
 
@@ -60,5 +65,22 @@ export class UserService extends BaseService implements UserServiceInterface {
       user.password,
     );
     return isPasswordValid ? user : null;
+  }
+
+  @Transactional()
+  async deleteUser(id: string): Promise<{ success: boolean; message: string }> {
+    const deletedCount = await this.userDAO.delete(id);
+
+  if (deletedCount) {
+    return {
+      success: true,
+      message: "User deleted successfully.",
+    };
+  }
+  }
+
+  async allUser(): Promise<User[]>
+  {
+    return await this.userDAO.findAll();
   }
 }

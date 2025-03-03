@@ -9,10 +9,12 @@ import { TenantContextService } from "../../core/tenant/tenant-context.service";
 import { PasswordHashingService } from "../authentication/services/password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
 import { RoleDAO } from "src/core/dao/role.dao";
+import { AuthModule } from "../authentication/AuthModule";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
+    AuthModule
   ],
   controllers: [UsersController],
   providers: [

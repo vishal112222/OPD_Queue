@@ -15,7 +15,6 @@ import { RoleService } from "src/core/service/role.service";
 import { User } from "src/modules/user/models/user.model";
 import { LoginResponseDto } from "../dto/login-response.dto";
 import { OtpService } from "src/modules/otp/service/otp.service";
-import { throwError } from "rxjs";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -90,17 +89,19 @@ export class AuthService extends BaseService {
       userData.status = "inActive"
     }
 
-    const response = await this.tenantDAO.create(userData);
+    const response: Tenant = await this.tenantDAO.create(userData);
 
     const userCreate: UserDto = {
-      username: "SuperAdmin",
+      username: response.tenantEmail,
       email: response.tenantEmail,
       password: response.password,
-      firstName: response.tenantName,
-      lastName: response.tenantName,
+      name: response.tenantName,
       role: "SuperAdmin",
+      countryCode: response.tenantPhoneCountryCode,
+      mobileNumber: response.tenantPhone,
       tenantId: response._id as string,
-      status: response.tenantName
+      status: response.tenantName,
+      createdBy: "system"
     };
 
     await this.userService.createSuperAdmin(userCreate);

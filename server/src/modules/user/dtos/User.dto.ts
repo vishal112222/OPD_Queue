@@ -4,12 +4,10 @@ import {
   IsArray,
   IsOptional,
   MinLength,
+  IsNumber,
 } from "class-validator";
 
 export class UserDto {
-  @IsString()
-  @IsOptional()
-  id?: string;
 
   @IsString()
   username: string;
@@ -21,16 +19,11 @@ export class UserDto {
   @MinLength(8) // Example: Minimum password length of 8 characters
   password: string; // Add password field to store the hashed value
 
-  @IsArray()
+  @IsString()
   role: string;
 
   @IsString()
-  @IsOptional()
-  firstName?: string;
-
-  @IsString()
-  @IsOptional()
-  lastName?: string;
+  name: string;
 
   @IsOptional()
   createDtTime?: Date;
@@ -49,4 +42,13 @@ export class UserDto {
 
   @IsOptional()
   status: string;
+
+  @IsNumber()
+  countryCode:number;
+
+  @IsNumber()
+  mobileNumber:number;
+
+  @IsOptional()
+  createdBy: string;
 }

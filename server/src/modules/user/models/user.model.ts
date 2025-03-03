@@ -13,10 +13,7 @@ export class User extends BaseModel {
   public password: string;
 
   @Prop()
-  public firstName?: string;
-
-  @Prop()
-  public lastName?: string;
+  public name: string;
 
   @Prop({ type: String, required: true })
   public role: string;
@@ -24,8 +21,17 @@ export class User extends BaseModel {
   @Prop({ required: true })
   public tenantId: string;
 
+  @Prop({required: true})
+  public countryCode:number;
+
+  @Prop({required: true})
+  public mobileNumber:number;
+
   @Prop({ required: true })
   public status: string;
+
+  @Prop({required: true})
+  public createdBy: string;
 }
 
 export type UserDocument = User & Document;

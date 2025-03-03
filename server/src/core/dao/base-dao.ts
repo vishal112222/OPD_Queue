@@ -58,7 +58,9 @@ export abstract class BaseDAO<T extends Document>
 
   @CheckReferentialIntegrity("create")
   async create(data: Partial<T>): Promise<T> {
-    const createdDocument = new this.model(data);
+
+    const filteredData = this.applyTenantFilter(data); // Insert tenatId coming from JWT Auth Guard
+    const createdDocument = new this.model(filteredData);
     return await createdDocument.save({ session: this.getSession() });
   }
 
@@ -95,13 +97,15 @@ export abstract class BaseDAO<T extends Document>
   }
 
   @CheckReferentialIntegrity("delete")
-  async delete(id: string): Promise<void> {
+  async delete(id: string): Promise<boolean>  {
     const document = await this.model.findById(id).exec();
-    if (!document) {
-      throw new Error("Document not found.");
-    }
+  if (!document) {
+    return false; // Return false if the document does not exist
+  }
 
-    await this.model.deleteOne({ _id: id }, { session: this.getSession() });
+  const result = await this.model.deleteOne({ _id: id }, { session: this.getSession() });
+
+  return result.deletedCount > 0; 
   }
 
   async findById(
@@ -121,10 +125,10 @@ export abstract class BaseDAO<T extends Document>
   async findAll(
     readPreference: "primary" | "secondary" = "primary"
   ): Promise<T[]> {
+
     return await this.model
       .find()
       .read(readPreference)
-      .session(this.getSession())
       .exec();
   }
 
