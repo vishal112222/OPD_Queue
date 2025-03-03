@@ -1,4 +1,3 @@
-import React from 'react'
 import { Box, Modal } from '@mui/material'
 import PrimaryButton from '../../../common/ui/PrimaryButton'
 import CloseIcon from "@mui/icons-material/Close";
