@@ -14,6 +14,7 @@ import { User } from "src/modules/user/models/user.model";
 import { LoginResponseDto } from "../dto/login-response.dto";
 import { OtpService } from "src/modules/otp/service/otp.service";
 import { ITenantDAO } from "../dao/tenant.dao.interface";
+import { UserRole } from "../Constant";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -96,7 +97,7 @@ export class AuthService extends BaseService {
       email: response.tenantEmail,
       password: response.password,
       name: response.tenantName,
-      role: "SuperAdmin",
+      role: UserRole.SuperAdmin,
       countryCode: response.tenantPhoneCountryCode,
       mobileNumber: response.tenantPhone,
       tenantId: response._id as string,
