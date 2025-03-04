@@ -31,7 +31,8 @@ sudo systemctl reload nginx
 
 echo "Starting PM2 🚅🚅🚅"
 cd /home/ubuntu/server
-pm2 restart ecosystem.config.js
+chmod +x pm2.config.js
+pm2 restart pm2.config.js
 pm2 save
 
 
