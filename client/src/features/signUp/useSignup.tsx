@@ -4,10 +4,12 @@ import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { updateField, validateField, setActiveStep, generateCaptcha, togglePasswordVisibility, toggleRepeatPasswordVisibility } from "../../redux/signupSlice";
+import useAxios from '../../api/useAxios';
 
 const useSignup = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const axiosInstance = useAxios();
 
   const { formData, validation, captchaText, showPassword, showRepeatPassword, activeStep } = useSelector((state: RootState) => state.signup);
 
@@ -59,7 +61,7 @@ const useSignup = () => {
 
 
     try {
-      const response = await axios.post('http://localhost:8000/api/auth/register', data, { withCredentials: true });
+      const response = await axiosInstance.post('/api/auth/register', data, { withCredentials: true });
       console.log("response.data", response.data);
       console.log("response.data.tenantId", response.data.tenantId);
       const tenantId = localStorage.setItem('tenantId', JSON.stringify(response.data.tenantId)); // SAVING TO THE LOCAL STORAGE
