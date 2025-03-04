@@ -4,9 +4,7 @@ set -e
 
 echo "🚀🚀🚀 Starting Deployment..."
 
-echo "😶‍🌫️😶‍🌫️ Removing Existing Files😶‍🌫️😶‍🌫️"
-cd /home/ubuntu
-rm -rf *
+
 
 echo "😶‍🌫️😶‍🌫️ Installing node-module in Server 😶‍🌫️😶‍🌫️"
 cd /home/ubuntu/server
