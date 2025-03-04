@@ -8,7 +8,7 @@ export interface BaseDAOInterface<T extends BaseModel> {
     data: Partial<T>,
     session?: ClientSession,
   ): Promise<T | null>;
-  delete(id: string, session?: ClientSession): Promise<boolean>;
+  delete(id: string, session?: ClientSession): Promise<void>;
   findById(
     id: string,
     readPreference?: "primary" | "secondary",
