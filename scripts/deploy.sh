@@ -32,8 +32,8 @@ sudo systemctl reload nginx
 echo "Starting PM2 🚅🚅🚅"
 cd /home/ubuntu/server
 chmod +x pm2.config.js
-pm2 restart pm2.config.js
-pm2 save
+/home/ubuntu/.nvm/versions/node/v20.18.3/bin/pm2 restart pm2.config.js
+/home/ubuntu/.nvm/versions/node/v20.18.3/bin/pm2 save
 
 
 echo "✅ Deployment Completed!"
