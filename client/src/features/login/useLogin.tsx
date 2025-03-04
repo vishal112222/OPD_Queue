@@ -37,7 +37,7 @@ const useLogin = () => {
       const response = await axiosInstance.post('/api/auth/login', loginData, { withCredentials: true });
       console.log("API response:", response.data);
 
-      if (response.data.sucess) {   //-------------------------------   Success spelling is wrong....  ---------------------------->
+      if (response.data.success) {   //-------------------------------   Success spelling is wrong....  ---------------------------->
         const { user } = response.data;
         
         const authDetails = {
