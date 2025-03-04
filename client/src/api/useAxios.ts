@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 
-const API_BASE_URL = 'http://13.126.133.4/backend';
+const API_BASE_URL = 'http://13.126.133.4';
 interface ErrorResponse {
     message: string;
 }
