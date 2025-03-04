@@ -34,7 +34,7 @@ const useLogin = () => {
 
 
     try {
-      const response = await axiosInstance.post('/api/auth/login', loginData, { withCredentials: true });
+      const response = await axiosInstance.post('api/api/auth/login', loginData, { withCredentials: true });
       console.log("API response:", response.data);
 
       if (response.data.success) {
