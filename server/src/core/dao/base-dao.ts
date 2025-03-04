@@ -97,15 +97,13 @@ export abstract class BaseDAO<T extends Document>
   }
 
   @CheckReferentialIntegrity("delete")
-  async delete(id: string): Promise<boolean>  {
+  async delete(id: string): Promise<void> {
     const document = await this.model.findById(id).exec();
-  if (!document) {
-    return false; // Return false if the document does not exist
-  }
+    if (!document) {
+      throw new Error("Document not found.");
+    }
 
-  const result = await this.model.deleteOne({ _id: id }, { session: this.getSession() });
-
-  return result.deletedCount > 0; 
+    await this.model.deleteOne({ _id: id }, { session: this.getSession() });
   }
 
   async findById(
@@ -125,10 +123,10 @@ export abstract class BaseDAO<T extends Document>
   async findAll(
     readPreference: "primary" | "secondary" = "primary"
   ): Promise<T[]> {
-
     return await this.model
       .find()
       .read(readPreference)
+      .session(this.getSession())
       .exec();
   }
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { DATABASE_CONSTANTS } from "../../../core/database/constant";
@@ -6,7 +5,6 @@ import { BaseService } from "../../../core/service/base.service";
 import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Transactional } from "../../../core/decorators/transaction-decorator";
-import { TenantDAO } from "../dao/tenant.dao";
 import { UserDto } from "src/modules/user/dtos/User.dto";
 import { Tenant } from "../model/tenant.models";
 import { UserService } from "src/modules/user/services/user.service";
@@ -15,14 +13,16 @@ import { RoleService } from "src/core/service/role.service";
 import { User } from "src/modules/user/models/user.model";
 import { LoginResponseDto } from "../dto/login-response.dto";
 import { OtpService } from "src/modules/otp/service/otp.service";
+import { ITenantDAO } from "../dao/tenant.dao.interface";
 
 @Injectable()
 export class AuthService extends BaseService {
   constructor(
+    
     @InjectConnection() connection: Connection,
    private readonly userService: UserService,
     @Inject(DATABASE_CONSTANTS.Tenant_DAO)
-    private readonly tenantDAO: TenantDAO,
+    private readonly tenantDAO: ITenantDAO,
     private readonly jwtService: JwtService,
     private readonly passwordHashingService: PasswordHashingService,
     private readonly roleService: RoleService,
@@ -59,7 +59,7 @@ export class AuthService extends BaseService {
     }));
     
     return {
-      sucess: true,
+      success: true,
       message: "Login successful.",
       access_token: this.jwtService.sign(payload),
       user: {
@@ -127,6 +127,7 @@ export class AuthService extends BaseService {
     }
     if(responseOtp)
     {
+      this.tenantDAO.update(tenantId,{status: "active"})
       return {
         "success": true,
         "message": "OTP verified, Check email for Login credentials.",
@@ -164,7 +165,7 @@ export class AuthService extends BaseService {
     {
       throw new NotFoundException("Email Id not found");
     }
-    else{
+    else {
       return {
         "success": true,
         "message": "Password reset link has been sent to your email.",

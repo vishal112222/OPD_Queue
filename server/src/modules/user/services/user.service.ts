@@ -69,14 +69,14 @@ export class UserService extends BaseService implements UserServiceInterface {
 
   @Transactional()
   async deleteUser(id: string): Promise<{ success: boolean; message: string }> {
-    const deletedCount = await this.userDAO.delete(id);
+    const deletedCount: User = await this.userDAO.update(id,{status:"inActive"})
 
-  if (deletedCount) {
-    return {
-      success: true,
-      message: "User deleted successfully.",
-    };
-  }
+    if (deletedCount) {
+      return {
+        success: true,
+        message: "User deleted successfully.",
+      };
+    }
   }
 
   async allUser(): Promise<User[]>
