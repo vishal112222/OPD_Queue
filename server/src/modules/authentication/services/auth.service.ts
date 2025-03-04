@@ -59,7 +59,7 @@ export class AuthService extends BaseService {
     }));
     
     return {
-      sucess: true,
+      success: true,
       message: "Login successful.",
       access_token: this.jwtService.sign(payload),
       user: {

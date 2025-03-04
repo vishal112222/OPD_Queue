@@ -35,7 +35,7 @@ export class AuthController {
     if (!user) {
       throw new UnauthorizedException("Invalid credentials");
     }
-    const { access_token, user: userDetails, sucess, message,menuItem } = await this.authService.login(user);
+    const { access_token, user: userDetails, success, message,menuItem } = await this.authService.login(user);
     
     // Set JWT in HTTP-only cookie
     response.cookie('Authentication', access_token, {
@@ -46,7 +46,7 @@ export class AuthController {
     });
     
     // Return user details (but not the token)
-    return { sucess,message,user: userDetails,menuItem };
+    return { success,message,user: userDetails,menuItem };
   }
 
   @Post("register")
