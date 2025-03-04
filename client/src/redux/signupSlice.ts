@@ -40,7 +40,7 @@ const initialState: SignupState = {
     password: "",
     repeatPassword: "",
     tenantPhone: 0,
-    tenantPhoneCountryCode: 0,
+    tenantPhoneCountryCode: 91,
     captcha: "",
     user: {
       tenantEmail: "",
