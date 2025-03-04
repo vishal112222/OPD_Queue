@@ -14,14 +14,14 @@ ls
 cd ..
 echo "Client Build Successfully😉😉😉 "
 
-echo "🔨🔨🔨🔨Building Server🔨🔨🔨🔨"
-cd server
-pwd
-# rm -rf dist
-npm install
-npm run build
-ls
-cd ..  
-echo "Server Build Successfully😉😉😉 "
+# echo "🔨🔨🔨🔨Building Server🔨🔨🔨🔨"
+# cd server
+# pwd
+# # rm -rf dist
+# npm install
+# npm run build
+# ls
+# cd ..  
+# echo "Server Build Successfully😉😉😉 "
 
 echo "✅✅🐳🐳😏😏Build Completed Successfully!"
