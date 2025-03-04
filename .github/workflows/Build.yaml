@@ -84,7 +84,8 @@ jobs:
               
               ##### Execute the deployment script on the server
               echo "🛩️🛩️executing deploy.sh"
-              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "bash deploy.sh"
+              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 \
+              "export NVM_DIR=\"$HOME/.nvm\" && source \$NVM_DIR/nvm.sh && nvm use 20 && bash deploy.sh"
           
               echo "Connected to the server!"
               
