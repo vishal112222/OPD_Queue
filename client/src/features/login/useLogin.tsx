@@ -1,11 +1,13 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { setUsername, setPassword, setMessage, togglePasswordVisibility, setAuthDetails } from '../../redux/loginSlice';
+import useAxios from '../../api/useAxios';
 import axios from 'axios';
 
 const useLogin = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const axiosInstance = useAxios();
 
   const { username, password, message, showPassword } = useSelector((state: any) => state.login);
 
@@ -32,7 +34,7 @@ const useLogin = () => {
 
 
     try {
-      const response = await axios.post('http://localhost:8000/api/auth/login', loginData, { withCredentials: true });
+      const response = await axiosInstance.post('/api/auth/login', loginData, { withCredentials: true });
       console.log("API response:", response.data);
 
       if (response.data.sucess) {   //-------------------------------   Success spelling is wrong....  ---------------------------->

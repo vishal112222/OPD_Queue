@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
@@ -12,10 +11,13 @@ import {
   setOpenConfirmationModal,
   setActiveStep,
 } from '../../redux/confirmPhoneSlice';
+import useAxios from '../../api/useAxios';
 
 const useConfirmPhone = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
+  const axiosInstance = useAxios();
+
   const {
     otp,
     isOtpComplete,
@@ -59,7 +61,6 @@ useEffect(()=>{
   useEffect(() => {
     if (attempts <= 0) {
       toast.error('Too many failed attempts. Redirecting to signup.');
-      // sessionStorage.removeItem('userSignupData');
       navigate('/');
     }
   }, [attempts, navigate]);
@@ -93,7 +94,7 @@ useEffect(()=>{
 
     try {
       console.log('Verifying OTP...');
-      const response = await axios.post('http://localhost:8000/api/auth/verify-otp', { phoneOtp: otp.join(''), tenantId: tenantIdVerify }, { withCredentials: true });
+      const response = await axiosInstance.post('/api/auth/verify-otp', { phoneOtp: otp.join(''), tenantId: tenantIdVerify }, { withCredentials: true });
 
       if (response.data.message === 'OTP verified, Check email for Login credentials.') {
         dispatch(setActiveStep(2));
@@ -115,7 +116,7 @@ useEffect(()=>{
   const handleResendOtp = async () => {
     try {
       console.log('Resending OTP...');
-      const response = await axios.post('http://localhost:8000/api/auth/resend-otp', { tenantId: '67c44e82fe07e31f4505298a', resendFor: 'Mobile'  }, { withCredentials: true });
+      const response = await axiosInstance.post('/api/auth/resend-otp', { tenantId: tenantIdVerify, resendFor: 'Mobile'  }, { withCredentials: true });
 
       if (response.data.message === 'OTP resent succesfully') {
         toast.success('New OTP sent successfully!');
