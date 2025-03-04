@@ -6,9 +6,9 @@ echo "🚀🚀🚀 Starting Deployment..."
 
 
 
-# echo "😶‍🌫️😶‍🌫️ Installing node-module in Server 😶‍🌫️😶‍🌫️"
-# cd /home/ubuntu/server
-# npm install
+echo "😶‍🌫️😶‍🌫️ Installing node-module in Server 😶‍🌫️😶‍🌫️"
+cd /home/ubuntu/server
+npm install
 
 echo "😶‍🌫️😶‍🌫️ Installing node-module in CLient 😶‍🌫️😶‍🌫️"
 cd /home/ubuntu/client
