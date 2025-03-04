@@ -5,7 +5,11 @@ on:
   push:
     branches:
       - main
-      - UserManagement
+      # - UserManagement
+
+concurrency:
+  group: main-branch
+  cancel-in-progress: false
 
 jobs:
 
