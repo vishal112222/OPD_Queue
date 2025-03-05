@@ -7,12 +7,11 @@ import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Transactional } from "../../../core/decorators/transaction-decorator";
 import { TenantDAO } from "../dao/tenant.dao";
-import { UserDto } from "src/modules/user/dtos/User.dto";
+import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { Tenant } from "../model/tenant.models";
 import { UserService } from "src/modules/user/services/user.service";
 import { PasswordHashingService } from "./password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
-import { User } from "src/modules/user/models/user.model";
 import { LoginResponseDto } from "../dto/login-response.dto";
 import { OtpService } from "src/modules/otp/service/otp.service";
 
@@ -31,22 +30,22 @@ export class AuthService extends BaseService {
     super(connection);
   }
 
-  async validateUser(email: string, password: string): Promise<Omit<User, "password">> {
-    const user: User = await this.userService.validateCredentials(email, password);
+  async validateUser(email: string, password: string): Promise<Omit<UserDTO, "password">> {
+    const user: UserDTO = await this.userService.validateCredentials(email, password);
     if (!user) {
       return null;
     }
 
     // Don't include password in the returned user object
-    const { password: _, ...result } = user.toObject();
+    const { password: _, ...result } = user;
     return result;
   }
 
-  async login(user: Omit<User, "password">) {
+  async login(user: Omit<UserDTO, "password">) {
     const payload = {
       sub: user._id,
       email: user.email,
-      role: user.role,
+      role: user.roles,
       tenantId: user.tenantId,
     };
     const permissions = await this.roleService.getPermissionsForRole(user.role);
@@ -65,7 +64,7 @@ export class AuthService extends BaseService {
       user: {
         id: user._id,
         email: user.email,
-        role: user.role,
+        role: user.roles,
         tenantId: user.tenantId
       },
       menuItem: mappedMenuItems
@@ -91,12 +90,12 @@ export class AuthService extends BaseService {
 
     const response: Tenant = await this.tenantDAO.create(userData);
 
-    const userCreate: UserDto = {
+    const userCreate: UserDTO = {
       username: response.tenantEmail,
       email: response.tenantEmail,
       password: response.password,
       name: response.tenantName,
-      role: "SuperAdmin",
+      roles: ["SuperAdmin"],
       countryCode: response.tenantPhoneCountryCode,
       mobileNumber: response.tenantPhone,
       tenantId: response._id as string,

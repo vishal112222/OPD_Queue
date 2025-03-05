@@ -1,18 +1,29 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { BaseDAOInterface, UpdateData } from "./base-dao-interface";
+import { BaseDAOInterface } from "./base-dao-interface";
 import { CheckReferentialIntegrity } from "../decorators/referential-integrity-decorator";
-import { Injectable } from "@nestjs/common";
-import mongoose, { Model, Document, ClientSession, FilterQuery } from "mongoose";
+import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
+import mongoose, {
+  Model,
+  Document,
+  ClientSession,
+  FilterQuery,
+} from "mongoose";
 import { TransactionContext } from "../database/transaction-context";
 import { TenantContextService } from "../tenant/tenant-context.service";
+import { BaseModel } from "../model/base-model";
+import { UserContextService } from "../service/user-context.service";
+import { QueryOptions } from "../database/query-options.interface";
 
 @Injectable()
-export abstract class BaseDAO<T extends Document>
-  implements BaseDAOInterface<T>
+export abstract class BaseDAO<TModel extends BaseModel, TDTO>
+  implements BaseDAOInterface<TModel, TDTO>
 {
   constructor(
-    protected readonly model: Model<T>,
-    protected readonly tenantContext?: TenantContextService
+    protected readonly model: Model<TModel>,
+    @Inject(TenantContextService)
+    private readonly tenantContext?: TenantContextService,
+    @Inject(UserContextService)
+    private readonly userContext?: UserContextService
   ) {}
 
   public getSession(): ClientSession | undefined {
@@ -36,6 +47,14 @@ export abstract class BaseDAO<T extends Document>
     }
   }
 
+  protected getCurrentUserId(): string {
+    try {
+      return this.userContext?.getUserId() || "system";
+    } catch (error) {
+      return "system";
+    }
+  }
+
   protected applyTenantFilter(query: any = {}): FilterQuery<T> {
     const tenantId = this.getTenantId();
     const isSuperAdmin = this.isSuperAdmin();
@@ -56,23 +75,83 @@ export abstract class BaseDAO<T extends Document>
     return query;
   }
 
-  @CheckReferentialIntegrity("create")
-  async create(data: Partial<T>): Promise<T> {
+  protected abstract mapToDTO(model: TModel | null): TDTO | null;
+  protected abstract mapToDTOArray(models: TModel[]): TDTO[];
+  protected abstract mapFromDTO(dto: Partial<TDTO>): Partial<TModel>;
 
-    const filteredData = this.applyTenantFilter(data); // Insert tenatId coming from JWT Auth Guard
-    const createdDocument = new this.model(filteredData);
-    return await createdDocument.save({ session: this.getSession() });
+  @CheckReferentialIntegrity("create")
+  async create(data: Partial<TDTO>): Promise<TDTO> {
+    const authenticatedTenantId = this.getTenantId();
+    const isSuperAdmin = this.isSuperAdmin();
+    const currentUserId = this.getCurrentUserId();
+
+    // Convert DTO to model data
+    const modelData = this.mapFromDTO(data);
+
+    // Check for tenant mismatch - unless super admin
+    if (
+      !isSuperAdmin &&
+      (modelData as any).tenantId &&
+      authenticatedTenantId &&
+      (modelData as any).tenantId !== authenticatedTenantId
+    ) {
+      throw new ForbiddenException(
+        "Tenant mismatch: Cannot create records for other tenants"
+      );
+    }
+
+    // Set tenant ID and audit fields
+    let documentData: any = {
+      ...modelData,
+      createdBy: currentUserId, // Add creator ID
+    };
+
+    // Set tenant ID based on context or super admin override
+    if (isSuperAdmin && (modelData as any).tenantId) {
+      documentData.tenantId = (modelData as any).tenantId;
+    } else if (authenticatedTenantId) {
+      documentData.tenantId = authenticatedTenantId;
+    }
+
+    const createdDocument = new this.model(documentData);
+
+    // Get session from transaction context if available
+    const session = this.getSession();
+    const savedModel = await createdDocument.save({ session });
+
+    // Convert model to DTO before returning
+    return this.mapToDTO(savedModel)!;
   }
 
   @CheckReferentialIntegrity("update")
-  async update(id: string, data: UpdateData<T>): Promise<T | null> {
-    const document = await this.model.findById(id).exec();
+  async update(id: string, data: Partial<TDTO>): Promise<TDTO | null> {
+    // Convert DTO to model data
+    const modelData = this.mapFromDTO(data);
+
+    // Extract fields that shouldn't be directly updated
+    // Create a clean update object without protected fields
+    const updateData: any = {};
+
+    // Copy all properties except protected ones
+    Object.keys(modelData).forEach((key) => {
+      if (!["tenantId", "__v", "createdBy", "_id", "id"].includes(key)) {
+        updateData[key] = (modelData as any)[key];
+      }
+    });
+    const isSuperAdmin = this.isSuperAdmin();
+    const currentUserId = this.getCurrentUserId();
+
+    // Apply tenant filter to query
+    const query = this.applyTenantFilter({ _id: id });
+
+    // Check document existence with tenant filtering
+    const document = await this.model.findOne(query).exec();
     if (!document) {
-      throw new Error("Document not found.");
+      throw new Error("Document not found or belongs to another tenant");
     }
 
     const currentVersion = document.__v || 0;
-    const incomingVersion = (data.__v as number | undefined) || 0;
+    const incomingVersion = (modelData.__v as number | undefined) || 0;
 
     if (incomingVersion && currentVersion !== incomingVersion) {
       throw new Error(
@@ -80,80 +159,180 @@ export abstract class BaseDAO<T extends Document>
       );
     }
 
-    // Remove __v from the data object if it exists
-    const { __v, ...updateData } = data;
+    if (isSuperAdmin && (modelData as any).tenantId) {
+      updateData.tenantId = (modelData as any).tenantId;
+    }
 
-    return await this.model
+    // Add audit information - who updated this record
+    updateData.updatedBy = currentUserId;
+    updateData.updateDtTime = new Date();
+
+    // Get session from transaction context if available
+    const session = this.getSession();
+
+    const updatedModel = await this.model
       .findOneAndUpdate(
-        { _id: id, __v: currentVersion },
+        query,
         {
           ...updateData,
-          updateDtTime: new Date(),
-          $inc: { __v: 1 }, // Only increment __v, don't set it directly
+          $inc: { __v: 1 },
         },
-        { new: true, session: this.getSession() }
+        { new: true, session }
       )
       .exec();
+
+    // Convert model to DTO before returning
+    return this.mapToDTO(updatedModel);
   }
 
   @CheckReferentialIntegrity("delete")
-  async delete(id: string): Promise<boolean>  {
-    const document = await this.model.findById(id).exec();
-  if (!document) {
-    return false; // Return false if the document does not exist
+  async delete(id: string): Promise<boolean> {
+    // Apply tenant filter to query
+    const query = this.applyTenantFilter({ _id: id });
+
+    const document = await this.model.findOne(query).exec();
+    if (!document) {
+      throw new Error("Document not found or belongs to another tenant");
+    }
+
+    // Get session from transaction context if available
+    const session = this.getSession();
+
+    const result = await this.model.deleteOne(query, { session });
+
+    // Return true if something was deleted, false otherwise
+    return result.deletedCount > 0;
   }
 
-  const result = await this.model.deleteOne({ _id: id }, { session: this.getSession() });
+  async findById(id: string, options?: QueryOptions): Promise<TDTO | null> {
+    const query = this.model.findOne(this.applyTenantFilter({ _id: id }));
 
-  return result.deletedCount > 0; 
+    // Apply query options and session if available
+    this.applyQueryOptions(query, options);
+
+    const model = await query.exec();
+    return this.mapToDTO(model);
   }
 
-  async findById(
-    id: string,
-    readPreference: "primary" | "secondary" = "primary",
-    session?: ClientSession,
-  ): Promise<T | null> {
+  async findOne(
+    filter: any = {},
+    options?: QueryOptions
+  ): Promise<TDTO | null> {
+    const query = this.model.findOne(this.applyTenantFilter(filter));
 
-    const objectId = new mongoose.Types.ObjectId(id);
-    return await this.model
-      .findById(objectId)
-      .read(readPreference)
+    // Apply query options and session if available
+    this.applyQueryOptions(query, options);
+
+    const model = await query.exec();
+    return this.mapToDTO(model);
+  }
+
+  async findAll(options?: QueryOptions): Promise<TDTO[]> {
+    const query = this.model.find(this.applyTenantFilter({}));
+
+    // Apply query options and session if available
+    this.applyQueryOptions(query, options);
+
+    const models = await query.exec();
+    return this.mapToDTOArray(models);
+  }
+
+  async find(filter: any = {}, options?: QueryOptions): Promise<TDTO[]> {
+    const query = this.model.find(this.applyTenantFilter(filter));
+
+    // Apply query options and session if available
+    this.applyQueryOptions(query, options);
+
+    const models = await query.exec();
+    return this.mapToDTOArray(models);
+  }
+
+  async count(filter: any = {}): Promise<number> {
+    const session = this.getSession();
+
+    return this.model
+      .countDocuments(this.applyTenantFilter(filter))
       .session(session)
       .exec();
   }
 
-  async findAll(
-    readPreference: "primary" | "secondary" = "primary"
-  ): Promise<T[]> {
+  async exists(filter: any): Promise<boolean> {
+    const session = this.getSession();
 
-    return await this.model
-      .find()
-      .read(readPreference)
-      .exec();
+    const result = await this.model
+      .exists(this.applyTenantFilter(filter))
+      .session(session);
+
+    return result !== null;
   }
 
-  async count(query: any = {}): Promise<number> {
-    return await this.model
-      .countDocuments(query)
-      .session(this.getSession())
-      .exec();
+  async aggregate(pipeline: any[], options?: QueryOptions): Promise<any[]> {
+    // Add tenant filter as first stage of pipeline for non-super-admins
+    const tenantId = this.getTenantId();
+    const isSuperAdmin = this.isSuperAdmin();
+
+    if (tenantId && !isSuperAdmin) {
+      pipeline.unshift({ $match: { tenantId } });
+    }
+
+    const aggregation = this.model.aggregate(pipeline);
+
+    // Apply read preference if specified
+    if (options?.readPreference) {
+      aggregation.read(options.readPreference);
+    }
+
+    // Apply session if available from transaction context
+    const session = this.getSession();
+    if (session) {
+      aggregation.session(session);
+    }
+
+    return aggregation.exec();
   }
 
-  async exists(query: any): Promise<boolean> {
-    const count = await this.model
-      .countDocuments(query)
-      .session(this.getSession());
-    return count > 0;
-  }
+  // Helper method to apply query options - now with read preference
+  protected applyQueryOptions(query: any, options?: QueryOptions): void {
+    if (!options) return;
 
-  async find(
-    query: any,
-    readPreference: "primary" | "secondary" = "primary"
-  ): Promise<T[]> {
-    return await this.model
-      .find(query)
-      .read(readPreference)
-      .session(this.getSession())
-      .exec();
+    // Apply read preference for eventual consistency
+    if (options.readPreference) {
+      query.read(options.readPreference);
+    }
+
+    // Apply population
+    if (options.populate) {
+      query.populate(options.populate);
+    }
+
+    // Apply sorting
+    if (options.sort) {
+      query.sort(options.sort);
+    }
+
+    // Apply pagination
+    if (options.skip !== undefined) {
+      query.skip(options.skip);
+    }
+
+    if (options.limit !== undefined) {
+      query.limit(options.limit);
+    }
+
+    // Apply field selection
+    if (options.select) {
+      query.select(options.select);
+    }
+
+    // Apply lean option
+    if (options.lean) {
+      query.lean(options.lean);
+    }
+
+    // Always apply session from transaction context if available
+    const session = this.getSession();
+    if (session) {
+      query.session(session);
+    }
   }
 }
