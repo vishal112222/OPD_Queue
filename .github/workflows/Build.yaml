@@ -5,7 +5,11 @@ on:
   push:
     branches:
       - main
-      - UserManagement
+      # - UserManagement
+
+concurrency:
+  group: main-branch
+  cancel-in-progress: false
 
 jobs:
 
@@ -36,7 +40,9 @@ jobs:
       - name: Copying Artifact to Server 
         run: | 
               set -e
-             
+              echo "😶‍🌫️😶‍🌫️ Removing Existing Files😶‍🌫️😶‍🌫️"
+              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "cd /home/ubuntu && rm -rf * "
+              
               ###### Copy deploy script and Nginx config
               echo "🛩️🛩️copying deploy.sh"
               scp -o StrictHostKeyChecking=no ./scripts/deploy.sh ubuntu@13.126.133.4:deploy.sh
@@ -61,8 +67,8 @@ jobs:
               echo "🛩️🛩️copying /server/package.json"
               scp -o StrictHostKeyChecking=no ./server/package.json ubuntu@13.126.133.4:/home/ubuntu/server/package.json
               
-              echo "🛩️🛩️copying /server/ecosystem.config.js"
-              scp -o StrictHostKeyChecking=no ./server/ecosystem.config.js ubuntu@13.126.133.4:/home/ubuntu/server/ecosystem.config.js
+              echo "🛩️🛩️copying /server/pm2.config.js"
+              scp -o StrictHostKeyChecking=no ./server/pm2.config.js ubuntu@13.126.133.4:/home/ubuntu/server/pm2.config.js
 
 
               cd client
@@ -78,7 +84,7 @@ jobs:
               
               ##### Execute the deployment script on the server
               echo "🛩️🛩️executing deploy.sh"
-              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "bash deploy.sh"
+              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "cd /home/ubuntu && bash deploy.sh"
           
               echo "Connected to the server!"
               

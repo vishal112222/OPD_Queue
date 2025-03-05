@@ -1,7 +1,7 @@
 import { Controller, Post, Get, Param, Body, UseGuards, Patch, Delete, Req } from "@nestjs/common";
 import { UserService } from "../services/user.service";
 import { User } from "../models/user.model";
-import { UserDto } from "../dtos/User.dto";
+import { UserDTO } from "../dtos/User.dto";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { updateUserDto } from "../dtos/updateUser.dto";
@@ -26,7 +26,9 @@ export class UsersController {
   @Permissions("UserManagement")
   @Post("createuser")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createUser(@Body() userDto: UserDto,@Req() request: AuthenticatedRequest): Promise<User> {
+
+  async createUser(@Body() userDto: UserDTO,@Req() request: AuthenticatedRequest): Promise<User> {
+    console.log("user data show ", request)
     return await this.userService.createUser(userDto,request);
   }
 

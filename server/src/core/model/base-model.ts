@@ -14,6 +14,12 @@ export abstract class BaseModel extends Document {
   @prop()
   public updateDtTime?: Date; // Date of last update
 
+  @prop({ required: true })
+  public createdBy: string;
+  
+  @prop()
+  public updatedBy?: string;
+
   @prop()
   public __v?: number; // Version field for optimistic concurrency control
 }
