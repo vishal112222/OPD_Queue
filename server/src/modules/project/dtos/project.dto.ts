@@ -4,8 +4,9 @@ import {
     IsArray,
     IsOptional,
   } from "class-validator";
+import { BaseDTO } from "src/core/dto/base-dto";
   
-  export class ProjectDto {
+  export class ProjectDTO extends BaseDTO  {
     @IsString()
     name: string;
   
@@ -31,6 +32,6 @@ import {
 
     @IsString()
     @IsOptional()
-    tenatId: string;
+    tenantId: string;
   }
   

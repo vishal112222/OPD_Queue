@@ -6,6 +6,7 @@ import { DATABASE_CONSTANTS } from "../database/constant";
 import { BaseService } from "./base.service";
 import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
+import { RoleDTO } from "../dto/Role.dto";
 
 @Injectable()
 export class RoleService extends BaseService {
@@ -16,16 +17,16 @@ export class RoleService extends BaseService {
     super(connection);
   }
 
-  async getAllRoles(): Promise<Role[]> {
+  async getAllRoles(): Promise<RoleDTO[]> {
     return await this.roleDAO.findAll();
   }
 
-  async getPermissionsForRole(roleName: string): Promise<string[]> {
+  async getPermissionsForRole(roleName: string[]): Promise<string[]> {
     return await this.roleDAO.getPermissionsForRole(roleName);
   }
 
   @Transactional()
-  async createRole(roleData: Partial<Role>): Promise<Role> {
+  async createRole(roleData: RoleDTO): Promise<RoleDTO> {
     return await this.roleDAO.create(roleData);
   }
 
@@ -37,7 +38,7 @@ export class RoleService extends BaseService {
   async updateRolePermissions(
     roleName: string,
     permissions: string[],
-  ): Promise<Role | null> {
+  ): Promise<RoleDTO | null> {
     const role = await this.roleDAO.findByName(roleName);
     if (!role) return null;
 

@@ -16,6 +16,7 @@ import { AuthController } from "./controller/auth.controller";
 import { TenantDAO } from "./dao/tenant.dao";
 import { UserService } from "../user/services/user.service";
 import { OtpService } from "../otp/service/otp.service";
+import { UserContextService } from "src/core/service/user-context.service";
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { OtpService } from "../otp/service/otp.service";
     PermissionsGuard,
     UserService,
     OtpService,
+    UserContextService,
     {
       provide: DATABASE_CONSTANTS.USER_DAO,
       useClass: UserDAO,
@@ -55,7 +57,8 @@ import { OtpService } from "../otp/service/otp.service";
     JwtAuthGuard,
     PermissionsGuard,
     TenantContextService,
-    JwtModule
+    JwtModule,
+    UserContextService,
   ],
 })
 export class AuthModule {}

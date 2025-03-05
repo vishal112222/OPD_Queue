@@ -2,9 +2,8 @@
 import { BaseDAOInterface } from "./base-dao-interface";
 import { CheckReferentialIntegrity } from "../decorators/referential-integrity-decorator";
 import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
-import mongoose, {
+import {
   Model,
-  Document,
   ClientSession,
   FilterQuery,
 } from "mongoose";
@@ -55,7 +54,7 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     }
   }
 
-  protected applyTenantFilter(query: any = {}): FilterQuery<T> {
+  protected applyTenantFilter(query: any = {}): FilterQuery<TModel> {
     const tenantId = this.getTenantId();
     const isSuperAdmin = this.isSuperAdmin();
     // Super admins can access all tenants if they explicitly set a tenantId in query

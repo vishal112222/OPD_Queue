@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import * as bcrypt from "bcryptjs";
+import bcrypt from "bcryptjs";
 import { authConfig } from "src/modules/authentication/config/authConfig";
 
 @Injectable()

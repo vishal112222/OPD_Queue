@@ -5,9 +5,7 @@ import { BaseService } from "../../../core/service/base.service";
 import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Transactional } from "../../../core/decorators/transaction-decorator";
-import { TenantDAO } from "../dao/tenant.dao";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
-import { Tenant } from "../model/tenant.models";
 import { UserService } from "src/modules/user/services/user.service";
 import { PasswordHashingService } from "./password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
@@ -15,6 +13,7 @@ import { LoginResponseDto } from "../dto/login-response.dto";
 import { OtpService } from "src/modules/otp/service/otp.service";
 import { ITenantDAO } from "../dao/tenant.dao.interface";
 import { UserRole, UserStatus } from "../Constant";
+import { TenantDTO } from "../dto/Tenant.dto";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -50,7 +49,7 @@ export class AuthService extends BaseService {
       role: user.roles,
       tenantId: user.tenantId,
     };
-    const permissions = await this.roleService.getPermissionsForRole(user.role);
+    const permissions = await this.roleService.getPermissionsForRole(user.roles);
     const mappedMenuItems = permissions.map((menu, index) => ({
       id: `${menu}-${index}`,
       path:  "DefaultPath", // If path is empty, keep it as an empty string
@@ -74,7 +73,7 @@ export class AuthService extends BaseService {
   }
 
   @Transactional()
-  async register(userData: Partial<Tenant>): Promise<LoginResponseDto> {
+  async register(userData: Partial<TenantDTO>): Promise<LoginResponseDto> {
     const existingUser = await this.tenantDAO.findByEmail(userData.tenantEmail);
     if (existingUser) {
       throw new Error("User with this email already exists");
@@ -90,19 +89,19 @@ export class AuthService extends BaseService {
       userData.status = UserStatus.InActive
     }
 
-    const response: Tenant = await this.tenantDAO.create(userData);
+    const response: TenantDTO = await this.tenantDAO.create(userData);
 
     const userCreate: UserDTO = {
       username: response.tenantEmail,
       email: response.tenantEmail,
       password: response.password,
       name: response.tenantName,
-      role: UserRole.SuperAdmin,
+      roles: [UserRole.SuperAdmin],
       countryCode: response.tenantPhoneCountryCode,
       mobileNumber: response.tenantPhone,
-      tenantId: response._id as string,
+      tenantId: response._id.toString(),
       status: response.tenantName,
-      createdBy: "system"
+      createdBy: "system",
     };
 
     await this.userService.createSuperAdmin(userCreate);
@@ -110,7 +109,7 @@ export class AuthService extends BaseService {
     const userResponse = {
       "success": true,
       "message": "OTP sent to registered email and phone.",
-      "tenantId": response._id as string,
+      "tenantId": response._id.toString(),
       "emailOtpSent": true,
       "phoneOtpSent": true,
       "nextStep": "VERIFY_OTP"
@@ -122,7 +121,7 @@ export class AuthService extends BaseService {
   {
     const responseOtp = this.otpService.verifyOtp(tenantId, otp);
 
-    const tenant = await this.tenantDAO.findById(tenantId,"primary");
+    const tenant = await this.tenantDAO.findById(tenantId);
     
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
@@ -133,7 +132,7 @@ export class AuthService extends BaseService {
       return {
         "success": true,
         "message": "OTP verified, Check email for Login credentials.",
-        "tenantId": tenant._id as string,
+        "tenantId": tenantId,
         "nextStep": "UPDATE_PASSWORD"
       }
     }
@@ -143,7 +142,7 @@ export class AuthService extends BaseService {
   {
     const responseOtp = this.otpService.reSendOtp(tenantId, otp);
 
-    const tenant = await this.tenantDAO.findById(tenantId,"primary");
+    const tenant = await this.tenantDAO.findById(tenantId);
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
     }
@@ -152,7 +151,7 @@ export class AuthService extends BaseService {
       return {
         "success": true,
         "message": "OTP resent succesfully",
-        "tenantId": tenant._id as string,
+        "tenantId": tenant._id.toString(),
         "emailOtpSent": true,
         "phoneOtpSent": true,
         "nextStep": "VERIFY_OTP"

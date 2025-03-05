@@ -12,7 +12,7 @@ import { Response as ExpressResponse} from 'express'
 import { AuthService } from "../services/auth.service";
 import { JwtAuthGuard } from "../../../core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../../../core/guards/permissions.guards";
-import { Tenant } from "../dto/Tenant.dto";
+import { TenantDTO } from "../dto/Tenant.dto";
 import { verifyOtpDTO } from "../dto/verify-otp.dto";
 import { resendOtpDTO } from "../dto/resend-otp.dto";
 
@@ -50,7 +50,7 @@ export class AuthController {
   }
 
   @Post("register")
-  async register(@Body() registerDto: Tenant) {
+  async register(@Body() registerDto: TenantDTO) {
     return this.authService.register(registerDto);
   }
 

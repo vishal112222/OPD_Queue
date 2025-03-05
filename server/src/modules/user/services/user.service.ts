@@ -12,6 +12,7 @@ import { updateUserDto } from "../dtos/updateUser.dto";
 import { AuthenticatedRequest, RolesEnum } from "../customTypes";
 import { RoleService } from "src/core/service/role.service";
 import { LookupResponseDto, LookupValueDto } from "../dtos/lookup.dto";
+import { UserStatus } from "src/modules/authentication/Constant";
 
 
 @Injectable()
@@ -69,14 +70,14 @@ export class UserService extends BaseService implements UserServiceInterface {
 
   @Transactional()
   async deleteUser(id: string): Promise<{ success: boolean; message: string }> {
-     const deleted: User = await this.userDAO.update(id,{status:"inActive"})
+    const deleted: UserDTO = await this.userDAO.update(id, {status: UserStatus.InActive} )
 
-  if (deleted) {
-    return {
-      success: true,
-      message: "User deleted successfully.",
-    };
-  }
+    if (deleted) {
+      return {
+        success: true,
+        message: "User deleted successfully.",
+      };
+    }
   }
 
   async allUser(): Promise<UserDTO[]>

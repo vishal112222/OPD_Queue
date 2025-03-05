@@ -4,13 +4,12 @@ import { Model } from "mongoose";
 import { Project } from "../model/project.model";
 import { BaseDAO } from "../../../core/dao/base-dao";
 import { IProjectDAO } from "./project-dao.interface";
-import { TenantContextService } from "../../../core/tenant/tenant-context.service";
+import { ProjectDTO } from "../dtos/project.dto";
 
 @Injectable()
-export class ProjectDAO extends BaseDAO<Project> implements IProjectDAO {
+export class ProjectDAO extends BaseDAO<Project, ProjectDTO> implements IProjectDAO {
   constructor(
-    @InjectModel(Project.name) private readonly ProjectModel: Model<Project>,
-    protected readonly tenantContext: TenantContextService
+    @InjectModel(Project.name) private readonly ProjectModel: Model<Project>
   ) {
     super(ProjectModel);
   }
@@ -19,6 +18,44 @@ export class ProjectDAO extends BaseDAO<Project> implements IProjectDAO {
     return this.model.findOne({ email }).exec();
   }
 
+  protected mapToDTO(model: Project | null): ProjectDTO | null {
+    if (!model) return null;
+  
+    const projectDTO = new ProjectDTO();
+    projectDTO.name = model.name;
+    projectDTO.description = model.description;
+    projectDTO.startDate = model.startDate;
+    projectDTO.endDate = model.endDate;
+    projectDTO.assignedUsers = model.assignedUsers.map(user => user.toString());
+    projectDTO.createdBy = model.createdBy.toString();
+    projectDTO.status = model.status;
+    projectDTO.tenantId = model.tenantId?.toString();
+  
+    return projectDTO;
+  }
+  
+  protected mapToDTOArray(models: Project[]): ProjectDTO[] {
+    return models.map(model => this.mapToDTO(model)!);
+  }
+  
+  protected mapFromDTO(dto: Partial<ProjectDTO>): Partial<Project> {
+    if (!dto) return {};
+  
+    const projectModel: Partial<Project> = {};
+  
+    if (dto.name !== undefined) projectModel.name = dto.name;
+    if (dto.description !== undefined) projectModel.description = dto.description;
+    if (dto.startDate !== undefined) projectModel.startDate = new Date(dto.startDate);
+    if (dto.endDate !== undefined) projectModel.endDate = new Date(dto.endDate);
+    if (dto.assignedUsers !== undefined) {
+      projectModel.assignedUsers = dto.assignedUsers.map(user => user);
+    }
+    if (dto.createdBy !== undefined) projectModel.createdBy = dto.createdBy;
+    if (dto.status !== undefined) projectModel.status = dto.status;
+    if (dto.tenantId !== undefined) projectModel.tenantId = dto.tenantId;
+  
+    return projectModel;
+  }
+
 }
-export { IProjectDAO };
 

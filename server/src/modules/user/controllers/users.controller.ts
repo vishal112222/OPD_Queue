@@ -13,13 +13,13 @@ export class UsersController {
   constructor(private readonly userService: UserService) {}
 
   @Get("by-id/:id")
-  async getUser(@Param("id") id: string): Promise<User> {
+  async getUser(@Param("id") id: string): Promise<UserDTO> {
     return await this.userService.findUserById(id);
   }
 
   // Endpoint to find a user by email
   @Get("email/:email")
-  async getUserByEmail(@Param("email") email: string): Promise<User> {
+  async getUserByEmail(@Param("email") email: string): Promise<UserDTO> {
     return await this.userService.findUserByEmail(email);
   }
 
@@ -27,7 +27,7 @@ export class UsersController {
   @Post("createuser")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
 
-  async createUser(@Body() userDto: UserDTO,@Req() request: AuthenticatedRequest): Promise<User> {
+  async createUser(@Body() userDto: UserDTO,@Req() request: AuthenticatedRequest): Promise<UserDTO> {
     console.log("user data show ", request)
     return await this.userService.createUser(userDto,request);
   }
@@ -38,7 +38,7 @@ export class UsersController {
   async updateUser(
     @Param("id") id: string, 
     @Body() userDto: updateUserDto
-  ): Promise<User> {
+  ): Promise<UserDTO> {
     return await this.userService.updateUser(id, userDto);
   }
 
@@ -54,7 +54,7 @@ export class UsersController {
   @Permissions("UserManagement")
   @Get("search")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allUser(): Promise<User[]>{
+  async allUser(): Promise<UserDTO[]>{
     return await this.userService.allUser();
   }
 

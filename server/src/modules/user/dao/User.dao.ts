@@ -4,9 +4,8 @@ import mongoose, { Model } from "mongoose";
 import { User } from "../models/user.model";
 import { BaseDAO } from "../../../core/dao/base-dao";
 import { IUserDAO } from "./user-dao.interface";
-import { TenantContextService } from "../../../core/tenant/tenant-context.service";
 import { UserDTO } from "../dtos/User.dto";
-import bcrypt from "bcryptjs/umd/types";
+import bcrypt from "bcryptjs";
 import { QueryOptions } from "src/core/database/query-options.interface";
 
 @Injectable()
