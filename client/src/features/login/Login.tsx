@@ -4,48 +4,46 @@ import logo from "../../common/assets/logo.png";
 import Signin_image from "../../common/assets/Signin-image.png";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
-import useLogin from "./useLogin"; // Import the custom hook
+import useLogin from "./useLogin"; 
+import TextInput from "../../common/ui/TextInput";
 
 const Login = () => {
-
-  const { username, password, showPassword, handleChange, handlePasswordVisibility, handleSubmit } =
+  const { username, password, handleChange, handleSubmit } =
     useLogin();
   return (
     <div className={styles["c_signin-container"]}>
       <div className={styles["c_left-container"]}>
         <div className={styles["c_logo"]}>
           <img src={logo} width={40} alt="Panacea Infosec" />
-          <Typography className={styles["c_logo-text"]} style={{ fontWeight: "bold" }}>
-            Panacea <strong className={styles["c_infosec"]}>INFOSEC</strong>
+          <Typography className={styles["c_logo-text"]}>
+            <strong>
+              {" "}
+              Panacea <span className={styles["c_infosec"]}>INFOSEC</span>
+            </strong>
           </Typography>
         </div>
-
-        {/* {!isAuthenticated ? ( */}
         <div className={styles["c_form-card"]}>
           <p>
             Don't have an account yet?{" "}
             <a href="/Signup">
-              <strong style={{ textDecoration: "underline", fontWeight: "700" }}>Sign up now</strong>
+              <strong
+                style={{ textDecoration: "underline", fontWeight: "700" }}
+              >
+                Sign up now
+              </strong>
             </a>
           </p>
 
           <form className={styles["c_form"]} onSubmit={handleSubmit}>
-            <input type="email" name="username" value={username} onChange={handleChange} placeholder="Email address" required />
-
-            <div className={styles["c_password-input"]}>
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                value={password}
-                onChange={handleChange}
-                placeholder="Password"
-                required
-              />
-              <button type="button" className={styles["c_toggle-password"]} onClick={handlePasswordVisibility}>
-                👁
-              </button>
-            </div>
+           
+            <TextInput type="email" value={username} onChange={handleChange} placeholder="Enter your email"
+  name="username"
+  id="username"
+  required />
+            <TextInput type="password" value={password} onChange={handleChange} placeholder="Enter your password"
+  name="password"
+  id="password"
+  required />
 
             <div className={styles["c_form-footer"]}>
               <div className={styles["c_remember-me"]}>
@@ -60,7 +58,6 @@ const Login = () => {
               Login
             </button>
           </form>
-          {/* {message && <p className={styles["c_message"]}>{message}</p>} */}
         </div>
       </div>
       <div className={styles["c_right-container"]}>
