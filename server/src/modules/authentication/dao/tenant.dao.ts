@@ -17,10 +17,10 @@ export class TenantDAO extends BaseDAO<Tenant, TenantDTO> {
     return this.model.findOne({ email }).exec();
   }
 
-  protected mapToDTO(model: Tenant | null): TenantDTO | null {
+  protected modelToDTO(model: Tenant | null): TenantDTO | null {
     if (!model) return null;
-  
     const tenantDTO = new TenantDTO();
+    tenantDTO.id = model._id.toString();
     tenantDTO.tenantName = model.tenantName;
     tenantDTO.tenantEmail = model.tenantEmail;
     tenantDTO.password = model.password;
@@ -34,11 +34,11 @@ export class TenantDAO extends BaseDAO<Tenant, TenantDTO> {
     return tenantDTO;
   }
   
-  protected mapToDTOArray(models: Tenant[]): TenantDTO[] {
-    return models.map(model => this.mapToDTO(model)!);
+  protected modelToDTOArray(models: Tenant[]): TenantDTO[] {
+    return models.map(model => this.modelToDTO(model)!);
   }
   
-  protected mapFromDTO(dto: Partial<TenantDTO>): Partial<Tenant> {
+  protected dtoToModel(dto: Partial<TenantDTO>): Partial<Tenant> {
     if (!dto) return {};
   
     const tenantModel: Partial<Tenant> = {};

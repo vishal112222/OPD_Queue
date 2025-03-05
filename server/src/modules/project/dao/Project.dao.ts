@@ -18,7 +18,7 @@ export class ProjectDAO extends BaseDAO<Project, ProjectDTO> implements IProject
     return this.model.findOne({ email }).exec();
   }
 
-  protected mapToDTO(model: Project | null): ProjectDTO | null {
+  protected modelToDTO(model: Project | null): ProjectDTO | null {
     if (!model) return null;
   
     const projectDTO = new ProjectDTO();
@@ -34,11 +34,11 @@ export class ProjectDAO extends BaseDAO<Project, ProjectDTO> implements IProject
     return projectDTO;
   }
   
-  protected mapToDTOArray(models: Project[]): ProjectDTO[] {
-    return models.map(model => this.mapToDTO(model)!);
+  protected modelToDTOArray(models: Project[]): ProjectDTO[] {
+    return models.map(model => this.modelToDTO(model)!);
   }
   
-  protected mapFromDTO(dto: Partial<ProjectDTO>): Partial<Project> {
+  protected dtoToModel(dto: Partial<ProjectDTO>): Partial<Project> {
     if (!dto) return {};
   
     const projectModel: Partial<Project> = {};

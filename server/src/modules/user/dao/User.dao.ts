@@ -17,7 +17,7 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     super(userModel);
   }
 
-  protected mapToDTO(model: User | null): UserDTO | null {
+  protected modelToDTO(model: User | null): UserDTO | null {
     if (!model) return null;
     
     const userDTO = new UserDTO();
@@ -28,18 +28,18 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     userDTO.updateDtTime = model.updateDtTime;
     userDTO.createdBy = model.createdBy;
     userDTO.updatedBy = model.updatedBy;
-    
+    console.log("I am here my friends",userDTO)
     // Convert role ObjectIds to strings
     userDTO.roles = model.roles.map(role => role.toString());
     
     return userDTO;
   }
 
-  protected mapToDTOArray(models: User[]): UserDTO[] {
-    return models.map(model => this.mapToDTO(model)!);
+  protected modelToDTOArray(models: User[]): UserDTO[] {
+    return models.map(model => this.modelToDTO(model)!);
   }
 
-  protected mapFromDTO(dto: Partial<UserDTO>): Partial<User> {
+  protected dtoToModel(dto: Partial<UserDTO>): Partial<User> {
     if (!dto) return {};
     
     const userModel: Partial<User> = {};
@@ -65,7 +65,7 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     if (!user) return null;
     
     const isPasswordValid = await bcrypt.compare(password, user.password);
-    return isPasswordValid ? this.mapToDTO(user) : null;
+    return isPasswordValid ? this.modelToDTO(user) : null;
   }
 
 }

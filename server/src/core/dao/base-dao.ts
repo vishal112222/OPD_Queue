@@ -74,9 +74,9 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     return query;
   }
 
-  protected abstract mapToDTO(model: TModel | null): TDTO | null;
-  protected abstract mapToDTOArray(models: TModel[]): TDTO[];
-  protected abstract mapFromDTO(dto: Partial<TDTO>): Partial<TModel>;
+  protected abstract modelToDTO(model: TModel | null): TDTO | null;
+  protected abstract modelToDTOArray(models: TModel[]): TDTO[];
+  protected abstract dtoToModel(dto: Partial<TDTO>): Partial<TModel>;
 
   @CheckReferentialIntegrity("create")
   async create(data: Partial<TDTO>): Promise<TDTO> {
@@ -85,8 +85,7 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     const currentUserId = this.getCurrentUserId();
 
     // Convert DTO to model data
-    const modelData = this.mapFromDTO(data);
-
+    const modelData = this.dtoToModel(data);
     // Check for tenant mismatch - unless super admin
     if (
       !isSuperAdmin &&
@@ -119,13 +118,13 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     const savedModel = await createdDocument.save({ session });
 
     // Convert model to DTO before returning
-    return this.mapToDTO(savedModel)!;
+    return this.modelToDTO(savedModel)!;
   }
 
   @CheckReferentialIntegrity("update")
   async update(id: string, data: Partial<TDTO>): Promise<TDTO | null> {
     // Convert DTO to model data
-    const modelData = this.mapFromDTO(data);
+    const modelData = this.dtoToModel(data);
 
     // Extract fields that shouldn't be directly updated
     // Create a clean update object without protected fields
@@ -181,7 +180,7 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
       .exec();
 
     // Convert model to DTO before returning
-    return this.mapToDTO(updatedModel);
+    return this.modelToDTO(updatedModel);
   }
 
   @CheckReferentialIntegrity("delete")
@@ -210,7 +209,7 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     this.applyQueryOptions(query, options);
 
     const model = await query.exec();
-    return this.mapToDTO(model);
+    return this.modelToDTO(model);
   }
 
   async findOne(
@@ -223,7 +222,7 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     this.applyQueryOptions(query, options);
 
     const model = await query.exec();
-    return this.mapToDTO(model);
+    return this.modelToDTO(model);
   }
 
 
@@ -234,7 +233,7 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     this.applyQueryOptions(query, options);
 
     const models = await query.exec();
-    return this.mapToDTOArray(models);
+    return this.modelToDTOArray(models);
   }
 
   async find(filter: any = {}, options?: QueryOptions): Promise<TDTO[]> {
@@ -244,7 +243,7 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     this.applyQueryOptions(query, options);
 
     const models = await query.exec();
-    return this.mapToDTOArray(models);
+    return this.modelToDTOArray(models);
   }
 
   async count(filter: any = {}): Promise<number> {

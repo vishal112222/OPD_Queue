@@ -29,4 +29,7 @@ export class TenantDTO extends BaseDTO {
 
   @IsNumber()
   tenantPhone: number
+
+  @IsOptional()
+  id?: string;
 }

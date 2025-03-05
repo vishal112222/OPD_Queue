@@ -22,14 +22,18 @@ export class RoleDAO extends BaseDAO<Role, RoleDTO> implements IRoleDAO {
       .exec();
   }
 
-  async getPermissionsForRole(names: string[]): Promise<string[]> {
-    const role = await this.model
-    .findOne({ name: { $in: names } })
-    .exec();
-    return role ? role.permissions : [];
+  async getPermissionsForRoles(names: string[]): Promise<string[]> {
+    const roles = await this.model
+      .find({ name: { $in: names } })
+      .exec();
+  
+    const permissions = roles.flatMap(role => role.permissions);
+  
+    return [...new Set(permissions)];
   }
+  
 
-  protected mapToDTO(model: Role | null): RoleDTO | null {
+  protected modelToDTO(model: Role | null): RoleDTO | null {
     if (!model) return null;
     
     const roleDTO = new RoleDTO();
@@ -40,11 +44,11 @@ export class RoleDAO extends BaseDAO<Role, RoleDTO> implements IRoleDAO {
     return roleDTO;
   }
   
-  protected mapToDTOArray(models: Role[]): RoleDTO[] {
-    return models.map(model => this.mapToDTO(model)!);
+  protected modelToDTOArray(models: Role[]): RoleDTO[] {
+    return models.map(model => this.modelToDTO(model)!);
   }
   
-  protected mapFromDTO(dto: Partial<RoleDTO>): Partial<Role> {
+  protected dtoToModel(dto: Partial<RoleDTO>): Partial<Role> {
     if (!dto) return {};
     
     const roleModel: Partial<Role> = {};

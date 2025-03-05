@@ -38,5 +38,4 @@ export class UserDTO extends BaseDTO{
 
   @IsNumber()
   mobileNumber:number;
-
 }

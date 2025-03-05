@@ -22,7 +22,7 @@ export class RoleService extends BaseService {
   }
 
   async getPermissionsForRole(roleName: string[]): Promise<string[]> {
-    return await this.roleDAO.getPermissionsForRole(roleName);
+    return await this.roleDAO.getPermissionsForRoles(roleName);
   }
 
   @Transactional()

@@ -52,10 +52,10 @@ export class AuthService extends BaseService {
     const permissions = await this.roleService.getPermissionsForRole(user.roles);
     const mappedMenuItems = permissions.map((menu, index) => ({
       id: `${menu}-${index}`,
-      path:  "DefaultPath", // If path is empty, keep it as an empty string
-      icon:  "DefaultIcon", // Provide default icon if missing
-      label: menu, // Use menu name if label is missing
-      tooltip: menu, // Use menu name as tooltip if missing
+      path:  "DefaultPath",
+      icon:  "DefaultIcon",
+      label: menu,
+      tooltip: menu,
     }));
     
     return {
@@ -99,7 +99,7 @@ export class AuthService extends BaseService {
       roles: [UserRole.SuperAdmin],
       countryCode: response.tenantPhoneCountryCode,
       mobileNumber: response.tenantPhone,
-      tenantId: response._id.toString(),
+      tenantId: response.id,
       status: response.tenantName,
       createdBy: "system",
     };
@@ -109,7 +109,7 @@ export class AuthService extends BaseService {
     const userResponse = {
       "success": true,
       "message": "OTP sent to registered email and phone.",
-      "tenantId": response._id.toString(),
+      "tenantId": response.id.toString(),
       "emailOtpSent": true,
       "phoneOtpSent": true,
       "nextStep": "VERIFY_OTP"
