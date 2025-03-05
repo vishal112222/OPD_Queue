@@ -17,6 +17,7 @@ export class UserDto {
 
   @IsString()
   @MinLength(8) // Example: Minimum password length of 8 characters
+  @IsOptional()
   password: string; // Add password field to store the hashed value
 
   @IsString()

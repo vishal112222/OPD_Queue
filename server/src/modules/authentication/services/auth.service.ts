@@ -14,7 +14,7 @@ import { User } from "src/modules/user/models/user.model";
 import { LoginResponseDto } from "../dto/login-response.dto";
 import { OtpService } from "src/modules/otp/service/otp.service";
 import { ITenantDAO } from "../dao/tenant.dao.interface";
-import { UserRole } from "../Constant";
+import { UserRole, UserStatus } from "../Constant";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -22,7 +22,7 @@ export class AuthService extends BaseService {
     
     @InjectConnection() connection: Connection,
    private readonly userService: UserService,
-    @Inject(DATABASE_CONSTANTS.Tenant_DAO)
+    @Inject(DATABASE_CONSTANTS.TENANT_DAO)
     private readonly tenantDAO: ITenantDAO,
     private readonly jwtService: JwtService,
     private readonly passwordHashingService: PasswordHashingService,
@@ -87,7 +87,7 @@ export class AuthService extends BaseService {
     }
 
     if (!userData.status) {
-      userData.status = "inActive"
+      userData.status = UserStatus.InActive
     }
 
     const response: Tenant = await this.tenantDAO.create(userData);
@@ -123,12 +123,13 @@ export class AuthService extends BaseService {
     const responseOtp = this.otpService.verifyOtp(tenantId, otp);
 
     const tenant = await this.tenantDAO.findById(tenantId,"primary");
+    
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
     }
     if(responseOtp)
     {
-      this.tenantDAO.update(tenantId,{status: "active"})
+      this.tenantDAO.update(tenantId,{status: UserStatus.Active})
       return {
         "success": true,
         "message": "OTP verified, Check email for Login credentials.",

@@ -1,17 +1,19 @@
-import { Module, NestModule, MiddlewareConsumer } from "@nestjs/common";
+import { Module } from "@nestjs/common";
 import { DatabaseModule } from "./core/database/database.module";
 import { UserModule } from "./modules/user/user.module";
 import { ConfigModule } from "@nestjs/config";
 import { AuthModule } from "./modules/authentication/AuthModule";
+import { ProjectModule } from "./modules/project/project.module";
 
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true, // Make the configuration globally available
+      isGlobal: true,
     }),
     DatabaseModule,
     UserModule,
     AuthModule,
+    ProjectModule,
   ],
 })
 export class AppModule {}

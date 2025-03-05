@@ -45,7 +45,7 @@ import { OtpService } from "../otp/service/otp.service";
       useClass: RoleDAO,
     },
     {
-      provide: DATABASE_CONSTANTS.Tenant_DAO,
+      provide: DATABASE_CONSTANTS.TENANT_DAO,
       useClass: TenantDAO,
     },
   ],

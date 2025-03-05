@@ -1,9 +1,7 @@
 import {
   IsString,
   IsEmail,
-  IsArray,
   IsOptional,
-  MinLength,
   IsNumber,
 } from "class-validator";
 

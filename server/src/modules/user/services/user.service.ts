@@ -10,7 +10,9 @@ import { Connection } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
 import { updateUserDto } from "../dtos/updateUser.dto";
-import { AuthenticatedRequest } from "../customTypes";
+import { AuthenticatedRequest, RolesEnum } from "../customTypes";
+import { RoleService } from "src/core/service/role.service";
+import { LookupResponseDto, LookupValueDto } from "../dtos/lookup.dto";
 
 
 @Injectable()
@@ -19,17 +21,18 @@ export class UserService extends BaseService implements UserServiceInterface {
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.USER_DAO) private readonly userDAO: IUserDAO,
     private readonly passwordHashingService: PasswordHashingService,
+    private readonly RoleService: RoleService
   ) {
     super(connection);
   }
 
   @Transactional()
   async createUser(userData: UserDto,request: AuthenticatedRequest): Promise<User> {
-    if (userData.password) {
-      userData.password = await this.passwordHashingService.hashPassword(
-        userData.password,
-      );
-    }
+
+    userData.password = await this.passwordHashingService.hashPassword(
+      userData.password || "Test@1234"
+    );
+
     if(request.user){
       userData.createdBy = request.user.sub;
     }
@@ -82,5 +85,25 @@ export class UserService extends BaseService implements UserServiceInterface {
   async allUser(): Promise<User[]>
   {
     return await this.userDAO.findAll();
+  }
+
+  async lookUp(): Promise<LookupResponseDto>
+  {
+    const responseLookUp = await this.RoleService.getAllRoles();
+
+    const formattedValues: LookupValueDto[] = responseLookUp.map(role => ({
+      key: role.name,  
+      value: RolesEnum[role.name]
+    }));
+  
+    return {
+      success: true,
+      message: "Lookup values fetched",
+      data: {
+        category: "roles",
+        values: formattedValues
+      },
+      nextStep: "None"
+    };
   }
 }

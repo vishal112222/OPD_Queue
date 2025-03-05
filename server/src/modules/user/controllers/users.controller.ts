@@ -6,11 +6,12 @@ import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { updateUserDto } from "../dtos/updateUser.dto";
 import { AuthenticatedRequest } from "../customTypes";
+import { LookupResponseDto } from "../dtos/lookup.dto";
+import { Permissions } from "src/core/guards/permissions.guards";
 @Controller("users") // This sets the base route for the controller
 export class UsersController {
   constructor(private readonly userService: UserService) {}
 
-  // Endpoint to get a user by ID
   @Get("by-id/:id")
   async getUser(@Param("id") id: string): Promise<User> {
     return await this.userService.findUserById(id);
@@ -22,13 +23,14 @@ export class UsersController {
     return await this.userService.findUserByEmail(email);
   }
 
+  @Permissions("UserManagement")
   @Post("createuser")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async createUser(@Body() userDto: UserDto,@Req() request: AuthenticatedRequest): Promise<User> {
-    console.log("user data show ", request)
     return await this.userService.createUser(userDto,request);
   }
 
+  @Permissions("UserManagement")
   @Patch("updateuser/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateUser(
@@ -38,6 +40,7 @@ export class UsersController {
     return await this.userService.updateUser(id, userDto);
   }
 
+  @Permissions("UserManagement")
   @Delete("deleteuser/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async deleteUser(
@@ -46,9 +49,26 @@ export class UsersController {
     return await this.userService.deleteUser(id);
   }
 
+  @Permissions("UserManagement")
   @Get("search")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async allUser(): Promise<User[]>{
     return await this.userService.allUser();
   }
+
+  @Permissions("UserManagement")
+  @Get("lookup")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async lookUp(): Promise<LookupResponseDto> {
+    return await this.userService.lookUp();
+  }
+
+  @Permissions("UserManagement")
+  @Get("roles/:rolename")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getUserByRole(@Param("rolename") rolename: string): Promise<LookupResponseDto> {
+    return await this.userService.lookUp();
+  }
+
+  
 }
