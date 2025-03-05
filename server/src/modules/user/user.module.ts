@@ -10,8 +10,6 @@ import { PasswordHashingService } from "../authentication/services/password-hasi
 import { RoleService } from "src/core/service/role.service";
 import { RoleDAO } from "src/core/dao/role.dao";
 import { AuthModule } from "../authentication/AuthModule";
-import { UserContextService } from "src/core/service/user-context.service";
-
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
