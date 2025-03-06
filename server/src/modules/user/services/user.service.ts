@@ -41,12 +41,14 @@ export class UserService extends BaseService implements UserServiceInterface {
     userData.roles =  getRoles.map(role => role.id);
     userData.tenantId = request.user.tenantId;
 
-     const response: UserDTO = await this.userDAO.create(userData);
+    const response: UserDTO = await this.userDAO.create(userData);
+
+    const {password, ...result} = response;
 
      return {
       "success": true,
       "message": "User created successfully.",
-      "data": response,
+      "data": result,
       "createdBy": userData.createdBy
     }    
   }
