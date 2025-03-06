@@ -26,7 +26,7 @@ const UserManagementGridView = () => {
     
     const filteredRows = rows.filter((row) => {
         return (
-            row.fullName.toLowerCase().includes(search.toLowerCase()) &&
+            row.name.toLowerCase().includes(search.toLowerCase()) &&
             (role ? row.role === role : true) &&
             (status ? row.status === status : true)
         );
@@ -68,18 +68,18 @@ const UserManagementGridView = () => {
                         <CardContent>
                             <Box sx={{ display: "flex", alignItems: "center", gap: 3, mb: 2 }}>
                                 <Typography variant="h6" sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}>
-                                    {row.fullName}
+                                    {row.name}
                                 </Typography>
                             </Box>
                             <Typography variant="body2" sx={{ display: "inline", backgroundColor: "#e0f7ff", color: "#007bff", borderRadius: "16px", padding: "2px 8px", fontSize: "0.75rem" }}>
                                 {row.role}
                             </Typography>
-                            <Typography variant="body2" sx={{ mt: 2 }}>
+                            {/* <Typography variant="body2" sx={{ mt: 2 }}>
                                 Published: {row.dateJoined}
                             </Typography>
                             <Typography variant="body2">
                                 Last modified: {row.lastLogin}
-                            </Typography>
+                            </Typography> */}
                         </CardContent>
                         <CardActions sx={{ display: "flex", justifyContent: "space-between" }}>
                             <Switch checked={row.status === "Active"} sx={{

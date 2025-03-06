@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 // import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import { Edit, Delete } from "@mui/icons-material";
-import { IconButton, Switch, Tooltip } from "@mui/material";
+import { IconButton} from "@mui/material";
 import { setCurrentPage } from "../../../redux/userManagementSlice";
 
 
@@ -41,7 +41,7 @@ const UserManagementListView: React.FC = () => {
   const columns = [
       { key: "name", header: "Name" },
       { key: "email", header: "Email" },
-      { key: "role", header: "Role" },
+      { key: "roles", header: "Role" },
       { key: "countryCode", header: "Country Code" },
       { key: "mobileNumber", header: "Mobile Number" },
       // {

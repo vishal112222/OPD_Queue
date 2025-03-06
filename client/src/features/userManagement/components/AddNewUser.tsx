@@ -23,31 +23,28 @@ const AddNewUser = () => {
     const open = useSelector((state: RootState) => state.usermodal.isAddUserModalOpen);
     const { handleAddNewUserClose } = useUserManagement();
 
-    const [name, setname] = useState('');
+    const [name, setName] = useState('');
     const [email, setEmail] = useState('');
-    const [role, setRole] = useState('');
+    const [roles, setRole] = useState('');
     const [status, setStatus] = useState('');
-    const [description, setDescription] = useState('');
+    // const [description, setDescription] = useState('');
 
     const handleCreateUser = async () => {
-        if (!name || !email || !role || !status) {
+        if (!name || !email || !roles || !status) {
             alert('Please fill in all required fields.');
             return;
         }
 
         const userData = {
             // id: Date.now(), // Generate a unique ID for the new user
-            name,
-            username: name,
+            username:email,
             email,
-            role,
             password: 'Test@123',
-            mobileNumber: 7894561230,
-            countryCode: 1,
-            // dateJoined: new Date().toLocaleDateString(),
-            // lastLogin: new Date().toLocaleDateString(),
+            roles,
+            name,
             status,
-            // description,
+            countryCode: 1,
+            mobileNumber: 7894561230,
         };
 
         // dispatch(addUser(userData));
@@ -71,11 +68,11 @@ const AddNewUser = () => {
                 handleAddNewUserClose();
 
                 // Reset form fields
-                setname('');
+                setName('');
                 setEmail('');
                 setRole('');
                 setStatus('');
-                setDescription('');
+                // setDescription('');
             };
 
 
@@ -88,11 +85,11 @@ const AddNewUser = () => {
         handleAddNewUserClose();
 
         // Reset form fields
-        setname('');
+        setName('');
         setEmail('');
         setRole('');
         setStatus('');
-        setDescription('');
+        // setDescription('');
     };
 
     return (
@@ -112,14 +109,14 @@ const AddNewUser = () => {
                 </IconButton>
                 <DialogContent dividers sx={{ padding: 5 }}>
                     <Typography variant="subtitle1" gutterBottom>
-                        1. User Name <span style={{ color: "red" }}>*</span>
+                        1. Name <span style={{ color: "red" }}>*</span>
                     </Typography>
                     <TextField
                         fullWidth
                         placeholder="Write Name Here..."
                         margin="dense"
                         value={name}
-                        onChange={(e) => setname(e.target.value)}
+                        onChange={(e) => setName(e.target.value)}
                         sx={{ borderRadius: "8px" }}
                     />
 
@@ -142,7 +139,7 @@ const AddNewUser = () => {
                         <SelectDropdown
                             options={["Admin", "User", "Manager"]}
                             title="Role"
-                            value={role}
+                            value={roles}
                             onChange={(e) => setRole(e.target.value)}
                             sx={{ borderRadius: "8px" }}
                         />
@@ -155,7 +152,7 @@ const AddNewUser = () => {
                         />
                     </div>
 
-                    <Typography variant="subtitle1" gutterBottom sx={{ marginTop: 2 }}>
+                    {/* <Typography variant="subtitle1" gutterBottom sx={{ marginTop: 2 }}>
                         4. More about User?
                     </Typography>
                     <TextField
@@ -167,7 +164,7 @@ const AddNewUser = () => {
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         sx={{ borderRadius: "8px", mb: 2 }}
-                    />
+                    /> */}
                     <PrimaryButton className={styles.modalCreateUserbutton} onClick={handleCreateUser}>
                         Create
                     </PrimaryButton>
