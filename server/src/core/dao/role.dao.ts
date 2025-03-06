@@ -14,13 +14,10 @@ export class RoleDAO extends BaseDAO<Role, RoleDTO> implements IRoleDAO {
     super(roleModel);
   }
 
-  async findByName(name: string): Promise<Role | null> {
-    return this.model
-      .findOne({
-        name
-      })
-      .exec();
-  }
+  async findByNames(names: string[]): Promise<RoleDTO[]> {
+    return this
+      .find({ name: { $in: names } });
+  }  
 
   async getPermissionsForRoles(names: string[]): Promise<string[]> {
     const roles = await this.model

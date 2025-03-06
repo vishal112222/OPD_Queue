@@ -14,6 +14,7 @@ import { OtpService } from "src/modules/otp/service/otp.service";
 import { ITenantDAO } from "../dao/tenant.dao.interface";
 import { UserRole, UserStatus } from "../Constant";
 import { TenantDTO } from "../dto/Tenant.dto";
+import { RoleDTO } from "src/core/dto/Role.dto";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -91,12 +92,15 @@ export class AuthService extends BaseService {
 
     const response: TenantDTO = await this.tenantDAO.create(userData);
 
+    const getRoles: RoleDTO[] = await this.roleService.findRoleByName(UserRole.SuperAdmin)
+    const roleIds: string[] = getRoles.map(role => role.id);
+
     const userCreate: UserDTO = {
       username: response.tenantEmail,
       email: response.tenantEmail,
       password: response.password,
       name: response.tenantName,
-      roles: [UserRole.SuperAdmin],
+      roles: roleIds,
       countryCode: response.tenantPhoneCountryCode,
       mobileNumber: response.tenantPhone,
       tenantId: response.id,

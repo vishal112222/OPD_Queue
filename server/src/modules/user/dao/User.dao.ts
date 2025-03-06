@@ -44,14 +44,17 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     
     const userModel: Partial<User> = {};
     
-    if (dto.name !== undefined) userModel.name = dto.name;
-    if (dto.email !== undefined) userModel.email = dto.email;
-    
-    // Convert role strings to ObjectIds if present
-    if (dto.roles !== undefined) {
-      userModel.roles = dto.roles.map(role => new mongoose.Types.ObjectId(role));
-    }
-    
+     userModel.name = dto.name;
+     userModel.email = dto.email;
+     userModel.username = dto.username;
+     userModel.password = dto.password;
+     userModel.countryCode = dto.countryCode;
+     userModel.mobileNumber = dto.mobileNumber;
+     userModel.tenantId = dto.tenantId;
+     userModel.status = dto.status;
+     userModel.createdBy = dto.createdBy;
+     userModel.roles = dto.roles.map(role => new mongoose.Types.ObjectId(role));
+
     return userModel;
   }
 
