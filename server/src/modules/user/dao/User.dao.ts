@@ -24,6 +24,7 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     userDTO.id = model._id.toString();
     userDTO.name = model.name;
     userDTO.email = model.email;
+    userDTO.status = model.status;
     userDTO.createDtTime = model.createDtTime;
     userDTO.updateDtTime = model.updateDtTime;
     userDTO.createdBy = model.createdBy;
@@ -31,6 +32,7 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     userDTO.password = model.password;
     userDTO.tenantId = model.tenantId;
     userDTO.roles = model.roles.map(role => role.toString());
+    userDTO.__v=model.__v;
     
     return userDTO;
   }
@@ -53,7 +55,11 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
      userModel.tenantId = dto.tenantId;
      userModel.status = dto.status;
      userModel.createdBy = dto.createdBy;
-     userModel.roles = dto.roles.map(role => new mongoose.Types.ObjectId(role));
+     if(dto.roles){
+      userModel.roles = dto.roles.map(role => new mongoose.Types.ObjectId(role));
+     }
+     
+     userModel.__v = dto.__v;
 
     return userModel;
   }
@@ -70,5 +76,4 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     const isPasswordValid = await bcrypt.compare(password, user.password);
     return isPasswordValid ? this.modelToDTO(user) : null;
   }
-
 }

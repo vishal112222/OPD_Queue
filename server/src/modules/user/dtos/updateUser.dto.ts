@@ -3,10 +3,11 @@ import {
   IsEmail,
   IsOptional,
   IsNumber,
+  IsNotEmpty,
+  IsDefined,
 } from "class-validator";
-import { BaseDTO } from "src/core/dto/base-dto";
 
-export class updateUserDto extends BaseDTO {
+export class updateUserDto {
 
   @IsString()
   @IsOptional()
@@ -30,8 +31,9 @@ export class updateUserDto extends BaseDTO {
   @IsOptional()
   updateDtTime?: Date;
 
-  @IsOptional()
-  __v?: number;
+  @IsNotEmpty()
+  @IsDefined()
+  __v: number;
 
   @IsOptional()
   status: string;

@@ -1,4 +1,4 @@
-import { IsBoolean, IsDate, IsEmail, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsBoolean, IsString } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { UserDTO } from "./User.dto";
 

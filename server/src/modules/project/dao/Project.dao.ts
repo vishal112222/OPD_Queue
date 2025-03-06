@@ -27,9 +27,10 @@ export class ProjectDAO extends BaseDAO<Project, ProjectDTO> implements IProject
     projectDTO.startDate = model.startDate;
     projectDTO.endDate = model.endDate;
     projectDTO.assignedUsers = model.assignedUsers.map(user => user.toString());
-    projectDTO.createdBy = model.createdBy.toString();
+    projectDTO.createdBy = model.createdBy;
     projectDTO.status = model.status;
-    projectDTO.tenantId = model.tenantId?.toString();
+    projectDTO.tenantId = model.tenantId;
+    projectDTO.__v = model.__v;
   
     return projectDTO;
   }

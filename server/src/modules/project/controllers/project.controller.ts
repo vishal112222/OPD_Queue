@@ -1,11 +1,12 @@
-import { Body, Controller, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from "@nestjs/common";
 import { ProjectService } from "../service/project.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { AuthenticatedRequest } from "src/modules/user/customTypes";
 import { ProjectDTO } from "../dtos/project.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
-
+import { updateProjectDto } from "../dtos/updateProject.dto";
+import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -14,7 +15,64 @@ export class ProjectController {
   @Post("createproject")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async createProject(@Body() projectDTO: ProjectDTO,@Req() request: AuthenticatedRequest): Promise<ProjectDTO> {
-    
     return await this.projectService.createProject(projectDTO,request);
+  }
+
+  @Permissions("UserManagement")
+  @Patch("updateproject/:id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async updateUser(
+    @Param("id") id: string, 
+    @Body() userDto: updateProjectDto
+  ) {
+    return await this.projectService.updateProject(id, userDto);
+  }
+
+  @Permissions("UserManagement")
+  @Delete("deleteproject/:id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async deleteProject(
+    @Param("id") id: string
+  ): Promise<{ success: boolean; message: string }> {
+    return await this.projectService.deleteProject(id);
+  }
+
+  @Permissions("UserManagement")
+  @Get("all-project")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async allUser(): Promise<ProjectDTO[]>{
+    return await this.projectService.allProject();
+  }
+
+  @Permissions("UserManagement")
+  @Delete("project-id/:id/users/:user-id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async removeUserFromProject(
+    @Param("id") projectId: string,
+    @Param("user-id") userId: string
+  ): Promise<{ success: boolean; message: string }> {
+    
+    return await this.projectService.deleteUserFromProject(projectId, userId);
+  }
+
+  @Permissions("UserManagement")
+  @Post("project-id/:id/users/:user-id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async addUserToProject(
+    @Param("id") projectId: string,
+    @Param("user-id") userId: string
+  ): Promise<{ success: boolean; message: string }> {
+    
+    return await this.projectService.addUserToProject(projectId, userId);
+  }
+
+  @Permissions("UserManagement")
+  @Post("project-id/:id/documents")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async addDocumentsToProject(
+    @Param("id") projectId: string,
+    @Body() ProjectDTO: UploadDocumentDTO
+  ): Promise<{ success: boolean; message: string }> {
+    return await this.projectService.uploadDocuments(projectId,ProjectDTO);
   }
 }

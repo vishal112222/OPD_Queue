@@ -72,7 +72,8 @@ export class AuthService extends BaseService {
         id: user.id,
         email: user.email,
         role: user.roles,
-        tenantId: user.tenantId
+        tenantId: user.tenantId,
+        __v: user.__v
       },
       menuItem: mappedMenuItems
     };
@@ -121,7 +122,8 @@ export class AuthService extends BaseService {
       "tenantId": response.id.toString(),
       "emailOtpSent": true,
       "phoneOtpSent": true,
-      "nextStep": "VERIFY_OTP"
+      "nextStep": "VERIFY_OTP",
+      "__v": response.__v,
     }
     return userResponse;
   }
@@ -142,7 +144,8 @@ export class AuthService extends BaseService {
         "success": true,
         "message": "OTP verified, Check email for Login credentials.",
         "tenantId": tenantId,
-        "nextStep": "UPDATE_PASSWORD"
+        "nextStep": "UPDATE_PASSWORD",
+        "__v": tenant.__v
       }
     }
   }
@@ -163,7 +166,8 @@ export class AuthService extends BaseService {
         "tenantId": tenant.id,
         "emailOtpSent": true,
         "phoneOtpSent": true,
-        "nextStep": "VERIFY_OTP"
+        "nextStep": "VERIFY_OTP",
+        "__v": tenant.__v
       }
     }
   }
@@ -179,6 +183,7 @@ export class AuthService extends BaseService {
       return {
         "success": true,
         "message": "Password reset link has been sent to your email.",
+        "__v": response.__v,
         "nextStep": "LOGIN"
       }
     }

@@ -81,12 +81,10 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
 
   @CheckReferentialIntegrity("create")
   async create(data: Partial<TDTO>): Promise<TDTO> {
-    console.log("data aaya kya idhar",data)
+
     const authenticatedTenantId = this.getTenantId();
-    console.log("authenticatedTenantId",authenticatedTenantId)
     const isSuperAdmin = this.isSuperAdmin();
     const currentUserId = this.getCurrentUserId();
-console.log("called here not")
     // Convert DTO to model data
     const modelData = this.dtoToModel(data);
     // Check for tenant mismatch - unless super admin

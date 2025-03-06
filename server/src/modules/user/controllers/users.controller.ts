@@ -1,6 +1,5 @@
 import { Controller, Post, Get, Param, Body, UseGuards, Patch, Delete, Req } from "@nestjs/common";
 import { UserService } from "../services/user.service";
-import { User } from "../models/user.model";
 import { UserDTO } from "../dtos/User.dto";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
