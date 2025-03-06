@@ -2,13 +2,15 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface User {
     id: number;
-    fullName: string;
+    name: string;
     email: string;
     role: string;
-    dateJoined: string;
-    lastLogin: string;
+    countryCode: number;
+    mobileNumber: number;
+    // dateJoined: string;
+    // lastLogin: string;
     status: string;
-    description?: string;
+    // description?: string;
 }
 
 interface UserFilter {
@@ -32,9 +34,9 @@ const initialState: UserFilter = {
     selectedRows: [],
     viewMode: "list",
     users: [
-        { id: 1, fullName: "John Doe", email: "john@example.com", role: "Admin", dateJoined: "2023-01-01", lastLogin: "2023-02-10", status: "Active" },
-        { id: 2, fullName: "Jane Smith", email: "jane@example.com", role: "User", dateJoined: "2023-03-15", lastLogin: "2023-04-05", status: "Inactive" },
-        { id: 3, fullName: "Alice Johnson", email: "alice@example.com", role: "Manager", dateJoined: "2022-06-20", lastLogin: "2022-08-12", status: "Active" },
+        // { name: "John Doe", email: "john@example.com", role: "Admin", dateJoined: "2023-01-01", lastLogin: "2023-02-10", status: "Active" },
+        // {name: "Jane Smith", email: "jane@example.com", role: "User", dateJoined: "2023-03-15", lastLogin: "2023-04-05", status: "Inactive" },
+        // { , name: "Alice Johnson", email: "alice@example.com", role: "Manager", dateJoined: "2022-06-20", lastLogin: "2022-08-12", status: "Active" },
     ],
     editingUser: null,
 };
@@ -67,7 +69,7 @@ const userManagementSlice = createSlice({
         resetFilters: (state) => {
             state.search = "";
             state.role = "";
-            state.status = "";
+            // state.status = "";
         },
         addUser: (state, action: PayloadAction<User>) => {
             const newUser = { ...action.payload, id: state.users.length + 1 };
@@ -92,13 +94,13 @@ const userManagementSlice = createSlice({
 
 // **🔹 Selector Function to Get Filtered Users**
 export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
-    const { users, search, role, status } = state.userManagement;
+    const { users, search, role, } = state.userManagement;
 
     return users.filter(user => {
         return (
-            (search === "" || user.fullName.toLowerCase().includes(search.toLowerCase())) &&
-            (role === "" || user.role === role) &&
-            (status === "" || user.status === status)
+            (search === "" || user.name.toLowerCase().includes(search.toLowerCase())) || user.email.toLowerCase().includes(search.toLowerCase()) &&
+            (role === "" || user.role === role) 
+            // (status === "" || user.status === status)
         );
     });
 };

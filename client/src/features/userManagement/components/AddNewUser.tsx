@@ -1,4 +1,4 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -15,42 +15,80 @@ import { RootState } from '../../../redux/store';
 import useUserManagement from '../useUserManagement';
 import { addUser } from '../../../redux/userManagementSlice';
 import { closeAddNewUserModal } from '../../../redux/AddNewUserSlice';
+import useAxios from '../../../api/useAxios';
 
 const AddNewUser = () => {
     const dispatch = useDispatch();
+    const axiosInstance = useAxios();
     const open = useSelector((state: RootState) => state.usermodal.isAddUserModalOpen);
     const { handleAddNewUserClose } = useUserManagement();
 
-    const [fullName, setFullName] = useState('');
+    const [name, setname] = useState('');
     const [email, setEmail] = useState('');
     const [role, setRole] = useState('');
     const [status, setStatus] = useState('');
     const [description, setDescription] = useState('');
 
-    const handleCreateUser = () => {
-        if (!fullName || !email || !role || !status) {
+    const handleCreateUser = async () => {
+        if (!name || !email || !role || !status) {
             alert('Please fill in all required fields.');
             return;
         }
 
         const userData = {
-            id: Date.now(), // Generate a unique ID for the new user
-            fullName,
+            // id: Date.now(), // Generate a unique ID for the new user
+            name,
+            username: name,
             email,
             role,
-            dateJoined: new Date().toLocaleDateString(),
-            lastLogin: new Date().toLocaleDateString(),
+            password: 'Test@123',
+            mobileNumber: 7894561230,
+            countryCode: 1,
+            // dateJoined: new Date().toLocaleDateString(),
+            // lastLogin: new Date().toLocaleDateString(),
             status,
-            description,
+            // description,
         };
 
-        dispatch(addUser(userData));
+        // dispatch(addUser(userData));
+
+        try {
+            console.log("Before the request");
+            console.log("User data:", userData);
+            const response = await axiosInstance.post('/api/users/createuser', userData, {
+                withCredentials: true,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            console.log("After the request", response.data);
+
+            if (response.status === 200 || response.status === 200) {
+                alert("User created successfully!");
+                dispatch(addUser(response.data));
+                dispatch(closeAddNewUserModal());
+
+                handleAddNewUserClose();
+
+                // Reset form fields
+                setname('');
+                setEmail('');
+                setRole('');
+                setStatus('');
+                setDescription('');
+            };
+
+
+        } catch (error) {
+            console.log(error);
+        }
+
         dispatch(closeAddNewUserModal());
 
         handleAddNewUserClose();
 
         // Reset form fields
-        setFullName('');
+        setname('');
         setEmail('');
         setRole('');
         setStatus('');
@@ -80,8 +118,8 @@ const AddNewUser = () => {
                         fullWidth
                         placeholder="Write Name Here..."
                         margin="dense"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
+                        value={name}
+                        onChange={(e) => setname(e.target.value)}
                         sx={{ borderRadius: "8px" }}
                     />
 

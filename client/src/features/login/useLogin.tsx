@@ -34,7 +34,7 @@ const useLogin = () => {
 
 
     try {
-      const response = await axiosInstance.post('api/api/auth/login', loginData, { withCredentials: true });
+      const response = await axiosInstance.post('api/auth/login', loginData, { withCredentials: true });
       console.log("API response:", response.data);
 
       if (response.data.success) {
@@ -42,7 +42,6 @@ const useLogin = () => {
         
         const authDetails = {
           user: { id: user.id, name: user.name, role: user.role },
-          // token: response.data.token,
           allowedMenuItems: [
             { id: 1, path: "/landing/dashboard", icon: "Dashboard", label: "Dashboard", tooltip: "Click here for the dashboard" },
             { id: 2, path: "/landing/projects", icon: "Projects", label: "Projects", tooltip: "Click here for the projects" },
@@ -55,7 +54,6 @@ const useLogin = () => {
         dispatch(setAuthDetails(authDetails));
         console.log("navigating to /landing/dashboard");
         navigate("/landing/");
-        // sessionStorage.setItem('authToken', response.data.token);
       } else {
         dispatch(setMessage(response.data.message || "Invalid credentials"));
       }
