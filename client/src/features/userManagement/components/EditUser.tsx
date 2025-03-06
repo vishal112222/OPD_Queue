@@ -26,27 +26,31 @@ const EditUser = () => {
 
   const [formData, setFormData] = useState({
     id: 0,
-    fullName: "",
+    name: "",
     email: "",
     role: "",
     status: "",
-    description: "",
-    dateJoined: "",
-    lastLogin: "",
+    countryCode: 1,
+    mobileNumber: 7894561230,
   });
 
   useEffect(() => {
     if (editingUser) {
       setFormData({
-        ...editingUser,
-        description: editingUser.description ?? "", // Ensure `description` is always a string
+        id: editingUser.id,
+        name: editingUser.name,
+        email: editingUser.email,
+        role: editingUser.role,
+        status: editingUser.status,
+        countryCode: editingUser.countryCode,
+        mobileNumber: editingUser.mobileNumber,
       });
     }
   }, [editingUser]);
 
   const handleUpdateUser = () => {
     if (
-      !formData.fullName ||
+      !formData.name ||
       !formData.email ||
       !formData.role ||
       !formData.status
@@ -76,9 +80,9 @@ const EditUser = () => {
           fullWidth
           placeholder="Full Name"
           margin="dense"
-          value={formData.fullName}
+          value={formData.name}
           onChange={(e) =>
-            setFormData({ ...formData, fullName: e.target.value })
+            setFormData({ ...formData, name: e.target.value })
           }
         />
         <TextField
@@ -100,7 +104,7 @@ const EditUser = () => {
           value={formData.status}
           onChange={(e) => setFormData({ ...formData, status: e.target.value })}
         />
-        <TextField
+        {/* <TextField
           fullWidth
           placeholder="Description"
           multiline
@@ -110,7 +114,7 @@ const EditUser = () => {
           onChange={(e) =>
             setFormData({ ...formData, description: e.target.value })
           }
-        />
+        /> */}
         <PrimaryButton onClick={handleUpdateUser}>Update</PrimaryButton>
       </DialogContent>
     </Dialog>
