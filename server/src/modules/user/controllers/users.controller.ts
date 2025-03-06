@@ -8,6 +8,7 @@ import { updateUserDto } from "../dtos/updateUser.dto";
 import { AuthenticatedRequest } from "../customTypes";
 import { LookupResponseDto } from "../dtos/lookup.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
+import { addUserDTO } from "../dtos/addUser.dto";
 @Controller("users") // This sets the base route for the controller
 export class UsersController {
   constructor(private readonly userService: UserService) {}
@@ -26,9 +27,7 @@ export class UsersController {
   @Permissions("UserManagement")
   @Post("createuser")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-
-  async createUser(@Body() userDto: UserDTO,@Req() request: AuthenticatedRequest): Promise<UserDTO> {
-    console.log("user data show ", request)
+  async createUser(@Body() userDto: UserDTO,@Req() request: AuthenticatedRequest): Promise<addUserDTO> {
     return await this.userService.createUser(userDto,request);
   }
 

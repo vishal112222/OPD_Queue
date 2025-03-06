@@ -30,8 +30,12 @@ export class RoleService extends BaseService {
     return await this.roleDAO.create(roleData);
   }
 
-  async findRoleByName(name: string): Promise<RoleDTO[] | null> {
-    return await this.roleDAO.findByNames([name]);
+  async findRoleByName(name: string[]): Promise<RoleDTO[] | null> {
+    return await this.roleDAO.findByNames(name);
+  }
+
+  async findRoleNameById(Ids: string[]): Promise<RoleDTO[] | null> {
+    return await this.roleDAO.findNamesByIds(Ids);
   }
 
   // @Transactional()

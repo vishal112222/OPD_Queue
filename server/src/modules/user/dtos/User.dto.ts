@@ -19,7 +19,7 @@ export class UserDTO extends BaseDTO{
   @IsString()
   @MinLength(8) // Example: Minimum password length of 8 characters
   @IsOptional()
-  password: string; // Add password field to store the hashed value
+  password?: string; // Add password field to store the hashed value
 
   @IsArray()
   roles: string[];
@@ -29,7 +29,8 @@ export class UserDTO extends BaseDTO{
 
   @IsOptional()
   tenantId?: string;
-
+  
+  @IsString()
   status: string;
 
   @IsNumber()
@@ -37,4 +38,5 @@ export class UserDTO extends BaseDTO{
 
   @IsNumber()
   mobileNumber:number;
+
 }

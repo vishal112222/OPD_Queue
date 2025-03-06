@@ -33,19 +33,24 @@ export class AuthService extends BaseService {
   }
 
   async validateUser(email: string, password: string): Promise<Omit<UserDTO, "password">> {
+    
     const user: UserDTO = await this.userService.validateCredentials(email, password);
     if (!user) {
       return null;
     }
+    
+    const getRoleName = await this.roleService.findRoleNameById(user.roles);
+    user.roles = getRoleName.map((role)=>{return role.name})
 
-    // Don't include password in the returned user object
     const { password: _, ...result } = user;
+
     return result;
   }
 
   async login(user: Omit<UserDTO, "password">) {
+    
     const payload = {
-      sub: user._id,
+      sub: user.id,
       email: user.email,
       role: user.roles,
       tenantId: user.tenantId,
@@ -58,13 +63,13 @@ export class AuthService extends BaseService {
       label: menu,
       tooltip: menu,
     }));
-    
+
     return {
       success: true,
       message: "Login successful.",
       access_token: this.jwtService.sign(payload),
       user: {
-        id: user._id,
+        id: user.id,
         email: user.email,
         role: user.roles,
         tenantId: user.tenantId
@@ -92,7 +97,7 @@ export class AuthService extends BaseService {
 
     const response: TenantDTO = await this.tenantDAO.create(userData);
 
-    const getRoles: RoleDTO[] = await this.roleService.findRoleByName(UserRole.SuperAdmin)
+    const getRoles: RoleDTO[] = await this.roleService.findRoleByName([UserRole.SuperAdmin])
     const roleIds: string[] = getRoles.map(role => role.id);
 
     const userCreate: UserDTO = {
@@ -144,18 +149,18 @@ export class AuthService extends BaseService {
 
   async resendOTP(tenantId: string, otp: string )
   {
-    const responseOtp = this.otpService.reSendOtp(tenantId, otp);
-
     const tenant = await this.tenantDAO.findById(tenantId);
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
     }
+    const responseOtp = await this.otpService.reSendOtp(tenantId, otp);
+
     if(responseOtp)
     {
       return {
         "success": true,
         "message": "OTP resent succesfully",
-        "tenantId": tenant._id.toString(),
+        "tenantId": tenant.id,
         "emailOtpSent": true,
         "phoneOtpSent": true,
         "nextStep": "VERIFY_OTP"

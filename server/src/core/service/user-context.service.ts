@@ -5,10 +5,14 @@ import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class UserContextService {
-  constructor(@Inject(REQUEST) private readonly request: Request) {}
+  private userId: string;
+  constructor(@Inject(REQUEST) private readonly request: Request) {
+    this.userId = (request as any).user?.sub;
+  }
 
   getUserId(): string {
-    const userId = (this.request as any).user?.sub;
+    console.log("this request checking",this.request)
+    const userId = this.userId;
     if (!userId) {
       return 'system'; // Default value when no user context is available
     }

@@ -20,7 +20,7 @@ export class OtpService extends BaseService {
     return true;
   }
 
-  reSendOtp(Id: string, resendFor: string): boolean {
+  async reSendOtp(Id: string, resendFor: string): Promise<boolean> {
     return true;
   }
 }

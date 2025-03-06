@@ -5,6 +5,7 @@ import { Role, RoleDocument } from "../model/role.model";
 import { BaseDAO } from "../dao/base-dao";
 import { IRoleDAO } from "../dao/role.dao.interface";
 import { RoleDTO } from "../dto/Role.dto";
+import { Types } from 'mongoose';
 
 @Injectable()
 export class RoleDAO extends BaseDAO<Role, RoleDTO> implements IRoleDAO {
@@ -20,10 +21,8 @@ export class RoleDAO extends BaseDAO<Role, RoleDTO> implements IRoleDAO {
   }  
 
   async getPermissionsForRoles(names: string[]): Promise<string[]> {
-    const roles = await this.model
+    const roles = await this
       .find({ name: { $in: names } })
-      .exec();
-  
     const permissions = roles.flatMap(role => role.permissions);
   
     return [...new Set(permissions)];
@@ -55,4 +54,8 @@ export class RoleDAO extends BaseDAO<Role, RoleDTO> implements IRoleDAO {
     
     return roleModel;
   }
+
+  async findNamesByIds(Ids: string[]): Promise<RoleDTO[]> {
+    return  await this.find({ _id: { $in: Ids } });
+  } 
 }

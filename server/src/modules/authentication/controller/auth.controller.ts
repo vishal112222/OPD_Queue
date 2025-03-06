@@ -32,9 +32,11 @@ export class AuthController {
       loginDto.userEmail,
       loginDto.password,
     );
+
     if (!user) {
       throw new UnauthorizedException("Invalid credentials");
     }
+    
     const { access_token, user: userDetails, success, message,menuItem } = await this.authService.login(user);
     
     // Set JWT in HTTP-only cookie
@@ -44,9 +46,10 @@ export class AuthController {
       sameSite: 'strict', // Prevents CSRF
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
+    const nextStep = "SHOW_DASHBOARD";
     
     // Return user details (but not the token)
-    return { success,message,user: userDetails,menuItem };
+    return { success,message,user: userDetails,menuItem,nextStep };
   }
 
   @Post("register")
@@ -85,7 +88,6 @@ export class AuthController {
   }
 
   @Post('resend-otp')
-  @UseGuards(PermissionsGuard)
   async resendOtp(@Body() verifyDto:resendOtpDTO)
   {
     const tenant = await this.authService.resendOTP(

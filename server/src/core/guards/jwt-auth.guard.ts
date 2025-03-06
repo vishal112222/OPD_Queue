@@ -29,7 +29,6 @@ export class JwtAuthGuard implements CanActivate {
 
       // Attach user to request
       request.user = payload;
-
       // Set tenant context
       this.tenantContext.setTenantId(payload.tenantId);
 

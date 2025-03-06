@@ -28,8 +28,8 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     userDTO.updateDtTime = model.updateDtTime;
     userDTO.createdBy = model.createdBy;
     userDTO.updatedBy = model.updatedBy;
-    console.log("I am here my friends",userDTO)
-    // Convert role ObjectIds to strings
+    userDTO.password = model.password;
+    userDTO.tenantId = model.tenantId;
     userDTO.roles = model.roles.map(role => role.toString());
     
     return userDTO;

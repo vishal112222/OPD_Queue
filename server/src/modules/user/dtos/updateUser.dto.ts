@@ -4,8 +4,9 @@ import {
   IsOptional,
   IsNumber,
 } from "class-validator";
+import { BaseDTO } from "src/core/dto/base-dto";
 
-export class updateUserDto {
+export class updateUserDto extends BaseDTO {
 
   @IsString()
   @IsOptional()
