@@ -8,7 +8,7 @@ const StyledButton = styled(Button)({
   borderRadius:'25px',
   fontSize:'12px',
   fontWeight:'500',
-  padding:'0.5%',
+  padding:'0.5rem',
   "&:hover": {
     backgroundColor: "white",
     color: "#DB1F42",
@@ -26,13 +26,15 @@ const PrimaryButton = ({
   onClick,
   startIcon,
   endIcon,
-  className, // Added className prop
+  className,
+  type = "button",
 }: {
   children: React.ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
-  className?: string; // Allow external styles
+  className?: string;
+  type?: "button" | "submit" | "reset";
 }) => (
   <StyledButton
     variant="contained"
@@ -40,6 +42,7 @@ const PrimaryButton = ({
     startIcon={startIcon}
     endIcon={endIcon}
     className={className}
+    type={type}
   >
     {children}
   </StyledButton>

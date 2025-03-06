@@ -1,77 +1,60 @@
-.c_signin-container {
+.signInContainer {
     display: flex;
     flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8rem;
+    padding: 1rem;
 }
 
-.c_left-container {
+.leftContainer {
     width: 50%;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 1rem;
+    padding: 2rem;
     margin-left: 8rem;
 }
 
-.c_logo {
+.loginLogo {
     display: flex;
     align-items: center;
     font-size: 1rem;
-    margin-bottom: 4rem;
+    margin-bottom: 3rem;
 }
 
-
-.c_logo-text {
-    display: flex;
-    font-size: 1rem;
+.logoText {
+    font-size: 1.2rem;
 }
 
-.c_infosec {
+.infosec {
     color: rgba(185, 32, 32, 0.925);
 }
 
-.c_form-card {
+.formCard {
     display: flex;
     flex-direction: column;
     width: 80%;
+    max-width: 400px;
 }
 
-
-.c_form-card p {
-    font-size: 0.8rem;
+.formCard p {
+    font-size: 0.9rem;
     font-weight: 500;
     margin-bottom: 0.5rem;
     color: #555;
 }
 
-.c_form {
+
+.loginForm {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: 1.2rem;
     width: 100%;
 }
 
-input {
-    width: 100%;
-    padding: 1rem;
-    font-size: 1rem;
-    font-weight: 500;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    background-color: #d6d1d173;
-}
 
-.c_password-input button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    position: absolute;
-    right: 0.6rem;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.c_form-footer {
+.formFooter {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -79,53 +62,121 @@ input {
     color: #555;
 }
 
-.c_remember-me {
+.rememberMeContainer {
     display: inline-flex;
     align-items: center;
     font-size: 0.8rem;
-    gap: 0.8rem;
+    gap: 0.5rem;
     white-space: nowrap;
+
+}
+
+.rememberMeText {
+    margin-top: 0.3rem;
 }
 
 
-.c_forgot-password {
+.forgotPassword {
     font-weight: 700;
     font-size: 0.8rem;
     text-decoration: none;
     color: black;
 }
 
-.c_forgot-password:hover {
+.forgotPassword:hover {
     text-decoration: underline;
 }
 
-.c_login-button {
-    padding: 0.8rem 0;
+
+.loginButton {
+    padding: 0.6rem 0;
     width: 25%;
-    background-color: #fff;
-    color: #d1435b;
-    border: 1px solid #d1435b;
-    border-radius: 5px;
-    font-size: 0.8rem;
-    font-weight: 700;
     cursor: pointer !important;
+    text-align: center;
+    margin: auto;
 }
 
-.c_login-button:hover {
-    background-color: #d1435b;
-    color: #fff;
-}
-
-.c_right-container {
-    width: 60%;
+.rightContainer {
+    width: 50%;
     background-color: #f9f9f9;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 2rem;
 }
 
-.c_right-container img {
+.rightContainer img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    max-width: 400px;
+    object-fit: contain;
+}
+
+/* ============================= */
+/* === RESPONSIVE STYLES === */
+/* ============================= */
+
+/* Medium screens (Tablets) */
+@media (max-width: 1024px) {
+    .signInContainer {
+        flex-direction: column;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .leftContainer {
+        width: 100%;
+        margin-left: 0;
+        padding: 2rem;
+    }
+
+    .formCard {
+        width: 100%;
+        max-width: 400px;
+        margin: auto;
+    }
+
+    .rightContainer {
+        width: 100%;
+        padding: 1rem;
+    }
+
+}
+
+/* Small screens (Mobile Phones) */
+@media (max-width: 768px) {
+    .signInContainer {
+        flex-direction: column;
+        margin-top: 1rem;
+        padding: 1rem;
+        justify-items: center;
+    }
+
+    .leftContainer {
+        width: 100%;
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .loginLogo {
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+
+    .logoText {
+        font-size: 1rem;
+    }
+
+    .formCard {
+        width: 90%;
+    }
+
+    .loginButton{
+        width: 100%;
+    }
+
+    .rightContainer {
+        width: 100%;
+        padding: 1rem;
+    }
 }

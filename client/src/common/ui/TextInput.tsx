@@ -45,8 +45,8 @@ const ToggleButton = styled(IconButton)({
 });
 
 interface TextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  value: string;
-  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  value?: string;
+  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   type?: string;
 }
 
