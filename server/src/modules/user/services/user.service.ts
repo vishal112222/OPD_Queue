@@ -104,7 +104,15 @@ export class UserService extends BaseService implements UserServiceInterface {
 
   async allUser(): Promise<UserDTO[]>
   {
-    return await this.userDAO.findAll();
+    const users = await this.userDAO.findAll();
+    for (const user of users) {
+      if (user.roles && user.roles.length > 0) {
+        const roleNames = await this.roleService.findRoleNameById(user.roles);
+        user.roles = roleNames.map((role) => role.name);
+      }
+    }
+  
+    return users;
   }
 
   async lookUp(): Promise<LookupResponseDto>

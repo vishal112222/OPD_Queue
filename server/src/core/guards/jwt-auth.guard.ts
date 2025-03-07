@@ -26,7 +26,6 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload = this.jwtService.verify(token);
-console.log("jwt auth guard check",payload)
       // Attach user to request
       request.user = payload;
       // Set tenant context

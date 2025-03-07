@@ -11,7 +11,6 @@ export class UserContextService {
   }
 
   getUserId(): string {
-    console.log("this request checking",this.request)
     const userId = this.userId;
     if (!userId) {
       return 'system'; // Default value when no user context is available
