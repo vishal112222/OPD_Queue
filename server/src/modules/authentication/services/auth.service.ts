@@ -52,10 +52,13 @@ export class AuthService extends BaseService {
     const payload = {
       sub: user.id,
       email: user.email,
-      role: user.roles,
+      roles: user.roles,
       tenantId: user.tenantId,
     };
+
+    
     const permissions = await this.roleService.getPermissionsForRole(user.roles);
+    console.log(permissions)
     const mappedMenuItems = permissions.map((menu, index) => ({
       id: `${menu}-${index}`,
       path:  "DefaultPath",
@@ -71,7 +74,7 @@ export class AuthService extends BaseService {
       user: {
         id: user.id,
         email: user.email,
-        role: user.roles,
+        roles: user.roles,
         tenantId: user.tenantId,
         __v: user.__v
       },

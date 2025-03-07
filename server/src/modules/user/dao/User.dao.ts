@@ -24,6 +24,8 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     userDTO.id = model._id.toString();
     userDTO.name = model.name;
     userDTO.email = model.email;
+    userDTO.countryCode = model.countryCode;
+    userDTO.mobileNumber = model.mobileNumber;
     userDTO.status = model.status;
     userDTO.createDtTime = model.createDtTime;
     userDTO.updateDtTime = model.updateDtTime;

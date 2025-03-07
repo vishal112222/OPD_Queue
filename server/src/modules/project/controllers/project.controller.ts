@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
 import { ProjectService } from "../service/project.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
@@ -7,6 +7,7 @@ import { ProjectDTO } from "../dtos/project.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
 import { updateProjectDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
+import { FileInterceptor } from "@nestjs/platform-express";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -69,10 +70,19 @@ export class ProjectController {
   @Permissions("UserManagement")
   @Post("project-id/:id/documents")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @UseInterceptors(FileInterceptor("file"))
   async addDocumentsToProject(
     @Param("id") projectId: string,
+    @UploadedFile() file: Express.Multer.File,
     @Body() ProjectDTO: UploadDocumentDTO
   ): Promise<{ success: boolean; message: string }> {
+    ProjectDTO.file = file
     return await this.projectService.uploadDocuments(projectId,ProjectDTO);
+  }
+
+  @Get(":id/documents")
+  async getDocuments(@Param("id") projectId: string) {
+    const documents = await this.projectService.getDocuments(projectId);
+    return { success: true, documents };
   }
 }

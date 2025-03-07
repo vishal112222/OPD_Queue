@@ -78,13 +78,19 @@ export class ProjectService extends BaseService {
 
   async uploadDocuments(projectId: string ,ProjectDTO: UploadDocumentDTO)
   {
+    const response =  await this.projectDao.update(projectId,ProjectDTO)
+    if(response){
+      return {
+        success: true,
+        message: "Document Uploaded successfully.",
+      };
+    }
+    
+  }
 
-    console.log("projectId",projectId)
-    console.log("ProjectDTO",ProjectDTO)
-    return {
-      success: true,
-      message: "Document Uploaded successfully.",
-    };
+  async getDocuments(projectId:string)
+  {
+    return this.projectDao.findById(projectId);
   }
 
 }

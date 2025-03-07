@@ -26,6 +26,15 @@ export class Project extends BaseModel {
 
     @Prop({ required: true })
     public tenantId: string;
+
+    @Prop()
+    public fileName?: string;
+  
+    @Prop()
+    public filePath?: string;
+  
+    @Prop()
+    public documentType?: string;
 }
 
 export type ProjectDocument = Project & Document;

@@ -1,10 +1,13 @@
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsDefined, IsNotEmpty, IsString } from "class-validator";
 
 export class UploadDocumentDTO {
-  
-  file: any;
+  file: Express.Multer.File;
 
   @IsNotEmpty()
   @IsString()
   documentType: string;
+
+  @IsNotEmpty()
+  @IsDefined()
+  __v: number;
 }

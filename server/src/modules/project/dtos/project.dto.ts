@@ -33,5 +33,17 @@ import { BaseDTO } from "src/core/dto/base-dto";
     @IsString()
     @IsOptional()
     tenantId: string;
+
+    @IsOptional()
+    @IsString()
+    fileName?: string;
+  
+    @IsOptional()
+    @IsString()
+    filePath?: string;
+  
+    @IsOptional()
+    @IsString()
+    documentType?: string;
   }
   
