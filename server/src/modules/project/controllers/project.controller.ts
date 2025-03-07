@@ -19,17 +19,17 @@ export class ProjectController {
     return await this.projectService.createProject(projectDTO,request);
   }
 
-  @Permissions("UserManagement")
+  @Permissions("ProjectManagement")
   @Patch("updateproject/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async updateUser(
+  async updateProject(
     @Param("id") id: string, 
-    @Body() userDto: updateProjectDto
+    @Body() projectDTO: updateProjectDto
   ) {
-    return await this.projectService.updateProject(id, userDto);
+    return await this.projectService.updateProject(id, projectDTO);
   }
 
-  @Permissions("UserManagement")
+  @Permissions("ProjectManagement")
   @Delete("deleteproject/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async deleteProject(
@@ -38,14 +38,14 @@ export class ProjectController {
     return await this.projectService.deleteProject(id);
   }
 
-  @Permissions("UserManagement")
+  @Permissions("ProjectManagement")
   @Get("all-project")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allUser(): Promise<ProjectDTO[]>{
+  async allProject(): Promise<ProjectDTO[]>{
     return await this.projectService.allProject();
   }
 
-  @Permissions("UserManagement")
+  @Permissions("ProjectManagement")
   @Delete("project-id/:id/users/:user-id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async removeUserFromProject(
@@ -56,7 +56,7 @@ export class ProjectController {
     return await this.projectService.deleteUserFromProject(projectId, userId);
   }
 
-  @Permissions("UserManagement")
+  @Permissions("ProjectManagement")
   @Post("project-id/:id/users/:user-id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async addUserToProject(
@@ -67,7 +67,7 @@ export class ProjectController {
     return await this.projectService.addUserToProject(projectId, userId);
   }
 
-  @Permissions("UserManagement")
+  @Permissions("ProjectManagement")
   @Post("project-id/:id/documents")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @UseInterceptors(FileInterceptor("file"))
