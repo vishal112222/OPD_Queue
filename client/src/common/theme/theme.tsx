@@ -55,6 +55,7 @@ const theme = createTheme({
   typography: {
     fontSize: 16,
     htmlFontSize: 16,
+    fontFamily:'Inter',
     button: {
       textTransform: 'none',
       fontWeight: 'bold',

@@ -10,25 +10,25 @@ const InputWrapper = styled("div")({
   alignItems: "center",
 });
 
-const StyledInput = styled("input")({
+const StyledInput = styled("input")<{ error?: boolean }>(({ error }) => ({
   width: "100%",
   padding: "8px 30px 8px 0", // Space for the eye icon
   border: "none",
-  borderBottom: "2px solid #BCBCBC", // Default bottom border
+  borderBottom: `2px solid ${error ? "red" : "#BCBCBC"}`, // Red border on error
   outline: "none",
-  fontSize: "16px",
-  color: "#333",
+  fontSize: "0.8rem",
+  color: "#383838",
   backgroundColor: "transparent",
   transition: "border-color 0.3s ease",
-  borderRadius:"0px",
+  borderRadius: "0px",
 
   "&:focus": {
-    borderBottom: "2px solid #8C8C8C", // Darker border on focus
+    borderBottom: `2px solid ${error ? "red" : "#8C8C8C"}`, // Keep red if error persists
   },
 
   "&::placeholder": {
     color: "#BCBCBC",
-    fontSize: "14px",
+    fontSize: "0.8rem",
   },
 
   "&:disabled": {
@@ -36,7 +36,7 @@ const StyledInput = styled("input")({
     backgroundColor: "#F5F5F5",
     cursor: "not-allowed",
   },
-});
+}));
 
 const ToggleButton = styled(IconButton)({
   position: "absolute",
@@ -45,9 +45,10 @@ const ToggleButton = styled(IconButton)({
 });
 
 interface TextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  value?: string;
+  value?: string | number;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   type?: string;
+  error?: boolean; // New prop to indicate an error
 }
 
 const TextInput: React.FC<TextInputProps> = ({
@@ -62,6 +63,7 @@ const TextInput: React.FC<TextInputProps> = ({
   disabled = false,
   maxLength,
   autoComplete,
+  error = false, // Default is false
   ...rest
 }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -81,6 +83,7 @@ const TextInput: React.FC<TextInputProps> = ({
         disabled={disabled}
         maxLength={maxLength}
         autoComplete={autoComplete}
+        error={error} // Pass error prop to change border color
         {...rest}
       />
       {isPassword && (

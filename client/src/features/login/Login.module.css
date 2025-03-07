@@ -87,15 +87,6 @@
     text-decoration: underline;
 }
 
-
-.loginButton {
-    padding: 0.6rem 0;
-    width: 25%;
-    cursor: pointer !important;
-    text-align: center;
-    margin: auto;
-}
-
 .rightContainer {
     width: 50%;
     background-color: #f9f9f9;
