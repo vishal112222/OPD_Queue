@@ -26,12 +26,6 @@ export class updateUserDto {
   @IsOptional()
   name: string;
 
-  @IsOptional()
-  createDtTime?: Date;
-
-  @IsOptional()
-  updateDtTime?: Date;
-
   @IsNotEmpty()
   @IsDefined()
   __v: number;
