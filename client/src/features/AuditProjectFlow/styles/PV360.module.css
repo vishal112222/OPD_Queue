@@ -1,0 +1,62 @@
+.container{
+    margin-top: 1rem;
+    display: flex;
+    align-items:start;
+    justify-content: space-between;
+
+}
+
+.heading{
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.details{
+    margin-top: 1rem;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.button{
+    height: 35px;
+    width: 120px;
+}
+
+/* ------------------------------Breadcrumbs styles------------------------------- */
+
+.breadcrumbs {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    background-color: #f5f5f5;
+    border-radius: 5px;
+  }
+  
+  .phase {
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+    transition: 0.3s;
+  }
+  
+  .phase:hover {
+    background-color: #ddd;
+  }
+  
+  .active {
+    font-weight: bold;
+    color: white;
+    background-color: #007bff;
+  }
+
+
+  /* ----------------------------------Phaseview styles------------------------- */
+
+  .phaseView {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #fff;
+  }
+  
