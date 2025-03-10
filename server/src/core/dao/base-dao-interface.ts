@@ -1,33 +1,21 @@
 import { ClientSession } from "mongoose";
 import { BaseModel } from "../model/base-model";
+import { QueryOptions } from "../database/query-options.interface";
 
-export interface BaseDAOInterface<T extends BaseModel> {
-  create(data: Partial<T>, session?: ClientSession): Promise<T>;
-  update(
-    id: string,
-    data: Partial<T>,
-    session?: ClientSession,
-  ): Promise<T | null>;
-  delete(id: string, session?: ClientSession): Promise<void>;
-  findById(
-    id: string,
-    readPreference?: "primary" | "secondary",
-    session?: ClientSession,
-  ): Promise<T | null>;
-  findAll(
-    readPreference?: "primary" | "secondary",
-    session?: ClientSession,
-  ): Promise<T[]>;
-  count(query?: any, session?: ClientSession): Promise<number>;
-  exists(query: any, session?: ClientSession): Promise<boolean>;
-  find(
-    query: any,
-    readPreference?: "primary" | "secondary",
-    session?: ClientSession,
-  ): Promise<T[]>;
+export interface BaseDAOInterface<TModel extends BaseModel, TDTO>  {
+  create(data: Partial<TDTO>): Promise<TDTO>;
+  update(id: string, data: Partial<TDTO>): Promise<TDTO | null>;
+  delete(id: string): Promise<boolean>;
+  findById(id: string, options?: QueryOptions): Promise<TDTO | null>;
+  findOne(filter?: any, options?: QueryOptions): Promise<TDTO | null>;
+  findAll(options?: QueryOptions): Promise<TDTO[]>;
+  find(filter?: any, options?: QueryOptions): Promise<TDTO[]>;
+  count(filter?: any): Promise<number>;
+  exists(filter: any): Promise<boolean>;
+  aggregate(pipeline: any[], options?: QueryOptions): Promise<any[]>;
 }
 
-export type UpdateData<T> = Partial<T> & {
-  updateDtTime: Date; // Add updateDtTime as optional
-  __v: number; // Add version (__v) as optional
-};
+// export type UpdateData<T> = Partial<T> & {
+//   updateDtTime: Date; // Add updateDtTime as optional
+//   __v: number; // Add version (__v) as optional
+// };

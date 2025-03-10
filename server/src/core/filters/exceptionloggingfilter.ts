@@ -17,7 +17,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const request = ctx.getRequest<Request>();
     const status =
       exception instanceof HttpException ? exception.getStatus() : 500;
-
     const errorResponse = {
       statusCode: status,
       timestamp: new Date().toISOString(),

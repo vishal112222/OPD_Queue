@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
-import { UserDAO } from "../user/dao/UserDao";
+import { UserDAO } from "../user/dao/User.dao";
 import { RoleDAO } from "../../core/dao/role.dao";
 import { AuthService } from "./services/auth.service";
 import { RoleService } from "../../core/service/role.service";
@@ -15,6 +15,7 @@ import { DatabaseModule } from "src/core/database/database.module";
 import { AuthController } from "./controller/auth.controller";
 import { TenantDAO } from "./dao/tenant.dao";
 import { UserService } from "../user/services/user.service";
+import { OtpService } from "../otp/service/otp.service";
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { UserService } from "../user/services/user.service";
     JwtAuthGuard,
     PermissionsGuard,
     UserService,
+    OtpService,
     {
       provide: DATABASE_CONSTANTS.USER_DAO,
       useClass: UserDAO,
@@ -53,6 +55,7 @@ import { UserService } from "../user/services/user.service";
     JwtAuthGuard,
     PermissionsGuard,
     TenantContextService,
+    JwtModule
   ],
 })
 export class AuthModule {}

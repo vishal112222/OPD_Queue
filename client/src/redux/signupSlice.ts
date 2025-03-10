@@ -1,79 +1,89 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
+
 interface User {
-  username: string;
-  email: string;
+  tenantEmail: string;
   password: string;
 }
-
 interface SignupState {
   formData: {
-    username: string;
+    tenantName: string;
+    tenantEmail: string;
     password: string;
     repeatPassword: string;
-    phoneNumber: string;
+    tenantPhone: number;
+    tenantPhoneCountryCode: number;
     captcha: string;
-    countryCode: string;
+    user: User;
+
   };
+
   validation: {
-    username: boolean;
+    tenantName: boolean;
+    tenantEmail: boolean;
     password: boolean;
     repeatPassword: boolean;
-    phoneNumber: boolean;
+    tenantPhone: boolean;
+    tenantPhoneCountryCode: boolean;
     captcha: boolean;
   };
   showPassword: boolean;
   showRepeatPassword: boolean;
   captchaText: string;
   activeStep: number;
-  user: User;
 }
 
 const initialState: SignupState = {
   formData: {
-    username: "",
+    tenantName: "",
+    tenantEmail: "",
     password: "",
     repeatPassword: "",
-    phoneNumber: "",
+    tenantPhone: 0,
+    tenantPhoneCountryCode: 0,
     captcha: "",
-    countryCode: "+91",
+    user: {
+      tenantEmail: "",
+      password: "",
+    },
+
   },
   validation: {
-    username: true,
+    tenantName: true,
+    tenantEmail: true,
     password: true,
     repeatPassword: true,
-    phoneNumber: true,
+    tenantPhone: true,
+    tenantPhoneCountryCode: true,
     captcha: true,
   },
   showPassword: false,
   showRepeatPassword: false,
   captchaText: "",
   activeStep: 0,
-  user: {
-    username: "",
-    email: "",
-    password: "",
-  },
+  
 };
 
 const signupSlice = createSlice({
   name: "signup",
   initialState,
   reducers: {
-    updateField: (state, action: PayloadAction<{ name: string; value: string }>) => {
-      state.formData[action.payload.name as keyof SignupState["formData"]] = action.payload.value;
+
+    updateField(state, action: PayloadAction<{ name: keyof SignupState["formData"]; value: string | number }>) {
+      const { name, value } = action.payload;
+      (state.formData[name] as typeof value) = value;
     },
     validateField: (state, action: PayloadAction<{ name: string; value: string }>) => {
       const { name, value } = action.payload;
       let isValid = true;
 
-      if (name === "username") {
+      if (name === "tenantEmail") {
         isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
       } else if (name === "password") {
         isValid = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,14}$/.test(value);
       } else if (name === "repeatPassword") {
         isValid = value === state.formData.password;
-      } else if (name === "phoneNumber") {
+      } else if (name === "tenantPhone") {
         isValid = /^[0-9]{10}$/.test(value);
       } else if (name === "captcha") {
         isValid = value === state.captchaText;
@@ -99,18 +109,16 @@ const signupSlice = createSlice({
       state.activeStep = action.payload;
     },
     setSignupDetails: (state, action: PayloadAction<User>) => {
-      const { username, email, password } = action.payload;
+      const { tenantEmail, password } = action.payload;
       console.log("action.payload", action.payload);
-      state.user = {
-        username,
-        email,
+      state.formData.user = {
+        tenantEmail,
         password,
       };
     },
     resetSignupDetails: (state) => {
-      state.user = {
-        username: "",
-        email: "",
+      state.formData.user = {
+        tenantEmail: "",
         password: "",
       };
     },
@@ -128,6 +136,6 @@ export const {
   resetSignupDetails,
 } = signupSlice.actions;
 
-export const getSignupDetails = (state: { signup: SignupState }) => state.signup.user;
+export const getSignupDetails = (state: { signup: SignupState }) => state.signup.formData.user;
 
 export default signupSlice.reducer;

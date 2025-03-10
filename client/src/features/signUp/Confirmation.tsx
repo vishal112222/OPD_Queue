@@ -2,11 +2,13 @@ import Correct from '../../common/assets/correct.png'; // Ensure this image path
 import styles from './Confirmation.module.css';
 import { useDispatch } from 'react-redux';
 import { setOpenConfirmationModal} from '../../redux/confirmPhoneSlice'; // Verify action exists
+import { useNavigate } from 'react-router-dom';
 
 // import { navigation } from './useConfirmation';
 
 const Confirmation = ({ onClose }: { onClose: () => void }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   return (
     <div className={styles["main-container"]}>
@@ -29,6 +31,7 @@ const Confirmation = ({ onClose }: { onClose: () => void }) => {
             onClick={async () => {
               // await sendEmailAndNavigate();
               dispatch(setOpenConfirmationModal(false)); // Closes the modal
+              navigate('/landing');
             }}
           >
             Got it

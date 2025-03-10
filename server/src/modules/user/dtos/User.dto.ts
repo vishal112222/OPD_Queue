@@ -4,12 +4,11 @@ import {
   IsArray,
   IsOptional,
   MinLength,
+  IsNumber,
 } from "class-validator";
+import { BaseDTO } from "src/core/dto/base-dto";
 
-export class UserDto {
-  @IsString()
-  @IsOptional()
-  id?: string;
+export class UserDTO extends BaseDTO{
 
   @IsString()
   username: string;
@@ -22,28 +21,21 @@ export class UserDto {
   password: string; // Add password field to store the hashed value
 
   @IsArray()
-  role: string;
+  roles: string[];
 
   @IsString()
-  @IsOptional()
-  firstName?: string;
-
-  @IsString()
-  @IsOptional()
-  lastName?: string;
-
-  @IsOptional()
-  createDtTime?: Date;
-
-  @IsOptional()
-  updateDtTime?: Date;
-
-  @IsOptional()
-  __v?: number;
-
-  @IsOptional()
-  _id?: object;
+  name: string;
 
   @IsOptional()
   tenantId?: string;
+
+  @IsOptional()
+  status: string;
+
+  @IsNumber()
+  countryCode:number;
+
+  @IsNumber()
+  mobileNumber:number;
+
 }

@@ -1,14 +1,15 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { IUserDAO } from "../dao/user-dao.interface";
-import { User } from "../models/user.model";
 import { DATABASE_CONSTANTS } from "../../../core/database/constant";
-import { UserDto } from "../dtos/UserDto";
+import { UserDTO } from "../dtos/User.dto";
 import { UserServiceInterface } from "./user.interface";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
+import { updateUserDto } from "../dtos/updateUser.dto";
+import { AuthenticatedRequest } from "../customTypes";
 
 
 @Injectable()
@@ -20,41 +21,41 @@ export class UserService extends BaseService implements UserServiceInterface {
   ) {
     super(connection);
   }
-  findByEmail(email: string): Promise<User | null> {
-    throw new Error(`Method not implemented.${email}`);
-  }
 
   @Transactional()
-  async createUser(userData: UserDto): Promise<User> {
+  async createUser(userData: UserDTO,request: AuthenticatedRequest): Promise<UserDTO> {
     if (userData.password) {
       userData.password = await this.passwordHashingService.hashPassword(
         userData.password,
       );
     }
+    if(request.user){
+      userData.createdBy = request.user.sub;
+    }
     return this.userDAO.create(userData);
   }
 
-  async findUserById(id: string): Promise<User | null> {
+  async findUserById(id: string): Promise<UserDTO | null> {
     return this.userDAO.findById(id);
   }
 
-  async findUserByEmail(email: string): Promise<User | null> {
+  async findUserByEmail(email: string): Promise<UserDTO | null> {
     return this.userDAO.findByEmail(email);
   }
 
-  async updateUser(userData: UserDto): Promise<User> {
-    return this.userDAO.update(userData.id, userData);
+  async updateUser(id: string,userData: updateUserDto): Promise<UserDTO> {
+    return this.userDAO.update(id, userData);
   }
 
 
-  async createSuperAdmin(userCreate: UserDto): Promise<User> {
+  async createSuperAdmin(userCreate: UserDTO): Promise<UserDTO> {
     return this.userDAO.create(userCreate);
   }
 
   async validateCredentials(
     email: string,
     password: string,
-  ): Promise<User | null> {
+  ): Promise<UserDTO | null> {
     const user = await this.findUserByEmail(email)
     if (!user) return null;
 
@@ -63,5 +64,22 @@ export class UserService extends BaseService implements UserServiceInterface {
       user.password,
     );
     return isPasswordValid ? user : null;
+  }
+
+  @Transactional()
+  async deleteUser(id: string): Promise<{ success: boolean; message: string }> {
+    const deleted = await this.userDAO.delete(id);
+
+  if (deleted) {
+    return {
+      success: true,
+      message: "User deleted successfully.",
+    };
+  }
+  }
+
+  async allUser(): Promise<UserDTO[]>
+  {
+    return await this.userDAO.findAll();
   }
 }

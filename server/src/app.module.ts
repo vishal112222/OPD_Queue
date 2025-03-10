@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, NestModule, MiddlewareConsumer } from "@nestjs/common";
 import { DatabaseModule } from "./core/database/database.module";
 import { UserModule } from "./modules/user/user.module";
 import { ConfigModule } from "@nestjs/config";

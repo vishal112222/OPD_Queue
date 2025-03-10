@@ -1,61 +1,17 @@
-import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
-import { RootState, AppDispatch } from "../../redux/store";
-import {
-  updateField,
-  validateField,
-  togglePasswordVisibility,
-  toggleRepeatPasswordVisibility,
-  generateCaptcha,
-  setActiveStep,
-} from "../../redux/signupSlice";
-import styles from "./Signup.module.css";
-import Typography from "@mui/material/Typography";
-import logo from "../../common/assets/logo.png";
-import Progressbar from "../../common/component/ProgressBar";
+import { useDispatch } from 'react-redux';
+import { generateCaptcha, togglePasswordVisibility, toggleRepeatPasswordVisibility } from '../../redux/signupSlice';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import useSignup from './useSignup';
+import Progressbar from '../../common/component/ProgressBar';
+import Typography from '@mui/material/Typography';
+import logo from '../../common/assets/logo.png';
+import styles from './Signup.module.css';
 
 const Signup = () => {
-  const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>();
-
-  const { formData, validation, showPassword, showRepeatPassword, captchaText, activeStep } = useSelector(
-    (state: RootState) => state.signup
-  );
-
-  useEffect(() => {
-    dispatch(generateCaptcha());
-  }, [dispatch]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-  const { name, value } = e.target;
-  dispatch(updateField({ name, value }));
-  dispatch(validateField({ name, value }));
-};
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const isValid = Object.values(validation).every(Boolean);
-    if (!isValid) {
-      alert("Please fix the errors before submitting.");
-      return;
-    }
-
-    if (formData.password !== formData.repeatPassword) {
-      alert("Passwords do not match!");
-      return;
-    }
-
-    if (formData.captcha !== captchaText) {
-      alert("Captcha does not match!");
-      return;
-    }
-
-    sessionStorage.setItem("userSignupData", JSON.stringify(formData));
-    dispatch(setActiveStep(1));
-    navigate("/ConfirmPhone");
-  };
+  const dispatch = useDispatch();
+  const { formData, validation, showPassword, showRepeatPassword, captchaText, handleChange, handleSubmit } = useSignup();
+  const { activeStep } = useSelector((state: RootState) => state.signup);
 
   return (
     <div className={styles["a_create-account-container"]}>
@@ -88,24 +44,24 @@ const Signup = () => {
           <form className={styles["a_form"]} onSubmit={handleSubmit}>
             {/* Username Field */}
             <label>
-              Username <span className={styles["a_required"]}>*</span>
+              Username <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <input
                 type="email"
-                name="username"
-                value={formData.username}
-                onChange={handleChange}
+                name="tenantEmail"
+                value={formData.tenantEmail}
+                onChange={(e) => handleChange(e)}
                 placeholder="Enter your business email here"
                 required
                 style={{
                   fontSize: "10px",
-                  borderColor: validation.username ? "initial" : "red"
+                  borderColor: validation.tenantEmail ? "initial" : "red"
                 }}
-              />{!validation.username && (
+              />{!validation.tenantEmail && (
                 <p style={{ color: "red", fontSize: "10px" }}>
                   Please enter a valid business email address. Free email services
                   (like Gmail, Outlook, etc.) are not allowed.
                 </p>
-              )}{validation.username && formData.username && (
+              )}{validation.tenantEmail && formData.tenantEmail && (
                 <p style={{ color: "green", fontSize: "10px" }}>
                   This is your username for login credentials.
                 </p>
@@ -114,13 +70,13 @@ const Signup = () => {
 
             {/* Password Field */}
             <label>
-              Password <span className={styles["a_required"]}>*</span>
+              Password <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <div className={styles["a_password-input"]}>
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   value={formData.password}
-                  onChange={handleChange}
+                  onChange={(e) => handleChange(e)}
                   placeholder="Enter 8-14 characters password"
                   required
                   style={{
@@ -130,12 +86,13 @@ const Signup = () => {
                 />
                 <button type="button"
                   className={styles["a_toggle-password"]}
+                  aria-label="Toggle password visibility"
                   onClick={() => dispatch(togglePasswordVisibility())}>
                   👁
                 </button>
               </div>
               {!validation.password && (
-                <p style={{ color: "red", fontSize: "10px"}}>
+                <p style={{ color: "red", fontSize: "10px" }}>
                   Try again. Password does not meet the criteria of uppercase,
                   lowercase, number, special character.
                 </p>
@@ -150,7 +107,7 @@ const Signup = () => {
 
             {/* Repeat Password Field */}
             <label>
-              Repeat Password <span className={styles["a_required"]}>*</span>
+              Repeat Password <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <div className={styles["a_password-input"]}>
                 <input
                   type={showRepeatPassword ? "text" : "password"}
@@ -184,12 +141,12 @@ const Signup = () => {
 
             {/* Phone Number Field */}
             <label>
-              Phone number <span className={styles["a_required"]}>*</span>
+              Phone number <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <div className={styles["a_phone-input"]}>
                 <select
-                  name="countryCode"
-                  value={formData.countryCode}
-                  onChange={handleChange}
+                  name="tenantPhoneCountryCode"
+                  value={formData.tenantPhoneCountryCode}
+                  onChange={() => handleChange}
                   required
                   style={{
                     border: "1px solid #ccc",
@@ -206,8 +163,8 @@ const Signup = () => {
                 </select>
                 <input
                   type="text"
-                  name="phoneNumber"
-                  value={formData.phoneNumber}
+                  name="tenantPhone"
+                  value={formData.tenantPhone}
                   onChange={handleChange}
                   placeholder="Enter your 10-digit number"
                   required
@@ -217,10 +174,10 @@ const Signup = () => {
                     width: "80%",
                     borderRadius: "5px",
                     fontSize: "10px",
-                    borderColor: validation.phoneNumber ? "initial" : "red"
+                    borderColor: validation.tenantPhone ? "initial" : "red"
                   }}
                 />
-                {!validation.phoneNumber && (
+                {!validation.tenantPhone && (
                   <p
                     style={{
                       color: "red",
@@ -236,7 +193,7 @@ const Signup = () => {
             </label>
 
             <label style={{ width: "65%" }}>
-              Enter Captcha <span className={styles["a_required"]}>*</span>
+              Enter Captcha <span className={styles["a_required"]} style={{ color: "red" }}>*</span>
               <div className={styles["a_captcha-container"]}>
                 {/* Displaying the CAPTCHA text */}
                 <input
@@ -250,7 +207,7 @@ const Signup = () => {
                 />
 
                 <div className={styles["a_captcha-text"]}>{captchaText}</div>
-              
+
                 <button type="button" onClick={() => dispatch(generateCaptcha())}>
                   ⟳
                 </button>
@@ -265,12 +222,12 @@ const Signup = () => {
 
             <button type="submit" className={styles["a_create-account-button"]}>
               Create account
-              </button>
+            </button>
           </form>
-            
-            {/* Sign-in Link */}
+
+          {/* Sign-in Link */}
           <p className={styles["a_signin-link"]}>
-            Already have an account? <a href="/Login">Sign-in</a>
+            Already have an account? <a href="/">Sign-in</a>
           </p>
         </div>
       </main>

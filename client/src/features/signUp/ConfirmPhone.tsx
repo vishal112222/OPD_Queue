@@ -1,11 +1,8 @@
-import {  useDispatch } from 'react-redux';
-import {  AppDispatch } from '../../redux/store';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../redux/store';
 import { useNavigate } from 'react-router-dom';
 import styles from './ConfirmPhone.module.css';
-import {
-  setOpenConfirmationModal,
-
-} from '../../redux/confirmPhoneSlice';
+import { setOpenConfirmationModal } from '../../redux/confirmPhoneSlice';
 import logo from '../../common/assets/logo.png';
 import useConfirmPhone from './useConfirmPhone';
 import { Typography } from '@mui/material';
@@ -31,35 +28,6 @@ const ConfirmPhone = () => {
     handleResendOtp,
   } = useConfirmPhone();
 
-  // useEffect(() => {
-  //   dispatch(setIsResendDisabled(true));
-  //   dispatch(setTimer(60));
-  // }, [dispatch]);
-
-  // useEffect(() => {
-  //   dispatch(setOtp(otp));
-  // }, [otp, dispatch]);
-
-  // useEffect(() => {
-  //   if (timer > 0 && isResendDisabled) {
-  //     const interval = setInterval(() => {
-  //       dispatch(setTimer(timer - 1));
-  //     }, 1000);
-
-  //     return () => clearInterval(interval);
-  //   } else if (timer === 0) {
-  //     dispatch(setIsResendDisabled(false));
-  //   }
-  // }, [timer, isResendDisabled, dispatch]);
-
-  // useEffect(() => {
-  //   if (attempts <= 0) {
-  //     alert('Too many failed attempts. Redirecting to signup.');
-  //     sessionStorage.removeItem('userSignupData');
-  //     navigate('/');
-  //   }
-  // }, [attempts, navigate]);
-
   return (
     <div className={styles["b_confirm-phone-container"]}>
       {/* Progress Header */}
@@ -81,7 +49,7 @@ const ConfirmPhone = () => {
 
       <main className={styles["b_main-content"]}>
         <div className={styles["b_verification-card"]}>
-          <div className={styles["verification-card-content"]}>
+          <div className={styles["b_verification-card-content"]}>
             <button className={styles["b_back-button"]} onClick={() => navigate('/')}>← Back</button>
             <h2>Confirm your phone number</h2>
             <p>Enter the 6-digit code we just sent to +91 **********</p>
@@ -89,6 +57,7 @@ const ConfirmPhone = () => {
             <div className={styles["b_otp-inputs"]}>
               {otp.map((digit, index) => (
                 <input
+                  aria-label={`OTP input ${index + 1}`}
                   key={index}
                   id={`otp-input-${index}`}
                   type="text"

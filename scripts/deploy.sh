@@ -2,34 +2,38 @@
 
 set -e
 
-echo "🚀 Starting Deployment..."
-
-pwd 
+echo "🚀🚀🚀 Starting Deployment..."
 
 
-scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:/etc/nginx/sites-enabled/default
 
-# mkdir 
-# scp -o StrictHostKeyChecking=no  ubuntu@13.126.133.4:nginx.conf
-# scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
+echo "😶‍🌫️😶‍🌫️ Installing node-module in Server 😶‍🌫️😶‍🌫️"
+cd /home/ubuntu/server
+npm install
 
-# Sync frontend build to production
-# rsync -avz --delete \
-#   client/build \
-#   user@prod-server:/var/www/pi-audit/client
+echo "😶‍🌫️😶‍🌫️ Installing node-module in CLient 😶‍🌫️😶‍🌫️"
+cd /home/ubuntu/client
+npm install
 
-# Sync backend `dist/` & package files
-# rsync -avz --delete \
-#   server/dist \
-#   server/package.json \
-#   server/node_modules \
-#   user@prod-server:/var/www/pi-audit/server
+echo "🫸🫸Moving Nginx file🫷🫷"
+cd
+mv nginx.conf default
+sudo chown -R ubuntu:ubuntu /etc/nginx/sites-enabled/
+mv -f default /etc/nginx/sites-enabled/default
 
-# # Restart backend and nginx
-# ssh user@prod-server << 'EOF'
-#   cd /var/www/myapp/server
-#   pm2 restart pm2.config.js
-#   sudo systemctl restart nginx
-# EOF
+echo " 🛠️🛠️Changing Client Permission for execution🛠️🛠️"
+sudo chmod +x /home/ubuntu
+sudo chmod +x /home/ubuntu/client
+sudo chmod +x /home/ubuntu/client/dist
+
+echo "🔃🔃Restarting Nginx🔃🔃"
+sudo nginx -t
+sudo systemctl reload nginx
+
+echo "Starting PM2 🚅🚅🚅"
+cd /home/ubuntu/server
+chmod +x pm2.config.js
+pm2 restart pm2.config.js
+pm2 save
+
 
 echo "✅ Deployment Completed!"

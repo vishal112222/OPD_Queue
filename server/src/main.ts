@@ -1,21 +1,26 @@
-import { Logger } from "@nestjs/common";
+import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
 import { AllExceptionsFilter } from "./core/filters/exceptionloggingfilter";
 import { HttpErrorFilter } from "./core/filters/httperrorfilter";
 import { DatabaseExceptionFilter } from "./core/filters/database-exception.filter";
+import cookieParser from "cookie-parser";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // To make class-validator work globally in NestJS application, ValidationPipe needs to be added in main.ts file
-  // This enables validation for incoming requests.
   // Global validation pipe setup
-  // app.useGlobalPipes(new ValidationPipe({
-  //   whitelist: true,  // Automatically remove properties not defined in the DTO
-  //   forbidNonWhitelisted: true,  // Throw an error if non-whitelisted properties are sent
-  //   transform: true,  // Automatically transform payloads to DTO instances
-  // }));
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true, 
+    transform: true,
+  }));
   // app.enableCors();
+  app.enableCors({
+    origin: "*", // Allow requests from React frontend
+    credentials: true, // Allow cookies (important for authentication)
+    methods: ["GET", "POST", "PUT", "DELETE"], // Allowed HTTP methods
+    allowedHeaders: ["Content-Type", "Authorization"], // Allow necessary headers
+  });
   // Set the global prefix
   app.setGlobalPrefix("api");
   app.useGlobalFilters(
@@ -23,6 +28,7 @@ async function bootstrap() {
     new HttpErrorFilter(),
     new DatabaseExceptionFilter(),
   );
+  app.use(cookieParser());
   Logger.log(`Backend is running on: http://localhost:${process.env.PORT}`);
   console.log("NestJS application started successfully.");
   console.log("process.env display", process.env);

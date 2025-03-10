@@ -2,23 +2,26 @@
 
 set -e
 
-echo "🚀 Starting Build Process..."
+echo "🚀🚀🚀 Starting Build Process..."
 
-# Build React frontend
-pwd
-ls -a
-
+echo "🔨🔨🔨🔨Building Client🔨🔨🔨🔨 "
 cd client
+pwd
 # rm -rf build
-npm install
+npm install typescript@5.7.3 --save-dev
 npm run build
+ls
 cd ..
+echo "Client Build Successfully😉😉😉 "
 
-# Build NestJS backend
+echo "🔨🔨🔨🔨Building Server🔨🔨🔨🔨"
 cd server
+pwd
 # rm -rf dist
 npm install
 npm run build
-cd ..
+ls
+cd ..  
+echo "Server Build Successfully😉😉😉 "
 
-echo "✅ Build Completed Successfully!"
+echo "✅✅🐳🐳😏😏Build Completed Successfully!"
