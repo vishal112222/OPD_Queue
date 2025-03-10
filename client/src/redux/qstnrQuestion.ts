@@ -1,31 +1,47 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-interface Choice {
-  value: string;
+export interface Choice {
   _id: string;
+  value: string;
 }
-interface BranchingCondition {
+
+export interface BranchingSectionProps {
+  isOpen?: boolean;
+  onClose: () => void;
+}
+
+export interface AdditionalCondition {
+  operator: string;
+  values: Choice[];
+}
+
+export interface BranchingCondition {
   questionId: string;
   operator: string;
-  value: string;
+  value: Choice[];  // Always an array of Choice objects
 }
-interface BranchingLogic {
+
+export interface BranchingLogic {
   operation: string;
   conditions: BranchingCondition[];
   next: string;
-  alwaysGoto:string
+  alwaysGoto: string | null;
 }
-interface FormBranchingCondition {
+
+export interface FormBranchingCondition {
   ChoiceId: string;
   operator: string;
-  value: string;
-  logic: string
+  value: Choice[];  // Always an array of Choice objects
+  logic: string;
 }
-interface FormBranchingLogic {
+
+export interface FormBranchingLogic {
+  operation: string;
   conditions: FormBranchingCondition[];
   next: string;
 }
-interface Question {
+
+export interface Question {
   _id: string;
   questionnaireId: string;
   type: string;
@@ -36,22 +52,56 @@ interface Question {
   subControl: null | string;
   isEditing: boolean;
   isDeleted: boolean;
-  branchingLogic: BranchingLogic[];
-  formBranchingLogic: FormBranchingLogic[];
+  branchingLogic?: BranchingLogic[];
+  formBranchingLogic?: FormBranchingLogic[];
   alwaysGoTo: null | string;
-  setting: null | string;
+  setting?: {
+    characterLimit?: number;
+    placeholder?: string;
+    required?: boolean;
+    enableSpellCheck?: boolean;
+    displayCharacterCounter?: boolean;
+    autoCapitalization?: boolean;
+    nextQuestion?: string;
+    displaySettings?: 'Vertical' | 'Horizontal';
+    optionOrder?: 'Fixed Order' | 'Sorting' | 'Random';
+    maximum_selected_values?: number;
+    minimum_selected_values?: number;
+    defaultValue?: string[];
+    scoring?: Array<{
+      option: string;
+      value: string;
+    }>;
+    nextQuestionId?: string;
+  };
 }
+
+interface UpdateQuestionPayload {
+  _id: string;
+  text?: string;
+  choices?: Choice[];
+  alwaysGoTo?: string | null;
+  branchingLogic?: BranchingLogic[];
+  formBranchingLogic?: FormBranchingLogic[];
+  selectedOperator?: string;
+  selectedNextQuestion?: string;
+  selectedOperation?: string;
+  selectedValue?: string;
+  selectedValueId?: string;
+}
+
 interface BuildQstnrState {
   questions: Question[];
   type?: string;
   selectedQuestion: Question | null;
   selectedOperator?: string;
-  selectedNextQuestion?: string
-  selectedOperation?: string
+  selectedNextQuestion?: string;
+  selectedOperation?: string;
   selectedValue?: string;
-  selectedValueId?: string
-  selectedValues: [];
+  selectedValueId?: string;
+  selectedValues: Choice[];
 }
+
 const initialState: BuildQstnrState = {
   questions: [],
   type: "",
@@ -71,39 +121,30 @@ const QstnrQuestionSlice = createSlice({
     addQuestion: (state, action: PayloadAction<Question>) => {
       state.questions.push(action.payload);
     },
-    updateQuestion: (state, action: PayloadAction<{ 
-      _id: string; 
-      text?: string; 
-      choices?: Choice[]; 
-      alwaysGoTo?: string | null; 
-      branchingLogic?: BranchingLogic[];
-      formBranchingLogic?: FormBranchingLogic[];
-      selectedOperator?: string;
-      selectedNextQuestion?: string;
-      selectedOperation?: string;
-      selectedValue?: string;
-      selectedValueId?: string;
-    }>) => {
+    updateQuestion: (state, action: PayloadAction<UpdateQuestionPayload>) => {
+      const questionIndex = state.questions.findIndex((q) => q._id === action.payload._id);
+      if (questionIndex !== -1) {
+        // Create a new question object with updated fields
+        const updatedQuestion = {
+          ...state.questions[questionIndex],
+          text: action.payload.text ?? state.questions[questionIndex].text,
+          choices: action.payload.choices ? [...action.payload.choices] : state.questions[questionIndex].choices,
+          alwaysGoTo: action.payload.alwaysGoTo ?? state.questions[questionIndex].alwaysGoTo,
+          branchingLogic: action.payload.branchingLogic ? [...action.payload.branchingLogic] : state.questions[questionIndex].branchingLogic,
+          formBranchingLogic: action.payload.formBranchingLogic ? [...action.payload.formBranchingLogic] : state.questions[questionIndex].formBranchingLogic,
+        };
 
-      const question = state.questions.find((q) => q._id === action.payload._id);
-      if (question) {       
-        if (action.payload.text !== undefined) question.text = action.payload.text;
-        if (action.payload.choices !== undefined) question.choices = action.payload.choices;
-        if (action.payload.alwaysGoTo !== undefined) question.alwaysGoTo = action.payload.alwaysGoTo;
-        if (action.payload.branchingLogic !== undefined) question.branchingLogic = action.payload.branchingLogic;
-        if (action.payload.formBranchingLogic !== undefined) question.formBranchingLogic = action.payload.formBranchingLogic;
+        // Update the question in the questions array
+        state.questions[questionIndex] = updatedQuestion;
 
+        // If this is the selected question, update it too
         if (state.selectedQuestion?._id === action.payload._id) {
-          if (action.payload.text !== undefined) state.selectedQuestion.text = action.payload.text;
-          if (action.payload.choices !== undefined) state.selectedQuestion.choices = action.payload.choices;
-          if (action.payload.alwaysGoTo !== undefined) state.selectedQuestion.alwaysGoTo = action.payload.alwaysGoTo;
-          if (action.payload.branchingLogic !== undefined) state.selectedQuestion.branchingLogic = action.payload.branchingLogic;
-          if (action.payload.formBranchingLogic !== undefined) state.selectedQuestion.formBranchingLogic = action.payload.formBranchingLogic;
+          state.selectedQuestion = { ...updatedQuestion };
         }
       }
     },
-    setSelectedValues: (state, action: PayloadAction<string[]>) => {
-        state.selectedValues = action.payload;
+    setSelectedValues: (state, action: PayloadAction<Choice[]>) => {
+      state.selectedValues = action.payload;
     },
     selectQuestion: (state, action: PayloadAction<string | null>) => {
       state.selectedQuestion = action.payload
