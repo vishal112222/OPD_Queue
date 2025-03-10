@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 
 // const API_BASE_URL = 'http://13.126.133.4/backend';
-// const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = 'http://localhost:8000';
 interface ErrorResponse {
     message: string;
 }
@@ -12,7 +12,7 @@ const useAxios = (): AxiosInstance => {
 
     const axiosInstance: AxiosInstance = useMemo(() => {
         const instance = axios.create({
-            // baseURL: API_BASE_URL,
+            baseURL: API_BASE_URL,
             headers: { 'Content-Type': 'application/json' },
         });
 

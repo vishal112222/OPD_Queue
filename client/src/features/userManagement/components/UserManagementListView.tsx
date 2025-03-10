@@ -1,110 +1,196 @@
-import React from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 // import { setCurrentPage, setEditingUser, deleteUser } from "../../../redux/userManagementSlice";
 // import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import { Edit, Delete } from "@mui/icons-material";
-import { IconButton} from "@mui/material";
-import { setCurrentPage } from "../../../redux/userManagementSlice";
+import { IconButton, Switch, Tooltip } from "@mui/material";
+import { deleteUser, setCurrentPage, setEditingUser, editUser } from "../../../redux/userManagementSlice";
+import useAxios from "../../../api/useAxios";
+import { useEffect, useState } from "react";
+import { openEditUserModal } from "../../../redux/EditUserSlice";
+import DeleteUserModal from "./DeleteUserModal";
+import { RootState } from "../../../redux/store";
+import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
 
 
 interface User {
-  // id: number;
+  id: number;
+  username: string;
   name: string;
   email: string;
-  role: string;
-  countryCode: number;
-  mobileNumber: number;
+  roles: string[];
+  countryCode: 1;
+  mobileNumber: 7804545454;
+  __v: number;
   // dateJoined: string;
   // lastLogin: string;
   status: string;
 }
 
-const UserManagementListView: React.FC = () => {
+const UserManagementListView = () => {
   const dispatch = useDispatch();
-  const { currentPageData, totalPages, currentPage, rowsPerPage, users } = useUserManagementTable();
+  const axiosInstance = useAxios();
+  const { totalPages, currentPage, rowsPerPage, users } = useUserManagementTable();
+  const isDeleteModalOpen = useSelector((state: RootState) => state.clientDeleteModal.isDeleteModalOpen);
+  const [selectedUserId, setSelecteduserId] = useState<number | null>(null);
+  const [userData, setUserData] = useState<User[]>([]);
+  
+  // Fetch users data from API
+  const fetchUsers = async () => {
+    try {
+      const response = await axiosInstance.get("api/users/search", {
+        withCredentials: true,
+      });
+      console.log("Fetched Users:", response.data);
+      setUserData(response.data); // Store the fetched data in state
+    } catch (error) {
+      console.error("Error fetching users:", error);
+    }
+  };
 
-  // const handleEditUser = (user: User) => {
-  //     console.log("This is user from the handleEditUser", user);
-  //     dispatch(setEditingUser(user));  // Save user to state
-  //     dispatch(openEditUserModal());   // Open modal
-  // };
+  useEffect(() => {
+    fetchUsers();
+  }, [axiosInstance]);
 
-  // const handleDeleteUser = (userId: number) => {
-  //     if (window.confirm("Are you sure you want to delete this user?")) {
-  //         dispatch(deleteUser(userId));
-  //     }
-  // };
+const handleEditUser = (user: User) => {
+    console.log("Editing User: ", user);
+    dispatch(setEditingUser(user));
+    dispatch(openEditUserModal());
+  };
+
+  const handleUpdateUser = async (user: User) => {
+    console.log("Updating user:", user);
+
+   const payload = {
+     name: user.name,
+     __v: user.__v,
+   }
+   console.log("This is payload", payload);
+    try {
+      const response = await axiosInstance.patch(`/api/users/updateuser/${user.id}`, payload, {
+        withCredentials: true,
+      })
+      console.log("Update User API response:", response);
+      if (response.status === 200) {
+        const updatedUser = response.data;  
+
+        dispatch(setEditingUser(updatedUser)); 
+
+        setUserData((prevUserData) =>
+            prevUserData.map((existingUser) =>
+                existingUser.id === updatedUser.id ? { ...existingUser, ...updatedUser } : existingUser
+            )
+        );
+        fetchUsers();
+      }
+    } catch (error) {
+      console.error("Error Updating User", error);
+    }
+  };
+
+  const handleDeleteUser = async (userId: number) => {
+    if (window.confirm("Are you sure you want to delete this user?")) {
+      try {
+        const response = await axiosInstance.delete(`/api/users/deleteuser/${userId}`, {
+          withCredentials: true,
+        });
+        console.log("Delete User API response:", response.data);
+
+        if (response.status === 200) {
+          dispatch(deleteUser(userId));
+          fetchUsers();
+        }
+      }
+      catch (error) {
+        console.error("Error deleting user:", error);
+      }
+      // dispatch(deleteUser(userId));
+
+    };
+  }
+
 
   const columns = [
-      { key: "name", header: "Name" },
-      { key: "email", header: "Email" },
-      { key: "roles", header: "Role" },
-      { key: "countryCode", header: "Country Code" },
-      { key: "mobileNumber", header: "Mobile Number" },
-      // {
-      //   // key: "status",
-      //   // header: "Status",
-      //   render: (_:number, row:User) => (
-      //     <Tooltip title={row.status}>
-      //       <Switch
-      //     checked={row.status === "Active"}
-      //     // disabled
-      //     sx={{
-      //       "& .MuiSwitch-switchBase.Mui-checked": {
-      //         color: "green", // Thumb color when active
-      //       },
-      //       "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-      //         backgroundColor: "green", // Track color when active
-      //       },
-      //     }}
-      //   />
-      //     </Tooltip>
-      //   ),
-      // },
-      {
-          key: "actions",
-          header: "Actions",
-          render: (_:number, row:User) => {
-            console.log("Row inside render function:", row);
-            return (
-                <>
-                    <IconButton 
-                    // onClick={() => { handleEditUser(row); console.log("Row when clicking Edit:", row); }}
-                    >
-                        <Edit />
-                    </IconButton>
-                    <IconButton 
-                    // onClick={() => handleDeleteUser(row.id)}
-                    >
-                        <Delete color="error" />
-                    </IconButton>
-                </>
-            );
-        },
+    { key: "name", header: "Name" },
+    { key: "email", header: "Email" },
+    { key: "roles", header: "Role" },
+    { key: "countryCode", header: "Country Code" },
+    { key: "mobileNumber", header: "Mobile Number" },
+    {
+      key: "status",
+      header: "Status",
+      render: (_: number, row: User) => (
+        <Tooltip title={row.status}>
+          <Switch
+            checked={row.status === "Active"}
+            // disabled
+            sx={{
+              "& .MuiSwitch-switchBase.Mui-checked": {
+                color: "green", // Thumb color when active
+              },
+              "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+                backgroundColor: "green", // Track color when active
+              },
+            }}
+          />
+        </Tooltip>
+      ),
+    },
+
+    {
+      key: "actions",
+      header: "Actions",
+      render: (_: number, row: User) => {
+        // console.log("Row inside render function:", row);
+        return (
+          <>
+            <IconButton
+              onClick={() => {
+                handleEditUser(row);
+                // console.log("Row when clicking Edit:", row);
+              }}
+            >
+              <Edit />
+            </IconButton>
+            <IconButton
+              onClick={() => { handleDeleteUser(row.id); console.log("Row when clicking Delete:", row); }}
+            >
+              <Delete color="error" />
+            </IconButton>
+          </>
+        );
       },
+    },
   ];
 
   return (
-      <div style={{ marginTop: "20px" }}>
-          <EnhancedTable
-              columns={columns}
-              data={currentPageData}
-              showCheckbox={true}
-              idField="id"
-          />
-          <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              pageSize={rowsPerPage}
-              totalItems={users.length}
-              onPageChange={(page) => dispatch(setCurrentPage(page))}
-          />
-            {/* Delete Modal Component */}
-            {/* <DeleteUserModal open={isDeleteModalOpen} onClose={handleMenuClose} userId={selectedUser?.id} onDelete={handleDeleteUser} /> */}
-      </div>
+    <div style={{ marginTop: "20px" }}>
+      <EnhancedTable
+        columns={columns}
+        data={userData}
+        showCheckbox={true}
+        idField="id"
+      />
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        pageSize={rowsPerPage}
+        totalItems={userData.length}
+        onPageChange={(page) => dispatch(setCurrentPage(page))}
+      />
+      {/* Delete Modal Component */}
+      <DeleteUserModal open={isDeleteModalOpen}
+        onClose={() => dispatch(closeDeleteModal())}
+        userId={selectedUserId}
+        onDelete={() => {
+          if (selectedUserId !== null) {
+            dispatch(deleteUser(selectedUserId));
+          }
+          dispatch(closeDeleteModal())
+        }} />
+    </div>
   );
 };
 

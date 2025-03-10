@@ -4,18 +4,19 @@ interface User {
     id: number;
     name: string;
     email: string;
-    role: string;
+    roles: string[];
     countryCode: number;
     mobileNumber: number;
     // dateJoined: string;
     // lastLogin: string;
     status: string;
+    __v: number;
     // description?: string;
 }
 
 interface UserFilter {
     search: string;
-    role: string;
+    roles: string[] ;
     status: string;
     currentPage: number;
     rowsPerPage: number;
@@ -27,7 +28,7 @@ interface UserFilter {
 
 const initialState: UserFilter = {
     search: "",
-    role: "",
+    roles: [],
     status: "",
     currentPage: 1,
     rowsPerPage: 5,
@@ -51,8 +52,8 @@ const userManagementSlice = createSlice({
         setSearchFilter: (state, action: PayloadAction<string>) => {
             state.search = action.payload;
         },
-        setRoleFilter: (state, action: PayloadAction<string>) => {
-            state.role = action.payload;
+        setRoleFilter: (state, action: PayloadAction<string[]>) => {
+            state.roles= action.payload;
         },
         setStatusFilter: (state, action: PayloadAction<string>) => {
             state.status = action.payload;
@@ -68,11 +69,11 @@ const userManagementSlice = createSlice({
         },
         resetFilters: (state) => {
             state.search = "";
-            state.role = "";
-            // state.status = "";
+            state.roles = [];
+            state.status = "";
         },
         addUser: (state, action: PayloadAction<User>) => {
-            const newUser = { ...action.payload, id: state.users.length + 1 };
+            const newUser = { ...action.payload };
             state.users.push(newUser);
         },
         editUser: (state, action: PayloadAction<User>) => {
@@ -82,7 +83,7 @@ const userManagementSlice = createSlice({
             }
         },
         setEditingUser: (state, action: PayloadAction<User | null>) => {
-            console.log("Setting editingUser:", action.payload);  // Debugging log
+            // console.log("Setting editingUser:", action.payload);  // Debugging log
             state.editingUser = action.payload;
             console.log("Updated state:", state.editingUser);  // Confirm state update
         },
@@ -94,13 +95,13 @@ const userManagementSlice = createSlice({
 
 // **🔹 Selector Function to Get Filtered Users**
 export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
-    const { users, search, role, } = state.userManagement;
+    const { users, search, roles, status } = state.userManagement;
 
     return users.filter(user => {
         return (
             (search === "" || user.name.toLowerCase().includes(search.toLowerCase())) || user.email.toLowerCase().includes(search.toLowerCase()) &&
-            (role === "" || user.role === role) 
-            // (status === "" || user.status === status)
+            (roles.length === 0 || roles.some(r => user.roles.includes(r))) &&
+            (status === "" || user.status === status)
         );
     });
 };

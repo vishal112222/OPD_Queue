@@ -25,12 +25,12 @@ const AddNewUser = () => {
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
-    const [roles, setRole] = useState('');
+    const [roles, setRole] = useState<string[]>([]);
     const [status, setStatus] = useState('');
     // const [description, setDescription] = useState('');
 
     const handleCreateUser = async () => {
-        if (!name || !email || !roles || !status) {
+        if (!name || !email || roles.length === 0 || !status) {
             alert('Please fill in all required fields.');
             return;
         }
@@ -43,7 +43,7 @@ const AddNewUser = () => {
             roles,
             name,
             status,
-            countryCode: 1,
+            countryCode: 91,
             mobileNumber: 7894561230,
         };
 
@@ -70,7 +70,7 @@ const AddNewUser = () => {
                 // Reset form fields
                 setName('');
                 setEmail('');
-                setRole('');
+                setRole([]);
                 setStatus('');
                 // setDescription('');
             };
@@ -87,7 +87,7 @@ const AddNewUser = () => {
         // Reset form fields
         setName('');
         setEmail('');
-        setRole('');
+        setRole([]);
         setStatus('');
         // setDescription('');
     };
@@ -137,17 +137,19 @@ const AddNewUser = () => {
                     </Typography>
                     <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "20px" }}>
                         <SelectDropdown
+                        isMultiple={true}
                             options={["Admin", "User", "Manager"]}
                             title="Role"
                             value={roles}
-                            onChange={(e) => setRole(e.target.value)}
+                            onChange={(e) => {setRole(e.target.value); console.log("This is the value selected: ", e.target.value)}}
                             sx={{ borderRadius: "8px" }}
                         />
                         <SelectDropdown
+                        isMultiple={false}
                             options={["Active", "Inactive"]}
                             title="Status"
                             value={status}
-                            onChange={(e) => setStatus(e.target.value)}
+                            onChange={(e) => {setStatus(e.target.value) ; console.log("This is the value selected: ", e.target.value)}}
                             sx={{ borderRadius: "8px" }}
                         />
                     </div>

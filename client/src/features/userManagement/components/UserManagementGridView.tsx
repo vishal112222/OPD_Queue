@@ -13,21 +13,44 @@ import {
 import { MoreVert as MoreVertIcon, Edit, Delete } from "@mui/icons-material";
 import { RootState } from "../../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { setEditingUser, deleteUser } from "../../../redux/userManagementSlice";
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import DeleteUserModal from "./DeleteUserModal";
+import useAxios from "../../../api/useAxios";
+import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
+
 
 const UserManagementGridView = () => {
     const dispatch = useDispatch();
+    const axiosInstance = useAxios();
     const rows = useSelector((state: RootState) => state.userManagement.users);
-    const { search, role, status } = useSelector((state: RootState) => state.userManagement);
+    const { search, roles, status } = useSelector((state: RootState) => state.userManagement);
     const isDeleteModalOpen = useSelector((state: RootState) => state.modal.isDeleteModalOpen);
+
+    const [userData, setUserData] = useState<any[]>([]);
+    
+      // Fetch users data from API
+      useEffect(() => {
+        const fetchUsers = async () => {
+          try {
+            const response = await axiosInstance.get("api/users/search", {
+              withCredentials: true,
+            });
+            console.log("API response:", response.data);
+            setUserData(response.data); // Store the fetched data in state
+          } catch (error) {
+            console.error("Error fetching users:", error);
+          }
+        };
+    
+        fetchUsers();
+      }, [axiosInstance]);
     
     const filteredRows = rows.filter((row) => {
         return (
             row.name.toLowerCase().includes(search.toLowerCase()) &&
-            (role ? row.role === role : true) &&
+            (roles ? row.roles === roles : true) &&
             (status ? row.status === status : true)
         );
     });
@@ -54,9 +77,11 @@ const UserManagementGridView = () => {
     };
 
     const handleDeleteUser = () => {
-        if (selectedUser && window.confirm("Are you sure you want to delete this user?")) {
+        if (selectedUser) {
+            dispatch(openDeleteModal());
             dispatch(deleteUser(selectedUser.id));
         }
+        
         handleMenuClose();
     };
 
@@ -72,7 +97,7 @@ const UserManagementGridView = () => {
                                 </Typography>
                             </Box>
                             <Typography variant="body2" sx={{ display: "inline", backgroundColor: "#e0f7ff", color: "#007bff", borderRadius: "16px", padding: "2px 8px", fontSize: "0.75rem" }}>
-                                {row.role}
+                                {row.roles.join(", ")}
                             </Typography>
                             {/* <Typography variant="body2" sx={{ mt: 2 }}>
                                 Published: {row.dateJoined}
@@ -105,7 +130,11 @@ const UserManagementGridView = () => {
             </Menu>
 
             {/* Delete Modal Component */}
-            <DeleteUserModal open={isDeleteModalOpen} onClose={handleMenuClose} userId={selectedUser?.id} onDelete={handleDeleteUser} />
+            <DeleteUserModal open={isDeleteModalOpen} 
+            onClose={handleMenuClose} 
+            userId={selectedUser?.id} 
+            onDelete={()=> {dispatch(deleteUser(selectedUser?.id));
+            dispatch(closeDeleteModal());}} />
         </Grid>
     );
 };

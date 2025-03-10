@@ -3,7 +3,7 @@ import { Select, MenuItem, SelectProps, styled } from "@mui/material";
 
 // Custom styled Select component
 const CustomSelect = styled(Select)({
-  backgroundColor:'white',
+  backgroundColor: 'white',
   borderRadius: '25px',
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#EBEBEB',
@@ -50,13 +50,15 @@ const CustomMenuItem = styled(MenuItem)({
 });
 
 interface SelectDropdownProps extends Omit<SelectProps, 'onChange'> {
-  value: string;
+  isMultiple: boolean;
+  value: string | string[]; // value can be either a single string or an array
   onChange: (event: any) => void;
   options: string[];
   title: string;
 }
 
 const SelectDropdown: React.FC<SelectDropdownProps> = ({
+  isMultiple,
   className,
   value,
   onChange,
@@ -64,25 +66,53 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
   title,
   ...props
 }) => {
+  // Check if the value is an array or a string to determine if it's multiple selection or not
+
+  const handleChange = (event: any) => {
+    const { target: { value } } = event;
+
+    // If it is a multiple select (Array), we handle the value as an array
+    if (isMultiple) {
+      // Ensure that the value is correctly updated as an array (split by commas if necessary)
+      onChange({
+        target: { value: typeof value === 'string' ? value.split(',') : value },
+      });
+    } else {
+      // For single select, directly assign the value (a single string)
+      onChange({
+        target: { value },
+      });
+    }
+  };
+
   const renderValue = (selected: unknown): ReactNode => {
+    // If the value is an array, join the selected options with commas
+    if (isMultiple && Array.isArray(selected) && selected.length > 0) {
+      return (
+        <>
+          {title}
+          <span style={{ margin: '0 4px' }}>: </span>
+          <span style={{ fontWeight: 'normal' }}>
+            {selected.join(', ')} {/* Display selected values */}
+          </span>
+        </>
+      );
+    }
+    // For a single selection, display only the title and selected value
     return (
-      <>
-        {title}
-        {selected && (
-          <>
-            <span style={{ margin: '0 4px' }}>:</span>
-            <span style={{ fontWeight: 'normal' }}>{selected as string}</span>
-          </>
-        )}
-      </>
-    );
+<>
+{title} : {selected}
+
+</>
+    ) 
   };
 
   return (
     <CustomSelect
-     className={className}
+      multiple={isMultiple} // Dynamically set the multiple prop based on the value type
+      className={className}
       value={value}
-      onChange={onChange}
+      onChange={handleChange}
       displayEmpty
       renderValue={renderValue}
       {...props}

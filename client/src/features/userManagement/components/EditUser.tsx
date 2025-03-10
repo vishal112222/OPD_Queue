@@ -1,4 +1,4 @@
-import  { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -22,16 +22,17 @@ const EditUser = () => {
   const editingUser = useSelector(
     (state: RootState) => state.userManagement.editingUser
   );
-  console.log("This is the state of EditingUser in the EditUser form", editingUser);
+  // console.log("This is the state of EditingUser in the EditUser form", editingUser);
 
   const [formData, setFormData] = useState({
     id: 0,
     name: "",
     email: "",
-    role: "",
+    roles: [""],
     status: "",
     countryCode: 1,
     mobileNumber: 7894561230,
+    __v: 0,
   });
 
   useEffect(() => {
@@ -40,10 +41,11 @@ const EditUser = () => {
         id: editingUser.id,
         name: editingUser.name,
         email: editingUser.email,
-        role: editingUser.role,
+        roles: editingUser.roles,
         status: editingUser.status,
         countryCode: editingUser.countryCode,
         mobileNumber: editingUser.mobileNumber,
+        __v: editingUser.__v,
       });
     }
   }, [editingUser]);
@@ -52,7 +54,7 @@ const EditUser = () => {
     if (
       !formData.name ||
       !formData.email ||
-      !formData.role ||
+      !formData.roles.length ||
       !formData.status
     ) {
       alert("Please fill in all required fields.");
@@ -93,12 +95,14 @@ const EditUser = () => {
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
         />
         <SelectDropdown
+          isMultiple={true}
           options={["Admin", "User", "Manager"]}
           title="Role"
-          value={formData.role}
-          onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+          value={formData.roles}
+          onChange={(e) => setFormData({ ...formData, roles: e.target.value })}
         />
         <SelectDropdown
+          isMultiple={false}
           options={["Active", "Inactive"]}
           title="Status"
           value={formData.status}
