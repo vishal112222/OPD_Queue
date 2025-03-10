@@ -1,22 +1,31 @@
 import axios from "axios";
+import dayjs from "dayjs";
 
 const axiosInstance = axios.create({
   baseURL: "http://localhost:4000", // Replace with your actual API base URL
 });
 
+
 export const getQuestionnaires = async (filters: any) => {
   try {
-    const queryParams = new URLSearchParams({
-      page: filters.page || 1,
-      search: filters.name || "",
-      industryType: filters.industry || "",
-      industrySize: filters.industrySize || "",
-      complianceType: filters.compliance || "",
-      createdStartDate: filters.datePublished || "null",
-      createdEndDate: "null",
-    });
+    const queryParams = new URLSearchParams();
 
-    const response = await axiosInstance.get(`/questionnaires?${queryParams}`);
+    queryParams.append("page", filters.page || "1");
+    queryParams.append("search", filters.name || "");
+    if (filters.industry) queryParams.append("industryType", filters.industry);
+    if (filters.industrySize) queryParams.append("industrySize", filters.industrySize);
+    if (filters.compliance) queryParams.append("complianceType", filters.compliance);
+    if (filters.Phase) queryParams.append("phase", filters.Phase);
+
+    if (filters.status) queryParams.append("status", filters.status);
+    if (filters.datePublished) {
+      queryParams.append("createdStartDate", dayjs(filters.datePublished).startOf("day").toISOString());
+      queryParams.append("createdEndDate", dayjs(filters.datePublished).endOf("day").toISOString());
+    }
+
+    console.log("Query Params:", queryParams.toString()); // For debugging
+
+    const response = await axiosInstance.get(`/questionnaires?${queryParams.toString()}`);
     return response.data;
   } catch (error) {
     console.error("Error fetching questionnaires:", error);

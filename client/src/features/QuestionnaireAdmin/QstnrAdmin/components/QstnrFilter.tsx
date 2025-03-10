@@ -7,8 +7,13 @@ import {
   ToggleButtonGroup,
   Box,
 } from "@mui/material";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
 import { useQstnrAdmin } from "../useQstnrAdmin";
+import dayjs from "dayjs";
+
 
 const QstnrFilter = () => {
   const { filters, updateFilter, clearFilters, handleViewChange, viewMode } =
@@ -46,12 +51,15 @@ const QstnrFilter = () => {
           options={["PCI DSS", "HIPAA", "FERPA"]}
           title="Compliance"
         />
-        <SelectDropdown
-          value={filters.datePublished}
-          onChange={(e) => updateFilter("datePublished", e.target.value)}
-          options={["Last 7 days", "Last 30 days", "Last Year"]}
-          title="Date Published"
-        />
+        {/* Date Picker for Date Published */}
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <DatePicker
+            label="Date Published"
+            value={filters.datePublished ? dayjs(filters.datePublished) : null}
+            onChange={(newDate) => updateFilter("datePublished", newDate ? newDate.toISOString() : "")}
+            renderInput={(params) => <TextField {...params} variant="outlined" />}
+          />
+        </LocalizationProvider>
         <SelectDropdown
           value={filters.status}
           onChange={(e) => updateFilter("status", e.target.value)}
