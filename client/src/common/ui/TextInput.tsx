@@ -10,33 +10,36 @@ const InputWrapper = styled("div")({
   alignItems: "center",
 });
 
-const StyledInput = styled("input")<{ error?: boolean }>(({ error }) => ({
-  width: "100%",
-  padding: "8px 30px 8px 0", // Space for the eye icon
-  border: "none",
-  borderBottom: `2px solid ${error ? "red" : "#BCBCBC"}`, // Red border on error
-  outline: "none",
-  fontSize: "0.8rem",
-  color: "#383838",
-  backgroundColor: "transparent",
-  transition: "border-color 0.3s ease",
-  borderRadius: "0px",
-
-  "&:focus": {
-    borderBottom: `2px solid ${error ? "red" : "#8C8C8C"}`, // Keep red if error persists
-  },
-
-  "&::placeholder": {
-    color: "#BCBCBC",
+const StyledInput = styled("input")<{ error?: boolean; inputType?: string }>(
+  ({ error, inputType }) => ({
+    width: "100%",
+    padding: inputType === "password" ? "8px 30px 8px 0" : "8px", // Conditional padding
+    border: "none",
+    borderBottom: `2px solid ${error ? "red" : "#BCBCBC"}`,
+    outline: "none",
     fontSize: "0.8rem",
-  },
+    color: "#383838",
+    backgroundColor: "transparent",
+    transition: "border-color 0.3s ease",
+    borderRadius: "0px",
 
-  "&:disabled": {
-    borderBottom: "2px dashed #BCBCBC",
-    backgroundColor: "#F5F5F5",
-    cursor: "not-allowed",
-  },
-}));
+    "&:focus": {
+      borderBottom: `2px solid ${error ? "red" : "#8C8C8C"}`,
+    },
+
+    "&::placeholder": {
+      color: "#BCBCBC",
+      fontSize: "0.8rem",
+    },
+
+    "&:disabled": {
+      borderBottom: "2px dashed #BCBCBC",
+      backgroundColor: "#F5F5F5",
+      cursor: "not-allowed",
+    },
+  })
+);
+
 
 const ToggleButton = styled(IconButton)({
   position: "absolute",

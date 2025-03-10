@@ -10,7 +10,6 @@ import { ToastContainer } from 'react-toastify';
 import ProgressBar from '../../common/component/ProgressBar';
 import Confirmation from './Confirmation';
 import PrimaryButton from '../../common/ui/PrimaryButton';
-import KeyboardBackspaceIcon from '@mui/icons-material/KeyboardBackspace';
 import TextInput from '../../common/ui/TextInput';
 
 const ConfirmPhone = () => {
@@ -33,7 +32,6 @@ const ConfirmPhone = () => {
 
   return (
     <div className={styles.confirmPhoneContainer}>
-      {/* Progress Header */}
       <div className={styles.headerContainer}>
         <div className={styles.progressHeader}>
           <div className={styles.confirmLogo}>
@@ -67,6 +65,7 @@ const ConfirmPhone = () => {
                 value={digit}
                 onChange={(e) => handleChange(e, index)}
                 onKeyDown={(e) => handleKeyDown(e, index)}
+                className={styles.textInput}
                 />
                 </div>
               ))}
@@ -74,11 +73,10 @@ const ConfirmPhone = () => {
             <div>
                 <PrimaryButton onClick={()=> verifyOtp} disabled={!isOtpComplete} children={"Verify now"}/>
                 {errorMessage && <p style={{ color: 'red' }}>{errorMessage}</p>}
-            
+
             </div>
             </div>
             <div className={styles.verificationCardFooter}>
-
               <div className={styles.resendSubcontainer}>
                 <p className={styles.resendInfo}>
                   Wait {timer} sec before requesting a new code.
