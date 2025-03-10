@@ -125,6 +125,7 @@ const AddNewClient = () => {
               value={clientRole}
               onChange={(e) => setClientRole(e.target.value)}
               sx={{ borderRadius: "8px" }}
+              isMultiple={true}
             />
             <SelectDropdown
               options={["Active", "Inactive"]}
@@ -132,6 +133,7 @@ const AddNewClient = () => {
               value={clientStatus}
               onChange={(e) => setClientStatus(e.target.value)}
               sx={{ borderRadius: "8px" }}
+              isMultiple={false}
             />
             {/* Add more SelectDropdown components as necessary */}
           </div>

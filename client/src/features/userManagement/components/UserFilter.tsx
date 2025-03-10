@@ -1,8 +1,6 @@
-
 import { Button, Stack } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import {
-  setRoleFilter,
   setStatusFilter,
   resetFilters,
 } from "../../../redux/userManagementSlice";
@@ -15,8 +13,10 @@ import { RootState } from "../../../redux/store";
 
 const UserFilter = () => {
   const dispatch = useDispatch();
-  const { role, status } = useSelector((state: RootState) => state.userManagement);
-  const viewMode = useSelector((state: RootState) => state.userManagement.viewMode);
+  const { status } = useSelector((state: RootState) => state.userManagement);
+  const viewMode = useSelector(
+    (state: RootState) => state.userManagement.viewMode
+  );
 
   return (
     <Stack
@@ -26,12 +26,13 @@ const UserFilter = () => {
     >
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
         {/* Role Filter */}
-        <SelectDropdown
+        {/* <SelectDropdown
           value={role}
           onChange={(e) => dispatch(setRoleFilter(e.target.value))}
           options={["Admin", "User", "Manager"]}
           title="Role"
-        />
+          isMultiple={true}
+        /> */}
 
         {/* Status Filter */}
         <SelectDropdown
@@ -39,6 +40,7 @@ const UserFilter = () => {
           onChange={(e) => dispatch(setStatusFilter(e.target.value))}
           options={["Active", "Inactive"]}
           title="Status"
+          isMultiple={false}
         />
 
         {/* Clear Filters Button */}

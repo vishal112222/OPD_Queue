@@ -73,6 +73,7 @@ console.log("open", setOpen);
                 throw new Error("Function not implemented.");
               }}
               sx={{ borderRadius: "8px" }}
+              isMultiple={true}
             />
             <SelectDropdown
               // label="Phase"
@@ -83,6 +84,7 @@ console.log("open", setOpen);
                 throw new Error("Function not implemented.");
               }}
               sx={{ borderRadius: "8px" }}
+              isMultiple={true}
             />
             <SelectDropdown
               // label="Phase"
@@ -93,6 +95,7 @@ console.log("open", setOpen);
                 throw new Error("Function not implemented.");
               }}
               sx={{ borderRadius: "8px" }}
+              isMultiple={true}
             />
             <SelectDropdown
               // label="Phase"
@@ -103,6 +106,7 @@ console.log("open", setOpen);
                 throw new Error("Function not implemented.");
               }}
               sx={{ borderRadius: "8px" }}
+              isMultiple={true}
             />
             <SelectDropdown
               // label="Phase"
@@ -113,6 +117,7 @@ console.log("open", setOpen);
                 throw new Error("Function not implemented.");
               }}
               sx={{ borderRadius: "8px" }}
+              isMultiple={true}
             />
           </div>
 

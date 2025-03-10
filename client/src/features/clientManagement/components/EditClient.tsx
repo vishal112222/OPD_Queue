@@ -90,12 +90,14 @@ const EditClient = () => {
                     title="Role"
                     value={formData.clientRole}
                     onChange={(e) => setFormData({ ...formData, clientRole: e.target.value })}
+                    isMultiple={true}
                 />
                 <SelectDropdown
                     options={["Active", "Inactive"]}
                     title="Status"
                     value={formData.clientStatus}
                     onChange={(e) => setFormData({ ...formData, clientStatus: e.target.value })}
+                    isMultiple={false}
                 />
                 <TextField
                     fullWidth

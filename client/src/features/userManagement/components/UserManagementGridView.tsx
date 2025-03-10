@@ -28,8 +28,8 @@ const UserManagementGridView = () => {
     const { search, roles, status } = useSelector((state: RootState) => state.userManagement);
     const isDeleteModalOpen = useSelector((state: RootState) => state.modal.isDeleteModalOpen);
 
-    const [userData, setUserData] = useState<any[]>([]);
-    
+    const [ userData,setUserData] = useState([]);
+    console.log("User Data:", userData);
       // Fetch users data from API
       useEffect(() => {
         const fetchUsers = async () => {

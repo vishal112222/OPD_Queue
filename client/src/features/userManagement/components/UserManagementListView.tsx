@@ -6,13 +6,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import { Edit, Delete } from "@mui/icons-material";
 import { IconButton, Switch, Tooltip } from "@mui/material";
-import { deleteUser, setCurrentPage, setEditingUser, editUser } from "../../../redux/userManagementSlice";
+import { deleteUser, setCurrentPage, setEditingUser } from "../../../redux/userManagementSlice";
 import useAxios from "../../../api/useAxios";
 import { useEffect, useState } from "react";
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import DeleteUserModal from "./DeleteUserModal";
 import { RootState } from "../../../redux/store";
-import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
+import { closeDeleteModal } from "../../../redux/DeleteUserModalSlice";
 
 
 interface User {
@@ -32,9 +32,9 @@ interface User {
 const UserManagementListView = () => {
   const dispatch = useDispatch();
   const axiosInstance = useAxios();
-  const { totalPages, currentPage, rowsPerPage, users } = useUserManagementTable();
+  const { totalPages, currentPage, rowsPerPage } = useUserManagementTable();
   const isDeleteModalOpen = useSelector((state: RootState) => state.clientDeleteModal.isDeleteModalOpen);
-  const [selectedUserId, setSelecteduserId] = useState<number | null>(null);
+  const [selectedUserId] = useState<number | null>(null);
   const [userData, setUserData] = useState<User[]>([]);
   
   // Fetch users data from API
@@ -60,35 +60,35 @@ const handleEditUser = (user: User) => {
     dispatch(openEditUserModal());
   };
 
-  const handleUpdateUser = async (user: User) => {
-    console.log("Updating user:", user);
+  // const handleUpdateUser = async (user: User) => {
+  //   console.log("Updating user:", user);
 
-   const payload = {
-     name: user.name,
-     __v: user.__v,
-   }
-   console.log("This is payload", payload);
-    try {
-      const response = await axiosInstance.patch(`/api/users/updateuser/${user.id}`, payload, {
-        withCredentials: true,
-      })
-      console.log("Update User API response:", response);
-      if (response.status === 200) {
-        const updatedUser = response.data;  
+  //  const payload = {
+  //    name: user.name,
+  //    __v: user.__v,
+  //  }
+  //  console.log("This is payload", payload);
+  //   try {
+  //     const response = await axiosInstance.patch(`/api/users/updateuser/${user.id}`, payload, {
+  //       withCredentials: true,
+  //     })
+  //     console.log("Update User API response:", response);
+  //     if (response.status === 200) {
+  //       const updatedUser = response.data;  
 
-        dispatch(setEditingUser(updatedUser)); 
+  //       dispatch(setEditingUser(updatedUser)); 
 
-        setUserData((prevUserData) =>
-            prevUserData.map((existingUser) =>
-                existingUser.id === updatedUser.id ? { ...existingUser, ...updatedUser } : existingUser
-            )
-        );
-        fetchUsers();
-      }
-    } catch (error) {
-      console.error("Error Updating User", error);
-    }
-  };
+  //       setUserData((prevUserData) =>
+  //           prevUserData.map((existingUser) =>
+  //               existingUser.id === updatedUser.id ? { ...existingUser, ...updatedUser } : existingUser
+  //           )
+  //       );
+  //       fetchUsers();
+  //     }
+  //   } catch (error) {
+  //     console.error("Error Updating User", error);
+  //   }
+  // };
 
   const handleDeleteUser = async (userId: number) => {
     if (window.confirm("Are you sure you want to delete this user?")) {

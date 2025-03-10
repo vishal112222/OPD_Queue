@@ -94,6 +94,7 @@ const ProjectManagement = () => {
                         onChange={() => { }}
                         options={['Option 1', 'Option 2', 'Option 3']}
                         title='Filter by:'
+                        isMultiple={true}
                     />
 
                     <SelectDropdown
@@ -102,6 +103,7 @@ const ProjectManagement = () => {
                         onChange={() => { }}
                         options={['Option 1', 'Option 2', 'Option 3']}
                         title='Filter by:'
+                        isMultiple={true}
                     />
 
                     <SelectDropdown
@@ -110,14 +112,16 @@ const ProjectManagement = () => {
                         onChange={() => { }}
                         options={['Option 1', 'Option 2', 'Option 3']}
                         title='Filter by:'
+                        isMultiple={true}
                     />
 
-                    <SelectDropdown
+                    < SelectDropdown
                         className='selectDropdown'
                         value=''
                         onChange={() => { }}
                         options={['Option 1', 'Option 2', 'Option 3']}
                         title='Filter by:'
+                        isMultiple={false}
                     />
                 </div>
 

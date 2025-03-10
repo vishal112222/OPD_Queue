@@ -40,6 +40,7 @@ const ClientFilter = () => {
           onChange={(e) => dispatch(setClientRoleFilter(e.target.value))}
           options={["Admin", "User", "Manager"]}
           title="Role"
+          isMultiple={true}
         />
 
         {/* Status Filter */}
@@ -48,6 +49,7 @@ const ClientFilter = () => {
           onChange={(e) => dispatch(setClientStatusFilter(e.target.value))}
           options={["Active", "Inactive"]}
           title="Status"
+          isMultiple={false}
         />
 
         {/* Clear Filters Button */}
