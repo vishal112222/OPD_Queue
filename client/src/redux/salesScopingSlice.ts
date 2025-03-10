@@ -13,7 +13,7 @@ interface qstnr {
 
 interface qstnrState {
   qstnr: qstnr[];
-  viewMode: "VIEW" | "ADD_EDIT";
+  viewMode: "VIEW" | "ADD_EDIT" | null;
   addEditMode: "ADD_EXISTING" | "CREATE_NEW" | null;
 }
 

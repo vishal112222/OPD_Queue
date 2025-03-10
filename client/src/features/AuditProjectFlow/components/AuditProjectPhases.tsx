@@ -1,8 +1,8 @@
 import React from "react";
-import usePhaseBreadcrumbs from "../hooks/usePhaseBreadcrumbs";
-import styles from "../styles/PhaseBreadcrumbs.module.css";
+import usePhaseBreadcrumbs from "../hooks/useAuditProjectPhases";
+import styles from "../styles/AuditProjectPhases.module.css";
 
-const PhaseBreadcrumbs: React.FC = () => {
+const AuditProjectPhases: React.FC = () => {
   const { phases, selectedPhase, getStatusColor, handlePhaseClick } = usePhaseBreadcrumbs();
 
   return (
@@ -47,4 +47,4 @@ const PhaseBreadcrumbs: React.FC = () => {
   );
 };
 
-export default PhaseBreadcrumbs;
+export default AuditProjectPhases;

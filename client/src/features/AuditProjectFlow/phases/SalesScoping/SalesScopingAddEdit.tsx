@@ -17,7 +17,7 @@ import { useSalesScoping } from "./useSalesScoping";
 import { styled } from "@mui/material/styles";
 import SSCreateNew from "./SSCreateNew";
 
-const IOSSwitch = styled(Switch)(({ theme }) => ({
+const IOSSwitch = styled(Switch)(() => ({
   marginLeft: 2,
   width: 42,
   height: 26,
@@ -118,11 +118,11 @@ const SalesScopingAddEdit: React.FC = () => {
   ];
 
   const activeTab = useSelector(selectAddEditMode);
-  const handleTabClick = (tab: string) => {
+  const handleTabClick = (tab: "ADD_EXISTING" | "CREATE_NEW") => {
     dispatch(setAddEditMode(tab));
   };
-
-  const { paginatedAllData, currentPageAll, totalPagesAll, totalItemsAll, setCurrentPageAll } =
+  
+  const { currentPageAll, totalPagesAll, totalItemsAll, setCurrentPageAll } =
     useSalesScoping(5);
 
   return (

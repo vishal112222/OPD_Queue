@@ -6,7 +6,7 @@ import PLListView from './PLListView';
 import PLGridView from './PLGridView';
 import ToggleView from './components/ToggleView';
 import style from './styles/PLHeader.module.css';
-import { RootState } from '../redux/store';
+import { RootState } from '../../redux/store';
 
 const PLQSA: React.FC = () => {
   const currentView = useSelector((state: RootState) => state.view.currentView);

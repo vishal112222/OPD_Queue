@@ -8,7 +8,7 @@ import Dashboard from "./Dashboard";
 import UserManagement from "../userManagement/UserManagement";
 import ClientManagement from "../clientManagement/ClientManagement";
 import PLQSA from "../ProjectListForQSA/PLQSA";
-import ProjectView from "../Project360View/ProjectView";
+import AuditProject from "../AuditProjectFlow/AuditProject";
 
 const LandingPage: React.FC = () => {
   return (
@@ -23,7 +23,7 @@ const LandingPage: React.FC = () => {
               <Route path='/users' element={<UserManagement />} />
               <Route path='/clients' element={<ClientManagement />} />
               <Route path='/projects' element={<PLQSA />} />
-              <Route path='/ProjectView' element={<ProjectView />} />
+              <Route path='/ProjectView' element={<AuditProject />} />
             </Route>
           </Routes>
         </div>
