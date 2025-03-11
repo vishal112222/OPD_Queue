@@ -29,6 +29,9 @@ export class ClientDAO extends BaseDAO<Client, ClientDTO> implements IClientDAO 
     clientDTO.createdBy = model.createdBy;
     clientDTO.status = model.status;
     clientDTO.tenantId = model.tenantId;
+    clientDTO.email = model.email;
+    clientDTO.onboardDate = model.onboardDate;
+    clientDTO.location=model.location;
     clientDTO.__v = model.__v;
   
     return clientDTO;

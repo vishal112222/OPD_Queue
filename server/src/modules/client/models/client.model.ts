@@ -15,7 +15,7 @@ export class Client extends BaseModel {
     @Prop({ required: true })
     public location: string;
 
-    @Prop({ required: true })
+    @Prop({ required: true, unique:true })
     public email: string;
 
     @Prop({ required: true })
