@@ -18,6 +18,7 @@ import projectViewReducer from "./projectViewSlice";
 import phaseReducer from "./phaseSlice";
 import salesScopingReducer from "./salesScopingSlice";
 import logoutReducer from "./LogoutSlice";
+import scopingReducer from "./scopingSlice";
 
 const store = configureStore({
   reducer: {
@@ -41,6 +42,7 @@ const store = configureStore({
     phase: phaseReducer,
     salesScoping: salesScopingReducer,
     logout: logoutReducer,
+    scoping: scopingReducer,
   },
 });
 
