@@ -57,7 +57,7 @@ export class AuthService extends BaseService {
     };
 
     
-    const permissions = await this.roleService.getPermissionsForRole(user.roles);
+    const permissions = await this.roleService.getPermissionsForRoles(user.roles);
     const mappedMenuItems = permissions.map((menu, index) => ({
       id: `${menu}-${index}`,
       path:  "DefaultPath",

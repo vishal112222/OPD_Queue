@@ -21,7 +21,7 @@ export class RoleService extends BaseService {
     return await this.roleDAO.findAll();
   }
 
-  async getPermissionsForRole(roleName: string[]): Promise<string[]> {
+  async getPermissionsForRoles(roleName: string[]): Promise<string[]> {
     return await this.roleDAO.getPermissionsForRoles(roleName);
   }
 

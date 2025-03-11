@@ -2,28 +2,20 @@
 import { BaseDAOInterface } from "./base-dao-interface";
 import { CheckReferentialIntegrity } from "../decorators/referential-integrity-decorator";
 import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
-import {
-  Model,
-  ClientSession,
-  FilterQuery,
-} from "mongoose";
+import { Model, ClientSession, FilterQuery } from "mongoose";
 import { TransactionContext } from "../database/transaction-context";
 import { TenantContextService } from "../tenant/tenant-context.service";
-import { BaseModel } from "../model/base-model";
+import { BaseModel, SharedBaseModel, SystemBaseModel, TenantBaseModel } from "../model/base-model";
 import { UserContextService } from "../service/user-context.service";
 import { QueryOptions } from "../database/query-options.interface";
+import { TenantContext } from "../contexts/tenant.context";
+import { UserContext } from "../contexts/user.context";
 
 @Injectable()
 export abstract class BaseDAO<TModel extends BaseModel, TDTO>
   implements BaseDAOInterface<TModel, TDTO>
 {
-  constructor(
-    protected readonly model: Model<TModel>,
-    @Inject(TenantContextService)
-    private readonly tenantContext?: TenantContextService,
-    @Inject(UserContextService)
-    private readonly userContext?: UserContextService
-  ) {}
+  constructor(protected readonly model: Model<TModel>) {}
 
   public getSession(): ClientSession | undefined {
     return TransactionContext.getInstance().getSession();
@@ -31,16 +23,16 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
 
   protected getTenantId(): string | undefined {
     try {
-      return this.tenantContext?.getTenantId();
+      return TenantContext.getInstance().getTenantId();
     } catch (error) {
       // Allow operations without tenant ID in specific cases
       return error;
     }
   }
   // Check if current user is super admin
-  protected isSuperAdmin(): boolean {
+  protected isProductAdmin(): boolean {
     try {
-      return this.tenantContext?.isSuperAdmin() || false;
+      return UserContext.getInstance().isProductAdmin();
     } catch (error) {
       return false;
     }
@@ -48,22 +40,47 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
 
   protected getCurrentUserId(): string {
     try {
-      return this.userContext.getUserId() || "system";
+      return UserContext.getInstance().getUserId() || "system";
     } catch (error) {
-      console.log(error)
+      console.log(error);
       return "system";
     }
   }
 
-  protected applyTenantFilter(query: any = {}): FilterQuery<TModel> {
+  // Entity type detection - determine by instance checking
+  protected isTenantEntity(): boolean {
+    // Check if the model prototype is a TenantBaseModel
+    return this.model.prototype instanceof TenantBaseModel;
+  }
+  
+  protected isSharedEntity(): boolean {
+    return this.model.prototype instanceof SharedBaseModel;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return this.model.prototype instanceof SystemBaseModel;
+  }
+
+  protected applyTenantFilter(filter: any = {}): FilterQuery<TModel> {
+    // Apply appropriate filter based on entity type
+    if (this.isSystemEntity()) {
+      return this.applySystemEntityFilter(filter);
+    } else if (this.isSharedEntity()) {
+      return this.applySharedEntityFilter(filter);
+    } else {
+      return this.applyTenantEntityFilter(filter);
+    }
+  }
+
+  protected applyTenantEntityFilter(query: any = {}): FilterQuery<TModel> {
     const tenantId = this.getTenantId();
-    const isSuperAdmin = this.isSuperAdmin();
+    const isProductAdmin = this.isProductAdmin();
     // Super admins can access all tenants if they explicitly set a tenantId in query
-    if (isSuperAdmin && query.tenantId) {
+    if (isProductAdmin && query.tenantId) {
       return query;
     }
     // Super admins can access all tenants if they pass a special flag
-    if (isSuperAdmin && query._bypassTenantFilter === true) {
+    if (isProductAdmin && query._bypassTenantFilter === true) {
       // Remove the special flag before sending to MongoDB
       const { _bypassTenantFilter, ...cleanQuery } = query;
       return cleanQuery;
@@ -75,81 +92,142 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     return query;
   }
 
+  private applySharedEntityFilter(filter: any): FilterQuery<TModel> {
+    // No tenant filtering for shared entities
+    return filter;
+  }
+
+  private applySystemEntityFilter(filter: any): FilterQuery<TModel> {
+    // Check super admin access for system entities
+    if (!this.isProductAdmin()) {
+      throw new ForbiddenException(
+        "Only super admins can access system-level entities"
+      );
+    }
+
+    return filter;
+  }
+
   protected abstract modelToDTO(model: TModel | null): TDTO | null;
   protected abstract modelToDTOArray(models: TModel[]): TDTO[];
   protected abstract dtoToModel(dto: Partial<TDTO>): Partial<TModel>;
 
   @CheckReferentialIntegrity("create")
   async create(data: Partial<TDTO>): Promise<TDTO> {
-
-    const authenticatedTenantId = this.getTenantId();
-    const isSuperAdmin = this.isSuperAdmin();
-    const currentUserId = this.getCurrentUserId();
-    // Convert DTO to model data
-    const modelData = this.dtoToModel(data);
-    // Check for tenant mismatch - unless super admin
-    if (
-      !isSuperAdmin &&
-      (modelData as any).tenantId &&
-      authenticatedTenantId &&
-      (modelData as any).tenantId !== authenticatedTenantId
-    ) {
+    // Check access based on entity type
+    if (this.isSharedEntity() && !this.isProductAdmin()) {
       throw new ForbiddenException(
-        "Tenant mismatch: Cannot create records for other tenants"
+        "Product Admin access required to create shared entities"
       );
     }
 
-    // Set tenant ID and audit fields
-    let documentData: any = {
-      ...modelData,
-      createdBy: currentUserId, // Add creator ID
-    };
-
-    // Set tenant ID based on context or super admin override
-    if (isSuperAdmin && (modelData as any).tenantId) {
-      documentData.tenantId = (modelData as any).tenantId;
-    } else if (authenticatedTenantId) {
-      documentData.tenantId = authenticatedTenantId;
+    if (this.isSystemEntity() && !this.isProductAdmin()) {
+      throw new ForbiddenException(
+        "Product admin access required to create system entities"
+      );
     }
 
-    const createdDocument = new this.model(documentData);
+    // Convert DTO to model data
+    const modelData = this.dtoToModel(data);
 
-    // Get session from transaction context if available
+    // Set up tenant ID for tenant entities
+    let documentData: any = {
+      ...modelData,
+      createdBy: this.getCurrentUserId(),
+    };
+
+    // Add tenant ID for tenant entities
+    if (this.isTenantEntity()) {
+      const tenantId = this.getTenantId();
+      const isSuperAdmin = this.isProductAdmin();
+
+      // Check for tenant mismatch - unless super admin
+      if (
+        !isSuperAdmin &&
+        (modelData as any).tenantId &&
+        tenantId &&
+        (modelData as any).tenantId !== tenantId
+      ) {
+        throw new ForbiddenException(
+          "Tenant mismatch: Cannot create records for other tenants"
+        );
+      }
+
+      // Set tenant ID based on context or super admin override
+      if (isSuperAdmin && (modelData as any).tenantId) {
+        documentData.tenantId = (modelData as any).tenantId;
+      } else if (tenantId) {
+        documentData.tenantId = tenantId;
+      } else {
+        throw new ForbiddenException(
+          "Tenant ID is required for tenant-specific entities"
+        );
+      }
+    }
+
+    // Create document
+    const createdDocument = new this.model(documentData);
     const session = this.getSession();
     const savedModel = await createdDocument.save({ session });
 
-    // Convert model to DTO before returning
+    // Map back to DTO
     return this.modelToDTO(savedModel)!;
   }
 
   @CheckReferentialIntegrity("update")
   async update(id: string, data: Partial<TDTO>): Promise<TDTO | null> {
+    // Check access based on entity type
+    if (this.isSharedEntity() && !this.isProductAdmin()) {
+      throw new ForbiddenException('Product Admin access required to update shared entities');
+    }
+    
+    if (this.isSystemEntity() && !this.isProductAdmin()) {
+      throw new ForbiddenException('Product admin access required to update system entities');
+    }
+    
     // Convert DTO to model data
     const modelData = this.dtoToModel(data);
-
-    // Extract fields that shouldn't be directly updated
-    // Create a clean update object without protected fields
+    
+    // Extract protected fields
     const updateData: any = {};
-
+    
     // Copy all properties except protected ones
-    Object.keys(modelData).forEach((key) => {
-      if (!["tenantId", "__v", "createdBy", "_id", "id"].includes(key)) {
+    Object.keys(modelData).forEach(key => {
+      if (!['tenantId', '__v', 'createdBy', '_id', 'id'].includes(key)) {
         updateData[key] = (modelData as any)[key];
       }
     });
-    const isSuperAdmin = this.isSuperAdmin();
-    const currentUserId = this.getCurrentUserId();
+    
+    // Apply tenant filtering based on entity type
+    const query: any = { _id: id };
+    
+    if (this.isTenantEntity()) {
+      // Apply tenant filter for tenant entities
+      Object.assign(query, this.applyTenantFilter({}));
+    } else if (this.isSystemEntity()) {
+      // Just check super admin access - already done above
+    }else{
 
-    // Apply tenant filter to query
-    const query = this.applyTenantFilter({ _id: id });
-
-    // Check document existence with tenant filtering
+    }
+    
+    // Find the document
     const document = await this.model.findOne(query).exec();
     if (!document) {
-      throw new Error("Document not found or belongs to another tenant");
+      throw new Error('Document not found or you do not have access to it');
     }
-
+    
+    // Set audit fields
+    updateData.updatedBy = this.getCurrentUserId();
+    updateData.updateDtTime = new Date();
+    
+    // Handle tenant updates for super admins on tenant entities
+    if (this.isTenantEntity() && this.isProductAdmin() && (modelData as any).tenantId) {
+      updateData.tenantId = (modelData as any).tenantId;
+    }
+    
+    // Optimistic concurrency control
     const currentVersion = document.__v || 0;
+    query.__v = currentVersion;
     const incomingVersion = (modelData.__v as number | undefined) || 0;
 
     if (incomingVersion && currentVersion !== incomingVersion) {
@@ -158,36 +236,38 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
       );
     }
 
-    if (isSuperAdmin && (modelData as any).tenantId) {
-      updateData.tenantId = (modelData as any).tenantId;
-    }
-
-    // Add audit information - who updated this record
-    updateData.updatedBy = currentUserId;
-    updateData.updateDtTime = new Date();
-
-    // Get session from transaction context if available
     const session = this.getSession();
-
-    const updatedModel = await this.model
-      .findOneAndUpdate(
-        query,
-        {
-          ...updateData,
-          $inc: { __v: 1 },
-        },
-        { new: true, session }
-      )
-      .exec();
-
-    // Convert model to DTO before returning
+    const updatedModel = await this.model.findOneAndUpdate(
+      query,
+      { 
+        ...updateData,
+        $inc: { __v: 1 }
+      },
+      { new: true, session }
+    ).exec();
+    
+    // Map back to DTO
     return this.modelToDTO(updatedModel);
   }
 
   @CheckReferentialIntegrity("delete")
   async delete(id: string): Promise<boolean> {
     // Apply tenant filter to query
-    const query = this.applyTenantFilter({ _id: id });
+    if (this.isSharedEntity() && !this.isProductAdmin()) {
+      throw new ForbiddenException('Product Admin access required to Delete shared entities');
+    }
+    
+    if (this.isSystemEntity() && !this.isProductAdmin()) {
+      throw new ForbiddenException('Product admin access required to delete system entities');
+    }
+
+    // Apply tenant filtering based on entity type
+    const query: any = { _id: id };
+
+    if (this.isTenantEntity()) {
+      // Apply tenant filter for tenant entities
+      Object.assign(query, this.applyTenantFilter({}));
+    }
 
     const document = await this.model.findOne(query).exec();
     if (!document) {
@@ -204,135 +284,268 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
   }
 
   async findById(id: string, options?: QueryOptions): Promise<TDTO | null> {
-    const query = this.model.findOne(this.applyTenantFilter({ _id: id }));
-
-    // Apply query options and session if available
-    this.applyQueryOptions(query, options);
-
-    const model = await query.exec();
+    // Apply tenant filtering based on entity type
+    const query: any = { _id: id };
+    
+    if (this.isTenantEntity()) {
+      // Apply tenant filter for tenant entities
+      Object.assign(query, this.applyTenantFilter({}));
+    } else if (this.isSystemEntity() && !this.isProductAdmin()) {
+      // Check access for system entities
+      throw new ForbiddenException('Super admin access required to read system entities');
+    }
+    
+    // Execute query with options
+    const queryObj = this.model.findOne(query);
+    this.applyQueryOptions(queryObj, options);
+    
+    const model = await queryObj.exec();
     return this.modelToDTO(model);
   }
 
-  async findOne(
-    filter: any = {},
-    options?: QueryOptions
-  ): Promise<TDTO | null> {
-    const query = this.model.findOne(this.applyTenantFilter(filter));
-
-    // Apply query options and session if available
+  async findOne(filter: any = {}, options?: QueryOptions): Promise<TDTO | null> {
+    // Apply tenant filtering based on entity type
+    let finalFilter: any = {};
+    
+    if (this.isTenantEntity()) {
+      // Apply tenant filter for tenant entities
+      finalFilter = this.applyTenantFilter(filter);
+    } else if (this.isSystemEntity() && !this.isProductAdmin()) {
+      // Check access for system entities
+      throw new ForbiddenException('Super admin access required to read system entities');
+    } else {
+      finalFilter = filter;
+    }
+    
+    // Execute query with options
+    const query = this.model.findOne(finalFilter);
     this.applyQueryOptions(query, options);
-
+    
     const model = await query.exec();
     return this.modelToDTO(model);
   }
-
 
   async findAll(options?: QueryOptions): Promise<TDTO[]> {
-    const query = this.model.find(this.applyTenantFilter({}));
-
-    // Apply query options and session if available
+    // Apply tenant filtering based on entity type
+    let finalFilter = {};
+    
+    if (this.isTenantEntity()) {
+      // Apply tenant filter for tenant entities
+      finalFilter = this.applyTenantFilter({});
+    } else if (this.isSystemEntity() && !this.isProductAdmin()) {
+      // Check access for system entities
+      throw new ForbiddenException('Super admin access required to read system entities');
+    }
+    
+    // Create query with filter
+    const query = this.model.find(finalFilter);
+    
+    // Apply query options
     this.applyQueryOptions(query, options);
-
+    
+    // Execute query
     const models = await query.exec();
     return this.modelToDTOArray(models);
   }
 
   async find(filter: any = {}, options?: QueryOptions): Promise<TDTO[]> {
-    const query = this.model.find(this.applyTenantFilter(filter));
-
-    // Apply query options and session if available
+    // Apply tenant filtering based on entity type
+    let finalFilter: any = {};
+    
+    if (this.isTenantEntity()) {
+      // Check for explicit tenant override attempts
+      const tenantId = this.getTenantId();
+      const isSuperAdmin = this.isProductAdmin();
+      
+      if (!isSuperAdmin && filter.tenantId && tenantId && 
+          filter.tenantId !== tenantId) {
+        throw new ForbiddenException('Tenant mismatch: Cannot query other tenants');
+      }
+      
+      // Apply tenant filter
+      finalFilter = this.applyTenantFilter(filter);
+    } else if (this.isSystemEntity() && !this.isProductAdmin()) {
+      // Check access for system entities
+      throw new ForbiddenException('Super admin access required to read system entities');
+    } else {
+      finalFilter = filter;
+    }
+    
+    // Execute query with options
+    const query = this.model.find(finalFilter);
     this.applyQueryOptions(query, options);
-
+    
     const models = await query.exec();
     return this.modelToDTOArray(models);
   }
 
   async count(filter: any = {}): Promise<number> {
+    // Apply tenant filtering based on entity type
+    let finalFilter: any = {};
+    
+    if (this.isTenantEntity()) {
+      // Apply tenant filter for tenant entities
+      finalFilter = this.applyTenantFilter(filter);
+    } else if (this.isSystemEntity() && !this.isProductAdmin()) {
+      // Check access for system entities
+      throw new ForbiddenException('Super admin access required to access system entities');
+    } else {
+      finalFilter = filter;
+    }
+    
+    // Execute query
     const session = this.getSession();
-
-    return this.model
-      .countDocuments(this.applyTenantFilter(filter))
-      .session(session)
-      .exec();
+    return this.model.countDocuments(finalFilter).session(session).exec();
   }
 
   async exists(filter: any): Promise<boolean> {
+    // Apply tenant filtering based on entity type
+    let finalFilter: any = {};
+    
+    if (this.isTenantEntity()) {
+      // Apply tenant filter for tenant entities
+      finalFilter = this.applyTenantFilter(filter);
+    } else if (this.isSystemEntity() && !this.isProductAdmin()) {
+      // Check access for system entities
+      throw new ForbiddenException('Super admin access required to access system entities');
+    } else {
+      finalFilter = filter;
+    }
+    
+    // Execute exists query with session
     const session = this.getSession();
-
-    const result = await this.model
-      .exists(this.applyTenantFilter(filter))
-      .session(session);
-
+    const result = await this.model.exists(finalFilter).session(session);
+    
     return result !== null;
   }
 
   async aggregate(pipeline: any[], options?: QueryOptions): Promise<any[]> {
-    // Add tenant filter as first stage of pipeline for non-super-admins
-    const tenantId = this.getTenantId();
-    const isSuperAdmin = this.isSuperAdmin();
-
-    if (tenantId && !isSuperAdmin) {
-      pipeline.unshift({ $match: { tenantId } });
+    // Handle tenant filtering based on entity type
+    if (this.isTenantEntity()) {
+      const tenantId = this.getTenantId();
+      const isProductAdmin = this.isProductAdmin();
+      
+      // Apply tenant filtering for non-super admins
+      if (tenantId && !isProductAdmin) {
+        // Check for explicit tenant stage already in pipeline
+        const hasTenantMatch = pipeline.some(stage => 
+          stage.$match && stage.$match.tenantId !== undefined
+        );
+        
+        // Add tenant filter as first stage if not already present
+        if (!hasTenantMatch) {
+          pipeline.unshift({ $match: { tenantId } });
+        }
+      }
+      
+      // For super admins with _bypassTenantFilter flag, no modifications needed
+      const bypassFilter = pipeline.some(stage => 
+        stage.$match && stage.$match._bypassTenantFilter === true
+      );
+      
+      if (bypassFilter && isProductAdmin) {
+        // Remove the bypass flag from the pipeline
+        pipeline = pipeline.map(stage => {
+          if (stage.$match && stage.$match._bypassTenantFilter) {
+            const { _bypassTenantFilter, ...cleanMatch } = stage.$match;
+            return { $match: cleanMatch };
+          }
+          return stage;
+        });
+      }
+    } else if (this.isSystemEntity() && !this.isProductAdmin()) {
+      // Check access for system entities
+      throw new ForbiddenException('Super admin access required to access system entities');
     }
-
+    
+    // Create aggregation
     const aggregation = this.model.aggregate(pipeline);
-
+    
     // Apply read preference if specified
     if (options?.readPreference) {
       aggregation.read(options.readPreference);
     }
-
+    
     // Apply session if available from transaction context
     const session = this.getSession();
     if (session) {
       aggregation.session(session);
     }
-
+    
+    // Execute aggregation
     return aggregation.exec();
   }
 
   // Helper method to apply query options - now with read preference
   protected applyQueryOptions(query: any, options?: QueryOptions): void {
     if (!options) return;
-
+    
     // Apply read preference for eventual consistency
     if (options.readPreference) {
       query.read(options.readPreference);
     }
-
+    
     // Apply population
     if (options.populate) {
       query.populate(options.populate);
     }
-
+    
     // Apply sorting
     if (options.sort) {
       query.sort(options.sort);
     }
-
+    
     // Apply pagination
     if (options.skip !== undefined) {
       query.skip(options.skip);
     }
-
+    
     if (options.limit !== undefined) {
       query.limit(options.limit);
     }
-
+    
     // Apply field selection
     if (options.select) {
       query.select(options.select);
     }
-
+    
     // Apply lean option
     if (options.lean) {
       query.lean(options.lean);
     }
-
+    
     // Always apply session from transaction context if available
     const session = this.getSession();
     if (session) {
       query.session(session);
     }
+  }
+  
+  // Special methods for auth flows and system initialization
+  async findOneWithoutTenantFilter(filter: any, options?: QueryOptions): Promise<TDTO | null> {
+    const query = this.model.findOne(filter);
+    this.applyQueryOptions(query, options);
+    
+    const model = await query.exec();
+    return this.modelToDTO(model);
+  }
+  
+  async createWithoutTenantFilter(data: Partial<TDTO>): Promise<TDTO> {
+    // Convert DTO to model data
+    const modelData = this.dtoToModel(data);
+    
+    // Add createdBy field
+    const documentData = {
+      ...modelData,
+      createdBy: this.getCurrentUserId() || 'system-init',
+    };
+    
+    // Create document without tenant checks
+    const createdDocument = new this.model(documentData);
+    const session = this.getSession();
+    const savedModel = await createdDocument.save({ session });
+    
+    // Map back to DTO
+    return this.modelToDTO(savedModel)!;
   }
 }

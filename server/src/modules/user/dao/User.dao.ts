@@ -7,9 +7,10 @@ import { IUserDAO } from "./user-dao.interface";
 import { UserDTO } from "../dtos/User.dto";
 import bcrypt from "bcryptjs";
 import { QueryOptions } from "src/core/database/query-options.interface";
+import { TenantDAO } from "src/core/dao/base-tenant.dao";
 
 @Injectable()
-export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
+export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
   private readonly logger = new Logger(UserDAO.name);
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<User>
