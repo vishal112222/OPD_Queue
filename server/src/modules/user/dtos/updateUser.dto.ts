@@ -5,6 +5,7 @@ import {
   IsNumber,
   IsNotEmpty,
   IsDefined,
+  IsArray,
 } from "class-validator";
 
 export class updateUserDto {
@@ -17,19 +18,13 @@ export class updateUserDto {
   @IsOptional()
   email: string;
 
-  @IsString()
+  @IsArray()
   @IsOptional()
-  role: string;
+  roles?: string[];
 
   @IsString()
   @IsOptional()
   name: string;
-
-  @IsOptional()
-  createDtTime?: Date;
-
-  @IsOptional()
-  updateDtTime?: Date;
 
   @IsNotEmpty()
   @IsDefined()
