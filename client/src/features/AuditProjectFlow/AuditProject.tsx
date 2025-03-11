@@ -13,7 +13,6 @@ const AuditProject: React.FC = () => {
   return (
     <>
       <AuditProjectHeader />
-      
       <PhaseContainer />
     </>
   );

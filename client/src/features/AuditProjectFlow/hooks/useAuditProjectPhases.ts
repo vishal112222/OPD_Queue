@@ -4,10 +4,10 @@ import { setSelectedPhase, selectSelectedPhase } from "../../../redux/phaseSlice
 const phases = [
   { number: 1, title: "Sales Scoping", subtitle: "32 questions", status: "Completed" },
   { number: 2, title: "Scoping", status: "Completed" },
-  { number: 3, title: "Assessment", status: "Initiated" },
-  { number: 4, title: "Remediation", status: "Pending" },
-  { number: 5, title: "Reporting - ROC & AOC", status: "Pending" },
-  { number: 6, title: "Closure - Action", status: "Pending" },
+  { number: 3, title: "Device Identification", status: "Initiated" },
+  { number: 4, title: "Assessment", status: "Pending" },
+  { number: 5, title: "Gap & Remediation", status: "Pending" },
+  { number: 6, title: "Compliance Report", status: "Pending" },
 ];
 
 const getStatusColor = (phase: { number: number; status: string }) => {
