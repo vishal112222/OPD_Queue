@@ -1,7 +1,12 @@
-import { SetMetadata } from '@nestjs/common';import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
+import { SetMetadata } from '@nestjs/common';
+export const PERMISSIONS_KEY = 'permissions';
+export const Permissions = (...permissions: string[]) => 
+  SetMetadata(PERMISSIONS_KEY, permissions);
+
+import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PERMISSIONS_KEY } from '../../decorators/access-control.decorators';
-import { UserContext } from '../../contexts/user.context';
+import { UserContext } from '../contexts/user.context';
+
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
