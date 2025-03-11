@@ -6,9 +6,10 @@ import { BaseDAO } from "../dao/base-dao";
 import { IRoleDAO } from "../dao/role.dao.interface";
 import { RoleDTO } from "../dto/Role.dto";
 import { Types } from 'mongoose';
+import { SharedDAO } from "./base-shared.dao";
 
 @Injectable()
-export class RoleDAO extends BaseDAO<Role, RoleDTO> implements IRoleDAO {
+export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
   constructor(
     @InjectModel(Role.name) private readonly roleModel: Model<RoleDocument>,
   ) {

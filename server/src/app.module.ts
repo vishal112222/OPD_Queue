@@ -1,10 +1,11 @@
-import { Module } from "@nestjs/common";
+import { MiddlewareConsumer, Module } from "@nestjs/common";
 import { DatabaseModule } from "./core/database/database.module";
 import { UserModule } from "./modules/user/user.module";
 import { ConfigModule } from "@nestjs/config";
 import { AuthModule } from "./modules/authentication/AuthModule";
 import { ProjectModule } from "./modules/project/project.module";
 import { ClientModule } from "./modules/client/client.module";
+import { AuthContextMiddleware } from "./core/guards/auth-context.middleware";
 
 @Module({
   imports: [
@@ -18,4 +19,11 @@ import { ClientModule } from "./modules/client/client.module";
     ClientModule,
   ],
 })
-export class AppModule {}
+export class AppModule {
+
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(AuthContextMiddleware)
+      .forRoutes('*');  // Apply to all routes
+  }
+}

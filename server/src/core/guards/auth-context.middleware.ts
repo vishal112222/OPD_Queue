@@ -39,7 +39,7 @@ export class AuthContextMiddleware implements NestMiddleware {
           const permissions = await this.roleService.getPermissionsForRoles(payload.roles || []);
           
           // Check if user is super admin
-          const isProductAdmin = payload.roles?.includes('SUPER_ADMIN') || false;
+          const isProductAdmin = payload.roles?.includes('PRODUCT_ADMIN') || false;
           
           // Set up user context
           await UserContext.getInstance().run({
