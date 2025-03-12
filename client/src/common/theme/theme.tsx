@@ -53,6 +53,9 @@ const theme = createTheme({
   },
  
   typography: {
+    fontSize: 16,
+    htmlFontSize: 16,
+    fontFamily:'Inter',
     button: {
       textTransform: 'none',
       fontWeight: 'bold',
@@ -60,11 +63,11 @@ const theme = createTheme({
       '@media (max-width:600px)': { fontSize: '12px' },
     },
  
-    // h1: {
-    //   fontWeight: '600',
-    //   fontSize: '2rem',
-    //   '@media (max-width:600px)': { fontSize: '1.125rem' },
-    // },
+    h1: {
+      fontWeight: '600',
+      fontSize: '2rem',
+      '@media (max-width:600px)': { fontSize: '1.125rem' },
+    },
     h2: {
       fontWeight: '600',
       fontSize: '1.125rem',

@@ -16,7 +16,7 @@ const useSignup = () => {
     dispatch(generateCaptcha());
   }, [dispatch]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     dispatch(updateField({ name: name as keyof typeof formData, value }));
     dispatch(validateField({ name, value }));
