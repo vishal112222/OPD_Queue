@@ -1,193 +1,158 @@
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background-color: #fff6f7;
-}
-
-.b_confirm-phone-container {
+.confirmPhoneContainer {
   text-align: center;
 }
 
-.b_header-container {
+.headerContainer {
   display: flex;
   flex-direction: column;
-  width: 100%;
   justify-content: center;
   align-items: center;
-  height: 20vh;
-  margin-top: -40px;
-  margin-bottom: 20px;
+  margin-bottom: 1.2rem;
 }
 
-.b_progress-header {
+.progressHeader {
   display: flex;
   flex-direction: row;
   width: 100%;
   align-items: center;
-  padding: 0 20px;
+  padding: 0 1.2rem;
 }
 
-.b_logo {
+.confirmLogo {
   display: flex;
   align-items: center;
-  font-size: 18px;
+  font-size: 1rem;
   width: 30%;
-  margin-top: 35px;
-  gap: 10px;
+  margin-top: 2rem;
+  gap: 0.7rem;
 }
-
-
-.progress-header {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  justify-content: center;
-  align-items: center;
-  padding: 0 20px;
-}
-
 
 .progressbar {
   display: flex;
   flex-direction: row;
   width: 40%;
-  justify-content: center; /* Centers the progress bar */
+  justify-content: center;
   align-items: center;
-  margin-top: 40px;
+  margin-top: 3rem;
 }
 
-
-.b_logo-text {
+.logoText {
   font-weight: 600;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
-.b_infosec {
-  color: red;
-  margin-left: 2px;
+.infosec {
+  color: #d1435b;
+  margin-left: 0.2rem;
 }
 
-.b_main-content {
+.mainContent {
   display: flex;
   justify-content: center;
   align-content: center;
-  width: 100%;
-  height: 100%;
-  margin-top: 150px !important;
+  margin-top: 5rem !important;
 }
 
-.b_verification-card {
-  display: flex;
-  flex-direction: column;
+.verificationCardContent {
   background-color: white;
-  width: 583px;
-  height: 300px;
-  /* padding-top: 20px; */
-  border-radius: 29px;
+  width: auto;
+  height: auto;
+  padding: 2.5rem;
+  border-radius: 25px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
-.b_verification-card-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: left;
-  align-content: center;
-  /* margin-left: 50px; */
-  /* padding-top: 20px; */
-}
-
-.b_back-button {
+.backButton {
   display: block;
   color: #d1435b;
   background: none;
   border: none;
-  font-size: 14px;
-  margin-top: 20px;
+  font-size: 0.9rem;
   cursor: pointer;
-  margin-left: 50px;
   text-align: left;
 }
 
-.b_verification-card-content h2 {
-  display: flex;
-  font-size: 20px;
-  margin-bottom: 10px;
+.verificationCardContent h2 {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
   font-weight: 700;
-  margin-left: 50px;
+  text-align: left;
 }
 
-.b_verification-card-content p {
-  display: flex;
+.verificationCardContent p {
   color: #555;
-  font-size: 11px;
-  margin-bottom: 20px;
+  font-size: 0.7rem;
+  margin-bottom: 1rem;
   font-weight: 400;
-  margin-left: 50px;
+  text-align: left;
 }
 
-.b_otp-inputs {
+.textInput{
+  display: flex;
+  place-content: center;
+  text-align: center;
+}
+
+.otpInputs {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 20px;
+  align-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
-.b_otp-input {
-  min-width: 38px;
-  min-height: 36px;
+.otpInput {
+  min-width: 2rem;
+  min-height: 2.3rem;
   width: 45px;
   height: 44px;
-  font-size: 18px;
+  font-size: 1rem;
   text-align: center;
-  border: 1px solid #545454;
-  border-radius: 5px;
   outline: none;
   transition: border-color 0.3s ease;
 }
 
-.b_verification-card-footer {
+.otpVerifyContainer{
+  display: flex;
+  align-items: center;
+  gap:4rem;
+  justify-items: center;
+}
+
+
+.verificationCardFooter {
   display:flex;
   flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 20px;
-   /* margin-left: 50px; */
-  /*width: 100%; */
+  justify-content: left;
+  margin-top: 1rem;
 }
 
-.b_resend-container {
-  display: flex;
-  flex-direction: column;
-  margin-right: 80px;
-  width: 100%;
-  align-items: center;
-}
-
-.b_resend-subcontainer {
+.resendSubcontainer {
   display: flex;
   width: 100%;
   justify-content: space-between;
   align-items: center;
 }
 
-.b_resend-info {
+.resendInfo {
   display: flex;
-  justify-content: center;
+  justify-content: left;
   flex-grow: 1; 
   color: #666;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: 10px;
+  margin-top: 1rem;
   width: 65%;
+  font-size: 1rem;
 }
 
-.b_resend-button {
+.resendButton {
   background-color: white;
-  color: rgb(255, 6, 6);
+  color:#d1435b;
   border: none;
   width: 45%;
-  font-size: 12px;
+  font-size: 0.7rem;
   cursor: not-allowed;
   opacity: 0.6;
   pointer-events: none;
@@ -196,33 +161,20 @@ body {
   max-width: 100%;
 }
 
-.b_resend-button:enabled {
+.resendButton:enabled {
   cursor: pointer;
   color: red;
   opacity: 1;
   pointer-events: auto;
 }
 
-.b_resend-button:disabled {
+.resendButton:disabled {
   cursor: not-allowed;
   opacity: 0.6;
   color: rgb(150, 84, 84);
 }
 
-.b_verify-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 10px;
-  background-color: #f06b7c;
-  width: 70%;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;  
-}
-
-.b_modal-overlay {
+.modalOverlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -235,19 +187,9 @@ body {
   z-index: 9999;
 }
 
-.b_modal-overlay .b_confirmation-modal {
-  background-color: white;  /* Solid white background for the modal content */
-  padding: 20px;
-  border-radius: 10px;
-  width: 500px;  /* Adjust width as needed */
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25); /* Add a shadow for better contrast */
-  z-index: 10000; /* Make sure modal is on top of the overlay */
-}
-
-.b_resend-info {
-  /* display: flex; */
+.resendInfo {
   text-align: left;
-  font-size: 10px;
+  font-size: 0.8rem;
   font-weight: 400;
   color: #888;
 }
