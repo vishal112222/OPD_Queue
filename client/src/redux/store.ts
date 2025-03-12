@@ -19,6 +19,7 @@ import phaseReducer from "./phaseSlice";
 import salesScopingReducer from "./salesScopingSlice";
 import logoutReducer from "./LogoutSlice";
 import scopingReducer from "./scopingSlice";
+import assessmentReducer from "./assessmentSlice"
 
 const store = configureStore({
   reducer: {
@@ -43,6 +44,7 @@ const store = configureStore({
     salesScoping: salesScopingReducer,
     logout: logoutReducer,
     scoping: scopingReducer,
+    assessment: assessmentReducer,
   },
 });
 

@@ -230,5 +230,76 @@
   border-radius: 15px 15px 0px 0px;
 }
 
+.controlHeaderContainer{
+  display: flex;
+  justify-content: space-between;
+  border-radius: 15px;
+  z-index: 1001;
+  height: 60px;
+  position: relative;
+}
+
+.reqButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-grow: 1;
+  padding: 1.5rem; 
+  height: 30px;
+  border-radius: 0px;
+  font-size: 12px;
+  min-width: 0; 
+  text-transform: capitalize;
+  color: rgb(219, 31, 66);
+  background-color: rgba(178, 18, 48, 0.2);
+}
+
+.selected {
+  color: #f4f4f4;
+  background-color: rgb(219, 31, 66);
+}
+
+.controlBodyContainer{
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  padding: 0;
+  margin-left: 10px;
+  transition: margin-left 0.3s ease-in-out;
+  overflow:'hidden';
+  margin-top: -12px;
+}
+
+.sidebarOpen{
+  margin-left: 0px;
+}
+
+.resizableLayout{
+  padding-top: 4px;
+  padding-right: 4px;
+}
+
+.topSection{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap:16px;
+  margin-bottom:4px;
+}
+
+.rightDrawer{
+  background-color: #f4f4f4;
+  width:5%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+}
+
+.arrowLeftIcon{
+  cursor: pointer;
+}
 
 

@@ -22,7 +22,7 @@ import AssessmentDrawer from "./AssessmentDrawer";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
-const drawerWidth = 180;
+
 const DeviceAssessment = () => {
   const {
     drawerOpen,
@@ -189,81 +189,30 @@ const DeviceAssessment = () => {
         </div>
       </div>
       <div className={styles.controlDataContainer}>
-        <Box position="relative" sx={{ zIndex: 1001, height: "60px" }}>
           <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              borderRadius: "15px",
-            }}
-          >
+           className={styles.controlHeaderContainer} >
             {deviceConfig.map((req) => (
-              <Button
+              <div
                 key={req.id}
-                color="inherit"
+                className={`${styles.reqButton} ${selectedReq === req.id ? styles.selected : ""}`}
                 onClick={() => setSelectedReq(req.id)}
-                sx={{
-                  flexGrow: 1,
-                  padding: 3,
-                  color:
-                    selectedReq === req.id ? "#f4f4f4" : "rgb(219, 31, 66)",
-                  height: "30px",
-                  backgroundColor:
-                    selectedReq === req.id
-                      ? "rgb(219, 31, 66)"
-                      : "rgba(178, 18, 48, 0.2)",
-                  borderRadius: "0px",
-                  fontSize: "12px",
-                  minWidth: 0, // Ensures buttons shrink properly
-                  textTransform: "capitalize",
-                }}
               >
                 {req.reqName}
-              </Button>
+              </div>
             ))}
           </div>
-        </Box>
-
-        <Box
-          sx={{ display: "flex", flexGrow: 1, overflow: "hidden", mt: "-12px" }}
-        >
-          <div
-            style={{
-              flexGrow: 1,
-              padding: 0,
-              marginLeft: sidebarOpen ? "10px" : 0,
-              transition: "margin-left 0.3s ease-in-out",
-              display: "flex",
-              flexDirection: "row",
-            }}
-          >
-            <Box className="resizable-layout" sx={{ pt: 2, pr: 2 }}>
-              <Box className="top-section">
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "16px",
-                    mb: 2,
-                  }}
-                >
-                  <Box sx={{ flex: 1 }}>
-                    <Typography
-                      sx={{
-                        overflowY: "auto",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "16px",
-                      }}
-                    >
+          <div className={`${styles.controlBodyContainer} ${sidebarOpen ? "" : styles.sidebarOpen}`}>
+            <Box className={styles.resizableLayout}>
+              <Box >
+                <Box className={styles.topSection} >
+                  <Box>
+                    <Typography>
                       Control Data
                     </Typography>
                     {selectedControl ? (
                       <pre>{JSON.stringify(selectedControl, null, 2)}</pre>
                     ) : (
-                      <Typography sx={{ fontSize: "14px" }}>
+                      <Typography variant="body2">
                         Select a control to view its details.
                       </Typography>
                     )}
@@ -287,23 +236,9 @@ const DeviceAssessment = () => {
                 />
               </Box>
             </Box>
-            <div
-              style={{
-                backgroundColor: "#f4f4f4",
-                width: "5%",
-                height: "100vh", // Fixed height
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "start",
-              }}
-            >
+            <div className={styles.rightDrawer} >
               <ArrowLeftIcon
-                sx={{
-                  fontSize: "50px",
-                  color: "black",
-                  cursor: "pointer",
-                }}
+               className={styles.arrowLeftIcon}
                 onClick={() => setDrawerOpen(true)}
               />
               <AssessmentDrawer
@@ -313,7 +248,6 @@ const DeviceAssessment = () => {
               />
             </div>
           </div>
-        </Box>
       </div>
     </Box>
   );
