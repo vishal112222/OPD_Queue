@@ -6,9 +6,9 @@ import {
   Typography,
   IconButton,
 } from "@mui/material";
-import SelectDropdown from "../../common/ui/SelectDropdown";
+import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
-import PrimaryButton from "../../common/ui/PrimaryButton";
+import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "./AddNewProject.module.css";
 
 const AddNewProject = ({ handleClose }: { handleClose: () => void }) => {

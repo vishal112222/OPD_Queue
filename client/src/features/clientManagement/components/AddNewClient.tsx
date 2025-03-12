@@ -10,60 +10,68 @@ import styles from "./AddNewClient.module.css";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../../redux/store";
+import { useSelector } from "react-redux";
+import { RootState, useAppDispatch } from "../../../redux/store";
 import useClientManagement from "../useClientManagement";
-import { addClient } from "../../../redux/clientManagementSlice";
+import { addClient } from "../../../redux/AddNewClientSlice";
 import { closeAddNewClientModal } from "../../../redux/AddNewClientSlice";
 
 const AddNewClient = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const open = useSelector(
     (state: RootState) => state.clientmodal.isAddClientModalOpen
   );
   const { handleAddNewClientClose } = useClientManagement();
 
   const [clientName, setClientName] = useState("");
-  const [clientEmail, setClientEmail] = useState("");
-  const [clientRole, setClientRole] = useState("");
-  const [clientStatus, setClientStatus] = useState("");
-  const [clientDescription, setClientDescription] = useState("");
+  const [email, setemail] = useState("");
+  const [status, setStatus] = useState("");
+  const [location, setlocation] = useState("");
+  const [onboardDate, setOnboardDate] = useState(new Date());
+  const [address, setAddress] = useState("");
+  // const [clientDescription, setClientDescription] = useState("");
 
-  const handleCreateClient = () => {
-    if (!clientName || !clientEmail || !clientRole || !clientStatus) {
+  const handleCreateClient = async  () => {
+    if (!clientName || !email || !status || !location || !address) {
       alert("Please fill in all required fields.");
       return;
     }
 
     const clientData = {
-      id: Date.now(),
       clientName,
-      clientEmail,
-      clientRole,
-      clientDateJoined: new Date().toLocaleDateString(),
-      clientLastLogin: new Date().toLocaleDateString(),
-      clientStatus,
-      clientDescription,
-      clientPhone: "",
-      clientAddress: "",
+      onboardDate:onboardDate.toISOString().split("T")[0],  //Need to stringify the date.
+      location,
+      email,
+      address,
+      status,
     };
 
-    dispatch(addClient(clientData));
-    console.log("Client data", clientData);
-    dispatch(closeAddNewClientModal());
+    console.log("Client Data before dispatching: ", clientData); 
 
-    handleAddNewClientClose();
-
-    // Reset form fields
-    setClientName("");
-    setClientEmail("");
-    setClientRole("");
-    setClientStatus("");
-    setClientDescription("");
+    try {
+      console.log("inside the try block")
+      console.log("Client data:", clientData);
+      await dispatch(addClient(clientData)); // Issue creating line 
+      console.log("Dispatch completed");
+      dispatch(closeAddNewClientModal());
+      handleAddNewClientClose();
+  
+      // Reset form fields
+      setClientName("");
+      setemail("");
+      setStatus("");
+      setAddress("");
+      setlocation("");
+      setOnboardDate(new Date());
+  
+      alert("Client created successfully!");
+    } catch (error) {
+      alert(`Failed to create client: ${error}`);
+    }
   };
 
   return (
-    <div className={styles.mainContainer}>
+    <div className={styles.mainContainerpopup}>
       <Dialog
         open={open} // Controlled by the parent
         fullWidth
@@ -95,19 +103,42 @@ const AddNewClient = () => {
           />
 
           <Typography sx={{ marginTop: 2, mb: 2 }}>
-            2. User Email <span style={{ color: "red" }}>*</span>
+            2. Client Email <span style={{ color: "red" }}>*</span>
           </Typography>
           <TextField
             fullWidth
             placeholder="Write Email Here..."
             margin="dense"
-            value={clientEmail}
-            onChange={(e) => setClientEmail(e.target.value)}
+            value={email}
+            onChange={(e) => setemail(e.target.value)}
             sx={{ borderRadius: "8px" }}
           />
 
           <Typography sx={{ marginTop: 2, mb: 2 }}>
-            3. Select categories from each{" "}
+            3. Client Location <span style={{ color: "red" }}>*</span>
+          </Typography>
+          <TextField
+            fullWidth
+            placeholder="Write Location Here..."
+            margin="dense"
+            value={location}
+            onChange={(e) => setlocation(e.target.value)}
+            sx={{ borderRadius: "8px" }}
+          />
+          <Typography sx={{ marginTop: 2, mb: 2 }}>
+            3. Client Address <span style={{ color: "red" }}>*</span>
+          </Typography>
+          <TextField
+            fullWidth
+            placeholder="Write Location Here..."
+            margin="dense"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            sx={{ borderRadius: "8px" }}
+          />
+
+          <Typography sx={{ marginTop: 2, mb: 2 }}>
+            5. Select categories from each{" "}
             <span style={{ color: "red" }}>*</span>
           </Typography>
           <div
@@ -118,38 +149,27 @@ const AddNewClient = () => {
               marginTop: "20px",
             }}
           >
-            {/* SelectDropdown components */}
+
             <SelectDropdown
-              options={["Admin", "User", "Manager"]}
-              title="Client Role"
-              value={clientRole}
-              onChange={(e) => setClientRole(e.target.value)}
-              sx={{ borderRadius: "8px" }}
-              isMultiple={true}
-            />
-            <SelectDropdown
+              isMultiple={false}
               options={["Active", "Inactive"]}
               title="Status"
-              value={clientStatus}
-              onChange={(e) => setClientStatus(e.target.value)}
-              sx={{ borderRadius: "8px" }}
-              isMultiple={false}
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              sx={{ borderRadius: "8px", marginBottom: "1rem" }}
             />
-            {/* Add more SelectDropdown components as necessary */}
           </div>
 
-          <Typography variant="subtitle1" gutterBottom sx={{ marginTop: 2 }}>
-            4. More about client?
+          <Typography sx={{ marginTop: 2, mb: 2 }}>
+            6. Client onboard date <span style={{ color: "red" }}>*</span>
           </Typography>
           <TextField
             fullWidth
-            placeholder="Write Description Here..."
-            multiline
-            rows={3}
+            placeholder="Client onboard date Here..."
             margin="dense"
-            value={clientDescription}
-            onChange={(e) => setClientDescription(e.target.value)}
-            sx={{ borderRadius: "8px", mb: 2 }}
+            value={onboardDate ? onboardDate.toISOString().split("T")[0] : ""}
+            onChange={(e) => setOnboardDate(new Date(e.target.value))}
+            sx={{ borderRadius: "8px" }}
           />
           <PrimaryButton
             className={styles.modalCreateClientbutton}

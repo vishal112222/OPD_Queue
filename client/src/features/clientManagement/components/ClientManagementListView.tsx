@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import { useDispatch, useSelector } from "react-redux";
 import { Delete, Edit } from "@mui/icons-material";
@@ -17,21 +17,23 @@ import {
 } from "../../../redux/DeleteClientModalSlice";
 import DeleteClientModal from "./DeleteClientModal";
 import { RootState } from "../../../redux/store";
+import useAxios from "../../../api/useAxios";
 
 interface Client {
-  id: number;
+  clientId: number;
   clientName: string;
-  clientEmail: string;
-  clientRole: string;
-  clientDateJoined: string;
-  clientLastLogin: string;
-  clientStatus: string;
-  clientPhone: string;
-  clientAddress: string;
+  onboardDate: string;
+  location: string;
+  email: string;
+  address: string;
+  status: string;
 }
 
 const ClientMangementListView: React.FC = () => {
   const dispatch = useDispatch();
+  const axiosInstance = useAxios();
+
+  const { search, status } = useSelector((state: RootState) => state.clientManagement);
   const { currentPageData, totalPages, currentPage, rowsPerPage, clients } =
     useClientManagementTable();
   const isDeleteModalOpen = useSelector(
@@ -39,31 +41,61 @@ const ClientMangementListView: React.FC = () => {
   );
 
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
+  const [clientData, setClientData] = useState<Client[]>([]);
+
+  const fetchUsers = async () => {
+    try {
+      const response = await axiosInstance.get("api/client/all-client", {
+        withCredentials: true,
+      });
+      console.log("Fetched Users:", response.data);
+      setClientData(response.data); // Store the fetched data in state
+    } catch (error) {
+      console.error("Error fetching users:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, [axiosInstance]);
+
+
+  const filteredClientData = clientData.filter((client) => {
+    const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = status ? client.status === status : true;
+    return matchesSearch && matchesStatus;
+  });
+
+  // Pagination logic
+  const paginatedData = filteredClientData.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
 
   const handleEditClient = (client: Client) => {
     console.log("This is client from the handleEditClient", client);
-    dispatch(setEditingClient(client)); 
-    dispatch(openEditClientModal()); 
+    dispatch(setEditingClient(client));
+    dispatch(openEditClientModal());
   };
 
-  const handleDeleteClient = (clientId: number) => {
+  const handleDeleteClient = (clientId: number ) => {
     setSelectedClientId(clientId);
     dispatch(openDeleteModal());
   };
 
   const columns = [
     { key: "clientName", header: "Client Name" },
-    { key: "clientEmail", header: "Client Email" },
-    { key: "clientRole", header: "Client Role" },
-    { key: "clientDateJoined", header: "Date Joined" },
-    { key: "clientLastLogin", header: "Last Login" },
+    { key: "email", header: "Client Email" },
+    { key: "onboardDate", header: "Onboard Date" },
+    { key: "location", header: "Location" },
+    { key: "address", header: "Address" },
     {
-      key: "clientStatus",
+      key: "status",
       header: "Status",
       render: (_: number, row: Client) => (
-        <Tooltip title={row.clientStatus}>
+        <Tooltip title={row.status}>
           <Switch
-            checked={row.clientStatus === "Active"}
+            checked={row.status === "Active"}
             // disabled
             sx={{
               "& .MuiSwitch-switchBase.Mui-checked": {
@@ -87,7 +119,7 @@ const ClientMangementListView: React.FC = () => {
           </IconButton>
           <IconButton
             onClick={() => {
-              handleDeleteClient(row.id);
+              handleDeleteClient(row.clientId);
             }}
           >
             <Delete color="error" />
@@ -101,7 +133,7 @@ const ClientMangementListView: React.FC = () => {
     <div style={{ marginTop: "20px" }}>
       <EnhancedTable
         columns={columns}
-        data={currentPageData}
+        data={paginatedData}
         showCheckbox={true}
         idField="id"
       />
@@ -109,7 +141,7 @@ const ClientMangementListView: React.FC = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
-        totalItems={clients.length}
+        totalItems={filteredClientData.length}
         onPageChange={(page) => dispatch(setCurrentPage(page))}
       />
       <DeleteClientModal

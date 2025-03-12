@@ -47,7 +47,8 @@ const useLogin = () => {
             { id: 2, path: "/landing/projects", icon: "Projects", label: "Projects", tooltip: "Click here for the projects" },
             { id: 3, path: "/landing/clients", icon: "Clients", label: "Clients", tooltip: "Click here for the clients" },
             { id: 4, path: "/landing/questionnaire", icon: "Projects", label: "Questionnaire Admin", tooltip: "Click here for the questionnaire admin" },
-            { id: 4, path: "/landing/users", icon: "Projects", label: "User Management", tooltip: "Click here for the User management" },
+            { id: 5, path: "/landing/users", icon: "Projects", label: "User Management", tooltip: "Click here for the User management" },
+            { id: 6, path: "/landing/projectManagement", icon: "Projects", label: "Project Management", tooltip: "Click here for the User management" },
           ],
           isAuthenticated: true
         };
