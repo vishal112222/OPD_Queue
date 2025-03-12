@@ -56,6 +56,18 @@ export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
     return roleModel;
   }
 
+  protected isTenantEntity(): boolean {
+    return false;
+  }
+  
+  protected isSharedEntity(): boolean{
+    return true;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return false;
+  }
+
   async findNamesByIds(Ids: string[]): Promise<RoleDTO[]> {
     return  await this.find({ _id: { $in: Ids } });
   } 

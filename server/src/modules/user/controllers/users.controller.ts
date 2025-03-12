@@ -4,7 +4,6 @@ import { UserDTO } from "../dtos/User.dto";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { updateUserDto } from "../dtos/updateUser.dto";
-import { AuthenticatedRequest } from "../customTypes";
 import { LookupResponseDto } from "../dtos/lookup.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
 import { addUserDTO } from "../dtos/addUser.dto";
@@ -26,8 +25,8 @@ export class UsersController {
   @Permissions("UserManagement")
   @Post("createuser")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createUser(@Body() userDto: UserDTO,@Req() request: AuthenticatedRequest): Promise<addUserDTO> {
-    return await this.userService.createUser(userDto,request);
+  async createUser(@Body() userDto: UserDTO): Promise<addUserDTO> {
+    return await this.userService.createUser(userDto);
   }
 
   @Permissions("UserManagement")

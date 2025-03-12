@@ -14,8 +14,8 @@ export class ClientController {
   @Permissions("ClientManagement")
   @Post("createclient")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createClient(@Body() clientDTO: ClientDTO,@Req() request: AuthenticatedRequest): Promise<ClientDTO> {
-    return await this.clientService.createClient(clientDTO,request);
+  async createClient(@Body() clientDTO: ClientDTO): Promise<ClientDTO> {
+    return await this.clientService.createClient(clientDTO);
   }
 
   @Permissions("ClientManagement")

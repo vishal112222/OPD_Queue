@@ -2,7 +2,6 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UploadedFile, U
 import { ProjectService } from "../service/project.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
-import { AuthenticatedRequest } from "src/modules/user/customTypes";
 import { ProjectDTO } from "../dtos/project.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
 import { updateProjectDto } from "../dtos/updateProject.dto";
@@ -15,8 +14,8 @@ export class ProjectController {
   @Permissions("ProjectManagement")
   @Post("createproject")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createProject(@Body() projectDTO: ProjectDTO,@Req() request: AuthenticatedRequest): Promise<ProjectDTO> {
-    return await this.projectService.createProject(projectDTO,request);
+  async createProject(@Body() projectDTO: ProjectDTO): Promise<ProjectDTO> {
+    return await this.projectService.createProject(projectDTO);
   }
 
   @Permissions("ProjectManagement")

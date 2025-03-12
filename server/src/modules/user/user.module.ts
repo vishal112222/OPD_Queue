@@ -5,7 +5,6 @@ import { MongooseModule } from "@nestjs/mongoose";
 import { DATABASE_CONSTANTS } from "../../core/database/constant";
 import { UserService } from "./services/user.service";
 import { UserDAO } from "./dao/User.dao";
-import { TenantContextService } from "../../core/tenant/tenant-context.service";
 import { PasswordHashingService } from "../authentication/services/password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
 import { RoleDAO } from "src/core/dao/role.dao";
@@ -26,7 +25,6 @@ import { AuthModule } from "../authentication/AuthModule";
       provide: DATABASE_CONSTANTS.ROLE_DAO,
       useClass: RoleDAO,
     },
-    TenantContextService,
     PasswordHashingService,
     RoleService
   ],

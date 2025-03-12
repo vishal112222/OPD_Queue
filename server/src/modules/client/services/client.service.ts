@@ -4,13 +4,10 @@ import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { ClientDTO } from "../dto/client.dto";
-import { AuthenticatedRequest } from "src/modules/user/customTypes";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { UserStatus } from "src/modules/authentication/Constant";
 import { ClientDAO } from "../dao/Client.dao";
 import { updateClientDTO } from "../dto/updateClient.dto";
-
-
 @Injectable()
 export class ClientService extends BaseService {
   constructor(
@@ -21,12 +18,11 @@ export class ClientService extends BaseService {
   }
 
   @Transactional()
-  async createClient(clientData: ClientDTO,request: AuthenticatedRequest): Promise<ClientDTO> {
+  async createClient(clientData: ClientDTO): Promise<ClientDTO> {
   if(!clientData.status)
   {
     clientData.status = UserStatus.Active;
   }
-  clientData.tenantId = request.user.sub;
   return this.clientDao.create(clientData);
   }
 
@@ -41,7 +37,7 @@ export class ClientService extends BaseService {
     if (deleted) {
       return {
         success: true,
-        message: "User deleted successfully.",
+        message: "Client deleted successfully.",
       };
     }
   }

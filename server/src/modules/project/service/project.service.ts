@@ -22,12 +22,11 @@ export class ProjectService extends BaseService {
   }
 
   @Transactional()
-  async createProject(projectData: ProjectDTO,request: AuthenticatedRequest): Promise<ProjectDTO> {
+  async createProject(projectData: ProjectDTO): Promise<ProjectDTO> {
   if(!projectData.status)
   {
     projectData.status = UserStatus.Active;
   }
-  projectData.tenantId = request.user.sub;
   return this.projectDao.create(projectData);
   }
 

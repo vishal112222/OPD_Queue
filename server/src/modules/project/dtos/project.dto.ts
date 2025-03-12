@@ -45,5 +45,9 @@ import { BaseDTO } from "src/core/dto/base-dto";
     @IsOptional()
     @IsString()
     documentType?: string;
+
+    @IsString()
+    @IsOptional()
+    prototype?:string;
   }
   

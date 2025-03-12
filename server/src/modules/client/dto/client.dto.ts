@@ -9,7 +9,7 @@ import {
   export class ClientDTO extends BaseDTO {
     @IsString()
     @IsOptional()
-    clientId: string;
+    clientId?: string;
   
     @IsString()
     clientName: string;

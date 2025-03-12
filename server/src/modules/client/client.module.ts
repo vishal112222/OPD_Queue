@@ -2,7 +2,6 @@ import { Module } from "@nestjs/common";
 import { Client, ClientSchema } from "./models/client.model";
 import { MongooseModule } from "@nestjs/mongoose";
 import { ClientService } from "./services/client.service";
-import { TenantContextService } from "../../core/tenant/tenant-context.service";
 import { AuthModule } from "../authentication/AuthModule";
 import { RoleService } from "src/core/service/role.service";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
@@ -26,7 +25,6 @@ import { ClientDAO } from "./dao/Client.dao";
       useClass: RoleDAO,
     },
     ClientService,
-    TenantContextService,
     RoleService
   ],
   exports: [ClientService],

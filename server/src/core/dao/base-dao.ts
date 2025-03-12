@@ -4,9 +4,7 @@ import { CheckReferentialIntegrity } from "../decorators/referential-integrity-d
 import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
 import { Model, ClientSession, FilterQuery } from "mongoose";
 import { TransactionContext } from "../database/transaction-context";
-import { TenantContextService } from "../tenant/tenant-context.service";
 import { BaseModel, SharedBaseModel, SystemBaseModel, TenantBaseModel } from "../model/base-model";
-import { UserContextService } from "../service/user-context.service";
 import { QueryOptions } from "../database/query-options.interface";
 import { TenantContext } from "../contexts/tenant.context";
 import { UserContext } from "../contexts/user.context";
@@ -48,18 +46,11 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
   }
 
   // Entity type detection - determine by instance checking
-  protected isTenantEntity(): boolean {
-    // Check if the model prototype is a TenantBaseModel
-    return this.model.prototype instanceof TenantBaseModel;
-  }
+  protected abstract isTenantEntity(): boolean;
   
-  protected isSharedEntity(): boolean {
-    return this.model.prototype instanceof SharedBaseModel;
-  }
+  protected abstract isSharedEntity(): boolean;
   
-  protected isSystemEntity(): boolean {
-    return this.model.prototype instanceof SystemBaseModel;
-  }
+  protected abstract isSystemEntity(): boolean ;
 
   protected applyTenantFilter(filter: any = {}): FilterQuery<TModel> {
     // Apply appropriate filter based on entity type
@@ -135,7 +126,7 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
       ...modelData,
       createdBy: this.getCurrentUserId(),
     };
-
+    
     // Add tenant ID for tenant entities
     if (this.isTenantEntity()) {
       const tenantId = this.getTenantId();

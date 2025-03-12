@@ -2,7 +2,6 @@ import { Module } from "@nestjs/common";
 import { Project, ProjectSchema } from "./model/project.model";
 import { MongooseModule } from "@nestjs/mongoose";
 import { ProjectService } from "./service/project.service";
-import { TenantContextService } from "../../core/tenant/tenant-context.service";
 import { AuthModule } from "../authentication/AuthModule";
 import { ProjectController } from "./controllers/project.controller";
 import { RoleService } from "src/core/service/role.service";
@@ -26,7 +25,6 @@ import { RoleDAO } from "src/core/dao/role.dao";
       useClass: RoleDAO,
     },
     ProjectService,
-    TenantContextService,
     RoleService
   ],
   exports: [ProjectService],

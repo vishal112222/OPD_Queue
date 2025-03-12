@@ -1,8 +1,8 @@
 import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
-import { BaseModel } from "src/core/model/base-model";
+import { BaseModel, TenantBaseModel } from "src/core/model/base-model";
 
 @Schema()
-export class Client extends BaseModel {
+export class Client extends TenantBaseModel {
     @Prop({ required: true })
     public clientName: string;
 

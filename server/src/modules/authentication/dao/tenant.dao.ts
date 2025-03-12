@@ -55,5 +55,18 @@ export class TenantDAO extends BaseDAO<Tenant, TenantDTO> {
   
     return tenantModel;
   }
+
+  protected isTenantEntity(): boolean {
+    return true;
+  }
+  
+  protected isSharedEntity(): boolean{
+    return false;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return false;
+  }
+  
   
 }

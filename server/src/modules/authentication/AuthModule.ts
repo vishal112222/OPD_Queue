@@ -7,7 +7,6 @@ import { AuthService } from "./services/auth.service";
 import { RoleService } from "../../core/service/role.service";
 import { JwtAuthGuard } from "../../core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../../core/guards/permissions.guards";
-import { TenantContextService } from "../../core/tenant/tenant-context.service";
 import { authConfig } from "./config/authConfig";
 import { DATABASE_CONSTANTS } from "../../core/database/constant";
 import { PasswordHashingModule } from "./password-hasing.module";
@@ -32,7 +31,6 @@ import { UserContextService } from "src/core/service/user-context.service";
   providers: [
     AuthService,
     RoleService,
-    TenantContextService,
     JwtAuthGuard,
     PermissionsGuard,
     UserService,
@@ -56,7 +54,6 @@ import { UserContextService } from "src/core/service/user-context.service";
     RoleService,
     JwtAuthGuard,
     PermissionsGuard,
-    TenantContextService,
     JwtModule,
     UserContextService,
   ],

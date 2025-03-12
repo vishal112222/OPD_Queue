@@ -29,17 +29,14 @@ export class UserService extends BaseService implements UserServiceInterface {
   }
 
   @Transactional()
-  async createUser(userData: UserDTO,request: AuthenticatedRequest): Promise<addUserDTO> {
+  async createUser(userData: UserDTO): Promise<addUserDTO> {
     userData.password = await this.passwordHashingService.hashPassword(
       userData.password || "Test@1234"
     );
-    if(request.user){
-      userData.createdBy = request.user.sub;
-    }
+    
 
     const getRoles: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
     userData.roles =  getRoles.map(role => role.id);
-    userData.tenantId = request.user.tenantId;
 
     const response: UserDTO = await this.userDAO.create(userData);
 

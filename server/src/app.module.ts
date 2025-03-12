@@ -27,3 +27,4 @@ export class AppModule {
       .forRoutes('*');  // Apply to all routes
   }
 }
+ 

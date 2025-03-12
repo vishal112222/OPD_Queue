@@ -79,4 +79,16 @@ export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
     const isPasswordValid = await bcrypt.compare(password, user.password);
     return isPasswordValid ? this.modelToDTO(user) : null;
   }
+
+  protected isTenantEntity(): boolean {
+    return true;
+  }
+  
+  protected isSharedEntity(): boolean{
+    return false;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return false;
+  }
 }

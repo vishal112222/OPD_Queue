@@ -2,12 +2,12 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { Project } from "../model/project.model";
-import { BaseDAO } from "../../../core/dao/base-dao";
 import { IProjectDAO } from "./project-dao.interface";
 import { ProjectDTO } from "../dtos/project.dto";
+import { TenantDAO } from "src/core/dao/base-tenant.dao";
 
 @Injectable()
-export class ProjectDAO extends BaseDAO<Project, ProjectDTO> implements IProjectDAO {
+export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProjectDAO {
   constructor(
     @InjectModel(Project.name) private readonly ProjectModel: Model<Project>
   ) {
@@ -56,6 +56,18 @@ export class ProjectDAO extends BaseDAO<Project, ProjectDTO> implements IProject
     if (dto.tenantId !== undefined) projectModel.tenantId = dto.tenantId;
   
     return projectModel;
+  }
+
+  protected isTenantEntity(): boolean {
+    return true;
+  }
+  
+  protected isSharedEntity(): boolean{
+    return false;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return false;
   }
 
 }

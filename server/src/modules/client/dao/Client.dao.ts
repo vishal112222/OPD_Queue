@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import { BaseDAO } from "../../../core/dao/base-dao";
 import { IClientDAO } from "./client-dao.interface";
 import { ClientDTO } from "../dto/client.dto";
 import { Client } from "../models/client.model";
+import { TenantDAO } from "src/core/dao/base-tenant.dao";
 
 @Injectable()
-export class ClientDAO extends BaseDAO<Client, ClientDTO> implements IClientDAO {
+export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDAO {
   constructor(
     @InjectModel(Client.name) private readonly ProjectModel: Model<Client>
   ) {
@@ -53,9 +53,22 @@ export class ClientDAO extends BaseDAO<Client, ClientDTO> implements IClientDAO 
     if (dto.address !== undefined) clientModel.address = dto.address;
     if (dto.createdBy !== undefined) clientModel.createdBy = dto.createdBy;
     if (dto.status !== undefined) clientModel.status = dto.status;
-    if (dto.tenantId !== undefined) clientModel.tenantId = dto.tenantId;
+    //if (dto.tenantId !== undefined) clientModel.tenantId = dto.tenantId;
+    
   
     return clientModel;
+  }
+
+  protected isTenantEntity(): boolean {
+    return true;
+  }
+  
+  protected isSharedEntity(): boolean{
+    return false;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return false;
   }
 
 }
