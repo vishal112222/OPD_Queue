@@ -1,5 +1,4 @@
 import { Box, Modal } from '@mui/material';
-import React from 'react'
 import styles from './DeleteProjectModal.module.css';
 import CloseIcon from '@mui/icons-material/Close';
 import PrimaryButton from '../../../common/ui/PrimaryButton';
@@ -11,7 +10,7 @@ interface DeleteProjectModalProps {
     onDelete: (projectId: number) => void;
 }
 
-const DeleteProjectModal = ({ open, onClose, projectId, onDelete }: DeleteProjectModalProps) => {
+const DeleteProjectModal = ({ open, onClose,  onDelete }: DeleteProjectModalProps) => {
     return (
         <div>
             <Modal

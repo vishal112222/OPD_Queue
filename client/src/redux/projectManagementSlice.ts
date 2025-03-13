@@ -11,14 +11,7 @@ interface Project {
     projectStatus: string;
     projectPriority: string;
     projectDescription?: string;
-    // projectTeamMembers: string[];
-    // projectType: string;
-    // projectProgress: number;
-    // projectCost: number;
-    // projectNotes: string;
-    // projectAttachments: string[];
-    // projectComments: string[];
-    // projectTasks: string[];
+  
 }
 
 interface ProjectFilter {

@@ -13,6 +13,9 @@ import editClientReducer from "./EditClientSlice";
 import newClientModalReducer from "./AddNewClientSlice";
 import clientDeleteModalReducer from "./DeleteClientModalSlice";
 import logoutReducer from "./LogoutSlice";
+import projectmodalReducer from "./DeleteProjectModalSlice";
+import projectManagementReducer from "./projectManagementSlice";
+import editProjectReducer from "./EditProjectSlice";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
 const store = configureStore({
@@ -32,6 +35,9 @@ const store = configureStore({
     clientmodal: newClientModalReducer,
     editClient: editClientReducer,
     logout: logoutReducer,
+    projectDeleteModal: projectmodalReducer,
+    projectManagement: projectManagementReducer,
+    editProject: editProjectReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });

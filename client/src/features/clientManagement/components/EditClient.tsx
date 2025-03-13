@@ -36,7 +36,7 @@ const EditClient = () => {
         if (editingClient) {
             setFormData({
                 ...editingClient,
-                clientDescription: editingClient.clientDescription ?? "", // Ensure `description` is always a string
+                clientDescription: editingClient.clientDescription ?? "",
             });
         }
     }, [editingClient]);

@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import  { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
-import { editProject, setEditingProject } from '../../../redux/projectManagementSlice';
+import { editProject } from '../../../redux/projectManagementSlice';
 import { closeEditProjectModal } from '../../../redux/EditProjectSlice';
 import { Dialog, DialogContent, IconButton, TextField, Typography } from '@mui/material';
 import SelectDropdown from '../../../common/ui/SelectDropdown';

@@ -52,16 +52,6 @@ const ProjectManagementGridView = () => {
         handleMenuClose();
     };
 
-    const handleConfirmDelete = () => {
-        if (selectedProjectId) {
-            dispatch(deleteProject(selectedProjectId));
-        }
-        handleMenuClose();
-    };
-
-    const handleCancelDelete = () => {
-        dispatch(closeDeleteModal());
-    }
 
     return (
         <Grid container spacing={2} sx={{ mt: 2 }}>

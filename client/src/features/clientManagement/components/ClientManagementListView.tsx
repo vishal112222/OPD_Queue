@@ -34,7 +34,7 @@ const ClientMangementListView: React.FC = () => {
   const axiosInstance = useAxios();
 
   const { search, status } = useSelector((state: RootState) => state.clientManagement);
-  const { currentPageData, totalPages, currentPage, rowsPerPage, clients } =
+  const {  totalPages, currentPage, rowsPerPage } =
     useClientManagementTable();
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
@@ -80,7 +80,7 @@ const ClientMangementListView: React.FC = () => {
 
   const handleDeleteClient = (clientId: number ) => {
     setSelectedClientId(clientId);
-    dispatch(openDeleteModal());
+    dispatch(openDeleteModal(clientId));
   };
 
   const columns = [

@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from '../ProjectManagement.module.css'
 import PrimaryButton from '../../../common/ui/PrimaryButton'
 import SearchBar from '../../../common/ui/SearchBar'
