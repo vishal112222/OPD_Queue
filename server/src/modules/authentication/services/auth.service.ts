@@ -100,7 +100,7 @@ export class AuthService extends BaseService {
 
     const response: TenantDTO = await this.tenantDAO.create(userData);
 
-    const getRoles: RoleDTO[] = await this.roleService.findRoleByName([UserRole.SuperAdmin])
+    const getRoles: RoleDTO[] = await this.roleService.findRoleByName([UserRole.TENANT_ADMIN])
     const roleIds: string[] = getRoles.map(role => role.id);
 
     const userCreate: UserDTO = {
