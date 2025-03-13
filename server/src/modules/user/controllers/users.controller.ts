@@ -1,43 +1,45 @@
 import { Controller, Post, Get, Param, Body, UseGuards, Patch, Delete, Req } from "@nestjs/common";
 import { UserService } from "../services/user.service";
-import { User } from "../models/user.model";
 import { UserDTO } from "../dtos/User.dto";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { updateUserDto } from "../dtos/updateUser.dto";
-import { AuthenticatedRequest } from "../customTypes";
+import { LookupResponseDto } from "../dtos/lookup.dto";
+import { Permissions } from "src/core/guards/permissions.guards";
+import { addUserDTO } from "../dtos/addUser.dto";
 @Controller("users") // This sets the base route for the controller
 export class UsersController {
   constructor(private readonly userService: UserService) {}
 
-  // Endpoint to get a user by ID
   @Get("by-id/:id")
-  async getUser(@Param("id") id: string): Promise<User> {
+  async getUser(@Param("id") id: string): Promise<UserDTO> {
     return await this.userService.findUserById(id);
   }
 
   // Endpoint to find a user by email
   @Get("email/:email")
-  async getUserByEmail(@Param("email") email: string): Promise<User> {
+  async getUserByEmail(@Param("email") email: string): Promise<UserDTO> {
     return await this.userService.findUserByEmail(email);
   }
 
+  @Permissions("UserManagement")
   @Post("createuser")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createUser(@Body() userDto: UserDTO,@Req() request: AuthenticatedRequest): Promise<User> {
-    console.log("user data show ", request)
-    return await this.userService.createUser(userDto,request);
+  async createUser(@Body() userDto: UserDTO): Promise<addUserDTO> {
+    return await this.userService.createUser(userDto);
   }
 
+  @Permissions("UserManagement")
   @Patch("updateuser/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateUser(
     @Param("id") id: string, 
     @Body() userDto: updateUserDto
-  ): Promise<User> {
+  ): Promise<UserDTO> {
     return await this.userService.updateUser(id, userDto);
   }
 
+  @Permissions("UserManagement")
   @Delete("deleteuser/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async deleteUser(
@@ -46,9 +48,26 @@ export class UsersController {
     return await this.userService.deleteUser(id);
   }
 
+  @Permissions("UserManagement")
   @Get("search")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allUser(): Promise<User[]>{
+  async allUser(): Promise<UserDTO[]>{
     return await this.userService.allUser();
   }
+
+  @Permissions("UserManagement")
+  @Get("lookup")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async lookUp(): Promise<LookupResponseDto> {
+    return await this.userService.lookUp();
+  }
+
+  @Permissions("UserManagement")
+  @Get("roles/:rolename")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getUserByRole(@Param("rolename") rolename: string): Promise<LookupResponseDto> {
+    return await this.userService.lookUp();
+  }
+
+  
 }
