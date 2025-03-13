@@ -1,4 +1,3 @@
-import "./ResizableLayout.css";
 import {
   Button,
   Drawer,
@@ -10,16 +9,26 @@ import {
 } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
-
 import stakeholderConfig from "../configFiles/stakeholderConfig";
 import AssessmentTable from "./AssessmentTable";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
+import styles from "./AssessmentComponents.module.css";
+import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 const drawerWidth = 180;
 const StakeholderAssessment = () => {
-  const {  drawerOpen ,sidebarOpen,selectedReq,selectedControl,setSelectedReq,openSubReq,handleSubReqToggle,handleControlClick,setDrawerOpen} = useAssessment();
-
+  const {
+    drawerOpen,
+    sidebarOpen,
+    selectedReq,
+    selectedControl,
+    setSelectedReq,
+    openSubReq,
+    handleSubReqToggle,
+    handleControlClick,
+    setDrawerOpen,
+  } = useAssessment();
 
   const data = [
     {
@@ -86,196 +95,83 @@ const StakeholderAssessment = () => {
     },
   ];
 
+  const buttonWidth =
+    stakeholderConfig.length > 7
+      ? "calc(100% / 7)"
+      : `calc(100% / ${stakeholderConfig.length})`;
+
   return (
-    <Box
-      sx={{
-        flexDirection: "column",
-        margin: 2,
-        overflow: "hidden",
-        borderRadius: "15px 15px 0px 0px",
-      }}
-    >
+    <Box className={styles.stakeholderAssessmentContainer}>
       {/* Header */}
-      <Box
-        position="relative"
-        sx={{ zIndex: 1001, height: "60px", overflow: "hidden" }}
-      >
-        <Box
-          position="relative"
-          sx={{ zIndex: 1001, height: "60px", overflow: "hidden" }}
-        >
-          <Box
-            sx={{
-              display: "flex",
-              overflowX: stakeholderConfig.length > 7 ? "auto" : "hidden",
-              "&::-webkit-scrollbar": {
-                display: "none",
-              },
-          
-            }}
+
+      <Box className={styles.stakeholderHeader}>
+        {stakeholderConfig.map((req) => (
+          <div
+            key={req.id}
+            className={`${styles.stakeholderButton} ${
+              selectedReq === req.id ? styles.selected : styles.unselected
+            }`}
+            onClick={() => setSelectedReq(req.id)}
+            style={{ flex: `0 0 ${buttonWidth}` }}
           >
-            {stakeholderConfig.map((req) => (
-              <Button
-                key={req.id}
-                color="inherit"
-                onClick={() => setSelectedReq(req.id)}
-                sx={{
-                  flex: `0 0 ${
-                    stakeholderConfig.length > 7
-                      ? "calc(100% / 7)"
-                      : "calc(100% / " + stakeholderConfig.length + ")"
-                  }`,
-                  padding: 3,
-                  color:
-                    selectedReq === req.id ? "#f4f4f4" : "rgb(219, 31, 66)",
-                  height: "30px",
-                  backgroundColor:
-                    selectedReq === req.id
-                      ? "rgb(219, 31, 66)"
-                      : "rgba(178, 18, 48, 0.2)",
-                  borderRadius: "0px",
-                  fontSize: "12px",
-                  minWidth: 0,
-                  textTransform: "capitalize",
-                }}
-              >
-                {req.reqName}
-              </Button>
-            ))}
-          </Box>
-        </Box>
+            {req.reqName}
+          </div>
+        ))}
       </Box>
 
-      <Box
-        sx={{ display: "flex", flexGrow: 1, overflow: "hidden", mt: "-12px" }}
-      >
+      <Box className={styles.stakeholderSidebarContainer}>
         {/* Sidebar */}
-        <Drawer
-          variant="persistent"
-          open={sidebarOpen}
-          sx={{
-            width: drawerWidth,
-            flexShrink: 0,
-            "& .MuiDrawer-paper": {
-              width: drawerWidth,
-              boxSizing: "border-box",
-              position: "relative",
-              border: "0px",
-              zIndex: 998,
-              overflow: "hidden",
-              bgcolor: "#f4f4f4",
-            },
-          }}
-        >
-          <Box sx={{ width: drawerWidth, padding: 3 }}>
-            {stakeholderConfig
-              .find((req) => req.id === selectedReq)
-              .subReq.map((subReq) => (
-                <Box key={subReq.id}>
-                  <ListItem
-                    button
-                    onClick={() => handleSubReqToggle(subReq.id)}
-                  >
-                    <Typography sx={{ fontSize: "12px" }}>
-                      {subReq.title}
-                    </Typography>
+        <div className={styles.stakeholderSidebar}>
+          {stakeholderConfig
+            .find((req) => req.id === selectedReq)
+            .subReq.map((subReq) => (
+              <Box key={subReq.id}>
+                <ListItem button onClick={() => handleSubReqToggle(subReq.id)}>
+                  <Typography variant="body2">{subReq.title}</Typography>
 
-                    {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
-                  </ListItem>
+                  {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
+                </ListItem>
 
-                  <Collapse
-                    in={openSubReq[subReq.id]}
-                    timeout="auto"
-                    unmountOnExit
-                  >
-                    <List component="div" disablePadding>
-                      {subReq.controls.map((control) => (
-                        <ListItem
-                          button
-                          key={control.id}
-                          sx={{ pl: 4 }}
-                          onClick={() => handleControlClick(control)}
-                        >
-                          <Typography sx={{ fontSize: "12px" }}>
-                            {control.title}
-                          </Typography>
-                        </ListItem>
-                      ))}
-                    </List>
-                  </Collapse>
-                </Box>
-              ))}
-          </Box>
-        </Drawer>
-        <div
-          style={{
-            flexGrow: 1,
-            padding: 1,
-            marginLeft: sidebarOpen ? "10px" : 0,
-            transition: "margin-left 0.3s ease-in-out",
-            display: "flex",
-            flexDirection: "row",
-          }}
-        >
-          <Box className="resizable-layout" sx={{ padding: 2 }}>
-       
-            <Box className="top-section">
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "row", 
-                  alignItems: "center", 
-                  justifyContent: "space-between",
-                  gap: "16px", 
-                  mb: 2,
-                }}
-              >
-                <Box sx={{ flex: 1 }}>
-                  <Typography
-                    sx={{
-                      overflowY: "auto",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "16px",
-                    }}
-                  >
-                    Control Data
-                  </Typography>
-                  {selectedControl ? (
-                    <pre>{JSON.stringify(selectedControl, null, 2)}</pre>
-                  ) : (
-                    <Typography sx={{ fontSize: "14px" }}>
-                      Select a control to view its details.
-                    </Typography>
-                  )}
-                </Box>
-
-                <Button
-                  variant="outlined"
-                  sx={{
-                    width: "auto",
-                    textTransform: "none",
-                    borderRadius: "24px",
-                    color: "white",
-                    borderColor: "#d3d3d3",
-                    backgroundColor: "#DB1F42",
-
-                    "&:hover": {
-                      backgroundColor: "#B32B44",
-                    },
-                    fontSize: "14px",
-                    padding: "6px 16px",
-                    boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-                  }}
+                <Collapse
+                  in={openSubReq[subReq.id]}
+                  timeout="auto"
+                  unmountOnExit
                 >
-                  Send Gap Report
-                </Button>
+                  <List component="div" disablePadding>
+                    {subReq.controls.map((control) => (
+                      <ListItem
+                        button
+                        key={control.id}
+                        sx={{ pl: 4 }}
+                        onClick={() => handleControlClick(control)}
+                      >
+                        <Typography variant="body2">{control.title}</Typography>
+                      </ListItem>
+                    ))}
+                  </List>
+                </Collapse>
               </Box>
-              <AssessmentTable data={data} />
+            ))}
+        </div>
+        <div className={styles.stakeholderBody}>
+          <Box className={styles.stakeholderResizeableLayout}>
+            <Box className={styles.stakeholderBodyHeader}>
+              <Box>
+                <Typography>Control Data</Typography>
+                {selectedControl ? (
+                  <pre>{JSON.stringify(selectedControl, null, 2)}</pre>
+                ) : (
+                  <Typography sx={{ fontSize: "14px" }}>
+                    Select a control to view its details.
+                  </Typography>
+                )}
+              </Box>
+            <PrimaryButton>Send Gap Report</PrimaryButton>
             </Box>
+            <AssessmentTable data={data} />
 
             {/* Right Panel - Expandable Panel */}
-            <Box className="expandable-panel">
+            <Box className={styles.expandablePanelContainer}>
               <ExpandablePanel
                 selectedDeviceName={
                   selectedControl
@@ -285,23 +181,9 @@ const StakeholderAssessment = () => {
               />
             </Box>
           </Box>
-          <div
-            style={{
-              backgroundColor: "#f4f4f4",
-              width: "5%",
-              height: "100vh",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "start",
-            }}
-          >
+          <div className={styles.stakeholderRightSidebar}>
             <ArrowLeftIcon
-              sx={{
-                fontSize: "50px",
-                color: "black",
-                cursor: "pointer",
-              }}
+              className={styles.arrowLeftIcon}
               onClick={() => setDrawerOpen(true)}
             />
             <AssessmentDrawer

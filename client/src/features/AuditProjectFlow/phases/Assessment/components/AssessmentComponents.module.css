@@ -187,13 +187,90 @@
 
 /*end  */
 
-/* Requirwement.module.css start */
+/* Requirement.module.css start */
 
-.Requirementcontainer {
+.reqContainer {
   flex-direction: column;
-  margin: 2;
+  margin: 1rem;
   overflow: "hidden";
   border-radius: 15px 15px 0px 0px;
+  display: flex;
+}
+
+.reqHeader{
+  display:flex;
+  justify-content: space-between;
+  border-radius: 15px;
+}
+
+.reqContentArea{
+ display: flex;
+ flex-grow: 1;
+ overflow: hidden;
+  margin-top: -12px;
+
+}
+
+.reqContentBody{
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  margin-left: 10px;
+  transition: margin-left 0.3s ease-in-out;
+  overflow-y: scroll;
+  height:60vh;
+}
+
+.reqResizeableLayout{
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.reqBodyHeader{
+  display: flex;
+  flex-direction: row;
+  flex:1;
+  gap:1rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  overflow: auto;
+  transition:height 0.2s ease;
+}
+
+.reqBodyTopSection{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap:16px;
+  margin-bottom:4px;
+}
+
+.reqRightSidebar{
+  background-color: #f1f1f1;
+  width:5%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+}
+
+.expandablePanelContainer{
+  flex: 0 1 250px;
+  background-color: #fff;
+  position: relative;
+  bottom: 0;
+  min-width: 250px;
+}
+
+.reqControlDataContainer{
+  display: inline-flex;
+  overflow-y: scroll;
+  height: 60vh;
 }
 
 
@@ -226,8 +303,9 @@
 }
 
 .controlDataContainer{
-  overflow: hidden;
+  overflow-y: scroll;
   border-radius: 15px 15px 0px 0px;
+  height: 60vh;
 }
 
 .controlHeaderContainer{
@@ -302,4 +380,96 @@
   cursor: pointer;
 }
 
+/* StakeholderAssessment.module.css */
+
+.stakeholderAssessmentContainer{
+  display: flex;
+  flex-direction: column;
+  margin:1rem;
+  overflow: hidden;
+  border-radius: 15px 15px 0px 0px;
+}
+
+.stakeholderHeader{
+  display:flex;
+  z-index: 1002;
+  height: 60px;
+  width: 100%;
+}
+
+.stakeholderButton{
+  height: 30px;
+  padding: 1.5rem;
+  border-radius: 0px;
+  font-size: 12px;
+  min-width: 0;
+  text-transform: capitalize;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.selected {
+  color: #f4f4f4;
+  background-color: rgb(219, 31, 66);
+}
+
+.unselected {
+  color: rgb(219, 31, 66);
+  background-color: rgba(178, 18, 48, 0.2);
+}
+
+.stakeholderSidebarContainer{
+  display:flex;
+  flex-grow: 1;
+  overflow: hidden;
+  margin-top: -12px;
+}
+
+.stakeholderSidebar{
+  width: 180px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: relative;
+  border: 0px;
+  z-index: 998;
+  background-color: #f4f4f4;
+  overflow: hidden;
+  padding: 0.5rem;
+}
+
+.stakeholderBody{
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  margin-left: 10px;
+  transition: margin-left 0.3s ease-in-out;
+  overflow-y: scroll;
+  height:60vh;
+}
+
+.stakeholderResizeableLayout{
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.stakeholderBodyHeader{
+  display: inline-flex;
+  justify-content: space-between;
+  padding: 0.5rem;
+}
+
+.stakeholderRightSidebar{
+  background-color: #f1f1f1;
+  width:5%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+}
 

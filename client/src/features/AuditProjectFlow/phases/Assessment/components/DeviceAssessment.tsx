@@ -1,4 +1,4 @@
-import "./ResizableLayout.css";
+// import "./ResizableLayout.css";
 import {
   Button,
   Drawer,
@@ -226,7 +226,14 @@ const DeviceAssessment = () => {
 
                 <AssessmentTable data={data} />
               </Box>
-              <Box className="expandable-panel">
+              <Box sx={{
+              flex:'0 1 250px',
+              backgroundColor: "#fff",
+              position: 'relative',
+              bottom: 0,
+              minWidth:'250px',
+
+            }}>
                 <ExpandablePanel
                   selectedDeviceName={
                     selectedControl

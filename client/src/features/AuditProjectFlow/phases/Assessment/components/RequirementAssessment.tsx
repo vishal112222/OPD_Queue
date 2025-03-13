@@ -14,6 +14,7 @@ import AssessmentTable from "./AssessmentTable";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
+import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 const drawerWidth = 180;
 const RequirementAssessment = () => {
   const {  drawerOpen ,sidebarOpen,selectedReq,selectedControl,setSelectedReq,openSubReq,handleSubReqToggle,handleControlClick,setDrawerOpen,reqConfig} = useAssessment();
@@ -85,71 +86,37 @@ const RequirementAssessment = () => {
   ];
 
   return (
-    <Box className={style.Requirementcontainer} sx={{
-      display: "flex",
-      margin: 2,
-      borderRadius: "15px",
-    }}   >
+    <Box className={style.reqContainer}  >
       {/* Header */}
       <Box position="relative" sx={{ zIndex: 1001, height: "60px", }}>
         <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            borderRadius: "15px",
-          }}
+
+         className={
+          style.reqHeader
+         }
         >
           {reqConfig.map((req) => (
-            <Button
-              key={req.id}
-              color="inherit"
-              onClick={() => setSelectedReq(req.id)}
-              sx={{
-                padding: 3,
-                color: selectedReq === req.id ? "#f4f4f4" : "rgb(219, 31, 66)",
-                width: "200px",
-                height: "30px",
-                // border:"1px solid rgba(178, 18, 48, 0.66)",
-                backgroundColor:
-                  selectedReq === req.id
-                    ? "rgb(219, 31, 66)"
-                    : "rgba(178, 18, 48, 0.2)",
-                    borderRadius: req.id === 1 
-                    ? "15px 0px 0px 0px" 
-                    : req.id === 12 
-                      ? "0px 15px 0px 0px" 
-                      : "0px 0px 0px 0px",
-                fontSize: "12px",
-              }}
-            >
-              {req.reqName}
-            </Button>
+            <div
+            key={req.id}
+            className={`${style.reqButton} ${selectedReq === req.id ? style.selected : ""}`}
+            onClick={() => setSelectedReq(req.id)}
+            style={{ borderRadius: req.id === 1 
+              ? "15px 0px 0px 0px" 
+              : req.id === 12 
+                ? "0px 15px 0px 0px" 
+                : "0px 0px 0px 0px",}}
+          >
+            {req.reqName}
+          </div>
           ))}
         </div>
       </Box>
       {/* Content Area */}
       <Box
-        sx={{ display: "flex", flexGrow: 1, overflow: "hidden", mt: "-12px", }}
+      className={style.reqContentArea}
       >
         {/* Sidebar */}
-        <Drawer
-          variant="persistent"
-          open={sidebarOpen}
-          sx={{
-            width: drawerWidth,
-            flexShrink: 0,
-            "& .MuiDrawer-paper": {
-              width: drawerWidth,
-              boxSizing: "border-box",
-              position: "relative",
-              border: "0px",
-              zIndex: 998,
-              overflow: "hidden",
-              bgcolor: "#f4f4f4",
-            },
-          }}
-        >
-          <Box sx={{ width: drawerWidth, padding: 3 }}>
+        <div className={style.controlListContainer}>
             {reqConfig
               .find((req) => req.id === selectedReq)
               .subReq.map((subReq) => (
@@ -158,7 +125,7 @@ const RequirementAssessment = () => {
                     button
                     onClick={() => handleSubReqToggle(subReq.id)}
                   >
-                    <Typography sx={{ fontSize: "12px" }}>
+                    <Typography variant="body2">
                       {subReq.title}
                     </Typography>
 
@@ -178,7 +145,7 @@ const RequirementAssessment = () => {
                           sx={{ pl: 4 }}
                           onClick={() => handleControlClick(control)}
                         >
-                          <Typography sx={{ fontSize: "12px" }}>
+                          <Typography variant="body2">
                             {control.title}
                           </Typography>
                         </ListItem>
@@ -187,80 +154,45 @@ const RequirementAssessment = () => {
                   </Collapse>
                 </Box>
               ))}
-          </Box>
-        </Drawer>
+          
+        </div>
 
         {/* Main Content Area */}
         <div
-          style={{
-            flexGrow: 1,
-            padding: 1,
-            marginLeft: sidebarOpen ? "10px" : 0,
-            transition: "margin-left 0.3s ease-in-out",
-            display: "flex",
-            flexDirection: "row",
-            // height: "100vh",
-          }}
+         className={style.reqControlDataContainer}
         >
-          <Box className="resizable-layout" sx={{ padding: 2 }}>
+          <div className={style.reqResizeableLayout}>
             {/* Left Panel - Assessment Table */}
-            <Box className="top-section">
+            <Box>
               <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "row", 
-                  alignItems: "center", 
-                  justifyContent: "space-between", 
-                  gap: "16px", 
-                  mb: 2,
-                }}
+               className={style.reqBodyTopSection}
               >
-                <Box sx={{ flex: 1 }}>
-                  <Typography
-                    sx={{
-                      overflowY: "auto", // Enables scrolling
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "16px",
-                    }}
+                <Box>
+                  <Typography variant='h2'
                   >
                     Control Data
                   </Typography>
                   {selectedControl ? (
                     <pre>{JSON.stringify(selectedControl, null, 2)}</pre>
                   ) : (
-                    <Typography sx={{ fontSize: "14px" }}>
+                    <Typography variant="body2" >
                       Select a control to view its details.
                     </Typography>
                   )}
                 </Box>
 
-                <Button
-                  variant="outlined"
-                  sx={{
-                    width: "auto", // Adjust width dynamically
-                    textTransform: "none",
-                    borderRadius: "24px",
-                    color: "white",
-                    borderColor: "#d3d3d3",
-                    backgroundColor: "#DB1F42",
-
-                    "&:hover": {
-                      backgroundColor: "#B32B44",
-                    },
-                    fontSize: "14px",
-                    padding: "6px 16px",
-                    boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-                  }}
+                <PrimaryButton
                 >
                   Send Gap Report
-                </Button>
+                </PrimaryButton>
               </Box>
               <AssessmentTable data={data} />
             </Box>
 
             {/* Right Panel - Expandable Panel */}
-            <Box className="expandable-panel">
+            <Box
+            className={style.expandablePanelContainer}
+            >
               <ExpandablePanel
                 selectedDeviceName={
                   selectedControl
@@ -269,24 +201,11 @@ const RequirementAssessment = () => {
                 }
               />
             </Box>
-          </Box>
-          <div
-            style={{
-              backgroundColor: "#f4f4f4",
-              width: "5%",
-              height: "100vh", // Fixed height
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "start",
-            }}
+          </div>
+          <div className={style.reqRightSidebar}
           >
             <ArrowLeftIcon
-              sx={{
-                fontSize: "50px",
-                color: "black",
-                cursor: "pointer",
-              }}
+             className={style.arrowLeftIcon}
               onClick={() => setDrawerOpen(true)}
             />
             <AssessmentDrawer
