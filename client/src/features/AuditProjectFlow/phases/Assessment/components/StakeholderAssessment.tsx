@@ -16,11 +16,9 @@ import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
-const drawerWidth = 180;
 const StakeholderAssessment = () => {
   const {
     drawerOpen,
-    sidebarOpen,
     selectedReq,
     selectedControl,
     setSelectedReq,

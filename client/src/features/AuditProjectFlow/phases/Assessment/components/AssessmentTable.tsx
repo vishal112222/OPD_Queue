@@ -17,7 +17,10 @@ import {
 import style from "./AssessmentComponents.module.css";
 import SubjectIcon from "@mui/icons-material/Subject";
 import { useDispatch, useSelector } from "react-redux";
-import { setSelectedRow } from "../../../../../redux/assessmentSlice";
+import {
+  setNewComment,
+  setSelectedRow,
+} from "../../../../../redux/assessmentSlice";
 import useAssessment from "../useAssessmentView";
 
 const renderRadioButtons = (rowIndex, refIndex, selectedOption, setOption) => {

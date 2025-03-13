@@ -1,7 +1,6 @@
 import style from "./AssessmentComponents.module.css";
 import {
-  Button,
-  Drawer,
+
   List,
   ListItem,
   Box,
@@ -15,10 +14,18 @@ import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
-const drawerWidth = 180;
+import reqConfig from "../configFiles/reqConfig";
 const RequirementAssessment = () => {
-  const {  drawerOpen ,sidebarOpen,selectedReq,selectedControl,setSelectedReq,openSubReq,handleSubReqToggle,handleControlClick,setDrawerOpen,reqConfig} = useAssessment();
-
+  const {
+    drawerOpen,
+    selectedReq,
+    selectedControl,
+    setSelectedReq,
+    openSubReq,
+    handleSubReqToggle,
+    handleControlClick,
+    setDrawerOpen,
+  } = useAssessment();
 
   const data = [
     {
@@ -86,113 +93,89 @@ const RequirementAssessment = () => {
   ];
 
   return (
-    <Box className={style.reqContainer}  >
+    <Box className={style.reqContainer}>
       {/* Header */}
-      <Box position="relative" sx={{ zIndex: 1001, height: "60px", }}>
-        <div
-
-         className={
-          style.reqHeader
-         }
-        >
+      <Box position="relative" sx={{ zIndex: 1001, height: "60px" }}>
+        <div className={style.reqHeader}>
           {reqConfig.map((req) => (
             <div
-            key={req.id}
-            className={`${style.reqButton} ${selectedReq === req.id ? style.selected : ""}`}
-            onClick={() => setSelectedReq(req.id)}
-            style={{ borderRadius: req.id === 1 
-              ? "15px 0px 0px 0px" 
-              : req.id === 12 
-                ? "0px 15px 0px 0px" 
-                : "0px 0px 0px 0px",}}
-          >
-            {req.reqName}
-          </div>
+              key={req.id}
+              className={`${style.reqButton} ${
+                selectedReq === req.id ? style.selected : ""
+              }`}
+              onClick={() => setSelectedReq(req.id)}
+              style={{
+                borderRadius:
+                  req.id === 1
+                    ? "15px 0px 0px 0px"
+                    : req.id === 12
+                    ? "0px 15px 0px 0px"
+                    : "0px 0px 0px 0px",
+              }}
+            >
+              {req.reqName}
+            </div>
           ))}
         </div>
       </Box>
       {/* Content Area */}
-      <Box
-      className={style.reqContentArea}
-      >
+      <Box className={style.reqContentArea}>
         {/* Sidebar */}
         <div className={style.controlListContainer}>
-            {reqConfig
-              .find((req) => req.id === selectedReq)
-              .subReq.map((subReq) => (
-                <Box key={subReq.id}>
-                  <ListItem
-                    button
-                    onClick={() => handleSubReqToggle(subReq.id)}
-                  >
-                    <Typography variant="body2">
-                      {subReq.title}
-                    </Typography>
+          {reqConfig
+            .find((req) => req.id === selectedReq)
+            .subReq?.map((subReq) => (
+              <Box key={subReq.id}>
+                <ListItem button onClick={() => handleSubReqToggle(subReq.id)}>
+                  <Typography variant="body2">{subReq.title}</Typography>
 
-                    {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
-                  </ListItem>
+                  {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
+                </ListItem>
 
-                  <Collapse
-                    in={openSubReq[subReq.id]}
-                    timeout="auto"
-                    unmountOnExit
-                  >
-                    <List component="div" disablePadding>
-                      {subReq.controls.map((control) => (
-                        <ListItem
-                          button
-                          key={control.id}
-                          sx={{ pl: 4 }}
-                          onClick={() => handleControlClick(control)}
-                        >
-                          <Typography variant="body2">
-                            {control.title}
-                          </Typography>
-                        </ListItem>
-                      ))}
-                    </List>
-                  </Collapse>
-                </Box>
-              ))}
-          
+                <Collapse
+                  in={openSubReq[subReq.id]}
+                  timeout="auto"
+                  unmountOnExit
+                >
+                  <List component="div" disablePadding>
+                    {subReq.controls.map((control) => (
+                      <ListItem
+                        button
+                        key={control.id}
+                        sx={{ pl: 4 }}
+                        onClick={() => handleControlClick(control)}
+                      >
+                        <Typography variant="body2">{control.title}</Typography>
+                      </ListItem>
+                    ))}
+                  </List>
+                </Collapse>
+              </Box>
+            ))}
         </div>
 
         {/* Main Content Area */}
-        <div
-         className={style.reqControlDataContainer}
-        >
+        <div className={style.reqControlDataContainer}>
           <div className={style.reqResizeableLayout}>
             {/* Left Panel - Assessment Table */}
             <Box>
-              <Box
-               className={style.reqBodyTopSection}
-              >
+              <Box className={style.reqBodyTopSection}>
                 <Box>
-                  <Typography variant='h2'
-                  >
-                    Control Data
-                  </Typography>
+                  <Typography variant="h2">Control Data</Typography>
                   {selectedControl ? (
                     <pre>{JSON.stringify(selectedControl, null, 2)}</pre>
                   ) : (
-                    <Typography variant="body2" >
+                    <Typography variant="body2">
                       Select a control to view its details.
                     </Typography>
                   )}
                 </Box>
 
-                <PrimaryButton
-                >
-                  Send Gap Report
-                </PrimaryButton>
+                <PrimaryButton>Send Gap Report</PrimaryButton>
               </Box>
               <AssessmentTable data={data} />
             </Box>
-
-            {/* Right Panel - Expandable Panel */}
-            <Box
-            className={style.expandablePanelContainer}
-            >
+            <Box className={style.expandablePanelContainer}>
               <ExpandablePanel
                 selectedDeviceName={
                   selectedControl
@@ -202,10 +185,9 @@ const RequirementAssessment = () => {
               />
             </Box>
           </div>
-          <div className={style.reqRightSidebar}
-          >
+          <div className={style.reqRightSidebar}>
             <ArrowLeftIcon
-             className={style.arrowLeftIcon}
+              className={style.arrowLeftIcon}
               onClick={() => setDrawerOpen(true)}
             />
             <AssessmentDrawer
