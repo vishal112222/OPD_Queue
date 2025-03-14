@@ -134,7 +134,6 @@ const StakeholderAssessment = () => {
                       <ListItem
                         component="button"
                         key={control.id}
-                        sx={{ pl: 4 }}
                         onClick={() => handleControlClick(control)}
                       >
                         <Typography variant="body2">{control.title}</Typography>

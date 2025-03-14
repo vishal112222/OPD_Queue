@@ -109,7 +109,7 @@ const DeviceAssessment = () => {
 
     >
       <div>
-        <FormControl variant="outlined" className={styles.formControl}>
+        <FormControl className={styles.formControl}>
           <Select
             value={phaseType}
             onChange={handleChange(setPhaseType)}
@@ -142,14 +142,14 @@ const DeviceAssessment = () => {
             </MenuItem>
           </Select>
         </FormControl>
+        {/* Sidebar */}
         <div
-          className={styles.drawer}
+          className={styles.stakeholderSidebar}
         >
-          <Box className={styles.controlListContainer}>
             {deviceConfig
               .find((req) => req.id === selectedReq)
               ?.subReq?.map((subReq) => (
-                <Box key={subReq.id}>
+                <Box key={subReq.id} >
                   <ListItem
                     component="button"
                     onClick={() => handleSubReqToggle(String(subReq.id))}
@@ -182,7 +182,7 @@ const DeviceAssessment = () => {
                   </Collapse>
                 </Box>
               )) ?? []}
-          </Box>
+          
         </div>
       </div>
       <div className={styles.controlDataContainer}>

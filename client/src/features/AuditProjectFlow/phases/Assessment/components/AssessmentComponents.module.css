@@ -4,7 +4,7 @@
   background: #fff;
   font-size: 12px;
   border-radius: 15px 15px 0px 0px;
-  position: absolute;
+  position: relative;
   width: 100%;
   bottom: 0;
   z-index: 10;
@@ -182,7 +182,7 @@
   background-color: white !important;
   padding: 2% !important; 
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.25) !important;
-  z-index: 1000 !important;
+  z-index: 1001 !important;
 }
 
 /*end  */
@@ -226,6 +226,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap:10px;
+  height: 100%;
 }
 
 .reqBodyHeader{
@@ -299,7 +301,6 @@
 
 .controlListContainer{
   width:180px;
-  padding:3px
 }
 
 .controlDataContainer{
@@ -312,7 +313,7 @@
   display: flex;
   justify-content: space-between;
   border-radius: 15px;
-  z-index: 1001;
+  z-index: 999;
   height: 60px;
   position: relative;
 }
@@ -392,7 +393,7 @@
 
 .stakeholderHeader{
   display:flex;
-  z-index: 1002;
+  z-index: 1000;
   height: 60px;
   width: 100%;
 }
@@ -428,12 +429,16 @@
   margin-top: -12px;
 }
 
-.stakeholderSidebar {
-  width: 280px;
-  background-color: #ffffff;
-  border-right: 1px solid #e0e0e0;
-  overflow-y: auto;
-  padding: 16px;
+.stakeholderSidebar{
+  width: 180px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: relative;
+  border: 0px;
+  z-index: 998;
+  background-color: #f4f4f4;
+  overflow: hidden;
+  padding: 0.5rem;
 }
 
 .stakeholderSidebar button {

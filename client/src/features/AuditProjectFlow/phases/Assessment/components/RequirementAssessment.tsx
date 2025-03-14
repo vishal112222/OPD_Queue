@@ -113,7 +113,7 @@ const RequirementAssessment = () => {
       {/* Content Area */}
       <Box className={style.reqContentArea}>
         {/* Sidebar */}
-        <div className={style.controlListContainer}>
+        <div className={style.stakeholderSidebar}>
           {reqConfig
             .find((req) => req.id === selectedReq)
             ?.subReq?.map((subReq) => (

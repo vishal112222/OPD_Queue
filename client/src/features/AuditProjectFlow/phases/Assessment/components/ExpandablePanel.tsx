@@ -76,7 +76,9 @@ const ExpandablePanel = () => {
   };
 
   return (
-    <div className={style.expandablePanel} style={{ height: `${height}px` }}>
+    <div className={style.expandablePanel} 
+    style={{ height: `${height}px` }}
+    >
       <div className={style.panelHeader}>
         <Button
           variant="outlined"
