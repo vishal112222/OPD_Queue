@@ -1,4 +1,3 @@
-// import "./ResizableLayout.css";
 import {
   List,
   ListItem,
@@ -6,6 +5,7 @@ import {
   Typography,
   Collapse,
   Select,
+  SelectChangeEvent,
   OutlinedInput,
   InputAdornment,
   FormControl,
@@ -23,7 +23,6 @@ import styles from "./AssessmentComponents.module.css";
 
 const DeviceAssessment = () => {
   const {
-    drawerOpen,
     sidebarOpen,
     selectedReq,
     selectedControl,
@@ -32,7 +31,7 @@ const DeviceAssessment = () => {
     handleSubReqToggle,
     handleControlClick,
     setDrawerOpen,
-    PhaseType,
+    phaseType,
     setPhaseType,
   } = useAssessment();
 
@@ -101,7 +100,7 @@ const DeviceAssessment = () => {
     },
   ];
 
-  const handleChange = (setter: any) => (event: any) => {
+  const handleChange = (setter: (value: string) => void) => (event: SelectChangeEvent<string>) => {
     setter(event.target.value);
   };
   return (
@@ -112,7 +111,7 @@ const DeviceAssessment = () => {
       <div>
         <FormControl variant="outlined" className={styles.formControl}>
           <Select
-            value={PhaseType}
+            value={phaseType}
             onChange={handleChange(setPhaseType)}
             labelId="phase-select-label"
             id="phase-select"
@@ -149,11 +148,11 @@ const DeviceAssessment = () => {
           <Box className={styles.controlListContainer}>
             {deviceConfig
               .find((req) => req.id === selectedReq)
-              .subReq.map((subReq) => (
+              ?.subReq?.map((subReq) => (
                 <Box key={subReq.id}>
                   <ListItem
-                    button
-                    onClick={() => handleSubReqToggle(subReq.id)}
+                    component="button"
+                    onClick={() => handleSubReqToggle(String(subReq.id))}
                   >
                     <Typography variant="body2">
                       {subReq.title}
@@ -170,7 +169,7 @@ const DeviceAssessment = () => {
                     <List component="div" disablePadding>
                       {subReq.controls.map((control) => (
                         <ListItem
-                          button
+                          component="button"
                           key={control.id}
                           onClick={() => handleControlClick(control)}
                         >
@@ -182,7 +181,7 @@ const DeviceAssessment = () => {
                     </List>
                   </Collapse>
                 </Box>
-              ))}
+              )) ?? []}
           </Box>
         </div>
       </div>
@@ -225,13 +224,7 @@ const DeviceAssessment = () => {
                 <AssessmentTable data={data} />
               </Box>
               <Box className={styles.expandablePanelContainer}>
-                <ExpandablePanel
-                  selectedDeviceName={
-                    selectedControl
-                      ? selectedControl.deviceName
-                      : "No device selected"
-                  }
-                />
+                <ExpandablePanel />
               </Box>
             </Box>
             <div className={styles.rightDrawer} >
@@ -239,11 +232,7 @@ const DeviceAssessment = () => {
                className={styles.arrowLeftIcon}
                 onClick={() => setDrawerOpen(true)}
               />
-              <AssessmentDrawer
-                open={drawerOpen}
-                onClose={() => setDrawerOpen(false)}
-                seletedSubReq={JSON.stringify(selectedControl, null, 2)}
-              />
+              <AssessmentDrawer />
             </div>
           </div>
       </div>

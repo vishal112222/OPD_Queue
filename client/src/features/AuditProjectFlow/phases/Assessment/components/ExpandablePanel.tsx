@@ -1,17 +1,26 @@
-import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import style from "./AssessmentComponents.module.css";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import { Box, Button, Typography } from "@mui/material";
 import Evidence from "./Evidence";
+import {
+  toggleExpandablePanel,
+  setSelectedExpandableButton,
+  selectExpandablePanelState,
+} from "../../../../../redux/assessmentSlice";
 
 const ExpandablePanel = () => {
-  const [height, setHeight] = useState(250);
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [selectedButton, setSelectedButton] = useState("Details");
+  const dispatch = useDispatch();
+  const { height, isExpanded, selectedButton } = useSelector(
+    selectExpandablePanelState
+  );
 
   const toggleHeight = () => {
-    setHeight(isExpanded ? 250 : (window.innerHeight * 3) / 4);
-    setIsExpanded(!isExpanded);
+    dispatch(toggleExpandablePanel());
+  };
+
+  const handleButtonSelect = (buttonName: string) => {
+    dispatch(setSelectedExpandableButton(buttonName));
   };
 
   const renderContent = () => {
@@ -67,40 +76,45 @@ const ExpandablePanel = () => {
   };
 
   return (
-    <div
-      className={style.expandablePanel}
-      style={{ height: `${height}px` }}
-    >
+    <div className={style.expandablePanel} style={{ height: `${height}px` }}>
       <div className={style.panelHeader}>
         <Button
           variant="outlined"
-          className={`${style.button} ${selectedButton === "Evidence" ? style.active : ""}`}
-          onClick={() => setSelectedButton("Evidence")}
+          className={`${style.button} ${
+            selectedButton === "Evidence" ? style.active : ""
+          }`}
+          onClick={() => handleButtonSelect("Evidence")}
         >
           Evidence
         </Button>
         <Button
-          className={`${style.button} ${selectedButton === "QSA Comment" ? style.active : ""}`}
-          onClick={() => setSelectedButton("QSA Comment")}
+          className={`${style.button} ${
+            selectedButton === "QSA Comment" ? style.active : ""
+          }`}
+          onClick={() => handleButtonSelect("QSA Comment")}
         >
           QSA Comment
         </Button>
         <Button
-          className={`${style.button} ${selectedButton === "Message History" ? style.active : ""}`}
-          onClick={() => setSelectedButton("Message History")}
+          className={`${style.button} ${
+            selectedButton === "Message History" ? style.active : ""
+          }`}
+          onClick={() => handleButtonSelect("Message History")}
         >
           Message History
         </Button>
         <Button
-          className={`${style.button} ${selectedButton === "All assessment Questions" ? style.active : ""}`}
-          onClick={() => setSelectedButton("All assessment Questions")}
+          className={`${style.button} ${
+            selectedButton === "All assessment Questions" ? style.active : ""
+          }`}
+          onClick={() => handleButtonSelect("All assessment Questions")}
         >
           All assessment Questions
         </Button>
         <OpenInFullIcon
           className={style.expandIcon}
           onClick={toggleHeight}
-          title={isExpanded ? "Collapse Panel" : "Expand Panel"}
+          titleAccess={isExpanded ? "Collapse Panel" : "Expand Panel"}
         />
       </div>
       <div className={style.panelContent}>{renderContent()}</div>

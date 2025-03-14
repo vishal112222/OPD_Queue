@@ -9,7 +9,7 @@ interface Comment {
 interface ModalData {
   id: string;
   content: string;
-  comments: Comment[]; 
+  comments: Comment[];
 }
 
 interface RowData {
@@ -27,6 +27,15 @@ interface AssessmentState {
   selectedOptions: Record<string, boolean>;
   selectedRow: RowData | null;
   selectedDeviceName: string;
+  selectedReq: number;
+  selectedControl: any | null;
+  openSubReq: Record<string, boolean>;
+  sidebarOpen: boolean;
+  drawerOpen: boolean;
+  phaseType: string;
+  expandablePanelHeight: number;
+  isExpandablePanelExpanded: boolean;
+  selectedExpandableButton: string;
 }
 
 const initialState: AssessmentState = {
@@ -39,71 +48,118 @@ const initialState: AssessmentState = {
   selectedOptions: {},
   selectedRow: null,
   selectedDeviceName: "",
+  selectedReq: 1,
+  selectedControl: null,
+  openSubReq: {},
+  sidebarOpen: true,
+  drawerOpen: false,
+  phaseType: "",
+  expandablePanelHeight: 250,
+  isExpandablePanelExpanded: false,
+  selectedExpandableButton: "Details"
 };
 
 const assessmentSlice = createSlice({
-    name: "assessment",
-    initialState,
-    reducers: {
-      setSortBy: (state, action: PayloadAction<string>) => {
-        state.sortBy = action.payload;
-      },
-      setRequirementData: (state, action: PayloadAction<string>) => {
-        state.requirementData = action.payload;
-      },
-      setStakeholderData: (state, action: PayloadAction<string>) => {
-        state.stakeholderData = action.payload;
-      },
-      setDeviceData: (state, action: PayloadAction<string>) => {
-        state.deviceData = action.payload;
-      },
-      setModalData: (state, action: PayloadAction<ModalData | null>) => {
-        state.modalData = action.payload;
-      },
-      setNewComment: (state, action: PayloadAction<string>) => {
-        state.newComment = action.payload;
-      },
-      addComment: (state) => {
-        if (state.modalData && state.newComment) {
-          state.modalData.comments.push({
-            Date: new Date().toISOString().split("T")[0],
-            Comment: state.newComment,
-          });
-          state.newComment = "";
-        }
-      },
-      setSelectedOptions: (
-        state,
-        action: PayloadAction<{ key: string; value: string }>
-      ) => {
-        state.selectedOptions[action.payload.key] = action.payload.value;
-      },
-      setSelectedRow: (
-        state,
-        action: PayloadAction<{ row: string; deviceName: string }>
-      ) => {
-        state.selectedRow = { id: action.payload.row, name: action.payload.deviceName };
-        state.selectedDeviceName = action.payload.deviceName;
-      },
+  name: "assessment",
+  initialState,
+  reducers: {
+    setSortBy: (state, action: PayloadAction<string>) => {
+      state.sortBy = action.payload;
     },
-  });
-  
-  export const {
-    setSortBy,
-    setRequirementData,
-    setStakeholderData,
-    setDeviceData,
-    setModalData,
-    setNewComment,
-    addComment,
-    setSelectedOptions,
-    setSelectedRow,
-  } = assessmentSlice.actions;
+    setRequirementData: (state, action: PayloadAction<string>) => {
+      state.requirementData = action.payload;
+    },
+    setStakeholderData: (state, action: PayloadAction<string>) => {
+      state.stakeholderData = action.payload;
+    },
+    setDeviceData: (state, action: PayloadAction<string>) => {
+      state.deviceData = action.payload;
+    },
+    setModalData: (state, action: PayloadAction<ModalData | null>) => {
+      state.modalData = action.payload;
+    },
+    setNewComment: (state, action: PayloadAction<string>) => {
+      state.newComment = action.payload;
+    },
+    addComment: (state) => {
+      if (state.modalData && state.newComment) {
+        state.modalData.comments.push({
+          Date: new Date().toISOString().split("T")[0],
+          Comment: state.newComment,
+        });
+        state.newComment = "";
+      }
+    },
+    setSelectedOptions: (state, action: PayloadAction<{ key: string; value: boolean }>) => {
+      state.selectedOptions[action.payload.key] = action.payload.value;
+    },
+    setSelectedRow: (state, action: PayloadAction<{ row: string; deviceName: string }>) => {
+      state.selectedRow = { id: action.payload.row, name: action.payload.deviceName };
+      state.selectedDeviceName = action.payload.deviceName;
+    },
+    setSelectedReq: (state, action: PayloadAction<number>) => {
+      state.selectedReq = action.payload;
+    },
+    setSelectedControl: (state, action: PayloadAction<any>) => {
+      state.selectedControl = action.payload;
+    },
+    toggleSubReq: (state, action: PayloadAction<string>) => {
+      state.openSubReq[action.payload] = !state.openSubReq[action.payload];
+    },
+    setSidebarOpen: (state, action: PayloadAction<boolean>) => {
+      state.sidebarOpen = action.payload;
+    },
+    setDrawerOpen: (state, action: PayloadAction<boolean>) => {
+      state.drawerOpen = action.payload;
+    },
+    setPhaseType: (state, action: PayloadAction<string>) => {
+      state.phaseType = action.payload;
+    },
+    toggleExpandablePanel: (state) => {
+      state.isExpandablePanelExpanded = !state.isExpandablePanelExpanded;
+      state.expandablePanelHeight = state.isExpandablePanelExpanded ? (window.innerHeight * 3) / 4 : 250;
+    },
+    setSelectedExpandableButton: (state, action: PayloadAction<string>) => {
+      state.selectedExpandableButton = action.payload;
+    }
+  },
+});
 
-  
+export const {
+  setSortBy,
+  setRequirementData,
+  setStakeholderData,
+  setDeviceData,
+  setModalData,
+  setNewComment,
+  addComment,
+  setSelectedOptions,
+  setSelectedRow,
+  setSelectedReq,
+  setSelectedControl,
+  toggleSubReq,
+  setSidebarOpen,
+  setDrawerOpen,
+  setPhaseType,
+  toggleExpandablePanel,
+  setSelectedExpandableButton
+} = assessmentSlice.actions;
+
 export const selectSortBy = (state: RootState) => state.assessment.sortBy;
 export const selectRequirementData = (state: RootState) => state.assessment.requirementData;
 export const selectStakeholderData = (state: RootState) => state.assessment.stakeholderData;
 export const selectDeviceData = (state: RootState) => state.assessment.deviceData;
+export const selectModalData = (state: RootState) => state.assessment.modalData;
+export const selectSelectedReq = (state: RootState) => state.assessment.selectedReq;
+export const selectSelectedControl = (state: RootState) => state.assessment.selectedControl;
+export const selectOpenSubReq = (state: RootState) => state.assessment.openSubReq;
+export const selectSidebarOpen = (state: RootState) => state.assessment.sidebarOpen;
+export const selectDrawerOpen = (state: RootState) => state.assessment.drawerOpen;
+export const selectPhaseType = (state: RootState) => state.assessment.phaseType;
+export const selectExpandablePanelState = (state: RootState) => ({
+  height: state.assessment.expandablePanelHeight,
+  isExpanded: state.assessment.isExpandablePanelExpanded,
+  selectedButton: state.assessment.selectedExpandableButton
+});
 
 export default assessmentSlice.reducer;

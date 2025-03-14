@@ -1,12 +1,4 @@
-import {
-  Button,
-  Drawer,
-  List,
-  ListItem,
-  Box,
-  Typography,
-  Collapse,
-} from "@mui/material";
+import { List, ListItem, Box, Typography, Collapse } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
 import stakeholderConfig from "../configFiles/stakeholderConfig";
@@ -18,7 +10,6 @@ import styles from "./AssessmentComponents.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 const StakeholderAssessment = () => {
   const {
-    drawerOpen,
     selectedReq,
     selectedControl,
     setSelectedReq,
@@ -122,9 +113,12 @@ const StakeholderAssessment = () => {
         <div className={styles.stakeholderSidebar}>
           {stakeholderConfig
             .find((req) => req.id === selectedReq)
-            .subReq.map((subReq) => (
+            ?.subReq?.map((subReq) => (
               <Box key={subReq.id}>
-                <ListItem button onClick={() => handleSubReqToggle(subReq.id)}>
+                <ListItem
+                  component="button"
+                  onClick={() => handleSubReqToggle(String(subReq.id))}
+                >
                   <Typography variant="body2">{subReq.title}</Typography>
 
                   {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
@@ -138,7 +132,7 @@ const StakeholderAssessment = () => {
                   <List component="div" disablePadding>
                     {subReq.controls.map((control) => (
                       <ListItem
-                        button
+                        component="button"
                         key={control.id}
                         sx={{ pl: 4 }}
                         onClick={() => handleControlClick(control)}
@@ -164,19 +158,13 @@ const StakeholderAssessment = () => {
                   </Typography>
                 )}
               </Box>
-            <PrimaryButton>Send Gap Report</PrimaryButton>
+              <PrimaryButton>Send Gap Report</PrimaryButton>
             </Box>
             <AssessmentTable data={data} />
 
             {/* Right Panel - Expandable Panel */}
             <Box className={styles.expandablePanelContainer}>
-              <ExpandablePanel
-                selectedDeviceName={
-                  selectedControl
-                    ? selectedControl.deviceName
-                    : "No device selected"
-                }
-              />
+              <ExpandablePanel />
             </Box>
           </Box>
           <div className={styles.stakeholderRightSidebar}>
@@ -184,11 +172,7 @@ const StakeholderAssessment = () => {
               className={styles.arrowLeftIcon}
               onClick={() => setDrawerOpen(true)}
             />
-            <AssessmentDrawer
-              open={drawerOpen}
-              onClose={() => setDrawerOpen(false)}
-              seletedSubReq={JSON.stringify(selectedControl, null, 2)}
-            />
+            <AssessmentDrawer />
           </div>
         </div>
       </Box>

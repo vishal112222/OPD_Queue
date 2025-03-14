@@ -20,10 +20,33 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   setNewComment,
   setSelectedRow,
+  addComment,
 } from "../../../../../redux/assessmentSlice";
 import useAssessment from "../useAssessmentView";
+import { RootState } from "../../../../../redux/store";
 
-const renderRadioButtons = (rowIndex, refIndex, selectedOption, setOption) => {
+interface DeviceReference {
+  DeviceName: string;
+  AssessmentQuestion: string;
+  ClientResponse: string;
+  QuestionFinding: string;
+  ResponseReason: string;
+}
+
+interface Comment {
+  Date: string;
+  Comment: string;
+}
+
+interface AssessmentData {
+  DeviceType: string;
+  Questionnaire: string;
+  Stakeholder: string;
+  DeviceReference: DeviceReference[];
+  Comments: Comment[];
+}
+
+const renderRadioButtons = (rowIndex: number, refIndex: number, selectedOption: string, setOption: (option: string) => void) => {
   const options = ["In Place", "Not in Place", "Not tested", "Not Applicable"];
   return (
     <Box className={style.AssessmentTableRenderRadioButtonsCantainor}>
@@ -44,12 +67,12 @@ const renderRadioButtons = (rowIndex, refIndex, selectedOption, setOption) => {
   );
 };
 
-const AssessmentTable = ({ data = [] }) => {
+const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
   const { openModal, handleOptionChange, handleRowClick, closeModal } =
     useAssessment();
   const dispatch = useDispatch();
-  const { modalData, newComment, selectedOptions, selectedRow, addComment } =
-    useSelector((state) => state.assessment);
+  const { modalData, newComment, selectedOptions, selectedRow } =
+    useSelector((state: RootState) => state.assessment);
 
   useEffect(() => {
     if (data.length > 0 && data[0].DeviceReference.length > 0) {
@@ -97,7 +120,7 @@ const AssessmentTable = ({ data = [] }) => {
                     key={`${rowIndex}-${refIndex}`}
                     sx={{
                       backgroundColor:
-                        selectedRow === `${rowIndex}-${refIndex}`
+                        selectedRow?.id === `${rowIndex}-${refIndex}`
                           ? "#f0f8ff"
                           : "transparent",
                       cursor: "pointer",
@@ -161,7 +184,7 @@ const AssessmentTable = ({ data = [] }) => {
                           }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            openModal(item.Comments, rowIndex);
+                            openModal(item.Comments, String(rowIndex));
                           }}
                         >
                           Add Comment 📝
@@ -181,10 +204,9 @@ const AssessmentTable = ({ data = [] }) => {
                       {renderRadioButtons(
                         rowIndex,
                         refIndex,
-                        selectedOptions[`${rowIndex}-${refIndex}`] ||
-                          ref.QuestionFinding,
+                        selectedOptions[`${rowIndex}-${refIndex}`] ? "In Place" : ref.QuestionFinding,
                         (newOption) =>
-                          handleOptionChange(rowIndex, refIndex, newOption)
+                          handleOptionChange(String(rowIndex), String(refIndex), newOption)
                       )}
                       <Box
                         sx={{
@@ -242,7 +264,7 @@ const AssessmentTable = ({ data = [] }) => {
           </List>
           <textarea
             value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
+            onChange={(e) => dispatch(setNewComment(e.target.value))}
             placeholder="Add a comment"
             style={{ width: "100%", height: "50px", marginTop: "10px" }}
           />
@@ -253,7 +275,7 @@ const AssessmentTable = ({ data = [] }) => {
               justifyContent: "flex-end",
             }}
           >
-            <Button onClick={addComment} style={{ marginRight: "10px" }}>
+            <Button onClick={() => dispatch(addComment())} style={{ marginRight: "10px" }}>
               Add Comment
             </Button>
             <Button onClick={closeModal}>Close</Button>

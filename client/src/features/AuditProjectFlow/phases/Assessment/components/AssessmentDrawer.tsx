@@ -1,4 +1,4 @@
-
+import { useDispatch, useSelector } from "react-redux";
 import {
   Drawer,
   Box,
@@ -12,15 +12,29 @@ import {
   Divider,
 } from "@mui/material";
 import styles from "./AssessmentComponents.module.css";
+import { 
+  selectDrawerOpen, 
+  selectSelectedControl,
+  setDrawerOpen 
+} from "../../../../../redux/assessmentSlice";
 
-const AssessmentDrawer = ({ open, onClose, selectedSubReq }) => {
+const AssessmentDrawer = () => {
+  const dispatch = useDispatch();
+  const open = useSelector(selectDrawerOpen);
+  const selectedControl = useSelector(selectSelectedControl);
+
+  const handleClose = () => {
+    dispatch(setDrawerOpen(false));
+  };
+
   return (
-    <Drawer anchor="right" open={open} onClose={onClose}>
+    <Drawer anchor="right" open={open} onClose={handleClose}>
       <Box className={styles.drawerContainer}>
         <Typography variant="h6">Control assessment findings</Typography>
-        <Typography variant="subtitle2">{selectedSubReq}</Typography>
+        <Typography variant="subtitle2">
+          {selectedControl ? JSON.stringify(selectedControl, null, 2) : "No control selected"}
+        </Typography>
 
-        
         <RadioGroup row className={styles.radioGroup}>
           {[
             { value: "not-in-place", label: "In Place" },

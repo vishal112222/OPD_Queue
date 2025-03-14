@@ -96,11 +96,7 @@ const Evidence: React.FC = () => {
                     selectedDocument.id === doc.id ? "#e0e0e0" : "transparent",
                   cursor: "pointer",
                 }}
-                onClick={() =>
-                  handleDocumentChange({
-                    target: { value: doc.id },
-                  } as React.ChangeEvent<HTMLInputElement>)
-                }
+                onClick={() => setSelectedDocument(doc)}
               >
                 <input
                   type="radio"

@@ -9,7 +9,6 @@ import useAssessment from "../useAssessmentView";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 const RequirementAssessment = () => {
   const {
-    drawerOpen,
     selectedReq,
     selectedControl,
     setSelectedReq,
@@ -117,9 +116,9 @@ const RequirementAssessment = () => {
         <div className={style.controlListContainer}>
           {reqConfig
             .find((req) => req.id === selectedReq)
-            .subReq.map((subReq) => (
+            ?.subReq?.map((subReq) => (
               <Box key={subReq.id}>
-                <ListItem button onClick={() => handleSubReqToggle(subReq.id)}>
+                <ListItem component="button" onClick={() => handleSubReqToggle(String(subReq.id))}>
                   <Typography variant="body2">{subReq.title}</Typography>
 
                   {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
@@ -133,7 +132,7 @@ const RequirementAssessment = () => {
                   <List component="div" disablePadding>
                     {subReq.controls.map((control) => (
                       <ListItem
-                        button
+                        component="button"
                         key={control.id}
                         sx={{ pl: 4 }}
                         onClick={() => handleControlClick(control)}
@@ -144,7 +143,7 @@ const RequirementAssessment = () => {
                   </List>
                 </Collapse>
               </Box>
-            ))}
+            )) ?? []}
         </div>
         <div className={style.reqControlDataContainer}>
           <div className={style.reqResizeableLayout}>
@@ -168,13 +167,7 @@ const RequirementAssessment = () => {
 
             {/* Right Panel - Expandable Panel */}
             <Box className={style.expandablePanelContainer}>
-              <ExpandablePanel
-                selectedDeviceName={
-                  selectedControl
-                    ? selectedControl.deviceName
-                    : "No device selected"
-                }
-              />
+              <ExpandablePanel />
             </Box>
           </div>
           <div className={style.reqRightSidebar}>
@@ -182,11 +175,7 @@ const RequirementAssessment = () => {
               className={style.arrowLeftIcon}
               onClick={() => setDrawerOpen(true)}
             />
-            <AssessmentDrawer
-              open={drawerOpen}
-              onClose={() => setDrawerOpen(false)}
-              seletedSubReq={JSON.stringify(selectedControl, null, 2)}
-            />
+            <AssessmentDrawer />
           </div>
         </div>
       </Box>

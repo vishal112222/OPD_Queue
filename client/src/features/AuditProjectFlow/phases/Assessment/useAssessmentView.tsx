@@ -4,17 +4,40 @@ import {
   setRequirementData,
   setStakeholderData,
   setDeviceData,
+  setModalData,
+  setSelectedReq,
+  setSelectedControl,
+  toggleSubReq,
+  setSidebarOpen,
+  setDrawerOpen,
+  setPhaseType,
   selectSortBy,
   selectRequirementData,
   selectStakeholderData,
   selectDeviceData,
+  selectSelectedReq,
+  selectSelectedControl,
+  selectOpenSubReq,
+  selectSidebarOpen,
+  selectDrawerOpen,
+  selectPhaseType,
   setSelectedOptions,
   setSelectedRow,
-  setModalData,
 } from "../../../../redux/assessmentSlice";
 import { AppDispatch } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
-import { useState } from "react";
+
+interface Comment {
+  Date: string;
+  Comment: string;
+}
+
+interface Control {
+  id: number;
+  title: string;
+  deviceName?: string;
+}
+
 const useAssessment = () => {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -22,100 +45,68 @@ const useAssessment = () => {
   const requirementData = useSelector(selectRequirementData);
   const stakeholderData = useSelector(selectStakeholderData);
   const deviceData = useSelector(selectDeviceData);
-  const [selectedReq, setSelectedReq] = useState(1);
-  const [selectedControl, setSelectedControl] = useState(null);
-  const [openSubReq, setOpenSubReq] = useState({});
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [PhaseType, setPhaseType] = useState("");
+  const selectedReq = useSelector(selectSelectedReq);
+  const selectedControl = useSelector(selectSelectedControl);
+  const openSubReq = useSelector(selectOpenSubReq);
+  const sidebarOpen = useSelector(selectSidebarOpen);
+  const drawerOpen = useSelector(selectDrawerOpen);
+  const phaseType = useSelector(selectPhaseType);
 
-  const handleSubReqToggle = (subReqId) => {
-    setOpenSubReq((prev) => ({
-      ...prev,
-      [subReqId]: !prev[subReqId],
-    }));
+  const handleSubReqToggle = (subReqId: string) => {
+    dispatch(toggleSubReq(subReqId));
   };
 
-  const handleControlClick = (control) => {
-    setSelectedControl(control);
+  const handleControlClick = (control: Control) => {
+    dispatch(setSelectedControl(control));
   };
 
-  const toggleDrawer = (isOpen) => {
-    setDrawerOpen(isOpen);
+  const toggleDrawer = (isOpen: boolean) => {
+    dispatch(setDrawerOpen(isOpen));
   };
 
-  const changeSortBy = (value: string) => {
-    dispatch(setSortBy(value));
+  const openModal = (comments: Comment[], rowIndex: string) => {
+    dispatch(setModalData({ id: rowIndex, content: "Comment Section", comments }));
   };
 
-  const updateRequirementData = (data: string) => {
-    dispatch(setRequirementData(data));
-  };
-
-  const updateStakeholderData = (data: string) => {
-    dispatch(setStakeholderData(data));
-  };
-
-  const updateDeviceData = (data: string) => {
-    dispatch(setDeviceData(data));
-  };
-  const openModal = (comments, rowIndex) => {
-    dispatch(
-      setModalData({ id: `${rowIndex}`, content: "Comment Section", comments })
-    );
-  };
-
-  const handleOptionChange = (rowIndex, refIndex, newOption) => {
-    dispatch(
-      setSelectedOptions({ key: `${rowIndex}-${refIndex}`, value: newOption })
-    );
-  };
-
-  const handleRowClick = (deviceName, rowIndex) => {
-    dispatch(setSelectedRow({ row: rowIndex, deviceName }));
-  };
   const closeModal = () => {
-    dispatch(setModalData({ id: "", content: "", comments: [] }));
+    dispatch(setModalData(null));
   };
-  const addComment = (rowIndex, newComment) => {
-    dispatch(
-      setModalData({
-        id: `${rowIndex}`,
-        content: "Comment Section",
-        comments: [...(modalData?.comments || []), newComment],
-      })
-    );
+
+  const handleOptionChange = (rowIndex: string, refIndex: string, newOption: string) => {
+    dispatch(setSelectedOptions({ key: `${rowIndex}-${refIndex}`, value: newOption === "In Place" }));
+  };
+
+  const handleRowClick = (deviceName: string, rowIndex: string) => {
+    dispatch(setSelectedRow({ row: rowIndex, deviceName }));
   };
 
   return {
     sortBy,
-    changeSortBy,
+    changeSortBy: (value: string) => dispatch(setSortBy(value)),
     requirementData,
-    updateRequirementData,
+    updateRequirementData: (data: string) => dispatch(setRequirementData(data)),
     stakeholderData,
-    updateStakeholderData,
+    updateStakeholderData: (data: string) => dispatch(setStakeholderData(data)),
     deviceData,
-    updateDeviceData,
+    updateDeviceData: (data: string) => dispatch(setDeviceData(data)),
     selectedReq,
-    setSelectedReq,
+    setSelectedReq: (id: number) => dispatch(setSelectedReq(id)),
     selectedControl,
-    setSelectedControl,
     openSubReq,
     handleSubReqToggle,
     handleControlClick,
     sidebarOpen,
-    setSidebarOpen,
+    setSidebarOpen: (open: boolean) => dispatch(setSidebarOpen(open)),
     drawerOpen,
     toggleDrawer,
-    setDrawerOpen,
+    setDrawerOpen: (open: boolean) => dispatch(setDrawerOpen(open)),
     reqConfig,
+    phaseType,
+    setPhaseType: (type: string) => dispatch(setPhaseType(type)),
     openModal,
+    closeModal,
     handleOptionChange,
     handleRowClick,
-    PhaseType,
-    setPhaseType,
-    closeModal,
-    addComment,
   };
 };
 
