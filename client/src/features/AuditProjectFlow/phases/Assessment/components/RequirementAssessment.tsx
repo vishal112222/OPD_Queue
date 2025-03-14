@@ -1,12 +1,5 @@
 import style from "./AssessmentComponents.module.css";
-import {
-
-  List,
-  ListItem,
-  Box,
-  Typography,
-  Collapse,
-} from "@mui/material";
+import { List, ListItem, Box, Typography, Collapse } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
 import AssessmentTable from "./AssessmentTable";
@@ -14,7 +7,6 @@ import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
-import reqConfig from "../configFiles/reqConfig";
 const RequirementAssessment = () => {
   const {
     drawerOpen,
@@ -25,6 +17,7 @@ const RequirementAssessment = () => {
     handleSubReqToggle,
     handleControlClick,
     setDrawerOpen,
+    reqConfig,
   } = useAssessment();
 
   const data = [
@@ -124,7 +117,7 @@ const RequirementAssessment = () => {
         <div className={style.controlListContainer}>
           {reqConfig
             .find((req) => req.id === selectedReq)
-            .subReq?.map((subReq) => (
+            .subReq.map((subReq) => (
               <Box key={subReq.id}>
                 <ListItem button onClick={() => handleSubReqToggle(subReq.id)}>
                   <Typography variant="body2">{subReq.title}</Typography>
@@ -153,11 +146,8 @@ const RequirementAssessment = () => {
               </Box>
             ))}
         </div>
-
-        {/* Main Content Area */}
         <div className={style.reqControlDataContainer}>
           <div className={style.reqResizeableLayout}>
-            {/* Left Panel - Assessment Table */}
             <Box>
               <Box className={style.reqBodyTopSection}>
                 <Box>
@@ -175,6 +165,8 @@ const RequirementAssessment = () => {
               </Box>
               <AssessmentTable data={data} />
             </Box>
+
+            {/* Right Panel - Expandable Panel */}
             <Box className={style.expandablePanelContainer}>
               <ExpandablePanel
                 selectedDeviceName={
