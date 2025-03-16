@@ -23,7 +23,7 @@ const AssessmentView = () => {
       <AppBar
         position="static"
         elevation={0}
-        sx={{ bgcolor: "white", color: "black", padding: 1 }}
+        sx={{ bgcolor: "white", color: "black"}}
       >
         <Toolbar
           sx={{

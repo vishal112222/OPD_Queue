@@ -87,7 +87,7 @@ const RequirementAssessment = () => {
   return (
     <Box className={style.reqContainer}>
       {/* Header */}
-      <Box position="relative" sx={{ zIndex: 1001, height: "60px" }}>
+      <Box position="relative">
         <div className={style.reqHeader}>
           {reqConfig.map((req) => (
             <div

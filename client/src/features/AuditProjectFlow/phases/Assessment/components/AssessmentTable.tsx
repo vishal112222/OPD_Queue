@@ -60,7 +60,6 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
   const tableData = data.flatMap((item, rowIndex) => {
     // Create a group identifier for this group of rows
     const groupId = `group-${rowIndex}`;
-
     return item.DeviceReference.map((ref, refIndex) => ({
       id: `${rowIndex}-${refIndex}`,
       groupId,
@@ -79,25 +78,22 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
   });
 
   // Function to process and merge rows for the same device type
-  const processTableData = (data:any) => {
+  const processTableData = (data: any) => {
     // Track already processed groups
     const processedGroups = new Set();
-
-    return data.map((row:any) => {
+    return data.map((row: any) => {
       if (!row.isFirstInGroup || processedGroups.has(row.groupId)) {
         return {
           ...row,
           // For non-first rows, hide the group data
-          _deviceType: "", 
+          _deviceType: "",
           _questionnaire: "",
           _stakeholder: "",
           _addComment: false,
         };
       }
-
       // Mark this group as processed
       processedGroups.add(row.groupId);
-
       return {
         ...row,
         // For first row, show group data
@@ -126,34 +122,10 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
       selectedOptions[`${rowIndex}-${refIndex}`] || questionFinding;
 
     return (
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          width: "100%",
-          flex: 1,
-        }}
-      >
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            width: "100%",
-            marginBottom: "1rem",
-            height: "auto",
-          }}
-        >
+      <Box className={style.radioButtonsContainer}>
+        <Box className={style.radioOptionsContainer}>
           {options.map((option) => (
-            <label
-              key={option}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                margin: "0 2px",
-              }}
-            >
+            <label key={option} className={style.radioOptionLabel}>
               <input
                 type="radio"
                 name={`questionFinding-${rowIndex}-${refIndex}`}
@@ -163,51 +135,20 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
                 }
                 onClick={(e) => e.stopPropagation()}
               />
-              <Typography
-                sx={{
-                  fontSize: "0.6rem",
-                  textAlign: "center",
-                  whiteSpace: "nowrap",
-                }}
-              >
+              <p className={style.radioOptionText}>
                 {option}
-              </Typography>
+              </p>
             </label>
           ))}
         </Box>
         <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            width: "100%",
-            border: "1px solid #4c4c4c",
-            height: "25px",
-            marginTop: "4px",
-            backgroundColor: "#e7e7e7",
-          }}
+          className={style.reasonInputContainer}
           onClick={(e) => e.stopPropagation()}
         >
-          <SubjectIcon sx={{ width: "20px", marginTop: "4px" }} />
+          <SubjectIcon className={style.reasonInputIcon} />
           <Input
             placeholder="Write reason for your finding here..."
-            sx={{
-              textAlign: "left",
-              border: "0px",
-              height: "25px",
-              width: "100%",
-              "& input::placeholder": {
-                fontSize: "12px",
-              },
-              "&:before": {
-                borderBottom: "none",
-              },
-              "&:after": {
-                borderBottom: "none",
-              },
-              "&:hover:not(.Mui-disabled):before": {
-                borderBottom: "none",
-              },
-            }}
+            className={style.reasonInput}
           />
         </Box>
       </Box>
@@ -219,7 +160,7 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
     header: string;
     render?: (value: any, row: any) => JSX.Element | null;
   }
-  
+
   const columns: TableColumn[] = [
     {
       key: "_deviceType", // Use the processed display fields
@@ -231,13 +172,12 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
       render: (value, row) => {
         // Only render content for the first row in each group
         if (!row._addComment) return null;
-
         return (
           <div>
             <Typography
               variant="body1"
               component="strong"
-              sx={{ fontSize: "12px" }}
+              className={style.questionnaireTitle}
             >
               {row.questionnaire}
             </Typography>
@@ -245,7 +185,7 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
             <Typography
               variant="body2"
               component="em"
-              sx={{ fontSize: "12px" }}
+              className={style.stakeholderText}
             >
               {row.stakeholder}
             </Typography>
@@ -253,11 +193,7 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
             <Typography
               variant="body2"
               component="span"
-              sx={{
-                cursor: "pointer",
-                color: "blue",
-                fontSize: "12px",
-              }}
+              className={style.addCommentText}
               onClick={(e) => {
                 e.stopPropagation();
                 openModal(
@@ -310,13 +246,11 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
     if (row.isFirstInGroup) {
       style.borderTop = "4px solid #eaeaea";
     }
-
-    console.log("Row Style for:", row.id, style);
     return style;
   };
 
   return (
-    <div>
+    <div className={style.tableContainer}>
       <EnhancedTable
         columns={columns}
         data={processedData}
@@ -324,11 +258,10 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
         idField="id"
         getRowStyle={getRowStyle}
       />
-
       {modalData && (
-        <Box className={style.modalDataContainer}>
+        <Box className={style.assessmentModalDataContainer}>
           <Typography>Comments</Typography>
-          <List>
+          <List className={style.modalCommentList}>
             {modalData.comments.map((comment, idx) => (
               <ListItem key={idx}>
                 <strong>{comment.Date}:</strong> {comment.Comment}
@@ -339,18 +272,12 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
             value={newComment}
             onChange={(e) => dispatch(setNewComment(e.target.value))}
             placeholder="Add a comment"
-            style={{ width: "100%", height: "50px", marginTop: "10px" }}
+            className={style.commentTextarea}
           />
-          <Box
-            sx={{
-              marginTop: "10px",
-              display: "flex",
-              justifyContent: "flex-end",
-            }}
-          >
+          <Box className={style.modalButtonContainer}>
             <Button
               onClick={() => dispatch(addComment())}
-              style={{ marginRight: "10px" }}
+              className={style.addCommentButton}
             >
               Add Comment
             </Button>
@@ -358,7 +285,7 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
           </Box>
         </Box>
       )}
-      {modalData && <div className={style.TableModal} onClick={closeModal} />}
+      {modalData && <div className={style.assessmentTableModal} onClick={closeModal} />}
     </div>
   );
 };
