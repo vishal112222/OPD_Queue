@@ -76,7 +76,7 @@ const ExpandablePanel = () => {
   };
 
   return (
-    <div className={style.expandablePanel} 
+    <div className={isExpanded ? style.expandablePanel : style.collapsedPanel} 
     style={{ height: `${height}px` }}
     >
       <div className={style.panelHeader}>
