@@ -6,7 +6,7 @@ import { Transactional } from "src/core/decorators/transaction-decorator";
 import { ClientDTO } from "../dto/client.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { UserStatus } from "src/modules/authentication/Constant";
-import { ClientDAO } from "../dao/client.dao";
+import { ClientDAO } from "../dao/Client.dao";
 import { updateClientDTO } from "../dto/updateClient.dto";
 import { ClientServiceInterface } from "./client.interface";
 @Injectable()
