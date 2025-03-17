@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import useAxios from "../api/useAxios";
+import axios from "axios";
+
 interface Client {
     clientId: number;
     clientName: string;
@@ -20,6 +21,8 @@ interface ClientFilter {
     viewMode: "list" | "grid";
     clients: Client[];
     editingClient: Client | null;
+    loading: boolean;
+    error: string | null;
 }
 
 const initialState: ClientFilter = {
@@ -35,23 +38,28 @@ const initialState: ClientFilter = {
         // { id: 3, clientName: "Alice Johnson", clientEmail: "Alice@example.com", clientRole: "Manager", clientStatus: "Active", clientDateJoined: "2022-06-20", clientLastLogin: "2022-08-12", clientPhone: "1234567890", clientAddress: "123 Main St", clientDescription: "Lorem" },
     ],
     editingClient: null,
+    loading: false,
+    error: null
 };
 
 // Async thunk to fetch clients from the API
-export const fetchClients = createAsyncThunk(
-    "clientManagement/fetchClients", // action type
+export const fetchClients = createAsyncThunk<Client[]>(
+    "clientManagement/fetchClients",
     async (_, { rejectWithValue }) => {
-        const axiosInstance = useAxios();
       try {
-        const response = await axiosInstance.get("api/client/all-client", {
+        const response = await axios.get("http://localhost:8000/api/client/all-client", {
           withCredentials: true,
         });
-        return response.data; // Returns the data on success
+        console.log("API Response:", response.data);
+        return response.data;
       } catch (error) {
-        return rejectWithValue(error.message); // Returns error message on failure
-      }
+        if (error instanceof Error) {
+          return rejectWithValue(error.message);
         }
-    );
+        return rejectWithValue('An unknown error occurred');
+      }
+    }
+);
 
 const clientManagementSlice = createSlice({
     name: "clientManagement",
@@ -101,6 +109,22 @@ const clientManagementSlice = createSlice({
             state.clients = state.clients.filter((client) => client.clientId !== action.payload);
         },
     },
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchClients.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(fetchClients.fulfilled, (state, action) => {
+                state.loading = false;
+                state.clients = action.payload;
+                state.error = null;
+            })
+            .addCase(fetchClients.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload as string;
+            });
+    }
 });
 
 // **🔹 Selector Function to Get Filtered Users**

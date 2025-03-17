@@ -37,7 +37,10 @@ const UserFilter = () => {
         {/* Status Filter */}
         <SelectDropdown
           value={status}
-          onChange={(e) => dispatch(setStatusFilter(e.target.value))}
+          onChange={(e) => {
+            console.log('Selected status:', e.target.value);
+            dispatch(setStatusFilter(e.target.value));
+          }}
           options={["Active", "Inactive"]}
           title="Status"
           isMultiple={false}

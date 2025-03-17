@@ -7,6 +7,7 @@ import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
 import {
   deleteClient,
+  fetchClients,
   setCurrentPage,
   setEditingClient,
 } from "../../../redux/clientManagementSlice";
@@ -16,8 +17,8 @@ import {
   openDeleteModal,
 } from "../../../redux/DeleteClientModalSlice";
 import DeleteClientModal from "./DeleteClientModal";
-import { RootState } from "../../../redux/store";
-import useAxios from "../../../api/useAxios";
+import { RootState, AppDispatch } from "../../../redux/store";
+// import useAxios from "../../../api/useAxios";
 
 interface Client {
   clientId: number;
@@ -30,37 +31,36 @@ interface Client {
 }
 
 const ClientMangementListView: React.FC = () => {
-  const dispatch = useDispatch();
-  const axiosInstance = useAxios();
+  const dispatch = useDispatch<AppDispatch>();
+  // const axiosInstance = useAxios();
 
-  const { search, status } = useSelector((state: RootState) => state.clientManagement);
-  const {  totalPages, currentPage, rowsPerPage } =
+  const { search, status, clients, loading, error } = useSelector((state: RootState) => state.clientManagement);
+  const { totalPages, currentPage, rowsPerPage } =
     useClientManagementTable();
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
   );
 
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
-  const [clientData, setClientData] = useState<Client[]>([]);
-
-  const fetchUsers = async () => {
-    try {
-      const response = await axiosInstance.get("api/client/all-client", {
-        withCredentials: true,
-      });
-      console.log("Fetched Users:", response.data);
-      setClientData(response.data); // Store the fetched data in state
-    } catch (error) {
-      console.error("Error fetching users:", error);
-    }
-  };
 
   useEffect(() => {
-    fetchUsers();
-  }, [axiosInstance]);
+    console.log("Dispatching fetchClients");
+    dispatch(fetchClients());
+  }, [dispatch]);
 
+  useEffect(() => {
+    console.log("Current clients state:", clients);
+  }, [clients]);
 
-  const filteredClientData = clientData.filter((client) => {
+  if (loading) {
+    return <div>Loading clients...</div>;
+  }
+
+  if (error) {
+    return <div>Error loading clients: {error}</div>;
+  }
+
+  const filteredClientData = clients.filter((client) => {
     const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = status ? client.status === status : true;
     return matchesSearch && matchesStatus;
@@ -78,9 +78,9 @@ const ClientMangementListView: React.FC = () => {
     dispatch(openEditClientModal());
   };
 
-  const handleDeleteClient = (clientId: number ) => {
+  const handleDeleteClient = (clientId: number) => {
     setSelectedClientId(clientId);
-    dispatch(openDeleteModal(clientId));
+    dispatch(openDeleteModal(true));
   };
 
   const columns = [
@@ -135,7 +135,7 @@ const ClientMangementListView: React.FC = () => {
         columns={columns}
         data={paginatedData}
         showCheckbox={true}
-        idField="id"
+        idField="clientId"
       />
       <Pagination
         currentPage={currentPage}

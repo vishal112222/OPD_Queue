@@ -1,17 +1,14 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../redux/store';
-import { updateField, validateField, setActiveStep, generateCaptcha, togglePasswordVisibility, toggleRepeatPasswordVisibility } from "../../redux/signupSlice";
-import useAxios from '../../api/useAxios';
+import { RootState, AppDispatch } from '../../redux/store';
+import { updateField, validateField, generateCaptcha, togglePasswordVisibility, toggleRepeatPasswordVisibility, signupUser } from "../../redux/signupSlice";
 
 const useSignup = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const axiosInstance = useAxios();
 
-  const { formData, validation, captchaText, showPassword, showRepeatPassword, activeStep } = useSelector((state: RootState) => state.signup);
+  const { formData, validation, captchaText, showPassword, showRepeatPassword, activeStep, loading, error } = useSelector((state: RootState) => state.signup);
 
   // UseEffect to generate CAPTCHA when component mounts
   useEffect(() => {
@@ -50,41 +47,13 @@ const useSignup = () => {
       return;
     }
 
-    const data = {
-      tenantName: formData.tenantEmail,
-      tenantEmail: formData.tenantEmail,
-      password: formData.password,
-      tenantPhone: Number(formData.tenantPhone),
-      tenantPhoneCountryCode: Number(formData.tenantPhoneCountryCode),
-      status: "inActive",
-    };
-
-
-    try {
-      const response = await axiosInstance.post('/api/auth/register', data, { withCredentials: true });
-      console.log("response.data", response.data);
-      console.log("response.data.tenantId", response.data.tenantId);
-      const tenantId = localStorage.setItem('tenantId', JSON.stringify(response.data.tenantId)); // SAVING TO THE LOCAL STORAGE
-      console.log("tenantId in local storage:", tenantId);
-      //console.log("response.data.tenantId", localStorage.setItem('tenantId', JSON.stringify(response.data.tenantId)));
-      if (response.data.message === 'OTP sent to registered email and phone.') {
-        dispatch(setActiveStep(1));
+    const resultAction = await dispatch(signupUser());
+    if (signupUser.fulfilled.match(resultAction)) {
+      if (resultAction.payload.message === 'OTP sent to registered email and phone.') {
         navigate('/verify-otp');
-      } else {
-        alert('User already exists');
       }
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        if (error.response?.status === 400) {
-          alert('Bad Request: Please check the information you provided.');
-        } else if (error.response?.status === 409) {
-          alert('User already exists.');
-        } else {
-          alert('An unknown error occurred. Please try again later.');
-        }
-      } else {
-        alert('Network error. Please try again later.');
-      }
+    } else if (signupUser.rejected.match(resultAction)) {
+      alert(resultAction.payload || 'An error occurred during signup');
     }
   };
 
@@ -95,6 +64,8 @@ const useSignup = () => {
     showRepeatPassword,
     captchaText,
     activeStep,
+    loading,
+    error,
     handleChange,
     handlePasswordVisibility,
     handleRepeatPasswordVisibility,

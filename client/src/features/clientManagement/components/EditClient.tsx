@@ -1,8 +1,8 @@
-import  { useEffect, useState } from 'react'
+import  { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { closeEditClientModal } from '../../../redux/EditClientSlice';
-import { editClient } from '../../../redux/clientManagementSlice';
+// import { editClient } from '../../../redux/clientManagementSlice';
 import CloseIcon from "@mui/icons-material/Close";
 import { Dialog, IconButton, DialogContent, Typography, TextField } from '@mui/material';
 import PrimaryButton from '../../../common/ui/PrimaryButton';
@@ -32,14 +32,14 @@ const EditClient = () => {
         clientDescription: "",
     });
 
-    useEffect(() => {
-        if (editingClient) {
-            setFormData({
-                ...editingClient,
-                clientDescription: editingClient.clientDescription ?? "",
-            });
-        }
-    }, [editingClient]);
+    // useEffect(() => {
+    //     if (editingClient) {
+    //         setFormData({
+    //             ...editingClient,
+    //             clientDescription: editingClient.clientDescription ?? "",
+    //         });
+    //     }
+    // }, [editingClient]);
 
     const handleUpdateClient = () => {
         if (
@@ -52,7 +52,7 @@ const EditClient = () => {
             return;
         }
 
-        dispatch(editClient(formData));
+        // dispatch(editClient(formData));
         dispatch(closeEditClientModal());
     };
 

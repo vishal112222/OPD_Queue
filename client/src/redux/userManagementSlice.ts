@@ -1,4 +1,5 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import axios from "axios";
 
 interface User {
     id: number;
@@ -24,6 +25,8 @@ interface UserFilter {
     viewMode: "list" | "grid";
     users: User[];
     editingUser: User | null; 
+    loading: boolean;
+    error: string | null;
 }
 
 const initialState: UserFilter = {
@@ -40,7 +43,27 @@ const initialState: UserFilter = {
         // { , name: "Alice Johnson", email: "alice@example.com", role: "Manager", dateJoined: "2022-06-20", lastLogin: "2022-08-12", status: "Active" },
     ],
     editingUser: null,
+    loading: false,
+    error: null
 };
+
+// Async thunk to fetch users from the API
+export const fetchUsers = createAsyncThunk<User[]>(
+    "userManagement/fetchUsers",
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await axios.get("http://localhost:8000/api/users/search", {
+                withCredentials: true,
+            });
+            return response.data;
+        } catch (error) {
+            if (error instanceof Error) {
+                return rejectWithValue(error.message);
+            }
+            return rejectWithValue('An unknown error occurred');
+        }
+    }
+);
 
 const userManagementSlice = createSlice({
     name: "userManagement",
@@ -56,7 +79,10 @@ const userManagementSlice = createSlice({
             state.roles= action.payload;
         },
         setStatusFilter: (state, action: PayloadAction<string>) => {
+            console.log('Setting status filter:', action.payload);
             state.status = action.payload;
+            // Reset to first page when filter changes
+            state.currentPage = 1;
         },
         setCurrentPage: (state, action: PayloadAction<number>) => {
             state.currentPage = action.payload;
@@ -91,19 +117,56 @@ const userManagementSlice = createSlice({
             state.users = state.users.filter(user => user.id !== action.payload);
         },
     },
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchUsers.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(fetchUsers.fulfilled, (state, action) => {
+                console.log('Received users from API:', action.payload);
+                console.log('Sample user status:', action.payload[0]?.status);
+                state.loading = false;
+                state.users = action.payload;
+                state.error = null;
+            })
+            .addCase(fetchUsers.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload as string;
+            });
+    }
 });
 
 // **🔹 Selector Function to Get Filtered Users**
 export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
     const { users, search, roles, status } = state.userManagement;
+    console.log('Current filters:', { search, roles, status });
+    console.log('Users before filtering:', users);
 
-    return users.filter(user => {
-        return (
-            (search === "" || user.name.toLowerCase().includes(search.toLowerCase())) || user.email.toLowerCase().includes(search.toLowerCase()) &&
-            (roles.length === 0 || roles.some(r => user.roles.includes(r))) &&
-            (status === "" || user.status === status)
-        );
+    const filteredUsers = users.filter(user => {
+        const matchesSearch = search === "" || 
+            user.name.toLowerCase().includes(search.toLowerCase()) || 
+            user.email.toLowerCase().includes(search.toLowerCase());
+            
+        const matchesRoles = roles.length === 0 || 
+            roles.some(r => user.roles.includes(r));
+            
+        const matchesStatus = status === "" || 
+            user.status.toLowerCase() === status.toLowerCase();
+
+        console.log('Filtering user:', user.name, {
+            matchesSearch,
+            matchesRoles,
+            matchesStatus,
+            userStatus: user.status,
+            selectedStatus: status
+        });
+
+        return matchesSearch && matchesRoles && matchesStatus;
     });
+
+    console.log('Users after filtering:', filteredUsers);
+    return filteredUsers;
 };
 
 export const {
