@@ -6,10 +6,11 @@ import { Transactional } from "src/core/decorators/transaction-decorator";
 import { ClientDTO } from "../dto/client.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { UserStatus } from "src/modules/authentication/Constant";
-import { ClientDAO } from "../dao/Client.dao";
+import { ClientDAO } from "../dao/client.dao";
 import { updateClientDTO } from "../dto/updateClient.dto";
+import { ClientServiceInterface } from "./client.interface";
 @Injectable()
-export class ClientService extends BaseService {
+export class ClientService extends BaseService implements ClientServiceInterface {
   constructor(
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.CLIENT_DAO) private readonly clientDao: ClientDAO,
@@ -45,6 +46,11 @@ export class ClientService extends BaseService {
   async allClient(): Promise<ClientDTO[]>
   {
     return await this.clientDao.findAll();
+  }
+
+  async getClientById(id:string): Promise<ClientDTO>
+  {
+    return await this.clientDao.findById(id);
   }
 
 }

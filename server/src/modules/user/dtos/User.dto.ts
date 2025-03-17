@@ -5,6 +5,7 @@ import {
   IsOptional,
   MinLength,
   IsNumber,
+  IsBoolean,
 } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 
@@ -38,5 +39,9 @@ export class UserDTO extends BaseDTO{
 
   @IsNumber()
   mobileNumber:number;
+
+  @IsOptional()
+  @IsBoolean()
+  defaultPasswordchange?: boolean;
 
 }

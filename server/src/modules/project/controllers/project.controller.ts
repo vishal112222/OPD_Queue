@@ -84,4 +84,24 @@ export class ProjectController {
     const documents = await this.projectService.getDocuments(projectId);
     return { success: true, documents };
   }
+
+  @Permissions("ProjectManagement")
+  @Post("project-stage-change/:id")
+  async projectStageChange(@Param("id") projectId: string) {
+   const response = await this.projectService.projectStageChange(projectId)
+   return { success: true, messgae: "Send To AEPOC Succesfully" };
+  }
+
+  @Post("add-new-questionair/:projectId/:questionairId")
+  @Permissions("ProjectManagement")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async addNewQuestionair(
+    @Param("projectId") projectId: string,
+    @Param("questionairId") questionairId: string)
+  {
+    return this.projectService.addNewQuestionnaire(
+      projectId,
+      questionairId
+    );
+  }
 }

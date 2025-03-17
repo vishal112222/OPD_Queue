@@ -6,46 +6,62 @@ import {
   IsDefined,
   IsDateString,
   IsArray,
+  IsObject,
 } from "class-validator";
 
 export class updateProjectDto {
 
-  @IsString()
-
+    @IsString()
     @IsOptional()
-    name: string;
+    projectName?: string;
    
     @IsString()
     @IsOptional()
-    description: string;
+    description?: string;
    
     @IsDateString()
     @IsOptional()
-    startDate: Date;
+    startDate?: Date;
    
     @IsDateString()
     @IsOptional()
-    endDate: Date;
+    endDate?: Date;
    
-    @IsArray()
     @IsOptional()
-    @IsString({ each: true })
-    assignedUsers: string[];
+    @IsString()
+    client?: string;
    
     @IsString()
     @IsOptional()
-    createdBy: string;
+    createdBy?: string;
  
     @IsString()
     @IsOptional()
-    status: string;
- 
-    @IsString()
-    @IsOptional()
-    tenantId: string;
+    status?: string;
 
     @IsDefined()
     @IsNotEmpty()
     @IsNumber()
-    __v: number
+    __v: number;
+    
+    @IsOptional()
+    @IsString()
+    scopingQSTRNR?: string
+
+    @IsOptional()
+    @IsObject()
+    scopingQSTRNRData?: object
+
+    @IsOptional()
+    @IsString()
+    currentAuditStage?: string;
+
+    @IsOptional()
+    clientInfo?: object;
+
+    @IsOptional()
+    QAInfo?: object;
+
+    @IsOptional()
+    QSAInfo?: object;
 }

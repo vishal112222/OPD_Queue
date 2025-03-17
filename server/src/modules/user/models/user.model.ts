@@ -34,6 +34,9 @@ export class User extends TenantBaseModel  {
 
   @Prop({required: true})
   public createdBy: string;
+
+  @Prop()
+  public defaultPasswordchange?: boolean;
 }
 
 export type UserDocument = User & Document;

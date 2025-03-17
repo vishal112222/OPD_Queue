@@ -35,6 +35,7 @@ export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
     userDTO.password = model.password;
     userDTO.tenantId = model.tenantId;
     userDTO.roles = model.roles.map(role => role.toString());
+    userDTO.defaultPasswordchange = model.defaultPasswordchange || false;
     userDTO.__v=model.__v;
     
     return userDTO;
@@ -60,6 +61,10 @@ export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
      userModel.createdBy = dto.createdBy;
      if(dto.roles){
       userModel.roles = dto.roles.map(role => new mongoose.Types.ObjectId(role));
+     }
+
+     if(userModel.defaultPasswordchange){
+      dto.defaultPasswordchange = userModel.defaultPasswordchange || false;
      }
      
      userModel.__v = dto.__v;
