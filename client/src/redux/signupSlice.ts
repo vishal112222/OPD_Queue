@@ -1,5 +1,5 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-
+import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import axios from 'axios';
 
 interface User {
   tenantEmail: string;
@@ -31,6 +31,8 @@ interface SignupState {
   showRepeatPassword: boolean;
   captchaText: string;
   activeStep: number;
+  loading: boolean;
+  error: string | null;
 }
 
 const initialState: SignupState = {
@@ -40,7 +42,7 @@ const initialState: SignupState = {
     password: "",
     repeatPassword: "",
     tenantPhone: 0,
-    tenantPhoneCountryCode: 0,
+    tenantPhoneCountryCode: 91,
     captcha: "",
     user: {
       tenantEmail: "",
@@ -61,8 +63,47 @@ const initialState: SignupState = {
   showRepeatPassword: false,
   captchaText: "",
   activeStep: 0,
-  
+  loading: false,
+  error: null,
 };
+
+interface SignupResponse {
+  message: string;
+  tenantId: string;
+}
+
+export const signupUser = createAsyncThunk<SignupResponse, void, { state: { signup: SignupState } }>(
+  'signup/signupUser',
+  async (_, { getState, rejectWithValue }) => {
+    const state = getState();
+    const { formData } = state.signup;
+
+    const data = {
+      tenantName: formData.tenantEmail,
+      tenantEmail: formData.tenantEmail,
+      password: formData.password,
+      tenantPhone: Number(formData.tenantPhone),
+      tenantPhoneCountryCode: Number(formData.tenantPhoneCountryCode),
+      status: "inActive",
+    };
+
+    try {
+      const response = await axios.post('http://localhost:8000/api/auth/register', data, { withCredentials: true });
+      localStorage.setItem('tenantId', JSON.stringify(response.data.tenantId));
+      return response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 400) {
+          return rejectWithValue('Bad Request: Please check the information you provided.');
+        } else if (error.response?.status === 409) {
+          return rejectWithValue('User already exists.');
+        }
+        return rejectWithValue('An unknown error occurred. Please try again later.');
+      }
+      return rejectWithValue('Network error. Please try again later.');
+    }
+  }
+);
 
 const signupSlice = createSlice({
   name: "signup",
@@ -122,6 +163,24 @@ const signupSlice = createSlice({
         password: "",
       };
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(signupUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(signupUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.error = null;
+        if (action.payload.message === 'OTP sent to registered email and phone.') {
+          state.activeStep = 1;
+        }
+      })
+      .addCase(signupUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      });
   },
 });
 

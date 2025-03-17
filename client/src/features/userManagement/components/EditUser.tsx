@@ -1,4 +1,4 @@
-import  { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -22,33 +22,40 @@ const EditUser = () => {
   const editingUser = useSelector(
     (state: RootState) => state.userManagement.editingUser
   );
-  console.log("This is the state of EditingUser in the EditUser form", editingUser);
+  // console.log("This is the state of EditingUser in the EditUser form", editingUser);
 
   const [formData, setFormData] = useState({
     id: 0,
-    fullName: "",
+    name: "",
     email: "",
-    role: "",
+    roles: [""],
     status: "",
-    description: "",
-    dateJoined: "",
-    lastLogin: "",
+    countryCode: 1,
+    mobileNumber: 7894561230,
+    __v: 0,
   });
 
   useEffect(() => {
     if (editingUser) {
       setFormData({
-        ...editingUser,
-        description: editingUser.description ?? "", // Ensure `description` is always a string
+        id: editingUser.id,
+        name: editingUser.name,
+        email: editingUser.email,
+        roles: editingUser.roles,
+        status: editingUser.status,
+        countryCode: editingUser.countryCode,
+        mobileNumber: editingUser.mobileNumber,
+        __v: editingUser.__v,
       });
+      // redux save 
     }
   }, [editingUser]);
 
   const handleUpdateUser = () => {
     if (
-      !formData.fullName ||
+      !formData.name ||
       !formData.email ||
-      !formData.role ||
+      !formData.roles.length ||
       !formData.status
     ) {
       alert("Please fill in all required fields.");
@@ -76,9 +83,9 @@ const EditUser = () => {
           fullWidth
           placeholder="Full Name"
           margin="dense"
-          value={formData.fullName}
+          value={formData.name}
           onChange={(e) =>
-            setFormData({ ...formData, fullName: e.target.value })
+            setFormData({ ...formData, name: e.target.value })
           }
         />
         <TextField
@@ -89,18 +96,20 @@ const EditUser = () => {
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
         />
         <SelectDropdown
+          isMultiple={true}
           options={["Admin", "User", "Manager"]}
           title="Role"
-          value={formData.role}
-          onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+          value={formData.roles}
+          onChange={(e) => setFormData({ ...formData, roles: e.target.value })}
         />
         <SelectDropdown
+          isMultiple={false}
           options={["Active", "Inactive"]}
           title="Status"
           value={formData.status}
           onChange={(e) => setFormData({ ...formData, status: e.target.value })}
         />
-        <TextField
+        {/* <TextField
           fullWidth
           placeholder="Description"
           multiline
@@ -110,7 +119,7 @@ const EditUser = () => {
           onChange={(e) =>
             setFormData({ ...formData, description: e.target.value })
           }
-        />
+        /> */}
         <PrimaryButton onClick={handleUpdateUser}>Update</PrimaryButton>
       </DialogContent>
     </Dialog>
