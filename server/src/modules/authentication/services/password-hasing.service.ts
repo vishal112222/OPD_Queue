@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import * as bcrypt from "bcryptjs";
-import { authConfig } from "src/config/authConfig";
+import bcrypt from "bcryptjs";
+import { authConfig } from "src/modules/authentication/config/authConfig";
 
 @Injectable()
 export class PasswordHashingService {

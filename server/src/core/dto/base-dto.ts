@@ -3,10 +3,11 @@ import { IsOptional } from "class-validator";
 
 export class BaseDTO {
   @IsOptional()
-  id: string;
+  id?: string;
 
   @IsOptional()
   createdBy: string;
+  
   @IsOptional()
   updatedBy?: string;
 
