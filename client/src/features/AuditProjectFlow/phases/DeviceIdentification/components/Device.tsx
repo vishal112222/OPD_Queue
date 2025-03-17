@@ -1,6 +1,8 @@
 import { useSelector } from "react-redux";
 import styles from "./Device.module.css";
-import { FaPlay, FaTrash, FaUserPlus } from "react-icons/fa";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import DeleteIcon from "@mui/icons-material/Delete";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import EnhancedTable from "../../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../../common/ui/Pagination";
 import { Tooltip, IconButton } from "@mui/material";
@@ -86,7 +88,7 @@ const Device: React.FC = () => {
                     ) : (
                         <span className={styles.stakeholder}>N/A</span>
                     )}
-                    <FaUserPlus className={styles.plusIcon} />
+                    <PersonAddIcon className={styles.plusIcon} />
                 </div>
             ),
         },
@@ -98,12 +100,12 @@ const Device: React.FC = () => {
                 <>
                     <Tooltip title="Play">
                         <IconButton size="small">
-                            <FaPlay />
+                            <PlayArrowIcon />
                         </IconButton>
                     </Tooltip>
                     <Tooltip title="Delete">
                         <IconButton size="small" onClick={() => handleDeleteClick(row.id)}>
-                            <FaTrash />
+                            <DeleteIcon />
                         </IconButton>
                     </Tooltip>
                 </>
