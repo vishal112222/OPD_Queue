@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -11,9 +10,10 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import styles from "./components/GapAndRemediationView.module.css";
 import StatusBar from "./components/StatusBar";
+import useGapAndRemediationView from "./useGapAndRemediationView";
 
 const GapAndRemediationView = () => {
-  const [activeTab, setActiveTab] = useState("Requirement");
+  const { activeTab, handleTabClick } = useGapAndRemediationView();
 
   const statusData = [
     { label: "In Progress", count: "47", color: "#1E88E5" },
@@ -55,12 +55,8 @@ const GapAndRemediationView = () => {
     },
   ];
 
-  // Handle tab click
-  const handleTabClick = (tabName) => {
-    setActiveTab(tabName);
-  };
 
-  // Render content based on active tab
+
   const renderContent = () => {
     switch (activeTab) {
       case "Requirement":
