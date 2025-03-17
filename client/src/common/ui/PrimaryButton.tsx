@@ -3,12 +3,16 @@ import { Button } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const StyledButton = styled(Button)({
+  display: "inline-block",
+  padding: "0.5rem 1rem",  
+  width: "auto", 
+  maxWidth: "fit-content",     
+  whiteSpace: "nowrap",
   backgroundColor: "#DB1F42",
   color: "white",
   borderRadius:'25px',
   fontSize:'12px',
   fontWeight:'500',
-  padding:'0.5%',
   "&:hover": {
     backgroundColor: "white",
     color: "#DB1F42",
@@ -26,13 +30,17 @@ const PrimaryButton = ({
   onClick,
   startIcon,
   endIcon,
-  className, // Added className prop
+  className,
+  type = "button",
+  disabled = false,
 }: {
   children: React.ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
-  className?: string; // Allow external styles
+  className?: string;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
 }) => (
   <StyledButton
     variant="contained"
@@ -40,6 +48,8 @@ const PrimaryButton = ({
     startIcon={startIcon}
     endIcon={endIcon}
     className={className}
+    type={type}
+    disabled={disabled} 
   >
     {children}
   </StyledButton>

@@ -1,6 +1,8 @@
 export enum UserRole {
     SuperAdmin = "SuperAdmin",
-    AEPOC= "AEPoC"
+    AEPOC= "AEPoC",
+    TENANT_ADMIN = "TENANT_ADMIN",
+    PRODUCT_ADMIN = "PRODUCT_ADMIN"
   }
 
   export enum UserStatus {
