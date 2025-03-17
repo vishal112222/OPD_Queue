@@ -1,7 +1,9 @@
 import { Role } from "../model/role.model";
 import { BaseDAOInterface } from "../dao/base-dao-interface";
+import { RoleDTO } from "../dto/Role.dto";
 
-export interface IRoleDAO extends BaseDAOInterface<Role> {
-  findByName(name: string): Promise<Role | null>;
-  getPermissionsForRole(roleName: string): Promise<string[]>;
+export interface IRoleDAO extends BaseDAOInterface<Role, RoleDTO> {
+  findByNames(name: string[]): Promise<RoleDTO[] | null>;
+  getPermissionsForRoles(roleName: string[]): Promise<string[]>;
+  findNamesByIds(Ids: string[]): Promise<RoleDTO[] | null>;
 }

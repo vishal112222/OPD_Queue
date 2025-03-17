@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import signupReducer from "./signupSlice"; 
+import signupReducer from "./signupSlice";
 import loginReducer from "./loginSlice";
 import lpSideMenuReducer from "./lpSideMenuSlice";
 import lpMainAreaReducer from "./lpMainAreaSlice";
@@ -12,15 +12,16 @@ import clientManagementReducer from "./clientManagementSlice";
 import editClientReducer from "./EditClientSlice";
 import newClientModalReducer from "./AddNewClientSlice";
 import clientDeleteModalReducer from "./DeleteClientModalSlice";
+import plReducer from "./plSlice";
+import viewReducer from "./viewSlice";
+import projectViewReducer from "./projectViewSlice";
+import phaseReducer from "./phaseSlice";
+import salesScopingReducer from "./salesScopingSlice";
 import logoutReducer from "./LogoutSlice";
-// import projectmodalReducer from "./DeleteProjectModalSlice";
-// import projectManagementReducer from "./projectManagementSlice";
-// import editProjectReducer from "./EditProjectSlice";
-import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
 const store = configureStore({
   reducer: {
-    signup: signupReducer, 
+    signup: signupReducer,
     login: loginReducer,
     confirmPhone: confirmPhoneReducer,
     confirmation: confirmPhoneReducer,
@@ -34,10 +35,14 @@ const store = configureStore({
     clientManagement: clientManagementReducer,
     clientmodal: newClientModalReducer,
     editClient: editClientReducer,
+    pl: plReducer,
+    view: viewReducer,
+    projectView: projectViewReducer,
+    phase: phaseReducer,
+    salesScoping: salesScopingReducer,
     logout: logoutReducer,
-    // projectDeleteModal: projectmodalReducer,
-    // projectManagement: projectManagementReducer,
-    // editProject: editProjectReducer,
+    scoping: scopingReducer,
+    assessment: assessmentReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });

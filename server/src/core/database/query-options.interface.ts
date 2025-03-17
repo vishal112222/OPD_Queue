@@ -1,0 +1,20 @@
+// core/database/interfaces/query-options.interface.ts
+export interface QueryOptions {
+    // Read preference for eventual consistency
+    readPreference?: 'primary' | 'secondary' | 'primaryPreferred' | 'secondaryPreferred' | 'nearest';
+    populate?: string | string[] | PopulateOptions | PopulateOptions[];
+    sort?: Record<string, 1 | -1 | 'asc' | 'desc'>;
+    limit?: number;
+    skip?: number;
+    select?: string | string[] | Record<string, 0 | 1>;
+    lean?: boolean;
+  }
+  
+  export interface PopulateOptions {
+    path: string;
+    select?: string;
+    model?: string;
+    match?: any;
+    options?: any;
+    populate?: string | PopulateOptions | PopulateOptions[];
+  }

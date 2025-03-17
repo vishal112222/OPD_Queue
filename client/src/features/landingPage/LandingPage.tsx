@@ -7,7 +7,8 @@ import LPMainAreaContainer from "./LPMainAreaContainer";
 import Dashboard from "./Dashboard"; 
 import UserManagement from "../userManagement/UserManagement";
 import ClientManagement from "../clientManagement/ClientManagement";
-// import ProjectManagement from "../projectManagement/ProjectManagement";
+import PLQSA from "../ProjectListForQSA/PLQSA";
+import AuditProject from "../AuditProjectFlow/AuditProject";
 
 const LandingPage: React.FC = () => {
   return (
@@ -21,7 +22,8 @@ const LandingPage: React.FC = () => {
               <Route index element={<Dashboard />} />
               <Route path='/users' element={<UserManagement />} />
               <Route path='/clients' element={<ClientManagement />} />
-              {/* <Route path='/projectManagement' element={<ProjectManagement />} /> */}
+              <Route path='/projects' element={<PLQSA />} />
+              <Route path='/ProjectView' element={<AuditProject />} />
             </Route>
           </Routes>
         </div>

@@ -1,55 +1,74 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { Role, RoleDocument } from "../model/role.model";
 import { BaseDAO } from "../dao/base-dao";
 import { IRoleDAO } from "../dao/role.dao.interface";
-import { TenantContextService } from "../tenant/tenant-context.service";
+import { RoleDTO } from "../dto/Role.dto";
+import { Types } from 'mongoose';
+import { SharedDAO } from "./base-shared.dao";
 
 @Injectable()
-export class RoleDAO extends BaseDAO<Role> implements IRoleDAO {
+export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
   constructor(
     @InjectModel(Role.name) private readonly roleModel: Model<RoleDocument>,
-    @Inject(TenantContextService)
-    protected readonly tenantContext?: TenantContextService,
   ) {
-    super(roleModel, tenantContext);
+    super(roleModel);
   }
 
-  async findByName(name: string): Promise<Role | null> {
-    return this.model
-      .findOne({
-        name,
-        tenantId: this.tenantContext.getTenantId(),
-      })
-      .exec();
+  async findByNames(names: string[]): Promise<RoleDTO[]> {
+    return this
+      .find({ name: { $in: names } });
+  }  
+
+  async getPermissionsForRoles(names: string[]): Promise<string[]> {
+    const roles = await this
+      .find({ name: { $in: names } })
+    const permissions = roles.flatMap(role => role.permissions);
+  
+    return [...new Set(permissions)];
+  }
+  
+
+  protected modelToDTO(model: Role | null): RoleDTO | null {
+    if (!model) return null;
+    
+    const roleDTO = new RoleDTO();
+    roleDTO.id = model._id.toString();
+    roleDTO.name = model.name;
+    roleDTO.permissions = model.permissions;
+    
+    return roleDTO;
+  }
+  
+  protected modelToDTOArray(models: Role[]): RoleDTO[] {
+    return models.map(model => this.modelToDTO(model)!);
+  }
+  
+  protected dtoToModel(dto: Partial<RoleDTO>): Partial<Role> {
+    if (!dto) return {};
+    
+    const roleModel: Partial<Role> = {};
+    
+    if (dto.name !== undefined) roleModel.name = dto.name;
+    if (dto.permissions !== undefined) roleModel.permissions = dto.permissions;
+    
+    return roleModel;
   }
 
-  async getPermissionsForRole(name: string): Promise<string[]> {
-    const role = await this.model
-    .findOne({
-      name
-    })
-    .exec();
-    return role ? role.permissions : [];
+  protected isTenantEntity(): boolean {
+    return false;
+  }
+  
+  protected isSharedEntity(): boolean{
+    return true;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return false;
   }
 
-  // Override find methods to enforce tenant isolation
-  async findById(id: string): Promise<Role | null> {
-    return this.model
-      .findOne({
-        _id: id,
-        tenantId: this.tenantContext.getTenantId(),
-      })
-      .exec();
-  }
-
-  async find(query: any = {}): Promise<Role[]> {
-    return this.model
-      .find({
-        ...query,
-        tenantId: this.tenantContext.getTenantId(),
-      })
-      .exec();
-  }
+  async findNamesByIds(Ids: string[]): Promise<RoleDTO[]> {
+    return  await this.find({ _id: { $in: Ids } });
+  } 
 }

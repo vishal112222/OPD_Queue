@@ -21,7 +21,7 @@
 .menuItem {
   display: flex;
   align-items: center;
-  padding: 10px;
+  padding: 0.7rem;
   cursor: pointer;
   transition: background 0.2s ease;
 }
@@ -47,7 +47,7 @@
 }
 
 .toolbar {
-  padding: 10px;
+  padding: 0.8rem;
   display: flex;
   align-items: center;
   cursor: pointer;
