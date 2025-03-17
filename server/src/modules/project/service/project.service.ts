@@ -133,7 +133,7 @@ export class ProjectService extends BaseService {
     {
       throw new Error(`Project with ID ${projectId} not found`);
     }
-   
+
     const userCreate: UserDTO = {
       username: projectDetails.auditEntity.pocEmail,
       email: projectDetails.auditEntity.pocEmail,
@@ -144,12 +144,13 @@ export class ProjectService extends BaseService {
       mobileNumber: projectDetails.auditEntity.pocPhoneNumber,
       status: UserStatus.Active,
       createdBy: "system",
+      defaultPasswordchange: true
     };
     
      const response = await this.userService.createUser(userCreate);
      if(response)
      {
-      let projectUpdateDetails: updateProjectDto;
+      let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
       projectUpdateDetails.currentAuditStage = UserStatus.Scoping
       await this.updateProject(projectId, projectUpdateDetails);
      }
@@ -163,7 +164,7 @@ export class ProjectService extends BaseService {
       throw new Error(`Project with ID ${projectId} not found`);
     }
     // Need to check questionairId is valid or not once questionair module is made using dummy data right now
-    let projectUpdateDetails: updateProjectDto;
+    let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
 
      projectUpdateDetails.scopingQSTRNRData = {
       title: "Dummy Questionnaire",
@@ -185,6 +186,7 @@ export class ProjectService extends BaseService {
   
     // Update the project with new data
     await this.updateProject(projectId, projectUpdateDetails);
+    return {success: true,message: "Succesuly Questionair Added."}
   }
 
 }

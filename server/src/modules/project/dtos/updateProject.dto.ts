@@ -13,7 +13,7 @@ export class updateProjectDto {
 
     @IsString()
     @IsOptional()
-    name?: string;
+    projectName?: string;
    
     @IsString()
     @IsOptional()
@@ -27,10 +27,9 @@ export class updateProjectDto {
     @IsOptional()
     endDate?: Date;
    
-    @IsArray()
     @IsOptional()
-    @IsString({ each: true })
-    assignedUsers?: string[];
+    @IsString()
+    client?: string;
    
     @IsString()
     @IsOptional()
@@ -56,4 +55,13 @@ export class updateProjectDto {
     @IsOptional()
     @IsString()
     currentAuditStage?: string;
+
+    @IsOptional()
+    clientInfo?: object;
+
+    @IsOptional()
+    QAInfo?: object;
+
+    @IsOptional()
+    QSAInfo?: object;
 }

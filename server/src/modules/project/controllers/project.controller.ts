@@ -92,12 +92,12 @@ export class ProjectController {
    return { success: true, messgae: "Send To AEPOC Succesfully" };
   }
 
-  @Post("add-new-questionair/:project-id/:questionair-id")
+  @Post("add-new-questionair/:projectId/:questionairId")
   @Permissions("ProjectManagement")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async addNewQuestionair(
-  @Param("projectId") projectId: string,
-  @Param("questionairId") questionairId: string,)
+    @Param("projectId") projectId: string,
+    @Param("questionairId") questionairId: string)
   {
     return this.projectService.addNewQuestionnaire(
       projectId,
