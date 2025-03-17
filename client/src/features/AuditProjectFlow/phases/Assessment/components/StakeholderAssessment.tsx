@@ -148,16 +148,43 @@ const StakeholderAssessment = () => {
           <Box className={styles.stakeholderResizeableLayout}>
             <Box className={styles.stakeholderBodyHeader}>
               <Box>
-                <Typography>Control Data</Typography>
                 {selectedControl ? (
-                  <pre>{JSON.stringify(selectedControl, null, 2)}</pre>
+                  <pre
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: "12px",
+                    }}
+                  >
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        bgcolor: "#E6F5FF",
+                        color: "#008BE8",
+                        p: 1,
+                        textAlign: "center",
+                        borderRadius: "25%",
+                      }}
+                    >
+                      {selectedControl.title}
+                    </Typography>
+                    <Typography variant="body2">
+                      Ensure that firewall and router configuration standards
+                      are established and applied for devices with the
+                      Cardholder Data Environment
+                    </Typography>
+                  </pre>
                 ) : (
-                  <Typography sx={{ fontSize: "14px" }}>
+                  <Typography variant="body2">
                     Select a control to view its details.
                   </Typography>
                 )}
               </Box>
-              <PrimaryButton>Send Gap Report</PrimaryButton>
+              <PrimaryButton
+                  children={"Send Gap Report"}
+                  onClick={() => {}}
+                />
             </Box>
             <AssessmentTable data={data} />
 

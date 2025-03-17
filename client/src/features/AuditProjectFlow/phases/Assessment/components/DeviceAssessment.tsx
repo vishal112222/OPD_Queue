@@ -100,14 +100,12 @@ const DeviceAssessment = () => {
     },
   ];
 
-  const handleChange = (setter: (value: string) => void) => (event: SelectChangeEvent<string>) => {
-    setter(event.target.value);
-  };
+  const handleChange =
+    (setter: (value: string) => void) => (event: SelectChangeEvent<string>) => {
+      setter(event.target.value);
+    };
   return (
-    <Box
-    className={styles.assessmentDeviceContainer}
-
-    >
+    <Box className={styles.assessmentDeviceContainer}>
       <div>
         <FormControl className={styles.formControl}>
           <Select
@@ -143,98 +141,117 @@ const DeviceAssessment = () => {
           </Select>
         </FormControl>
         {/* Sidebar */}
-        <div
-          className={styles.stakeholderSidebar}
-        >
-            {deviceConfig
-              .find((req) => req.id === selectedReq)
-              ?.subReq?.map((subReq) => (
-                <Box key={subReq.id} >
-                  <ListItem
-                    component="button"
-                    onClick={() => handleSubReqToggle(String(subReq.id))}
-                  >
-                    <Typography variant="body2">
-                      {subReq.title}
-                    </Typography>
+        <div className={styles.stakeholderSidebar}>
+          {deviceConfig
+            .find((req) => req.id === selectedReq)
+            ?.subReq?.map((subReq) => (
+              <Box key={subReq.id}>
+                <ListItem
+                  component="button"
+                  onClick={() => handleSubReqToggle(String(subReq.id))}
+                >
+                  <Typography variant="body2">{subReq.title}</Typography>
 
-                    {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
-                  </ListItem>
+                  {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
+                </ListItem>
 
-                  <Collapse
-                    in={openSubReq[subReq.id]}
-                    timeout="auto"
-                    unmountOnExit
-                  >
-                    <List component="div" disablePadding>
-                      {subReq.controls.map((control) => (
-                        <ListItem
-                          component="button"
-                          key={control.id}
-                          onClick={() => handleControlClick(control)}
-                        >
-                          <Typography variant="body2">
-                            {control.title}
-                          </Typography>
-                        </ListItem>
-                      ))}
-                    </List>
-                  </Collapse>
-                </Box>
-              )) ?? []}
-          
+                <Collapse
+                  in={openSubReq[subReq.id]}
+                  timeout="auto"
+                  unmountOnExit
+                >
+                  <List component="div" disablePadding>
+                    {subReq.controls.map((control) => (
+                      <ListItem
+                        component="button"
+                        key={control.id}
+                        onClick={() => handleControlClick(control)}
+                      >
+                        <Typography variant="body2">{control.title}</Typography>
+                      </ListItem>
+                    ))}
+                  </List>
+                </Collapse>
+              </Box>
+            )) ?? []}
         </div>
       </div>
       <div className={styles.controlDataContainer}>
-          <div
-           className={styles.controlHeaderContainer} >
-            {deviceConfig.map((req) => (
-              <div
-                key={req.id}
-                className={`${styles.reqButton} ${selectedReq === req.id ? styles.selected : ""}`}
-                onClick={() => setSelectedReq(req.id)}
-              >
-                {req.reqName}
-              </div>
-            ))}
-          </div>
-          <div className={`${styles.controlBodyContainer} ${sidebarOpen ? "" : styles.sidebarOpen}`}>
-            <Box className={styles.resizableLayout}>
-              <Box >
-                <Box className={styles.topSection} >
-                  <Box>
-                    <Typography>
-                      Control Data
-                    </Typography>
-                    {selectedControl ? (
-                      <pre>{JSON.stringify(selectedControl, null, 2)}</pre>
-                    ) : (
-                      <Typography variant="body2">
-                        Select a control to view its details.
-                      </Typography>
-                    )}
-                  </Box>
-
-                  <PrimaryButton
-                    children={"View Stakeholder"}
-                    onClick={() => {}}
-                  />
-                </Box>
-
-                <AssessmentTable data={data} />
-              </Box>
-              <Box className={styles.expandablePanelContainer}>
-                <ExpandablePanel />
-              </Box>
-            </Box>
-            <div className={styles.rightDrawer} >
-              <ArrowLeftIcon
-               className={styles.arrowLeftIcon}
-                onClick={() => setDrawerOpen(true)}
-              />
-              <AssessmentDrawer />
+        <div className={styles.controlHeaderContainer}>
+          {deviceConfig.map((req) => (
+            <div
+              key={req.id}
+              className={`${styles.reqButton} ${
+                selectedReq === req.id ? styles.selected : ""
+              }`}
+              onClick={() => setSelectedReq(req.id)}
+            >
+              {req.reqName}
             </div>
+          ))}
+        </div>
+        <div
+          className={`${styles.controlBodyContainer} ${
+            sidebarOpen ? "" : styles.sidebarOpen
+          }`}
+        >
+          <Box className={styles.resizableLayout}>
+            <Box>
+              <Box className={styles.topSection}>
+                <Box>
+                  {selectedControl ? (
+                    <pre
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        gap: "12px",
+                      }}
+                    >
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          bgcolor: "#E6F5FF",
+                          color: "#008BE8",
+                          p: 1,
+                          textAlign: "center",
+                          borderRadius: "25%",
+                        }}
+                      >
+                        {selectedControl.title}
+                      </Typography>
+                      <Typography variant="body2">
+                        Ensure that firewall and router configuration standards
+                        are established and applied for devices with the
+                        Cardholder Data Environment
+                      </Typography>
+                    </pre>
+                  ) : (
+                    <Typography variant="body2">
+                      Select a control to view its details.
+                    </Typography>
+                  )}
+                </Box>
+                <PrimaryButton
+                  children={"Send Gap Report"}
+                  onClick={() => {}}
+                />
+              </Box>
+
+              <AssessmentTable data={data} />
+            </Box>
+            <Box className={styles.expandablePanelContainer}>
+              <ExpandablePanel />
+            </Box>
+          </Box>
+          <div className={styles.rightDrawer}>
+            <ArrowLeftIcon
+              className={styles.arrowLeftIcon}
+              onClick={() => setDrawerOpen(true)}
+            />
+            <AssessmentDrawer />
           </div>
+        </div>
       </div>
     </Box>
   );

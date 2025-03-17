@@ -56,9 +56,7 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
     return <div>No data available</div>;
   }
 
-  // Create a flattened data structure for the table
   const tableData = data.flatMap((item, rowIndex) => {
-    // Create a group identifier for this group of rows
     const groupId = `group-${rowIndex}`;
     return item.DeviceReference.map((ref, refIndex) => ({
       id: `${rowIndex}-${refIndex}`,
@@ -77,26 +75,21 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
     }));
   });
 
-  // Function to process and merge rows for the same device type
-  const processTableData = (data: any) => {
-    // Track already processed groups
+  const processTableData = (data:any) => {
     const processedGroups = new Set();
     return data.map((row: any) => {
       if (!row.isFirstInGroup || processedGroups.has(row.groupId)) {
         return {
           ...row,
-          // For non-first rows, hide the group data
-          _deviceType: "",
+          _deviceType: "", 
           _questionnaire: "",
           _stakeholder: "",
           _addComment: false,
         };
       }
-      // Mark this group as processed
       processedGroups.add(row.groupId);
       return {
         ...row,
-        // For first row, show group data
         _deviceType: row.deviceType,
         _questionnaire: row.questionnaire,
         _stakeholder: row.stakeholder,
@@ -163,14 +156,14 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
 
   const columns: TableColumn[] = [
     {
-      key: "_deviceType", // Use the processed display fields
+      key: "_deviceType", 
       header: "Device Type",
     },
     {
-      key: "_questionnaire", // Use the processed display fields
+      key: "_questionnaire", 
       header: "Questionnaire & Stakeholder",
       render: (value, row) => {
-        // Only render content for the first row in each group
+        console.log(value);
         if (!row._addComment) return null;
         return (
           <div>
@@ -227,13 +220,11 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
     },
   ];
 
-  // Custom row styling to visually group rows
   const getRowStyle = (row:any) => {
     const isSelected = selectedRow?.id === row.id;
     const isSelectedGroup =
       selectedRow?.id.split("-")[0] === row.id.split("-")[0];
 
-    // Add visual styling to make the rows appear grouped
     const style: React.CSSProperties = {
       backgroundColor: isSelected
         ? "#f0f8ff"
@@ -242,7 +233,6 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
         : undefined,
     };
 
-    // If this is the first row in a group, add a top border
     if (row.isFirstInGroup) {
       style.borderTop = "4px solid #eaeaea";
     }

@@ -51,7 +51,11 @@ const useAssessment = () => {
   const sidebarOpen = useSelector(selectSidebarOpen);
   const drawerOpen = useSelector(selectDrawerOpen);
   const phaseType = useSelector(selectPhaseType);
+  const [expanded, setExpanded] = useState<string | false>("panel1");
 
+  const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
+    setExpanded(newExpanded ? panel : false);
+  };
   const handleSubReqToggle = (subReqId: string) => {
     dispatch(toggleSubReq(subReqId));
   };
@@ -107,6 +111,8 @@ const useAssessment = () => {
     closeModal,
     handleOptionChange,
     handleRowClick,
+    expanded,
+    handleChange,
   };
 };
 

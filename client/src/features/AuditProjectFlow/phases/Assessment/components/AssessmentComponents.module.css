@@ -1,7 +1,7 @@
 /* expandable css */
 .expandablePanel {
   display: flex;
-  flex: 0 1 300px; 
+  flex: 0 1 300px;
   border: 1px solid #ccc;
   background: #fff;
   font-size: 12px;
@@ -15,7 +15,7 @@
   margin-top: -50vh;
 }
 
-.collapsedPanel{
+.collapsedPanel {
   border: 1px solid #ccc;
   background: #fff;
   font-size: 12px;
@@ -82,9 +82,9 @@
 /* expandable css end */
 
 .drawerContainer {
-  width: 300px;
-  padding: 100px 20px 80px 20px;
-  background-color: #333;
+  width: 100%;
+  padding: 20px 20px 80px 20px;
+  background-color: #FBFBFB;
   color: #fff;
   height: 100vh;
   overflow-y: auto;
@@ -94,6 +94,7 @@
   display: flex;
   gap: 10px;
   margin-top: 10px;
+  color: black;
 }
 
 .radioContainer {
@@ -103,7 +104,7 @@
 }
 
 .customRadio {
-  color: #fff !important;
+  color: black !important;
 }
 
 .radioLabel {
@@ -123,8 +124,9 @@
 }
 
 .sectionTitle {
-  margin-top: 10px;
+  margin-top: 20px !important;
   font-size: 14px;
+  color: black;
 }
 
 .customTextfield {
@@ -170,22 +172,22 @@
 .AssessmentTableRenderRadioButtons {
   display: flex;
   flex-direction: column;
-  align-items: center; 
+  align-items: center;
   justify-content: center;
 }
-.AssessmentTableRenderRadioButtons input{
+.AssessmentTableRenderRadioButtons input {
   height: 20%;
   width: 20%;
 }
-.tableHeader{
+.tableHeader {
   background-color: #f1f1f1;
   border-radius: 10%;
   padding-bottom: 10%;
 }
-.TableModal{
+.TableModal {
   position: fixed;
   top: 0;
-  left: 0;  
+  left: 0;
   width: 100%;
   height: 100%;
   background-color: rgba(0, 0, 0, 0.5);
@@ -197,7 +199,7 @@
   left: 50% !important;
   transform: translate(-50%, -50%) !important;
   background-color: white !important;
-  padding: 2% !important; 
+  padding: 2% !important;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.25) !important;
   z-index: 1001 !important;
 }
@@ -214,62 +216,62 @@
   display: flex;
 }
 
-.reqHeader{
-  display:flex;
+.reqHeader {
+  display: flex;
   justify-content: space-between;
   border-radius: 15px;
 }
 
-.reqContentArea{
- display: flex;
- flex-grow: 1;
- overflow: hidden;
-
+.reqContentArea {
+  display: flex;
+  flex-grow: 1;
+  overflow: hidden;
+  /* background-color: white; */
 }
 
-.reqContentBody{
+.reqContentBody {
   display: flex;
   flex-direction: row;
   flex-grow: 1;
   margin-left: 10px;
   transition: margin-left 0.3s ease-in-out;
   overflow-y: scroll;
-  height:60vh;
+  height: 60vh;
 }
 
-.reqResizeableLayout{
+.reqResizeableLayout {
   padding: 1rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap:10px;
+  gap: 10px;
   height: 100%;
 }
 
-.reqBodyHeader{
+.reqBodyHeader {
   display: flex;
   flex-direction: row;
-  flex:1;
-  gap:1rem;
+  flex: 1;
+  gap: 1rem;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
   overflow: auto;
-  transition:height 0.2s ease;
+  transition: height 0.2s ease;
 }
 
-.reqBodyTopSection{
+.reqBodyTopSection {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap:16px;
-  margin-bottom:4px;
+  gap: 16px;
+  margin-bottom: 4px;
 }
 
-.reqRightSidebar{
+.reqRightSidebar {
   background-color: #f1f1f1;
-  width:5%;
+  width: 5%;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -277,7 +279,7 @@
   justify-content: start;
 }
 
-.expandablePanelContainer{
+.expandablePanelContainer {
   flex: 0 1 250px;
   background-color: #fff;
   position: relative;
@@ -285,25 +287,24 @@
   min-width: 250px;
 }
 
-.reqControlDataContainer{
+.reqControlDataContainer {
   display: inline-flex;
   overflow-y: scroll;
   height: 60vh;
 }
 
-
 /* DeviceAssessment.module.css */
 
-.assessmentDeviceContainer{
+.assessmentDeviceContainer {
   display: flex;
-  margin:1rem;
+  margin: 1rem;
 }
 
-.formControl{
+.formControl {
   width: 170px;
 }
 
-.drawer{
+.drawer {
   width: 180px;
   flex-shrink: 0;
   padding-right: 1rem;
@@ -315,17 +316,17 @@
   background-color: #f4f4f4;
 }
 
-.controlListContainer{
-  width:180px;
+.controlListContainer {
+  width: 180px;
 }
 
-.controlDataContainer{
+.controlDataContainer {
   overflow-y: scroll;
   border-radius: 15px 15px 0px 0px;
   height: 60vh;
 }
 
-.controlHeaderContainer{
+.controlHeaderContainer {
   display: flex;
   justify-content: space-between;
   border-radius: 15px;
@@ -339,11 +340,11 @@
   justify-content: center;
   align-items: center;
   flex-grow: 1;
-  padding: 1.5rem; 
+  padding: 1.5rem;
   height: 30px;
   border-radius: 0px;
   font-size: 12px;
-  min-width: 0; 
+  min-width: 0;
   text-transform: capitalize;
   color: rgb(219, 31, 66);
   background-color: rgba(178, 18, 48, 0.2);
@@ -354,38 +355,38 @@
   background-color: rgb(219, 31, 66);
 }
 
-.controlBodyContainer{
+.controlBodyContainer {
   display: flex;
   flex-direction: row;
   flex-grow: 1;
   padding: 0;
   margin-left: 10px;
   transition: margin-left 0.3s ease-in-out;
-  overflow:'hidden';
+  overflow: "hidden";
   margin-top: -12px;
 }
 
-.sidebarOpen{
+.sidebarOpen {
   margin-left: 0px;
 }
 
-.resizableLayout{
+.resizableLayout {
   padding-top: 4px;
   padding-right: 4px;
 }
 
-.topSection{
+.topSection {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap:16px;
-  margin-bottom:4px;
+  gap: 16px;
+  margin-bottom: 4px;
 }
 
-.rightDrawer{
+.rightDrawer {
   background-color: #f4f4f4;
-  width:5%;
+  width: 5%;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -393,28 +394,28 @@
   justify-content: start;
 }
 
-.arrowLeftIcon{
+.arrowLeftIcon {
   cursor: pointer;
 }
 
 /* StakeholderAssessment.module.css */
 
-.stakeholderAssessmentContainer{
+.stakeholderAssessmentContainer {
   display: flex;
   flex-direction: column;
-  margin:1rem;
+  margin: 1rem;
   overflow: hidden;
   border-radius: 15px 15px 0px 0px;
 }
 
-.stakeholderHeader{
-  display:flex;
+.stakeholderHeader {
+  display: flex;
   z-index: 1000;
   height: 60px;
   width: 100%;
 }
 
-.stakeholderButton{
+.stakeholderButton {
   height: 30px;
   padding: 1.5rem;
   border-radius: 0px;
@@ -438,21 +439,21 @@
   background-color: rgba(178, 18, 48, 0.2);
 }
 
-.stakeholderSidebarContainer{
-  display:flex;
+.stakeholderSidebarContainer {
+  display: flex;
   flex-grow: 1;
   overflow: hidden;
   margin-top: -12px;
 }
 
-.stakeholderSidebar{
+.stakeholderSidebar {
   width: 180px;
   flex-shrink: 0;
   box-sizing: border-box;
   position: relative;
   border: 0px;
   z-index: 998;
-  background-color: #f4f4f4;
+  background-color: white;
   overflow: hidden;
   padding: 0.5rem;
 }
@@ -492,17 +493,18 @@
   padding-left: 16px;
 }
 
-.stakeholderBody{
+.stakeholderBody {
+  width: 100%;
   display: flex;
   flex-direction: row;
   flex-grow: 1;
   margin-left: 10px;
   transition: margin-left 0.3s ease-in-out;
   overflow-y: scroll;
-  height:60vh;
+  height: 60vh;
 }
 
-.stakeholderResizeableLayout{
+.stakeholderResizeableLayout {
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -510,14 +512,17 @@
 }
 
 .stakeholderBodyHeader{
-  display: inline-flex;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   justify-content: space-between;
-  padding: 0.5rem;
+  gap:16px;
+  margin-bottom:4px;
 }
 
-.stakeholderRightSidebar{
+.stakeholderRightSidebar {
   background-color: #f1f1f1;
-  width:5%;
+  width: 5%;
   height: 100vh;
   display: flex;
   flex-direction: column;

@@ -118,7 +118,10 @@ const RequirementAssessment = () => {
             .find((req) => req.id === selectedReq)
             ?.subReq?.map((subReq) => (
               <Box key={subReq.id}>
-                <ListItem component="button" onClick={() => handleSubReqToggle(String(subReq.id))}>
+                <ListItem
+                  component="button"
+                  onClick={() => handleSubReqToggle(String(subReq.id))}
+                >
                   <Typography variant="body2">{subReq.title}</Typography>
 
                   {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
@@ -150,9 +153,33 @@ const RequirementAssessment = () => {
             <Box>
               <Box className={style.reqBodyTopSection}>
                 <Box>
-                  <Typography variant="h2">Control Data</Typography>
                   {selectedControl ? (
-                    <pre>{JSON.stringify(selectedControl, null, 2)}</pre>
+                    <pre
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        gap: "12px",
+                      }}
+                    >
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          bgcolor: "#E6F5FF",
+                          color: "#008BE8",
+                          p: 1,
+                          textAlign: "center",
+                          borderRadius: "25%",
+                        }}
+                      >
+                        {selectedControl.title}
+                      </Typography>
+                      <Typography variant="body2">
+                        Ensure that firewall and router configuration standards
+                        are established and applied for devices with the
+                        Cardholder Data Environment
+                      </Typography>
+                    </pre>
                   ) : (
                     <Typography variant="body2">
                       Select a control to view its details.
@@ -160,7 +187,10 @@ const RequirementAssessment = () => {
                   )}
                 </Box>
 
-                <PrimaryButton>Send Gap Report</PrimaryButton>
+                <PrimaryButton
+                  children={"Send Gap Report"}
+                  onClick={() => {}}
+                />
               </Box>
               <AssessmentTable data={data} />
             </Box>

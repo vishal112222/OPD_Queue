@@ -19,11 +19,11 @@ const AssessmentView = () => {
   const { sortBy, changeSortBy } = useAssessmentView();
 
   return (
-    <div style={{ backgroundColor: "white" }}>
+    <div>
       <AppBar
         position="static"
         elevation={0}
-        sx={{ bgcolor: "white", color: "black"}}
+        sx={{ bgcolor: "transparent", color: "black"}}
       >
         <Toolbar
           sx={{
