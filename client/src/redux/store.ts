@@ -19,6 +19,9 @@ import phaseReducer from "./phaseSlice";
 import salesScopingReducer from "./salesScopingSlice";
 import logoutReducer from "./LogoutSlice";
 import scopingReducer from "./scopingSlice";
+import deviceIdentificationReducer from "./deviceIdentificationSlice";
+import createDeviceReducer from "./createDeviceSlice";
+
 
 const store = configureStore({
   reducer: {
@@ -43,6 +46,9 @@ const store = configureStore({
     salesScoping: salesScopingReducer,
     logout: logoutReducer,
     scoping: scopingReducer,
+    deviceIdentification: deviceIdentificationReducer,
+    device: createDeviceReducer,
+
   },
 });
 
