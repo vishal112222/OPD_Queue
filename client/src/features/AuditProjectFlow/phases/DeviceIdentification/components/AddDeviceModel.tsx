@@ -1,7 +1,7 @@
 import React from "react";
 import { useDispatch } from "react-redux";
+import CloseIcon from "@mui/icons-material/Close";
 import { addDevice } from "../../../../../redux/createDeviceSlice";
-import { FaTimes } from "react-icons/fa";
 import styles from "./AddDeviceModel.module.css";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { useDeviceIdentification } from "../useDeviceIdentificationView";
@@ -56,7 +56,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
         <div className={styles.modalOverlay}>
             <div className={styles.modalContent}>
                 <button className={styles.closeButton} onClick={onClose}>
-                    <FaTimes />
+                    <CloseIcon />
                 </button>
                 <h2>Add New Device</h2>
 
