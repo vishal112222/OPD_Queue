@@ -40,7 +40,7 @@ const Device: React.FC = () => {
         return matchesCategory && matchesSearch;
     });
 
-    const pageSize = 5;
+    const pageSize = 4;
     const totalItems = filteredDevices.length;
     const totalPages = Math.ceil(totalItems / pageSize);
     const paginatedDevices = filteredDevices.slice(
@@ -129,6 +129,7 @@ const Device: React.FC = () => {
                     pageSize={pageSize}
                     totalItems={totalItems}
                     onPageChange={setCurrentPage}
+                    
                 />
             )}
 

@@ -1,48 +1,4 @@
 
-// import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-
-// interface Device {
-//   id: string;
-//   referenceName: string;
-//   category: string;
-//   questionnaire: string;
-//   department: string;
-//   primaryStakeholder: string;
-//   ipAddress: string;
-//   datePublished: string;
-// }
-
-
-
-// interface CreateDeviceState {
-//   devices: Device[];
-// }
-
-// const initialState: CreateDeviceState = {
-//   devices: [],
-// };
-
-
-
-// const createDeviceSlice = createSlice({
-//   name: 'device',
-//   initialState,
-//   reducers: {
-//     addDevice: (state, action: PayloadAction<Device>) => {
-//       state.devices.push(action.payload);
-//     },
-//     deleteDevice: (state, action: PayloadAction<string>) => {
-//       state.devices = state.devices.filter(device => device.id !== action.payload);
-//     },
-//   },
-// });
-
-// export const { addDevice, deleteDevice } = createDeviceSlice.actions;
-
-// export default createDeviceSlice.reducer;
-
-
-
 
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
@@ -73,6 +29,7 @@ const createDeviceSlice = createSlice({
   reducers: {
     addDevice: (state, action: PayloadAction<Device>) => {
       state.devices.push(action.payload);
+
     },
     deleteDevice: (state, action: PayloadAction<string>) => {
       state.devices = state.devices.filter(device => device.id !== action.payload);

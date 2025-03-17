@@ -13,17 +13,15 @@ const DeviceIdentificationView = () => {
     activeTab,
     searchTerm,
     isModalOpen,
-    setCurrentPage,
-    currentPage,
   } = useDeviceIdentification(); 
-  const totalPages = 10
+  
   const handleTabClick = (tabName: string) => {
     dispatch(setActiveTab(tabName));
   };
 
   return (
     <div>
-      {/* Tabs and Search Bar Container */}
+      
       <div className={styles.headerContainer}>
         <div className={styles.ScopingtabContainer}>
           {["Device", "CDE Documents"].map((tab) => (
@@ -56,32 +54,13 @@ const DeviceIdentificationView = () => {
         </div>
       </div>
 
-      {/* Tab Content */}
+     
       <div className={styles.tabContent}>
         {activeTab === "Device" && <Device />}
         {activeTab === "CDE Documents" && <CDEDocuments />}
       </div>
 
-      {/* Pagination Controls */}
-      {totalPages > 1 && (
-        <div className={styles.pagination}>
-          <button
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-          >
-            Previous
-          </button>
-          <span>
-            Page {currentPage} of {totalPages}
-          </span>
-          <button
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-          >
-            Next
-          </button>
-        </div>
-      )}
+      
     </div>
   );
 };

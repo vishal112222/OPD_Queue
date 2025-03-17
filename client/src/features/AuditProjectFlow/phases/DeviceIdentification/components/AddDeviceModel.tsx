@@ -43,6 +43,12 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
                 datePublished: new Date().toLocaleDateString(),
             })
         );
+        setReferenceName(""),
+            setCategory(""),
+            setQuestionnaire(""),
+            setDepartment(""),
+            setPrimaryStakeholder(""),
+            setIpAddress("")
         onClose();
     };
 
@@ -105,7 +111,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
                             title="Stakeholder"
                             value={primaryStakeholder}
                             onChange={(selectedValue) => setPrimaryStakeholder(selectedValue.target.value)}
-                            // sx={{ borderRadius: "" }}
+                        // sx={{ borderRadius: "" }}
                         />
                     </div>
                     <div className={styles.inputWrapper}>

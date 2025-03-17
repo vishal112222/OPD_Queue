@@ -21,6 +21,7 @@ import logoutReducer from "./LogoutSlice";
 import scopingReducer from "./scopingSlice";
 import deviceIdentificationReducer from "./deviceIdentificationSlice";
 import createDeviceReducer from "./createDeviceSlice";
+import assessmentReducer from "./assessmentSlice"
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
 const store = configureStore({
@@ -48,6 +49,7 @@ const store = configureStore({
     scoping: scopingReducer,
     deviceIdentification: deviceIdentificationReducer,
     device: createDeviceReducer,
+    assessment: assessmentReducer
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });

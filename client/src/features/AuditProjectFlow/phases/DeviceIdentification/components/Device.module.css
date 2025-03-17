@@ -1,5 +1,7 @@
 .tableContainer {
     width: 100%;
+    /* overflow-x: auto; */
+  
 }
 
 .table {
@@ -7,17 +9,13 @@
     border-collapse: collapse;
     background-color: #fff;
     border: 1px solid #ddd;
-    /* border-radius: 4px; */
 }
 
 th, td {
     padding: 12px;
-    padding-left: 100px;
     text-align: left;
-    /* border-radius: 20px; */
     border-bottom: 2px solid #ddd;
     border-right: 3px solid #ddd;
-
 }
 
 th:last-child, td:last-child {
@@ -32,9 +30,8 @@ th {
     display: flex;
     gap: 8px;
     align-items: center;
+    flex-wrap: wrap;
 }
-
-
 
 .stakeholder {
     background-color: #333;
@@ -58,6 +55,7 @@ th {
 .actionButtons {
     display: flex;
     gap: 5px;
+    flex-wrap: wrap;
 }
 
 .actionButton {
@@ -73,7 +71,6 @@ th {
     color: #333;
 }
 
-/* Style dropdown properly under "Device Category" */
 .dropdownWrapper {
     position: relative;
     display: inline-block;
@@ -94,95 +91,25 @@ th {
     outline: none;
 }
 
-
-
-
-.tableContainer {
-    width: 100%;
-    overflow-x: auto;
-  }
-  
-  .table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  
-  .table th,
-  .table td {
-    padding: 12px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
-  }
-  
-  .stakeholders {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  
-  .stakeholder {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    background-color: #f0f0f0;
-    border-radius: 50%;
-    font-size: 12px;
-  }
-  
-  .plusIcon {
-    margin-left: 8px;
-    cursor: pointer;
-  }
-  
-  .pagination {
+.pagination {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 16px;
     margin-top: 16px;
-  }
-  
-  .pagination button {
+    flex-wrap: wrap;
+}
+
+.pagination button {
     padding: 8px 16px;
     cursor: pointer;
-  }
-  
-  .pagination button:disabled {
+}
+
+.pagination button:disabled {
     cursor: not-allowed;
     opacity: 0.5;
-  }
+}
 
-
-  .headerDropdown .MuiOutlinedInput-notchedOutline {
-    border: none !important;
-  }
-  .headerDropdown {
-    border: none ;
-    box-shadow: none !important;
-  }
-
-  .inlineDropdown {
-    display: flex;
-    align-items: center; 
-    gap: 8px; 
-  }
-  
-  .dropdownLabel {
-    font-weight: 500;
-    font-size: 14px;
-    white-space: nowrap; 
-  }
-  
-  .noBorderDropdown {
-    border: none !important;
-    box-shadow: none !important;
-    outline: none !important;
-    background: transparent !important;
-  }
-
-  /* Modal Styles */
 .modalOverlay {
     position: fixed;
     top: 0;
@@ -193,38 +120,72 @@ th {
     display: flex;
     justify-content: center;
     align-items: center;
-  }
-  
-  .modalContent {
+    padding: 10px;
+}
+
+.modalContent {
     background: white;
     padding: 20px;
     border-radius: 8px;
     text-align: center;
-    width: 500px;
-    height: 200px;
+    width: 90%;
+    max-width: 500px;
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-  }
-  
-  .modalButtons {
+}
+
+.modalButtons {
     margin-top: 25px;
     display: flex;
     justify-content: space-around;
-  }
-  
-  .confirmButton, .cancelButton {
+    flex-wrap: wrap;
+}
+
+.confirmButton, .cancelButton {
     background: red;
     color: white;
-    padding: 6px 12px; 
-    font-size: 14px; 
+    padding: 8px 12px;
+    font-size: 14px;
     border: none;
     cursor: pointer;
     border-radius: 5px;
     min-width: 80px;
-  }
-  
-  .cancelButton {
+    flex: 1;
+    max-width: 120px;
+}
 
+.cancelButton {
     background: gray !important;
-  }
-  
-  
+}
+
+@media (max-width: 768px) {
+    th, td {
+        padding: 8px;
+    }
+    .stakeholder {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+    }
+    .modalContent {
+        width: 95%;
+        height: auto;
+    }
+    .confirmButton, .cancelButton {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .table th, .table td {
+        padding: 6px;
+        font-size: 12px;
+    }
+    .pagination {
+        gap: 8px;
+    }
+    .confirmButton, .cancelButton {
+        font-size: 12px;
+        padding: 6px 8px;
+    }
+}
