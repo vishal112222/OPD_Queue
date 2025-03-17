@@ -13,7 +13,7 @@ export const useClientManagementTable = () => {
         (currentPage - 1) * rowsPerPage,
         currentPage * rowsPerPage
     );
-    console.log("Clients in current page data:", currentPageData);
+    // console.log("Clients in current page data:", currentPageData);
   return { clients: filteredClients, currentPageData, totalPages, currentPage, rowsPerPage };
 }
 
