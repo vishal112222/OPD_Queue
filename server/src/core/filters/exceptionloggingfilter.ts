@@ -24,6 +24,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       message: (exception as any).message || "Internal server error",
     };
 
+    console.log("error catch",exception)
+
     this.logger.error(`Status ${status} Error: ${errorResponse.message}`);
 
     response.status(status).json(errorResponse);

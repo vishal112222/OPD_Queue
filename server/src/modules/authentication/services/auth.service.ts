@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { DATABASE_CONSTANTS } from "../../../core/database/constant";
@@ -6,22 +5,25 @@ import { BaseService } from "../../../core/service/base.service";
 import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Transactional } from "../../../core/decorators/transaction-decorator";
-import { TenantDAO } from "../dao/tenant.dao";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
-import { Tenant } from "../model/tenant.models";
 import { UserService } from "src/modules/user/services/user.service";
 import { PasswordHashingService } from "./password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
 import { LoginResponseDto } from "../dto/login-response.dto";
 import { OtpService } from "src/modules/otp/service/otp.service";
+import { ITenantDAO } from "../dao/tenant.dao.interface";
+import { UserRole, UserStatus } from "../Constant";
+import { TenantDTO } from "../dto/Tenant.dto";
+import { RoleDTO } from "src/core/dto/Role.dto";
 
 @Injectable()
 export class AuthService extends BaseService {
   constructor(
+    
     @InjectConnection() connection: Connection,
    private readonly userService: UserService,
-    @Inject(DATABASE_CONSTANTS.Tenant_DAO)
-    private readonly tenantDAO: TenantDAO,
+    @Inject(DATABASE_CONSTANTS.TENANT_DAO)
+    private readonly tenantDAO: ITenantDAO,
     private readonly jwtService: JwtService,
     private readonly passwordHashingService: PasswordHashingService,
     private readonly roleService: RoleService,
@@ -31,48 +33,56 @@ export class AuthService extends BaseService {
   }
 
   async validateUser(email: string, password: string): Promise<Omit<UserDTO, "password">> {
+    
     const user: UserDTO = await this.userService.validateCredentials(email, password);
     if (!user) {
       return null;
     }
+    
+    const getRoleName = await this.roleService.findRoleNameById(user.roles);
+    user.roles = getRoleName.map((role)=>{return role.name})
 
-    // Don't include password in the returned user object
     const { password: _, ...result } = user;
+
     return result;
   }
 
   async login(user: Omit<UserDTO, "password">) {
+    
     const payload = {
-      sub: user._id,
+      sub: user.id,
       email: user.email,
-      role: user.roles,
+      roles: user.roles,
       tenantId: user.tenantId,
     };
-    const permissions = await this.roleService.getPermissionsForRole(user.role);
+
+    
+    const permissions = await this.roleService.getPermissionsForRoles(user.roles);
     const mappedMenuItems = permissions.map((menu, index) => ({
       id: `${menu}-${index}`,
-      path:  "DefaultPath", // If path is empty, keep it as an empty string
-      icon:  "DefaultIcon", // Provide default icon if missing
-      label: menu, // Use menu name if label is missing
-      tooltip: menu, // Use menu name as tooltip if missing
+      path:  "DefaultPath",
+      icon:  "DefaultIcon",
+      label: menu,
+      tooltip: menu,
     }));
-    
+
     return {
       success: true,
       message: "Login successful.",
       access_token: this.jwtService.sign(payload),
       user: {
-        id: user._id,
+        id: user.id,
         email: user.email,
-        role: user.roles,
-        tenantId: user.tenantId
+        roles: user.roles,
+        tenantId: user.tenantId,
+        __v: user.__v
       },
       menuItem: mappedMenuItems
     };
   }
 
   @Transactional()
-  async register(userData: Partial<Tenant>): Promise<LoginResponseDto> {
+  async register(userData: Partial<TenantDTO>): Promise<LoginResponseDto> {
     const existingUser = await this.tenantDAO.findByEmail(userData.tenantEmail);
     if (existingUser) {
       throw new Error("User with this email already exists");
@@ -85,22 +95,25 @@ export class AuthService extends BaseService {
     }
 
     if (!userData.status) {
-      userData.status = "inActive"
+      userData.status = UserStatus.InActive
     }
 
-    const response: Tenant = await this.tenantDAO.create(userData);
+    const response: TenantDTO = await this.tenantDAO.create(userData);
+
+    const getRoles: RoleDTO[] = await this.roleService.findRoleByName([UserRole.TENANT_ADMIN])
+    const roleIds: string[] = getRoles.map(role => role.id);
 
     const userCreate: UserDTO = {
       username: response.tenantEmail,
       email: response.tenantEmail,
       password: response.password,
       name: response.tenantName,
-      roles: ["SuperAdmin"],
+      roles: roleIds,
       countryCode: response.tenantPhoneCountryCode,
       mobileNumber: response.tenantPhone,
-      tenantId: response._id as string,
+      tenantId: response.id,
       status: response.tenantName,
-      createdBy: "system"
+      createdBy: "system",
     };
 
     await this.userService.createSuperAdmin(userCreate);
@@ -108,10 +121,11 @@ export class AuthService extends BaseService {
     const userResponse = {
       "success": true,
       "message": "OTP sent to registered email and phone.",
-      "tenantId": response._id as string,
+      "tenantId": response.id.toString(),
       "emailOtpSent": true,
       "phoneOtpSent": true,
-      "nextStep": "VERIFY_OTP"
+      "nextStep": "VERIFY_OTP",
+      "__v": response.__v,
     }
     return userResponse;
   }
@@ -120,38 +134,42 @@ export class AuthService extends BaseService {
   {
     const responseOtp = this.otpService.verifyOtp(tenantId, otp);
 
-    const tenant = await this.tenantDAO.findById(tenantId,"primary");
+    const tenant = await this.tenantDAO.findById(tenantId);
+    
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
     }
     if(responseOtp)
     {
+      this.tenantDAO.update(tenantId,{status: UserStatus.Active})
       return {
         "success": true,
         "message": "OTP verified, Check email for Login credentials.",
-        "tenantId": tenant._id as string,
-        "nextStep": "UPDATE_PASSWORD"
+        "tenantId": tenantId,
+        "nextStep": "UPDATE_PASSWORD",
+        "__v": tenant.__v
       }
     }
   }
 
   async resendOTP(tenantId: string, otp: string )
   {
-    const responseOtp = this.otpService.reSendOtp(tenantId, otp);
-
-    const tenant = await this.tenantDAO.findById(tenantId,"primary");
+    const tenant = await this.tenantDAO.findById(tenantId);
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
     }
+    const responseOtp = await this.otpService.reSendOtp(tenantId, otp);
+
     if(responseOtp)
     {
       return {
         "success": true,
         "message": "OTP resent succesfully",
-        "tenantId": tenant._id as string,
+        "tenantId": tenant.id,
         "emailOtpSent": true,
         "phoneOtpSent": true,
-        "nextStep": "VERIFY_OTP"
+        "nextStep": "VERIFY_OTP",
+        "__v": tenant.__v
       }
     }
   }
@@ -163,10 +181,11 @@ export class AuthService extends BaseService {
     {
       throw new NotFoundException("Email Id not found");
     }
-    else{
+    else {
       return {
         "success": true,
         "message": "Password reset link has been sent to your email.",
+        "__v": response.__v,
         "nextStep": "LOGIN"
       }
     }

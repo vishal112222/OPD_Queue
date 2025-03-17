@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { openLogoutModal, closeLogoutModal } from '../../../redux/LogoutSlice';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import useAxios from '../../../api/useAxios';
 
 const useProfileSetting = () => {
       const dispatch = useDispatch();
       const navigate = useNavigate();
+      const axiosInstance = useAxios();
 
     const [dropdownVisible, setDropdownVisible] = useState(false);
 
@@ -27,7 +28,7 @@ const useProfileSetting = () => {
       const handleLogout = async() => {
         console.log('Logging out...');
         try{
-            const response = await axios.post('http://localhost:8000/api/auth/logout');
+            const response = await axiosInstance.post('/api/auth/logout');
             console.log('Logout successful', response.data);
 
             if (response.data.message === 'Logged out successfully') {

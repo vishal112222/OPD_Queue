@@ -1,4 +1,5 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import axios from 'axios';
 
 interface MenuItem {
   id: number;
@@ -30,6 +31,11 @@ interface LoginState {
   user: User;
 }
 
+interface LoginCredentials {
+  userEmail: string;
+  password: string;
+}
+
 const initialState: LoginState = {
   username: "",
   password: "",
@@ -42,6 +48,34 @@ const initialState: LoginState = {
     password: "",
   },
 };
+
+export const loginUser = createAsyncThunk(
+  'login/loginUser',
+  async (credentials: LoginCredentials, { rejectWithValue }) => {
+    try {
+      const response = await axios.post('http://localhost:8000/api/auth/login', credentials, { withCredentials: true });
+      if (response.data.success) {
+        const { user } = response.data;
+        return {
+          user: { id: user.id, name: user.name, role: user.role },
+          allowedMenuItems: [
+            { id: 1, path: "/landing/dashboard", icon: "Dashboard", label: "Dashboard", tooltip: "Click here for the dashboard" },
+            { id: 2, path: "/landing/projects", icon: "Projects", label: "Projects", tooltip: "Click here for the projects" },
+            { id: 3, path: "/landing/clients", icon: "Clients", label: "Clients", tooltip: "Click here for the clients" },
+            { id: 4, path: "/landing/questionnaire", icon: "Projects", label: "Questionnaire Admin", tooltip: "Click here for the questionnaire admin" },
+            { id: 5, path: "/landing/users", icon: "Projects", label: "User Management", tooltip: "Click here for the User management" },
+            { id: 6, path: "/landing/projectManagement", icon: "Projects", label: "Project Management", tooltip: "Click here for the Project management" },
+          ],
+          isAuthenticated: true
+        };
+      } else {
+        return rejectWithValue(response.data.message || "Invalid credentials");
+      }
+    } catch (error: any) {
+      return rejectWithValue('Invalid username or password');
+    }
+  }
+);
 
 const loginSlice = createSlice({
   name: "login",
@@ -116,6 +150,28 @@ const loginSlice = createSlice({
       };
     },
   },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loginUser.pending, (state) => {
+        state.message = "";
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        const { user, allowedMenuItems, isAuthenticated } = action.payload;
+        state.user = {
+          email: user?.id || "",
+          password: user?.name || "",
+        };
+        state.username = user?.name || "";
+        state.showPassword = false;
+        state.isAuthenticated = isAuthenticated;
+        state.userMenu = allowedMenuItems;
+        localStorage.setItem("menuItems", JSON.stringify(action.payload));
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.message = action.payload as string || "Login failed";
+        state.isAuthenticated = false;
+      });
+  },
 });
 
 export const {
@@ -129,7 +185,7 @@ export const {
   setAuthDetails,
   resetLoginDetails,
   updateLoginDetails,
-  
+
 } = loginSlice.actions;
 
 export const getLoginDetails = (state: { login: LoginState }) => state.login.user;
