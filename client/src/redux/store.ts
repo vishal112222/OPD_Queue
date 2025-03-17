@@ -18,6 +18,9 @@ import projectViewReducer from "./projectViewSlice";
 import phaseReducer from "./phaseSlice";
 import salesScopingReducer from "./salesScopingSlice";
 import logoutReducer from "./LogoutSlice";
+import scopingReducer from "./scopingSlice";
+import assessmentReducer from "./assessmentSlice"
+import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
 const store = configureStore({
   reducer: {
