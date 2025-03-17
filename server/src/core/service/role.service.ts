@@ -6,6 +6,7 @@ import { DATABASE_CONSTANTS } from "../database/constant";
 import { BaseService } from "./base.service";
 import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
+import { RoleDTO } from "../dto/Role.dto";
 
 @Injectable()
 export class RoleService extends BaseService {
@@ -16,27 +17,35 @@ export class RoleService extends BaseService {
     super(connection);
   }
 
-  async getPermissionsForRole(roleName: string): Promise<string[]> {
-    return await this.roleDAO.getPermissionsForRole(roleName);
+  async getAllRoles(): Promise<RoleDTO[]> {
+    return await this.roleDAO.findAll();
+  }
+
+  async getPermissionsForRoles(roleName: string[]): Promise<string[]> {
+    return await this.roleDAO.getPermissionsForRoles(roleName);
   }
 
   @Transactional()
-  async createRole(roleData: Partial<Role>): Promise<Role> {
+  async createRole(roleData: RoleDTO): Promise<RoleDTO> {
     return await this.roleDAO.create(roleData);
   }
 
-  async findRoleByName(name: string): Promise<Role | null> {
-    return await this.roleDAO.findByName(name);
+  async findRoleByName(name: string[]): Promise<RoleDTO[] | null> {
+    return await this.roleDAO.findByNames(name);
   }
 
-  @Transactional()
-  async updateRolePermissions(
-    roleName: string,
-    permissions: string[],
-  ): Promise<Role | null> {
-    const role = await this.roleDAO.findByName(roleName);
-    if (!role) return null;
-
-    return await this.roleDAO.update(role._id as string, { permissions });
+  async findRoleNameById(Ids: string[]): Promise<RoleDTO[] | null> {
+    return await this.roleDAO.findNamesByIds(Ids);
   }
+
+  // @Transactional()
+  // async updateRolePermissions(
+  //   roleName: string,
+  //   permissions: string[],
+  // ): Promise<RoleDTO | null> {
+  //   const role = await this.roleDAO.findByNames([roleName]);
+  //   if (!role) return null;
+
+  //   return await this.roleDAO.update(role._id as string, { permissions });
+  // }
 }

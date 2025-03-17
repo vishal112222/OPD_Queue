@@ -1,8 +1,10 @@
 import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
-import { BaseModel } from "src/core/model/base-model";
+import * as mongoose from 'mongoose';
+import { TenantBaseModel } from "src/core/model/base-model";
+import { Role } from "src/core/model/role.model";
 
 @Schema()
-export class User extends BaseModel {
+export class User extends TenantBaseModel  {
   @Prop({ required: true, unique: true })
   public email: string;
 
@@ -13,16 +15,25 @@ export class User extends BaseModel {
   public password: string;
 
   @Prop()
-  public firstName?: string;
+  public name: string;
 
-  @Prop()
-  public lastName?: string;
-
-  @Prop({ type: String, required: true })
-  public role: string;
+  @Prop({ type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Role' }] })
+  roles: mongoose.Types.ObjectId[] | Role[];
 
   @Prop({ required: true })
   public tenantId: string;
+
+  @Prop({required: true})
+  public countryCode:number;
+
+  @Prop({required: true})
+  public mobileNumber:number;
+
+  @Prop({ required: true })
+  public status: string;
+
+  @Prop({required: true})
+  public createdBy: string;
 }
 
 export type UserDocument = User & Document;

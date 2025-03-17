@@ -1,14 +1,18 @@
-import { module } from "@nestjs/common";
 module.exports = {
-    apps: [
-      {
-        name: "myapp-backend",
-        script: "dist/main.js",
-        instances: "max", // Uses all available CPU cores
-        exec_mode: "cluster",
-        env: {
-          NODE_ENV: "production",
-        },
+  apps: [
+    {
+      name: "pi-audit-app",
+      script: "npm",
+      args: "start",
+      cwd: "/home/ubuntu/server",
+      env: {
+        NODE_ENV: "production",
+        PORT: 8000
       },
-    ],
-  };
+      instances: 1,
+      autorestart: true,
+      watch: true,
+      max_memory_restart: "12G"
+    }
+  ]
+};

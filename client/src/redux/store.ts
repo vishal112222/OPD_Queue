@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import signupReducer from "./signupSlice"; 
+import signupReducer from "./signupSlice";
 import loginReducer from "./loginSlice";
 import lpSideMenuReducer from "./lpSideMenuSlice";
 import lpMainAreaReducer from "./lpMainAreaSlice";
@@ -17,9 +17,16 @@ import createQstnrFilterReducer from "./qstnrCreateFilterSlice";
 import qstnrReducer from "./qstnrSlice";
 import qstnrFilterReducer from "./qstnrFilterSlice";
 import defineQstnrReducer from "./defineQstnrSlice";
+import logoutReducer from "./LogoutSlice";
+import salesScopingReducer from "./salesScopingSlice";
+import assessmentReducer from "./assessmentSlice";
+import projectViewReducer from "./projectViewSlice";
+import phaseReducer from "./phaseSlice";
+import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
+
 const store = configureStore({
   reducer: {
-    signup: signupReducer, 
+    signup: signupReducer,
     login: loginReducer,
     confirmPhone: confirmPhoneReducer,
     confirmation: confirmPhoneReducer,
@@ -38,9 +45,18 @@ const store = configureStore({
     filters: qstnrFilterReducer,
     defineQstnr: defineQstnrReducer,
     qstnrQuestion: QstnrQuestionReducer,
+    logout: logoutReducer,
+    salesScoping: salesScopingReducer,
+    assessment: assessmentReducer,
+    projectView: projectViewReducer,
+    phase: phaseReducer,
   },
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
+
+export const useAppDispatch = () => useDispatch<AppDispatch>();
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 export default store;

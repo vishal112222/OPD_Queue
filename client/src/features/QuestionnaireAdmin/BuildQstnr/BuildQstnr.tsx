@@ -16,9 +16,13 @@ const BuildQstnr = () => {
   const query = useQuery();
   const dispatch = useDispatch();
   const questionnaireId = query.get("questionnaireId");
-  dispatch(addQstnrId(questionnaireId));
+  if (questionnaireId) {
+    dispatch(addQstnrId(questionnaireId));
+  }
+  
   const getQuestions = useCallback(async () => {
     try {
+      if (!questionnaireId) return;
       dispatch(clearQuestions());
       const response = await getQstnrQuestions(questionnaireId);
       const updatedArray = response.questions

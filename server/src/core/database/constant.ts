@@ -1,5 +1,7 @@
 export const DATABASE_CONSTANTS = {
   USER_DAO: "IUserDAO",
   ROLE_DAO: "IRoleDAO",
-  Tenant_DAO: "ITenantDAO",
+  TENANT_DAO: "ITenantDAO",
+  PROJECT_DAO: "IProjectDAO",
+  CLIENT_DAO: "IClientDAO"
 };

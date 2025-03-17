@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import axios from 'axios';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
@@ -12,10 +11,13 @@ import {
   setOpenConfirmationModal,
   setActiveStep,
 } from '../../redux/confirmPhoneSlice';
+import useAxios from '../../api/useAxios';
 
 const useConfirmPhone = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
+  const axiosInstance = useAxios();
+
   const {
     otp,
     isOtpComplete,
@@ -25,7 +27,15 @@ const useConfirmPhone = () => {
     isResendDisabled,
     openConfirmationModal,
     activeStep,
+    // phoneNumber,
   } = useSelector((state: RootState) => state.confirmPhone);
+
+  const [tenantIdVerify,setTenantIdVerify] = useState('');
+
+useEffect(()=>{
+  setTenantIdVerify(JSON.parse(localStorage.getItem('tenantId') || 'null'));
+
+},[])
 
   useEffect(() => {
     dispatch(setIsResendDisabled(true));
@@ -51,7 +61,6 @@ const useConfirmPhone = () => {
   useEffect(() => {
     if (attempts <= 0) {
       toast.error('Too many failed attempts. Redirecting to signup.');
-      sessionStorage.removeItem('userSignupData');
       navigate('/');
     }
   }, [attempts, navigate]);
@@ -84,18 +93,16 @@ const useConfirmPhone = () => {
     }
 
     try {
-      // const response = await axios.post('http://localhost:8081/auth/verifyotp', { otp: otp.join(''), phoneNumber: 'userPhoneNumber' }, { withCredentials: true });
+      console.log('Verifying OTP...');
+      const response = await axiosInstance.post('/api/auth/verify-otp', { phoneOtp: otp.join(''), tenantId: tenantIdVerify }, { withCredentials: true });
 
-      const response = { data: { message: 'User created successfully' } }; // Mock response 
-
-      if (response.data.message === 'User created successfully') {
+      if (response.data.message === 'OTP verified, Check email for Login credentials.') {
         dispatch(setActiveStep(2));
         toast.success("OTP verified successfully.");
 
         setTimeout(() => {
           dispatch(setActiveStep(3));
           dispatch(setOpenConfirmationModal(true)); // Show modal instead of redirecting
-          sessionStorage.removeItem('userSignupData');
         }, 1500);
       } else {
         dispatch(setErrorMessage('Incorrect OTP.'));
@@ -108,9 +115,10 @@ const useConfirmPhone = () => {
 
   const handleResendOtp = async () => {
     try {
-      const response = await axios.post('http://localhost:8081/auth/resendotp', { phoneNumber: 'userPhoneNumber' }, { withCredentials: true });
+      console.log('Resending OTP...');
+      const response = await axiosInstance.post('/api/auth/resend-otp', { tenantId: tenantIdVerify, resendFor: 'Mobile'  }, { withCredentials: true });
 
-      if (response.data.message === 'OTP generated successfully') {
+      if (response.data.message === 'OTP resent succesfully') {
         toast.success('New OTP sent successfully!');
 
         dispatch(setOtp(Array(6).fill('')));

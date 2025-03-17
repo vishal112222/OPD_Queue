@@ -1,79 +1,130 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import axios from 'axios';
 
 interface User {
-  username: string;
-  email: string;
+  tenantEmail: string;
   password: string;
 }
-
 interface SignupState {
   formData: {
-    username: string;
+    tenantName: string;
+    tenantEmail: string;
     password: string;
     repeatPassword: string;
-    phoneNumber: string;
+    tenantPhone: number;
+    tenantPhoneCountryCode: number;
     captcha: string;
-    countryCode: string;
+    user: User;
+
   };
+
   validation: {
-    username: boolean;
+    tenantName: boolean;
+    tenantEmail: boolean;
     password: boolean;
     repeatPassword: boolean;
-    phoneNumber: boolean;
+    tenantPhone: boolean;
+    tenantPhoneCountryCode: boolean;
     captcha: boolean;
   };
   showPassword: boolean;
   showRepeatPassword: boolean;
   captchaText: string;
   activeStep: number;
-  user: User;
+  loading: boolean;
+  error: string | null;
 }
 
 const initialState: SignupState = {
   formData: {
-    username: "",
+    tenantName: "",
+    tenantEmail: "",
     password: "",
     repeatPassword: "",
-    phoneNumber: "",
+    tenantPhone: 0,
+    tenantPhoneCountryCode: 91,
     captcha: "",
-    countryCode: "+91",
+    user: {
+      tenantEmail: "",
+      password: "",
+    },
+
   },
   validation: {
-    username: true,
+    tenantName: true,
+    tenantEmail: true,
     password: true,
     repeatPassword: true,
-    phoneNumber: true,
+    tenantPhone: true,
+    tenantPhoneCountryCode: true,
     captcha: true,
   },
   showPassword: false,
   showRepeatPassword: false,
   captchaText: "",
   activeStep: 0,
-  user: {
-    username: "",
-    email: "",
-    password: "",
-  },
+  loading: false,
+  error: null,
 };
+
+interface SignupResponse {
+  message: string;
+  tenantId: string;
+}
+
+export const signupUser = createAsyncThunk<SignupResponse, void, { state: { signup: SignupState } }>(
+  'signup/signupUser',
+  async (_, { getState, rejectWithValue }) => {
+    const state = getState();
+    const { formData } = state.signup;
+
+    const data = {
+      tenantName: formData.tenantEmail,
+      tenantEmail: formData.tenantEmail,
+      password: formData.password,
+      tenantPhone: Number(formData.tenantPhone),
+      tenantPhoneCountryCode: Number(formData.tenantPhoneCountryCode),
+      status: "inActive",
+    };
+
+    try {
+      const response = await axios.post('http://localhost:8000/api/auth/register', data, { withCredentials: true });
+      localStorage.setItem('tenantId', JSON.stringify(response.data.tenantId));
+      return response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 400) {
+          return rejectWithValue('Bad Request: Please check the information you provided.');
+        } else if (error.response?.status === 409) {
+          return rejectWithValue('User already exists.');
+        }
+        return rejectWithValue('An unknown error occurred. Please try again later.');
+      }
+      return rejectWithValue('Network error. Please try again later.');
+    }
+  }
+);
 
 const signupSlice = createSlice({
   name: "signup",
   initialState,
   reducers: {
-    updateField: (state, action: PayloadAction<{ name: string; value: string }>) => {
-      state.formData[action.payload.name as keyof SignupState["formData"]] = action.payload.value;
+
+    updateField(state, action: PayloadAction<{ name: keyof SignupState["formData"]; value: string | number }>) {
+      const { name, value } = action.payload;
+      (state.formData[name] as typeof value) = value;
     },
     validateField: (state, action: PayloadAction<{ name: string; value: string }>) => {
       const { name, value } = action.payload;
       let isValid = true;
 
-      if (name === "username") {
+      if (name === "tenantEmail") {
         isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
       } else if (name === "password") {
         isValid = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,14}$/.test(value);
       } else if (name === "repeatPassword") {
         isValid = value === state.formData.password;
-      } else if (name === "phoneNumber") {
+      } else if (name === "tenantPhone") {
         isValid = /^[0-9]{10}$/.test(value);
       } else if (name === "captcha") {
         isValid = value === state.captchaText;
@@ -99,21 +150,37 @@ const signupSlice = createSlice({
       state.activeStep = action.payload;
     },
     setSignupDetails: (state, action: PayloadAction<User>) => {
-      const { username, email, password } = action.payload;
+      const { tenantEmail, password } = action.payload;
       console.log("action.payload", action.payload);
-      state.user = {
-        username,
-        email,
+      state.formData.user = {
+        tenantEmail,
         password,
       };
     },
     resetSignupDetails: (state) => {
-      state.user = {
-        username: "",
-        email: "",
+      state.formData.user = {
+        tenantEmail: "",
         password: "",
       };
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(signupUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(signupUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.error = null;
+        if (action.payload.message === 'OTP sent to registered email and phone.') {
+          state.activeStep = 1;
+        }
+      })
+      .addCase(signupUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      });
   },
 });
 
@@ -128,6 +195,6 @@ export const {
   resetSignupDetails,
 } = signupSlice.actions;
 
-export const getSignupDetails = (state: { signup: SignupState }) => state.signup.user;
+export const getSignupDetails = (state: { signup: SignupState }) => state.signup.formData.user;
 
 export default signupSlice.reducer;

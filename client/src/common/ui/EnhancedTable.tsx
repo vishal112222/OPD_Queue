@@ -1,109 +1,116 @@
-import React, { ReactNode } from 'react';
-import { styled } from '@mui/material';
-import { IconButton, Tooltip, Checkbox } from '@mui/material';
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
+import React, { ReactNode } from "react";
+import { styled } from "@mui/material";
+import { IconButton, Tooltip, Checkbox } from "@mui/material";
+import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutline";
 
-export const TableContainer = styled('div')({
-  width: '100%',
-  overflow: 'hidden',
+export const TableContainer = styled("div")({
+  width: "100%",
+  overflow: "hidden",
 });
 
-export const StyledTable = styled('table')({
-  width: '100%',
-  borderCollapse: 'separate',
-  borderSpacing: '0px 2px',
-  borderRadius: '6px',
+export const StyledTable = styled("table")({
+  width: "100%",
+  borderCollapse: "separate",
+  borderSpacing: "0px 2px",
+  borderRadius: "6px",
 });
 
-export const StyledTableHead = styled('thead')({
-  backgroundColor: '#f9fafb',
-  borderRadius: '6px',
-  display: 'table-header-group', // Ensures proper table rendering
-  '& tr': {
-    position: 'relative',
+export const StyledTableHead = styled("thead")({
+  backgroundColor: "#f9fafb",
+  borderRadius: "6px",
+  display: "table-header-group", // Ensures proper table rendering
+  "& tr": {
+    position: "relative",
   },
-  '& tr::after': {
+  "& tr::after": {
     content: '""',
-    display: 'block',
-    height: '12px', // Adds space **below the header row only**
+    display: "block",
+    height: "12px", // Adds space **below the header row only**
   },
 });
 
-export const StyledTableHeaderCell = styled('th')({
-  padding: '6px 16px',
-  textAlign: 'left',
-  color: '#6b7280',
+export const StyledTableHeaderCell = styled("th")({
+  padding: "6px 16px",
+  textAlign: "left",
+  color: "#6b7280",
   fontWeight: 500,
-  backgroundColor: '#f1f1f1',
-  fontSize: '1rem',
-  border: '1px solid #EAEAEA',
-  '&:first-of-type': {
-    paddingLeft: '24px',
-    borderTopLeftRadius: '6px',
-    borderBottomLeftRadius: '6px',
+  backgroundColor: "#f1f1f1",
+  fontSize: "1rem",
+  border: "1px solid #EAEAEA",
+  "&:first-of-type": {
+    paddingLeft: "24px",
+    borderTopLeftRadius: "6px",
+    borderBottomLeftRadius: "6px",
   },
-  '&:last-of-type': {
-    paddingRight: '24px',
-    borderTopRightRadius: '6px',
-    borderBottomRightRadius: '6px',
-  },
-
-});
-
-export const StyledTableBody = styled('tbody')({
-  '& tr:hover': {
-    backgroundColor: '#f9fafb',
+  "&:last-of-type": {
+    paddingRight: "24px",
+    borderTopRightRadius: "6px",
+    borderBottomRightRadius: "6px",
   },
 });
 
-export const StyledTableCell = styled('td')({
-  padding: '6px 16px',
-  fontSize: '14px',
-  border: '1px solid #e5e7eb',
-  backgroundColor: '#fff',
-  color: '#374151',
-  '&:first-of-type': {
-    paddingLeft: '24px',
-  },
-  '&:last-of-type': {
-    paddingRight: '24px',
+export const StyledTableBody = styled("tbody")({
+  "& tr:hover": {
+    backgroundColor: "#f9fafb",
   },
 });
 
-export const StyledTableRow = styled('tr')({
-  transition: 'background-color 0.2s ease',
-  '& td:first-child': {
-    borderTopLeftRadius: '6px',
-    borderBottomLeftRadius: '6px',
+export const StyledTableCell = styled("td")({
+  padding: "6px 16px",
+  fontSize: "14px",
+  border: "1px solid #e5e7eb",
+  backgroundColor: "#fff",
+  color: "#374151",
+  "&:first-of-type": {
+    paddingLeft: "24px",
   },
-  '& td:last-child': {
-    borderTopRightRadius: '6px',
-    borderBottomRightRadius: '6px',
+  "&:last-of-type": {
+    paddingRight: "24px",
   },
 });
 
-export const IconsCell = styled('div')({
-  display: 'flex',
-  gap: '8px',
-  alignItems: 'center',
-  justifyContent: 'flex-start',
+export const StyledTableRow = styled("tr")({
+  transition: "background-color 0.2s ease",
+  "& td:first-child": {
+    borderTopLeftRadius: "6px",
+    borderBottomLeftRadius: "6px",
+  },
+  "& td:last-child": {
+    borderTopRightRadius: "6px",
+    borderBottomRightRadius: "6px",
+  },
 });
 
-export const StatusCell = styled('div')<{ status: 'active' | 'inactive' | 'draft' }>((props) => ({
-  display: 'inline-flex',
-  alignItems: 'center',
-  padding: '4px 12px',
-  borderRadius: '16px',
-  fontSize: '12px',
+export const IconsCell = styled("div")({
+  display: "flex",
+  gap: "8px",
+  alignItems: "center",
+  justifyContent: "flex-start",
+});
+
+export const StatusCell = styled("div")<{
+  status: "active" | "inactive" | "draft";
+}>((props) => ({
+  display: "inline-flex",
+  alignItems: "center",
+  padding: "4px 12px",
+  borderRadius: "16px",
+  fontSize: "12px",
   fontWeight: 500,
   backgroundColor:
-    props.status === 'active' ? '#ecfdf5' :
-      props.status === 'draft' ? '#eff6ff' : '#f3f4f6',
+    props.status === "active"
+      ? "#ecfdf5"
+      : props.status === "draft"
+      ? "#eff6ff"
+      : "#f3f4f6",
   color:
-    props.status === 'active' ? '#059669' :
-      props.status === 'draft' ? '#3b82f6' : '#6b7280',
+    props.status === "active"
+      ? "#059669"
+      : props.status === "draft"
+      ? "#3b82f6"
+      : "#6b7280",
 }));
 
 interface TableIcon {
@@ -127,6 +134,7 @@ interface EnhancedTableProps {
   selectedRows?: string[];
   onRowSelect?: (selectedIds: string[]) => void;
   idField?: string;
+  getRowStyle?: (row: any) => React.CSSProperties;
 }
 
 export const EnhancedTable: React.FC<EnhancedTableProps> = ({
@@ -136,13 +144,14 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
   showCheckbox = false,
   selectedRows = [],
   onRowSelect,
-  idField = 'id'
+  idField = "id",
+  getRowStyle,
 }) => {
   const handleCheckboxChange = (rowId: string) => {
     if (!onRowSelect) return;
 
     const newSelected = selectedRows.includes(rowId)
-      ? selectedRows.filter(id => id !== rowId)
+      ? selectedRows.filter((id) => id !== rowId)
       : [...selectedRows, rowId];
 
     onRowSelect(newSelected);
@@ -151,7 +160,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
   const handleHeaderCheckboxChange = () => {
     if (!onRowSelect) return;
 
-    const allIds = data.map(row => row[idField]);
+    const allIds = data.map((row) => row[idField]);
     const newSelected = selectedRows.length === data.length ? [] : allIds;
 
     onRowSelect(newSelected);
@@ -163,10 +172,14 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
         <StyledTableHead>
           <StyledTableRow>
             {showCheckbox && (
-              <StyledTableHeaderCell style={{ width: '48px' }}>
+              <StyledTableHeaderCell style={{ width: "48px" }}>
                 <Checkbox
-                  checked={data.length > 0 && selectedRows.length === data.length}
-                  indeterminate={selectedRows.length > 0 && selectedRows.length < data.length}
+                  checked={
+                    data.length > 0 && selectedRows.length === data.length
+                  }
+                  indeterminate={
+                    selectedRows.length > 0 && selectedRows.length < data.length
+                  }
                   onChange={handleHeaderCheckboxChange}
                   size="small"
                   icon={<RadioButtonUncheckedIcon />}
@@ -181,17 +194,21 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
               </StyledTableHeaderCell>
             ))}
           </StyledTableRow>
-          <div style={{ marginBottom: '4px' }}></div>
+          <div style={{ marginBottom: "4px" }}></div>
         </StyledTableHead>
         <StyledTableBody>
           {data.map((row, rowIndex) => (
             <StyledTableRow
               key={rowIndex}
               onClick={() => onRowClick?.(row)}
-              style={{ cursor: onRowClick ? 'pointer' : 'default' }}
+              sx={{
+                backgroundColor: getRowStyle?.(row)?.backgroundColor,
+                borderTop: getRowStyle?.(row)?.borderTop,
+                cursor: onRowClick ? "pointer" : "default",
+              }}
             >
               {showCheckbox && (
-                <StyledTableCell style={{ width: '48px' }}>
+                <StyledTableCell style={{ width: "48px" }}>
                   <Checkbox
                     checked={selectedRows.includes(row[idField])}
                     onChange={(e) => {
@@ -206,20 +223,30 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
                 </StyledTableCell>
               )}
               {columns.map((column, cellIndex) => (
-                <StyledTableCell key={cellIndex}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
-                    {column.render ? (
-                      column.render(row[column.key], row)
-                    ) : (
-                      row[column.key]
-                    )}
+                <StyledTableCell
+                  key={cellIndex}
+                  style={{
+                    backgroundColor: getRowStyle?.(row)?.backgroundColor,
+                    borderTop: getRowStyle?.(row)?.borderTop,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-start",
+                    }}
+                  >
+                    {column.render
+                      ? column.render(row[column.key], row)
+                      : row[column.key]}
 
                     {column.icons && (
                       <IconsCell>
                         {column.icons.map((iconConfig, iconIndex) => (
                           <Tooltip
                             key={iconIndex}
-                            title={iconConfig.tooltip || ''}
+                            title={iconConfig.tooltip || ""}
                             placement="top"
                           >
                             <IconButton
@@ -247,10 +274,6 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
 };
 
 export default EnhancedTable;
-
-
-
-
 
 //--------------------------- THIS IS THE EXAMPLE USAGE WITH PAGINATION:------------------------------
 // import React, { useState, useEffect } from "react";

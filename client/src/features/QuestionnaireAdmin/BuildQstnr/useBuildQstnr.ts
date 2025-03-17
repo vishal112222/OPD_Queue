@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { addQuestion, setSelectedValues, updateQuestion } from "../../../redux/qstnrQuestion";
 import { RootState } from "../../../redux/store";
@@ -19,6 +19,7 @@ import {
   FormBranchingLogic,
   Question
 } from '../../../redux/qstnrQuestion';
+import { getQstnrQuestions } from "../../../api/qstnr";
 
 const useBuildQstnr = () => {
   const dispatch = useDispatch();
@@ -35,17 +36,36 @@ const useBuildQstnr = () => {
   const [rules, setRules] = useState<BranchingLogic[]>([]);
   const [rulesForFormBranching, setForFormBranching] = useState<FormBranchingLogic[]>([]);
 
-  console.log("Current rules:", {
-    branching: rules,
-    form: rulesForFormBranching,
-  });
+
+
+  const getQuestions = useCallback(async () => {
+    try {
+      if (!qstnrId) return;
+      dispatch(clearQuestions());
+      const response = await getQstnrQuestions(qstnrId);
+      const updatedArray = response.questions
+        .filter((obj: any) => obj.isDeleted === false)
+        .map((obj: any, index: any) => ({
+          ...obj,
+          isSaved: true,
+          id: index,
+        }));
+      updatedArray.forEach((obj: any) => {
+        dispatch(addQuestion(obj));
+      });
+    } catch (error) {
+      console.error("Error fetching questionnaire:", error);
+    }
+  }, [qstnrId]);
+
+  useEffect(() => {
+    getQuestions();
+  }, [getQuestions]);
+
 
   useEffect(() => {
     if (selectedQuestion) {
-      console.log('Selected Question Full Data:', selectedQuestion);
-
-      // Reset local state when question changes
-      setRules([]);
+         setRules([]);
       setForFormBranching([]);
 
       if (selectedQuestion.branchingLogic?.length) {
@@ -53,8 +73,7 @@ const useBuildQstnr = () => {
         
         // Store branching logic rules
         setRules(selectedQuestion.branchingLogic);
-        
-        // Convert to form rules for display
+
         const formRules = selectedQuestion.branchingLogic.map(rule => ({
           operation: rule.operation,
           conditions: rule.conditions.map(condition => ({
@@ -482,6 +501,7 @@ const useBuildQstnr = () => {
     handleConditionOperatorChange,
     handleConditionValueChange,
     setAdditionalConditions,
+    getQuestions,
   };
 };
 

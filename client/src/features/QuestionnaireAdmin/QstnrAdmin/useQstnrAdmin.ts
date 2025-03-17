@@ -52,9 +52,13 @@ export const useQstnrAdmin = () => {
     event: React.MouseEvent<HTMLElement>,
     newViewMode: "list" | "grid" | null
   ) => {
-    if (newViewMode) {
-      dispatch(setViewMode(newViewMode)); 
-    }
+  if (newViewMode) {
+    console.log("newViewMode", event);
+    dispatch(setViewMode(newViewMode));
+  }
+};
+
+  return { 
   };
 
   return { 
