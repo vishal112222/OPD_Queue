@@ -8,7 +8,7 @@ import {
 } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import styles from "./components/GapAndRemediationView.module.css";
+import styles from "./components/gapAndRemediationView.module.css";
 import StatusBar from "./components/StatusBar";
 import useGapAndRemediationView from "./useGapAndRemediationView";
 
