@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface Choice {
-  _id: string;
+  _id?: string;
   value: string;
 }
 
@@ -16,7 +16,7 @@ export interface AdditionalCondition {
 }
 
 export interface BranchingCondition {
-  questionId: string;
+  questionId?: string;
   operator: string;
   value: Choice[];  // Always an array of Choice objects
 }
@@ -29,7 +29,7 @@ export interface BranchingLogic {
 }
 
 export interface FormBranchingCondition {
-  ChoiceId: string;
+  ChoiceId?: string;
   operator: string;
   value: Choice[];  // Always an array of Choice objects
   logic: string;
@@ -42,7 +42,7 @@ export interface FormBranchingLogic {
 }
 
 export interface Question {
-  _id: string;
+  _id?: string;
   questionnaireId: string;
   type: string;
   text: string;
@@ -77,7 +77,7 @@ export interface Question {
 }
 
 interface UpdateQuestionPayload {
-  _id: string;
+  _id?: string;
   text?: string;
   choices?: Choice[];
   alwaysGoTo?: string | null;
@@ -119,9 +119,19 @@ const QstnrQuestionSlice = createSlice({
   initialState,
   reducers: {
     addQuestion: (state, action: PayloadAction<Question>) => {
+      // Check if question with same _id already exists
+      if (action.payload._id && state.questions.some(q => q._id === action.payload._id)) {
+        return; // Skip if duplicate found
+      }
       state.questions.push(action.payload);
     },
     updateQuestion: (state, action: PayloadAction<UpdateQuestionPayload>) => {
+      // If no _id is provided, we can't update the question
+      if (!action.payload._id) {
+        console.warn('Cannot update question: no _id provided');
+        return;
+      }
+
       const questionIndex = state.questions.findIndex((q) => q._id === action.payload._id);
       if (questionIndex !== -1) {
         // Create a new question object with updated fields

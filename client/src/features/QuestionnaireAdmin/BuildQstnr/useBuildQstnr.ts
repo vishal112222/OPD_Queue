@@ -41,8 +41,13 @@ const useBuildQstnr = () => {
   const getQuestions = useCallback(async () => {
     try {
       if (!qstnrId) return;
+      
+      // Clear existing questions before fetching new ones
       dispatch(clearQuestions());
+      
       const response = await getQstnrQuestions(qstnrId);
+      
+      // Filter out deleted questions and add metadata
       const updatedArray = response.questions
         .filter((obj: any) => obj.isDeleted === false)
         .map((obj: any, index: any) => ({
@@ -50,17 +55,38 @@ const useBuildQstnr = () => {
           isSaved: true,
           id: index,
         }));
+      
+      // Create a Map to track unique questions by _id
+      const uniqueQuestions = new Map();
+      
+      // Process all questions and keep only unique ones
       updatedArray.forEach((obj: any) => {
-        dispatch(addQuestion(obj));
+        if (obj._id && !uniqueQuestions.has(obj._id)) {
+          uniqueQuestions.set(obj._id, obj);
+        }
+      });
+      
+      // Convert Map values to array and dispatch all questions at once
+      const uniqueQuestionsArray = Array.from(uniqueQuestions.values());
+      uniqueQuestionsArray.forEach(question => {
+        dispatch(addQuestion(question));
       });
     } catch (error) {
       console.error("Error fetching questionnaire:", error);
     }
-  }, [qstnrId]);
+  }, [qstnrId, dispatch]);
  
+  // Only fetch questions when qstnrId changes
   useEffect(() => {
-    getQuestions();
-  }, [getQuestions]);
+    if (qstnrId) {
+      getQuestions();
+    }
+    
+    // Cleanup function to clear questions when component unmounts
+    return () => {
+      dispatch(clearQuestions());
+    };
+  }, [qstnrId, getQuestions, dispatch]);
  
  
   useEffect(() => {
@@ -143,7 +169,7 @@ const useBuildQstnr = () => {
   const handleValueChange = (event: { target: { value: string | string[] } }) => {
     const value = event.target.value;
     if (!selectedQuestion?.choices) {
-      dispatch(setSelectedValues([{ _id: Date.now().toString(), value: value as string }]));
+      dispatch(setSelectedValues([{ value: value as string }]));
       return;
     }
     
@@ -153,7 +179,7 @@ const useBuildQstnr = () => {
       console.log('Handling multiple selection:', values);
       const selectedOptions = (selectedQuestion.choices || [])
         .filter(choice => values.includes(choice.value))
-        .map(choice => ({ _id: choice._id || Date.now().toString(), value: choice.value }));
+        .map(choice => ({ value: choice.value }));
       console.log('Selected options:', selectedOptions);
       dispatch(setSelectedValues(selectedOptions));
       return;
@@ -163,7 +189,7 @@ const useBuildQstnr = () => {
     const selectedOption = selectedQuestion.choices.find(choice => choice.value === value);
     if (selectedOption) {
       console.log('Single selection:', selectedOption);
-      dispatch(setSelectedValues([{ _id: selectedOption._id || Date.now().toString(), value: selectedOption.value }]));
+      dispatch(setSelectedValues([{ value: selectedOption.value }]));
     }
   };
  
@@ -189,9 +215,10 @@ const useBuildQstnr = () => {
     setAnchorEl(event.currentTarget);
   };
  
-  const handleAlwaysGoToChange = (event:{ target: { value: string; };} ) => {
+  const handleAlwaysGoToChange = (event: { target: { value: string } }) => {
     const selectedQuestionId = event.target.value;
-    if (selectedQuestion) {
+    if (selectedQuestion && selectedQuestion._id) {
+      console.log('Setting alwaysGoTo for question:', selectedQuestion._id, 'to:', selectedQuestionId);
       dispatch(
         updateQuestion({
           _id: selectedQuestion._id,
@@ -215,12 +242,11 @@ const useBuildQstnr = () => {
   const addQuestionInList = () => {
     if (question && qstnrId && questionType) {
       const newQuestion: Question = {
-        _id: Date.now().toString(),
         questionnaireId: qstnrId,
         type: questionType,
         text: question,
         choices: questionType === "multiple_choice" || questionType === "single_choice"
-          ? options.map((option) => ({ _id: Date.now().toString(), value: option }))
+          ? options.map((option) => ({ value: option }))
           : [],
         requirements: null,
         subRequirements: null,
@@ -251,7 +277,7 @@ const useBuildQstnr = () => {
  
       // Strip _id from choices if they exist
       if (questionCopy.choices) {
-        questionCopy.choices = questionCopy.choices.map(choice => ({ _id: Date.now().toString(), value: choice.value }));
+        questionCopy.choices = questionCopy.choices.map(choice => ({ value: choice.value }));
       }
  
       // Strip _id from branching logic values if they exist
@@ -260,7 +286,7 @@ const useBuildQstnr = () => {
           ...logic,
           conditions: logic.conditions.map(condition => ({
             ...condition,
-            value: condition.value.map(v => ({ _id: Date.now().toString(), value: v.value }))
+            value: condition.value.map(v => ({ value: v.value }))
           }))
         }));
       }
@@ -271,7 +297,7 @@ const useBuildQstnr = () => {
           ...logic,
           conditions: logic.conditions.map(condition => ({
             ...condition,
-            value: condition.value.map(v => ({ _id: Date.now().toString(), value: v.value }))
+            value: condition.value.map(v => ({ value: v.value }))
           }))
         }));
       }
@@ -377,7 +403,7 @@ const useBuildQstnr = () => {
     const conditions = event?.target.value.conditions || [{
       questionId: selectedQuestion._id,
       operator: selectedOperator,
-      value: selectedValues.map(v => ({ _id: Date.now().toString(), value: v.value }))
+      value: selectedValues.map(v => ({ value: v.value }))
     }];
 
     // Create updated rule with all conditions
@@ -387,8 +413,8 @@ const useBuildQstnr = () => {
         questionId: selectedQuestion._id,
         operator: condition.operator,
         value: Array.isArray(condition.value) 
-          ? condition.value.map(v => ({ _id: Date.now().toString(), value: v.value })) 
-          : [{ _id: Date.now().toString(), value: condition.value }]
+          ? condition.value.map(v => ({ value: v.value })) 
+          : [{ value: condition.value }]
       })),
       next: event?.target.value.next || selectedNextQuestion,
       alwaysGoto: event?.target.value.alwaysGoto || null,
@@ -401,8 +427,8 @@ const useBuildQstnr = () => {
         ChoiceId: selectedQuestion._id,
         operator: condition.operator,
         value: Array.isArray(condition.value) 
-          ? condition.value.map(v => ({ _id: Date.now().toString(), value: v.value })) 
-          : [{ _id: Date.now().toString(), value: condition.value }],
+          ? condition.value.map(v => ({ value: v.value })) 
+          : [{ value: condition.value }],
         logic: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       })),
       next: event?.target.value.next || selectedNextQuestion,

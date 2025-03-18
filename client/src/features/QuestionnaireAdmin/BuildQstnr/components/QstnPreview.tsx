@@ -92,8 +92,8 @@ const QstnPreview = () => {
             
             // Handle MongoDB data structure where value is an array of objects
             const conditionValues = Array.isArray(condition.value) 
-              ? condition.value.map(v => v.value || v)
-              : [condition.value.value || condition.value];
+              ? condition.value.map(v => typeof v === 'string' ? v : (v as { value: string }).value)
+              : [typeof condition.value === 'string' ? condition.value : (condition.value as { value: string }).value];
 
             console.log('Condition values to check against:', conditionValues);
 
@@ -125,7 +125,7 @@ const QstnPreview = () => {
               case "CONTAINS_ANY":
                 // For single choice, check if the selected value matches any condition value
                 if (currentQuestion.type === "single_choice") {
-                  conditionMet = conditionValues.includes(response);
+                  conditionMet = conditionValues.includes(response as string);
                   console.log(`CONTAINS_ANY check for single choice:
                     Selected value: ${JSON.stringify(response)}
                     Condition values: ${JSON.stringify(conditionValues)}
@@ -152,7 +152,7 @@ const QstnPreview = () => {
               case "CONTAINS":
                 // For text input, check if the text contains the condition value
                 conditionMet = typeof response === 'string' && 
-                  conditionValues.some(val => response.includes(val));
+                  conditionValues.some(val => (response as string).includes(val as string));
                 break;
               case "NOT_EQUALS":
                 // For text or single choice, check if the value doesn't match
@@ -194,7 +194,7 @@ const QstnPreview = () => {
       console.log('Branching Logic:', currentQuestion.branchingLogic);
 
       const payload = {
-        responses: { [currentQuestion._id]: selectedResponse },
+        responses: { [currentQuestion._id as string]: selectedResponse },
         nextQuestionId
       };
 

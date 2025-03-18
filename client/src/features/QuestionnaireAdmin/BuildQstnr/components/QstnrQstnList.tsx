@@ -24,7 +24,7 @@ const QstnrNoOfQstnList = () => {
           <ListItem
             key={question._id}
             className={styles.listItem}
-            onClick={() => selectQstn(question._id)}
+            onClick={() => question._id && selectQstn(question._id)}
           >
             <ListItemText primary={`${index + 1}. ${question.text}`} />
           </ListItem>
