@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Param, Body, UseGuards, Patch, Delete, Req } from "@nestjs/common";
+import { Controller, Post, Get, Param, Body, UseGuards, Patch, Delete, Req, Query } from "@nestjs/common";
 import { UserService } from "../services/user.service";
 import { UserDTO } from "../dtos/User.dto";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
@@ -7,6 +7,7 @@ import { updateUserDto } from "../dtos/updateUser.dto";
 import { LookupResponseDto } from "../dtos/lookup.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
 import { addUserDTO } from "../dtos/addUser.dto";
+import { QueryOptions } from "src/core/database/query-options.interface";
 @Controller("users") // This sets the base route for the controller
 export class UsersController {
   constructor(private readonly userService: UserService) {}
@@ -51,8 +52,8 @@ export class UsersController {
   @Permissions("UserManagement")
   @Get("search")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allUser(): Promise<UserDTO[]>{
-    return await this.userService.allUser();
+  async allUser(@Query() query: Partial<QueryOptions> ): Promise<UserDTO[]>{
+    return await this.userService.allUser(query);
   }
 
   @Permissions("UserManagement")

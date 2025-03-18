@@ -9,6 +9,7 @@ import { UserStatus } from "src/modules/authentication/Constant";
 import { ClientDAO } from "../dao/Client.dao";
 import { updateClientDTO } from "../dto/updateClient.dto";
 import { ClientServiceInterface } from "./client.interface";
+import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
 @Injectable()
 export class ClientService extends BaseService implements ClientServiceInterface {
   constructor(
@@ -43,9 +44,14 @@ export class ClientService extends BaseService implements ClientServiceInterface
     }
   }
 
-  async allClient(): Promise<ClientDTO[]>
+  async allClient(options: QueryOptions): Promise<ClientDTO[]>
   {
-    return await this.clientDao.findAll();
+    const mergedOptions: QueryOptions = {
+          ...DEFAULT_QUERY_OPTIONS,
+          ...options,
+          skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
+        };
+    return await this.clientDao.findAll(mergedOptions);
   }
 
   async getClientById(id:string): Promise<ClientDTO>
