@@ -73,7 +73,7 @@ export class UserService extends BaseService implements UserServiceInterface {
 
 
   async createSuperAdmin(userCreate: UserDTO): Promise<UserDTO> {
-    return this.userDAO.create(userCreate);
+    return this.userDAO.createWithoutTenantFilter(userCreate);
   }
 
   async validateCredentials(
