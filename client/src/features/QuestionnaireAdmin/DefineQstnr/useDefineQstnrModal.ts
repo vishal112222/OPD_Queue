@@ -1,6 +1,7 @@
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../../redux/store";
-import { setFilter,resetFilters } from "../../../redux/qstnrCreateFilterSlice";
+import { setFilter, resetFilters } from "../../../redux/qstnrCreateFilterSlice";
+import type { FilterState } from "../../../redux/qstnrCreateFilterSlice";
 import { setName, setDescription } from "../../../redux/defineQstnrSlice";
 import { useNavigate } from "react-router-dom";
 import { createQuestionnaire } from "../../../api/qstnr";
@@ -50,10 +51,8 @@ export const useDefineQstnrModal = () => {
     filters: createQstnrFilter,
     setName: (name: string) => dispatch(setName(name)),
     setDescription: (desc: string) => dispatch(setDescription(desc)),
-    updateFilter: (filterKey: string, value: string) =>
+    updateFilter: (filterKey: keyof FilterState, value: string) =>
       dispatch(setFilter({ key: filterKey, value })),
-    onCreate,
-    
+    onCreate
   };
-  
 };

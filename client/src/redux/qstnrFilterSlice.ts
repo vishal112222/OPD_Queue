@@ -24,8 +24,15 @@ const qstnrFilterSlice = createSlice({
   name: "filters",
   initialState,
   reducers: {
-    setFilter: (state, action: PayloadAction<{ key: keyof FilterState; value: string }>) => {
-      state[action.payload.key] = action.payload.value;
+    setFilter: (state, action: PayloadAction<{ key: keyof FilterState; value: FilterState[keyof FilterState] }>) => {
+      if (action.payload.key === 'viewMode') {
+        // Type check for viewMode
+        if (action.payload.value === 'list' || action.payload.value === 'grid') {
+          state[action.payload.key] = action.payload.value;
+        }
+      } else {
+        state[action.payload.key] = action.payload.value;
+      }
     },
     resetFilters: (state) => {
       Object.assign(state, initialState);

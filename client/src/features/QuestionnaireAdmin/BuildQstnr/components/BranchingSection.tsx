@@ -144,8 +144,8 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
       }
     }
     
-    handleNextQuestionChange({ target: { value: rule.next } });
-    handleOperationChange({ target: { value: rule.operation } });
+    handleNextQuestionChange({ target: { value: rule.next } } as React.ChangeEvent<HTMLInputElement>);
+    handleOperationChange({ target: { value: rule.operation } } as React.ChangeEvent<HTMLInputElement>);
   };
 
   const handleSaveRule = () => {

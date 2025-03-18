@@ -43,7 +43,7 @@ const DefineQstnForQstnr = () => {
         updateQuestion({
           ...selectedQuestion,
           text: question,
-          choices: options.map((option) => ({ value: option })),
+          choices: options.map((option) => ({ _id: Date.now().toString(), value: option })),
         })
       );
     } else {

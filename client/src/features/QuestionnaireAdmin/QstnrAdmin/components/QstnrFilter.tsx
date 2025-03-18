@@ -58,7 +58,11 @@ const QstnrFilter = () => {
             label="Date Published"
             value={filters.datePublished ? dayjs(filters.datePublished) : null}
             onChange={(newDate) => updateFilter("datePublished", newDate ? newDate.toISOString() : "")}
-            renderInput={(params) => <TextField {...params} variant="outlined" />}
+            slotProps={{
+              textField: {
+                variant: "outlined"
+              }
+            }}
           />
         </LocalizationProvider>
         <SelectDropdown

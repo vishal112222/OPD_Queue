@@ -22,6 +22,9 @@ import salesScopingReducer from "./salesScopingSlice";
 import assessmentReducer from "./assessmentSlice";
 import projectViewReducer from "./projectViewSlice";
 import phaseReducer from "./phaseSlice";
+import scopingReducer from "./scopingSlice";
+import viewReducer from "./viewSlice";
+import plReducer from "./plSlice";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
 const store = configureStore({
@@ -40,8 +43,8 @@ const store = configureStore({
     clientManagement: clientManagementReducer,
     clientmodal: newClientModalReducer,
     editClient: editClientReducer,
-    QstnrCreateFilters : createQstnrFilterReducer,
-    qstnr : qstnrReducer,
+    QstnrCreateFilters: createQstnrFilterReducer,
+    qstnr: qstnrReducer,
     filters: qstnrFilterReducer,
     defineQstnr: defineQstnrReducer,
     qstnrQuestion: QstnrQuestionReducer,
@@ -50,6 +53,9 @@ const store = configureStore({
     assessment: assessmentReducer,
     projectView: projectViewReducer,
     phase: phaseReducer,
+    scoping: scopingReducer,
+    view: viewReducer,
+    pl: plReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addQuestion, setSelectedValues, updateQuestion } from "../../../redux/qstnrQuestion";
+import { addQuestion, setSelectedValues, updateQuestion, clearQuestions } from "../../../redux/qstnrQuestion";
 import { RootState } from "../../../redux/store";
 import axios from "axios";
 import {
@@ -215,11 +215,12 @@ const useBuildQstnr = () => {
   const addQuestionInList = () => {
     if (question && qstnrId && questionType) {
       const newQuestion: Question = {
+        _id: Date.now().toString(),
         questionnaireId: qstnrId,
         type: questionType,
         text: question,
         choices: questionType === "multiple_choice" || questionType === "single_choice"
-          ? options.map((option) => ({ value: option }))
+          ? options.map((option) => ({ _id: Date.now().toString(), value: option }))
           : [],
         requirements: null,
         subRequirements: null,
@@ -250,7 +251,7 @@ const useBuildQstnr = () => {
  
       // Strip _id from choices if they exist
       if (questionCopy.choices) {
-        questionCopy.choices = questionCopy.choices.map(choice => ({ value: choice.value }));
+        questionCopy.choices = questionCopy.choices.map(choice => ({ _id: Date.now().toString(), value: choice.value }));
       }
  
       // Strip _id from branching logic values if they exist
@@ -259,7 +260,7 @@ const useBuildQstnr = () => {
           ...logic,
           conditions: logic.conditions.map(condition => ({
             ...condition,
-            value: condition.value.map(v => ({ value: v.value }))
+            value: condition.value.map(v => ({ _id: Date.now().toString(), value: v.value }))
           }))
         }));
       }
@@ -270,7 +271,7 @@ const useBuildQstnr = () => {
           ...logic,
           conditions: logic.conditions.map(condition => ({
             ...condition,
-            value: condition.value.map(v => ({ value: v.value }))
+            value: condition.value.map(v => ({ _id: Date.now().toString(), value: v.value }))
           }))
         }));
       }
@@ -304,21 +305,23 @@ const useBuildQstnr = () => {
       console.log('Missing required fields for rule creation');
       return;
     }
- 
+
     // Get conditions from event or create a single condition
     const conditions = event?.target.value.conditions || [{
       questionId: selectedQuestion._id,
       operator: selectedOperator,
-      value: selectedValues
+      value: selectedValues.map(v => ({ _id: Date.now().toString(), value: v.value }))
     }];
- 
+
     // Create new rule with all conditions
     const newRule: BranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
         questionId: selectedQuestion._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) ? condition.value.map(v => ({ value: v.value })) : [{ value: condition.value }]
+        value: Array.isArray(condition.value) 
+          ? condition.value.map(v => ({ _id: Date.now().toString(), value: v.value })) 
+          : [{ _id: Date.now().toString(), value: condition.value }]
       })),
       next: event?.target.value.next || selectedNextQuestion,
       alwaysGoto: null,
@@ -328,8 +331,11 @@ const useBuildQstnr = () => {
     const newFormRule: FormBranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
+        ChoiceId: selectedQuestion._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) ? condition.value.map(v => ({ value: v.value })) : [{ value: condition.value }],
+        value: Array.isArray(condition.value) 
+          ? condition.value.map(v => ({ _id: Date.now().toString(), value: v.value })) 
+          : [{ _id: Date.now().toString(), value: condition.value }],
         logic: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       })),
       next: event?.target.value.next || selectedNextQuestion,
@@ -366,21 +372,23 @@ const useBuildQstnr = () => {
       console.log('Missing required fields for rule update');
       return;
     }
- 
+
     // Get conditions from event or create a single condition
     const conditions = event?.target.value.conditions || [{
       questionId: selectedQuestion._id,
       operator: selectedOperator,
-      value: selectedValues
+      value: selectedValues.map(v => ({ _id: Date.now().toString(), value: v.value }))
     }];
- 
+
     // Create updated rule with all conditions
     const updatedRule: BranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
         questionId: selectedQuestion._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) ? condition.value.map(v => ({ value: v.value })) : [{ value: condition.value }]
+        value: Array.isArray(condition.value) 
+          ? condition.value.map(v => ({ _id: Date.now().toString(), value: v.value })) 
+          : [{ _id: Date.now().toString(), value: condition.value }]
       })),
       next: event?.target.value.next || selectedNextQuestion,
       alwaysGoto: event?.target.value.alwaysGoto || null,
@@ -390,8 +398,11 @@ const useBuildQstnr = () => {
     const updatedFormRule: FormBranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
+        ChoiceId: selectedQuestion._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) ? condition.value.map(v => ({ value: v.value })) : [{ value: condition.value }],
+        value: Array.isArray(condition.value) 
+          ? condition.value.map(v => ({ _id: Date.now().toString(), value: v.value })) 
+          : [{ _id: Date.now().toString(), value: condition.value }],
         logic: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       })),
       next: event?.target.value.next || selectedNextQuestion,

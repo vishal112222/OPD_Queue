@@ -70,8 +70,6 @@ const [currentIndex, setCurrentIndex] = useState(0);
           JSON.stringify(currentQuestion.branchingLogic, null, 2)
         );
 
-        
-
         // Each rule is evaluated independently (OR logic between rules)
         for (const rule of currentQuestion.branchingLogic) {
           console.log("\nEvaluating rule:", JSON.stringify(rule, null, 2));
@@ -201,7 +199,6 @@ const [currentIndex, setCurrentIndex] = useState(0);
           // If all conditions in this rule are met, use this rule's next question
           if (allConditionsMet) {
             nextQuestionId = rule.next;
-            anyRuleMatched = true;
             console.log(
               "Rule matched! Setting next question ID to:",
               nextQuestionId
