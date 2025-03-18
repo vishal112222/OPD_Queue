@@ -59,9 +59,6 @@ export const useQstnrAdmin = () => {
 };
 
   return { 
-  };
-
-  return { 
     filters: filtersState, 
     updateFilter, 
     clearFilters, 

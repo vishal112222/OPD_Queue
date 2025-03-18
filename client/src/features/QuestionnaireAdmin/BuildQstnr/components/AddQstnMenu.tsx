@@ -5,29 +5,17 @@ import RadioButtonCheckedIcon from "@mui/icons-material/RadioButtonChecked";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import TextFieldsIcon from "@mui/icons-material/TextFields";
 import AddIcon from "@mui/icons-material/Add";
-
 import useBuildQstnr from "../useBuildQstnr";
+import styles from "../BuildQstnr.module.css";
+
 const AddQstnMenu = () => {
   const { anchorEl, handleMenuOpen, handleMenuClose, addMenuValue } =
     useBuildQstnr();
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "10px",
-      }}
-    >
+    <div className={styles.AddQstnMenucontainer}>
       <Button
-        sx={{
-          borderRadius: "20px",
-          bgcolor: "#DB1F42",
-          fontSize: "14px",
-          width: "200px",
-        }}
+        className={styles.AddQstnMenuaddButton}
         variant="contained"
         startIcon={<AddIcon />}
         onClick={handleMenuOpen}
@@ -42,23 +30,23 @@ const AddQstnMenu = () => {
         onClose={handleMenuClose}
       >
         <MenuItem onClick={() => addMenuValue("multiple_choice")}>
-          <CheckBoxIcon sx={{ mr: 1, color: "lightgray" }} />
+          <CheckBoxIcon className={styles.AddQstnMenumenuIcon} />
           Multiple Choice
         </MenuItem>
         <MenuItem onClick={() => addMenuValue("short_text")}>
-          <ShortTextIcon sx={{ mr: 1, color: "lightgray" }} />
+          <ShortTextIcon className={styles.AddQstnMenumenuIcon} />
           Short Text
         </MenuItem>
         <MenuItem onClick={() => addMenuValue("long_text")}>
-          <TextFieldsIcon sx={{ mr: 1, color: "lightgray" }} />
+          <TextFieldsIcon className={styles.AddQstnMenumenuIcon} />
           Long Text
         </MenuItem>
         <MenuItem onClick={() => addMenuValue("single_choice")}>
-          <RadioButtonCheckedIcon sx={{ mr: 1, color: "lightgray" }} />
+          <RadioButtonCheckedIcon className={styles.AddQstnMenumenuIcon} />
           Single Choice
         </MenuItem>
         <MenuItem onClick={() => addMenuValue("file_type")}>
-          <AttachFileIcon sx={{ mr: 1, color: "lightgray" }} />
+          <AttachFileIcon className={styles.AddQstnMenumenuIcon} />
           File Upload
         </MenuItem>
       </Menu>

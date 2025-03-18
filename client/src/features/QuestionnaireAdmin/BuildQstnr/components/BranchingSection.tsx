@@ -26,7 +26,6 @@ import {
   setSelectedNextQuestion, 
   setSelectedOperation 
 } from "../../../../redux/qstnrQuestion";
-
 import { BranchingSectionProps } from '../../../../redux/qstnrQuestion';
 
 const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) => {
@@ -199,9 +198,6 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
     dispatch(setSelectedOperation(''));
     setAdditionalConditions([]);
   };
-
-  console.log("Selected Values:", selectedValues);
-  console.log("Selected Question:", selectedQuestion);
 
   return (
     <Slide direction="left" in={isOpen} mountOnEnter unmountOnExit>

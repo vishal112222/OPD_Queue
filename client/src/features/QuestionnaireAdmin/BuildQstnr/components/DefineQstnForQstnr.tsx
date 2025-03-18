@@ -213,7 +213,7 @@ const DefineQstnForQstnr = () => {
                 console.log("Selected file:", file);
               }
             }}
-            style={{ marginTop: "10px" }}
+            style={{ marginTop: "10px" ,width:"100%"} }
           />
 
           <div

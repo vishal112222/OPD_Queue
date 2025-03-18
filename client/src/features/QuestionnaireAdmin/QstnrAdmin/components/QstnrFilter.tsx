@@ -51,9 +51,10 @@ const QstnrFilter = () => {
           options={["PCI DSS", "HIPAA", "FERPA"]}
           title="Compliance"
         />
-        {/* Date Picker for Date Published */}
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
+      
+        <LocalizationProvider dateAdapter={AdapterDayjs} >
           <DatePicker
+          sx={{ width: "200px" ,height: "40px",bgcolor: "white" ,borderRadius: "24px"}}
             label="Date Published"
             value={filters.datePublished ? dayjs(filters.datePublished) : null}
             onChange={(newDate) => updateFilter("datePublished", newDate ? newDate.toISOString() : "")}

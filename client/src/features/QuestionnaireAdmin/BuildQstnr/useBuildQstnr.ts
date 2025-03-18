@@ -11,8 +11,8 @@ import {
   setSelectedOperator,
   setSelectedValueAndIdOfOption,
 } from "../../../redux/qstnrQuestion";
-
-import { 
+ 
+import {
   AdditionalCondition,
   BranchingCondition,
   BranchingLogic,
@@ -20,7 +20,7 @@ import {
   Question
 } from '../../../redux/qstnrQuestion';
 import { getQstnrQuestions } from "../../../api/qstnr";
-
+ 
 const useBuildQstnr = () => {
   const dispatch = useDispatch();
   const [additionalConditions, setAdditionalConditions] = useState<AdditionalCondition[]>([]);
@@ -35,9 +35,9 @@ const useBuildQstnr = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [rules, setRules] = useState<BranchingLogic[]>([]);
   const [rulesForFormBranching, setForFormBranching] = useState<FormBranchingLogic[]>([]);
-
-
-
+ 
+ 
+ 
   const getQuestions = useCallback(async () => {
     try {
       if (!qstnrId) return;
@@ -57,28 +57,28 @@ const useBuildQstnr = () => {
       console.error("Error fetching questionnaire:", error);
     }
   }, [qstnrId]);
-
+ 
   useEffect(() => {
     getQuestions();
   }, [getQuestions]);
-
-
+ 
+ 
   useEffect(() => {
     if (selectedQuestion) {
          setRules([]);
       setForFormBranching([]);
-
+ 
       if (selectedQuestion.branchingLogic?.length) {
         console.log('Processing branching logic:', selectedQuestion.branchingLogic);
         
         // Store branching logic rules
         setRules(selectedQuestion.branchingLogic);
-
+ 
         const formRules = selectedQuestion.branchingLogic.map(rule => ({
           operation: rule.operation,
           conditions: rule.conditions.map(condition => ({
-            ChoiceId: selectedQuestion.choices?.find(c => 
-              Array.isArray(condition.value) 
+            ChoiceId: selectedQuestion.choices?.find(c =>
+              Array.isArray(condition.value)
                 ? condition.value.some(v => v.value === c.value)
                 : false
             )?._id || '',
@@ -88,11 +88,11 @@ const useBuildQstnr = () => {
           })),
           next: rule.next,
         }));
-
+ 
         console.log('Setting form rules:', formRules);
         setForFormBranching(formRules);
       }
-
+ 
       // Set initial form values if we have rules
       const firstRule = selectedQuestion.branchingLogic?.[0];
       if (firstRule?.conditions?.[0]) {
@@ -113,14 +113,14 @@ const useBuildQstnr = () => {
       }
     }
   }, [selectedQuestion, dispatch]);
-
+ 
   const questionList = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
   );
   const questionType = useSelector(
     (state: RootState) => state.qstnrQuestion.type
   );
-
+ 
   const selectedOperator = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedOperator
   );
@@ -139,7 +139,7 @@ const useBuildQstnr = () => {
   const selectedValues = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedValues
   );
-
+ 
   const handleValueChange = (event: { target: { value: string | string[] } }) => {
     const value = event.target.value;
     if (!selectedQuestion?.choices) {
@@ -153,29 +153,29 @@ const useBuildQstnr = () => {
       console.log('Handling multiple selection:', values);
       const selectedOptions = (selectedQuestion.choices || [])
         .filter(choice => values.includes(choice.value))
-        .map(choice => ({ _id: choice._id, value: choice.value }));
+        .map(choice => ({ _id: choice._id || Date.now().toString(), value: choice.value }));
       console.log('Selected options:', selectedOptions);
       dispatch(setSelectedValues(selectedOptions));
       return;
     }
-
+ 
     // For EQUALS or single choice without CONTAINS operators
     const selectedOption = selectedQuestion.choices.find(choice => choice.value === value);
     if (selectedOption) {
       console.log('Single selection:', selectedOption);
-      dispatch(setSelectedValues([{ _id: selectedOption._id, value: selectedOption.value }]));
+      dispatch(setSelectedValues([{ _id: selectedOption._id || Date.now().toString(), value: selectedOption.value }]));
     }
   };
-
+ 
   const handleOperatorChange = (event: { target: { value: string; }; }) => {
     dispatch(setSelectedOperator(event.target.value));
   };
-
+ 
   const handleNextQuestionChange = (event: { target: { value: string; }; }) => {
     console.log('Handling next question change:', event.target.value);
     dispatch(setSelectedNextQuestion(event.target.value));
   };
-
+ 
   const handleOperationChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -188,7 +188,7 @@ const useBuildQstnr = () => {
   const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
   };
-
+ 
   const handleAlwaysGoToChange = (event:{ target: { value: string; };} ) => {
     const selectedQuestionId = event.target.value;
     if (selectedQuestion) {
@@ -200,27 +200,26 @@ const useBuildQstnr = () => {
       );
     }
   };
-
+ 
   const handleMenuClose = () => {
     setAnchorEl(null);
   };
-
+ 
   const addMenuValue = (questionType: string) => {
     dispatch(questionTypeValue(questionType));
     dispatch(clearSelectedQuestion());
     console.log(`Added question type: ${questionType}`);
     setAnchorEl(null);
   };
-
+ 
   const addQuestionInList = () => {
     if (question && qstnrId && questionType) {
       const newQuestion: Question = {
-        _id: Date.now().toString(),
         questionnaireId: qstnrId,
         type: questionType,
         text: question,
-        choices: questionType === "multiple_choice" || questionType === "single_choice" 
-          ? options.map((option) => ({ value: option, _id: Date.now().toString() })) 
+        choices: questionType === "multiple_choice" || questionType === "single_choice"
+          ? options.map((option) => ({ value: option }))
           : [],
         requirements: null,
         subRequirements: null,
@@ -236,98 +235,125 @@ const useBuildQstnr = () => {
     setQuestion("");
     setOptions([""]);
   };
-
+ 
   const handlePublish = async () => {   
-    // Get the current state from Redux store
+    // Get the current state from Redux store and strip _id from choices
     const currentQuestionList = questionList.map(q => {
+      // Create a copy of the question without modifying the original
+      const questionCopy = { ...q };
+      
       // If this is the selected question, use its current state from Redux
       if (selectedQuestion && q._id === selectedQuestion._id) {
-        return {
-          ...q,
-          branchingLogic: selectedQuestion.branchingLogic || [],
-          formBranchingLogic: selectedQuestion.formBranchingLogic || []
-        };
+        questionCopy.branchingLogic = selectedQuestion.branchingLogic || [];
+        questionCopy.formBranchingLogic = selectedQuestion.formBranchingLogic || [];
       }
-      return q;
+ 
+      // Strip _id from choices if they exist
+      if (questionCopy.choices) {
+        questionCopy.choices = questionCopy.choices.map(choice => ({ value: choice.value }));
+      }
+ 
+      // Strip _id from branching logic values if they exist
+      if (questionCopy.branchingLogic) {
+        questionCopy.branchingLogic = questionCopy.branchingLogic.map(logic => ({
+          ...logic,
+          conditions: logic.conditions.map(condition => ({
+            ...condition,
+            value: condition.value.map(v => ({ value: v.value }))
+          }))
+        }));
+      }
+ 
+      // Strip _id from form branching logic values if they exist
+      if (questionCopy.formBranchingLogic) {
+        questionCopy.formBranchingLogic = questionCopy.formBranchingLogic.map(logic => ({
+          ...logic,
+          conditions: logic.conditions.map(condition => ({
+            ...condition,
+            value: condition.value.map(v => ({ value: v.value }))
+          }))
+        }));
+      }
+ 
+      return questionCopy;
     });
-
+ 
     // Send the updated question list to the backend
     console.log("Publishing questionnaire with current state:", currentQuestionList);
-    const response = await axios.post(`http://localhost:4000/questions/save/${qstnrId}`, currentQuestionList); 
+    const response = await axios.post(`http://localhost:4000/questions/save/${qstnrId}`, currentQuestionList);
     console.log("Publishing response:", response.data);
   };
-
+ 
   const handleOptionChange = (index: number, value: string) => {
     const updatedOptions = [...options];
     updatedOptions[index] = value;
     setOptions(updatedOptions);
   };
-
+ 
   const handleAddOption = () => {
     setOptions([...options, ""]);
   };
-
+ 
   const handleRemoveOption = (index: number) => {
     const updatedOptions = options.filter((_, i) => i !== index);
     setOptions(updatedOptions);
   };
-
+ 
   const addRule = (event?: { target: { value: { conditions: BranchingCondition[], next: string, operation: string, alwaysGoto: string | null } } }) => {
     if (!selectedQuestion || !selectedOperator || !selectedNextQuestion || !selectedValues.length) {
       console.log('Missing required fields for rule creation');
       return;
     }
-
+ 
     // Get conditions from event or create a single condition
     const conditions = event?.target.value.conditions || [{
       questionId: selectedQuestion._id,
       operator: selectedOperator,
       value: selectedValues
     }];
-
+ 
     // Create new rule with all conditions
     const newRule: BranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
         questionId: selectedQuestion._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) ? condition.value : [condition.value]
+        value: Array.isArray(condition.value) ? condition.value.map(v => ({ value: v.value })) : [{ value: condition.value }]
       })),
       next: event?.target.value.next || selectedNextQuestion,
       alwaysGoto: null,
     };
-
+ 
     // Create form version of the rule with all conditions
     const newFormRule: FormBranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
-        ChoiceId: Array.isArray(condition.value) ? condition.value[0]._id : condition.value._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) ? condition.value : [condition.value],
+        value: Array.isArray(condition.value) ? condition.value.map(v => ({ value: v.value })) : [{ value: condition.value }],
         logic: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       })),
       next: event?.target.value.next || selectedNextQuestion,
     };
-
+ 
     // Get existing rules or initialize empty arrays
     const existingBranchingLogic = selectedQuestion.branchingLogic || [];
     const existingFormBranchingLogic = selectedQuestion.formBranchingLogic || [];
-
+ 
     // Create new arrays with the new rules
     const updatedRules = [...existingBranchingLogic, newRule];
     const updatedFormRules = [...existingFormBranchingLogic, newFormRule];
-
+ 
     // Update in Redux store first
     dispatch(updateQuestion({
       _id: selectedQuestion._id,
       branchingLogic: updatedRules,
       formBranchingLogic: updatedFormRules,
     }));
-
+ 
     // Then update local state to match Redux
     setRules(updatedRules);
     setForFormBranching(updatedFormRules);
-
+ 
     // Reset form
     dispatch(setSelectedOperator(''));
     dispatch(setSelectedValues([]));
@@ -340,67 +366,66 @@ const useBuildQstnr = () => {
       console.log('Missing required fields for rule update');
       return;
     }
-
+ 
     // Get conditions from event or create a single condition
     const conditions = event?.target.value.conditions || [{
       questionId: selectedQuestion._id,
       operator: selectedOperator,
       value: selectedValues
     }];
-
+ 
     // Create updated rule with all conditions
     const updatedRule: BranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
         questionId: selectedQuestion._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) ? condition.value : [condition.value]
+        value: Array.isArray(condition.value) ? condition.value.map(v => ({ value: v.value })) : [{ value: condition.value }]
       })),
       next: event?.target.value.next || selectedNextQuestion,
       alwaysGoto: event?.target.value.alwaysGoto || null,
     };
-
+ 
     // Create updated form version of the rule with all conditions
     const updatedFormRule: FormBranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
-        ChoiceId: Array.isArray(condition.value) ? condition.value[0]._id : condition.value._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) ? condition.value : [condition.value],
+        value: Array.isArray(condition.value) ? condition.value.map(v => ({ value: v.value })) : [{ value: condition.value }],
         logic: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       })),
       next: event?.target.value.next || selectedNextQuestion,
     };
-
+ 
     // Get existing rules
     const existingBranchingLogic = [...(selectedQuestion.branchingLogic || [])];
     const existingFormBranchingLogic = [...(selectedQuestion.formBranchingLogic || [])];
-
+ 
     // Update the rule at the specified index
     existingBranchingLogic[index] = updatedRule;
     existingFormBranchingLogic[index] = updatedFormRule;
-
+ 
     // Update in Redux store first
     dispatch(updateQuestion({
       _id: selectedQuestion._id,
       branchingLogic: existingBranchingLogic,
       formBranchingLogic: existingFormBranchingLogic,
     }));
-
+ 
     // Then update local state to match Redux
     setRules(existingBranchingLogic);
     setForFormBranching(existingFormBranchingLogic);
-
+ 
     // Reset form
     dispatch(setSelectedOperator(''));
     dispatch(setSelectedValues([]));
     dispatch(setSelectedNextQuestion(''));
     dispatch(setSelectedOperation(''));
   };
-
+ 
   const removeRule = (index: number) => {
     if (!selectedQuestion) return;
-
+ 
     // Create copies of the current rules arrays
     const updatedRules = [...rules];
     const updatedFormRules = [...rulesForFormBranching];
@@ -408,33 +433,33 @@ const useBuildQstnr = () => {
     // Remove the rule at the specified index from both arrays
     updatedRules.splice(index, 1);
     updatedFormRules.splice(index, 1);
-
+ 
     // Update local state
     setRules(updatedRules);
     setForFormBranching(updatedFormRules);
-
+ 
     // Update Redux store with both arrays
     dispatch(updateQuestion({
-      _id: selectedQuestion._id,
+      _id: selectedQuestion._id,    
       branchingLogic: updatedRules,
       formBranchingLogic: updatedFormRules,
     }));
   };
+ 
 
-  // Update the additional conditions handlers to match the working pattern
   const handleAddCondition = () => {
     setAdditionalConditions([...additionalConditions, {
       operator: "EQUALS",
       values: []
     }]);
   };
-
+ 
   const handleRemoveCondition = (index: number) => {
     const newConditions = [...additionalConditions];
     newConditions.splice(index, 1);
     setAdditionalConditions(newConditions);
   };
-
+ 
   const handleConditionOperatorChange = (index: number, value: string) => {
     const newConditions = [...additionalConditions];
     newConditions[index] = {
@@ -443,10 +468,10 @@ const useBuildQstnr = () => {
     };
     setAdditionalConditions(newConditions);
   };
-
+ 
   const handleConditionValueChange = (index: number, value: string) => {
     if (!selectedQuestion?.choices) return;
-
+ 
     const selectedChoice = selectedQuestion.choices.find(choice => choice.value === value);
     if (selectedChoice) {
       const newConditions = [...additionalConditions];
@@ -457,7 +482,7 @@ const useBuildQstnr = () => {
       setAdditionalConditions(newConditions);
     }
   };
-
+ 
   return {
     setRules,
     setForFormBranching,
@@ -504,5 +529,7 @@ const useBuildQstnr = () => {
     getQuestions,
   };
 };
-
+ 
 export default useBuildQstnr;
+ 
+ 
