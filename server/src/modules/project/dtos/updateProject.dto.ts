@@ -5,7 +5,6 @@ import {
   IsNotEmpty,
   IsDefined,
   IsDateString,
-  IsArray,
   IsObject,
 } from "class-validator";
 

@@ -14,9 +14,7 @@ import { UserService } from "src/modules/user/services/user.service";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
-import { RoleDTO } from "src/core/dto/Role.dto";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
-
 
 @Injectable()
 export class ProjectService extends BaseService {
