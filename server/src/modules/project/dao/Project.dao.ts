@@ -36,6 +36,7 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.__v = model.__v;
     projectDTO.auditEntity = model.auditEntity;
     projectDTO.scopingQSTRNRData = model.scopingQSTRNR;
+    projectDTO.id = model._id.toString();
   
     return projectDTO;
   }
