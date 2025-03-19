@@ -1,17 +1,30 @@
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { setUsername, setPassword, setMessage, togglePasswordVisibility, loginUser } from '../../redux/loginSlice';
-import { AppDispatch } from '../../redux/store';
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import {
+  setUsername,
+  setPassword,
+  setMessage,
+  togglePasswordVisibility,
+  loginUser,
+  LoginCredentials,
+} from "../../redux/loginSlice";
+import { AppDispatch, RootState } from "../../redux/store";
+import useAxios from "../../api/useAxios";
 
 const useLogin = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const axiosInstance = useAxios();
   const navigate = useNavigate();
 
-  const { username, password, message, showPassword } = useSelector((state: any) => state.login);
+  const { username, password, message, showPassword } = useSelector(
+    (state: RootState) => state.login
+  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    name === "username" ? dispatch(setUsername(value)) : dispatch(setPassword(value));
+    const action =
+      name === "username" ? setUsername(value) : setPassword(value);
+    dispatch(action);
   };
 
   const handlePasswordVisibility = () => {
@@ -20,23 +33,22 @@ const useLogin = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
+ 
     if (!username || !password) {
       dispatch(setMessage("Please fill out all fields"));
       return;
     }
-
-    const loginData = { userEmail: username, password };
-    console.log("Sending API request with data:", loginData);
-
-    const resultAction = await dispatch(loginUser(loginData));
-
-    if (loginUser.fulfilled.match(resultAction)) {
-      console.log("navigating to /landing/dashboard");
+ 
+    const credentials: LoginCredentials = { userEmail: username, password };
+ 
+    const resultAction = await dispatch(
+      loginUser({ credentials, axiosInstance })
+    );
+ 
+    if (resultAction) {
       navigate("/landing/");
     }
   };
-
   return {
     username,
     password,

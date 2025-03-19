@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from 'axios';
-
+import { login } from "../api/auth";
+import axios, { AxiosInstance } from "axios";
+ 
 interface MenuItem {
   id: number;
   path: string;
@@ -8,19 +9,19 @@ interface MenuItem {
   label: string;
   tooltip: string;
 }
-
+ 
 interface User {
   email: string;
   password: string;
 }
-
+ 
 interface AuthState {
   user: { id: string; name: string; role: string } | null;
   // token: string | null;
   allowedMenuItems: MenuItem[];
   isAuthenticated: boolean;
 }
-
+ 
 interface LoginState {
   username: string;
   password: string;
@@ -30,12 +31,12 @@ interface LoginState {
   userMenu: MenuItem[] | null;
   user: User;
 }
-
-interface LoginCredentials {
+ 
+export interface LoginCredentials {
   userEmail: string;
   password: string;
 }
-
+ 
 const initialState: LoginState = {
   username: "",
   password: "",
@@ -48,12 +49,12 @@ const initialState: LoginState = {
     password: "",
   },
 };
-
+ 
 export const loginUser = createAsyncThunk(
   'login/loginUser',
-  async (credentials: LoginCredentials, { rejectWithValue }) => {
+  async ({ credentials, axiosInstance }: { credentials: LoginCredentials; axiosInstance: AxiosInstance }, { rejectWithValue }) => {
     try {
-      const response = await axios.post('http://localhost:8000/api/auth/login', credentials, { withCredentials: true });
+      const response = await login(axiosInstance, credentials);
       if (response.data.success) {
         const { user } = response.data;
         return {
@@ -64,19 +65,23 @@ export const loginUser = createAsyncThunk(
             { id: 3, path: "/landing/clients", icon: "Clients", label: "Clients", tooltip: "Click here for the clients" },
             { id: 4, path: "/landing/questionnaire", icon: "Projects", label: "Questionnaire Admin", tooltip: "Click here for the questionnaire admin" },
             { id: 5, path: "/landing/users", icon: "Projects", label: "User Management", tooltip: "Click here for the User management" },
-            { id: 6, path: "/landing/projectManagement", icon: "Projects", label: "Project Management", tooltip: "Click here for the Project management" },
+            { id: 6, path: "/landing/project-management", icon: "Projects", label: "Project Management", tooltip: "Click here for the Project management" },
           ],
           isAuthenticated: true
         };
       } else {
         return rejectWithValue(response.data.message || "Invalid credentials");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
+
+      if (axios.isAxiosError(error)) {
+        return rejectWithValue(error.response?.data?.message || 'Invalid username or password');
+      }
       return rejectWithValue('Invalid username or password');
     }
   }
 );
-
+ 
 const loginSlice = createSlice({
   name: "login",
   initialState,
@@ -121,7 +126,7 @@ const loginSlice = createSlice({
         password,
       };
     },
-
+ 
     setAuthDetails: (state, action: PayloadAction<AuthState>) => {
       const { user, allowedMenuItems, isAuthenticated } = action.payload;
       console.log("action.payload", action.payload);
@@ -136,7 +141,7 @@ const loginSlice = createSlice({
       state.userMenu = allowedMenuItems;
       localStorage.setItem("menuItems", JSON.stringify(action.payload));
     },
-
+ 
     resetLoginDetails: (state) => {
       state.user = {
         email: "",
@@ -173,7 +178,7 @@ const loginSlice = createSlice({
       });
   },
 });
-
+ 
 export const {
   setUsername,
   setPassword,
@@ -185,9 +190,9 @@ export const {
   setAuthDetails,
   resetLoginDetails,
   updateLoginDetails,
-
+ 
 } = loginSlice.actions;
-
+ 
 export const getLoginDetails = (state: { login: LoginState }) => state.login.user;
-
+ 
 export default loginSlice.reducer;

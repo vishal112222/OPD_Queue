@@ -1,6 +1,16 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from 'axios';
-
+import axios, { AxiosInstance } from 'axios';
+import { register } from "../api/auth";
+ 
+export interface RegisterData {
+  tenantName: string;
+  tenantEmail: string;
+  password: string;
+  tenantPhone: number;
+  tenantPhoneCountryCode: number;
+  status: string;
+}
+ 
 interface User {
   tenantEmail: string;
   password: string;
@@ -15,9 +25,9 @@ interface SignupState {
     tenantPhoneCountryCode: number;
     captcha: string;
     user: User;
-
+ 
   };
-
+ 
   validation: {
     tenantName: boolean;
     tenantEmail: boolean;
@@ -34,7 +44,7 @@ interface SignupState {
   loading: boolean;
   error: string | null;
 }
-
+ 
 const initialState: SignupState = {
   formData: {
     tenantName: "",
@@ -48,7 +58,6 @@ const initialState: SignupState = {
       tenantEmail: "",
       password: "",
     },
-
   },
   validation: {
     tenantName: true,
@@ -66,19 +75,23 @@ const initialState: SignupState = {
   loading: false,
   error: null,
 };
-
+ 
 interface SignupResponse {
   message: string;
   tenantId: string;
 }
-
-export const signupUser = createAsyncThunk<SignupResponse, void, { state: { signup: SignupState } }>(
+ 
+interface SignupThunkArg {
+  axiosInstance: AxiosInstance;
+}
+ 
+export const signupUser = createAsyncThunk<SignupResponse, SignupThunkArg, { state: { signup: SignupState } }>(
   'signup/signupUser',
-  async (_, { getState, rejectWithValue }) => {
+  async ({ axiosInstance }, { getState, rejectWithValue }) => {
     const state = getState();
     const { formData } = state.signup;
-
-    const data = {
+ 
+    const registrationData = {
       tenantName: formData.tenantEmail,
       tenantEmail: formData.tenantEmail,
       password: formData.password,
@@ -86,9 +99,9 @@ export const signupUser = createAsyncThunk<SignupResponse, void, { state: { sign
       tenantPhoneCountryCode: Number(formData.tenantPhoneCountryCode),
       status: "inActive",
     };
-
+ 
     try {
-      const response = await axios.post('http://localhost:8000/api/auth/register', data, { withCredentials: true });
+      const response = await register(axiosInstance, registrationData);
       localStorage.setItem('tenantId', JSON.stringify(response.data.tenantId));
       return response.data;
     } catch (error) {
@@ -104,12 +117,12 @@ export const signupUser = createAsyncThunk<SignupResponse, void, { state: { sign
     }
   }
 );
-
+ 
 const signupSlice = createSlice({
   name: "signup",
   initialState,
   reducers: {
-
+ 
     updateField(state, action: PayloadAction<{ name: keyof SignupState["formData"]; value: string | number }>) {
       const { name, value } = action.payload;
       (state.formData[name] as typeof value) = value;
@@ -117,7 +130,7 @@ const signupSlice = createSlice({
     validateField: (state, action: PayloadAction<{ name: string; value: string }>) => {
       const { name, value } = action.payload;
       let isValid = true;
-
+ 
       if (name === "tenantEmail") {
         isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
       } else if (name === "password") {
@@ -129,7 +142,7 @@ const signupSlice = createSlice({
       } else if (name === "captcha") {
         isValid = value === state.captchaText;
       }
-
+ 
       state.validation[name as keyof SignupState["validation"]] = isValid;
     },
     togglePasswordVisibility: (state) => {
@@ -183,7 +196,7 @@ const signupSlice = createSlice({
       });
   },
 });
-
+ 
 export const {
   updateField,
   validateField,
@@ -194,7 +207,7 @@ export const {
   setSignupDetails,
   resetSignupDetails,
 } = signupSlice.actions;
-
+ 
 export const getSignupDetails = (state: { signup: SignupState }) => state.signup.formData.user;
-
+ 
 export default signupSlice.reducer;
