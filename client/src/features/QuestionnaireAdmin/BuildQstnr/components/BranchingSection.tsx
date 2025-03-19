@@ -91,11 +91,9 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
   const handleEditRule = (index: number) => {
     setEditingRuleIndex(index);
     const rule = rulesForFormBranching[index];
-    const condition = rule.conditions[0];
-    
+    const condition = rule.conditions[0];    
     // Set form values to match the rule being edited
-    handleOperatorChange({ target: { value: condition.operator } });
-    
+    handleOperatorChange({ target: { value: condition.operator } });    
     // Handle the value based on operator type
     if (condition.operator === "EQUALS") {
       // For EQUALS, we need to find the matching choice and set it as a single value
@@ -150,7 +148,6 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
 
   const handleSaveRule = () => {
     if (!selectedQuestion || !selectedOperator || !selectedNextQuestion || !selectedValues.length) {
-      console.log('Missing required fields for rule creation');
       return;
     }
 
@@ -190,8 +187,6 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
     } else {
       addRule(event);
     }
-
-    // Reset form
     dispatch(setSelectedOperator(''));
     dispatch(setSelectedValues([]));
     dispatch(setSelectedNextQuestion(''));
@@ -276,7 +271,7 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                   onChange={(event) => {
                     handleOperatorChange(event);
                     if (event.target.value !== "CONTAINS_ANY") {
-                      setAdditionalConditions([]); // Clear additional conditions if not CONTAINS_ANY
+                      setAdditionalConditions([]);
                     }
                   }}
                   IconComponent={ExpandMore}

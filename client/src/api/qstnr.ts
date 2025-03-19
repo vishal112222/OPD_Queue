@@ -33,7 +33,7 @@ export const getQuestionnaires = async (filters: any) => {
   }
 };
 
-export const createQuestionnaire = async (data: any) => {
+export const createQuestionnaire = async (data: object) => {
   try {
     const response = await axiosInstance.post("/questionnaires", data);
     return response.data;

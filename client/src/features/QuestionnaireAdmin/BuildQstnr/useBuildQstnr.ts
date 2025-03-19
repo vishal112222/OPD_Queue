@@ -50,7 +50,7 @@ const useBuildQstnr = () => {
       // Filter out deleted questions and add metadata
       const updatedArray = response.questions
         .filter((obj: any) => obj.isDeleted === false)
-        .map((obj: any, index: any) => ({
+        .map((obj: any, index: number) => ({
           ...obj,
           isSaved: true,
           id: index,
@@ -341,7 +341,7 @@ const useBuildQstnr = () => {
 
     // Create new rule with all conditions
     const newRule: BranchingLogic = {
-      operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
+      operation: conditions.length > 1 ? "AND" : "", 
       conditions: conditions.map(condition => ({
         questionId: selectedQuestion._id,
         operator: condition.operator,

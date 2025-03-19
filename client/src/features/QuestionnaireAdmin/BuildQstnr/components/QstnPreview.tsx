@@ -55,7 +55,10 @@ const QstnPreview = () => {
     } else if (currentQuestion.type === "multiple_choice") {
       // For multiple choice, send array of values
       selectedResponse = selectedValues;
-    } else if (currentQuestion.type === "short_text" || currentQuestion.type === "long_text") {
+    } else if (
+      currentQuestion.type === "short_text" ||
+      currentQuestion.type === "long_text"
+    ) {
       // For text questions, send the text value
       selectedResponse = textValue;
     }
@@ -64,38 +67,54 @@ const QstnPreview = () => {
       // First evaluate branching logic locally
       let nextQuestionId = currentQuestion.alwaysGoTo;
 
-      if (currentQuestion.branchingLogic && currentQuestion.branchingLogic.length > 0) {
-        console.log('Evaluating branching rules:', JSON.stringify(currentQuestion.branchingLogic, null, 2));
-        
-        // Track if any rule matches
-        let anyRuleMatched = false;
+      if (
+        currentQuestion.branchingLogic &&
+        currentQuestion.branchingLogic.length > 0
+      ) {
+        console.log(
+          "Evaluating branching rules:",
+          JSON.stringify(currentQuestion.branchingLogic, null, 2)
+        );
 
         // Each rule is evaluated independently (OR logic between rules)
         for (const rule of currentQuestion.branchingLogic) {
-          console.log('\nEvaluating rule:', JSON.stringify(rule, null, 2));
+          console.log("\nEvaluating rule:", JSON.stringify(rule, null, 2));
           let allConditionsMet = true;
-          
+
           // All conditions within a rule must be met (AND logic)
           for (const condition of rule.conditions) {
-            console.log('\nEvaluating condition:', JSON.stringify(condition, null, 2));
-            
+            console.log(
+              "\nEvaluating condition:",
+              JSON.stringify(condition, null, 2)
+            );
+
             // Only evaluate conditions for the current question
             if (condition.questionId !== currentQuestion._id) {
-              console.log('Condition is for a different question, skipping');
+              console.log("Condition is for a different question, skipping");
               continue;
             }
 
-            const response = currentQuestion.type === "single_choice" ? selectedValue : 
-                           currentQuestion.type === "multiple_choice" ? selectedValues : textValue;
-            
-            console.log('Current response:', response);
-            
-            // Handle MongoDB data structure where value is an array of objects
-            const conditionValues = Array.isArray(condition.value) 
-              ? condition.value.map(v => typeof v === 'string' ? v : (v as { value: string }).value)
-              : [typeof condition.value === 'string' ? condition.value : (condition.value as { value: string }).value];
+            const response =
+              currentQuestion.type === "single_choice"
+                ? selectedValue
+                : currentQuestion.type === "multiple_choice"
+                ? selectedValues
+                : textValue;
 
-            console.log('Condition values to check against:', conditionValues);
+            console.log("Current response:", response);
+
+            // Handle MongoDB data structure where value is an array of objects
+            const conditionValues = Array.isArray(condition.value)
+              ? condition.value.map((v) =>
+                  typeof v === "string" ? v : (v as { value: string }).value
+                )
+              : [
+                  typeof condition.value === "string"
+                    ? condition.value
+                    : (condition.value as { value: string }).value,
+                ];
+
+            console.log("Condition values to check against:", conditionValues);
 
             let conditionMet = false;
             switch (condition.operator) {
@@ -109,16 +128,26 @@ const QstnPreview = () => {
                     Final result: ${conditionMet}`);
                 } else {
                   // For multiple choice, check if response exactly matches all required values
-                  conditionMet = Array.isArray(response) && 
-                    response.length === conditionValues.length && 
-                    conditionValues.every(val => response.includes(val)) &&
-                    response.every(val => conditionValues.includes(val));
+                  conditionMet =
+                    Array.isArray(response) &&
+                    response.length === conditionValues.length &&
+                    conditionValues.every((val) => response.includes(val)) &&
+                    response.every((val) => conditionValues.includes(val));
                   console.log(`EQUALS check for multiple choice:
                     Required values: ${JSON.stringify(conditionValues)}
                     Response values: ${JSON.stringify(response)}
-                    Lengths match? ${Array.isArray(response) && response.length === conditionValues.length}
-                    All required values present? ${Array.isArray(response) && conditionValues.every(val => response.includes(val))}
-                    Only required values present? ${Array.isArray(response) && response.every(val => conditionValues.includes(val))}
+                    Lengths match? ${
+                      Array.isArray(response) &&
+                      response.length === conditionValues.length
+                    }
+                    All required values present? ${
+                      Array.isArray(response) &&
+                      conditionValues.every((val) => response.includes(val))
+                    }
+                    Only required values present? ${
+                      Array.isArray(response) &&
+                      response.every((val) => conditionValues.includes(val))
+                    }
                     Final result: ${conditionMet}`);
                 }
                 break;
@@ -132,8 +161,9 @@ const QstnPreview = () => {
                     Final result: ${conditionMet}`);
                 } else {
                   // For multiple choice, check if any selected values match condition values
-                  conditionMet = Array.isArray(response) && 
-                    response.some(r => conditionValues.includes(r));
+                  conditionMet =
+                    Array.isArray(response) &&
+                    response.some((r) => conditionValues.includes(r));
                   console.log(`CONTAINS_ANY check for multiple choice:
                     Selected values: ${JSON.stringify(response)}
                     Condition values: ${JSON.stringify(conditionValues)}
@@ -142,7 +172,8 @@ const QstnPreview = () => {
                 break;
               case "CONTAINS_ALL":
                 // For multiple choice, check if the response includes this specific value
-                conditionMet = Array.isArray(response) && 
+                conditionMet =
+                  Array.isArray(response) &&
                   response.includes(conditionValues[0]);
                 console.log(`CONTAINS_ALL check for condition:
                   Looking for value: ${JSON.stringify(conditionValues[0])}
@@ -151,54 +182,54 @@ const QstnPreview = () => {
                 break;
               case "CONTAINS":
                 // For text input, check if the text contains the condition value
-                conditionMet = typeof response === 'string' && 
-                  conditionValues.some(val => (response as string).includes(val as string));
+                conditionMet =
+                  typeof response === "string" &&
+                  conditionValues.some((val) =>
+                    (response as string).includes(val as string)
+                  );
                 break;
               case "NOT_EQUALS":
                 // For text or single choice, check if the value doesn't match
-                conditionMet = !conditionValues.some(val => response === val);
+                conditionMet = !conditionValues.some((val) => response === val);
                 break;
               default:
                 conditionMet = false;
             }
 
-            console.log(`Condition met? ${conditionMet} (operator: ${condition.operator}, values: ${JSON.stringify(conditionValues)})`);
+            console.log(
+              `Condition met? ${conditionMet} (operator: ${
+                condition.operator
+              }, values: ${JSON.stringify(conditionValues)})`
+            );
 
             if (!conditionMet) {
               allConditionsMet = false;
-              console.log(`Rule failed because condition was not met: ${JSON.stringify(condition)}`);
-              break; // Exit condition loop if any condition is not met
+              console.log(
+                `Rule failed because condition was not met: ${JSON.stringify(
+                  condition
+                )}`
+              );
+              break; 
             }
           }
 
-          console.log(`All conditions met for rule? ${allConditionsMet}`);
-
-          // If all conditions in this rule are met, use this rule's next question
           if (allConditionsMet) {
             nextQuestionId = rule.next;
-            anyRuleMatched = true;
-            console.log('Rule matched! Setting next question ID to:', nextQuestionId);
-            break; // Break here since we found our matching rule
+            console.log(
+              "Rule matched! Setting next question ID to:",
+              nextQuestionId
+            );
+            break; 
           }
         }
-
-        console.log('\nFinal evaluation:');
-        console.log('Any rule matched?', anyRuleMatched);
-        console.log('Next question ID:', nextQuestionId);
       }
-
-      // Debug logs
-      console.log('Current Question:', currentQuestion);
-      console.log('Selected Response:', selectedResponse);
-      console.log('Next Question ID:', nextQuestionId);
-      console.log('Branching Logic:', currentQuestion.branchingLogic);
 
       const payload = {
         responses: { [currentQuestion._id as string]: selectedResponse },
-        nextQuestionId
+        nextQuestionId,
       };
 
-      console.log('Request Payload:', payload);
+      console.log("Request Payload:", payload);
 
       // Send response to backend
       const response = await axios.post(
@@ -206,42 +237,43 @@ const QstnPreview = () => {
         payload
       );
 
-      console.log('API Response:', response.data);
-      console.log('Next Question ID from response:', nextQuestionId);
-      console.log('Question List:', questionList);
+      console.log("API Response:", response.data);
+      console.log("Next Question ID from response:", nextQuestionId);
+      console.log("Question List:", questionList);
 
       // Try to find the next question
       let nextQuestion = null;
-      
+
       // First try to find by nextQuestionId if it exists
       if (nextQuestionId) {
-        nextQuestion = questionList.find(q => q._id === nextQuestionId);
-        console.log('Found next question by ID:', nextQuestion);
+        nextQuestion = questionList.find((q) => q._id === nextQuestionId);
+        console.log("Found next question by ID:", nextQuestion);
       }
 
       // If no next question found by ID and we have response data, use that
       if (!nextQuestion && response.data.data) {
         nextQuestion = response.data.data;
-        console.log('Using next question from response:', nextQuestion);
+        console.log("Using next question from response:", nextQuestion);
       }
 
       // If we found a next question, update the state
       if (nextQuestion) {
-        console.log('Setting next question:', nextQuestion);
-        const newIndex = questionList.findIndex(q => q._id === nextQuestion._id);
-        console.log('New index:', newIndex);
-        
+        console.log("Setting next question:", nextQuestion);
+        const newIndex = questionList.findIndex(
+          (q) => q._id === nextQuestion._id
+        );
+        console.log("New index:", newIndex);
+
         setCurrentQuestion(nextQuestion);
         setCurrentIndex(newIndex);
-        
+
         // Reset all input values
         setSelectedValue("");
         setSelectedValues([]);
         setTextValue("");
       } else {
-        console.log('No next question found');
+        console.log("No next question found");
       }
-
     } catch (error: any) {
       console.error("Error submitting response:", error);
       if (error.response) {
@@ -261,7 +293,6 @@ const QstnPreview = () => {
 
   return (
     <div className={styles.previewContainer}>
-     
       <Card className={styles.previewCard} key={currentQuestion._id}>
         <Typography variant="h4" sx={{ mb: 2 }}>
           {currentQuestion.text}
