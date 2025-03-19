@@ -2,16 +2,14 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { RootState, AppDispatch } from '../../redux/store';
+import { RootState, AppDispatch } from '../../../redux/store';
 import {
   setOtp,
-  setErrorMessage,
   setTimer,
   setIsResendDisabled,
-  setOpenConfirmationModal,
-  setActiveStep,
-} from '../../redux/confirmPhoneSlice';
-import useAxios from '../../api/useAxios';
+  verifyOtp,
+} from '../../../redux/confirmPhoneSlice';
+import useAxios from '../../../api/useAxios';
 
 const useConfirmPhone = () => {
   const navigate = useNavigate();
@@ -27,7 +25,7 @@ const useConfirmPhone = () => {
     isResendDisabled,
     openConfirmationModal,
     activeStep,
-    // phoneNumber,
+    isLoading,
   } = useSelector((state: RootState) => state.confirmPhone);
 
   const [tenantIdVerify,setTenantIdVerify] = useState('');
@@ -84,28 +82,21 @@ useEffect(()=>{
     }
   };
 
-  const verifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const handleVerifyOtp = async () => {
     if (!otp || !isOtpComplete) {
-      dispatch(setErrorMessage('Please enter the full OTP.'));
+      toast.error('Please enter the full OTP.');
       return;
     }
 
     try {
-      console.log('Verifying OTP...');
-      const response = await axiosInstance.post('/api/auth/verify-otp', { phoneOtp: otp.join(''), tenantId: tenantIdVerify }, { withCredentials: true });
-
-      if (response.data.message === 'OTP verified, Check email for Login credentials.') {
-        dispatch(setActiveStep(2));
+      const result = await dispatch(verifyOtp({ 
+        phoneOtp: otp.join(''), 
+        tenantId: tenantIdVerify,
+        axiosInstance 
+      })).unwrap();
+      
+      if (result.message === 'OTP verified, Check email for Login credentials.') {
         toast.success("OTP verified successfully.");
-
-        setTimeout(() => {
-          dispatch(setActiveStep(3));
-          dispatch(setOpenConfirmationModal(true)); // Show modal instead of redirecting
-        }, 1500);
-      } else {
-        dispatch(setErrorMessage('Incorrect OTP.'));
       }
     } catch (error) {
       toast.error('OTP is invalid or has expired');
@@ -140,9 +131,10 @@ useEffect(()=>{
     isResendDisabled,
     openConfirmationModal,
     activeStep,
+    isLoading,
     handleChange,
     handleKeyDown,
-    verifyOtp,
+    handleVerifyOtp,
     handleResendOtp,
   };
 };

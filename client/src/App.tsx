@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Signup from "./features/signUp/SignUp";
 import Login from "./features/login/Login";
 import Landing from "./features/landingPage/LandingPage";
-import Verifyotp from "./features/signUp/ConfirmPhone";
+import Verifyotp from "./features/signUp/components/ConfirmPhone";
 function App() {
   return (
     <>

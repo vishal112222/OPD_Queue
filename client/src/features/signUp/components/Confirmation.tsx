@@ -1,11 +1,9 @@
-import Correct from "../../common/assets/correct.png";
-import styles from "./Confirmation.module.css";
 import { useDispatch } from "react-redux";
-import { setOpenConfirmationModal } from "../../redux/confirmPhoneSlice";
 import { useNavigate } from "react-router-dom";
-import PrimaryButton from "../../common/ui/PrimaryButton";
-
-// import { navigation } from './useConfirmation';
+import { setOpenConfirmationModal } from "../../../redux/confirmPhoneSlice";
+import Correct from "../../../common/assets/Correct.png";
+import styles from "../styles/Confirmation.module.css";
+import PrimaryButton from "../../../common/ui/PrimaryButton";
 
 const Confirmation = ({ onClose }: { onClose: () => void }) => {
   const dispatch = useDispatch();
@@ -33,7 +31,6 @@ const Confirmation = ({ onClose }: { onClose: () => void }) => {
           <PrimaryButton
             children={"Got it"}
             onClick={async () => {
-              // await sendEmailAndNavigate();
               dispatch(setOpenConfirmationModal(false));
               navigate("/landing");
             }}
