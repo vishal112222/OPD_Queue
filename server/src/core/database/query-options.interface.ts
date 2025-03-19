@@ -8,6 +8,16 @@ export interface QueryOptions {
   skip?: number;
   select?: string | string[] | Record<string, 0 | 1>;
   lean?: boolean;
+  industrySize?: string;
+  complianceType?: string;
+  industryType?: string;
+  phase?: string;
+  status?: boolean;
+  search?: string;
+  createdStartDate?: string;
+  createdEndDate?: string;
+  appID?: string;
+  isDeleted?: boolean;
 }
   
   export interface PopulateOptions {
