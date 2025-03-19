@@ -25,7 +25,7 @@ export abstract class BaseModel extends Document {
 
 // Tenant-specific model base
 export abstract class TenantBaseModel extends BaseModel {
-  @Prop({ required: true})
+  @Prop({ required: true, index: true })
   public tenantId: string;
 }
 
