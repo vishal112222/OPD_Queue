@@ -1,0 +1,37 @@
+.container {
+    display: flex;
+    /* height: 100vh; */
+    background: #f4f5f7;
+  }
+  
+  .sidebar {
+    width: 250px;
+    background: #fff;
+    padding: 20px;
+    border-right: 1px solid #ddd;
+  }
+  
+  .sidebarItem {
+    padding: 10px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  
+  .sidebarItem:hover {
+    background: #f0f0f0;
+  }
+  
+  .active {
+    background: #d70060;
+    color: white;
+    font-weight: bold;
+  }
+  
+  .content {
+    flex: 1;
+    padding: 20px;
+    background: white;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  
