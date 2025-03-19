@@ -1,9 +1,9 @@
 import { Typography } from "@mui/material";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import styles from "./Login.module.css";
 import logo from "../../common/assets/logo.png";
 import Signin_image from "../../common/assets/Signin-image.png";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import useLogin from "./useLogin";
 import TextInput from "../../common/ui/TextInput";
 import PrimaryButton from "../../common/ui/PrimaryButton";
@@ -17,7 +17,6 @@ const Login = () => {
           <img src={logo} width={40} alt="Panacea Infosec" />
           <Typography className={styles.logoText}>
             <strong>
-              {" "}
               Panacea <span className={styles.infosec}>INFOSEC</span>
             </strong>
           </Typography>
@@ -26,8 +25,8 @@ const Login = () => {
           <p>
             Don't have an account yet?{" "}
             <a href="/Signup">
-              <strong><u>
-                Sign up now</u>
+              <strong>
+                <u>Sign up now</u>
               </strong>
             </a>
           </p>
@@ -54,14 +53,18 @@ const Login = () => {
 
             <div className={styles.formFooter}>
               <div className={styles.rememberMeContainer}>
-                <TextInput type="checkbox"/>
+                <TextInput type="checkbox" />
                 <span className={styles.rememberMeText}> Remember me</span>
               </div>
               <a href="#" className={styles.forgotPassword}>
                 Forgot password?
               </a>
             </div>
-            <PrimaryButton type="submit" children = {"Login"} className={styles.loginButton}/>
+            <PrimaryButton
+              type="submit"
+              children={"Login"}
+              className={styles.loginButton}
+            />
           </form>
         </div>
       </div>

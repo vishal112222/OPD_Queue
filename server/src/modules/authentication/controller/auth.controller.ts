@@ -43,7 +43,7 @@ export class AuthController {
     response.cookie('Authentication', access_token, {
       httpOnly: true,
       secure: false, // Only HTTPS
-      sameSite: 'none', // Prevents CSRF
+      sameSite: 'strict', // Prevents CSRF
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
     const nextStep = "SHOW_DASHBOARD";
