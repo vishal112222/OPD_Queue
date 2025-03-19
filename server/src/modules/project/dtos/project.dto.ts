@@ -1,7 +1,6 @@
 import {
     IsString,
     IsDateString,
-    IsArray,
     IsOptional,
     IsObject,
   } from "class-validator";

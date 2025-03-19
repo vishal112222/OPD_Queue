@@ -49,7 +49,7 @@ export class AuthController {
     const nextStep = "SHOW_DASHBOARD";
     
     // Return user details (but not the token)
-    return { success,message,user: userDetails,menuItem,nextStep };
+    return { success,message,authState:{user: userDetails,menuItem,nextStep }};
   }
 
   @Post("register")

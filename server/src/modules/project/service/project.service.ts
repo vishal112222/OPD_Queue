@@ -14,8 +14,7 @@ import { UserService } from "src/modules/user/services/user.service";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
-import { RoleDTO } from "src/core/dto/Role.dto";
-
+import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -62,9 +61,15 @@ export class ProjectService extends BaseService {
     }
   }
 
-  async allProject(): Promise<ProjectDTO[]>
+  async allProject(options: QueryOptions): Promise<ProjectDTO[]>
   {
-    return await this.projectDao.findAll();
+    const mergedOptions: QueryOptions = {
+          ...DEFAULT_QUERY_OPTIONS,
+          ...options,
+          skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
+    };
+    
+    return await this.projectDao.findAll(mergedOptions);
   }
 
   async deleteUserFromProject(projectId: string, userId: string) : Promise<{ success: boolean; message: string }>
