@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import { QstnrFilters } from "../redux/qstnrFilterSlice";
 
 const axiosInstance = axios.create({
-  baseURL: "http://localhost:4000", // Replace with your actual API base URL
+  baseURL: "http://localhost:8000/api", // Replace with your actual API base URL
 });
 
 
@@ -26,7 +26,7 @@ export const getQuestionnaires = async (filters: QstnrFilters) => {
 
     console.log("Query Params:", queryParams.toString()); // For debugging
 
-    const response = await axiosInstance.get(`/questionnaires?${queryParams.toString()}`);
+    const response = await axiosInstance.get(`/questionnaires/all-questionnaire`);
     return response.data;
   } catch (error) {
     console.error("Error fetching questionnaires:", error);

@@ -307,7 +307,7 @@ const useBuildQstnr = () => {
  
     // Send the updated question list to the backend
     console.log("Publishing questionnaire with current state:", currentQuestionList);
-    const response = await axios.post(`http://localhost:4000/questions/save/${qstnrId}`, currentQuestionList);
+    const response = await axios.post(`http://localhost:8000/api/questionnaires/${qstnrId}/add-questions`, currentQuestionList);
     console.log("Publishing response:", response.data);
   };
  
