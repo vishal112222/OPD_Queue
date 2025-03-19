@@ -1,7 +1,7 @@
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { setOpenConfirmationModal } from "../../../redux/confirmPhoneSlice";
-import Correct from "../../../common/assets/Correct.png";
+import Correct from "../../../common/assets/correct.png";
 import styles from "../styles/Confirmation.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 
