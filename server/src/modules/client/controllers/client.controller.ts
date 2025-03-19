@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
 import { ClientService } from "../services/client.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
@@ -6,6 +6,7 @@ import { AuthenticatedRequest } from "src/modules/user/customTypes";
 import { Permissions } from "src/core/guards/permissions.guards";
 import { ClientDTO } from "../dto/client.dto";
 import { updateClientDTO } from "../dto/updateClient.dto";
+import { QueryOptions } from "src/core/database/query-options.interface";
 
 @Controller("client") // This sets the base route for the controller
 export class ClientController {
@@ -40,8 +41,8 @@ export class ClientController {
   @Permissions("ClientManagement")
   @Get("all-client")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allClient(): Promise<ClientDTO[]>{
-    return await this.clientService.allClient();
+  async allClient(@Query() query: Partial<QueryOptions>): Promise<ClientDTO[]>{
+    return await this.clientService.allClient(query);
   }
 
 

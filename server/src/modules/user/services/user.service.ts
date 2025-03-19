@@ -9,12 +9,13 @@ import { Connection } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
 import { updateUserDto } from "../dtos/updateUser.dto";
-import { AuthenticatedRequest, RolesEnum } from "../customTypes";
+import { RolesEnum } from "../customTypes";
 import { RoleService } from "src/core/service/role.service";
 import { LookupResponseDto, LookupValueDto } from "../dtos/lookup.dto";
 import { UserStatus } from "src/modules/authentication/Constant";
 import { RoleDTO } from "src/core/dto/Role.dto";
 import { addUserDTO } from "../dtos/addUser.dto";
+import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
 
 
 @Injectable()
@@ -72,7 +73,7 @@ export class UserService extends BaseService implements UserServiceInterface {
 
 
   async createSuperAdmin(userCreate: UserDTO): Promise<UserDTO> {
-    return this.userDAO.create(userCreate);
+    return this.userDAO.createWithoutTenantFilter(userCreate);
   }
 
   async validateCredentials(
@@ -102,9 +103,16 @@ export class UserService extends BaseService implements UserServiceInterface {
     }
   }
 
-  async allUser(): Promise<UserDTO[]>
+  async allUser(options: QueryOptions): Promise<UserDTO[]>
   {
-    const users = await this.userDAO.findAll();
+    const mergedOptions: QueryOptions = {
+      ...DEFAULT_QUERY_OPTIONS,
+      ...options,
+      skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
+    };
+
+    const users = await this.userDAO.findAll(mergedOptions);
+    //const users = await this.userDAO.findAll();
     for (const user of users) {
       if (user.roles && user.roles.length > 0) {
         const roleNames = await this.roleService.findRoleNameById(user.roles);

@@ -1,16 +1,12 @@
 import { useDispatch } from "react-redux";
-import {
-  generateCaptcha
-} from "../../redux/signupSlice";
-import { useSelector } from "react-redux";
-import { RootState } from "../../redux/store";
-import useSignup from "./useSignup";
-import Progressbar from "../../common/component/ProgressBar";
 import Typography from "@mui/material/Typography";
-import logo from "../../common/assets/logo.png";
-import styles from "./Signup.module.css";
+import useSignup from "./useSignup";
+import { generateCaptcha } from "../../redux/signupSlice";
+import Progressbar from "../../common/component/ProgressBar";
 import TextInput from "../../common/ui/TextInput";
 import PrimaryButton from "../../common/ui/PrimaryButton";
+import logo from "../../common/assets/logo.png";
+import styles from "./styles/Signup.module.css";
 
 const Signup = () => {
   const dispatch = useDispatch();
@@ -20,8 +16,8 @@ const Signup = () => {
     captchaText,
     handleChange,
     handleSubmit,
+    activeStep,
   } = useSignup();
-  const { activeStep } = useSelector((state: RootState) => state.signup);
 
   return (
     <div className={styles.createAccounContainer}>
@@ -109,60 +105,51 @@ const Signup = () => {
               <span className={styles.a_required} style={{ color: "red" }}>
                 *
               </span>
-                <TextInput type="password" name="repeatPassword"
-                  value={formData.repeatPassword}
-                  onChange={handleChange}
-                  placeholder="Re-enter your password"
-                  required={true}  
-                  error={validation.repeatPassword ? false : true}
-                   />
+              <TextInput
+                type="password"
+                name="repeatPassword"
+                value={formData.repeatPassword}
+                onChange={handleChange}
+                placeholder="Re-enter your password"
+                required={true}
+                error={validation.repeatPassword ? false : true}
+              />
               {!validation.repeatPassword && (
-                <p className={styles.errorMessage}>
-                  Passwords do not match.
-                </p>
+                <p className={styles.errorMessage}>Passwords do not match.</p>
               )}
               {validation.repeatPassword && formData.repeatPassword && (
-                <p className={styles.successMessage}>
-                  Passwords match.
-                </p>
+                <p className={styles.successMessage}>Passwords match.</p>
               )}
             </label>
 
             {/* Phone Number Field */}
             <label>
-              Phone number{" "}
-              <span className={styles.required}>
-                *
-              </span>
+              Phone number <span className={styles.required}>*</span>
               <div className={styles.phoneInput}>
                 <select
                   className={styles.phoneInputSelect}
                   name="tenantPhoneCountryCode"
                   value={formData.tenantPhoneCountryCode}
-                  onChange = {handleChange}
+                  onChange={handleChange}
                   required
                 >
                   <option value="91">+91</option>
                   <option value="1">+1</option>
                 </select>
-                <TextInput 
-                type="number"
-                name="tenantPhone"
-                value={formData.tenantPhone}
-                onChange={handleChange}
-                placeholder="Enter your 10-digit number"
-                required={true}
+                <TextInput
+                  type="number"
+                  name="tenantPhone"
+                  value={formData.tenantPhone}
+                  onChange={handleChange}
+                  placeholder="Enter your 10-digit number"
+                  required={true}
                 />
-                 </div>
-                {!validation.tenantPhone && (
-                  <p
-                    className={styles.errorMessage}
-                  >
-                    Try again. The Phone number provided is not a 10-digit
-                    number.
-                  </p>
-                )}
-             
+              </div>
+              {!validation.tenantPhone && (
+                <p className={styles.errorMessage}>
+                  Try again. The Phone number provided is not a 10-digit number.
+                </p>
+              )}
             </label>
 
             <label style={{ width: "65%" }}>
@@ -172,12 +159,12 @@ const Signup = () => {
               </span>
               <div className={styles.captchaContainer}>
                 <TextInput
-                type="text"
-                name="captcha"
-                value={formData.captcha}
-                onChange={handleChange}
-                placeholder="Enter Captcha"
-                required={true}
+                  type="text"
+                  name="captcha"
+                  value={formData.captcha}
+                  onChange={handleChange}
+                  placeholder="Enter Captcha"
+                  required={true}
                 />
 
                 <div className={styles.captchaText}>{captchaText}</div>
@@ -197,7 +184,7 @@ const Signup = () => {
               )}
             </label>
 
-              <PrimaryButton type="submit" children="Create Account" />
+            <PrimaryButton type="submit" children="Create Account" />
           </form>
 
           {/* Sign-in Link */}

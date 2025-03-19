@@ -43,13 +43,13 @@ export class AuthController {
     response.cookie('Authentication', access_token, {
       httpOnly: true,
       secure: false, // Only HTTPS
-      sameSite: 'none', // Prevents CSRF
+      sameSite: 'strict', // Prevents CSRF
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
     const nextStep = "SHOW_DASHBOARD";
     
     // Return user details (but not the token)
-    return { success,message,user: userDetails,menuItem,nextStep };
+    return { success,message,authState:{user: userDetails,menuItem,nextStep }};
   }
 
   @Post("register")

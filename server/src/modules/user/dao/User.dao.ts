@@ -2,7 +2,6 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import mongoose, { Model } from "mongoose";
 import { User } from "../models/user.model";
-import { BaseDAO } from "../../../core/dao/base-dao";
 import { IUserDAO } from "./user-dao.interface";
 import { UserDTO } from "../dtos/User.dto";
 import bcrypt from "bcryptjs";

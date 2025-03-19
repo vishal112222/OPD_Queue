@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
 import { ProjectService } from "../service/project.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
@@ -7,6 +7,7 @@ import { Permissions } from "src/core/guards/permissions.guards";
 import { updateProjectDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { FileInterceptor } from "@nestjs/platform-express";
+import { QueryOptions } from "src/core/database/query-options.interface";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -40,8 +41,8 @@ export class ProjectController {
   @Permissions("ProjectManagement")
   @Get("all-project")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allProject(): Promise<ProjectDTO[]>{
-    return await this.projectService.allProject();
+  async allProject(@Query() query: Partial<QueryOptions>): Promise<ProjectDTO[]>{
+    return await this.projectService.allProject(query);
   }
 
   @Permissions("ProjectManagement")
