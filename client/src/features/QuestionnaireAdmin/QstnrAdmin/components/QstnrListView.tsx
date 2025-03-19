@@ -45,7 +45,7 @@ const QstnrListView = () => {
     {
       key: "actions",
       header: "Actions",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { _id: string }) => (
         <>
           <Edit
             onClick={(e) => {

@@ -49,8 +49,8 @@ const useBuildQstnr = () => {
       
       // Filter out deleted questions and add metadata
       const updatedArray = response.questions
-        .filter((obj: any) => obj.isDeleted === false)
-        .map((obj: any, index: number) => ({
+        .filter((obj: Question) => obj.isDeleted === false)
+        .map((obj: Question, index: number) => ({
           ...obj,
           isSaved: true,
           id: index,
@@ -60,7 +60,7 @@ const useBuildQstnr = () => {
       const uniqueQuestions = new Map();
       
       // Process all questions and keep only unique ones
-      updatedArray.forEach((obj: any) => {
+      updatedArray.forEach((obj: Question) => {
         if (obj._id && !uniqueQuestions.has(obj._id)) {
           uniqueQuestions.set(obj._id, obj);
         }

@@ -13,7 +13,7 @@ import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
 const QstnPreview = () => {
   const questionList = useSelector(
@@ -47,7 +47,7 @@ const QstnPreview = () => {
   const handleNext = async () => {
     if (!currentQuestion) return;
 
-    let selectedResponse: any = {};
+    let selectedResponse: string | string[] = "";
 
     if (currentQuestion.type === "single_choice") {
       // For single choice, send just the value
@@ -274,12 +274,14 @@ const QstnPreview = () => {
       } else {
         console.log("No next question found");
       }
-    } catch (error: any) {
+
+    } catch (error: unknown) {
       console.error("Error submitting response:", error);
-      if (error.response) {
-        console.error("Error response data:", error.response.data);
-        console.error("Error response status:", error.response.status);
-        console.error("Error response headers:", error.response.headers);
+      if (axios.isAxiosError(error)) {
+        const axiosError = error as AxiosError;
+        console.error("Error response data:", axiosError.response?.data);
+        console.error("Error response status:", axiosError.response?.status);
+        console.error("Error response headers:", axiosError.response?.headers);
       }
     }
   };
