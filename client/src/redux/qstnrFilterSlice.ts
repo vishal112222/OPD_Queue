@@ -1,5 +1,16 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
+export interface QstnrFilters {
+  page?: string;
+  name?: string;
+  industry?: string;
+  industrySize?: string;
+  compliance?: string;
+  Phase?: string;
+  status?: string;
+  datePublished?: string;
+}
+
 interface FilterState {
   Phase: string;
   status: string;

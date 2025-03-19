@@ -1,12 +1,13 @@
 import axios from "axios";
 import dayjs from "dayjs";
+import { QstnrFilters } from "../redux/qstnrFilterSlice";
 
 const axiosInstance = axios.create({
   baseURL: "http://localhost:4000", // Replace with your actual API base URL
 });
 
 
-export const getQuestionnaires = async (filters: any) => {
+export const getQuestionnaires = async (filters: QstnrFilters) => {
   try {
     const queryParams = new URLSearchParams();
 
