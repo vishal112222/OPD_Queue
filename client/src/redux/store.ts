@@ -19,12 +19,14 @@ import qstnrFilterReducer from "./qstnrFilterSlice";
 import defineQstnrReducer from "./defineQstnrSlice";
 import logoutReducer from "./LogoutSlice";
 import salesScopingReducer from "./salesScopingSlice";
-import assessmentReducer from "./assessmentSlice";
 import projectViewReducer from "./projectViewSlice";
 import phaseReducer from "./phaseSlice";
 import scopingReducer from "./scopingSlice";
 import viewReducer from "./viewSlice";
 import plReducer from "./plSlice";
+import deviceIdentificationReducer from "./deviceIdentificationSlice";
+import createDeviceReducer from "./createDeviceSlice";
+import assessmentReducer from "./assessmentSlice"
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
 const store = configureStore({
@@ -56,6 +58,8 @@ const store = configureStore({
     scoping: scopingReducer,
     view: viewReducer,
     pl: plReducer,
+    deviceIdentification: deviceIdentificationReducer,
+    device: createDeviceReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });

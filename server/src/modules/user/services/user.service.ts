@@ -134,4 +134,13 @@ export class UserService extends BaseService implements UserServiceInterface {
       nextStep: "None"
     };
   }
+
+  async updatePassword(id:string,password: string){
+    password = await this.passwordHashingService.hashPassword(password);
+    
+    const response  = await this.userDAO.update(id,{password:password,defaultPasswordchange:false})
+    if(response){
+      return {success:true, message:"Passsword Updated Succesfully."}
+    }
+  }
 }

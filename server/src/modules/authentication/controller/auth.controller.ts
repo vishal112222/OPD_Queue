@@ -42,8 +42,8 @@ export class AuthController {
     // Set JWT in HTTP-only cookie
     response.cookie('Authentication', access_token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV !== 'development', // Only HTTPS
-      sameSite: 'strict', // Prevents CSRF
+      secure: false, // Only HTTPS
+      sameSite: 'none', // Prevents CSRF
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
     const nextStep = "SHOW_DASHBOARD";

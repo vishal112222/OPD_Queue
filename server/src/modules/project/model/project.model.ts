@@ -1,10 +1,11 @@
 import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
-import { BaseModel } from "src/core/model/base-model";
+import { TenantBaseModel } from "src/core/model/base-model";
+import { AuditEntity } from "../dtos/auditEntity.dto";
 
 @Schema()
-export class Project extends BaseModel {
+export class Project extends TenantBaseModel {
     @Prop({ required: true })
-    public name: string;
+    public projectName: string;
   
     @Prop({ required: true })
     public description: string;
@@ -15,8 +16,20 @@ export class Project extends BaseModel {
     @Prop({ required: true, type: Date })
     public endDate: Date;
   
+    @Prop({ required: true,type:Object })
+    public client: Object;
+
+    @Prop({ required: true,type:Object })
+    public QSA: Object;
+
+    @Prop({ required: true,type:Object })
+    public QA: Object;
+
+    @Prop({ required: true,type:Object })
+    public auditEntity: AuditEntity;
+
     @Prop({ required: true })
-    public assignedUsers: string[];
+    public currentAuditStage: string;
   
     @Prop({ required: true })
     public createdBy: string;
@@ -26,6 +39,9 @@ export class Project extends BaseModel {
 
     @Prop({ required: true })
     public tenantId: string;
+
+    @Prop({type:Object })
+    public scopingQSTRNR?: Object;
 
     @Prop()
     public fileName?: string;

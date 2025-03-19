@@ -8,11 +8,16 @@ import { RoleService } from "src/core/service/role.service";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { ProjectDAO } from "./dao/Project.dao";
 import { RoleDAO } from "src/core/dao/role.dao";
+import { ClientModule } from "../client/client.module";
+import { UserModule } from "../user/user.module";
+import { PasswordHashingService } from "../authentication/services/password-hasing.service";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: Project.name, schema: ProjectSchema }]),
-    AuthModule
+    AuthModule,
+    ClientModule,
+    UserModule
   ],
   controllers: [ProjectController],
   providers: [
@@ -25,7 +30,8 @@ import { RoleDAO } from "src/core/dao/role.dao";
       useClass: RoleDAO,
     },
     ProjectService,
-    RoleService
+    RoleService,
+    PasswordHashingService
   ],
   exports: [ProjectService],
 })
