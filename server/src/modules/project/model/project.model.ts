@@ -37,9 +37,6 @@ export class Project extends TenantBaseModel {
     @Prop({required: true})
     public status: string;
 
-    @Prop({ required: true })
-    public tenantId: string;
-
     @Prop({type:Object })
     public scopingQSTRNR?: Object;
 
