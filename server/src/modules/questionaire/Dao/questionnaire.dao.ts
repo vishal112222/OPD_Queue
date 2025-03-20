@@ -2,8 +2,9 @@ import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
 import { TenantDAO } from "src/core/dao/base-tenant.dao";
-import { Questionnaire, QuestionnaireDocument, QuestionType } from "../model/questionnaire.model";
-import { CreateQuestionnaireDto, QuestionDto, ChoiceDto } from "../dto/questionnaire.dto";
+import { Questionnaire, QuestionnaireDocument } from "../model/questionnaire.model";
+import { QuestionType } from "../model/Question.type";
+import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
 
 
 @Injectable()
@@ -15,8 +16,8 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
     super(model);
   }
 
-  protected modelToDTO(model: Questionnaire): CreateQuestionnaireDto { // Change type to QuestionnaireDto
-    const dto: CreateQuestionnaireDto = { // Ensure it's QuestionnaireDto, NOT Questionnaire
+  protected modelToDTO(model: Questionnaire): CreateQuestionnaireDto { 
+    const dto: CreateQuestionnaireDto = { 
         _id: model?._id?.toString() || undefined,
         title: model.title,
         description: model.description,
@@ -48,7 +49,6 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
       : [],
     };
 
-    console.log("Final Object:", JSON.stringify(dto, null, 2));
     return dto;
 }
 
@@ -61,8 +61,6 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
   protected dtoToModel(
     input: Partial<CreateQuestionnaireDto> | QuestionDto[]
   ): Partial<Questionnaire> {
-    // If the input is an array, assume it's an array of complete QuestionDto objects,
-    // and wrap it into a CreateQuestionnaireDto object.
     const dto: Partial<CreateQuestionnaireDto> = Array.isArray(input)
       ? { questions: input as QuestionDto[] }
       : input;
@@ -78,17 +76,14 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
     if (dto.appID !== undefined) modelObj.appID = dto.appID;
     if (dto.isDeleted !== undefined) modelObj.isDeleted = dto.isDeleted;
   
-    console.log("📥 Incoming DTO Questions:", JSON.stringify(dto.questions, null, 2));
   
     if (dto.questions && Array.isArray(dto.questions)) {
       modelObj.questions = dto.questions
         .filter(q => q !== null && q !== undefined)
         .map((q, index) => ({
-          // If _id is provided and valid, use it; otherwise generate a new ObjectId.
           _id: q._id && Types.ObjectId.isValid(q._id)
             ? new Types.ObjectId(q._id.toString())
             : new Types.ObjectId(),
-          // Use the questionnaireId provided in each question; if missing, use an empty string.
           questionnaireId: q.questionnaireId || "",
           type: q.type,
           text: q.text ?? "No text provided",
@@ -106,11 +101,9 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
           setting: q.setting ?? {},
         }));
     } else {
-      console.warn("⚠️ dto.questions is missing or invalid:", dto.questions);
       modelObj.questions = [];
     }
   
-    console.log("✅ Final Model Object:", JSON.stringify(modelObj, null, 2));
     return modelObj;
   }
   

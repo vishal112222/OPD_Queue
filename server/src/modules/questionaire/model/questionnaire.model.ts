@@ -3,14 +3,7 @@ import { TenantBaseModel } from 'src/core/model/base-model';
 import { Document, Types } from 'mongoose';
 import { ObjectId } from 'mongoose';
 import { Setting } from './setting';
-
-export enum QuestionType {
-  MULTIPLE_CHOICE = 'multiple_choice',
-  SHORT_TEXT = 'short_text',
-  LONG_TEXT = 'long_text',
-  SINGLE_CHOICE = 'single_choice',
-  FILE_TYPE = 'file_type',
-}
+import { Question, QuestionSchema } from './Question.type';
 
 @Schema({ timestamps: true, collection: 'questionnaires' })
 export class Questionnaire extends TenantBaseModel {
@@ -53,37 +46,8 @@ export class Questionnaire extends TenantBaseModel {
   @Prop({  default: null })
   parentId?: string;
 
-  @Prop({
-    type: [
-      {
-        type: { type: String, required: true, enum: QuestionType },
-        text: { type: String, required: true },
-        choices: { type: [{ value: { type: String, required: true } }], default: [] },
-        isEditing: { type: Boolean, default: false },
-        isDeleted: { type: Boolean, default: false },
-        branchingLogic: { type: Object, required: false },
-        formBranchingLogic: { type: Object, required: false },
-        alwaysGoTo: { type: Types.ObjectId, ref: 'Question', default: null },
-        setting: { type: Object, default: {} },
-      },
-    ],
-    default: [],
-  })
-  questions!: Array<{
-    _id?: Types.ObjectId;
-    type: QuestionType;
-    text: string;
-    choices: Array<{ value: string }>;
-    isEditing: boolean;
-    isDeleted: boolean;
-    branchingLogic?: Record<string, any>;
-    formBranchingLogic?: Record<string, any>;
-    alwaysGoTo?: Types.ObjectId | null;
-    setting?: any;
-    requirements?: any;
-    subRequirements?: any;
-    subControl?: any;
-  }>;
+  @Prop({ type: [QuestionSchema], default: [] })
+  questions!: Question[];
 }
 
 export type QuestionnaireDocument = Questionnaire & Document;

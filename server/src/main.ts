@@ -22,9 +22,9 @@ async function bootstrap() {
   app.use(compression());  // Response compression
   // app.enableCors();
   app.enableCors({
-    origin: "http://localhost:5173", // Allow requests from React frontend
+    origin: "*", // Allow requests from React frontend
     credentials: true, // Allow cookies (important for authentication)
-    methods: ["GET", "POST", "PUT", "DELETE","PATCH"], // Allowed HTTP methods
+    methods: ["GET", "POST", "PUT", "DELETE"], // Allowed HTTP methods
     allowedHeaders: ["Content-Type", "Authorization"], // Allow necessary headers
   });
   // Set the global prefix

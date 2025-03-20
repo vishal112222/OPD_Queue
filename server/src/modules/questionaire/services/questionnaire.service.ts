@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { Questionnaire } from '../model/questionnaire.model';
 import { QuestionnaireDao } from '../Dao/questionnaire.dao';
 import { BaseService } from 'src/core/service/base.service';
 import { CreateQuestionnaireDto, AddQuestionsDto, QuestionDto } from '../dto/questionnaire.dto';
 import { Connection, Types } from 'mongoose';
 import { InjectConnection } from '@nestjs/mongoose';
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from 'src/core/database/query-options.interface';
+import { QuestionType } from '../model/Question.type';
 
 @Injectable()
 export class QuestionnaireService extends BaseService {
@@ -61,57 +61,30 @@ export class QuestionnaireService extends BaseService {
     if (!doc) {
       throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
     }
-    // Duplicate by simply modifying the title and then calling create.
     const duplicateDto: CreateQuestionnaireDto = { ...doc, title: doc.title + '_copy' };
     return await this.questionnaireDao.create(duplicateDto);
   }
 
-  async addQuestions(
-    id: string,
-    questions: Partial<QuestionDto>[]
-  ): Promise<CreateQuestionnaireDto> {
-    // Retrieve the existing questionnaire as a DTO.
-    const existingDto = await this.questionnaireDao.findById(id);
-    if (!existingDto) {
-      throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
-    }
-    
-    // Normalize incoming questions.
-    // For each incoming question, ensure required fields are present.
-    const newQuestions = questions
-  .filter(q => q != null)
-  .map(q => ({
-    _id: q._id && Types.ObjectId.isValid(q._id)
-      ? q._id.toString()
-      : new Types.ObjectId().toString(), // Convert to string
-    questionnaireId: q.questionnaireId ? q.questionnaireId : id,
-    type: q.type,
-    text: q.text ?? "No text provided",
-    choices: Array.isArray(q.choices)
-      ? q.choices.map(choice => ({ value: choice.value }))
-      : [],
-    isEditing: q.isEditing ?? false,
-    isDeleted: q.isDeleted ?? false,
-    requirements: q.requirements ?? null,
-    subRequirements: q.subRequirements ?? null,
-    subControl: q.subControl ?? null,
-    alwaysGoTo: q.alwaysGoTo && Types.ObjectId.isValid(q.alwaysGoTo)
-      ? q.alwaysGoTo.toString() // Convert to string
-      : undefined,
-    setting: q.setting ?? {},
-  }));
-
-// Convert _id in existing questions to string before concatenation
-const updatedQuestions = existingDto.questions.map(q => ({
-  ...q,
-  _id: q._id.toString(),
-  alwaysGoTo: q.alwaysGoTo ? q.alwaysGoTo.toString() : undefined,
-})).concat(newQuestions);
-
-
-    // Update the questionnaire.
-    // We assume update returns a DTO.
-    const updatedDto = await this.questionnaireDao.update(id, { questions: updatedQuestions });
-    return updatedDto;
+  async addQuestions(id: string, questions: Partial<QuestionDto>[]): Promise<CreateQuestionnaireDto> {
+    const existingDto = await this.getQuestionnaireById(id);
+  
+    const newQuestions: QuestionDto[] = questions.map(q => ({
+      _id: new Types.ObjectId().toString(),
+      questionnaireId: id,
+      type: q.type ?? QuestionType.MULTIPLE_CHOICE, // Ensure 'type' is always set
+      text: q.text ?? "No text provided",
+      choices: q.choices?.map(choice => ({ value: choice.value })) ?? [],
+      isEditing: q.isEditing ?? false,
+      isDeleted: q.isDeleted ?? false,
+      alwaysGoTo: q.alwaysGoTo ? q.alwaysGoTo.toString() : undefined,
+      setting: q.setting ?? {},
+      requirements: q.requirements ?? null,
+      subRequirements: q.subRequirements ?? null,
+      subControl: q.subControl ?? null,
+    }));
+  
+    return await this.updateQuestionnaire(id, {
+      questions: [...existingDto.questions, ...newQuestions] as QuestionDto[],
+    });
   }
 }

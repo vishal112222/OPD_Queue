@@ -1,6 +1,6 @@
 import { IsString, IsOptional, IsBoolean, IsArray, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
-import { QuestionType } from '../model/questionnaire.model';
+import { QuestionType } from '../model/Question.type';
 import { BaseDTO } from 'src/core/dto/base-dto';
 
 export class ChoiceDto {

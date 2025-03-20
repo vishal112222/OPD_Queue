@@ -3,7 +3,7 @@ import { QuestionnaireService } from "../services/questionnaire.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard, Permissions } from "src/core/guards/permissions.guards";
 import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
-import { QueryOptions } from "src/core/database/query-options.interface";
+import { QstnrQueryOptions } from "src/core/database/query-options.interface";
 import { Questionnaire } from "../model/questionnaire.model";
 
 @Controller("questionnaires")
@@ -42,7 +42,7 @@ export class QuestionnaireController {
   @Get("all-questionnaire")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async allQuestionnaire(
-    @Query() query: Partial<QueryOptions>
+    @Query() query: Partial<QstnrQueryOptions>
   ): Promise<CreateQuestionnaireDto[]> {
     return await this.questionnaireService.allQuestionnaires(query);
   }
