@@ -70,7 +70,7 @@ export class UsersController {
     return await this.userService.lookUp();
   }
 
-  @Post("updatePasswordAEPoc")
+  @Post("updatePasswordAEPoc/:id")
   async updatePasswordAEPoC(@Param("id") id: string, 
   @Body() password: string){
     return await this.userService.updatePassword(id, password);

@@ -8,6 +8,7 @@ import { updateProjectDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { QueryOptions } from "src/core/database/query-options.interface";
+import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -15,7 +16,7 @@ export class ProjectController {
   @Permissions("ProjectManagement")
   @Post("createproject")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createProject(@Body() projectDTO: ProjectDTO): Promise<ProjectDTO> {
+  async createProject(@Body() projectDTO: ProjectDTO): Promise<ProjectResponseDTO> {
     return await this.projectService.createProject(projectDTO);
   }
 
@@ -25,7 +26,7 @@ export class ProjectController {
   async updateProject(
     @Param("id") id: string, 
     @Body() projectDTO: updateProjectDto
-  ) {
+  ): Promise<ProjectUpdateResponseDTO> {
     return await this.projectService.updateProject(id, projectDTO);
   }
 
@@ -34,14 +35,14 @@ export class ProjectController {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async deleteProject(
     @Param("id") id: string
-  ): Promise<{ success: boolean; message: string }> {
+  ): Promise<{ message: string }> {
     return await this.projectService.deleteProject(id);
   }
 
   @Permissions("ProjectManagement")
   @Get("all-project")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allProject(@Query() query: Partial<QueryOptions>): Promise<ProjectDTO[]>{
+  async allProject(@Query() query: Partial<QueryOptions>): Promise<{projects:ProjectDTO[]}>{
     return await this.projectService.allProject(query);
   }
 
@@ -62,7 +63,7 @@ export class ProjectController {
   async addUserToProject(
     @Param("id") projectId: string,
     @Param("user-id") userId: string
-  ): Promise<{ success: boolean; message: string }> {
+  ): Promise<{ message: string }> {
     
     return await this.projectService.addUserToProject(projectId, userId);
   }

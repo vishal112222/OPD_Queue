@@ -15,6 +15,7 @@ import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
 import { RoleService } from "src/core/service/role.service";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
+import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -30,7 +31,7 @@ export class ProjectService extends BaseService {
   }
 
   @Transactional()
-  async createProject(projectData: ProjectDTO): Promise<ProjectDTO> {
+  async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
   if(!projectData.status)
   {
     projectData.status = UserStatus.InProgress;
@@ -42,26 +43,26 @@ export class ProjectService extends BaseService {
   projectData.currentAuditStage = UserStatus.InProgress;
   projectData.currentAuditStage = UserStatus.PreScoping;
 
-  return this.projectDao.create(projectData);
+  return {message: "Project onboarded successfully", projectId: projectData.id }
   }
 
-  async updateProject(id: string,projectData: updateProjectDto) {
-  return await this.projectDao.update(id, projectData);
+  async updateProject(id: string,projectData: updateProjectDto): Promise<ProjectUpdateResponseDTO> {
+   await this.projectDao.update(id, projectData);
+   return {message: "Project details updated successfully"}
   }
 
   @Transactional()
-  async deleteProject(id: string): Promise<{ success: boolean; message: string }> {
+  async deleteProject(id: string): Promise<{ message: string }> {
     const deleted: ProjectDTO = await this.projectDao.update(id, {status: UserStatus.InActive} )
 
     if (deleted) {
       return {
-        success: true,
         message: "User deleted successfully.",
       };
     }
   }
 
-  async allProject(options: QueryOptions): Promise<ProjectDTO[]>
+  async allProject(options: QueryOptions): Promise<{projects:ProjectDTO[]}>
   {
     const mergedOptions: QueryOptions = {
           ...DEFAULT_QUERY_OPTIONS,
@@ -69,7 +70,8 @@ export class ProjectService extends BaseService {
           skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
     };
     
-    return await this.projectDao.findAll(mergedOptions);
+     const response  =await this.projectDao.findAll(mergedOptions);
+     return {projects:response }
   }
 
   async deleteUserFromProject(projectId: string, userId: string) : Promise<{ success: boolean; message: string }>
@@ -84,13 +86,12 @@ export class ProjectService extends BaseService {
     }
   }
 
-  async addUserToProject(projectId: string, userId: string) : Promise<{ success: boolean; message: string }>
+  async addUserToProject(projectId: string, userId: string) : Promise<{ message: string }>
   {
     const added: ProjectDTO = await this.projectDao.update(projectId, {client: userId} )
 
     if (added) {
       return {
-        success: true,
         message: "User assigned to the project successfully.",
       };
     }
