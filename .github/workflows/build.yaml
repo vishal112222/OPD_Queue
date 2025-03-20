@@ -1,0 +1,31 @@
+name: Build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: main-branch
+  cancel-in-progress: false
+
+jobs:
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v2
+
+      - name: Deploy .env file from GitHub Secrets
+        run: | 
+         echo "${{ secrets.ENV }}" > server/.env 
+          
+      - name: Install Dependencies
+        run: |
+          chmod +x scripts/build.sh
+          echo "✔️✔️✔️🛫🛫version checking "
+          node -v
+          npm -v
+          ./scripts/build.sh

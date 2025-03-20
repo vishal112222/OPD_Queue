@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import { useDispatch, useSelector } from "react-redux";
 import { Delete, Edit } from "@mui/icons-material";
@@ -7,6 +7,7 @@ import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
 import {
   deleteClient,
+  fetchClients,
   setCurrentPage,
   setEditingClient,
 } from "../../../redux/clientManagementSlice";
@@ -16,23 +17,25 @@ import {
   openDeleteModal,
 } from "../../../redux/DeleteClientModalSlice";
 import DeleteClientModal from "./DeleteClientModal";
-import { RootState } from "../../../redux/store";
+import { RootState, AppDispatch } from "../../../redux/store";
+// import useAxios from "../../../api/useAxios";
 
 interface Client {
-  id: number;
+  clientId: number;
   clientName: string;
-  clientEmail: string;
-  clientRole: string;
-  clientDateJoined: string;
-  clientLastLogin: string;
-  clientStatus: string;
-  clientPhone: string;
-  clientAddress: string;
+  onboardDate: string;
+  location: string;
+  email: string;
+  address: string;
+  status: string;
 }
 
 const ClientMangementListView: React.FC = () => {
-  const dispatch = useDispatch();
-  const { currentPageData, totalPages, currentPage, rowsPerPage, clients } =
+  const dispatch = useDispatch<AppDispatch>();
+  // const axiosInstance = useAxios();
+
+  const { search, status, clients, loading, error } = useSelector((state: RootState) => state.clientManagement);
+  const { totalPages, currentPage, rowsPerPage } =
     useClientManagementTable();
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
@@ -40,30 +43,59 @@ const ClientMangementListView: React.FC = () => {
 
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
 
+  useEffect(() => {
+    console.log("Dispatching fetchClients");
+    dispatch(fetchClients());
+  }, [dispatch]);
+
+  useEffect(() => {
+    console.log("Current clients state:", clients);
+  }, [clients]);
+
+  if (loading) {
+    return <div>Loading clients...</div>;
+  }
+
+  if (error) {
+    return <div>Error loading clients: {error}</div>;
+  }
+
+  const filteredClientData = clients.filter((client) => {
+    const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = status ? client.status === status : true;
+    return matchesSearch && matchesStatus;
+  });
+
+  // Pagination logic
+  const paginatedData = filteredClientData.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+
   const handleEditClient = (client: Client) => {
     console.log("This is client from the handleEditClient", client);
-    dispatch(setEditingClient(client)); 
-    dispatch(openEditClientModal()); 
+    dispatch(setEditingClient(client));
+    dispatch(openEditClientModal());
   };
 
   const handleDeleteClient = (clientId: number) => {
     setSelectedClientId(clientId);
-    dispatch(openDeleteModal());
+    dispatch(openDeleteModal(true));
   };
 
   const columns = [
     { key: "clientName", header: "Client Name" },
-    { key: "clientEmail", header: "Client Email" },
-    { key: "clientRole", header: "Client Role" },
-    { key: "clientDateJoined", header: "Date Joined" },
-    { key: "clientLastLogin", header: "Last Login" },
+    { key: "email", header: "Client Email" },
+    { key: "onboardDate", header: "Onboard Date" },
+    { key: "location", header: "Location" },
+    { key: "address", header: "Address" },
     {
-      key: "clientStatus",
+      key: "status",
       header: "Status",
       render: (_: number, row: Client) => (
-        <Tooltip title={row.clientStatus}>
+        <Tooltip title={row.status}>
           <Switch
-            checked={row.clientStatus === "Active"}
+            checked={row.status === "Active"}
             // disabled
             sx={{
               "& .MuiSwitch-switchBase.Mui-checked": {
@@ -87,7 +119,7 @@ const ClientMangementListView: React.FC = () => {
           </IconButton>
           <IconButton
             onClick={() => {
-              handleDeleteClient(row.id);
+              handleDeleteClient(row.clientId);
             }}
           >
             <Delete color="error" />
@@ -101,15 +133,15 @@ const ClientMangementListView: React.FC = () => {
     <div style={{ marginTop: "20px" }}>
       <EnhancedTable
         columns={columns}
-        data={currentPageData}
+        data={paginatedData}
         showCheckbox={true}
-        idField="id"
+        idField="clientId"
       />
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
-        totalItems={clients.length}
+        totalItems={filteredClientData.length}
         onPageChange={(page) => dispatch(setCurrentPage(page))}
       />
       <DeleteClientModal

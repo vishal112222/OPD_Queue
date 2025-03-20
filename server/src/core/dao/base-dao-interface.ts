@@ -13,6 +13,7 @@ export interface BaseDAOInterface<TModel extends BaseModel, TDTO>  {
   count(filter?: any): Promise<number>;
   exists(filter: any): Promise<boolean>;
   aggregate(pipeline: any[], options?: QueryOptions): Promise<any[]>;
+  createWithoutTenantFilter(data: Partial<TDTO>): Promise<TDTO>;
 }
 
 // export type UpdateData<T> = Partial<T> & {

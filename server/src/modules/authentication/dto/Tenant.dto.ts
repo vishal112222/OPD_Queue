@@ -1,11 +1,7 @@
 import { IsString, IsEmail, IsOptional, MinLength, IsNumber } from "class-validator";
-import { ObjectId } from "mongoose";
+import { BaseDTO } from "src/core/dto/base-dto";
 
-export class Tenant {
-  @IsString()
-  @IsOptional()
-  tenantId?: string;
-
+export class TenantDTO extends BaseDTO {
   @IsString()
   tenantName: string;
 
@@ -28,12 +24,12 @@ export class Tenant {
   @IsOptional()
   __v?: number;
 
-  @IsOptional()
-  _id: ObjectId;
-
   @IsNumber()
   tenantPhoneCountryCode: number
 
   @IsNumber()
   tenantPhone: number
+
+  @IsOptional()
+  id?: string;
 }

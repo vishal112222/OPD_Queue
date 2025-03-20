@@ -1,0 +1,108 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
+import { ProjectService } from "../service/project.service";
+import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
+import { PermissionsGuard } from "src/core/guards/permissions.guards";
+import { ProjectDTO } from "../dtos/project.dto";
+import { Permissions } from "src/core/guards/permissions.guards";
+import { updateProjectDto } from "../dtos/updateProject.dto";
+import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { QueryOptions } from "src/core/database/query-options.interface";
+@Controller("project") // This sets the base route for the controller
+export class ProjectController {
+  constructor(private readonly projectService: ProjectService) {}
+
+  @Permissions("ProjectManagement")
+  @Post("createproject")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async createProject(@Body() projectDTO: ProjectDTO): Promise<ProjectDTO> {
+    return await this.projectService.createProject(projectDTO);
+  }
+
+  @Permissions("ProjectManagement")
+  @Patch("updateproject/:id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async updateProject(
+    @Param("id") id: string, 
+    @Body() projectDTO: updateProjectDto
+  ) {
+    return await this.projectService.updateProject(id, projectDTO);
+  }
+
+  @Permissions("ProjectManagement")
+  @Delete("deleteproject/:id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async deleteProject(
+    @Param("id") id: string
+  ): Promise<{ success: boolean; message: string }> {
+    return await this.projectService.deleteProject(id);
+  }
+
+  @Permissions("ProjectManagement")
+  @Get("all-project")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async allProject(@Query() query: Partial<QueryOptions>): Promise<ProjectDTO[]>{
+    return await this.projectService.allProject(query);
+  }
+
+  @Permissions("ProjectManagement")
+  @Delete("project-id/:id/users/:user-id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async removeUserFromProject(
+    @Param("id") projectId: string,
+    @Param("user-id") userId: string
+  ): Promise<{ success: boolean; message: string }> {
+    
+    return await this.projectService.deleteUserFromProject(projectId, userId);
+  }
+
+  @Permissions("ProjectManagement")
+  @Post("project-id/:id/users/:user-id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async addUserToProject(
+    @Param("id") projectId: string,
+    @Param("user-id") userId: string
+  ): Promise<{ success: boolean; message: string }> {
+    
+    return await this.projectService.addUserToProject(projectId, userId);
+  }
+
+  @Permissions("ProjectManagement")
+  @Post("project-id/:id/documents")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @UseInterceptors(FileInterceptor("file"))
+  async addDocumentsToProject(
+    @Param("id") projectId: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() ProjectDTO: UploadDocumentDTO
+  ): Promise<{ success: boolean; message: string }> {
+    ProjectDTO.file = file
+    return await this.projectService.uploadDocuments(projectId,ProjectDTO);
+  }
+
+  @Get(":id/documents")
+  async getDocuments(@Param("id") projectId: string) {
+    const documents = await this.projectService.getDocuments(projectId);
+    return { success: true, documents };
+  }
+
+  @Permissions("ProjectManagement")
+  @Post("project-stage-change/:id")
+  async projectStageChange(@Param("id") projectId: string) {
+   const response = await this.projectService.projectStageChange(projectId)
+   return { success: true, messgae: "Send To AEPOC Succesfully" };
+  }
+
+  @Post("add-new-questionair/:projectId/:questionairId")
+  @Permissions("ProjectManagement")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async addNewQuestionair(
+    @Param("projectId") projectId: string,
+    @Param("questionairId") questionairId: string)
+  {
+    return this.projectService.addNewQuestionnaire(
+      projectId,
+      questionairId
+    );
+  }
+}

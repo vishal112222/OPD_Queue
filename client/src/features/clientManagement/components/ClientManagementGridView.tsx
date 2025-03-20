@@ -1,36 +1,62 @@
 import { Box, Card, CardActions, CardContent, Grid, IconButton, Menu, MenuItem, Switch, Typography } from '@mui/material'
 import { MoreVert as MoreVertIcon, Edit, Delete } from "@mui/icons-material";
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { deleteClient, setEditingClient } from '../../../redux/clientManagementSlice';
 import { openEditClientModal } from '../../../redux/EditClientSlice';
 import DeleteClientModal from './DeleteClientModal';
 import { closeDeleteModal, openDeleteModal } from '../../../redux/DeleteClientModalSlice'
+import useAxios from "../../../api/useAxios";
 
+interface Client {
+    clientId: number;
+    clientName: string;
+    onboardDate: string;
+    location: string;
+    email: string;
+    address: string;
+    status: string;
+}
 
 const ClientManagementGridView = () => {
     const dispatch = useDispatch();
-    const rows = useSelector((state: RootState) => state.clientManagement.clients);
-    const { search, clientRole, clientStatus } = useSelector((state: RootState) => state.clientManagement);
+    const axiosInstance = useAxios();
+    // const rows = useSelector((state: RootState) => state.clientManagement.clients);
+    const { search, status } = useSelector((state: RootState) => state.clientManagement);
     const isDeleteModalOpen = useSelector((state: RootState) => state.clientDeleteModal.isDeleteModalOpen);
+    const [clientData, setClientData] = useState<Client[]>([]);
 
-    const filteredRows = rows.filter((row) => {
+    const fetchUsers = async () => {
+        try {
+            const response = await axiosInstance.get("api/client/all-client", {
+                withCredentials: true,
+            });
+            console.log("Fetched Users:", response.data);
+            setClientData(response.data); // Store the fetched data in state
+        } catch (error) {
+            console.error("Error fetching users:", error);
+        }
+    };
+
+    useEffect(() => {
+        fetchUsers();
+    }, [axiosInstance]);
+
+    const filteredRows = clientData.filter((row) => {
         return (
             row.clientName.toLowerCase().includes(search.toLowerCase()) &&
-            (clientRole ? row.clientRole === clientRole : true) &&
-            (clientStatus ? row.clientStatus === clientStatus : true)
+            (status ? row.status === status : true)
         );
     });
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const [selectedClient, setSelectedClient] = useState<any | null>(null);
-    // const [openDeleteModal, setOpenDeleteModal] = useState(false);
+    const [selectedClient, setSelectedClient] = useState<Client | null>(null);
     const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
 
-    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, client: any) => {
+    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, client: Client) => {
         setAnchorEl(event.currentTarget);
-        setSelectedClient(client)
+        setSelectedClient(client);
     };
 
     const handleMenuClose = () => {
@@ -38,7 +64,6 @@ const ClientManagementGridView = () => {
         setSelectedClient(null);
     };
 
-    // Handle edit action
     const handleEditClient = () => {
         if (selectedClient) {
             dispatch(setEditingClient(selectedClient));
@@ -50,14 +75,14 @@ const ClientManagementGridView = () => {
 
     const handleDeleteClient = (clientId: number) => {
         setSelectedClientId(clientId);
-        dispatch(openDeleteModal());
+        dispatch(openDeleteModal(clientId));
         handleMenuClose();
     };
 
     return (
         <Grid container spacing={2} sx={{ mt: 2 }}>
             {filteredRows.map((row) => (
-                <Grid item xs={12} sm={6} md={3} key={row.id}>
+                <Grid item xs={12} sm={6} md={3} key={row.clientId}>
                     <Card sx={{ borderRadius: "8px", boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)", backgroundColor: "#fff", height: "100%" }}>
                         <CardContent>
                             <Box sx={{ display: "flex", alignItems: "center", gap: 3, mb: 2 }}>
@@ -66,17 +91,17 @@ const ClientManagementGridView = () => {
                                 </Typography>
                             </Box>
                             <Typography variant="body2" sx={{ display: "inline", backgroundColor: "#e0f7ff", color: "#007bff", borderRadius: "16px", padding: "2px 8px", fontSize: "0.75rem" }}>
-                                {row.clientRole}
+                                {row.email}
                             </Typography>
                             <Typography variant="body2" sx={{ mt: 2 }}>
-                                Published: {row.clientDateJoined}
+                                Onboard Date: {row.onboardDate}
                             </Typography>
                             <Typography variant="body2">
-                                Last modified: {row.clientLastLogin}
+                                Status: {row.status}
                             </Typography>
                         </CardContent>
                         <CardActions sx={{ display: "flex", justifyContent: "space-between" }}>
-                            <Switch checked={row.clientStatus === "Active"} sx={{
+                            <Switch checked={row.status === "Active"} sx={{
                                 "& .MuiSwitch-switchBase.Mui-checked": { color: "green" },
                                 "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: "green" },
                             }} />
@@ -93,7 +118,7 @@ const ClientManagementGridView = () => {
                 <MenuItem onClick={handleEditClient}>
                     <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
                 </MenuItem>
-                <MenuItem onClick={() => handleDeleteClient(selectedClient?.id)}>
+                <MenuItem onClick={() => handleDeleteClient(selectedClient?.clientId ?? 0)}>
                     <Delete fontSize="small" sx={{ mr: 1, color: "red" }} /> Delete
                 </MenuItem>
             </Menu>
@@ -114,4 +139,4 @@ const ClientManagementGridView = () => {
     );
 };
 
-export default ClientManagementGridView
+export default ClientManagementGridView;

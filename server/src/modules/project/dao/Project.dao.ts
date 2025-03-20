@@ -1,0 +1,91 @@
+import { Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { Project } from "../model/project.model";
+import { IProjectDAO } from "./project-dao.interface";
+import { ProjectDTO } from "../dtos/project.dto";
+import { TenantDAO } from "src/core/dao/base-tenant.dao";
+
+@Injectable()
+export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProjectDAO {
+  constructor(
+    @InjectModel(Project.name) private readonly ProjectModel: Model<Project>
+  ) {
+    super(ProjectModel);
+  }
+
+  async findByEmail(email: string): Promise<Project | null> {
+    return this.model.findOne({ email }).exec();
+  }
+
+  protected modelToDTO(model: Project | null): ProjectDTO | null {
+    if (!model) return null;
+  
+    const projectDTO = new ProjectDTO();
+    projectDTO.projectName = model.projectName;
+    projectDTO.description = model.description;
+    projectDTO.startDate = model.startDate;
+    projectDTO.endDate = model.endDate;
+    projectDTO.clientInfo = model.client
+    projectDTO.createdBy = model.createdBy;
+    projectDTO.status = model.status;
+    projectDTO.tenantId = model.tenantId;
+    projectDTO.QSAInfo = model.QSA;
+    projectDTO.QAInfo = model.QA;
+    projectDTO._id = model.id;
+    projectDTO.__v = model.__v;
+    projectDTO.auditEntity = model.auditEntity;
+    projectDTO.scopingQSTRNRData = model.scopingQSTRNR;
+    projectDTO.id = model._id.toString();
+  
+    return projectDTO;
+  }
+  
+  protected modelToDTOArray(models: Project[]): ProjectDTO[] {
+    return models.map(model => this.modelToDTO(model)!);
+  }
+  
+  protected dtoToModel(dto: Partial<ProjectDTO>): Partial<Project> {
+    if (!dto) return {};
+  
+    const projectModel: Partial<Project> = {};
+  
+    if (dto.projectName !== undefined) projectModel.projectName = dto.projectName;
+    if (dto.description !== undefined) projectModel.description = dto.description;
+    if (dto.startDate !== undefined) projectModel.startDate = new Date(dto.startDate);
+    if (dto.endDate !== undefined) projectModel.endDate = new Date(dto.endDate);
+    if (dto.clientInfo !== undefined) {
+      projectModel.client = dto.clientInfo;
+    }
+    if (dto.auditEntity !== undefined) {
+      projectModel.auditEntity = dto.auditEntity;
+    }
+    if (dto.QA !== undefined) {
+      projectModel.QA = dto.QAInfo;
+    }
+    if (dto.QSA !== undefined) {
+      projectModel.QSA = dto.QSAInfo;
+    }
+    if (dto.currentAuditStage !== undefined) projectModel.currentAuditStage = dto.currentAuditStage;
+    if (dto.createdBy !== undefined) projectModel.createdBy = dto.createdBy;
+    if (dto.status !== undefined) projectModel.status = dto.status;
+    if (dto.tenantId !== undefined) projectModel.tenantId = dto.tenantId;
+    if (dto.scopingQSTRNRData !== undefined) projectModel.scopingQSTRNR = dto.scopingQSTRNRData;
+  
+    return projectModel;
+  }
+
+  protected isTenantEntity(): boolean {
+    return true;
+  }
+  
+  protected isSharedEntity(): boolean{
+    return false;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return false;
+  }
+
+}
+

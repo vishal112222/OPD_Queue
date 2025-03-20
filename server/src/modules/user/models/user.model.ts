@@ -1,10 +1,10 @@
 import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
 import * as mongoose from 'mongoose';
-import { BaseModel } from "src/core/model/base-model";
+import { TenantBaseModel } from "src/core/model/base-model";
 import { Role } from "src/core/model/role.model";
 
 @Schema()
-export class User extends BaseModel {
+export class User extends TenantBaseModel  {
   @Prop({ required: true, unique: true })
   public email: string;
 
@@ -34,6 +34,9 @@ export class User extends BaseModel {
 
   @Prop({required: true})
   public createdBy: string;
+
+  @Prop()
+  public defaultPasswordchange?: boolean;
 }
 
 export type UserDocument = User & Document;

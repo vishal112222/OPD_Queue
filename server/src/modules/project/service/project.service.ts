@@ -1,0 +1,197 @@
+import { Injectable, Inject } from "@nestjs/common";
+import { BaseService } from "src/core/service/base.service";
+import { InjectConnection } from "@nestjs/mongoose";
+import { Connection } from "mongoose";
+import { Transactional } from "src/core/decorators/transaction-decorator";
+import { ProjectDTO } from "../dtos/project.dto";
+import { DATABASE_CONSTANTS } from "src/core/database/constant";
+import { ProjectDAO } from "../dao/Project.dao";
+import { UserRole, UserStatus } from "src/modules/authentication/Constant";
+import { updateProjectDto } from "../dtos/updateProject.dto";
+import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
+import { ClientService } from "src/modules/client/services/client.service";
+import { UserService } from "src/modules/user/services/user.service";
+import { UserDTO } from "src/modules/user/dtos/User.dto";
+import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
+import { RoleService } from "src/core/service/role.service";
+import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
+
+@Injectable()
+export class ProjectService extends BaseService {
+  constructor(
+    @InjectConnection() connection: Connection,
+    @Inject(DATABASE_CONSTANTS.PROJECT_DAO) private readonly projectDao: ProjectDAO,
+    private readonly clientService: ClientService,
+    private readonly userService: UserService,
+    private readonly passwordHashingService: PasswordHashingService,
+    private readonly roleService: RoleService,
+  ) {
+    super(connection);
+  }
+
+  @Transactional()
+  async createProject(projectData: ProjectDTO): Promise<ProjectDTO> {
+  if(!projectData.status)
+  {
+    projectData.status = UserStatus.InProgress;
+  }
+  projectData.clientInfo = await this.getClientDetails(projectData.client);
+  projectData.QSAInfo = await this.getUserDetails(projectData.QSA);
+  projectData.QAInfo =  await this.getUserDetails(projectData.QA);
+  projectData.status = UserStatus.InProgress;
+  projectData.currentAuditStage = UserStatus.InProgress;
+  projectData.currentAuditStage = UserStatus.PreScoping;
+
+  return this.projectDao.create(projectData);
+  }
+
+  async updateProject(id: string,projectData: updateProjectDto) {
+  return await this.projectDao.update(id, projectData);
+  }
+
+  @Transactional()
+  async deleteProject(id: string): Promise<{ success: boolean; message: string }> {
+    const deleted: ProjectDTO = await this.projectDao.update(id, {status: UserStatus.InActive} )
+
+    if (deleted) {
+      return {
+        success: true,
+        message: "User deleted successfully.",
+      };
+    }
+  }
+
+  async allProject(options: QueryOptions): Promise<ProjectDTO[]>
+  {
+    const mergedOptions: QueryOptions = {
+          ...DEFAULT_QUERY_OPTIONS,
+          ...options,
+          skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
+    };
+    
+    return await this.projectDao.findAll(mergedOptions);
+  }
+
+  async deleteUserFromProject(projectId: string, userId: string) : Promise<{ success: boolean; message: string }>
+  {
+    const deleted: ProjectDTO = await this.projectDao.update(projectId, {client: userId} )
+
+    if (deleted) {
+      return {
+        success: true,
+        message: "User removed from the project successfully.",
+      };
+    }
+  }
+
+  async addUserToProject(projectId: string, userId: string) : Promise<{ success: boolean; message: string }>
+  {
+    const added: ProjectDTO = await this.projectDao.update(projectId, {client: userId} )
+
+    if (added) {
+      return {
+        success: true,
+        message: "User assigned to the project successfully.",
+      };
+    }
+  }
+
+  async uploadDocuments(projectId: string ,ProjectDTO: UploadDocumentDTO)
+  {
+    const response =  await this.projectDao.update(projectId,ProjectDTO)
+    if(response){
+      return {
+        success: true,
+        message: "Document Uploaded successfully.",
+      };
+    }
+    
+  }
+
+  async getDocuments(projectId:string)
+  {
+    return this.projectDao.findById(projectId);
+  }
+
+  async getUserDetails(qsaId:string){
+    const userDetails = await this.userService.findUserById(qsaId);
+    if (!userDetails) {
+      throw new Error(`Client with ID ${qsaId} not found`);
+    }
+    return userDetails
+  }
+
+  async getClientDetails(userId:string){
+
+   const userDetails = await this.clientService.getClientById(userId);
+   if (!userDetails) {
+    throw new Error(`Client with ID ${userId} not found`);
+  }
+    return userDetails;
+  }
+
+  @Transactional()
+  async projectStageChange(projectId: string)
+  {
+    const projectDetails = await this.projectDao.findById(projectId);
+    if(!projectDetails)
+    {
+      throw new Error(`Project with ID ${projectId} not found`);
+    }
+
+    const userCreate: UserDTO = {
+      username: projectDetails.auditEntity.pocEmail,
+      email: projectDetails.auditEntity.pocEmail,
+      password: await this.passwordHashingService.hashPassword("Test@1234"),
+      name: projectDetails.auditEntity.pocName,
+      roles: [UserRole.AEPOC],
+      countryCode: projectDetails.auditEntity.pocCountryCode,
+      mobileNumber: projectDetails.auditEntity.pocPhoneNumber,
+      status: UserStatus.Active,
+      createdBy: "system",
+      defaultPasswordchange: true
+    };
+    
+     const response = await this.userService.createUser(userCreate);
+     if(response)
+     {
+      let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
+      projectUpdateDetails.currentAuditStage = UserStatus.Scoping
+      await this.updateProject(projectId, projectUpdateDetails);
+     }
+  }
+
+  @Transactional()
+  async addNewQuestionnaire( projectId: string,questionairId: string) {
+    const projectDetails = await this.projectDao.findById(projectId);
+    if(!projectDetails)
+    {
+      throw new Error(`Project with ID ${projectId} not found`);
+    }
+    // Need to check questionairId is valid or not once questionair module is made using dummy data right now
+    let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
+
+     projectUpdateDetails.scopingQSTRNRData = {
+      title: "Dummy Questionnaire",
+      questions: [
+        {
+          id: "1",
+          question: "What is your favorite color?",
+          options: ["Red", "Blue", "Green", "Yellow"],
+          answer: null
+        },
+        {
+          id: "2",
+          question: "Do you like programming?",
+          options: ["Yes", "No"],
+          answer: null
+        }
+      ]
+    };
+  
+    // Update the project with new data
+    await this.updateProject(projectId, projectUpdateDetails);
+    return {success: true,message: "Succesuly Questionair Added."}
+  }
+
+}

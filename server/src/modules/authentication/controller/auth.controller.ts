@@ -12,7 +12,7 @@ import { Response as ExpressResponse} from 'express'
 import { AuthService } from "../services/auth.service";
 import { JwtAuthGuard } from "../../../core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../../../core/guards/permissions.guards";
-import { Tenant } from "../dto/Tenant.dto";
+import { TenantDTO } from "../dto/Tenant.dto";
 import { verifyOtpDTO } from "../dto/verify-otp.dto";
 import { resendOtpDTO } from "../dto/resend-otp.dto";
 
@@ -32,25 +32,28 @@ export class AuthController {
       loginDto.userEmail,
       loginDto.password,
     );
+
     if (!user) {
       throw new UnauthorizedException("Invalid credentials");
     }
+    
     const { access_token, user: userDetails, success, message,menuItem } = await this.authService.login(user);
     
     // Set JWT in HTTP-only cookie
     response.cookie('Authentication', access_token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV !== 'development', // Only HTTPS
+      secure: false, // Only HTTPS
       sameSite: 'strict', // Prevents CSRF
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
+    const nextStep = "SHOW_DASHBOARD";
     
     // Return user details (but not the token)
-    return { success,message,user: userDetails,menuItem };
+    return { success,message,authState:{user: userDetails,menuItem,nextStep }};
   }
 
   @Post("register")
-  async register(@Body() registerDto: Tenant) {
+  async register(@Body() registerDto: TenantDTO) {
     return this.authService.register(registerDto);
   }
 
@@ -85,7 +88,6 @@ export class AuthController {
   }
 
   @Post('resend-otp')
-  @UseGuards(PermissionsGuard)
   async resendOtp(@Body() verifyDto:resendOtpDTO)
   {
     const tenant = await this.authService.resendOTP(

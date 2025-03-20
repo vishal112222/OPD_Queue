@@ -5,6 +5,8 @@ import { AllExceptionsFilter } from "./core/filters/exceptionloggingfilter";
 import { HttpErrorFilter } from "./core/filters/httperrorfilter";
 import { DatabaseExceptionFilter } from "./core/filters/database-exception.filter";
 import cookieParser from "cookie-parser";
+import helmet from 'helmet';
+import compression from 'compression';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -14,6 +16,10 @@ async function bootstrap() {
     forbidNonWhitelisted: true, 
     transform: true,
   }));
+
+  app.use(cookieParser());
+  app.use(helmet());  // Security headers
+  app.use(compression());  // Response compression
   // app.enableCors();
   app.enableCors({
     origin: "*", // Allow requests from React frontend
@@ -28,7 +34,8 @@ async function bootstrap() {
     new HttpErrorFilter(),
     new DatabaseExceptionFilter(),
   );
-  app.use(cookieParser());
+  
+  // app.use
   Logger.log(`Backend is running on: http://localhost:${process.env.PORT}`);
   console.log("NestJS application started successfully.");
   console.log("process.env display", process.env);

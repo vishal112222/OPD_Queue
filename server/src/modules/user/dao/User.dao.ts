@@ -2,15 +2,14 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import mongoose, { Model } from "mongoose";
 import { User } from "../models/user.model";
-import { BaseDAO } from "../../../core/dao/base-dao";
 import { IUserDAO } from "./user-dao.interface";
-import { TenantContextService } from "../../../core/tenant/tenant-context.service";
 import { UserDTO } from "../dtos/User.dto";
-import bcrypt from "bcryptjs/umd/types";
+import bcrypt from "bcryptjs";
 import { QueryOptions } from "src/core/database/query-options.interface";
+import { TenantDAO } from "src/core/dao/base-tenant.dao";
 
 @Injectable()
-export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
+export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
   private readonly logger = new Logger(UserDAO.name);
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<User>
@@ -18,41 +17,61 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     super(userModel);
   }
 
-  protected mapToDTO(model: User | null): UserDTO | null {
+  protected modelToDTO(model: User | null): UserDTO | null {
     if (!model) return null;
     
     const userDTO = new UserDTO();
     userDTO.id = model._id.toString();
     userDTO.name = model.name;
     userDTO.email = model.email;
+    userDTO.countryCode = model.countryCode;
+    userDTO.mobileNumber = model.mobileNumber;
+    userDTO.status = model.status;
     userDTO.createDtTime = model.createDtTime;
     userDTO.updateDtTime = model.updateDtTime;
     userDTO.createdBy = model.createdBy;
     userDTO.updatedBy = model.updatedBy;
-    
-    // Convert role ObjectIds to strings
+    userDTO.password = model.password;
+    userDTO.tenantId = model.tenantId;
     userDTO.roles = model.roles.map(role => role.toString());
+    userDTO.defaultPasswordchange = model.defaultPasswordchange || false;
+    userDTO.__v=model.__v;
+    userDTO.password =model.password
     
     return userDTO;
   }
 
-  protected mapToDTOArray(models: User[]): UserDTO[] {
-    return models.map(model => this.mapToDTO(model)!);
+  protected modelToDTOArray(models: User[]): UserDTO[] {
+    return models.map(model => this.modelToDTO(model)!);
   }
 
-  protected mapFromDTO(dto: Partial<UserDTO>): Partial<User> {
+  protected dtoToModel(dto: Partial<UserDTO>): Partial<User> {
     if (!dto) return {};
     
     const userModel: Partial<User> = {};
     
-    if (dto.name !== undefined) userModel.name = dto.name;
-    if (dto.email !== undefined) userModel.email = dto.email;
-    
-    // Convert role strings to ObjectIds if present
-    if (dto.roles !== undefined) {
+     userModel.name = dto.name;
+     userModel.email = dto.email;
+     userModel.username = dto.username;
+     userModel.password = dto.password;
+     userModel.countryCode = dto.countryCode;
+     userModel.mobileNumber = dto.mobileNumber;
+     userModel.tenantId = dto.tenantId;
+     userModel.status = dto.status;
+     userModel.createdBy = dto.createdBy;
+     if(dto.roles){
       userModel.roles = dto.roles.map(role => new mongoose.Types.ObjectId(role));
-    }
-    
+     }
+
+     if(userModel.defaultPasswordchange){
+      dto.defaultPasswordchange = userModel.defaultPasswordchange || false;
+     }
+     if(userModel.password){
+      dto.password = userModel.password;
+     }
+     
+     userModel.__v = dto.__v;
+
     return userModel;
   }
 
@@ -66,7 +85,18 @@ export class UserDAO extends BaseDAO<User, UserDTO> implements IUserDAO {
     if (!user) return null;
     
     const isPasswordValid = await bcrypt.compare(password, user.password);
-    return isPasswordValid ? this.mapToDTO(user) : null;
+    return isPasswordValid ? this.modelToDTO(user) : null;
   }
 
+  protected isTenantEntity(): boolean {
+    return true;
+  }
+  
+  protected isSharedEntity(): boolean{
+    return false;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return false;
+  }
 }
