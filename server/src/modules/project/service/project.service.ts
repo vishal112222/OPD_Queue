@@ -16,6 +16,7 @@ import { PasswordHashingService } from "src/modules/authentication/services/pass
 import { RoleService } from "src/core/service/role.service";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
+import { ClientDTO } from "src/modules/client/dto/client.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -57,7 +58,7 @@ export class ProjectService extends BaseService {
 
     if (deleted) {
       return {
-        message: "User deleted successfully.",
+        message: "Project deleted successfully.",
       };
     }
   }
@@ -114,7 +115,7 @@ export class ProjectService extends BaseService {
     return this.projectDao.findById(projectId);
   }
 
-  async getUserDetails(qsaId:string){
+  async getUserDetails(qsaId:string): Promise<UserDTO>{
     const userDetails = await this.userService.findUserById(qsaId);
     if (!userDetails) {
       throw new Error(`Client with ID ${qsaId} not found`);
@@ -122,7 +123,7 @@ export class ProjectService extends BaseService {
     return userDetails
   }
 
-  async getClientDetails(userId:string){
+  async getClientDetails(userId:string): Promise<ClientDTO> {
 
    const userDetails = await this.clientService.getClientById(userId);
    if (!userDetails) {
@@ -192,7 +193,7 @@ export class ProjectService extends BaseService {
   
     // Update the project with new data
     await this.updateProject(projectId, projectUpdateDetails);
-    return {success: true,message: "Succesuly Questionair Added."}
+    return {success: true,message: "Successfully Questionair Added."}
   }
 
 }

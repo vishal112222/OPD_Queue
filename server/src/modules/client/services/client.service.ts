@@ -20,16 +20,19 @@ export class ClientService extends BaseService implements ClientServiceInterface
   }
 
   @Transactional()
-  async createClient(clientData: ClientDTO): Promise<ClientDTO> {
+  async createClient(clientData: ClientDTO): Promise<{message: string,client: ClientDTO}> {
   if(!clientData.status)
   {
     clientData.status = UserStatus.Active;
   }
-  return this.clientDao.create(clientData);
+  const response =  await this.clientDao.create(clientData);
+
+  return {message: "Client Created Succesfullt", client: response}
   }
 
   async updateClient(id: string,clientData: updateClientDTO) {
-  return await this.clientDao.update(id, clientData);
+    const response =   await this.clientDao.update(id, clientData);
+    return {message: "Client Updated successfully", client: response}
   }
 
   @Transactional()
@@ -44,14 +47,14 @@ export class ClientService extends BaseService implements ClientServiceInterface
     }
   }
 
-  async allClient(options: QueryOptions): Promise<ClientDTO[]>
+  async allClient(options: QueryOptions): Promise<{clients: ClientDTO[]}>
   {
     const mergedOptions: QueryOptions = {
           ...DEFAULT_QUERY_OPTIONS,
           ...options,
           skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
         };
-    return await this.clientDao.findAll(mergedOptions);
+    return {clients:await this.clientDao.findAll(mergedOptions)}
   }
 
   async getClientById(id:string): Promise<ClientDTO>
