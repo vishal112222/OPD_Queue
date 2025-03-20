@@ -1,0 +1,191 @@
+import {
+  Dialog,
+  DialogContent,
+  TextField,
+  Typography,
+  IconButton,
+} from "@mui/material";
+import SelectDropdown from "../../../common/ui/SelectDropdown";
+import CloseIcon from "@mui/icons-material/Close";
+import PrimaryButton from "../../../common/ui/PrimaryButton";
+import styles from "./AddNewProject.module.css";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState, AppDispatch } from "../../../redux/store";
+import { closeAddNewProjectModal } from "../../../redux/AddNewProjectSlice";
+import { addProject } from "../../../redux/AddNewProjectSlice";
+import useAxios from "../../../api/useAxios";
+import useProjectManagement from "../useProjectManagement";
+
+const AddNewProject = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const axiosInstance = useAxios();
+  const open = useSelector(
+    (state: RootState) => state.addProjectmodal.isAddProjectModalOpen
+  );
+  const {
+    handleAddNewProjectClose,
+    handleAssignedUsersChange,
+    name,
+    setName,
+    description,
+    setDescription,
+    startDate,
+    setStartDate,
+    endDate,
+    setEndDate,
+    assignedUsers,
+    setAssignedUsers,
+    status,
+    setStatus,
+    createdBy,
+    setCreatedBy,
+  } = useProjectManagement();
+
+  const handleCreateProject = async () => {
+    if (!name || !description || !startDate || !endDate || !status) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+    const projectData = {
+      name,
+      description,
+      startDate: new Date(startDate).toISOString(),
+      endDate: new Date(endDate).toISOString(),
+      assignedUsers,
+      createdBy,
+      status,
+      __v: 0,
+    };
+
+    try {
+      dispatch(addProject({ projectData, axiosInstance }));
+      dispatch(closeAddNewProjectModal());
+      handleAddNewProjectClose();
+      setName("");
+      setDescription("");
+      setStartDate("");
+      setEndDate("");
+      setAssignedUsers([]);
+      setStatus("");
+      setCreatedBy("");
+    } catch (error) {
+      console.error("Error creating project:", error);
+      alert("Failed to create project. Please try again.");
+    }
+  };
+
+  return (
+    <div className={styles.mainContainer}>
+      <Dialog
+        open={open}
+        fullWidth
+        maxWidth="md"
+        sx={{
+          "& .MuiDialog-paper": {
+            borderRadius: "20px",
+          },
+        }}
+      >
+        <IconButton
+          aria-label="close"
+          onClick={() => dispatch(closeAddNewProjectModal())}
+          sx={{ position: "absolute", right: 8, top: 8 }}
+        >
+          <CloseIcon />
+        </IconButton>
+        <DialogContent dividers sx={{ padding: 5 }}>
+          <Typography variant="subtitle2" gutterBottom>
+            1. Project Name <span style={{ color: "red" }}>*</span>
+          </Typography>
+          <TextField
+            fullWidth
+            placeholder="Write Name Here..."
+            margin="dense"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            sx={{ borderRadius: "8px" }}
+          />
+
+          <Typography variant="subtitle2" gutterBottom>
+            2. Project Description <span style={{ color: "red" }}>*</span>
+          </Typography>
+          <TextField
+            fullWidth
+            placeholder="Write Description Here..."
+            multiline
+            rows={2.5}
+            margin="dense"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            sx={{ borderRadius: "8px" }}
+          />
+
+          <Typography variant="subtitle2" gutterBottom>
+            3. Start Date <span style={{ color: "red" }}>*</span>
+          </Typography>
+          <TextField
+            fullWidth
+            type="date"
+            margin="dense"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            sx={{ borderRadius: "8px" }}
+          />
+
+          <Typography variant="subtitle2" gutterBottom>
+            4. End Date <span style={{ color: "red" }}>*</span>
+          </Typography>
+          <TextField
+            fullWidth
+            type="date"
+            margin="dense"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            sx={{ borderRadius: "8px" }}
+          />
+
+          <Typography variant="subtitle2" gutterBottom>
+            5. Created By <span style={{ color: "red" }}>*</span>
+          </Typography>
+          <TextField
+            fullWidth
+            placeholder="Write Created by Here..."
+            margin="dense"
+            value={createdBy}
+            onChange={(e) => setCreatedBy(e.target.value)}
+            sx={{ borderRadius: "8px" }}
+          />
+
+          <Typography variant="subtitle2" gutterBottom>
+            6. Select <span style={{ color: "red" }}>*</span>
+          </Typography>
+          <SelectDropdown
+            options={["Active", "Inactive"]}
+            title="Status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            sx={{ borderRadius: "8px" }}
+            isMultiple={false}
+          />
+          <SelectDropdown
+            isMultiple={true}
+            options={["User A", "User B", "User C"]}
+            title="Select Users"
+            value={assignedUsers}
+            onChange={handleAssignedUsersChange}
+            sx={{ borderRadius: "8px" }}
+          />
+
+          <PrimaryButton
+            className={styles.modalCreateProjectbutton}
+            onClick={handleCreateProject}
+          >
+            Create
+          </PrimaryButton>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default AddNewProject;

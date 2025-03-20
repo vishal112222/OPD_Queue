@@ -12,16 +12,25 @@ import clientManagementReducer from "./clientManagementSlice";
 import editClientReducer from "./EditClientSlice";
 import newClientModalReducer from "./AddNewClientSlice";
 import clientDeleteModalReducer from "./DeleteClientModalSlice";
-import plReducer from "./plSlice";
-import viewReducer from "./viewSlice";
+import QstnrQuestionReducer from "./qstnrQuestion";
+import createQstnrFilterReducer from "./qstnrCreateFilterSlice";
+import qstnrReducer from "./qstnrSlice";
+import qstnrFilterReducer from "./qstnrFilterSlice";
+import defineQstnrReducer from "./defineQstnrSlice";
 import projectViewReducer from "./projectViewSlice";
 import phaseReducer from "./phaseSlice";
-import salesScopingReducer from "./salesScopingSlice";
-import logoutReducer from "./LogoutSlice";
 import scopingReducer from "./scopingSlice";
 import scopeDocumentReducer from './scopeDocumentSlice';
+import viewReducer from "./viewSlice";
+import plReducer from "./plSlice";
 import deviceIdentificationReducer from "./deviceIdentificationSlice";
 import createDeviceReducer from "./createDeviceSlice";
+import salesScopingReducer from "./salesScopingSlice";
+import logoutReducer from "./LogoutSlice";
+import projectmodalReducer from "./DeleteProjectModalSlice";
+import projectManagementReducer from "./projectManagementSlice";
+import editProjectReducer from "./EditProjectSlice";
+import newProjectModalReducer from "./AddNewProjectSlice";
 import assessmentReducer from "./assessmentSlice"
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
@@ -34,24 +43,35 @@ const store = configureStore({
     lpSideMenu: lpSideMenuReducer,
     lpMainArea: lpMainAreaReducer,
     userManagement: userManagementReducer,
-    modal: modalReducer,
+    userDeleteModal: modalReducer,
     clientDeleteModal: clientDeleteModalReducer,
     usermodal: newUserModalReducer,
     editUser: editUserReducer,
     clientManagement: clientManagementReducer,
     clientmodal: newClientModalReducer,
     editClient: editClientReducer,
-    pl: plReducer,
-    view: viewReducer,
+    QstnrCreateFilters: createQstnrFilterReducer,
+    qstnr: qstnrReducer,
+    filters: qstnrFilterReducer,
+    defineQstnr: defineQstnrReducer,
+    qstnrQuestion: QstnrQuestionReducer,
+    logout: logoutReducer,
+    salesScoping: salesScopingReducer,
+    assessment: assessmentReducer,
     projectView: projectViewReducer,
     phase: phaseReducer,
-    salesScoping: salesScopingReducer,
-    logout: logoutReducer,
     scoping: scopingReducer,
     scopeDocument :scopeDocumentReducer ,
+    view: viewReducer,
+    pl: plReducer,
     deviceIdentification: deviceIdentificationReducer,
     device: createDeviceReducer,
-    assessment: assessmentReducer
+    projectDeleteModal: projectmodalReducer,
+    projectManagement: projectManagementReducer,
+    editProject: editProjectReducer,
+    addProjectmodal: newProjectModalReducer,
+ 
+    
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });

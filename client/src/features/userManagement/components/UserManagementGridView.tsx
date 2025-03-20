@@ -35,7 +35,7 @@ interface User {
 const UserManagementGridView = () => {
     const dispatch = useDispatch<AppDispatch>();
     const { currentPageData } = useUserManagementTable();
-    const isDeleteModalOpen = useSelector((state: RootState) => state.modal.isDeleteModalOpen);
+    const isDeleteModalOpen = useSelector((state: RootState) => state.projectDeleteModal.isDeleteModalOpen);
     const loading = useSelector((state: RootState) => state.userManagement.loading);
     const error = useSelector((state: RootState) => state.userManagement.error);
 

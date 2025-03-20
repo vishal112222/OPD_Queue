@@ -29,7 +29,7 @@ const projectViewSlice = createSlice({
     },
     clearSelectedProject: (state) => {
       state.selectedProject = null;
-      localStorage.removeItem("selectedProject"); // Remove from localStorage
+      localStorage.removeItem("selectedProject"); 
     },
   },
 });
