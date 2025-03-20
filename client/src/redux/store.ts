@@ -20,6 +20,7 @@ import defineQstnrReducer from "./defineQstnrSlice";
 import projectViewReducer from "./projectViewSlice";
 import phaseReducer from "./phaseSlice";
 import scopingReducer from "./scopingSlice";
+import scopeDocumentReducer from './scopeDocumentSlice';
 import viewReducer from "./viewSlice";
 import plReducer from "./plSlice";
 import deviceIdentificationReducer from "./deviceIdentificationSlice";
@@ -60,6 +61,7 @@ const store = configureStore({
     projectView: projectViewReducer,
     phase: phaseReducer,
     scoping: scopingReducer,
+    scopeDocument :scopeDocumentReducer ,
     view: viewReducer,
     pl: plReducer,
     deviceIdentification: deviceIdentificationReducer,
