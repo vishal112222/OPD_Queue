@@ -4,7 +4,7 @@ import ToggleSwitch from "../../../../common/ui/ToggleSwitch";
 import { EnhancedTable } from "../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../common/ui/Pagination";
 import { useQstnrAdmin } from "../useQstnrAdmin";
-import { deleteQuestionnaire } from "../../../../api/qstnr";
+// import { deleteQuestionnaire } from "../../../../api/qstnr";
 const QstnrListView = () => {
   const {
     data,
@@ -14,10 +14,11 @@ const QstnrListView = () => {
     selectedRows,
     setSelectedRows,
   } = useQstnrAdmin();
+  console.log("data>>>>>>>>>>>>", data);
   const rowsPerPage = 5;
-  const totalPages = Math.ceil(data.length / rowsPerPage);
+  const totalPages = Math.ceil(data?.length / rowsPerPage);
 
-  const currentPageData = data.slice(
+  const currentPageData = data?.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
@@ -72,7 +73,7 @@ const QstnrListView = () => {
             color="error"
             onClick={(e) => {
               e.stopPropagation();
-              deleteQuestionnaire(row._id);
+              // deleteQuestionnaire(row._id);
             }}
             style={{ cursor: "pointer" }}
           />
@@ -95,7 +96,7 @@ const QstnrListView = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
-        totalItems={data.length}
+        totalItems={data?.length}
         onPageChange={handlePageChange}
       />
     </div>

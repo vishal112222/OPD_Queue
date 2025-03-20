@@ -4,9 +4,10 @@ import { setFilter, resetFilters ,setViewMode} from "../../../redux/qstnrFilterS
 import { useEffect, useState } from "react";
 import { getQuestionnaires } from "../../../api/qstnr";
 import { useNavigate } from "react-router-dom";
+import useAxios from "../../../api/useAxios";
 
 export const useQstnrAdmin = () => {
-
+  const axiosInstance = useAxios();
   const filtersState = useSelector((state: RootState) => state.filters);
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -15,6 +16,7 @@ export const useQstnrAdmin = () => {
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [open, setOpen] = useState(false); 
+  console.log("sdsesdfs",data)
   const handleNewQuestionnaire = () => {
     setOpen(true);
   };
@@ -37,9 +39,9 @@ export const useQstnrAdmin = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const result = await getQuestionnaires(filtersState);
+        const result = await getQuestionnaires(filtersState, axiosInstance);
         console.log("result", result);
-        setData(result.data);
+        setData(result);
       } catch (error) {
         console.error("Error fetching data:", error);
       }

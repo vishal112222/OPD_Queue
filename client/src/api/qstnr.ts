@@ -1,13 +1,23 @@
-import axios from "axios";
+import { AxiosInstance } from "axios";
 import dayjs from "dayjs";
 import { QstnrFilters } from "../redux/qstnrFilterSlice";
 
-const axiosInstance = axios.create({
-  baseURL: "http://localhost:8000/api", // Replace with your actual API base URL
-});
 
 
-export const getQuestionnaires = async (filters: QstnrFilters) => {
+// const axiosInstance = axios.create({
+//   // baseURL: "http://localhost:8000/api", // Replace with your actual API base URL
+// });
+export const createQstn = async (qstnrId: string | undefined, data: object, axiosInstance: AxiosInstance) => {
+  try {
+    console.log("Creating questionnaire with data:", data);
+    const response = await axiosInstance.post(`/api/questionnaires/add-questions/${qstnrId}`, data, {withCredentials: true});
+    return response.data;
+  } catch (error) {
+    console.error("Error creating questionnaire:", error);
+    throw error;
+  }
+}
+export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: AxiosInstance) => {
   try {
     const queryParams = new URLSearchParams();
 
@@ -26,7 +36,7 @@ export const getQuestionnaires = async (filters: QstnrFilters) => {
 
     console.log("Query Params:", queryParams.toString()); // For debugging
 
-    const response = await axiosInstance.get(`/questionnaires/all-questionnaire`);
+    const response = await axiosInstance.get(`/api/questionnaires/all-questionnaire`,{withCredentials: true});
     return response.data;
   } catch (error) {
     console.error("Error fetching questionnaires:", error);
@@ -34,9 +44,9 @@ export const getQuestionnaires = async (filters: QstnrFilters) => {
   }
 };
 
-export const createQuestionnaire = async (data: object) => {
+export const createQuestionnaire = async (data: object, axiosInstance: AxiosInstance) => {
   try {
-    const response = await axiosInstance.post("/questionnaires", data);
+    const response = await axiosInstance.post("/api/questionnaires/createquestionnaire", data,{withCredentials: true});
     return response.data;
   } catch (error) {
     console.error("Error creating questionnaire:", error);
@@ -44,9 +54,9 @@ export const createQuestionnaire = async (data: object) => {
   }
 };
 
-export const getQstnrQuestions = async (qstnrId: string) => {
+export const getQstnrQuestions = async (qstnrId: string, axiosInstance: AxiosInstance) => {
   try {
-    const response = await axiosInstance.get(`/questionnaires/${qstnrId}`);
+    const response = await axiosInstance.get(`/api/questionnaires/${qstnrId}`, {withCredentials: true});
     return response.data;
   } catch (error) {
     console.error("Error fetching questionnaire:", error);
@@ -54,13 +64,13 @@ export const getQstnrQuestions = async (qstnrId: string) => {
   }
 }
 
-export const deleteQuestionnaire = async (id: string) => {
-  try {
-    const result = axiosInstance.patch(
-      `/questionnaires/${id}/delete`
-    );
-    console.log("result", result);
-  } catch (error) {
-    console.error("Error fetching data:", error);
-  }
-};
+// export const deleteQuestionnaire = async (id: string) => {
+//   try {
+//     const result = axiosInstance.patch(
+//       `/questionnaires/${id}/delete`
+//     );
+//     console.log("result", result);
+//   } catch (error) {
+//     console.error("Error fetching data:", error);
+//   }
+// };    

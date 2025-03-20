@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { addQuestion, setSelectedValues, updateQuestion, clearQuestions } from "../../../redux/qstnrQuestion";
 import { RootState } from "../../../redux/store";
-import axios from "axios";
 import {
   clearSelectedQuestion,
   questionTypeValue,
@@ -19,9 +18,11 @@ import {
   FormBranchingLogic,
   Question
 } from '../../../redux/qstnrQuestion';
-import { getQstnrQuestions } from "../../../api/qstnr";
+import { createQstn, getQstnrQuestions } from "../../../api/qstnr";
+import useAxios from "../../../api/useAxios";
  
 const useBuildQstnr = () => {
+  const axiosInstance = useAxios();
   const dispatch = useDispatch();
   const [additionalConditions, setAdditionalConditions] = useState<AdditionalCondition[]>([]);
   const selectedQuestion = useSelector(
@@ -45,16 +46,16 @@ const useBuildQstnr = () => {
       // Clear existing questions before fetching new ones
       dispatch(clearQuestions());
       
-      const response = await getQstnrQuestions(qstnrId);
-      
+      const response = await getQstnrQuestions(qstnrId, axiosInstance);
       // Filter out deleted questions and add metadata
       const updatedArray = response.questions
-        .filter((obj: Question) => obj.isDeleted === false)
-        .map((obj: Question, index: number) => ({
-          ...obj,
-          isSaved: true,
-          id: index,
-        }));
+      .filter((obj: Question) => obj.isDeleted === false)
+      .map((obj: Question, index: number) => ({
+        ...obj,
+        isSaved: true,
+        id: index,
+      }));
+      console.log("uniqueQuestionsArray>>>>>>>>>", updatedArray)
       
       // Create a Map to track unique questions by _id
       const uniqueQuestions = new Map();
@@ -307,7 +308,7 @@ const useBuildQstnr = () => {
  
     // Send the updated question list to the backend
     console.log("Publishing questionnaire with current state:", currentQuestionList);
-    const response = await axios.post(`http://localhost:8000/api/questionnaires/${qstnrId}/add-questions`, currentQuestionList);
+    const response = await createQstn(qstnrId, currentQuestionList, axiosInstance);
     console.log("Publishing response:", response.data);
   };
  

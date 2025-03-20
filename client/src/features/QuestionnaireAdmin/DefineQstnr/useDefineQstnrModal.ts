@@ -6,7 +6,9 @@ import { setName, setDescription } from "../../../redux/defineQstnrSlice";
 import { useNavigate } from "react-router-dom";
 import { createQuestionnaire } from "../../../api/qstnr";
 import { addQstnrId } from "../../../redux/qstnrSlice";
+import useAxios from "../../../api/useAxios";
 export const useDefineQstnrModal = () => {
+  const axiosInstance = useAxios();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const modalState = useSelector((state: RootState) => state.defineQstnr);
@@ -25,7 +27,7 @@ export const useDefineQstnrModal = () => {
         questions: [],
         title: modalState.title,
       };
-      const response = await createQuestionnaire(payload);
+      const response = await createQuestionnaire(payload, axiosInstance);
       if (!response  ) {
         throw new Error("Invalid response: " + JSON.stringify(response));
       }
