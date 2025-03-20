@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { RootState } from "./store";
 
 interface DeviceIdentificationState {
   activeTab: string;
@@ -30,9 +31,9 @@ const deviceIdentificationSlice = createSlice({
 
 export const { setActiveTab, setSearchTerm, setModalOpen } = deviceIdentificationSlice.actions;
 
-export const selectActiveTab = (state: any) => state.deviceIdentification.activeTab;
-export const selectSearchTerm = (state: any) => state.deviceIdentification.searchTerm;
-export const selectIsModalOpen = (state: any) => state.deviceIdentification.isModalOpen;
+export const selectActiveTab = (state: RootState) => state.deviceIdentification.activeTab;
+export const selectSearchTerm = (state: RootState) => state.deviceIdentification.searchTerm;
+export const selectIsModalOpen = (state: RootState) => state.deviceIdentification.isModalOpen;
 
 export default deviceIdentificationSlice.reducer;
 

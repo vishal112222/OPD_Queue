@@ -17,7 +17,6 @@ interface User {
  
 interface AuthState {
   user: { id: string; name: string; role: string } | null;
-  // token: string | null;
   allowedMenuItems: MenuItem[];
   isAuthenticated: boolean;
 }
@@ -57,7 +56,8 @@ export const loginUser = createAsyncThunk(
       const response = await login(axiosInstance, credentials);
       if (response.data.success) {
         const { user } = response.data;
-        return {
+        console.log("response.data", response.data.authState.user.roles);
+                return {
           user: { id: user.id, name: user.name, role: user.role },
           allowedMenuItems: [
             { id: 1, path: "/landing/dashboard", icon: "Dashboard", label: "Dashboard", tooltip: "Click here for the dashboard" },

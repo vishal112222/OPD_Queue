@@ -12,6 +12,7 @@ import BuildQstnr from "../QuestionnaireAdmin/BuildQstnr/BuildQstnr";
 import QstnPreview from "../QuestionnaireAdmin/BuildQstnr/components/QstnPreview";
 import PLQSA from "../ProjectListForQSA/PLQSA";
 import AuditProject from "../AuditProjectFlow/AuditProject";
+import ProjectManagement from "../projectManagement/ProjectManagement";
 
 const LandingPage: React.FC = () => {
   return (
@@ -21,7 +22,7 @@ const LandingPage: React.FC = () => {
         <LPSideMenuBar />
         <div className={styles.mainArea}>
           <Routes>
-            <Route path="/" element={<LPMainAreaContainer />}>
+            <Route path="/" element={<LPMainAreaContainer />}/>
               <Route index element={<Dashboard />} />
               <Route path='/users' element={<UserManagement />} />
               <Route path="/questionnaire" element={<QstnrAdmin />} />
@@ -30,7 +31,7 @@ const LandingPage: React.FC = () => {
               <Route path='/clients' element={<ClientManagement />} />
               <Route path='/projects' element={<PLQSA />} />
               <Route path='/ProjectView' element={<AuditProject />} />
-            </Route>
+              <Route path="/projectmanagement" element={<ProjectManagement/>}/>
           </Routes>
         </div>
       </div>

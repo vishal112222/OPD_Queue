@@ -21,12 +21,24 @@ import logoutReducer from "./LogoutSlice";
 import salesScopingReducer from "./salesScopingSlice";
 import projectViewReducer from "./projectViewSlice";
 import phaseReducer from "./phaseSlice";
+<<<<<<< Updated upstream
 import scopingReducer from "./scopingSlice";
 import viewReducer from "./viewSlice";
 import plReducer from "./plSlice";
 import deviceIdentificationReducer from "./deviceIdentificationSlice";
 import createDeviceReducer from "./createDeviceSlice";
+=======
+import salesScopingReducer from "./salesScopingSlice";
+import logoutReducer from "./LogoutSlice";
+import projectmodalReducer from "./DeleteProjectModalSlice";
+import projectManagementReducer from "./projectManagementSlice";
+import editProjectReducer from "./EditProjectSlice";
+import newProjectModalReducer from "./AddNewProjectSlice";
+import scopingReducer from "./scopingSlice";
+>>>>>>> Stashed changes
 import assessmentReducer from "./assessmentSlice"
+import deviceIdentificationReducer from "./deviceIdentificationSlice"
+import createDeviceReducer from "./createDeviceSlice"
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
 const store = configureStore({
@@ -38,7 +50,7 @@ const store = configureStore({
     lpSideMenu: lpSideMenuReducer,
     lpMainArea: lpMainAreaReducer,
     userManagement: userManagementReducer,
-    modal: modalReducer,
+    userDeleteModal: modalReducer,
     clientDeleteModal: clientDeleteModalReducer,
     usermodal: newUserModalReducer,
     editUser: editUserReducer,
@@ -55,11 +67,25 @@ const store = configureStore({
     assessment: assessmentReducer,
     projectView: projectViewReducer,
     phase: phaseReducer,
+<<<<<<< Updated upstream
     scoping: scopingReducer,
     view: viewReducer,
     pl: plReducer,
     deviceIdentification: deviceIdentificationReducer,
     device: createDeviceReducer,
+=======
+    salesScoping: salesScopingReducer,
+    logout: logoutReducer,
+    projectDeleteModal: projectmodalReducer,
+    projectManagement: projectManagementReducer,
+    editProject: editProjectReducer,
+    addProjectmodal: newProjectModalReducer,
+    scoping: scopingReducer,
+    assessment: assessmentReducer,
+    deviceIdentification :deviceIdentificationReducer,
+    device:createDeviceReducer
+    
+>>>>>>> Stashed changes
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });
