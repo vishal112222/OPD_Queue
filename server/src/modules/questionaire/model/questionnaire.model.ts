@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { TenantBaseModel } from 'src/core/model/base-model';
 import { Document, Types } from 'mongoose';
+import { ObjectId } from 'mongoose';
 import { Setting } from './setting';
 
 export enum QuestionType {
@@ -69,6 +70,7 @@ export class Questionnaire extends TenantBaseModel {
     default: [],
   })
   questions!: Array<{
+    _id?: Types.ObjectId;
     type: QuestionType;
     text: string;
     choices: Array<{ value: string }>;
@@ -78,6 +80,9 @@ export class Questionnaire extends TenantBaseModel {
     formBranchingLogic?: Record<string, any>;
     alwaysGoTo?: Types.ObjectId | null;
     setting?: any;
+    requirements?: any;
+    subRequirements?: any;
+    subControl?: any;
   }>;
 }
 

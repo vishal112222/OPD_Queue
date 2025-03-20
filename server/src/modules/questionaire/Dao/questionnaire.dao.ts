@@ -1,52 +1,74 @@
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
+import { Model, Types } from "mongoose";
 import { TenantDAO } from "src/core/dao/base-tenant.dao";
-import { Questionnaire } from "../model/questionnaire.model";
-import { QuestionnaireDocument } from "../model/questionnaire.model";
-import { CreateQuestionnaireDto } from "../dto/questionnaire.dto";
+import { Questionnaire, QuestionnaireDocument, QuestionType } from "../model/questionnaire.model";
+import { CreateQuestionnaireDto, QuestionDto, ChoiceDto } from "../dto/questionnaire.dto";
+
 
 @Injectable()
 export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnaireDto> {
+  
   constructor(
     @InjectModel(Questionnaire.name) protected readonly model: Model<QuestionnaireDocument>
   ) {
     super(model);
   }
 
-  protected modelToDTO(model: Questionnaire | null): CreateQuestionnaireDto | null {
-    if (!model) return null;
-    const dto = new CreateQuestionnaireDto();
-    dto.id = model._id.toString();
-    dto.title = model.title;
-    dto.description = model.description;
-    dto.complianceType = model.complianceType;
-    dto.industrySize = model.industrySize;
-    dto.industryType = model.industryType;
-    dto.phase = model.phase;
-    dto.appID = model.appID;
-    dto.isDeleted = model.isDeleted;
-    dto.tenantId = model.tenantId;
-    dto.createdBy = model.createdBy;
-    dto.updatedBy = model.updatedBy;
-    dto.createDtTime = model.createDtTime ? model.createDtTime.toISOString() : undefined;
-    dto.updateDtTime = model.updateDtTime ? model.updateDtTime.toISOString() : undefined;
-    dto.questions = model.questions.map(q => ({
-      type: q.type,
-      text: q.text,
-      choices: q.choices.map(choice => ({ value: choice.value })),
-      isEditing: q.isEditing,
-      isDeleted: q.isDeleted,
-    }));
+  protected modelToDTO(model: Questionnaire): CreateQuestionnaireDto { // Change type to QuestionnaireDto
+    const dto: CreateQuestionnaireDto = { // Ensure it's QuestionnaireDto, NOT Questionnaire
+        _id: model?._id?.toString() || undefined,
+        title: model.title,
+        description: model.description,
+        complianceType: model.complianceType,
+        industrySize: model.industrySize,
+        industryType: model.industryType,
+        phase: model.phase,
+        isDeleted: model.isDeleted,
+        tenantId: model?.tenantId || "",
+        createdBy: model?.createdBy || "",
+        updatedBy: model?.updatedBy || "",
+        createDtTime: model?.createDtTime ? new Date(model.createDtTime).toISOString() : undefined,
+        updateDtTime: model?.updateDtTime ? new Date(model.updateDtTime).toISOString() : undefined,
+        questions: Array.isArray(model?.questions)
+      ? model.questions.map(q => ({
+          _id: q?._id?.toString() || new Types.ObjectId().toString(), // Ensure _id exists
+          questionnaireId: model?._id?.toString() || "",
+          type: (q?.type as QuestionType) || QuestionType.MULTIPLE_CHOICE,
+          text: q?.text || "",
+          choices: Array.isArray(q?.choices) ? q.choices.map(choice => ({ value: choice?.value || "" })) : [],
+          isEditing: q?.isEditing ?? false,
+          isDeleted: q?.isDeleted ?? false,
+          requirements: q?.requirements || null,
+          subRequirements: q?.subRequirements || null,
+          subControl: q?.subControl || null,
+          alwaysGoTo: q?.alwaysGoTo?.toString() || "", // Ensure alwaysGoTo exists
+          setting: q?.setting || {},
+        }))
+      : [],
+    };
+
+    console.log("Final Object:", JSON.stringify(dto, null, 2));
     return dto;
-  }
+}
+
+  
   
   protected modelToDTOArray(models: Questionnaire[]): CreateQuestionnaireDto[] {
     return models.map(model => this.modelToDTO(model)!);
   }
   
-  protected dtoToModel(dto: Partial<CreateQuestionnaireDto>): Partial<Questionnaire> {
+  protected dtoToModel(
+    input: Partial<CreateQuestionnaireDto> | QuestionDto[]
+  ): Partial<Questionnaire> {
+    // If the input is an array, assume it's an array of complete QuestionDto objects,
+    // and wrap it into a CreateQuestionnaireDto object.
+    const dto: Partial<CreateQuestionnaireDto> = Array.isArray(input)
+      ? { questions: input as QuestionDto[] }
+      : input;
+  
     const modelObj: Partial<Questionnaire> = {};
+  
     if (dto.title !== undefined) modelObj.title = dto.title;
     if (dto.description !== undefined) modelObj.description = dto.description;
     if (dto.complianceType !== undefined) modelObj.complianceType = dto.complianceType;
@@ -55,21 +77,40 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
     if (dto.phase !== undefined) modelObj.phase = dto.phase;
     if (dto.appID !== undefined) modelObj.appID = dto.appID;
     if (dto.isDeleted !== undefined) modelObj.isDeleted = dto.isDeleted;
-    // Note: tenantId, createdBy, etc. are usually managed by your system and may be set by middleware
-    if (dto.questions !== undefined) {
-      modelObj.questions = dto.questions.map(q => ({
-        type: q.type,
-        text: q.text,
-        choices: q.choices.map(choice => ({ value: choice.value })),
-        // Set defaults if not provided
-        isEditing: q.isEditing ?? false,
-        isDeleted: q.isDeleted ?? false,
-        branchingLogic: {},
-        formBranchingLogic: {},
-        alwaysGoTo: null,
-        setting: {},
-      }));
+  
+    console.log("📥 Incoming DTO Questions:", JSON.stringify(dto.questions, null, 2));
+  
+    if (dto.questions && Array.isArray(dto.questions)) {
+      modelObj.questions = dto.questions
+        .filter(q => q !== null && q !== undefined)
+        .map((q, index) => ({
+          // If _id is provided and valid, use it; otherwise generate a new ObjectId.
+          _id: q._id && Types.ObjectId.isValid(q._id)
+            ? new Types.ObjectId(q._id.toString())
+            : new Types.ObjectId(),
+          // Use the questionnaireId provided in each question; if missing, use an empty string.
+          questionnaireId: q.questionnaireId || "",
+          type: q.type,
+          text: q.text ?? "No text provided",
+          choices: Array.isArray(q.choices)
+            ? q.choices.map(choice => ({ value: choice.value }))
+            : [],
+          isEditing: q.isEditing ?? false,
+          isDeleted: q.isDeleted ?? false,
+          requirements: q.requirements ?? null,
+          subRequirements: q.subRequirements ?? null,
+          subControl: q.subControl ?? null,
+          alwaysGoTo: q.alwaysGoTo && Types.ObjectId.isValid(q.alwaysGoTo)
+            ? new Types.ObjectId(q.alwaysGoTo.toString())
+            : undefined,
+          setting: q.setting ?? {},
+        }));
+    } else {
+      console.warn("⚠️ dto.questions is missing or invalid:", dto.questions);
+      modelObj.questions = [];
     }
+  
+    console.log("✅ Final Model Object:", JSON.stringify(modelObj, null, 2));
     return modelObj;
   }
   

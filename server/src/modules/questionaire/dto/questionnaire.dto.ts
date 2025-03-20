@@ -1,37 +1,67 @@
 import { IsString, IsOptional, IsBoolean, IsArray, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { QuestionType } from '../model/questionnaire.model';
+import { BaseDTO } from 'src/core/dto/base-dto';
 
-class ChoiceDto {
+export class ChoiceDto {
   @IsString()
   value!: string;
 }
 
 export class QuestionDto {
-  @IsString()
-  type!: QuestionType;
-
-  @IsString()
-  text!: string;
-
-  @IsArray()
+    @IsString()
+    questionnaireId!: string; // Required to associate with a questionnaire
+  
+    @IsString()
+    type!: QuestionType;
+  
+    @IsOptional()
+    @IsString()
+    id?: string; // Mapped from _id
+  
+    @IsOptional()
+    _id?: string;
+  
+    @IsString()
+    text!: string;
+  
+    @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ChoiceDto)
-  choices!: ChoiceDto[];
+  choices!: ChoiceDto[]; // Allow simple strings as choices instead of objects
+  
+    @IsBoolean()
+    @IsOptional()
+    isEditing?: boolean;
+  
+    @IsBoolean()
+    @IsOptional()
+    isDeleted?: boolean;
 
-  @IsBoolean()
-  @IsOptional()
-  isEditing?: boolean;
+    @IsOptional()
+  requirements?: any;
 
-  @IsBoolean()
   @IsOptional()
-  isDeleted?: boolean;
+  subRequirements?: any;
+
+  @IsOptional()
+  subControl?: any;
+
+  @IsOptional()
+  alwaysGoTo?: string | null;
+
+  @IsOptional()
+  setting?: any;
+
 }
 
 export class CreateQuestionnaireDto {
     @IsOptional()
   @IsString()
   id?: string; // Mapped from _id
+
+  @IsOptional()
+  _id?:string;
 
   @IsString()
   title!: string;

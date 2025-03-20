@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } f
 import { QuestionnaireService } from "../services/questionnaire.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard, Permissions } from "src/core/guards/permissions.guards";
-import { CreateQuestionnaireDto } from "../dto/questionnaire.dto";
+import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
 import { QueryOptions } from "src/core/database/query-options.interface";
 import { Questionnaire } from "../model/questionnaire.model";
 
@@ -48,13 +48,13 @@ export class QuestionnaireController {
   }
 
   @Permissions("Questionnaire")
-  @Patch("add-questions/:id")
+  @Post("add-questions/:id")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async addQuestions(
     @Param("id") id: string,
-    @Body() addQuestionsDto: { questions: CreateQuestionnaireDto["questions"] }
+    @Body() questions: Partial<QuestionDto>[]
   ): Promise<CreateQuestionnaireDto> {
-    return await this.questionnaireService.addQuestions(id, addQuestionsDto.questions);
+    return await this.questionnaireService.addQuestions(id, questions);
   }
 
   @Permissions("Questionnaire")
