@@ -19,9 +19,24 @@ export interface QueryOptions {
     populate?: string | PopulateOptions | PopulateOptions[];
   }
 
+  export interface QstnrQueryOptions extends QueryOptions{
+    industrySize?: string;
+    complianceType?: string;
+    industryType?: string;
+    phase?: string;
+    status?: boolean;
+    search?: string;
+    createdStartDate?: string;
+    createdEndDate?: string;
+    appID?: string;
+    isDeleted?: boolean;
+  }
+
   export const DEFAULT_QUERY_OPTIONS: QueryOptions = {
     limit: 10,
     sort: { createdAt: -1 },
     readPreference: "primary",
     page: 1,
   };
+
+
