@@ -8,7 +8,7 @@ interface Project {
   id: string;
   projectName: string;
   company: string;
-  assignedDate: string; // Format: "10 Jan 2024"
+  assignedDate: string;
   priority: string;
   status: string;
   pmo: string;

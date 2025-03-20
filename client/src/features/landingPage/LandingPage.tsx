@@ -7,6 +7,9 @@ import LPMainAreaContainer from "./LPMainAreaContainer";
 import Dashboard from "./Dashboard"; 
 import UserManagement from "../userManagement/UserManagement";
 import ClientManagement from "../clientManagement/ClientManagement";
+import QstnrAdmin from "../QuestionnaireAdmin/QstnrAdmin/QstnrAdmin";
+import BuildQstnr from "../QuestionnaireAdmin/BuildQstnr/BuildQstnr";
+import QstnPreview from "../QuestionnaireAdmin/BuildQstnr/components/QstnPreview";
 import PLQSA from "../ProjectListForQSA/PLQSA";
 import AuditProject from "../AuditProjectFlow/AuditProject";
 
@@ -21,6 +24,9 @@ const LandingPage: React.FC = () => {
             <Route path="/" element={<LPMainAreaContainer />}>
               <Route index element={<Dashboard />} />
               <Route path='/users' element={<UserManagement />} />
+              <Route path="/questionnaire" element={<QstnrAdmin />} />
+              <Route path="/add-question" element={<BuildQstnr />} />
+              <Route path="/qstn-preview" element={<QstnPreview />} />
               <Route path='/clients' element={<ClientManagement />} />
               <Route path='/projects' element={<PLQSA />} />
               <Route path='/ProjectView' element={<AuditProject />} />

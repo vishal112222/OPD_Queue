@@ -12,13 +12,18 @@ import clientManagementReducer from "./clientManagementSlice";
 import editClientReducer from "./EditClientSlice";
 import newClientModalReducer from "./AddNewClientSlice";
 import clientDeleteModalReducer from "./DeleteClientModalSlice";
-import plReducer from "./plSlice";
-import viewReducer from "./viewSlice";
+import QstnrQuestionReducer from "./qstnrQuestion";
+import createQstnrFilterReducer from "./qstnrCreateFilterSlice";
+import qstnrReducer from "./qstnrSlice";
+import qstnrFilterReducer from "./qstnrFilterSlice";
+import defineQstnrReducer from "./defineQstnrSlice";
+import logoutReducer from "./LogoutSlice";
+import salesScopingReducer from "./salesScopingSlice";
 import projectViewReducer from "./projectViewSlice";
 import phaseReducer from "./phaseSlice";
-import salesScopingReducer from "./salesScopingSlice";
-import logoutReducer from "./LogoutSlice";
 import scopingReducer from "./scopingSlice";
+import viewReducer from "./viewSlice";
+import plReducer from "./plSlice";
 import deviceIdentificationReducer from "./deviceIdentificationSlice";
 import createDeviceReducer from "./createDeviceSlice";
 import assessmentReducer from "./assessmentSlice"
@@ -40,16 +45,21 @@ const store = configureStore({
     clientManagement: clientManagementReducer,
     clientmodal: newClientModalReducer,
     editClient: editClientReducer,
-    pl: plReducer,
-    view: viewReducer,
+    QstnrCreateFilters: createQstnrFilterReducer,
+    qstnr: qstnrReducer,
+    filters: qstnrFilterReducer,
+    defineQstnr: defineQstnrReducer,
+    qstnrQuestion: QstnrQuestionReducer,
+    logout: logoutReducer,
+    salesScoping: salesScopingReducer,
+    assessment: assessmentReducer,
     projectView: projectViewReducer,
     phase: phaseReducer,
-    salesScoping: salesScopingReducer,
-    logout: logoutReducer,
     scoping: scopingReducer,
+    view: viewReducer,
+    pl: plReducer,
     deviceIdentification: deviceIdentificationReducer,
     device: createDeviceReducer,
-    assessment: assessmentReducer
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });

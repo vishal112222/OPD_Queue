@@ -1,5 +1,4 @@
 import { AxiosInstance } from 'axios';
-
 export const getUsers = async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.get('/users'); 

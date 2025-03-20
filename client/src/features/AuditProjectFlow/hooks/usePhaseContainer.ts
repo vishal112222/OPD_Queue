@@ -1,4 +1,4 @@
-import React from "react"; // Ensure React is imported
+import React from "react"; 
 import { useSelector } from "react-redux";
 import { selectSelectedPhase } from "../../../redux/phaseSlice";
 import SalesScopingView from "../phases/SalesScoping/SalesScopingView";
