@@ -1,5 +1,5 @@
 import { AxiosInstance } from 'axios';
- 
+ import { Project } from '../redux/AddNewProjectSlice';
 export const getProjects= async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.get('/api/project/all-project', { withCredentials: true });
@@ -10,7 +10,7 @@ export const getProjects= async (axiosInstance: AxiosInstance) => {
     }
 };
  
-export const addProjects= async (axiosInstance: AxiosInstance, project: any) => {
+export const addProjects= async (axiosInstance: AxiosInstance, project: Project) => {
     try {
         const response = await axiosInstance.post('/api/project/createproject', project,
             { withCredentials: true });

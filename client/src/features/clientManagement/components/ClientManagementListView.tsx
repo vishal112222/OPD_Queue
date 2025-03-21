@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import { useDispatch, useSelector } from "react-redux";
 import { Delete, Edit } from "@mui/icons-material";
@@ -8,17 +8,15 @@ import useClientManagementTable from "../hooks/useClientManagementTable";
 import {
   deleteClient,
   fetchClients,
-  setCurrentPage,
-  setEditingClient,
+  setCurrentPage, 
 } from "../../../redux/clientManagementSlice";
-import { openEditClientModal } from "../../../redux/EditClientSlice";
 import {
   closeDeleteModal,
   openDeleteModal,
 } from "../../../redux/DeleteClientModalSlice";
 import DeleteClientModal from "./DeleteClientModal";
 import { RootState, AppDispatch } from "../../../redux/store";
-// import useAxios from "../../../api/useAxios";
+import useAxios from "../../../api/useAxios";
 
 interface Client {
   clientId: number;
@@ -32,25 +30,24 @@ interface Client {
 
 const ClientMangementListView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  // const axiosInstance = useAxios();
-
-  const { search, status, clients, loading, error } = useSelector((state: RootState) => state.clientManagement);
-  const { totalPages, currentPage, rowsPerPage } =
-    useClientManagementTable();
-  const isDeleteModalOpen = useSelector(
-    (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
+  const axiosInstance = useAxios();
+  const { loading, error } = useSelector(
+    (state: RootState) => state.clientManagement
   );
-
-  const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
+  const {
+    totalPages,
+    currentPage,
+    rowsPerPage,
+    isDeleteModalOpen,
+    selectedClientId,
+    setSelectedClientId,
+    filteredClientData,
+    paginatedData
+  } = useClientManagementTable();
 
   useEffect(() => {
-    console.log("Dispatching fetchClients");
-    dispatch(fetchClients());
+    dispatch(fetchClients(axiosInstance));
   }, [dispatch]);
-
-  useEffect(() => {
-    console.log("Current clients state:", clients);
-  }, [clients]);
 
   if (loading) {
     return <div>Loading clients...</div>;
@@ -60,23 +57,12 @@ const ClientMangementListView: React.FC = () => {
     return <div>Error loading clients: {error}</div>;
   }
 
-  const filteredClientData = clients.filter((client) => {
-    const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = status ? client.status === status : true;
-    return matchesSearch && matchesStatus;
-  });
 
-  // Pagination logic
-  const paginatedData = filteredClientData.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
 
-  const handleEditClient = (client: Client) => {
-    console.log("This is client from the handleEditClient", client);
-    dispatch(setEditingClient(client));
-    dispatch(openEditClientModal());
-  };
+  // const handleEditClient = (client: Client) => {
+  //   dispatch(setEditingClient(client));
+  //   dispatch(openEditClientModal());
+  // };
 
   const handleDeleteClient = (clientId: number) => {
     setSelectedClientId(clientId);
@@ -114,7 +100,7 @@ const ClientMangementListView: React.FC = () => {
       header: "Actions",
       render: (_: number, row: Client) => (
         <>
-          <IconButton onClick={() => handleEditClient(row)}>
+          <IconButton onClick={() => {}}>
             <Edit />
           </IconButton>
           <IconButton

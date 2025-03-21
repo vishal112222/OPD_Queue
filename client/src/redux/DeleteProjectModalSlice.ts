@@ -36,8 +36,11 @@ export const deleteProject = createAsyncThunk(
       } else {
         return rejectWithValue(response.data.message);
       }
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || "Failed to delete project");
+    } catch (error) {
+      if(error instanceof Error){
+        
+        return rejectWithValue(error.message || "Failed to delete project");
+      }
     }
   }
 );
