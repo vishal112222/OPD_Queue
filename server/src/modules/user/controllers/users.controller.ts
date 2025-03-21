@@ -36,7 +36,7 @@ export class UsersController {
   async updateUser(
     @Param("id") id: string, 
     @Body() userDto: updateUserDto
-  ): Promise<UserDTO> {
+  ): Promise<{message:string,user:UserDTO}> {
     return await this.userService.updateUser(id, userDto);
   }
 
@@ -52,8 +52,10 @@ export class UsersController {
   @Permissions("UserManagement")
   @Get("search")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allUser(@Query() query: Partial<QueryOptions> ): Promise<UserDTO[]>{
-    return await this.userService.allUser(query);
+  async allUser(@Query() query: Partial<QueryOptions> ): Promise<{users: UserDTO[]}>{
+    const response = await this.userService.allUser(query);
+
+    return {users: response}
   }
 
   @Permissions("UserManagement")
@@ -70,7 +72,7 @@ export class UsersController {
     return await this.userService.lookUp();
   }
 
-  @Post("updatePasswordAEPoc")
+  @Post("updatePasswordAEPoc/:id")
   async updatePasswordAEPoC(@Param("id") id: string, 
   @Body() password: string){
     return await this.userService.updatePassword(id, password);

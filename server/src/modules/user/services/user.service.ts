@@ -59,7 +59,7 @@ export class UserService extends BaseService implements UserServiceInterface {
     return this.userDAO.findByEmail(email);
   }
 
-  async updateUser(id: string,userData: updateUserDto): Promise<UserDTO> {
+  async updateUser(id: string,userData: updateUserDto): Promise<{message:string,user:UserDTO}> {
 
     const getRolesIDs: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
     userData.roles =  getRolesIDs.map(role => role.id);
@@ -68,7 +68,7 @@ export class UserService extends BaseService implements UserServiceInterface {
     response.roles =  getRoles.map(role => role.name);
 
     const {password,...result} = response
-    return result;
+    return {message:"User Updated Sucessfully", user: result };
   }
 
 

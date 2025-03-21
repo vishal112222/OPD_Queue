@@ -14,9 +14,20 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    outputs:
+      commit_id: ${{ steps.commit_info.outputs.commit_id }}
+      author: ${{ steps.commit_info.outputs.author }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
+
+      - name: Get Commit Details
+        id: commit_info
+        run: |
+          echo commit_id=$(git rev-parse HEAD)
+          echo author=$(git log -1 --pretty=format:'%an')
+          echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
 
       - name: Deploy .env file from GitHub Secrets
         run: | 
@@ -29,3 +40,24 @@ jobs:
           node -v
           npm -v
           ./scripts/build.sh
+
+
+      
+  notify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:     
+      - name: Send Notification
+        uses: cinotify/github-action@main
+        with:
+          to: 'nitin.trainee@panaceainfosec.com,ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
+          subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
+          body: |
+              <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
+              <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
+              <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
+          type: 'text/html'
+          # attachment: 'artifacts.zip'  # 🔹 Attach artifacts if available
+
+
+        
