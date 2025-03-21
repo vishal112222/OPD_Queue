@@ -46,19 +46,12 @@ jobs:
   notify:
     needs: build
     runs-on: ubuntu-latest
-    steps:
-      - name: testing 
-        run: |
-            echo "Build job result: ${{ needs.build.result }}"
-            echo "Build job status: ${{ needs.build.status }}"
-        
-        
-        
+    steps:     
       - name: Send Notification
         uses: cinotify/github-action@main
         with:
           to: 'nitin.trainee@panaceainfosec.com'
-          subject: ${{ needs.build.status == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
+          subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
           body: |
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
