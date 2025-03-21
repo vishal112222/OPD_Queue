@@ -49,7 +49,8 @@ jobs:
     steps:
       - name: testing 
         run: |
-            echo "${needs.build.status}"
+            echo "Build job result: ${{ needs.build.result }}"
+            echo "Build job status: ${{ needs.build.status }}"
         
         
         
