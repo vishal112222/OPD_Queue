@@ -44,21 +44,14 @@ jobs:
       
   notify:
     needs: build
-    if: success()   
     runs-on: ubuntu-latest
     steps:
-      - name: Store Commit Details in Variables
-        run: |
-          COMMIT_ID="${{ needs.build.outputs.commit_id }}"
-          AUTHOR="${{ needs.build.outputs.author }}"
-          echo "Commit ID: $COMMIT_ID"
-          echo "Author: $AUTHOR"
-          
-      - name: Send Success Notification
+    
+      - name: Send Notification
         uses: cinotify/github-action@main
         with:
-          to: 'nitin.trainee@panaceainfosec.com, ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
-          subject: '🎉Build Successful - Main Branch '
+          to: 'nitin.trainee@panaceainfosec.com'
+          subject: ${{ job.status == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
           body: |
               <em>The latest build was successful.</em><br>
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
@@ -66,3 +59,6 @@ jobs:
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
           # attachment: 'artifacts.zip'  # 🔹 Attach artifacts if available
+
+
+        
