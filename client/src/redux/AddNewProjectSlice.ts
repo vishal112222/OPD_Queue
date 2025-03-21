@@ -1,9 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios, { AxiosInstance } from 'axios';
+import { AxiosInstance } from 'axios';
 import { addProjects } from "../api/project";
 
-
-interface Project {
+export interface Project {
     projectId?: number;  // Made optional since it's assigned by backend
     name: string;
     description: string;
@@ -42,12 +41,11 @@ export const addProject = createAsyncThunk<AddProjectResponse,{projectData: Proj
         try {
             const response = await addProjects(axiosInstance, projectData);
             return response.data;
-        } catch (error: unknown) {       
-
-                if (axios.isAxiosError(error)) {
-                  return rejectWithValue(error.response?.data || 'Failed to create project');
+        } catch (error) {       
+        if (error instanceof Error) {
+                  return rejectWithValue(error.message);
                 }
-                return rejectWithValue('Invalid username or password');
+            
                        
         }
     }

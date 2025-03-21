@@ -1,7 +1,8 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import axios from "axios";
-
-interface Client {
+import  { AxiosInstance } from "axios";
+import { getClients } from "../api/client";
+ 
+export    interface Client {
     clientId: number;
     clientName: string;
     onboardDate: string;
@@ -10,7 +11,7 @@ interface Client {
     address: string;
     status: string;
 }
-
+ 
 interface ClientFilter {
     search: string;
     // clientRole: string;
@@ -24,7 +25,7 @@ interface ClientFilter {
     loading: boolean;
     error: string | null;
 }
-
+ 
 const initialState: ClientFilter = {
     search: "",
     status: "",
@@ -41,17 +42,15 @@ const initialState: ClientFilter = {
     loading: false,
     error: null
 };
-
+ 
 // Async thunk to fetch clients from the API
-export const fetchClients = createAsyncThunk<Client[]>(
+export const fetchClients = createAsyncThunk<Client[], AxiosInstance>(
     "clientManagement/fetchClients",
-    async (_, { rejectWithValue }) => {
+    async (axiosInstance, { rejectWithValue }) => {
       try {
-        const response = await axios.get("http://localhost:8000/api/client/all-client", {
-          withCredentials: true,
-        });
+        const response = await getClients(axiosInstance);
         console.log("API Response:", response.data);
-        return response.data;
+        return response;
       } catch (error) {
         if (error instanceof Error) {
           return rejectWithValue(error.message);
@@ -60,7 +59,7 @@ export const fetchClients = createAsyncThunk<Client[]>(
       }
     }
 );
-
+ 
 const clientManagementSlice = createSlice({
     name: "clientManagement",
     initialState,
@@ -126,21 +125,21 @@ const clientManagementSlice = createSlice({
             });
     }
 });
-
+ 
 // **🔹 Selector Function to Get Filtered Users**
-
+ 
 export const selectFilteredClients = (state: { clientManagement: ClientFilter }) => {
     const { search, status,  clients } = state.clientManagement;
-
+ 
     return clients.filter((client) => {
         return (
             client.clientName.toLowerCase().includes(search.toLowerCase()) &&
-            
+           
             (status ? client.status === status : true)
         );
     })
 };
-
+ 
 export const {
     setViewMode,
     setSearchFilter,
@@ -155,5 +154,5 @@ export const {
     setEditingClient,
     deleteClient,
 } = clientManagementSlice.actions;
-
+ 
 export default clientManagementSlice.reducer;

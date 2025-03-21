@@ -5,6 +5,7 @@ import { Modal } from "@mui/material";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { deleteClient } from "../../../redux/DeleteClientModalSlice";
 import { useAppDispatch } from "../../../redux/store";
+import useAxios from "../../../api/useAxios";
 
 interface DeleteClientModalProps {
   open: boolean;
@@ -18,13 +19,15 @@ function DeleteClientModal({
   onClose,
   clientId,
 }: DeleteClientModalProps) {
-  const dispatch = useAppDispatch(); //
+  const dispatch = useAppDispatch(); 
+  const axiosInstance = useAxios();
   const handleDelete = () => {
     if (clientId !== null) {
-      dispatch(deleteClient(clientId));
+      dispatch(deleteClient({ clientId, axiosInstance }));
       onClose();
     }
   };
+  
   return (
     <div>
       <Modal

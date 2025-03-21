@@ -34,15 +34,6 @@ const ClientFilter = () => {
       sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
     >
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-        {/* Role Filter */}
-        {/* <SelectDropdown
-          value={clientRole}
-          onChange={(e) => dispatch(setClientRoleFilter(e.target.value))}
-          options={["Admin", "User", "Manager"]}
-          title="Role"
-          isMultiple={true}
-        /> */}
-
         {/* Status Filter */}
         <SelectDropdown
           value={status}

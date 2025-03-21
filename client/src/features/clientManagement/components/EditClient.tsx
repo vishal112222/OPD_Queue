@@ -32,15 +32,6 @@ const EditClient = () => {
         clientDescription: "",
     });
 
-    // useEffect(() => {
-    //     if (editingClient) {
-    //         setFormData({
-    //             ...editingClient,
-    //             clientDescription: editingClient.clientDescription ?? "",
-    //         });
-    //     }
-    // }, [editingClient]);
-
     const handleUpdateClient = () => {
         if (
             !formData.clientName ||

@@ -1,12 +1,9 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-// import useAxios from "../api/useAxios";
-import axios from "axios";
-
-const axiosInstance = axios.create({
-    baseURL: "http://localhost:8000", // Replace with your actual API base URL
-  });
-
-interface Client {
+import { addClients } from "../api/client";
+import { AxiosInstance } from "axios";
+ 
+ 
+export interface Client {
     // clientId: string;
     clientName: string;
     onboardDate: string;
@@ -15,42 +12,43 @@ interface Client {
     address: string;
     status: string;
 }
-
+ 
 interface clientManagementState {
     clients: Client[];
     isAddClientModalOpen: boolean;
     loading: boolean;
     error: string | null;
 }
-
+ 
 const initialState: clientManagementState = {
     clients: [],
     isAddClientModalOpen: false,
     loading: false,
     error: null,
 };
-
+ 
 interface AddClientResponse {
     success: boolean;
     client: Client;
 }
-
-export const addClient = createAsyncThunk<AddClientResponse, Client>(
+ 
+export const addClient = createAsyncThunk<AddClientResponse,{ clientData: Client, axiosInstance: AxiosInstance }>(
     "/client/createclient",
-    async (clientData, { rejectWithValue }) => {
-        // const axiosInstance = useAxios();
+    async ({ clientData, axiosInstance }, { rejectWithValue }) => {
         console.log("Making API request with data:", clientData);
         try {
-            const response = await axiosInstance.post("/api/client/createclient", clientData,
-                { withCredentials: true });
+            const response = await addClients(axiosInstance, clientData);
             console.log("Add Client API response:", response.data);
             return response.data;
         }
-        catch (error: any) {
-            return rejectWithValue(error.response?.data || "Something went wrong");
-        }
+        catch (error) {
+            if (error instanceof Error) {
+              return rejectWithValue(error || "Something went wrong");
+            }
+            return rejectWithValue("Something went wrong");
+          }
     });
-
+ 
 const newClientModalSlice = createSlice({
     name: "clientmodal",
     initialState,
@@ -62,7 +60,7 @@ const newClientModalSlice = createSlice({
             state.isAddClientModalOpen = false;
         },
     },
-
+ 
     extraReducers: (builder) => {
         builder
             .addCase(addClient.pending, (state) => {
@@ -84,6 +82,6 @@ const newClientModalSlice = createSlice({
             });
     },
 });
-
+ 
 export const { openAddNewClientModal, closeAddNewClientModal } = newClientModalSlice.actions;
 export default newClientModalSlice.reducer;

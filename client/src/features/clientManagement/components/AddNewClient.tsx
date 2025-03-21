@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,7 +12,6 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useSelector } from "react-redux";
 import { RootState, useAppDispatch } from "../../../redux/store";
 import useClientManagement from "../useClientManagement";
-import { addClient } from "../../../redux/AddNewClientSlice";
 import { closeAddNewClientModal } from "../../../redux/AddNewClientSlice";
 
 const AddNewClient = () => {
@@ -21,54 +19,21 @@ const AddNewClient = () => {
   const open = useSelector(
     (state: RootState) => state.clientmodal.isAddClientModalOpen
   );
-  const { handleAddNewClientClose } = useClientManagement();
-
-  const [clientName, setClientName] = useState("");
-  const [email, setemail] = useState("");
-  const [status, setStatus] = useState("");
-  const [location, setlocation] = useState("");
-  const [onboardDate, setOnboardDate] = useState(new Date());
-  const [address, setAddress] = useState("");
-  // const [clientDescription, setClientDescription] = useState("");
-
-  const handleCreateClient = async  () => {
-    if (!clientName || !email || !status || !location || !address) {
-      alert("Please fill in all required fields.");
-      return;
-    }
-
-    const clientData = {
-      clientName,
-      onboardDate:onboardDate.toISOString().split("T")[0],  //Need to stringify the date.
-      location,
-      email,
-      address,
-      status,
-    };
-
-    console.log("Client Data before dispatching: ", clientData); 
-
-    try {
-      console.log("inside the try block")
-      console.log("Client data:", clientData);
-      await dispatch(addClient(clientData)); // Issue creating line 
-      console.log("Dispatch completed");
-      dispatch(closeAddNewClientModal());
-      handleAddNewClientClose();
-  
-      // Reset form fields
-      setClientName("");
-      setemail("");
-      setStatus("");
-      setAddress("");
-      setlocation("");
-      setOnboardDate(new Date());
-  
-      alert("Client created successfully!");
-    } catch (error) {
-      alert(`Failed to create client: ${error}`);
-    }
-  };
+  const {
+    clientName,
+    setClientName,
+    email,
+    setemail,
+    status,
+    setStatus,
+    location,
+    setlocation,
+    onboardDate,
+    setOnboardDate,
+    address,
+    setAddress,
+    handleCreateClient,
+  } = useClientManagement();
 
   return (
     <div className={styles.mainContainerpopup}>
@@ -149,7 +114,6 @@ const AddNewClient = () => {
               marginTop: "20px",
             }}
           >
-
             <SelectDropdown
               isMultiple={false}
               options={["Active", "Inactive"]}
