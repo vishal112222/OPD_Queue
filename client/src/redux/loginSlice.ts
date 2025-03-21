@@ -2,6 +2,14 @@ import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { login } from "../api/auth";
 import axios, { AxiosInstance } from "axios";
  
+
+export interface LoginResponseSuccess {
+  response: {
+    data: {
+      success: boolean;
+    };
+  };
+}
 interface MenuItem {
   id: number;
   path: string;
@@ -55,10 +63,13 @@ export const loginUser = createAsyncThunk(
     try {
       const response = await login(axiosInstance, credentials);
       if (response.data.success) {
-        const { user } = response.data;
-        console.log("response.data", response.data.authState.user.roles);
-                return {
-          user: { id: user.id, name: user.name, role: user.role },
+        const {user} = response.data;
+        console.log("response.data", response.data);
+        // const menuItems = response.data.authState.menuItem || [];
+                return { 
+                  user,
+                response,
+          // allowedMenuItems: menuItems,
           allowedMenuItems: [
             { id: 1, path: "/landing/dashboard", icon: "Dashboard", label: "Dashboard", tooltip: "Click here for the dashboard" },
             { id: 2, path: "/landing/projects", icon: "Projects", label: "Projects", tooltip: "Click here for the projects" },
