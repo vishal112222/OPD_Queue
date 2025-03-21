@@ -88,7 +88,7 @@ jobs:
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
-          attachment: './TRIVY-CODE-SCAN-REPORT/fs.json' 
+          attachment: './fs.json' 
 
 
         
