@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      # - UserManagement
 
 concurrency:
   group: main-branch
@@ -15,6 +14,10 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    outputs:
+      commit_id: ${{ steps.commit_info.outputs.commit_id }}
+      author: ${{ steps.commit_info.outputs.author }}
+      
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
@@ -87,4 +90,30 @@ jobs:
               ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "cd /home/ubuntu && bash deploy.sh"
           
               echo "Connected to the server!"
-              
+
+      - name: Get Commit Details
+        id: commit_info
+        run: |
+          echo commit_id=$(git rev-parse HEAD)
+          echo author=$(git log -1 --pretty=format:'%an')
+          echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
+
+  notify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    
+      - name: Send Notification
+        uses: cinotify/github-action@main
+        with:
+          to: 'nitin.trainee@panaceainfosec.com'
+          subject: ${{ job.status == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
+          body: |
+              <em>The latest build was successful.</em><br>
+              <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
+              <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
+              <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
+          type: 'text/html'
+          # attachment: 'artifacts.zip'  # 🔹 Attach artifacts if available
+    
