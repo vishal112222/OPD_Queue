@@ -33,6 +33,8 @@ jobs:
       - name: Get Commit Details
         id: commit_info
         run: |
+          echo commit_id=$(git rev-parse HEAD)
+          echo author=$(git log -1 --pretty=format:'%an')
           echo "commit_id=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
           echo "author=$(git log -1 --pretty=format:'%an')" >> $GITHUB_OUTPUT
 
