@@ -109,7 +109,7 @@ jobs:
         uses: cinotify/github-action@main
         with:
           to: 'nitin.trainee@panaceainfosec.com'
-          subject: ${{ job.status == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
+          subject: ${{ job.status == 'success' && '✅ Deployement Successful - Main Branch' || '❌ Deployment Failed - Main Branch' }}
           body: |
               <em>The latest build was successful.</em><br>
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
