@@ -21,6 +21,14 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v2
 
+      - name: Get Commit Details
+        id: commit_info
+        run: |
+          echo commit_id=$(git rev-parse HEAD)
+          echo author=$(git log -1 --pretty=format:'%an')
+          echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
+
       - name: Deploy .env file from GitHub Secrets
         run: | 
          echo "${{ secrets.ENV }}" > server/.env 
@@ -33,13 +41,6 @@ jobs:
           npm -v
           ./scripts/build.sh
 
-      - name: Get Commit Details
-        id: commit_info
-        run: |
-          echo commit_id=$(git rev-parse HEAD)
-          echo author=$(git log -1 --pretty=format:'%an')
-          echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
 
       
   notify:
