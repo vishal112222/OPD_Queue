@@ -57,7 +57,7 @@ jobs:
       - name: Send Success Notification
         uses: cinotify/github-action@main
         with:
-          to: 'nitin.trainee@panaceainfosec.com'
+          to: 'nitin.trainee@panaceainfosec.com, kuljeet@panaceainfosec.com'
           subject: '✅ Build Successful - Main Branch'
           body: |
               <em>The latest build was successful.</em><br>
