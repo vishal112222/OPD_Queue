@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
-      - main
+      # - main
+      - Github-Action-Notification-Alert
 
 concurrency:
   group: main-branch
@@ -29,3 +30,28 @@ jobs:
           node -v
           npm -v
           ./scripts/build.sh
+
+      - name: Get Commit Details
+        id: commit_info
+        run: |
+          echo "COMMIT_ID=$(git rev-parse HEAD)" >> $GITHUB_ENV
+          echo "AUTHOR=$(git log -1 --pretty=format:'%an')" >> $GITHUB_ENV
+
+      
+  notify:
+    needs: build
+    if: success()   
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Success Notification
+        uses: cinotify/github-action@main
+        with:
+          to: 'nitin.trainee@panaceainfosec.com'
+          subject: '✅ Build Successful - Main Branch'
+          body: |
+            <em>The latest build was successful.</em><br>
+            <strong>Commit ID:</strong> ${{ env.COMMIT_ID }}<br>
+            <strong>Author:</strong> ${{ env.AUTHOR }}<br>
+            <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
+          type: 'text/html'
+          # attachment: 'artifacts.zip'  # 🔹 Attach artifacts if available
