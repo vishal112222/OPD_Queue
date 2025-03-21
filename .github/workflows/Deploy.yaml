@@ -110,7 +110,7 @@ jobs:
       - name: Send Notification
         uses: cinotify/github-action@main
         with:
-          to: 'nitin.trainee@panaceainfosec.com'
+          to: 'nitin.trainee@panaceainfosec.com, ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
           subject: ${{ needs.build.status == 'success' && '✅ Deployement Successful - Main Branch' || '❌ Deployment Failed - Main Branch' }}
           body: |
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
