@@ -47,10 +47,15 @@ jobs:
       steps:
         - uses: actions/checkout@v4
         
-        - name: Trivy FS scan
-          run: |
-           trivy fs --format table --exit-code 0 --severity CRITICAL,HIGH -o fs.json .
-  
+        - name: Run Trivy Vulnerability Scan
+          uses: aquasecurity/trivy-action@master
+          with:
+            scan-type: "fs"
+            format: "table"
+            exit-code: "0"
+            severity: "CRITICAL,HIGH,LOW"
+            output: "fs.json"
+    
         - name: Upload Trivy Scan Report
           uses: actions/upload-artifact@v4.6.1
           with:
