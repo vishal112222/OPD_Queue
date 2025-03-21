@@ -52,7 +52,7 @@ jobs:
         uses: cinotify/github-action@main
         with:
           to: 'nitin.trainee@panaceainfosec.com, ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
-          subject: ${{ job.status == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
+          subject: ${{ needs.build.status == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
           body: |
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
