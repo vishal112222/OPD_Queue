@@ -64,7 +64,7 @@ jobs:
           
       
   notify:
-    needs: build
+    needs: [build, Trivy]
     if: always()
     runs-on: ubuntu-latest
     steps:     
@@ -79,7 +79,7 @@ jobs:
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
-          # attachment: 'artifacts.zip'  # 🔹 Attach artifacts if available
+          attachment: 'TRIVY-CODE-SCAN-REPORT'  # 🔹 Attach artifacts if available
 
 
         
