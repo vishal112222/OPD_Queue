@@ -44,6 +44,13 @@ jobs:
     if: success()   
     runs-on: ubuntu-latest
     steps:
+      - name: Store Commit Details in Variables
+        run: |
+          COMMIT_ID="${{ needs.build.outputs.commit_id }}"
+          AUTHOR="${{ needs.build.outputs.author }}"
+          echo "Commit ID: $COMMIT_ID"
+          echo "Author: $AUTHOR"
+          
       - name: Send Success Notification
         uses: cinotify/github-action@main
         with:
