@@ -8,6 +8,7 @@ import { LookupResponseDto } from "../dtos/lookup.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
 import { addUserDTO } from "../dtos/addUser.dto";
 import { QueryOptions } from "src/core/database/query-options.interface";
+import { separateQueryOptions } from "src/utils/util";
 @Controller("users") // This sets the base route for the controller
 export class UsersController {
   constructor(private readonly userService: UserService) {}
@@ -52,8 +53,10 @@ export class UsersController {
   @Permissions("UserManagement")
   @Get("search")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allUser(@Query() query: Partial<QueryOptions> ): Promise<{users: UserDTO[]}>{
-    const response = await this.userService.allUser(query);
+  async allUser(@Query() query: Partial<QueryOptions> ): Promise<{users: UserDTO[]}> {
+    const { options, filter } = separateQueryOptions(query);
+    
+    const response = await this.userService.allUser(filter, options);
 
     return {users: response}
   }
