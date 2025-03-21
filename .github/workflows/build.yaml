@@ -67,7 +67,16 @@ jobs:
     needs: [build, Trivy]
     if: always()
     runs-on: ubuntu-latest
-    steps:     
+    steps:    
+      - name: Download Trivy Report
+        uses: actions/download-artifact@v4
+        with:
+          name: TRIVY-CODE-SCAN-REPORT  
+          path: ./  
+
+      - name: Verify Artifact Exists
+        run: ls -al  
+
       - name: Send Notification
         uses: cinotify/github-action@main
         with:
