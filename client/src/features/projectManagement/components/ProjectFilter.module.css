@@ -1,0 +1,43 @@
+.filterContainer {
+    margin-top: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+.filterOptions {
+    display: flex;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+.clearButton {
+    border: none;
+    font-size: 13px;
+    color: black;
+    border-radius: 50px;
+}
+
+.toggleGroup {
+    border-radius: 24px;
+    background-color: #f5f5f5;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+    height: 40px;
+}
+
+.toggleButton {
+    text-transform: none;
+    border-radius: 24px 0 0 24px;
+    background-color: white;
+    color: black;
+}
+
+.toggleButton:hover {
+    background-color: #c62828;
+    color: white;
+}
+
+.active {
+    background-color: #ccc5c5 !important;
+    color: white !important;
+}

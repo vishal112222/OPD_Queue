@@ -80,6 +80,7 @@ const AddNewProject = () => {
         open={open}
         fullWidth
         maxWidth="md"
+        className={styles.dialog}
         sx={{
           "& .MuiDialog-paper": {
             borderRadius: "20px",
@@ -89,13 +90,13 @@ const AddNewProject = () => {
         <IconButton
           aria-label="close"
           onClick={() => dispatch(closeAddNewProjectModal())}
-          sx={{ position: "absolute", right: 8, top: 8 }}
+          className={styles.closeButton}
         >
           <CloseIcon />
         </IconButton>
-        <DialogContent dividers sx={{ padding: 5 }}>
+        <DialogContent dividers className={styles.dialogContent}>
           <Typography variant="subtitle2" gutterBottom>
-            1. Project Name <span style={{ color: "red" }}>*</span>
+            1. Project Name <span className={styles.required} >*</span>
           </Typography>
           <TextField
             fullWidth
@@ -103,11 +104,11 @@ const AddNewProject = () => {
             margin="dense"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
           <Typography variant="subtitle2" gutterBottom>
-            2. Project Description <span style={{ color: "red" }}>*</span>
+            2. Project Description <span className={styles.required} >*</span>
           </Typography>
           <TextField
             fullWidth
@@ -117,11 +118,11 @@ const AddNewProject = () => {
             margin="dense"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
           <Typography variant="subtitle2" gutterBottom>
-            3. Start Date <span style={{ color: "red" }}>*</span>
+            3. Start Date <span className={styles.required} >*</span>
           </Typography>
           <TextField
             fullWidth
@@ -129,11 +130,11 @@ const AddNewProject = () => {
             margin="dense"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
           <Typography variant="subtitle2" gutterBottom>
-            4. End Date <span style={{ color: "red" }}>*</span>
+            4. End Date <span className={styles.required} >*</span>
           </Typography>
           <TextField
             fullWidth
@@ -141,11 +142,11 @@ const AddNewProject = () => {
             margin="dense"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
           <Typography variant="subtitle2" gutterBottom>
-            5. Created By <span style={{ color: "red" }}>*</span>
+            5. Created By <span className={styles.required} >*</span>
           </Typography>
           <TextField
             fullWidth
@@ -153,18 +154,18 @@ const AddNewProject = () => {
             margin="dense"
             value={createdBy}
             onChange={(e) => setCreatedBy(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
           <Typography variant="subtitle2" gutterBottom>
-            6. Select <span style={{ color: "red" }}>*</span>
+            6. Select <span className={styles.required} >*</span>
           </Typography>
           <SelectDropdown
             options={["Active", "Inactive"]}
             title="Status"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.selectDropdown}
             isMultiple={false}
           />
           <SelectDropdown
@@ -173,7 +174,7 @@ const AddNewProject = () => {
             title="Select Users"
             value={assignedUsers}
             onChange={handleAssignedUsersChange}
-            sx={{ borderRadius: "8px" }}
+            className={styles.selectDropdown}
           />
 
           <PrimaryButton

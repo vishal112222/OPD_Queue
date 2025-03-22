@@ -1,0 +1,36 @@
+.dialog {
+    border-radius: 20px;
+}
+
+.closeButton {
+    position: absolute !important;
+    right: 0.5rem !important;
+    top: 0.5rem !important;
+}
+
+.dialogContent {
+    padding: 1rem !important;
+}
+
+.textField {
+    border-radius: 8px !important;
+}
+
+.required {
+    color: red !important;
+}
+
+.sectionContainer {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.descriptionHeader {
+    margin-top: 20px;
+  }
+
+  .updateButton {
+    margin-top: 20px;
+  }

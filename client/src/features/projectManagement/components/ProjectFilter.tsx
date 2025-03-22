@@ -6,6 +6,7 @@ import { RootState } from '../../../redux/store';
 import ListIcon from "@mui/icons-material/List";
 import AppsIcon from "@mui/icons-material/Apps";
 import { resetProjectFilters, setProjectStatusFilter, setViewMode } from '../../../redux/projectManagementSlice';
+import styles from './ProjectFilter.module.css';
 
 const ProjectFilter = () => {
     const dispatch = useDispatch();
@@ -15,9 +16,9 @@ const ProjectFilter = () => {
         <Stack
             direction="row"
             spacing={2}
-            sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
+            className={styles.filterContainer}
         >
-            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+            <Stack direction="row" spacing={2} className={styles.filterOptions} >
                 <SelectDropdown
                     value={projectStatus}
                     onChange={(e) => dispatch(setProjectStatusFilter(e.target.value))}
@@ -29,12 +30,7 @@ const ProjectFilter = () => {
                 <Button
                     variant="outlined"
                     onClick={() => dispatch(resetProjectFilters())}
-                    sx={{
-                        border: "none",
-                        fontSize: "13px",
-                        color: "black",
-                        borderRadius: "50px",
-                    }}
+                    className={styles.clearButton}
                 >
                     Clear all
                 </Button>
@@ -51,27 +47,14 @@ const ProjectFilter = () => {
                         }
                     }}
                     aria-label="View Mode Toggle"
-                    sx={{
-                        borderRadius: "24px",
-                        backgroundColor: "#f5f5f5",
-                        boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-                        height: "40px",
-                    }}
+                    className={styles.toggleGroup}
                 >
                     {/* List View Button */}
                     <ToggleButton
                         value="list"
                         aria-label="List View"
-                        sx={{
-                            textTransform: "none",
-                            borderRadius: "24px 0 0 24px",
-                            backgroundColor: viewMode === "list" ? "#d32f2f" : "#ffffff",
-                            color: viewMode === "list" ? "#fff" : "#000",
-                            "&:hover": {
-                                backgroundColor: "#c62828",
-                                color: "#fff",
-                            },
-                        }}
+                        className={`${styles.toggleButton} ${viewMode === "list" ? styles.active : ''}`}
+                        
                     >
                         <ListIcon />
                         List
@@ -81,16 +64,7 @@ const ProjectFilter = () => {
                     <ToggleButton
                         value="grid"
                         aria-label="Grid View"
-                        sx={{
-                            textTransform: "none",
-                            borderRadius: "0 24px 24px 0",
-                            backgroundColor: viewMode === "grid" ? "#d32f2f" : "#ffffff",
-                            color: viewMode === "grid" ? "#fff" : "#000",
-                            "&:hover": {
-                                backgroundColor: "#c62828",
-                                color: "#fff",
-                            },
-                        }}
+                        className={`${styles.toggleButton} ${viewMode === "grid" ? styles.active : ''}`}
                     >
                         <AppsIcon />
                         Grid
