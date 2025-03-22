@@ -91,7 +91,6 @@ jobs:
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
-              <pre>${{ env.json_content }}</pre><br>
           type: 'text/html'
           attachment: './fs.json' 
 
