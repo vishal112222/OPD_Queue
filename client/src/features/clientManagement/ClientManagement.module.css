@@ -1,7 +1,4 @@
-/* main container */
-/* .mainContainer {
-    padding: 1%;
-} */
+
 
 /* Header container- text, button, searchbar */
 .headerContainer {
@@ -62,6 +59,6 @@
 
 /* Scrollable component */
 .scrollableArea {
-    max-height: 65vh;
+    max-height: 30rem;
     overflow-y: auto;
 }

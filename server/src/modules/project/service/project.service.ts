@@ -26,25 +26,19 @@ export class ProjectService extends BaseService {
     private readonly clientService: ClientService,
     private readonly userService: UserService,
     private readonly passwordHashingService: PasswordHashingService,
-    private readonly roleService: RoleService,
   ) {
     super(connection);
   }
 
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
-  if(!projectData.status)
-  {
-    projectData.status = UserStatus.InProgress;
-  }
   projectData.clientInfo = await this.getClientDetails(projectData.client);
   projectData.QSAInfo = await this.getUserDetails(projectData.QSA);
   projectData.QAInfo =  await this.getUserDetails(projectData.QA);
   projectData.status = UserStatus.InProgress;
-  projectData.currentAuditStage = UserStatus.InProgress;
   projectData.currentAuditStage = UserStatus.PreScoping;
 
-  return {message: "Project onboarded successfully", projectId: projectData.id }
+  return { message: "Project onboarded successfully", projectId: projectData.id }
   }
 
   async updateProject(id: string,projectData: updateProjectDto): Promise<ProjectUpdateResponseDTO> {

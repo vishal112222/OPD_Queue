@@ -103,16 +103,16 @@ export class UserService extends BaseService implements UserServiceInterface {
     }
   }
 
-  async allUser(options: QueryOptions): Promise<UserDTO[]>
+  async allUser(filter: Record<string, any>, options: QueryOptions): Promise<UserDTO[]>
   {
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
       skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
     };
+   
+    const users = await this.userDAO.find(filter,mergedOptions);
 
-    const users = await this.userDAO.findAll(mergedOptions);
-    //const users = await this.userDAO.findAll();
     for (const user of users) {
       if (user.roles && user.roles.length > 0) {
         const roleNames = await this.roleService.findRoleNameById(user.roles);

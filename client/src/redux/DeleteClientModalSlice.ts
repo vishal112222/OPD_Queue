@@ -1,11 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axios from 'axios';
-// import { deleteClient } from './clientManagementSlice';
-
-const axiosInstance = axios.create({
-  baseURL: "http://localhost:8000", // Replace with your actual API base URL
-});
-
+import  { AxiosInstance } from 'axios';
 interface Client {
   clientId: number;
   clientName: string;
@@ -24,7 +18,7 @@ const initialState = {
 
 export const deleteClient = createAsyncThunk(
   'client/deleteClient',
-    async (clientId: number, { rejectWithValue }) => {
+    async ({clientId,axiosInstance}:{clientId: number, axiosInstance: AxiosInstance}, { rejectWithValue }) => {
       try {
         const response = await axiosInstance.delete(`api/client/deleteclient/${clientId}`,
           {withCredentials: true}
@@ -36,8 +30,12 @@ export const deleteClient = createAsyncThunk(
         }else{
           return rejectWithValue(response.data.message);
         }
-      } catch (error: any) {
-        return rejectWithValue(error.response?.data?.message || "Failed to delete client");
+      } catch (error) {
+if(error instanceof Error){
+  return rejectWithValue(error.message ||"Failed to delete client");
+}
+
+
       }
   }
 )
