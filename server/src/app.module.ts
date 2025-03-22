@@ -6,6 +6,10 @@ import { AuthModule } from "./modules/authentication/AuthModule";
 import { ProjectModule } from "./modules/project/project.module";
 import { ClientModule } from "./modules/client/client.module";
 import { AuthContextMiddleware } from "./core/guards/auth-context.middleware";
+// Import the LoggerModule and RequestContextMiddleware
+import { LoggerModule } from "./core/logger/logger.module";
+import { RequestContextMiddleware } from "./core/logger/middleware/request-context.middleware";
+
 
 @Module({
   imports: [
@@ -23,7 +27,7 @@ export class AppModule {
 
   configure(consumer: MiddlewareConsumer) {
     consumer
-      .apply(AuthContextMiddleware)
+      .apply(RequestContextMiddleware, AuthContextMiddleware)
       .forRoutes('*');  // Apply to all routes
   }
 }
