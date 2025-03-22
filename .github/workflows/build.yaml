@@ -41,23 +41,60 @@ jobs:
           npm -v
           ./scripts/build.sh
 
-
+  Trivy:
+      runs-on: ubuntu-latest
+      needs: build
+      steps:
+        - uses: actions/checkout@v4
+        
+        - name: Run Trivy Vulnerability Scan
+          uses: aquasecurity/trivy-action@master
+          with:
+            scan-type: "fs"
+            format: "table"
+            exit-code: "0"
+            severity: "CRITICAL,HIGH,LOW"
+            output: "trivy_report.json"
+    
+        - name: Upload Trivy Scan Report
+          uses: actions/upload-artifact@v4.6.1
+          with:
+            name: TRIVY-CODE-SCAN-REPORT
+            path: trivy_report.json
+          
       
   notify:
-    needs: build
+    needs: [build, Trivy]
+    if: always()
     runs-on: ubuntu-latest
-    steps:     
+    steps:    
+      - name: Download Trivy Report
+        uses: actions/download-artifact@v4
+        with:
+          name: TRIVY-CODE-SCAN-REPORT  
+          path: ./  
+
+      - name: Verify Artifact Exists
+        run: | 
+            ls -al
+            pwd
+
+      - name: Read JSON file
+        id: read_json
+        run: echo "json_content=$(cat trivy_report.json | jq -R -s .)" >> $GITHUB_ENV
+
       - name: Send Notification
         uses: cinotify/github-action@main
         with:
           to: 'nitin.trainee@panaceainfosec.com,ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
+          # to: 'nitin.trainee@panaceainfosec.com'
           subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
           body: |
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
-          # attachment: 'artifacts.zip'  # 🔹 Attach artifacts if available
+          attachment: './trivy_report.json' 
 
 
         
