@@ -54,7 +54,7 @@ jobs:
             format: "table"
             exit-code: "0"
             severity: "CRITICAL,HIGH,LOW"
-            output: "fs.json"
+            output: "trivy_report.json"
     
         - name: Upload Trivy Scan Report
           uses: actions/upload-artifact@v4.6.1
