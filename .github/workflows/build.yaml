@@ -60,7 +60,7 @@ jobs:
           uses: actions/upload-artifact@v4.6.1
           with:
             name: TRIVY-CODE-SCAN-REPORT
-            path: fs.json
+            path: trivy_report.json
           
       
   notify:
@@ -75,11 +75,13 @@ jobs:
           path: ./  
 
       - name: Verify Artifact Exists
-        run: ls -al  
+        run: | 
+            ls -al
+            pwd
 
       - name: Read JSON file
         id: read_json
-        run: echo "json_content=$(cat fs.json | jq -R -s .)" >> $GITHUB_ENV
+        run: echo "json_content=$(cat trivy_report.json | jq -R -s .)" >> $GITHUB_ENV
 
       - name: Send Notification
         uses: cinotify/github-action@main
@@ -92,7 +94,7 @@ jobs:
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
-          attachment: './fs.json' 
+          attachment: './trivy_report.json' 
 
 
         
