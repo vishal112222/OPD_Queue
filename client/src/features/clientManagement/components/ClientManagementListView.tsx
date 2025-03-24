@@ -17,6 +17,8 @@ import {
 import DeleteClientModal from "./DeleteClientModal";
 import { RootState, AppDispatch } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
+import style from "../styles/ClientManagement.module.css";
+
 
 interface Client {
   clientId: number;
@@ -108,7 +110,7 @@ const ClientMangementListView: React.FC = () => {
               handleDeleteClient(row.clientId);
             }}
           >
-            <Delete color="error" />
+            <Delete className={style.delete} />
           </IconButton>
         </>
       ),
@@ -116,7 +118,7 @@ const ClientMangementListView: React.FC = () => {
   ];
 
   return (
-    <div style={{ marginTop: "20px" }}>
+    <div className={style.listView}>
       <EnhancedTable
         columns={columns}
         data={paginatedData}

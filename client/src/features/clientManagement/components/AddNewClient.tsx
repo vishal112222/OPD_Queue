@@ -5,7 +5,7 @@ import {
   Typography,
   IconButton,
 } from "@mui/material";
-import styles from "./AddNewClient.module.css";
+import styles from "../styles/ClientManagement.module.css";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
@@ -37,16 +37,16 @@ const AddNewClient = () => {
 
   return (
     <div className={styles.mainContainerpopup}>
-      <Dialog
-        open={open} // Controlled by the parent
-        fullWidth
-        maxWidth="md"
-        sx={{
-          "& .MuiDialog-paper": {
-            borderRadius: "20px",
-          },
-        }}
-      >
+     <Dialog
+      open={open}
+      fullWidth
+      maxWidth="md"
+      slotProps={{
+        paper: {
+          className: styles.customPaper, // Apply custom styles
+        },
+      }}
+    >
         <IconButton
           aria-label="close"
           onClick={() => dispatch(closeAddNewClientModal())}
@@ -106,13 +106,7 @@ const AddNewClient = () => {
             5. Select categories from each{" "}
             <span className={styles.required}>*</span>
           </Typography>
-          <div
-            style={{
-              display: "flex",
-              gap: "10px",
-              flexWrap: "wrap",
-              marginTop: "20px",
-            }}
+          <div className={styles.dropDown}
           >
             <SelectDropdown
               isMultiple={false}

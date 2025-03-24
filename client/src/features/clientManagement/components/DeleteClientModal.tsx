@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import styles from "./DeleteClientModal.module.css";
+import styles from "../styles/ClientManagement.module.css";
 import CloseIcon from "@mui/icons-material/Close";
 import { Modal } from "@mui/material";
 import PrimaryButton from "../../../common/ui/PrimaryButton";

@@ -44,7 +44,7 @@ const UserManagementListView = () => {
         withCredentials: true,
       });
       console.log("Fetched Users:", response.data);
-      setUserData(response.data); // Store the fetched data in state
+      setUserData(response.data.users); // Store the fetched data in state
     } catch (error) {
       console.error("Error fetching users:", error);
     }

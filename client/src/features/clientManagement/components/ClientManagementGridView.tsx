@@ -27,6 +27,8 @@ import {
 import useAxios from "../../../api/useAxios";
 import { Client } from "../../../redux/clientManagementSlice";
 import useClientManagementGridView from "../hooks/useClientManagementGridView";
+import style from "../styles/ClientManagement.module.css";
+
 const ClientManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
@@ -73,12 +75,7 @@ const ClientManagementGridView = () => {
 
   if (loading) {
     return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        minHeight="200px"
-      >
+      <Box className={style.loadingContainer}>
         <CircularProgress />
       </Box>
     );
@@ -86,62 +83,33 @@ const ClientManagementGridView = () => {
 
   if (error) {
     return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        minHeight="200px"
-      >
+      <Box className={style.errorContainer}>
         <Typography color="error">{error}</Typography>
       </Box>
     );
   }
 
   return (
-    <Grid container spacing={2} sx={{ mt: 2 }}>
+    <Grid container spacing={2} className={style.gridContainer}>
       {filteredClients.map((client: Client) => (
         <Grid item xs={12} sm={6} md={3} key={client.clientId}>
-          <Card
-            sx={{
-              borderRadius: "8px",
-              boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-              backgroundColor: "#fff",
-              height: "100%",
-            }}
-          >
+          <Card className={style.gridCard}>
             <CardContent>
-              <Box
-                sx={{ display: "flex", alignItems: "center", gap: 3, mb: 2 }}
-              >
-                <Typography
-                  variant="h6"
-                  sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}
-                >
-                  {client.clientName}
-                </Typography>
+              <Box className={style.cardContentContainer}>
+                <Typography variant="h2">{client.clientName}</Typography>
               </Box>
-              <Typography
-                variant="body2"
-                sx={{
-                  display: "inline",
-                  backgroundColor: "#e0f7ff",
-                  color: "#007bff",
-                  borderRadius: "16px",
-                  padding: "2px 8px",
-                  fontSize: "0.75rem",
-                }}
-              >
+              <Typography variant="body2" className={style.emailText}>
                 {client.email}
               </Typography>
-              <Typography variant="body2" sx={{ mt: 2 }}>
-                Onboard Date:{" "}
-                {new Date(client.onboardDate).toLocaleDateString()}
-              </Typography>
+              <Box className={style.date}>
+                <Typography variant="body2">
+                  Onboard Date:{" "}
+                  {new Date(client.onboardDate).toLocaleDateString()}
+                </Typography>
+              </Box>
               <Typography variant="body2">Status: {client.status}</Typography>
             </CardContent>
-            <CardActions
-              sx={{ display: "flex", justifyContent: "space-between" }}
-            >
+            <CardActions className={style.cardActions}>
               <Switch
                 checked={client.status === "Active"}
                 sx={{
@@ -149,6 +117,7 @@ const ClientManagementGridView = () => {
                   "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
                     backgroundColor: "green",
                   },
+                  
                 }}
               />
               <IconButton onClick={(event) => handleMenuOpen(event, client)}>
@@ -165,14 +134,14 @@ const ClientManagementGridView = () => {
         onClose={handleMenuClose}
       >
         <MenuItem>
-          <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
+          <Edit className={style.edit} /> Edit
         </MenuItem>
         <MenuItem
           onClick={() =>
             selectedClient && handleDeleteClient(selectedClient.clientId)
           }
         >
-          <Delete fontSize="small" sx={{ mr: 1, color: "red" }} /> Delete
+          <Delete className={style.delete}/> Delete
         </MenuItem>
       </Menu>
 
