@@ -36,7 +36,7 @@ const useBuildQstnr = () => {
   const questionType = useSelector(
     (state: RootState) => state.qstnrQuestion.type
   );
- 
+  console.log("questionList", questionList);
   const selectedOperator = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedOperator
   );
@@ -55,6 +55,7 @@ const useBuildQstnr = () => {
   const selectedValues = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedValues
   );
+
 
   const [additionalConditions, setAdditionalConditions] = useState<AdditionalCondition[]>([]);
   const [question, setQuestion] = useState<string>("");
@@ -117,7 +118,7 @@ const useBuildQstnr = () => {
     return () => {
       dispatch(clearQuestions());
     };
-  }, [qstnrId, getQuestions, dispatch]);
+  }, [qstnrId, dispatch]);
  
  
   useEffect(() => {
@@ -310,6 +311,10 @@ const useBuildQstnr = () => {
         data: currentQuestionList,  
         axiosInstance
       }));
+      // dispatch(setQuestionList(currentQuestionList));
+      // console.log("Set question list dispatched");
+      dispatch(clearQuestions());
+      dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
     } catch (error) {
       console.error("Failed to publish question:", error);
     }
