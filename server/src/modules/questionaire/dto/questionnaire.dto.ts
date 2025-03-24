@@ -53,6 +53,13 @@ export class QuestionDto {
   @IsOptional()
   setting?: any;
 
+  @IsOptional()
+  branchingLogic?: any;
+
+  @IsOptional()
+  formBranchingLogic?: any;
+
+
 }
 
 export class CreateQuestionnaireDto {
