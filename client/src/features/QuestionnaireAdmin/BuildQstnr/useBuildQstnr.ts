@@ -267,25 +267,48 @@ const useBuildQstnr = () => {
   };
  
   const handlePublish = async () => {   
-    // Get only the last question from the list
-    const lastQuestion = questionList[questionList.length - 1];
-    if (!lastQuestion) return;
-
-    // Create a copy of the last question and strip unnecessary fields
-    const questionToPublish = {
-      ...lastQuestion,
-      choices: lastQuestion.choices?.map(choice => ({ value: choice.value })) || [],
-      branchingLogic: lastQuestion.branchingLogic || [],
-      formBranchingLogic: lastQuestion.formBranchingLogic || []
-    };
-
-    // Send only the new question to the backend
-    console.log("Publishing new question:", questionToPublish);
+    // Get the current state from Redux store and strip _id from choices
+    const currentQuestionList = questionList.map(q => {
+      // Create a copy of the question without modifying the original
+      const questionCopy = { ...q };
+      // If this is the selected question, use its current state from Redux
+      if (selectedQuestion && q._id === selectedQuestion._id) {
+        questionCopy.branchingLogic = selectedQuestion.branchingLogic || [];
+        questionCopy.formBranchingLogic = selectedQuestion.formBranchingLogic || [];
+      }
+      // Strip _id from choices if they exist
+      if (questionCopy.choices) {
+        questionCopy.choices = questionCopy.choices.map(choice => ({ value: choice.value }));
+      }
+      // Strip _id from branching logic values if they exist
+      if (questionCopy.branchingLogic) {
+        questionCopy.branchingLogic = questionCopy.branchingLogic.map(logic => ({
+          ...logic,
+          conditions: logic.conditions.map(condition => ({
+            ...condition,
+            value: condition.value.map(v => ({ value: v.value }))
+          }))
+        }));
+      }
+      // Strip _id from form branching logic values if they exist
+      if (questionCopy.formBranchingLogic) {
+        questionCopy.formBranchingLogic = questionCopy.formBranchingLogic.map(logic => ({
+          ...logic,
+          conditions: logic.conditions.map(condition => ({
+            ...condition,
+            value: condition.value.map(v => ({ value: v.value }))
+          }))
+        }));
+      }
+      return questionCopy;
+    });
+    // Send the updated question list to the backend
+    console.log("Publishing questionnaire with current state:", currentQuestionList);
     try {
-      await dispatch(createQuestionThunk({ 
-        qstnrId, 
-        data: [questionToPublish],  
-        axiosInstance 
+      await dispatch(createQuestionThunk({
+        qstnrId,
+        data: currentQuestionList,  
+        axiosInstance
       }));
     } catch (error) {
       console.error("Failed to publish question:", error);

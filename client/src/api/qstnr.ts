@@ -5,7 +5,7 @@ import { QstnrFilters } from "../redux/qstnrFilterSlice";
 export const createQstn = async (qstnrId: string | undefined, data: object, axiosInstance: AxiosInstance) => {
   try {
     console.log("Creating questionnaire with data:", data);
-    const response = await axiosInstance.post(`/api/questionnaires/add-questions/${qstnrId}`, data, {withCredentials: true});
+    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/questions`, data, {withCredentials: true});
     return response.data;
   } catch (error) {
     console.error("Error creating questionnaire:", error);
@@ -58,6 +58,16 @@ export const getQstnrQuestions = async (qstnrId: string, axiosInstance: AxiosIns
     throw error;
   }
 }
+export const evaluateQstn = async (qstnrId: string, payload: object, axiosInstance: AxiosInstance) => {
+  try {
+    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/evaluate`, payload, {withCredentials: true});
+    return response.data;
+  } catch (error) {
+    console.error("Error evaluating questionnaire:", error);
+    throw error;
+  }
+}
+
 
 // export const deleteQuestionnaire = async (id: string) => {
 //   try {

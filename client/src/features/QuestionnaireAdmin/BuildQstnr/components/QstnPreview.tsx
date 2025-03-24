@@ -14,6 +14,8 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
 import axios, { AxiosError } from "axios";
+import useAxios from "../../../../api/useAxios";
+import { evaluateQstn } from "../../../../api/qstnr";
 
 const QstnPreview = () => {
   const questionList = useSelector(
@@ -28,6 +30,7 @@ const QstnPreview = () => {
   const [selectedValue, setSelectedValue] = useState("");
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
   const [textValue, setTextValue] = useState("");
+  const axiosInstance = useAxios();
 
   const handleSingleChoiceChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -232,55 +235,50 @@ const QstnPreview = () => {
       console.log("Request Payload:", payload);
 
       // Send response to backend
-      const response = await axios.post(
-        `http://localhost:4000/questions/${currentQuestion._id}/evaluate/${qstnrId}`,
-        payload
-      );
+      // const response = await axios.post(
+      //   `http://localhost:4000/questions/${currentQuestion._id}/evaluate/${qstnrId}`,
+      //   payload
+      // );
+      const response = await evaluateQstn(qstnrId as string, payload, axiosInstance);
 
-      // Try to find the next question
-      let nextQuestion = null;
+      console.log("API Response:", response.data);
 
-      // First try to find by nextQuestionId if it exists
-      if (nextQuestionId) {
-        nextQuestion = questionList.find((q) => q._id === nextQuestionId);
-        console.log("Found next question by ID:", nextQuestion);
-      }
+    let nextQuestion = null;
 
-      // If no next question found by ID and we have response data, use that
-      if (!nextQuestion && response.data.data) {
-        nextQuestion = response.data.data;
-        console.log("Using next question from response:", nextQuestion);
-      }
-
-      // If we found a next question, update the state
-      if (nextQuestion) {
-        console.log("Setting next question:", nextQuestion);
-        const newIndex = questionList.findIndex(
-          (q) => q._id === nextQuestion._id
-        );
-        console.log("New index:", newIndex);
-
-        setCurrentQuestion(nextQuestion);
-        setCurrentIndex(newIndex);
-
-        // Reset all input values
-        setSelectedValue("");
-        setSelectedValues([]);
-        setTextValue("");
-      } else {
-        console.log("No next question found");
-      }
-
-    } catch (error: unknown) {
-      console.error("Error submitting response:", error);
-      if (axios.isAxiosError(error)) {
-        const axiosError = error as AxiosError;
-        console.error("Error response data:", axiosError.response?.data);
-        console.error("Error response status:", axiosError.response?.status);
-        console.error("Error response headers:", axiosError.response?.headers);
-      }
+    if (nextQuestionId) {
+      nextQuestion = questionList.find((q) => q._id === nextQuestionId);
+      console.log("Found in questionList?", !!nextQuestion);
     }
-  };
+
+    if (!nextQuestion && response.data?.data) {
+      nextQuestion = response.data.data;
+      console.log("Falling back to API next question:", nextQuestion);
+    }
+
+    if (nextQuestion) {
+      console.log("Setting next question:", nextQuestion._id);
+      setCurrentQuestion(nextQuestion);
+
+      const newIndex = questionList.findIndex(
+        (q) => q._id === nextQuestion._id
+      );
+      console.log("New index:", newIndex);
+      setCurrentIndex(newIndex !== -1 ? newIndex : currentIndex + 1);
+
+      setSelectedValue("");
+      setSelectedValues([]);
+      setTextValue("");
+    } else {
+      console.log("❌ No next question found.");
+    }
+  } catch (error: unknown) {
+    console.error("❌ Error submitting response:", error);
+    if (axios.isAxiosError(error)) {
+      const axiosError = error as AxiosError;
+      console.error("Error response data:", axiosError.response?.data);
+    }
+  }
+};
 
   const handlePrevious = () => {
     if (currentIndex > 0) {
