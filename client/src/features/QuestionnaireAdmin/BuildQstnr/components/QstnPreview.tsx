@@ -231,48 +231,32 @@ const QstnPreview = () => {
         responses: { [currentQuestion._id as string]: selectedResponse },
         nextQuestionId,
       };
-
-      console.log("Request Payload:", payload);
-
-      // Send response to backend
-      // const response = await axios.post(
-      //   `http://localhost:4000/questions/${currentQuestion._id}/evaluate/${qstnrId}`,
-      //   payload
-      // );
       const response = await evaluateQstn(qstnrId as string, payload, axiosInstance);
-
-      console.log("API Response:", response.data);
 
     let nextQuestion = null;
 
     if (nextQuestionId) {
       nextQuestion = questionList.find((q) => q._id === nextQuestionId);
-      console.log("Found in questionList?", !!nextQuestion);
     }
 
-    if (!nextQuestion && response.data?.data) {
-      nextQuestion = response.data.data;
-      console.log("Falling back to API next question:", nextQuestion);
+    if (!nextQuestion && response.data) {
+      nextQuestion = response.data;
     }
 
     if (nextQuestion) {
-      console.log("Setting next question:", nextQuestion._id);
       setCurrentQuestion(nextQuestion);
 
-      const newIndex = questionList.findIndex(
-        (q) => q._id === nextQuestion._id
-      );
-      console.log("New index:", newIndex);
+      const newIndex = questionList.findIndex((q) => q._id === nextQuestion._id);
       setCurrentIndex(newIndex !== -1 ? newIndex : currentIndex + 1);
 
       setSelectedValue("");
       setSelectedValues([]);
       setTextValue("");
     } else {
-      console.log("❌ No next question found.");
+      console.warn("No next question found.");
     }
   } catch (error: unknown) {
-    console.error("❌ Error submitting response:", error);
+    console.error("Error submitting response:", error);
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError;
       console.error("Error response data:", axiosError.response?.data);
