@@ -13,8 +13,6 @@ import editClientReducer from "./EditClientSlice";
 import newClientModalReducer from "./AddNewClientSlice";
 import clientDeleteModalReducer from "./DeleteClientModalSlice";
 import QstnrQuestionReducer from "./qstnrQuestion";
-import createQstnrFilterReducer from "./qstnrCreateFilterSlice";
-import qstnrReducer from "./qstnrSlice";
 import qstnrFilterReducer from "./qstnrFilterSlice";
 import defineQstnrReducer from "./defineQstnrSlice";
 import projectViewReducer from "./projectViewSlice";
@@ -50,8 +48,8 @@ const store = configureStore({
     clientManagement: clientManagementReducer,
     clientmodal: newClientModalReducer,
     editClient: editClientReducer,
-    QstnrCreateFilters: createQstnrFilterReducer,
-    qstnr: qstnrReducer,
+    // QstnrCreateFilters: createQstnrFilterReducer,
+    // qstnr: qstnrReducer,
     filters: qstnrFilterReducer,
     defineQstnr: defineQstnrReducer,
     qstnrQuestion: QstnrQuestionReducer,

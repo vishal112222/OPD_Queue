@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addQuestion, setSelectedValues, updateQuestion, clearQuestions, selectQuestion, resetQuestionTypeValue } from "../../../redux/qstnrQuestion";
-import { RootState } from "../../../redux/store";
+import { addQuestion, setSelectedValues, updateQuestion, clearQuestions, selectQuestion, resetQuestionTypeValue, createQuestionThunk, fetchQstnrQuestionsThunk } from "../../../redux/qstnrQuestion";
+import { AppDispatch, RootState } from "../../../redux/store";
 import {
   clearSelectedQuestion,
   questionTypeValue,
@@ -18,18 +18,17 @@ import {
   FormBranchingLogic,
   Question
 } from '../../../redux/qstnrQuestion';
-import { createQstn, getQstnrQuestions } from "../../../api/qstnr";
 import useAxios from "../../../api/useAxios";
  
 const useBuildQstnr = () => {
   const axiosInstance = useAxios();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   const selectedQuestion = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedQuestion
   ) as Question | null;
   const qstnrId = useSelector(
-    (state: RootState) => state.qstnr.qstnr?.questionnaireId
+    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
   );
   const questionList = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
@@ -79,10 +78,10 @@ const useBuildQstnr = () => {
     try {
       if (!qstnrId) return;
       dispatch(clearQuestions());
-      
-      const response = await getQstnrQuestions(qstnrId, axiosInstance);
+      dispatch(fetchQstnrQuestionsThunk({ qstnrId, axiosInstance }));
+      // const response = await getQstnrQuestions(qstnrId, axiosInstance);
       // Filter out deleted questions and add metadata
-      const updatedArray = response.questions
+      const updatedArray = questionList
       .filter((obj: Question) => obj.isDeleted === false)
       .map((obj: Question, index: number) => ({
         ...obj,
@@ -282,8 +281,15 @@ const useBuildQstnr = () => {
 
     // Send only the new question to the backend
     console.log("Publishing new question:", questionToPublish);
-    const response = await createQstn(qstnrId, [questionToPublish], axiosInstance);
-    console.log("Publishing response:", response.data);
+    try {
+      await dispatch(createQuestionThunk({ 
+        qstnrId, 
+        data: [questionToPublish],  
+        axiosInstance 
+      }));
+    } catch (error) {
+      console.error("Failed to publish question:", error);
+    }
   };
  
   const handleOptionChange = (index: number, value: string) => {
@@ -422,7 +428,7 @@ const useBuildQstnr = () => {
       _id: selectedQuestion._id,
       branchingLogic: existingBranchingLogic,
       formBranchingLogic: existingFormBranchingLogic,
-    }));
+    })); 
  
     // Then update local state to match Redux
     setRules(existingBranchingLogic);

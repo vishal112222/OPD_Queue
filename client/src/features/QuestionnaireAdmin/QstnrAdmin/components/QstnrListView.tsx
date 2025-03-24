@@ -5,10 +5,9 @@ import { EnhancedTable } from "../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../common/ui/Pagination";
 import { useQstnrAdmin } from "../useQstnrAdmin";
 import styles from "../QstnrAdmin.module.css";
-// import { deleteQuestionnaire } from "../../../../api/qstnr";
 const QstnrListView = () => {
   const {
-    data,
+    qstnrList,
     handleEdit,
     handlePageChange,
     currentPage,
@@ -16,9 +15,9 @@ const QstnrListView = () => {
     setSelectedRows,
   } = useQstnrAdmin();
   const rowsPerPage = 5;
-  const totalPages = Math.ceil(data?.length / rowsPerPage);
+  const totalPages = Math.ceil(qstnrList?.length / rowsPerPage);
 
-  const currentPageData = data?.slice(
+  const currentPageData = qstnrList?.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
@@ -96,7 +95,7 @@ const QstnrListView = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
-        totalItems={data?.length}
+        totalItems={qstnrList?.length}
         onPageChange={handlePageChange}
       />
     </div>

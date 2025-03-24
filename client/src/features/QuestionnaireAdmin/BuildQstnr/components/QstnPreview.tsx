@@ -20,7 +20,7 @@ const QstnPreview = () => {
     (state: RootState) => state.qstnrQuestion.questions
   );
   const qstnrId = useSelector(
-    (state: RootState) => state.qstnr.qstnr?.questionnaireId
+    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
   );
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -236,10 +236,6 @@ const QstnPreview = () => {
         `http://localhost:4000/questions/${currentQuestion._id}/evaluate/${qstnrId}`,
         payload
       );
-
-      console.log("API Response:", response.data);
-      console.log("Next Question ID from response:", nextQuestionId);
-      console.log("Question List:", questionList);
 
       // Try to find the next question
       let nextQuestion = null;
