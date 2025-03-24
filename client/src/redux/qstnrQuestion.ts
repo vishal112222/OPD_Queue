@@ -154,6 +154,11 @@ const QstnrQuestionSlice = createSlice({
   name: "buildQstnr",
   initialState,
   reducers: {
+    setQuestionList: (state, action: PayloadAction<Question[]>) => {
+      state.questions = action.payload;
+    },
+
+
     addQuestion: (state, action: PayloadAction<Question>) => {
       // Check if question with same _id already exists
       if (action.payload._id && state.questions.some(q => q._id === action.payload._id)) {
@@ -267,7 +272,8 @@ export const {
   setSelectedNextQuestion,
   setSelectedOperation,
   setSelectedValueAndIdOfOption,
-  setSelectedValues
+  setSelectedValues,
+  setQuestionList
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;
