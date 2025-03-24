@@ -1,3 +1,34 @@
+.required {
+    color: red;
+}
+
+.textField{
+    border-radius: 8px;
+}
+
+.closeButton{
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: flex-end !important;
+    position: absolute !important;
+    right: 0.5rem !important;
+    top: 0.5rem !important;
+}
+
+.dialogContent{
+    padding: 2rem !important;
+}
+
+.inputHeader{
+    margin-top: 1rem !important;
+}
+
+.dropDown{
+    border-radius: 8px !important;
+    margin-bottom: 1rem !important;
+}
+
 .modalCreateClientbutton {
     min-height: 40px !important;
+    margin-top: 1rem !important;
 }

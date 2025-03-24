@@ -50,13 +50,13 @@ const AddNewClient = () => {
         <IconButton
           aria-label="close"
           onClick={() => dispatch(closeAddNewClientModal())}
-          sx={{ position: "absolute", right: 8, top: 8 }}
+          className={styles.closeButton}
         >
           <CloseIcon />
         </IconButton>
-        <DialogContent dividers sx={{ padding: 5 }}>
-          <Typography variant="subtitle1" gutterBottom>
-            1. Client Name <span style={{ color: "red" }}>*</span>
+        <DialogContent dividers className={styles.dialogContent}>
+          <Typography >
+            1. Client Name <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -64,11 +64,11 @@ const AddNewClient = () => {
             margin="dense"
             value={clientName}
             onChange={(e) => setClientName(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            2. Client Email <span style={{ color: "red" }}>*</span>
+          <Typography className={styles.inputHeader} >
+            2. Client Email <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -76,11 +76,11 @@ const AddNewClient = () => {
             margin="dense"
             value={email}
             onChange={(e) => setemail(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            3. Client Location <span style={{ color: "red" }}>*</span>
+          <Typography className={styles.inputHeader} >
+            3. Client Location <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -88,10 +88,10 @@ const AddNewClient = () => {
             margin="dense"
             value={location}
             onChange={(e) => setlocation(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            3. Client Address <span style={{ color: "red" }}>*</span>
+          <Typography className={styles.inputHeader} >
+            3. Client Address <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -99,12 +99,12 @@ const AddNewClient = () => {
             margin="dense"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
+          <Typography className={styles.inputHeader} >
             5. Select categories from each{" "}
-            <span style={{ color: "red" }}>*</span>
+            <span className={styles.required}>*</span>
           </Typography>
           <div
             style={{
@@ -120,12 +120,12 @@ const AddNewClient = () => {
               title="Status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              sx={{ borderRadius: "8px", marginBottom: "1rem" }}
+              className={styles.dropdown}
             />
           </div>
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            6. Client onboard date <span style={{ color: "red" }}>*</span>
+          <Typography className={styles.inputHeader} >
+            6. Client onboard date <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -133,7 +133,7 @@ const AddNewClient = () => {
             margin="dense"
             value={onboardDate ? onboardDate.toISOString().split("T")[0] : ""}
             onChange={(e) => setOnboardDate(new Date(e.target.value))}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
           <PrimaryButton
             className={styles.modalCreateClientbutton}
