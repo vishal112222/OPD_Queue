@@ -9,7 +9,7 @@ import {
   Box,
 } from "@mui/material";
 import { MoreVert as MoreVertIcon } from "@mui/icons-material";
-
+import styles from "../QstnrAdmin.module.css";
 const QstnrGridView = () => {
   const rows = [
     {
@@ -72,23 +72,9 @@ const QstnrGridView = () => {
     <Grid container spacing={2} sx={{ mt: 2 }}>
       {rows.map((row, index) => (
         <Grid item xs={12} sm={6} md={3} key={index}>
-          <Card
-            sx={{
-              borderRadius: "8px",
-              boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-              backgroundColor: "#fff",
-              height: "100%",
-            }}
-          >
+          <Card className={styles.qstnrCardView}>
             <CardContent>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 3,
-                  mb: 2,
-                }}
-              >
+              <Box className={styles.qstnrCardViewContent}>
                 <Typography variant="h2">{row.icon}</Typography>
                 <Typography
                   variant="h6"
@@ -99,13 +85,7 @@ const QstnrGridView = () => {
               </Box>
               <Typography
                 variant="body2"
-                sx={{
-                  backgroundColor: "#e0f7ff",
-                  color: "#007bff",
-                  borderRadius: "16px",
-                  padding: "2px 8px",
-                  fontSize: "0.75rem",
-                }}
+                className={styles.qstnrCardComplianceTitle}
               >
                 {row.compliance}
               </Typography>

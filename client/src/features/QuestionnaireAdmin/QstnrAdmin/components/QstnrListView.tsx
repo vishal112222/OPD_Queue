@@ -4,6 +4,7 @@ import ToggleSwitch from "../../../../common/ui/ToggleSwitch";
 import { EnhancedTable } from "../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../common/ui/Pagination";
 import { useQstnrAdmin } from "../useQstnrAdmin";
+import styles from "../QstnrAdmin.module.css";
 // import { deleteQuestionnaire } from "../../../../api/qstnr";
 const QstnrListView = () => {
   const {
@@ -14,7 +15,6 @@ const QstnrListView = () => {
     selectedRows,
     setSelectedRows,
   } = useQstnrAdmin();
-  console.log("data>>>>>>>>>>>>", data);
   const rowsPerPage = 5;
   const totalPages = Math.ceil(data?.length / rowsPerPage);
 
@@ -83,7 +83,7 @@ const QstnrListView = () => {
   ];
 
   return (
-    <div style={{ marginTop: "20px" }}>
+    <div className={styles.qstnrListViewContainer}>
       <EnhancedTable
         columns={columns}
         data={currentPageData}

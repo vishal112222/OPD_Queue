@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addQuestion, setSelectedValues, updateQuestion, clearQuestions } from "../../../redux/qstnrQuestion";
+import { addQuestion, setSelectedValues, updateQuestion, clearQuestions, selectQuestion, resetQuestionTypeValue } from "../../../redux/qstnrQuestion";
 import { RootState } from "../../../redux/store";
 import {
   clearSelectedQuestion,
@@ -24,26 +24,60 @@ import useAxios from "../../../api/useAxios";
 const useBuildQstnr = () => {
   const axiosInstance = useAxios();
   const dispatch = useDispatch();
-  const [additionalConditions, setAdditionalConditions] = useState<AdditionalCondition[]>([]);
+
   const selectedQuestion = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedQuestion
   ) as Question | null;
   const qstnrId = useSelector(
     (state: RootState) => state.qstnr.qstnr?.questionnaireId
   );
+  const questionList = useSelector(
+    (state: RootState) => state.qstnrQuestion.questions
+  );
+  const questionType = useSelector(
+    (state: RootState) => state.qstnrQuestion.type
+  );
+ 
+  const selectedOperator = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedOperator
+  );
+  const selectedNextQuestion = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedNextQuestion
+  );
+  const selectedOperation = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedOperation
+  );
+  const selectedValue = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedValue
+  );
+  const selectedValueId = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedValueId
+  );
+  const selectedValues = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedValues
+  );
+
+  const [additionalConditions, setAdditionalConditions] = useState<AdditionalCondition[]>([]);
   const [question, setQuestion] = useState<string>("");
   const [options, setOptions] = useState<string[]>([""]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [rules, setRules] = useState<BranchingLogic[]>([]);
   const [rulesForFormBranching, setForFormBranching] = useState<FormBranchingLogic[]>([]);
- 
- 
+  const [multipleSelection, setMultipleSelection] = useState(false);
+  const [isLogicOpen, setIsLogicOpen] = useState(false);
+  const selectQstn = (_id: string) => {
+     dispatch(selectQuestion(_id));
+     dispatch(resetQuestionTypeValue());
+   };
+  const handleMultipleSelectionChange = (event: {
+    target: { checked: boolean | ((prevState: boolean) => boolean) };
+  }) => {
+    setMultipleSelection(event.target.checked);
+  };
  
   const getQuestions = useCallback(async () => {
     try {
       if (!qstnrId) return;
-      
-      // Clear existing questions before fetching new ones
       dispatch(clearQuestions());
       
       const response = await getQstnrQuestions(qstnrId, axiosInstance);
@@ -55,7 +89,6 @@ const useBuildQstnr = () => {
         isSaved: true,
         id: index,
       }));
-      console.log("uniqueQuestionsArray>>>>>>>>>", updatedArray)
       
       // Create a Map to track unique questions by _id
       const uniqueQuestions = new Map();
@@ -82,7 +115,6 @@ const useBuildQstnr = () => {
     if (qstnrId) {
       getQuestions();
     }
-    
     // Cleanup function to clear questions when component unmounts
     return () => {
       dispatch(clearQuestions());
@@ -96,9 +128,7 @@ const useBuildQstnr = () => {
       setForFormBranching([]);
  
       if (selectedQuestion.branchingLogic?.length) {
-        console.log('Processing branching logic:', selectedQuestion.branchingLogic);
-        
-        // Store branching logic rules
+       // Store branching logic rules
         setRules(selectedQuestion.branchingLogic);
  
         const formRules = selectedQuestion.branchingLogic.map(rule => ({
@@ -115,8 +145,6 @@ const useBuildQstnr = () => {
           })),
           next: rule.next,
         }));
- 
-        console.log('Setting form rules:', formRules);
         setForFormBranching(formRules);
       }
  
@@ -141,31 +169,7 @@ const useBuildQstnr = () => {
     }
   }, [selectedQuestion, dispatch]);
  
-  const questionList = useSelector(
-    (state: RootState) => state.qstnrQuestion.questions
-  );
-  const questionType = useSelector(
-    (state: RootState) => state.qstnrQuestion.type
-  );
- 
-  const selectedOperator = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedOperator
-  );
-  const selectedNextQuestion = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedNextQuestion
-  );
-  const selectedOperation = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedOperation
-  );
-  const selectedValue = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedValue
-  );
-  const selectedValueId = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedValueId
-  );
-  const selectedValues = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedValues
-  );
+
  
   const handleValueChange = (event: { target: { value: string | string[] } }) => {
     const value = event.target.value;
@@ -536,6 +540,12 @@ const useBuildQstnr = () => {
     handleConditionValueChange,
     setAdditionalConditions,
     getQuestions,
+    multipleSelection,
+    setMultipleSelection,
+    isLogicOpen,
+    setIsLogicOpen,
+    handleMultipleSelectionChange,
+    selectQstn
   };
 };
  
