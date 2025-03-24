@@ -99,7 +99,6 @@ const useBuildQstnr = () => {
           uniqueQuestions.set(obj._id, obj);
         }
       });
-      
       // Convert Map values to array and dispatch all questions at once
       const uniqueQuestionsArray = Array.from(uniqueQuestions.values());
       uniqueQuestionsArray.forEach(question => {
