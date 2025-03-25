@@ -51,7 +51,7 @@ export const fetchClients = createAsyncThunk<Client[], AxiosInstance>(
         const response = await getClients(axiosInstance);
         console.log("API Response:", response);
         // Ensure we're returning an array
-        return Array.isArray(response.clients) ? response.clients : [];
+        return Array.isArray(response) ? response : [];
       } catch (error) {
         if (error instanceof Error) {
           return rejectWithValue(error.message);
