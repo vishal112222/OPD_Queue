@@ -1,17 +1,15 @@
 import {
   Box,
   Card,
-  CardActions,
-  CardContent,
   Grid,
   IconButton,
   Menu,
   MenuItem,
-  Switch,
   Typography,
   CircularProgress,
+  Divider,
 } from "@mui/material";
-import { MoreVert as MoreVertIcon, Edit, Delete } from "@mui/icons-material";
+import { MoreHoriz, Edit, Delete } from "@mui/icons-material";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "../../../redux/store";
@@ -28,6 +26,7 @@ import useAxios from "../../../api/useAxios";
 import { Client } from "../../../redux/clientManagementSlice";
 import useClientManagementGridView from "../hooks/useClientManagementGridView";
 import style from "../styles/ClientManagement.module.css";
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 
 const ClientManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -94,36 +93,34 @@ const ClientManagementGridView = () => {
       {filteredClients.map((client: Client) => (
         <Grid item xs={12} sm={6} md={3} key={client.clientId}>
           <Card className={style.gridCard}>
-            <CardContent>
-              <Box className={style.cardContentContainer}>
+            <div className={style.cardHeaderContainer}>
+              <div className={style.cardContentContainer}>
+                <AccountBalanceIcon/>
                 <Typography variant="h2">{client.clientName}</Typography>
-              </Box>
-              <Typography variant="body2" className={style.emailText}>
-                {client.email}
-              </Typography>
-              <Box className={style.date}>
-                <Typography variant="body2">
-                  Onboard Date:{" "}
+              </div>
+              <Divider />
+              <Box className={style.data}>
+                <Typography variant="body1">
+                  Onboard Date {" "}
                   {new Date(client.onboardDate).toLocaleDateString()}
                 </Typography>
               </Box>
-              <Typography variant="body2">Status: {client.status}</Typography>
-            </CardContent>
-            <CardActions className={style.cardActions}>
-              <Switch
-                checked={client.status === "Active"}
-                sx={{
-                  "& .MuiSwitch-switchBase.Mui-checked": { color: "green" },
-                  "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                    backgroundColor: "green",
-                  },
-                  
-                }}
-              />
+              <Box className={style.data}>
+                <Typography variant="body1">
+                Client Email {" "}{client.email}
+                </Typography>
+              </Box>
+              
+             </div>
+             <Divider />
+            <div className={style.cardActions}>
+            <div className={client.status === "Active" ? style.activeStatusGrid : style.inactiveStatusGrid}>
+            {client.status === "Active" ? "Active" : "Inactive"}
+          </div>
               <IconButton onClick={(event) => handleMenuOpen(event, client)}>
-                <MoreVertIcon />
+                <MoreHoriz />
               </IconButton>
-            </CardActions>
+            </div>
           </Card>
         </Grid>
       ))}

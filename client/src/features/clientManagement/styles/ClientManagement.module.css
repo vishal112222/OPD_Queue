@@ -196,58 +196,102 @@
   margin-top: 2rem;
 }
 
-.gridCard{
-    border-radius: 8px;
-    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
-    background-color: #fff;
-    height: 100%;
+.gridCard {
+  border-radius: 8px;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  height: 100%;
 }
 
-.cardContentContainer{
-    display:flex;
-    align-items: center;
-    gap:0.5rem;
-    margin-bottom: 0.5rem;
+.cardContentContainer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 1rem;
 }
 
-.emailText{
-    display: inline-block;
-    background-color: #e0f7ff;
-    color: #007bff;
-    border-radius: 16px;
-    padding: 0.3rem 0.5rem;
-    font-size: 0.8rem;
+.emailText {
+  display: inline-block;
+  background-color: #e0f7ff;
+  color: #007bff;
+  border-radius: 16px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
 }
 
-.date{
-    margin-top: 1rem;
+.data {
+  padding:0.5rem 1rem ;
 }
 
-.cardActions{
-    display:'flex';
-    justify-content: space-between;
+.cardActions {
+  display: flex;
+  padding: 0.5rem 0.2rem;  
+  justify-content: flex-end;
+  align-items: center;
 }
 
-.edit{
-    margin-right: 0.5rem;
+.tableIcon {
+  margin-right: 0.5rem;
+  color: #afafaf;
 }
 
-.delete{
-    margin-right: 0.5rem;
-    color:red;
+.edit {
+  margin-right: 0.5rem;
+  color: #afafaf;
+}
+
+.delete {
+  margin-right: 0.5rem;
+  color: red;
+}
+
+.statusContainer{
+  margin-top: 1rem;
+}
+
+.activeStatusGrid {
+  display: inline-block;
+  background-color: #eafff3;
+  color: #207d48;
+  border-radius: 25px;
+  padding: 0.4rem 2rem;
+}
+
+.inactiveStatusGrid {
+  display: inline-block;
+  background-color: #f6f6f6;
+  color: #828282;
+  border-radius: 25px;
+  padding: 0.3rem 0.5rem;
 }
 
 /* ------------------- ClientManagementListView ------------------------- */
 
-.listView{
-    margin-top: 1.2rem;
+.listView {
+  margin-top: 1.2rem;
 }
 
+.activeStatus {
+  display: inline-block;
+  background-color: #eafff3;
+  color: #207d48;
+  border-radius: 25px;
+  padding: 0.4rem 2rem;
+}
+
+.inactiveStatus {
+  display: inline-block;
+  background-color: #f6f6f6;
+  color: #828282;
+  border-radius: 25px;
+  padding: 0.4rem 2rem;
+}
 
 /* ----------------------EditClient----------------------------- */
-.closeIcon{
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    cursor: pointer;
+.closeIcon {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  cursor: pointer;
 }

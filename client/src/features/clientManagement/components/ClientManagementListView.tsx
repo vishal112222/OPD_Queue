@@ -81,20 +81,9 @@ const ClientMangementListView: React.FC = () => {
       key: "status",
       header: "Status",
       render: (_: number, row: Client) => (
-        <Tooltip title={row.status}>
-          <Switch
-            checked={row.status === "Active"}
-            // disabled
-            sx={{
-              "& .MuiSwitch-switchBase.Mui-checked": {
-                color: "green", // Thumb color when active
-              },
-              "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                backgroundColor: "green", // Track color when active
-              },
-            }}
-          />
-        </Tooltip>
+          <div className={row.status === "Active" ? style.activeStatus : style.inactiveStatus}>
+            {row.status === "Active" ? "Active" : "Inactive"}
+          </div>
       ),
     },
     {
@@ -103,14 +92,14 @@ const ClientMangementListView: React.FC = () => {
       render: (_: number, row: Client) => (
         <>
           <IconButton onClick={() => {}}>
-            <Edit />
+            <Edit className={style.tableIcon}/>
           </IconButton>
           <IconButton
             onClick={() => {
               handleDeleteClient(row.clientId);
             }}
           >
-            <Delete className={style.delete} />
+            <Delete className={style.tableIcon} />
           </IconButton>
         </>
       ),
