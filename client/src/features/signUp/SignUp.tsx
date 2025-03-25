@@ -1,15 +1,13 @@
-import { useDispatch } from "react-redux";
 import Typography from "@mui/material/Typography";
 import useSignup from "./useSignup";
-import { generateCaptcha } from "../../redux/signupSlice";
 import Progressbar from "../../common/component/ProgressBar";
 import TextInput from "../../common/ui/TextInput";
 import PrimaryButton from "../../common/ui/PrimaryButton";
 import logo from "../../common/assets/logo.png";
 import styles from "./styles/Signup.module.css";
+import ReplayIcon from '@mui/icons-material/Replay';
 
 const Signup = () => {
-  const dispatch = useDispatch();
   const {
     formData,
     validation,
@@ -17,6 +15,7 @@ const Signup = () => {
     handleChange,
     handleSubmit,
     activeStep,
+    handleCaptchaRefresh
   } = useSignup();
 
   return (
@@ -171,9 +170,10 @@ const Signup = () => {
 
                 <button
                   type="button"
-                  onClick={() => dispatch(generateCaptcha())}
+                  onClick={handleCaptchaRefresh}
+                  className={styles.refreshCaptcha}
                 >
-                  ⟳
+                  <ReplayIcon sx={{ fontSize: "medium" }} />
                 </button>
               </div>
               {!validation.captcha && (

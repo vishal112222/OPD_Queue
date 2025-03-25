@@ -22,6 +22,7 @@ interface SignupState {
     password: string;
     repeatPassword: string;
     tenantPhone: number;
+    status: string;
     tenantPhoneCountryCode: number;
     captcha: string;
     user: User;
@@ -54,6 +55,7 @@ const initialState: SignupState = {
     tenantPhone: 0,
     tenantPhoneCountryCode: 91,
     captcha: "",
+    status: "Active",
     user: {
       tenantEmail: "",
       password: "",
@@ -97,7 +99,7 @@ export const signupUser = createAsyncThunk<SignupResponse, SignupThunkArg, { sta
       password: formData.password,
       tenantPhone: Number(formData.tenantPhone),
       tenantPhoneCountryCode: Number(formData.tenantPhoneCountryCode),
-      status: "inActive",
+      status: "Active",
     };
  
     try {

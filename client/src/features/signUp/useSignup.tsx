@@ -15,6 +15,7 @@ const useSignup = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const axiosInstance = useAxios();
+  const handleCaptchaRefresh = () => dispatch(generateCaptcha());
  
   const {
     formData,
@@ -25,7 +26,7 @@ const useSignup = () => {
     activeStep,
     loading,
     error,
-  } = useSelector((state: RootState) => state.signup);
+  } = useSelector((state: RootState) => state.signup as RootState["signup"]);
  
   useEffect(() => {
     dispatch(generateCaptcha());
@@ -43,8 +44,8 @@ const useSignup = () => {
   const handleRepeatPasswordVisibility = () =>
     dispatch(toggleRepeatPasswordVisibility());
  
-  const handleCaptchaRefresh = () => dispatch(generateCaptcha());
- 
+
+  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
  
