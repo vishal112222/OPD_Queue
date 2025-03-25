@@ -103,8 +103,8 @@ export class QuestionnaireService extends BaseService {
             ? incoming.alwaysGoTo.toString()
             : undefined,
           setting: incoming.setting ?? {},
-          branchingLogic: incoming.branchingLogic ?? {},
-          formBranchingLogic: incoming.formBranchingLogic ?? {},
+          branchingLogic: incoming.branchingLogic ?? [],
+          formBranchingLogic: incoming.formBranchingLogic ?? [],
         });
       }
     }

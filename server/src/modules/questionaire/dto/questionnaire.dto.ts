@@ -54,10 +54,10 @@ export class QuestionDto {
     setting?: Record<string, unknown>;
   
     @IsOptional()
-    branchingLogic?: Record<string, unknown>;
+    branchingLogic?: Record<string, unknown> | Record<string, unknown>[];
   
     @IsOptional()
-    formBranchingLogic?: Record<string, unknown>;
+    formBranchingLogic?: Record<string, unknown> | Record<string, unknown>[];
 
 
 }
