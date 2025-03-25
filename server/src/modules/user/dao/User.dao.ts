@@ -76,7 +76,7 @@ export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
   }
 
   async findByEmail(email: string, options?: QueryOptions): Promise<UserDTO | null> {
-    return this.findOne({ email }, options);
+    return this.findOneWithoutTenantFilter({ email }, options);
   }
 
   async validateCredentials(email: string, password: string): Promise<UserDTO | null> {
