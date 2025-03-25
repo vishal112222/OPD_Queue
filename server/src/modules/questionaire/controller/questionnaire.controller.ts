@@ -4,7 +4,6 @@ import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard, Permissions } from "src/core/guards/permissions.guards";
 import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
 import { QstnrQueryOptions } from "../Query Interface/QstnrQuery.interface";
-import { Questionnaire } from "../model/questionnaire.model";
 
 @Controller("questionnaires")
 export class QuestionnaireController {
@@ -85,5 +84,4 @@ export class QuestionnaireController {
   const question = await this.questionnaireService.evaluate(id, body.nextQuestionId);
   return { data: question };
 }
-
 }

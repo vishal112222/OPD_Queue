@@ -16,7 +16,6 @@ export class QuestionnaireService extends BaseService {
   }
 
   async createQuestionnaire(createQuestionnaireDto: CreateQuestionnaireDto): Promise<CreateQuestionnaireDto> {
-    // Directly call the DAO create method, which returns the DTO.
     return await this.questionnaireDao.create(createQuestionnaireDto);
   }
 
@@ -79,14 +78,12 @@ export class QuestionnaireService extends BaseService {
       const index = updatedQuestions.findIndex(q => q._id === incoming._id);
   
       if (index >= 0) {
-        // Update existing question (e.g. update branching logic)
         updatedQuestions[index] = {
           ...updatedQuestions[index],
           ...incoming,
-          _id: updatedQuestions[index]._id, // Ensure ID doesn't get overwritten
+          _id: updatedQuestions[index]._id,
         };
       } else {
-        // Add new question
         updatedQuestions.push({
           _id: incoming._id && Types.ObjectId.isValid(incoming._id)
             ? incoming._id.toString()
@@ -106,8 +103,8 @@ export class QuestionnaireService extends BaseService {
             ? incoming.alwaysGoTo.toString()
             : undefined,
           setting: incoming.setting ?? {},
-          branchingLogic: incoming.branchingLogic ?? [],
-          formBranchingLogic: incoming.formBranchingLogic ?? [],
+          branchingLogic: incoming.branchingLogic ?? {},
+          formBranchingLogic: incoming.formBranchingLogic ?? {},
         });
       }
     }
