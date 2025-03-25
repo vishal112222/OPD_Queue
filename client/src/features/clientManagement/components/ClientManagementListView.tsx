@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import { useDispatch, useSelector } from "react-redux";
 import { Delete, Edit } from "@mui/icons-material";
-import { IconButton, Switch, Tooltip } from "@mui/material";
+import { IconButton} from "@mui/material";
 import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
 import {
@@ -18,17 +18,7 @@ import DeleteClientModal from "./DeleteClientModal";
 import { RootState, AppDispatch } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
 import style from "../styles/ClientManagement.module.css";
-
-
-interface Client {
-  clientId: number;
-  clientName: string;
-  onboardDate: string;
-  location: string;
-  email: string;
-  address: string;
-  status: string;
-}
+import { Client } from "../../../redux/clientManagementSlice";  
 
 const ClientMangementListView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();

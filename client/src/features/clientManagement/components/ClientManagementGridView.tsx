@@ -31,7 +31,6 @@ import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 const ClientManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
-
   const error = useSelector((state: RootState) => state.clientManagement.error);
   const {
     handleMenuClose,

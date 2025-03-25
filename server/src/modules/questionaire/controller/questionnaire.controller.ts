@@ -1,10 +1,9 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards } from "@nestjs/common";
 import { QuestionnaireService } from "../services/questionnaire.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard, Permissions } from "src/core/guards/permissions.guards";
 import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
-import { QstnrQueryOptions } from "src/core/database/query-options.interface";
-import { Questionnaire } from "../model/questionnaire.model";
+import { QstnrQueryOptions } from "../Query Interface/QstnrQuery.interface";
 
 @Controller("questionnaires")
 export class QuestionnaireController {
@@ -48,16 +47,6 @@ export class QuestionnaireController {
   }
 
   @Permissions("Questionnaire")
-  @Post("add-questions/:id")
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async addQuestions(
-    @Param("id") id: string,
-    @Body() questions: Partial<QuestionDto>[]
-  ): Promise<CreateQuestionnaireDto> {
-    return await this.questionnaireService.addQuestions(id, questions);
-  }
-
-  @Permissions("Questionnaire")
   @Post("duplicate/:id")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async duplicateQuestionnaire(
@@ -74,4 +63,25 @@ export class QuestionnaireController {
   ): Promise<CreateQuestionnaireDto> {
     return await this.questionnaireService.getQuestionnaireById(id);
   }
+
+  @Permissions("Questionnaire")
+  @Post(":id/questions")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async upsertQuestions(
+    @Param("id") id: string,
+    @Body() questions: Partial<QuestionDto>[]
+  ): Promise<CreateQuestionnaireDto> {
+    return await this.questionnaireService.upsertQuestions(id, questions);
+  }
+
+  @Permissions("Questionnaire")
+  @Post(':id/evaluate')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async evaluateQuestionnaire(
+    @Param('id') id: string,
+    @Body() body: { responses: Record<string, string[]>; nextQuestionId: string }
+  ) {
+  const question = await this.questionnaireService.evaluate(id, body.nextQuestionId);
+  return { data: question };
+}
 }

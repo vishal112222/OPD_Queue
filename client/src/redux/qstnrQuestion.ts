@@ -1,4 +1,6 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createQstn, getQstnrQuestions } from "../api/qstnr";
+import { AxiosInstance } from "axios";
 
 export interface Choice {
   _id?: string;
@@ -100,6 +102,8 @@ interface BuildQstnrState {
   selectedValue?: string;
   selectedValueId?: string;
   selectedValues: Choice[];
+  loading: boolean;
+  error: string | null;
 }
 
 const initialState: BuildQstnrState = {
@@ -112,16 +116,53 @@ const initialState: BuildQstnrState = {
   selectedValue: "",
   selectedValueId: "",
   selectedValues: [],
+  loading: false,
+  error: null,
 };
+
+// thunk functions
+export const fetchQstnrQuestionsThunk = createAsyncThunk(
+  "buildQstnr/fetchQstnrQuestionsThunk",
+  async (
+    { qstnrId, axiosInstance }: { qstnrId: string; axiosInstance: AxiosInstance }
+  ) => {
+    const questionnaireData = await getQstnrQuestions(qstnrId, axiosInstance);
+    return questionnaireData.questions; 
+  }
+);
+
+export const createQuestionThunk = createAsyncThunk(
+  "buildQstnr/createQuestionThunk",
+  async (
+    {
+      qstnrId,
+      data,
+      axiosInstance,
+    }: { qstnrId: string | undefined; data: object; axiosInstance: AxiosInstance },
+  ) => {
+    try {
+      const createdQuestion: Question = await createQstn(qstnrId, data, axiosInstance); 
+      return createdQuestion;
+    } catch (error) {
+      console.error("Failed to create question:", error);
+      throw error;
+    }
+  }
+);
 
 const QstnrQuestionSlice = createSlice({
   name: "buildQstnr",
   initialState,
   reducers: {
+    setQuestionList: (state, action: PayloadAction<Question[]>) => {
+      state.questions = action.payload;
+    },
+
+
     addQuestion: (state, action: PayloadAction<Question>) => {
       // Check if question with same _id already exists
       if (action.payload._id && state.questions.some(q => q._id === action.payload._id)) {
-        return; // Skip if duplicate found
+        return;
       }
       state.questions.push(action.payload);
     },
@@ -143,10 +184,8 @@ const QstnrQuestionSlice = createSlice({
           branchingLogic: action.payload.branchingLogic ? [...action.payload.branchingLogic] : state.questions[questionIndex].branchingLogic,
           formBranchingLogic: action.payload.formBranchingLogic ? [...action.payload.formBranchingLogic] : state.questions[questionIndex].formBranchingLogic,
         };
-
         // Update the question in the questions array
         state.questions[questionIndex] = updatedQuestion;
-
         // If this is the selected question, update it too
         if (state.selectedQuestion?._id === action.payload._id) {
           state.selectedQuestion = { ...updatedQuestion };
@@ -189,6 +228,36 @@ const QstnrQuestionSlice = createSlice({
       state.selectedQuestion = null;
     },
   },
+  extraReducers: (builder) => {
+    builder
+    .addCase(createQuestionThunk.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    })
+    .addCase(createQuestionThunk.fulfilled, (state, action) => {
+      state.loading = false;
+   console.log('Question created:', action.payload);
+    })
+    .addCase(createQuestionThunk.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.error.message || "Failed to create question";
+    });
+
+builder
+    .addCase(fetchQstnrQuestionsThunk.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    })
+    .addCase(fetchQstnrQuestionsThunk.fulfilled, (state, action) => {
+      state.loading = false;
+      state.questions = action.payload;
+    })
+    .addCase(fetchQstnrQuestionsThunk.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.error.message || "Failed to fetch questionnaire";
+    });
+  },
+
 });
 
 export const { 
@@ -203,7 +272,8 @@ export const {
   setSelectedNextQuestion,
   setSelectedOperation,
   setSelectedValueAndIdOfOption,
-  setSelectedValues
+  setSelectedValues,
+  setQuestionList
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;

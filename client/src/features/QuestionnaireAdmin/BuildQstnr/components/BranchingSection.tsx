@@ -140,8 +140,7 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
         }));
         setAdditionalConditions(additionalConditions);
       }
-    }
-    
+    }    
     handleNextQuestionChange({ target: { value: rule.next } } as React.ChangeEvent<HTMLInputElement>);
     handleOperationChange({ target: { value: rule.operation } } as React.ChangeEvent<HTMLInputElement>);
   };
@@ -150,14 +149,12 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
     if (!selectedQuestion || !selectedOperator || !selectedNextQuestion || !selectedValues.length) {
       return;
     }
-
     // Create the primary condition
     const primaryCondition = {
       questionId: selectedQuestion._id,
       operator: selectedOperator,
       value: selectedValues
     };
-
     // Create additional conditions if any
     const additionalConditionsList = additionalConditions?.map(cond => ({
       questionId: selectedQuestion._id,

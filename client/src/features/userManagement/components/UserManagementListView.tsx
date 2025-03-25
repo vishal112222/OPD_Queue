@@ -1,18 +1,16 @@
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
 import { useDispatch, useSelector } from "react-redux";
-// import { setCurrentPage, setEditingUser, deleteUser } from "../../../redux/userManagementSlice";
-// import { openEditUserModal } from "../../../redux/EditUserSlice";
+import { setCurrentPage, setEditingUser, deleteUser, fetchUsers } from "../../../redux/userManagementSlice";
+import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import { Edit, Delete } from "@mui/icons-material";
 import { IconButton, Switch, Tooltip } from "@mui/material";
-import { deleteUser, setCurrentPage, setEditingUser } from "../../../redux/userManagementSlice";
 import useAxios from "../../../api/useAxios";
 import { useEffect, useState } from "react";
-import { openEditUserModal } from "../../../redux/EditUserSlice";
+import { AppDispatch, RootState } from "../../../redux/store";
+import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
 import DeleteUserModal from "./DeleteUserModal";
-import { RootState } from "../../../redux/store";
-import { closeDeleteModal } from "../../../redux/DeleteUserModalSlice";
 
 
 interface User {
@@ -24,37 +22,24 @@ interface User {
   countryCode: 1;
   mobileNumber: 7804545454;
   __v: number;
-  // dateJoined: string;
-  // lastLogin: string;
   status: string;
 }
 
 const UserManagementListView = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const isDeleteModalOpen = useSelector((state: RootState) => state.userDeleteModal.isDeleteModalOpen);
+  const { search, status, users } = useSelector((state: RootState) => state.userManagement);
   const { totalPages, currentPage, rowsPerPage } = useUserManagementTable();
-  const isDeleteModalOpen = useSelector((state: RootState) => state.clientDeleteModal.isDeleteModalOpen);
-  const [selectedUserId] = useState<number | null>(null);
-  const [userData, setUserData] = useState<User[]>([]);
-  
-  // Fetch users data from API
-  const fetchUsers = async () => {
-    try {
-      const response = await axiosInstance.get("api/users/search", {
-        withCredentials: true,
-      });
-      console.log("Fetched Users:", response.data);
-      setUserData(response.data.users); // Store the fetched data in state
-    } catch (error) {
-      console.error("Error fetching users:", error);
-    }
-  };
+  // const [selectedUserId] = useState<number | null>(null);
+  // const userData = useSelector((state: RootState) => state.userManagement.users);
 
   useEffect(() => {
-    fetchUsers();
-  }, [axiosInstance]);
+    dispatch(fetchUsers(axiosInstance));
+  }, [dispatch, axiosInstance]);
 
-const handleEditUser = (user: User) => {
+  const handleEditUser = (user: User) => {
     console.log("Editing User: ", user);
     dispatch(setEditingUser(user));
     dispatch(openEditUserModal());
@@ -90,27 +75,22 @@ const handleEditUser = (user: User) => {
   //   }
   // };
 
-  const handleDeleteUser = async (userId: number) => {
-    if (window.confirm("Are you sure you want to delete this user?")) {
-      try {
-        const response = await axiosInstance.delete(`/api/users/deleteuser/${userId}`, {
-          withCredentials: true,
-        });
-        console.log("Delete User API response:", response.data);
+  const filteredUserData = users.filter((user) => {
+    const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = status ? user.status === status : true;
+    return matchesSearch && matchesStatus;
+  });
 
-        if (response.status === 200) {
-          dispatch(deleteUser(userId));
-          fetchUsers();
-        }
-      }
-      catch (error) {
-        console.error("Error deleting user:", error);
-      }
-      // dispatch(deleteUser(userId));
+  // Pagination logic
+  const paginatedData = filteredUserData.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
 
-    };
-  }
-
+  const handleDeleteUser = (userId: number) => {
+    setSelectedUserId(userId);
+    dispatch(openDeleteModal(true));
+  };
 
   const columns = [
     { key: "name", header: "Name" },
@@ -169,7 +149,7 @@ const handleEditUser = (user: User) => {
     <div style={{ marginTop: "20px" }}>
       <EnhancedTable
         columns={columns}
-        data={userData}
+        data={paginatedData}
         showCheckbox={true}
         idField="id"
       />
@@ -177,13 +157,14 @@ const handleEditUser = (user: User) => {
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
-        totalItems={userData.length}
+        totalItems={filteredUserData.length}
         onPageChange={(page) => dispatch(setCurrentPage(page))}
       />
       {/* Delete Modal Component */}
-      <DeleteUserModal open={isDeleteModalOpen}
+      <DeleteUserModal
+        open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        userId={selectedUserId}
+        userId={selectedUserId ?? 0}
         onDelete={() => {
           if (selectedUserId !== null) {
             dispatch(deleteUser(selectedUserId));
