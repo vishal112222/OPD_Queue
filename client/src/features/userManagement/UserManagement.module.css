@@ -62,6 +62,6 @@
 
 /* Scrollable component */
 .scrollableArea {
-    max-height: 56vh;
+    max-height: 30rem;
     overflow-y: auto;
 }

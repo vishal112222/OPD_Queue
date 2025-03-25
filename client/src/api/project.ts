@@ -3,7 +3,7 @@ import { AxiosInstance } from 'axios';
 export const getProjects= async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.get('/api/project/all-project', { withCredentials: true });
-        return response.data;
+        return response.data.projects;
     } catch (error) {
         console.error('Error fetching project:', error);
         throw error;

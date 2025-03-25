@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { AxiosInstance } from "axios";
+import { getUsers } from "../api/user";
 
 interface User {
     id: number;
@@ -48,14 +49,12 @@ const initialState: UserFilter = {
 };
 
 // Async thunk to fetch users from the API
-export const fetchUsers = createAsyncThunk<User[]>(
+export const fetchUsers = createAsyncThunk<User[], AxiosInstance>(
     "userManagement/fetchUsers",
-    async (_, { rejectWithValue }) => {
+    async (axiosInstance, { rejectWithValue }) => {
         try {
-            const response = await axios.get("http://localhost:8000/api/users/search", {
-                withCredentials: true,
-            });
-            return response.data;
+            const response = await getUsers(axiosInstance);
+            return response;
         } catch (error) {
             if (error instanceof Error) {
                 return rejectWithValue(error.message);
