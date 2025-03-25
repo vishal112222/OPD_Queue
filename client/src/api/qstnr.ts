@@ -2,15 +2,10 @@ import { AxiosInstance } from "axios";
 import dayjs from "dayjs";
 import { QstnrFilters } from "../redux/qstnrFilterSlice";
 
-
-
-// const axiosInstance = axios.create({
-//   // baseURL: "http://localhost:8000/api", // Replace with your actual API base URL
-// });
 export const createQstn = async (qstnrId: string | undefined, data: object, axiosInstance: AxiosInstance) => {
   try {
     console.log("Creating questionnaire with data:", data);
-    const response = await axiosInstance.post(`/api/questionnaires/add-questions/${qstnrId}`, data, {withCredentials: true});
+    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/questions`, data, {withCredentials: true});
     return response.data;
   } catch (error) {
     console.error("Error creating questionnaire:", error);
@@ -34,7 +29,7 @@ export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: Ax
       queryParams.append("createdEndDate", dayjs(filters.datePublished).endOf("day").toISOString());
     }
 
-    console.log("Query Params:", queryParams.toString()); // For debugging
+    console.log("Query Params:", queryParams.toString());
 
     const response = await axiosInstance.get(`/api/questionnaires/all-questionnaire`,{withCredentials: true});
     return response.data;
@@ -60,6 +55,15 @@ export const getQstnrQuestions = async (qstnrId: string, axiosInstance: AxiosIns
     return response.data;
   } catch (error) {
     console.error("Error fetching questionnaire:", error);
+    throw error;
+  }
+}
+export const evaluateQstn = async (qstnrId: string, payload: object, axiosInstance: AxiosInstance) => {
+  try {
+    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/evaluate`, payload, {withCredentials: true});
+    return response.data;
+  } catch (error) {
+    console.error("Error evaluating questionnaire:", error);
     throw error;
   }
 }

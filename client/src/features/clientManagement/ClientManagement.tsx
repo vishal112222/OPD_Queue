@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "./ClientManagement.module.css";
+import styles from "./styles/ClientManagement.module.css";
 import ClientManagementHeader from "./components/ClientManagementHeader";
 import ClientFilter from "./components/ClientFilter";
 import ClientManagementGridView from "./components/ClientManagementGridView";

@@ -5,7 +5,6 @@ import { CreateQuestionnaireDto, AddQuestionsDto, QuestionDto } from '../dto/que
 import { Connection, Types } from 'mongoose';
 import { InjectConnection } from '@nestjs/mongoose';
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from 'src/core/database/query-options.interface';
-import { QuestionType } from '../model/Question.type';
 
 @Injectable()
 export class QuestionnaireService extends BaseService {
@@ -17,7 +16,6 @@ export class QuestionnaireService extends BaseService {
   }
 
   async createQuestionnaire(createQuestionnaireDto: CreateQuestionnaireDto): Promise<CreateQuestionnaireDto> {
-    // Directly call the DAO create method, which returns the DTO.
     return await this.questionnaireDao.create(createQuestionnaireDto);
   }
 
@@ -65,26 +63,67 @@ export class QuestionnaireService extends BaseService {
     return await this.questionnaireDao.create(duplicateDto);
   }
 
-  async addQuestions(id: string, questions: Partial<QuestionDto>[]): Promise<CreateQuestionnaireDto> {
-    const existingDto = await this.getQuestionnaireById(id);
+  async upsertQuestions(
+    id: string,
+    questions: Partial<QuestionDto>[]
+  ): Promise<CreateQuestionnaireDto> {
+    const existingDto = await this.questionnaireDao.findById(id);
+    if (!existingDto) {
+      throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
+    }
   
-    const newQuestions: QuestionDto[] = questions.map(q => ({
-      _id: new Types.ObjectId().toString(),
-      questionnaireId: id,
-      type: q.type ?? QuestionType.MULTIPLE_CHOICE, // Ensure 'type' is always set
-      text: q.text ?? "No text provided",
-      choices: q.choices?.map(choice => ({ value: choice.value })) ?? [],
-      isEditing: q.isEditing ?? false,
-      isDeleted: q.isDeleted ?? false,
-      alwaysGoTo: q.alwaysGoTo ? q.alwaysGoTo.toString() : undefined,
-      setting: q.setting ?? {},
-      requirements: q.requirements ?? null,
-      subRequirements: q.subRequirements ?? null,
-      subControl: q.subControl ?? null,
-    }));
+    const updatedQuestions = [...existingDto.questions];
   
-    return await this.updateQuestionnaire(id, {
-      questions: [...existingDto.questions, ...newQuestions] as QuestionDto[],
-    });
+    for (const incoming of questions) {
+      const index = updatedQuestions.findIndex(q => q._id === incoming._id);
+  
+      if (index >= 0) {
+        updatedQuestions[index] = {
+          ...updatedQuestions[index],
+          ...incoming,
+          _id: updatedQuestions[index]._id,
+        };
+      } else {
+        updatedQuestions.push({
+          _id: incoming._id && Types.ObjectId.isValid(incoming._id)
+            ? incoming._id.toString()
+            : new Types.ObjectId().toString(),
+          questionnaireId: incoming.questionnaireId ?? id,
+          type: incoming.type,
+          text: incoming.text ?? "No text provided",
+          choices: Array.isArray(incoming.choices)
+            ? incoming.choices.map(choice => ({ value: choice.value }))
+            : [],
+          isEditing: incoming.isEditing ?? false,
+          isDeleted: incoming.isDeleted ?? false,
+          requirements: incoming.requirements ?? null,
+          subRequirements: incoming.subRequirements ?? null,
+          subControl: incoming.subControl ?? null,
+          alwaysGoTo: incoming.alwaysGoTo && Types.ObjectId.isValid(incoming.alwaysGoTo)
+            ? incoming.alwaysGoTo.toString()
+            : undefined,
+          setting: incoming.setting ?? {},
+          branchingLogic: incoming.branchingLogic ?? [],
+          formBranchingLogic: incoming.formBranchingLogic ?? [],
+        });
+      }
+    }
+  
+    return await this.questionnaireDao.update(id, { questions: updatedQuestions });
   }
+
+  async evaluate(questionnaireId: string, nextQuestionId: string): Promise<QuestionDto | null> {
+    const questionnaire = await this.questionnaireDao.findById(questionnaireId);
+    if (!questionnaire) {
+      throw new NotFoundException(`Questionnaire with ID "${questionnaireId}" not found`);
+    }
+  
+    const nextQuestion = questionnaire.questions.find(q => q._id === nextQuestionId);
+    if (!nextQuestion) {
+      throw new NotFoundException(`Question with ID "${nextQuestionId}" not found`);
+    }
+  
+    return nextQuestion;
+  }
+  
 }

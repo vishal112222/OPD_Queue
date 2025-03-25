@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import { useDispatch, useSelector } from "react-redux";
 import { Delete, Edit } from "@mui/icons-material";
-import { IconButton, Switch, Tooltip } from "@mui/material";
+import { IconButton} from "@mui/material";
 import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
 import {
@@ -17,16 +17,8 @@ import {
 import DeleteClientModal from "./DeleteClientModal";
 import { RootState, AppDispatch } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
-
-interface Client {
-  clientId: number;
-  clientName: string;
-  onboardDate: string;
-  location: string;
-  email: string;
-  address: string;
-  status: string;
-}
+import style from "../styles/ClientManagement.module.css";
+import { Client } from "../../../redux/clientManagementSlice";  
 
 const ClientMangementListView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -79,20 +71,9 @@ const ClientMangementListView: React.FC = () => {
       key: "status",
       header: "Status",
       render: (_: number, row: Client) => (
-        <Tooltip title={row.status}>
-          <Switch
-            checked={row.status === "Active"}
-            // disabled
-            sx={{
-              "& .MuiSwitch-switchBase.Mui-checked": {
-                color: "green", // Thumb color when active
-              },
-              "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                backgroundColor: "green", // Track color when active
-              },
-            }}
-          />
-        </Tooltip>
+          <div className={row.status === "Active" ? style.activeStatus : style.inactiveStatus}>
+            {row.status === "Active" ? "Active" : "Inactive"}
+          </div>
       ),
     },
     {
@@ -101,14 +82,14 @@ const ClientMangementListView: React.FC = () => {
       render: (_: number, row: Client) => (
         <>
           <IconButton onClick={() => {}}>
-            <Edit />
+            <Edit className={style.tableIcon}/>
           </IconButton>
           <IconButton
             onClick={() => {
               handleDeleteClient(row.clientId);
             }}
           >
-            <Delete color="error" />
+            <Delete className={style.tableIcon} />
           </IconButton>
         </>
       ),
@@ -116,7 +97,7 @@ const ClientMangementListView: React.FC = () => {
   ];
 
   return (
-    <div style={{ marginTop: "20px" }}>
+    <div className={style.listView}>
       <EnhancedTable
         columns={columns}
         data={paginatedData}

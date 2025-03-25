@@ -10,15 +10,15 @@ import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from './AddNewUser.module.css';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../../redux/store';
+import { useSelector } from 'react-redux';
+import { RootState, useAppDispatch } from '../../../redux/store';
 import useUserManagement from '../useUserManagement';
-import { addUser } from '../../../redux/userManagementSlice';
+import { addUser } from '../../../redux/AddNewUserSlice';
 import { closeAddNewUserModal } from '../../../redux/AddNewUserSlice';
 import useAxios from '../../../api/useAxios';
 
 const AddNewUser = () => {
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
     const axiosInstance = useAxios();
     const open = useSelector((state: RootState) => state.usermodal.isAddUserModalOpen);
     const { handleAddNewUserClose } = useUserManagement();
@@ -37,7 +37,7 @@ const AddNewUser = () => {
 
         const userData = {
             // id: Date.now(), // Generate a unique ID for the new user
-            username:email,
+            username: email,
             email,
             password: 'Test@123',
             roles,
@@ -45,6 +45,7 @@ const AddNewUser = () => {
             status,
             countryCode: 91,
             mobileNumber: 7894561230,
+            __v: 0
         };
 
         // dispatch(addUser(userData));
@@ -52,44 +53,21 @@ const AddNewUser = () => {
         try {
             console.log("Before the request");
             console.log("User data:", userData);
-            const response = await axiosInstance.post('/api/users/createuser', userData, {
-                withCredentials: true,
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
-            console.log("After the request", response.data);
+            dispatch(addUser({ userData, axiosInstance }));
+            console.log("Dispatch completed");
+            dispatch(closeAddNewUserModal());
+            handleAddNewUserClose();
 
-            if (response.status === 200 || response.status === 200) {
-                alert("User created successfully!");
-                dispatch(addUser(response.data));
-                dispatch(closeAddNewUserModal());
-
-                handleAddNewUserClose();
-
-                // Reset form fields
-                setName('');
-                setEmail('');
-                setRole([]);
-                setStatus('');
-                // setDescription('');
-            };
-
+            // Reset form fields
+            setName('');
+            setEmail('');
+            setRole([]);
+            setStatus('');
+            // setDescription('');
 
         } catch (error) {
-            console.log(error);
+            alert(`Failed to create client: ${error}`);
         }
-
-        dispatch(closeAddNewUserModal());
-
-        handleAddNewUserClose();
-
-        // Reset form fields
-        setName('');
-        setEmail('');
-        setRole([]);
-        setStatus('');
-        // setDescription('');
     };
 
     return (
@@ -137,19 +115,19 @@ const AddNewUser = () => {
                     </Typography>
                     <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "20px" }}>
                         <SelectDropdown
-                        isMultiple={true}
+                            isMultiple={true}
                             options={["Admin", "User", "Manager"]}
                             title="Role"
                             value={roles}
-                            onChange={(e) => {setRole(e.target.value); console.log("This is the value selected: ", e.target.value)}}
+                            onChange={(e) => { setRole(e.target.value); console.log("This is the value selected: ", e.target.value) }}
                             sx={{ borderRadius: "8px" }}
                         />
                         <SelectDropdown
-                        isMultiple={false}
+                            isMultiple={false}
                             options={["Active", "Inactive"]}
                             title="Status"
                             value={status}
-                            onChange={(e) => {setStatus(e.target.value) ; console.log("This is the value selected: ", e.target.value)}}
+                            onChange={(e) => { setStatus(e.target.value); console.log("This is the value selected: ", e.target.value) }}
                             sx={{ borderRadius: "8px" }}
                         />
                     </div>

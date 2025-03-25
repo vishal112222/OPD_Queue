@@ -5,7 +5,7 @@ import QstnrNoOfQstnList from "./components/QstnrQstnList";
 import QuestionSettings from "./components/QuestionSettings";
 import { useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { addQstnrId } from "../../../redux/qstnrSlice";
+import { addQstnrId } from "../../../redux/defineQstnrSlice";
 
 const useQuery = () => {
   return new URLSearchParams(useLocation().search);

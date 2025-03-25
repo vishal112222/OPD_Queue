@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Box,
   Typography,
@@ -16,15 +15,15 @@ import BranchingSection from "./BranchingSection";
 import useBuildQstnr from "../useBuildQstnr";
 
 const QuestionSettings = () => {
-  const { selectedQuestion, handleAlwaysGoToChange, questionList } =
-    useBuildQstnr();
-  const [multipleSelection, setMultipleSelection] = useState(false);
-  const [isLogicOpen, setIsLogicOpen] = useState(false);
-  const handleMultipleSelectionChange = (event: {
-    target: { checked: boolean | ((prevState: boolean) => boolean) };
-  }) => {
-    setMultipleSelection(event.target.checked);
-  };
+  const {
+    selectedQuestion,
+    handleAlwaysGoToChange,
+    questionList,
+    multipleSelection,
+    isLogicOpen,
+    setIsLogicOpen,
+    handleMultipleSelectionChange,
+  } = useBuildQstnr();
 
   return (
     <>

@@ -20,6 +20,7 @@ import { openEditUserModal } from "../../../redux/EditUserSlice";
 import DeleteUserModal from "./DeleteUserModal";
 import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
+import useAxios from "../../../api/useAxios";
 
 interface User {
     id: number;
@@ -34,17 +35,31 @@ interface User {
 
 const UserManagementGridView = () => {
     const dispatch = useDispatch<AppDispatch>();
-    const { currentPageData } = useUserManagementTable();
-    const isDeleteModalOpen = useSelector((state: RootState) => state.projectDeleteModal.isDeleteModalOpen);
+    const axiosInstance = useAxios();
+    const { currentPage, rowsPerPage, users } = useUserManagementTable();
+    const isDeleteModalOpen = useSelector((state: RootState) => state.userDeleteModal.isDeleteModalOpen);
     const loading = useSelector((state: RootState) => state.userManagement.loading);
     const error = useSelector((state: RootState) => state.userManagement.error);
+    const { search, status } = useSelector((state: RootState) => state.userManagement);
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
+    const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
 
     useEffect(() => {
-        dispatch(fetchUsers());
-    }, [dispatch]);
+        dispatch(fetchUsers(axiosInstance));
+    }, [dispatch, axiosInstance]);
+
+    const filteredUsers = users.filter((user) => {
+        const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
+        const matchesStatus = status ? user.status === status : true;
+        return matchesSearch && matchesStatus;
+    });
+
+    const paginatedData = filteredUsers.slice(
+        (currentPage - 1) * rowsPerPage,
+        currentPage * rowsPerPage
+    );
 
     const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, user: User) => {
         setAnchorEl(event.currentTarget);
@@ -64,11 +79,9 @@ const UserManagementGridView = () => {
         handleMenuClose();
     };
 
-    const handleDeleteUser = () => {
-        if (selectedUser) {
-            dispatch(openDeleteModal());
-            dispatch(deleteUser(selectedUser.id));
-        }
+    const handleDeleteUser = (userId: number) => {
+        setSelectedUserId(userId);
+        dispatch(openDeleteModal(true));
         handleMenuClose();
     };
 
@@ -90,7 +103,7 @@ const UserManagementGridView = () => {
 
     return (
         <Grid container spacing={2} sx={{ mt: 2 }}>
-            {currentPageData.map((user) => (
+            {paginatedData.map((user) => (
                 <Grid item xs={12} sm={6} md={3} key={user.id}>
                     <Card sx={{ borderRadius: "8px", boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)", backgroundColor: "#fff", height: "100%" }}>
                         <CardContent>
@@ -122,24 +135,22 @@ const UserManagementGridView = () => {
                 </Grid>
             ))}
 
-            {/* Menu for Actions */}
             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
                 <MenuItem onClick={handleEditUser}>
                     <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
                 </MenuItem>
-                <MenuItem onClick={handleDeleteUser}>
+                <MenuItem onClick={() => selectedUser && handleDeleteUser(selectedUser.id)}>
                     <Delete fontSize="small" sx={{ mr: 1, color: "red" }} /> Delete
                 </MenuItem>
             </Menu>
 
-            {/* Delete Modal Component */}
             <DeleteUserModal 
                 open={isDeleteModalOpen} 
-                onClose={handleMenuClose} 
-                userId={selectedUser?.id ?? null} 
+                onClose={() => dispatch(closeDeleteModal())} 
+                userId={selectedUserId ?? 0} 
                 onDelete={() => {
-                    if (selectedUser?.id) {
-                        dispatch(deleteUser(selectedUser.id));
+                    if (selectedUserId) {
+                        dispatch(deleteUser(selectedUserId));
                         dispatch(closeDeleteModal());
                     }
                 }} 

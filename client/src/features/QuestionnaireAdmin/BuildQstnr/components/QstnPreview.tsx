@@ -10,18 +10,35 @@ import {
 } from "@mui/material";
 import styles from "../BuildQstnr.module.css";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
-import { useState } from "react";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
+import {  useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../../../redux/store";
 import axios, { AxiosError } from "axios";
+import useAxios from "../../../../api/useAxios";
+import { fetchQstnrQuestionsThunk } from "../../../../redux/qstnrQuestion";
+import { evaluateQstnrThunk } from "../../../../redux/defineQstnrSlice";
+import { Question } from "../../../../redux/qstnrQuestion";
 
 const QstnPreview = () => {
+  const dispatch = useDispatch<AppDispatch>();
   const questionList = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
   );
+  console.log("questionList", questionList);
   const qstnrId = useSelector(
-    (state: RootState) => state.qstnr.qstnr?.questionnaireId
+    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
   );
+  const axiosInstance = useAxios();
+
+  useEffect(() => {
+    if (qstnrId) {
+      dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
+    }
+  }, [qstnrId, dispatch, axiosInstance]);
+  
+  useEffect(() => {
+    console.log("Fetched questionList in preview:", questionList);
+  }, [questionList]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState(questionList[0]);
@@ -209,7 +226,7 @@ const QstnPreview = () => {
                   condition
                 )}`
               );
-              break; 
+              break;
             }
           }
 
@@ -219,7 +236,7 @@ const QstnPreview = () => {
               "Rule matched! Setting next question ID to:",
               nextQuestionId
             );
-            break; 
+            break;
           }
         }
       }
@@ -228,70 +245,61 @@ const QstnPreview = () => {
         responses: { [currentQuestion._id as string]: selectedResponse },
         nextQuestionId,
       };
+  
+       const data = await dispatch(
+          evaluateQstnrThunk({
+            qstnrId: qstnrId as string,
+            payload,
+            axiosInstance,
+          })
+        );
 
-      console.log("Request Payload:", payload);
-
-      // Send response to backend
-      const response = await axios.post(
-        `http://localhost:4000/questions/${currentQuestion._id}/evaluate/${qstnrId}`,
-        payload
-      );
-
-      console.log("API Response:", response.data);
-      console.log("Next Question ID from response:", nextQuestionId);
-      console.log("Question List:", questionList);
-
-      // Try to find the next question
       let nextQuestion = null;
 
-      // First try to find by nextQuestionId if it exists
       if (nextQuestionId) {
         nextQuestion = questionList.find((q) => q._id === nextQuestionId);
-        console.log("Found next question by ID:", nextQuestion);
       }
 
-      // If no next question found by ID and we have response data, use that
-      if (!nextQuestion && response.data.data) {
-        nextQuestion = response.data.data;
-        console.log("Using next question from response:", nextQuestion);
+      if (!nextQuestion && data.payload.data) {
+        nextQuestion = data.payload.data;
       }
 
-      // If we found a next question, update the state
       if (nextQuestion) {
-        console.log("Setting next question:", nextQuestion);
+        setCurrentQuestion(nextQuestion as Question);
+
         const newIndex = questionList.findIndex(
           (q) => q._id === nextQuestion._id
         );
-        console.log("New index:", newIndex);
+        setCurrentIndex(newIndex !== -1 ? newIndex : currentIndex + 1);
 
-        setCurrentQuestion(nextQuestion);
-        setCurrentIndex(newIndex);
-
-        // Reset all input values
         setSelectedValue("");
         setSelectedValues([]);
         setTextValue("");
       } else {
-        console.log("No next question found");
+        console.warn("No next question found.");
       }
-
     } catch (error: unknown) {
       console.error("Error submitting response:", error);
       if (axios.isAxiosError(error)) {
         const axiosError = error as AxiosError;
         console.error("Error response data:", axiosError.response?.data);
-        console.error("Error response status:", axiosError.response?.status);
-        console.error("Error response headers:", axiosError.response?.headers);
       }
     }
   };
 
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
-      setCurrentQuestion(questionList[currentIndex - 1]);
-    }
-  };
+const handlePrevious = () => {
+  console.log("Previous clicked, currentIndex:", currentIndex);
+  console.log("questionList", questionList);
+  if (currentIndex > 0) {
+    const newIndex = currentIndex - 1;
+    const newQuestion = questionList[newIndex];
+    console.log("questionList", questionList);
+    console.log("newQuestion", newQuestion);
+    console.log("Setting question to index", newIndex, newQuestion);
+    setCurrentIndex(newIndex);
+    setCurrentQuestion(newQuestion);
+  }
+};
 
   return (
     <div className={styles.previewContainer}>
