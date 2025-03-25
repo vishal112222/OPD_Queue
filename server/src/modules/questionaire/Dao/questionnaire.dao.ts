@@ -45,6 +45,8 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
           subControl: q?.subControl || null,
           alwaysGoTo: q?.alwaysGoTo?.toString() || "", // Ensure alwaysGoTo exists
           setting: q?.setting || {},
+          branchingLogic: q?.branchingLogic || {},
+          formBranchingLogic: q?.formBranchingLogic || {},
         }))
       : [],
     };
@@ -99,6 +101,8 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
             ? new Types.ObjectId(q.alwaysGoTo.toString())
             : undefined,
           setting: q.setting ?? {},
+          branchingLogic: q.branchingLogic ?? {},
+          formBranchingLogic: q.formBranchingLogic ?? {},
         }));
     } else {
       modelObj.questions = [];

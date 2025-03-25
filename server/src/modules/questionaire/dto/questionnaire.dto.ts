@@ -39,26 +39,33 @@ export class QuestionDto {
     isDeleted?: boolean;
 
     @IsOptional()
-  requirements?: any;
+    requirements?: Record<string, unknown> | null;
+  
+    @IsOptional()
+    subRequirements?: Record<string, unknown> | null;
+  
+    @IsOptional()
+    subControl?: Record<string, unknown> | null;
+  
+    @IsOptional()
+    alwaysGoTo?: string | null;
+  
+    @IsOptional()
+    setting?: Record<string, unknown>;
+  
+    @IsOptional()
+    branchingLogic?: Record<string, unknown>;
+  
+    @IsOptional()
+    formBranchingLogic?: Record<string, unknown>;
 
-  @IsOptional()
-  subRequirements?: any;
-
-  @IsOptional()
-  subControl?: any;
-
-  @IsOptional()
-  alwaysGoTo?: string | null;
-
-  @IsOptional()
-  setting?: any;
 
 }
 
 export class CreateQuestionnaireDto {
     @IsOptional()
   @IsString()
-  id?: string; // Mapped from _id
+  id?: string;
 
   @IsOptional()
   _id?:string;
