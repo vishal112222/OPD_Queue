@@ -38,8 +38,8 @@ const initialState: ProjectFilter = {
     selectedRows: [],
     viewMode: "list",
     projects: [
-        { projectId: 1, name: "Project 1", description: "This is project 1", startDate: "2023-01-01", endDate: "2023-02-10", assignedUsers: ["user1", "user2"], createdBy: "admin", status: "Active" },
-        { projectId: 2, name: "Project 2", description: "This is project 2", startDate: "2023-01-01", endDate: "2023-02-10", assignedUsers: ["user1", "user2"], createdBy: "admin", status: "Active" },
+        // { projectId: 1, name: "Project 1", description: "This is project 1", startDate: "2023-01-01", endDate: "2023-02-10", assignedUsers: ["user1", "user2"], createdBy: "admin", status: "Active" },
+        // { projectId: 2, name: "Project 2", description: "This is project 2", startDate: "2023-01-01", endDate: "2023-02-10", assignedUsers: ["user1", "user2"], createdBy: "admin", status: "Active" },
     ],
     editingProject: null,
     loading: false,

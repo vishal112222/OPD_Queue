@@ -32,7 +32,7 @@ const ProjectFilter = () => {
                     onClick={() => dispatch(resetProjectFilters())}
                     className={styles.clearButton}
                 >
-                    Clear all
+                 X Clear all
                 </Button>
             </Stack>
 
