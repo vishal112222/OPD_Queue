@@ -8,7 +8,6 @@ import {
 import { useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
 import {
-  // setClientRoleFilter,
   setClientStatusFilter,
   resetFilters,
   setViewMode,
@@ -20,9 +19,7 @@ import AppsIcon from "@mui/icons-material/Apps";
 
 const ClientFilter = () => {
   const dispatch = useDispatch();
-  const {  status } = useSelector(
-    (state: RootState) => state.clientManagement
-  );
+  const { status } = useSelector((state: RootState) => state.clientManagement);
   const viewMode = useSelector(
     (state: RootState) => state.clientManagement.viewMode
   );

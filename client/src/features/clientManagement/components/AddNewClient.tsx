@@ -5,7 +5,7 @@ import {
   Typography,
   IconButton,
 } from "@mui/material";
-import styles from "./AddNewClient.module.css";
+import styles from "../styles/ClientManagement.module.css";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
@@ -37,26 +37,26 @@ const AddNewClient = () => {
 
   return (
     <div className={styles.mainContainerpopup}>
-      <Dialog
-        open={open} // Controlled by the parent
-        fullWidth
-        maxWidth="md"
-        sx={{
-          "& .MuiDialog-paper": {
-            borderRadius: "20px",
-          },
-        }}
-      >
+     <Dialog
+      open={open}
+      fullWidth
+      maxWidth="md"
+      slotProps={{
+        paper: {
+          className: styles.customPaper, // Apply custom styles
+        },
+      }}
+    >
         <IconButton
           aria-label="close"
           onClick={() => dispatch(closeAddNewClientModal())}
-          sx={{ position: "absolute", right: 8, top: 8 }}
+          className={styles.closeButton}
         >
           <CloseIcon />
         </IconButton>
-        <DialogContent dividers sx={{ padding: 5 }}>
-          <Typography variant="subtitle1" gutterBottom>
-            1. Client Name <span style={{ color: "red" }}>*</span>
+        <DialogContent dividers className={styles.dialogContent}>
+          <Typography >
+            1. Client Name <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -64,11 +64,11 @@ const AddNewClient = () => {
             margin="dense"
             value={clientName}
             onChange={(e) => setClientName(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            2. Client Email <span style={{ color: "red" }}>*</span>
+          <Typography className={styles.inputHeader} >
+            2. Client Email <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -76,11 +76,11 @@ const AddNewClient = () => {
             margin="dense"
             value={email}
             onChange={(e) => setemail(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            3. Client Location <span style={{ color: "red" }}>*</span>
+          <Typography className={styles.inputHeader} >
+            3. Client Location <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -88,10 +88,10 @@ const AddNewClient = () => {
             margin="dense"
             value={location}
             onChange={(e) => setlocation(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            3. Client Address <span style={{ color: "red" }}>*</span>
+          <Typography className={styles.inputHeader} >
+            3. Client Address <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -99,20 +99,14 @@ const AddNewClient = () => {
             margin="dense"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
+          <Typography className={styles.inputHeader} >
             5. Select categories from each{" "}
-            <span style={{ color: "red" }}>*</span>
+            <span className={styles.required}>*</span>
           </Typography>
-          <div
-            style={{
-              display: "flex",
-              gap: "10px",
-              flexWrap: "wrap",
-              marginTop: "20px",
-            }}
+          <div className={styles.dropDown}
           >
             <SelectDropdown
               isMultiple={false}
@@ -120,12 +114,12 @@ const AddNewClient = () => {
               title="Status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              sx={{ borderRadius: "8px", marginBottom: "1rem" }}
+              className={styles.dropdown}
             />
           </div>
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            6. Client onboard date <span style={{ color: "red" }}>*</span>
+          <Typography className={styles.inputHeader} >
+            6. Client onboard date <span className={styles.required}>*</span>
           </Typography>
           <TextField
             fullWidth
@@ -133,7 +127,7 @@ const AddNewClient = () => {
             margin="dense"
             value={onboardDate ? onboardDate.toISOString().split("T")[0] : ""}
             onChange={(e) => setOnboardDate(new Date(e.target.value))}
-            sx={{ borderRadius: "8px" }}
+            className={styles.textField}
           />
           <PrimaryButton
             className={styles.modalCreateClientbutton}

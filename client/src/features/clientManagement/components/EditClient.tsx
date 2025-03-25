@@ -7,6 +7,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { Dialog, IconButton, DialogContent, Typography, TextField } from '@mui/material';
 import PrimaryButton from '../../../common/ui/PrimaryButton';
 import SelectDropdown from '../../../common/ui/SelectDropdown';
+import style from '../styles/ClientManagement.module.css'
 
 const EditClient = () => {
     const dispatch = useDispatch();
@@ -52,7 +53,7 @@ const EditClient = () => {
             <IconButton
                 aria-label="close"
                 onClick={() => dispatch(closeEditClientModal())}
-                sx={{ position: "absolute", right: 8, top: 8 }}
+                className={style.closeButton}
             >
                 <CloseIcon />
             </IconButton>

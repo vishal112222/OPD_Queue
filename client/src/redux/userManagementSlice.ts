@@ -126,7 +126,7 @@ const userManagementSlice = createSlice({
                 console.log('Received users from API:', action.payload);
                 console.log('Sample user status:', action.payload[0]?.status);
                 state.loading = false;
-                state.users = action.payload;
+                state.users = Array.isArray(action.payload) ? action.payload : [];
                 state.error = null;
             })
             .addCase(fetchUsers.rejected, (state, action) => {
