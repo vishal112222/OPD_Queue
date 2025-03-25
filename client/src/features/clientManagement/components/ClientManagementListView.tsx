@@ -17,16 +17,7 @@ import {
 import DeleteClientModal from "./DeleteClientModal";
 import { RootState, AppDispatch } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
-
-interface Client {
-  clientId: number;
-  clientName: string;
-  onboardDate: string;
-  location: string;
-  email: string;
-  address: string;
-  status: string;
-}
+import { Client } from "../../../redux/clientManagementSlice";  
 
 const ClientMangementListView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();

@@ -1,18 +1,15 @@
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
 import { Card, List, ListItem, ListItemText } from "@mui/material";
 import styles from "../BuildQstnr.module.css";
-import { resetQuestionTypeValue, selectQuestion } from "../../../../redux/qstnrQuestion";
+import useBuildQstnr from "../useBuildQstnr";
 
 const QstnrNoOfQstnList = () => {
-  const dispatch = useDispatch();
   const questions = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
   );
-  const selectQstn = (_id: string) => {
-    dispatch(selectQuestion(_id));
-    dispatch(resetQuestionTypeValue());
-  };
+  const { selectQstn } = useBuildQstnr();
+
   return (
     <Card
       className={styles.listCard}

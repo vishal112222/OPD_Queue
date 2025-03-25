@@ -18,7 +18,7 @@ const QstnrHeader = () => {
     (state: RootState) => state.qstnrQuestion.selectedQuestion
   );
   const qstnrId = useSelector(
-    (state: RootState) => state.qstnr.qstnr?.questionnaireId
+    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
   );
   const deleteQstn = async () => {
     if (selectedQuestion) {

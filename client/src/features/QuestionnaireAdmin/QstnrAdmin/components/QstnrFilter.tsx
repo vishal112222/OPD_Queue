@@ -92,12 +92,6 @@ const QstnrFilter = () => {
           exclusive
           onChange={handleViewChange}
           aria-label="View Mode Toggle"
-          sx={{
-            borderRadius: "24px",
-            backgroundColor: "#f5f5f5",
-            boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-            height: "40px",
-          }}
         >
           <ToggleButton
             value="list"

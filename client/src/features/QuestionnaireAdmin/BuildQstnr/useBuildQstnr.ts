@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addQuestion, setSelectedValues, updateQuestion, clearQuestions } from "../../../redux/qstnrQuestion";
-import { RootState } from "../../../redux/store";
+import { addQuestion, setSelectedValues, updateQuestion, clearQuestions, selectQuestion, resetQuestionTypeValue, createQuestionThunk, fetchQstnrQuestionsThunk } from "../../../redux/qstnrQuestion";
+import { AppDispatch, RootState } from "../../../redux/store";
 import {
   clearSelectedQuestion,
   questionTypeValue,
@@ -18,44 +18,77 @@ import {
   FormBranchingLogic,
   Question
 } from '../../../redux/qstnrQuestion';
-import { createQstn, getQstnrQuestions } from "../../../api/qstnr";
 import useAxios from "../../../api/useAxios";
  
 const useBuildQstnr = () => {
   const axiosInstance = useAxios();
-  const dispatch = useDispatch();
-  const [additionalConditions, setAdditionalConditions] = useState<AdditionalCondition[]>([]);
+  const dispatch = useDispatch<AppDispatch>();
+
   const selectedQuestion = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedQuestion
   ) as Question | null;
   const qstnrId = useSelector(
-    (state: RootState) => state.qstnr.qstnr?.questionnaireId
+    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
   );
+  const questionList = useSelector(
+    (state: RootState) => state.qstnrQuestion.questions
+  );
+  const questionType = useSelector(
+    (state: RootState) => state.qstnrQuestion.type
+  );
+  console.log("questionList", questionList);
+  const selectedOperator = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedOperator
+  );
+  const selectedNextQuestion = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedNextQuestion
+  );
+  const selectedOperation = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedOperation
+  );
+  const selectedValue = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedValue
+  );
+  const selectedValueId = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedValueId
+  );
+  const selectedValues = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedValues
+  );
+
+
+  const [additionalConditions, setAdditionalConditions] = useState<AdditionalCondition[]>([]);
   const [question, setQuestion] = useState<string>("");
   const [options, setOptions] = useState<string[]>([""]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [rules, setRules] = useState<BranchingLogic[]>([]);
   const [rulesForFormBranching, setForFormBranching] = useState<FormBranchingLogic[]>([]);
- 
- 
+  const [multipleSelection, setMultipleSelection] = useState(false);
+  const [isLogicOpen, setIsLogicOpen] = useState(false);
+  const selectQstn = (_id: string) => {
+     dispatch(selectQuestion(_id));
+     dispatch(resetQuestionTypeValue());
+   };
+  const handleMultipleSelectionChange = (event: {
+    target: { checked: boolean | ((prevState: boolean) => boolean) };
+  }) => {
+    setMultipleSelection(event.target.checked);
+  };
  
   const getQuestions = useCallback(async () => {
     try {
       if (!qstnrId) return;
-      
-      // Clear existing questions before fetching new ones
       dispatch(clearQuestions());
-      
-      const response = await getQstnrQuestions(qstnrId, axiosInstance);
+      dispatch(fetchQstnrQuestionsThunk({ qstnrId, axiosInstance }));
+      // const response = await getQstnrQuestions(qstnrId, axiosInstance);
       // Filter out deleted questions and add metadata
-      const updatedArray = response.questions
+      const updatedArray = questionList
       .filter((obj: Question) => obj.isDeleted === false)
       .map((obj: Question, index: number) => ({
         ...obj,
         isSaved: true,
         id: index,
       }));
-      console.log("uniqueQuestionsArray>>>>>>>>>", updatedArray)
       
       // Create a Map to track unique questions by _id
       const uniqueQuestions = new Map();
@@ -66,7 +99,6 @@ const useBuildQstnr = () => {
           uniqueQuestions.set(obj._id, obj);
         }
       });
-      
       // Convert Map values to array and dispatch all questions at once
       const uniqueQuestionsArray = Array.from(uniqueQuestions.values());
       uniqueQuestionsArray.forEach(question => {
@@ -82,12 +114,11 @@ const useBuildQstnr = () => {
     if (qstnrId) {
       getQuestions();
     }
-    
     // Cleanup function to clear questions when component unmounts
     return () => {
       dispatch(clearQuestions());
     };
-  }, [qstnrId, getQuestions, dispatch]);
+  }, [qstnrId, dispatch]);
  
  
   useEffect(() => {
@@ -96,9 +127,7 @@ const useBuildQstnr = () => {
       setForFormBranching([]);
  
       if (selectedQuestion.branchingLogic?.length) {
-        console.log('Processing branching logic:', selectedQuestion.branchingLogic);
-        
-        // Store branching logic rules
+       // Store branching logic rules
         setRules(selectedQuestion.branchingLogic);
  
         const formRules = selectedQuestion.branchingLogic.map(rule => ({
@@ -115,8 +144,6 @@ const useBuildQstnr = () => {
           })),
           next: rule.next,
         }));
- 
-        console.log('Setting form rules:', formRules);
         setForFormBranching(formRules);
       }
  
@@ -141,31 +168,7 @@ const useBuildQstnr = () => {
     }
   }, [selectedQuestion, dispatch]);
  
-  const questionList = useSelector(
-    (state: RootState) => state.qstnrQuestion.questions
-  );
-  const questionType = useSelector(
-    (state: RootState) => state.qstnrQuestion.type
-  );
- 
-  const selectedOperator = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedOperator
-  );
-  const selectedNextQuestion = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedNextQuestion
-  );
-  const selectedOperation = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedOperation
-  );
-  const selectedValue = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedValue
-  );
-  const selectedValueId = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedValueId
-  );
-  const selectedValues = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedValues
-  );
+
  
   const handleValueChange = (event: { target: { value: string | string[] } }) => {
     const value = event.target.value;
@@ -265,22 +268,56 @@ const useBuildQstnr = () => {
   };
  
   const handlePublish = async () => {   
-    // Get only the last question from the list
-    const lastQuestion = questionList[questionList.length - 1];
-    if (!lastQuestion) return;
-
-    // Create a copy of the last question and strip unnecessary fields
-    const questionToPublish = {
-      ...lastQuestion,
-      choices: lastQuestion.choices?.map(choice => ({ value: choice.value })) || [],
-      branchingLogic: lastQuestion.branchingLogic || [],
-      formBranchingLogic: lastQuestion.formBranchingLogic || []
-    };
-
-    // Send only the new question to the backend
-    console.log("Publishing new question:", questionToPublish);
-    const response = await createQstn(qstnrId, [questionToPublish], axiosInstance);
-    console.log("Publishing response:", response.data);
+    // Get the current state from Redux store and strip _id from choices
+    const currentQuestionList = questionList.map(q => {
+      // Create a copy of the question without modifying the original
+      const questionCopy = { ...q };
+      // If this is the selected question, use its current state from Redux
+      if (selectedQuestion && q._id === selectedQuestion._id) {
+        questionCopy.branchingLogic = selectedQuestion.branchingLogic || [];
+        questionCopy.formBranchingLogic = selectedQuestion.formBranchingLogic || [];
+      }
+      // Strip _id from choices if they exist
+      if (questionCopy.choices) {
+        questionCopy.choices = questionCopy.choices.map(choice => ({ value: choice.value }));
+      }
+      // Strip _id from branching logic values if they exist
+      if (questionCopy.branchingLogic) {
+        questionCopy.branchingLogic = questionCopy.branchingLogic.map(logic => ({
+          ...logic,
+          conditions: logic.conditions.map(condition => ({
+            ...condition,
+            value: condition.value.map(v => ({ value: v.value }))
+          }))
+        }));
+      }
+      // Strip _id from form branching logic values if they exist
+      if (questionCopy.formBranchingLogic) {
+        questionCopy.formBranchingLogic = questionCopy.formBranchingLogic.map(logic => ({
+          ...logic,
+          conditions: logic.conditions.map(condition => ({
+            ...condition,
+            value: condition.value.map(v => ({ value: v.value }))
+          }))
+        }));
+      }
+      return questionCopy;
+    });
+    // Send the updated question list to the backend
+    console.log("Publishing questionnaire with current state:", currentQuestionList);
+    try {
+      await dispatch(createQuestionThunk({
+        qstnrId,
+        data: currentQuestionList,  
+        axiosInstance
+      }));
+      // dispatch(setQuestionList(currentQuestionList));
+      // console.log("Set question list dispatched");
+      dispatch(clearQuestions());
+      dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
+    } catch (error) {
+      console.error("Failed to publish question:", error);
+    }
   };
  
   const handleOptionChange = (index: number, value: string) => {
@@ -419,7 +456,7 @@ const useBuildQstnr = () => {
       _id: selectedQuestion._id,
       branchingLogic: existingBranchingLogic,
       formBranchingLogic: existingFormBranchingLogic,
-    }));
+    })); 
  
     // Then update local state to match Redux
     setRules(existingBranchingLogic);
@@ -536,6 +573,12 @@ const useBuildQstnr = () => {
     handleConditionValueChange,
     setAdditionalConditions,
     getQuestions,
+    multipleSelection,
+    setMultipleSelection,
+    isLogicOpen,
+    setIsLogicOpen,
+    handleMultipleSelectionChange,
+    selectQstn
   };
 };
  
