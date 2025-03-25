@@ -10,13 +10,14 @@ import {
 } from "@mui/material";
 import styles from "../BuildQstnr.module.css";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
-import { useEffect, useState } from "react";
+import {  useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import axios, { AxiosError } from "axios";
 import useAxios from "../../../../api/useAxios";
-import { evaluateQstn } from "../../../../api/qstnr";
 import { fetchQstnrQuestionsThunk } from "../../../../redux/qstnrQuestion";
+import { evaluateQstnrThunk } from "../../../../redux/defineQstnrSlice";
+import { Question } from "../../../../redux/qstnrQuestion";
 
 const QstnPreview = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -225,7 +226,7 @@ const QstnPreview = () => {
                   condition
                 )}`
               );
-              break; 
+              break;
             }
           }
 
@@ -235,7 +236,7 @@ const QstnPreview = () => {
               "Rule matched! Setting next question ID to:",
               nextQuestionId
             );
-            break; 
+            break;
           }
         }
       }
@@ -244,38 +245,47 @@ const QstnPreview = () => {
         responses: { [currentQuestion._id as string]: selectedResponse },
         nextQuestionId,
       };
-      const response = await evaluateQstn(qstnrId as string, payload, axiosInstance);
+  
+       const data = await dispatch(
+          evaluateQstnrThunk({
+            qstnrId: qstnrId as string,
+            payload,
+            axiosInstance,
+          })
+        );
 
-    let nextQuestion = null;
+      let nextQuestion = null;
 
-    if (nextQuestionId) {
-      nextQuestion = questionList.find((q) => q._id === nextQuestionId);
+      if (nextQuestionId) {
+        nextQuestion = questionList.find((q) => q._id === nextQuestionId);
+      }
+
+      if (!nextQuestion && data.payload.data) {
+        nextQuestion = data.payload.data;
+      }
+
+      if (nextQuestion) {
+        setCurrentQuestion(nextQuestion as Question);
+
+        const newIndex = questionList.findIndex(
+          (q) => q._id === nextQuestion._id
+        );
+        setCurrentIndex(newIndex !== -1 ? newIndex : currentIndex + 1);
+
+        setSelectedValue("");
+        setSelectedValues([]);
+        setTextValue("");
+      } else {
+        console.warn("No next question found.");
+      }
+    } catch (error: unknown) {
+      console.error("Error submitting response:", error);
+      if (axios.isAxiosError(error)) {
+        const axiosError = error as AxiosError;
+        console.error("Error response data:", axiosError.response?.data);
+      }
     }
-
-    if (!nextQuestion && response.data) {
-      nextQuestion = response.data;
-    }
-
-    if (nextQuestion) {
-      setCurrentQuestion(nextQuestion);
-
-      const newIndex = questionList.findIndex((q) => q._id === nextQuestion._id);
-      setCurrentIndex(newIndex !== -1 ? newIndex : currentIndex + 1);
-
-      setSelectedValue("");
-      setSelectedValues([]);
-      setTextValue("");
-    } else {
-      console.warn("No next question found.");
-    }
-  } catch (error: unknown) {
-    console.error("Error submitting response:", error);
-    if (axios.isAxiosError(error)) {
-      const axiosError = error as AxiosError;
-      console.error("Error response data:", axiosError.response?.data);
-    }
-  }
-};
+  };
 
 const handlePrevious = () => {
   console.log("Previous clicked, currentIndex:", currentIndex);

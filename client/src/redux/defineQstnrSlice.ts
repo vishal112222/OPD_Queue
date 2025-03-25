@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createQuestionnaire, getQuestionnaires } from "../api/qstnr";
+import { createQuestionnaire, evaluateQstn, getQuestionnaires } from "../api/qstnr";
 import { AxiosInstance } from "axios";
 
 export interface FilterState {
@@ -39,6 +39,7 @@ interface DefineQstnrState {
   loading: boolean;
   error: string | null;
   qstnrList: [];
+  nextQuestionData: Record<string, unknown>;
 }
 
 // Initial state
@@ -57,6 +58,7 @@ const initialState: DefineQstnrState = {
   loading: false,
   error: null,
   qstnrList: [],
+  nextQuestionData:{}
 };
 interface CreateQstnrThunkPayload {
   data: object;
@@ -65,6 +67,10 @@ interface CreateQstnrThunkPayload {
 interface GetQstnrThunkPayload {
   filters: QstnrFilters;
   axiosInstance: AxiosInstance;
+}
+
+interface EvaluateQstnrPayload {
+  data: Record<string, unknown>;
 }
 export const createQstnrThunk = createAsyncThunk(
   "defineQstnr/createQstnrThunk",
@@ -94,6 +100,20 @@ export const getQstnrThunk = createAsyncThunk(
       throw error;
     }
   }
+);
+
+export const evaluateQstnrThunk = createAsyncThunk(
+  "defineQstnr/evaluateQstnrThunk",
+  async ({ qstnrId, payload, axiosInstance }: { qstnrId: string; payload: object; axiosInstance: AxiosInstance }) => {
+    try {
+      const response = await evaluateQstn(qstnrId, payload, axiosInstance);
+      console.log("response-------------------------------->>>", response.data);
+      return response;
+    } catch (error) {
+      console.error("Error in createQstnrThunk:", error);
+      throw error;
+    }
+}
 );
 
 const defineQstnrSlice = createSlice({
@@ -154,6 +174,20 @@ const defineQstnrSlice = createSlice({
       .addCase(getQstnrThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
+      });
+
+
+      builder .addCase(evaluateQstnrThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(evaluateQstnrThunk.fulfilled, (state, action: PayloadAction<EvaluateQstnrPayload>) => {
+        state.loading = false;
+        state.nextQuestionData = action.payload?.data || {}; 
+      })
+      .addCase(evaluateQstnrThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || "Failed to evaluate questionnaire";
       });
   },
 });

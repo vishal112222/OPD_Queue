@@ -68,7 +68,6 @@ export const evaluateQstn = async (qstnrId: string, payload: object, axiosInstan
   }
 }
 
-
 // export const deleteQuestionnaire = async (id: string) => {
 //   try {
 //     const result = axiosInstance.patch(
