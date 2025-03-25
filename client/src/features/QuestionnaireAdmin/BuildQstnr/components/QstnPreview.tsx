@@ -10,27 +10,40 @@ import {
 } from "@mui/material";
 import styles from "../BuildQstnr.module.css";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
-import { useState } from "react";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../../../redux/store";
 import axios, { AxiosError } from "axios";
 import useAxios from "../../../../api/useAxios";
 import { evaluateQstn } from "../../../../api/qstnr";
+import { fetchQstnrQuestionsThunk } from "../../../../redux/qstnrQuestion";
 
 const QstnPreview = () => {
+  const dispatch = useDispatch<AppDispatch>();
   const questionList = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
   );
+  console.log("questionList", questionList);
   const qstnrId = useSelector(
     (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
   );
+  const axiosInstance = useAxios();
+
+  useEffect(() => {
+    if (qstnrId) {
+      dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
+    }
+  }, [qstnrId, dispatch, axiosInstance]);
+  
+  useEffect(() => {
+    console.log("Fetched questionList in preview:", questionList);
+  }, [questionList]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState(questionList[0]);
   const [selectedValue, setSelectedValue] = useState("");
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
   const [textValue, setTextValue] = useState("");
-  const axiosInstance = useAxios();
 
   const handleSingleChoiceChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -264,12 +277,19 @@ const QstnPreview = () => {
   }
 };
 
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
-      setCurrentQuestion(questionList[currentIndex - 1]);
-    }
-  };
+const handlePrevious = () => {
+  console.log("Previous clicked, currentIndex:", currentIndex);
+  console.log("questionList", questionList);
+  if (currentIndex > 0) {
+    const newIndex = currentIndex - 1;
+    const newQuestion = questionList[newIndex];
+    console.log("questionList", questionList);
+    console.log("newQuestion", newQuestion);
+    console.log("Setting question to index", newIndex, newQuestion);
+    setCurrentIndex(newIndex);
+    setCurrentQuestion(newQuestion);
+  }
+};
 
   return (
     <div className={styles.previewContainer}>
