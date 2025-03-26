@@ -9,9 +9,9 @@ on:
     branches:
       - CICD
 
-concurrency:
-  group: main-branch
-  cancel-in-progress: false
+# concurrency:
+#   group: main-branch
+#   cancel-in-progress: false
 
 jobs:
 
@@ -43,27 +43,6 @@ jobs:
           node -v
           npm -v
           ./scripts/build.sh
-          
-  # Trivy:
-  #     runs-on: self-hosted
-  #     needs: build
-  #     steps:
-  #       - uses: actions/checkout@v4
-        
-  #       - name: Run Trivy Vulnerability Scan
-  #         uses: aquasecurity/trivy-action@master
-  #         with:
-  #           scan-type: "fs"
-  #           format: "table"
-  #           exit-code: "0"
-  #           severity: "CRITICAL,HIGH,LOW"
-  #           output: "trivy_report.json"
-    
-  #       - name: Upload Trivy Scan Report
-  #         uses: actions/upload-artifact@v4.6.1
-  #         with:
-  #           name: TRIVY-CODE-SCAN-REPORT
-  #           path: trivy_report.json
 
   Trivy:
     runs-on: self-hosted
@@ -79,6 +58,7 @@ jobs:
         with:
           name: TRIVY-CODE-SCAN-REPORT
           path: trivy_report.json
+  
   # SonarQube:
   
 
