@@ -72,10 +72,7 @@ jobs:
     steps:
       - name: Trivy FS scan
         run: |
-         # trivy fs --format table --exit-code 0 --severity CRITICAL,HIGH -o fs.json .
-         trivy client --remote http://localhost:4954 \
-          --format json --exit-code 0 --severity CRITICAL,HIGH \
-          -o trivy_report.json .
+         docker run --rm -v $(pwd):/workspace aquasec/trivy fs --format table --exit-code 0 --severity CRITICAL,HIGH -o /workspace/fs.json /workspace
 
       - name: Upload Trivy Scan Report
         uses: actions/upload-artifact@v4.6.1
