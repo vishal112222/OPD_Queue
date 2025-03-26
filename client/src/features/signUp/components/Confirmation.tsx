@@ -32,7 +32,7 @@ const Confirmation = ({ onClose }: { onClose: () => void }) => {
             children={"Got it"}
             onClick={async () => {
               dispatch(setOpenConfirmationModal(false));
-              navigate("/landing");
+              navigate("/");
             }}
           />
         </div>
