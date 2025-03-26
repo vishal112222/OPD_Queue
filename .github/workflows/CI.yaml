@@ -67,18 +67,21 @@ jobs:
 
   Trivy:
     runs-on: self-hosted
-    needs: Build
+    needs: build
     
     steps:
       - name: Trivy FS scan
         run: |
-         trivy fs --format table --exit-code 0 --severity CRITICAL,HIGH -o fs.json .
+         # trivy fs --format table --exit-code 0 --severity CRITICAL,HIGH -o fs.json .
+         trivy client --remote http://localhost:4954 \
+          --format json --exit-code 0 --severity CRITICAL,HIGH \
+          -o trivy_report.json .
 
       - name: Upload Trivy Scan Report
         uses: actions/upload-artifact@v4.6.1
         with:
           name: TRIVY-CODE-SCAN-REPORT
-          path: trivy_report.json.json
+          path: trivy_report.json
   # SonarQube:
   
 
