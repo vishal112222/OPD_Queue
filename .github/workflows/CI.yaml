@@ -232,7 +232,7 @@ jobs:
    
   notify:
     needs: [Removing_Docker_Images]
-    if: always()
+    if:  success()
     runs-on: ubuntu-latest
     steps:    
       - name: Download Trivy Report
