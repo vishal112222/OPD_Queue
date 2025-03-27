@@ -28,11 +28,9 @@ const useProfileSetting = () => {
         console.log('Logging out...');
         try{
             const response = await logout(axiosInstance);
-            console.log('Logout successful', response.data);
 
             if (response.data.message === 'Logged out successfully') {
               localStorage.removeItem('persist:root');
-                console.log(response.data.message);
                 navigate('/');
         }
         } catch (error) {
