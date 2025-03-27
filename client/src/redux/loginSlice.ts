@@ -79,7 +79,6 @@ const loginSlice = createSlice({
         state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
-
         state.loading = false;
         const {response,allowedMenuItems } = action.payload;
         console.log(response)

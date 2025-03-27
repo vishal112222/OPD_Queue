@@ -116,7 +116,7 @@ export class AuthService extends BaseService {
       status: response.tenantName,
       createdBy: "system",
     };
-    
+
     await this.userService.createSuperAdmin(userCreate);
 
     const userResponse = {

@@ -1,11 +1,10 @@
 // core/contexts/user.context.ts
 import { AsyncLocalStorage } from 'async_hooks';
-import { MainNavMenuDTO } from '../dto/mainNavMenu.dto';
 
 interface UserContextData {
   userId: string;
   roles: string[];
-  permissions: string[];  //
+  permissions: string[];
   isProductAdmin: boolean;
 }
 
