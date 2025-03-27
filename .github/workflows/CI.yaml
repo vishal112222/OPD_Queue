@@ -208,7 +208,7 @@ jobs:
     
         - name: Renaming Docker Image
           run: |
-            docker tag pi-client-server:${{ env.IMAGE_TAG }} ghcr.io/panacea-infosec/pi-audit-client:${{ env.IMAGE_TAG }}
+            docker tag pi-audit-client:${{ env.IMAGE_TAG }} ghcr.io/panacea-infosec/pi-audit-client:${{ env.IMAGE_TAG }}
     
         - name: Login to GHCR
           run: echo "${{ secrets.TOKEN_GITHUB }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
@@ -224,7 +224,9 @@ jobs:
       steps:
       - name: Removing Unwanted Docker Images
         run: |
-              docker images --format "{{.Repository}}:{{.Tag}} {{.ID}}" | awk '!/sonarqube|tonistiigi\/binfmt|moby\/buildkit/ {print $2}' | xargs docker rmi -f
+              docker images --format "{{.Repository}}:{{.Tag}} {{.ID}}" | \
+              awk '!/sonarqube|tonistiigi\/binfmt|moby\/buildkit|aquasec\/trivy|postgres/ {print $2}' | \
+              xargs docker rmi -f
               sudo apt autoremove -y
               sudo apt autoclean
               sudo apt clean
