@@ -12,6 +12,7 @@ const iconMap: { [key: string]: React.ElementType } = {
   Dashboard: DashboardIcon,
   Projects: FolderIcon,
   Clients: PeopleIcon,
+  DefaultIcon: PeopleIcon,
 };
 
 const LPSideMenuBar: React.FC = () => {
