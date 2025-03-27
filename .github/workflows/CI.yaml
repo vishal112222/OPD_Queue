@@ -59,10 +59,24 @@ jobs:
           name: TRIVY-CODE-SCAN-REPORT
           path: trivy_report.json
   
-  # SonarQube:
-  
+  SonarQube:
+    runs-on: self-hosted
+    needs: build
 
-          
+    steps:
+      - name: SonarQube Scan
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        uses: SonarSource/sonarqube-scan-action@v4.1.0
+        with:
+          projectBaseDir: ./
+          args: >
+            -Dsonar.projectKey=pi-audit-management
+            -Dsonar.sources=.
+            -Dsonar.exclusions=node_modules/**,build/**
+            -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }}
+            -Dsonar.login=${{ secrets.SONAR_TOKEN }} 
       
   notify:
     needs: [build, Trivy]
