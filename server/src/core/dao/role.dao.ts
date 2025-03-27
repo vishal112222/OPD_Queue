@@ -7,6 +7,7 @@ import { IRoleDAO } from "../dao/role.dao.interface";
 import { RoleDTO } from "../dto/Role.dto";
 import { Types } from 'mongoose';
 import { SharedDAO } from "./base-shared.dao";
+import { MainNavMenuDTO } from "../dto/mainNavMenu.dto";
 
 @Injectable()
 export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
@@ -21,13 +22,13 @@ export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
       .find({ name: { $in: names } });
   }  
 
-  async getPermissionsForRoles(names: string[]): Promise<string[]> {
-    const roles = await this
-      .find({ name: { $in: names } })
-    const permissions = roles.flatMap(role => role.permissions);
-  
-    return [...new Set(permissions)];
-  }
+ async getPermissionsForRoles(names: string[]): Promise<MainNavMenuDTO[]> {
+  const roles = await this.find({ name: { $in: names } });
+  const permissions = roles.flatMap((role) => role.permissions);
+  const mainNavMenu = roles.flatMap((role) => role.mainNavMenu);
+
+  return [...new Set(mainNavMenu)];
+}
   
 
   protected modelToDTO(model: Role | null): RoleDTO | null {
@@ -37,7 +38,8 @@ export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
     roleDTO.id = model._id.toString();
     roleDTO.name = model.name;
     roleDTO.permissions = model.permissions;
-    
+    roleDTO.mainNavMenu = model.mainNavMenu;
+   
     return roleDTO;
   }
   
@@ -52,6 +54,7 @@ export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
     
     if (dto.name !== undefined) roleModel.name = dto.name;
     if (dto.permissions !== undefined) roleModel.permissions = dto.permissions;
+    if (dto.mainNavMenu !== undefined) roleModel.mainNavMenu = dto.mainNavMenu;
     
     return roleModel;
   }
