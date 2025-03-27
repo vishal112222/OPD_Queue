@@ -64,19 +64,24 @@ jobs:
     needs: build
 
     steps:
-      - name: SonarQube Scan
+      - uses: sonarsource/sonarqube-scan-action@master
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        uses: SonarSource/sonarqube-scan-action@v4.1.0
-        with:
-          projectBaseDir: ./
-          args: >
-            -Dsonar.projectKey=pi-audit-management
-            -Dsonar.sources=.
-            -Dsonar.exclusions=node_modules/**,build/**
-            -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }}
-            -Dsonar.login=${{ secrets.SONAR_TOKEN }} 
+            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+            SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          
+      # - name: SonarQube Scan
+      #   env:
+      #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      #     SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      #   uses: SonarSource/sonarqube-scan-action@v4.1.0
+      #   with:
+      #     projectBaseDir: ./
+      #     args: >
+      #       -Dsonar.projectKey=pi-audit-management
+      #       -Dsonar.sources=.
+      #       -Dsonar.exclusions=node_modules/**,build/**
+      #       -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }}
+      #       -Dsonar.login=${{ secrets.SONAR_TOKEN }} 
       
   # notify:
   #   needs: [build, Trivy]
