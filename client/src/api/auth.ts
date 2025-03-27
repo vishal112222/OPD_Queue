@@ -14,7 +14,7 @@ export const login = async (axiosInstance: AxiosInstance, credentials: { userEma
 export const logout = async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.post('/api/auth/logout', {}, { withCredentials: true });
-        return response.data;
+        return response;
     } catch (error) {
         console.error('Error during logout:', error);
         throw error;
