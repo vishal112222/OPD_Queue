@@ -182,23 +182,51 @@ jobs:
   #         name: TRIVY-DOCKER-SCAN-REPORT(Client)
   #         path: Client-image-trivy.json
 
-
   Publishing-Server_Image-to-GHCR:
-      runs-on: self-hosted
-      # needs: Trivy-Docker-Scan
-      needs: build
-
-      steps:
+    runs-on: self-hosted
+    needs: build
+  
+    steps:
       - name: Setting Date
         run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+  
+      # - name: Renaming Docker Image
+      #   run: |
+      #     docker tag pi-audit-server:${{ env.IMAGE_TAG }} ghcr.io/panacea-infosec/pi-audit-server:${{ env.IMAGE_TAG }}
+  
+      - name: Login to GHCR
+        run: echo "${{ secrets.TOKEN_GITHUB }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+  
+      - name: Pushing Image
+        run: |
+          docker push ghcr.io/panacea-infosec/pi-audit-server:${{ env.IMAGE_TAG }}
+
+  # Publishing-Server_Image-to-GHCR:
+  #     runs-on: self-hosted
+  #     # needs: Trivy-Docker-Scan
+  #     needs: build
+
+  #     steps:
+  #     - name: Setting Date
+  #       run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+
+  #     - name: Renaming docker image
+  #       run: |
+  #             docker tag pi-audit-server:${{ env.IMAGE_TAG }} ghcr.io/pi-audit-server:${{ env.IMAGE_TAG }}
+
+  #     - name: Pushing Image 
+  #       run: |
+  #             docker push ghcr.io/pi-audit-server:${{ env.IMAGE_TAG }}
+
         
-      - name: Publishing Image To GitHub Container Registry
-        uses: pmorelli92/github-container-registry-build-push@2.2.1 
-        with:
-          github-push-secret: ${{secrets.TOKEN_GITHUB}}
-          docker-image-name: pi-audit-server
-          dockerfile-path: "server/Dockerfile"
-          docker-image-tag: ${{env.IMAGE_TAG }}
+        
+      # - name: Publishing Image To GitHub Container Registry
+      #   uses: pmorelli92/github-container-registry-build-push@2.2.1 
+      #   with:
+      #     github-push-secret: ${{secrets.TOKEN_GITHUB}}
+      #     docker-image-name: pi-audit-server
+      #     dockerfile-path: "server/Dockerfile"
+      #     docker-image-tag: ${{env.IMAGE_TAG }}
 
   # Publishing-Client_Image-to-GHCR:
   #     runs-on: self-hosted
