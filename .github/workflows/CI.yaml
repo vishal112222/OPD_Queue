@@ -105,10 +105,10 @@ jobs:
           run: |
                pwd
                cd server
-               docker build -t PI_AUDIT-Server:${{ env.IMAGE_TAG }} .
+               docker build -t pi-audit-server:${{ env.IMAGE_TAG }} .
                cd ..
                cd client
-               docker build -t PI_AUDIT-Client:${{ env.IMAGE_TAG }} .
+               docker build -t pi-audit-client:${{ env.IMAGE_TAG }} .
                
 
         
