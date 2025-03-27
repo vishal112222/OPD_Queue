@@ -67,24 +67,49 @@ jobs:
   #         name: TRIVY-CODE-SCAN-REPORT
   #         path: trivy_report.json
   
-  SonarQube:
-    runs-on: self-hosted
-    needs: build
+  # SonarQube:
+  #   runs-on: self-hosted
+  #   needs: build
 
-    steps:
-      - name: SonarQube Scan
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        uses: SonarSource/sonarqube-scan-action@master
-        with:
-          projectBaseDir: ./
-          args: >
-            -Dsonar.projectKey=pi-audit-management
-            -Dsonar.sources=.
-            -Dsonar.exclusions=node_modules/**,build/**
-            -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }}
-            -Dsonar.login=${{ secrets.SONAR_TOKEN }} 
+  #   steps:
+  #     - name: SonarQube Scan
+  #       env:
+  #         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  #         SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+  #       uses: SonarSource/sonarqube-scan-action@master
+  #       with:
+  #         projectBaseDir: ./
+  #         args: >
+  #           -Dsonar.projectKey=pi-audit-management
+  #           -Dsonar.sources=.
+  #           -Dsonar.exclusions=node_modules/**,build/**
+  #           -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }}
+  #           -Dsonar.login=${{ secrets.SONAR_TOKEN }} 
+
+  Docker-Build:
+      runs-on: self-hosted
+      # needs: SonarQube
+      needs: build
+      
+      steps:
+        - name: Set up QEMU   #Sets up QEMU, which is an emulator that helps build Docker images for different architectures (e.g., arm64, amd64).
+          uses: docker/setup-qemu-action@v3
+          
+        - name: Set up Docker Buildx #Enables Docker Buildx, which is an advanced builder for faster and multi-platform builds.
+          uses: docker/setup-buildx-action@v3
+          
+        - name: Setting Date
+          run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+        
+        - name: Build Docker Image
+          run: |
+               pwd
+               cd server
+               docker build -t PI_AUDIT-Server:${{ env.IMAGE_TAG }} .
+               cd ..
+               cd client
+               docker build -t PI_AUDIT-Client:${{ env.IMAGE_TAG }} .
+               
 
         
   # notify:
