@@ -32,40 +32,40 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
-      - name: Get Commit Details
-        id: commit_info
-        run: |
-          echo commit_id=$(git rev-parse HEAD)
-          echo author=$(git log -1 --pretty=format:'%an')
-          echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
+      # - name: Get Commit Details
+      #   id: commit_info
+      #   run: |
+      #     echo commit_id=$(git rev-parse HEAD)
+      #     echo author=$(git log -1 --pretty=format:'%an')
+      #     echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      #     echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
 
-      - name: Deploy .env file from GitHub Secrets
-        run: | 
-         echo "${{ secrets.ENV }}" > server/.env 
+      # - name: Deploy .env file from GitHub Secrets
+      #   run: | 
+      #    echo "${{ secrets.ENV }}" > server/.env 
           
-      - name: Install Dependencies
-        run: |
-          chmod +x scripts/build.sh
-          echo "✔️✔️✔️🛫🛫version checking "
-          node -v
-          npm -v
-          ./scripts/build.sh
+      # - name: Install Dependencies
+      #   run: |
+      #     chmod +x scripts/build.sh
+      #     echo "✔️✔️✔️🛫🛫version checking "
+      #     node -v
+      #     npm -v
+      #     ./scripts/build.sh
 
-  Trivy:
-    runs-on: self-hosted
-    needs: build
+  # Trivy:
+  #   runs-on: self-hosted
+  #   needs: build
     
-    steps:
-      - name: Trivy FS scan
-        run: |
-         docker run --rm -v $(pwd):/workspace aquasec/trivy fs --format table --exit-code 0 --severity CRITICAL,HIGH -o /workspace/trivy_report.json /workspace
+  #   steps:
+  #     - name: Trivy FS scan
+  #       run: |
+  #        docker run --rm -v $(pwd):/workspace aquasec/trivy fs --format table --exit-code 0 --severity CRITICAL,HIGH -o /workspace/trivy_report.json /workspace
 
-      - name: Upload Trivy Scan Report
-        uses: actions/upload-artifact@v4.6.1
-        with:
-          name: TRIVY-CODE-SCAN-REPORT
-          path: trivy_report.json
+  #     - name: Upload Trivy Scan Report
+  #       uses: actions/upload-artifact@v4.6.1
+  #       with:
+  #         name: TRIVY-CODE-SCAN-REPORT
+  #         path: trivy_report.json
   
   SonarQube:
     runs-on: self-hosted
@@ -76,7 +76,7 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        uses: SonarSource/sonarqube-scan-action@v4.1.0
+        uses: SonarSource/sonarqube-scan-action@master
         with:
           projectBaseDir: ./
           args: >
@@ -87,38 +87,38 @@ jobs:
             -Dsonar.login=${{ secrets.SONAR_TOKEN }} 
 
         
-  notify:
-    needs: [build, Trivy]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:    
-      - name: Download Trivy Report
-        uses: actions/download-artifact@v4
-        with:
-          name: TRIVY-CODE-SCAN-REPORT  
-          path: ./  
+  # notify:
+  #   needs: [build, Trivy]
+  #   if: always()
+  #   runs-on: ubuntu-latest
+  #   steps:    
+  #     - name: Download Trivy Report
+  #       uses: actions/download-artifact@v4
+  #       with:
+  #         name: TRIVY-CODE-SCAN-REPORT  
+  #         path: ./  
 
-      - name: Verify Artifact Exists
-        run: | 
-            ls -al
-            pwd
+  #     - name: Verify Artifact Exists
+  #       run: | 
+  #           ls -al
+  #           pwd
 
-      - name: Read JSON file
-        id: read_json
-        run: echo "json_content=$(cat trivy_report.json | jq -R -s .)" >> $GITHUB_ENV
+  #     - name: Read JSON file
+  #       id: read_json
+  #       run: echo "json_content=$(cat trivy_report.json | jq -R -s .)" >> $GITHUB_ENV
 
-      - name: Send Notification
-        uses: cinotify/github-action@main
-        with:
-          # to: 'nitin.trainee@panaceainfosec.com,ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
-          to: 'nitin.trainee@panaceainfosec.com'
-          subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
-          body: |
-              <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
-              <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
-              <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
-          type: 'text/html'
-          attachment: './trivy_report.json' 
+  #     - name: Send Notification
+  #       uses: cinotify/github-action@main
+  #       with:
+  #         # to: 'nitin.trainee@panaceainfosec.com,ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
+  #         to: 'nitin.trainee@panaceainfosec.com'
+  #         subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
+  #         body: |
+  #             <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
+  #             <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
+  #             <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
+  #         type: 'text/html'
+  #         attachment: './trivy_report.json' 
 
 
         
