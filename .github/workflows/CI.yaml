@@ -194,9 +194,10 @@ jobs:
 
       - name: changing directory
         run: |
-             pwd
              cd server
              pwd
+             ls
+             docker images
         
       - name: Publishing Image To GitHub Container Registry
         uses: pmorelli92/github-container-registry-build-push@2.2.1 
