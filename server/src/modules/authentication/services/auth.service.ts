@@ -58,13 +58,16 @@ export class AuthService extends BaseService {
 
     
     const permissions = await this.roleService.getPermissionsForRoles(user.roles);
-    const mappedMenuItems = permissions.map((menu, index) => ({
-      id: `${menu}-${index}`,
-      path:  "DefaultPath",
-      icon:  "DefaultIcon",
-      label: menu,
-      tooltip: menu,
+    const uniquePermissions = [...new Set(permissions)];
+    const mappedMenuItems= uniquePermissions.map((menu, index) => ({
+      id: menu.id,
+      path: menu.path,
+      icon: menu.icon ,
+      label: menu.label,
+      tooltip: menu.tooltip,
     }));
+
+    
 
     return {
       success: true,
@@ -115,7 +118,7 @@ export class AuthService extends BaseService {
       status: response.tenantName,
       createdBy: "system",
     };
-
+    
     await this.userService.createSuperAdmin(userCreate);
 
     const userResponse = {

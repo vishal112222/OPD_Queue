@@ -1,10 +1,11 @@
 // core/contexts/user.context.ts
 import { AsyncLocalStorage } from 'async_hooks';
+import { MainNavMenuDTO } from '../dto/mainNavMenu.dto';
 
 interface UserContextData {
   userId: string;
   roles: string[];
-  permissions: string[];
+  permissions: MainNavMenuDTO[];
   isProductAdmin: boolean;
 }
 
@@ -32,8 +33,12 @@ export class UserContext {
   }
 
   getPermissions(): string[] {
-    return this.storage.getStore()?.permissions || [];
+    return this.storage.getStore()?.permissions?.map((menu) => menu.path) || [];
   }
+
+  // getMenuItems(): MainNavMenuDTO[] {
+  //   return this.storage.getStore()?.menuItems || [];
+  // }
 
   isProductAdmin(): boolean {
     return this.storage.getStore()?.isProductAdmin || false;
