@@ -3,7 +3,6 @@ import {
     IsArray
   } from "class-validator";
   import { BaseDTO } from "src/core/dto/base-dto";
-import { MainNavMenuDTO } from "./mainNavMenu.dto";
   
   export class RoleDTO extends BaseDTO {
   
@@ -13,9 +12,6 @@ import { MainNavMenuDTO } from "./mainNavMenu.dto";
     @IsArray()
     @IsString({ each: true })
     permissions: string[]; 
-
-    @IsArray()
-    mainNavMenu: MainNavMenuDTO[];
 
   }
   
