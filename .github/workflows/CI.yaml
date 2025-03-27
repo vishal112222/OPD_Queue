@@ -260,7 +260,7 @@ jobs:
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
               <a href="${{ secrets.SONAR_HOST_URL }}">🔗 SonarQube Report</a>
           type: 'text/html'
-          attachment: './*.json' 
+          attachment: './trivy_report.json, ./Server-image-trivy.json, ./Client-image-trivy.json' 
 
 
         
