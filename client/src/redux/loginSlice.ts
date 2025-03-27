@@ -82,7 +82,7 @@ const loginSlice = createSlice({
 
         state.loading = false;
         const {response,allowedMenuItems } = action.payload;
-  
+        console.log(response)
         state.userMenu = allowedMenuItems;
         state.user = response.data.authState.user;
         state.username = response.data.authState.user.email;

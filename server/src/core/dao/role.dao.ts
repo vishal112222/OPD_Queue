@@ -22,9 +22,14 @@ export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
       .find({ name: { $in: names } });
   }  
 
- async getPermissionsForRoles(names: string[]): Promise<MainNavMenuDTO[]> {
+ async getPermissionsForRoles(names: string[]): Promise<string[]> {
   const roles = await this.find({ name: { $in: names } });
   const permissions = roles.flatMap((role) => role.permissions);
+
+  return [...new Set(permissions)];
+}
+ async getMenuItemsForRoles(names: string[]): Promise<MainNavMenuDTO[]> {
+  const roles = await this.find({ name: { $in: names } });
   const mainNavMenu = roles.flatMap((role) => role.mainNavMenu);
 
   return [...new Set(mainNavMenu)];
@@ -75,3 +80,5 @@ export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
     return  await this.find({ _id: { $in: Ids } });
   } 
 }
+
+

@@ -5,7 +5,7 @@ import { MainNavMenuDTO } from '../dto/mainNavMenu.dto';
 interface UserContextData {
   userId: string;
   roles: string[];
-  permissions: MainNavMenuDTO[];
+  permissions: string[];  //
   isProductAdmin: boolean;
 }
 
@@ -33,12 +33,8 @@ export class UserContext {
   }
 
   getPermissions(): string[] {
-    return this.storage.getStore()?.permissions?.map((menu) => menu.path) || [];
+    return this.storage.getStore()?.permissions || [];
   }
-
-  // getMenuItems(): MainNavMenuDTO[] {
-  //   return this.storage.getStore()?.menuItems || [];
-  // }
 
   isProductAdmin(): boolean {
     return this.storage.getStore()?.isProductAdmin || false;
