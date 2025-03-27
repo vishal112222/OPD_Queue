@@ -86,29 +86,29 @@ jobs:
   #           -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }}
   #           -Dsonar.login=${{ secrets.SONAR_TOKEN }} 
 
-  Docker-Build:
-      runs-on: self-hosted
-      # needs: SonarQube
-      needs: build
+  # Docker-Build:
+  #     runs-on: self-hosted
+  #     # needs: SonarQube
+  #     needs: build
       
-      steps:
-        - name: Set up QEMU   #Sets up QEMU, which is an emulator that helps build Docker images for different architectures (e.g., arm64, amd64).
-          uses: docker/setup-qemu-action@v3
+  #     steps:
+  #       - name: Set up QEMU   #Sets up QEMU, which is an emulator that helps build Docker images for different architectures (e.g., arm64, amd64).
+  #         uses: docker/setup-qemu-action@v3
           
-        - name: Set up Docker Buildx #Enables Docker Buildx, which is an advanced builder for faster and multi-platform builds.
-          uses: docker/setup-buildx-action@v3
+  #       - name: Set up Docker Buildx #Enables Docker Buildx, which is an advanced builder for faster and multi-platform builds.
+  #         uses: docker/setup-buildx-action@v3
           
-        - name: Setting Date
-          run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+  #       - name: Setting Date
+  #         run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
         
-        - name: Build Docker Image
-          run: |
-               pwd
-               cd server
-               docker build -t pi-audit-server:${{ env.IMAGE_TAG }} .
-               cd ..
-               cd client
-               docker build -t pi-audit-client:${{ env.IMAGE_TAG }} .
+  #       - name: Build Docker Image
+  #         run: |
+  #              pwd
+  #              cd server
+  #              docker build -t pi-audit-server:${{ env.IMAGE_TAG }} .
+  #              cd ..
+  #              cd client
+  #              docker build -t pi-audit-client:${{ env.IMAGE_TAG }} .
 
   Trivy-Docker-Scan:
       runs-on: self-hosted
