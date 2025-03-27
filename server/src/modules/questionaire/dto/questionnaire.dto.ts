@@ -39,25 +39,25 @@ export class QuestionDto {
     isDeleted?: boolean;
 
     @IsOptional()
-  requirements?: any;
-
-  @IsOptional()
-  subRequirements?: any;
-
-  @IsOptional()
-  subControl?: any;
-
-  @IsOptional()
-  alwaysGoTo?: string | null;
-
-  @IsOptional()
-  setting?: any;
-
-  @IsOptional()
-  branchingLogic?: any;
-
-  @IsOptional()
-  formBranchingLogic?: any;
+    requirements?: Record<string, unknown> | null;
+  
+    @IsOptional()
+    subRequirements?: Record<string, unknown> | null;
+  
+    @IsOptional()
+    subControl?: Record<string, unknown> | null;
+  
+    @IsOptional()
+    alwaysGoTo?: string | null;
+  
+    @IsOptional()
+    setting?: Record<string, unknown>;
+  
+    @IsOptional()
+    branchingLogic?: Record<string, unknown> | Record<string, unknown>[];
+  
+    @IsOptional()
+    formBranchingLogic?: Record<string, unknown> | Record<string, unknown>[];
 
 
 }
@@ -65,7 +65,7 @@ export class QuestionDto {
 export class CreateQuestionnaireDto {
     @IsOptional()
   @IsString()
-  id?: string; // Mapped from _id
+  id?: string;
 
   @IsOptional()
   _id?:string;

@@ -58,3 +58,7 @@
     max-height: 30rem;
     overflow-y: auto;
 }
+
+.listViewContainer{
+    margin-top: 1.5rem;
+}

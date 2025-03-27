@@ -12,6 +12,7 @@ import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import useProjectManagement from "../useProjectManagement";
+import styles from "./EditProject.module.css";
 
 const EditProject = () => {
   const dispatch = useDispatch();
@@ -25,18 +26,19 @@ const EditProject = () => {
       open={open}
       fullWidth
       maxWidth="md"
-      sx={{ "& .MuiDialog-paper": { borderRadius: "20px" } }}
+      className={styles.dialog}
+      // sx={{ "& .MuiDialog-paper": { borderRadius: "20px" } }}
     >
       <IconButton
         aria-label="close"
         onClick={() => dispatch(closeEditProjectModal())}
-        sx={{ position: "absolute", right: 8, top: 8 }}
+        className={styles.closeButton}
       >
         <CloseIcon />
       </IconButton>
-      <DialogContent dividers sx={{ padding: 5 }}>
+      <DialogContent dividers className={styles.dialogContent} >
         <Typography variant="subtitle1" gutterBottom>
-          1. Project Name: <span style={{ color: "red" }}>*</span>
+          1. Project Name: <span className={styles.required}>*</span>
         </Typography>
         <TextField
           fullWidth
@@ -46,9 +48,10 @@ const EditProject = () => {
           onChange={(e) =>
             setFormData({ ...formData, name: e.target.value })
           }
+          className={styles.textField}
         />
         <Typography variant="subtitle1" gutterBottom>
-          2. Client Name <span style={{ color: "red" }}>*</span>
+          2. Client Name <span className={styles.required} >*</span>
         </Typography>
         <TextField
           fullWidth
@@ -58,9 +61,10 @@ const EditProject = () => {
           onChange={(e) =>
             setFormData({ ...formData, name: e.target.value })
           }
+          className={styles.textField}
         />
         <Typography variant="subtitle1" gutterBottom>
-          3. Project Manager <span style={{ color: "red" }}>*</span>
+          3. Project Manager <span className={styles.required} >*</span>
         </Typography>
         <TextField
           fullWidth
@@ -70,19 +74,12 @@ const EditProject = () => {
           onChange={(e) =>
             setFormData({ ...formData, name: e.target.value })
           }
-          sx={{ borderRadius: "8px" }}
+          className={styles.textField}
         />
         <Typography sx={{ marginTop: 2, mb: 2 }}>
           4. Select from each{" "}
         </Typography>
-        <div
-          style={{
-            display: "flex",
-            gap: "10px",
-            flexWrap: "wrap",
-            marginTop: "20px",
-          }}
-        >
+        <div className={styles.sectionContainer}>
           <SelectDropdown
             options={["Active", "Inactive"]}
             title="Status"
@@ -104,8 +101,8 @@ const EditProject = () => {
           />
         </div>
 
-        <Typography variant="subtitle1" gutterBottom sx={{ marginTop: 2 }}>
-          5. Project Description <span style={{ color: "red" }}>*</span>
+        <Typography variant="subtitle1" gutterBottom className={styles.descriptionHeader} >
+          5. Project Description <span className={styles.required} >*</span>
         </Typography>
         <TextField
           fullWidth
@@ -117,8 +114,9 @@ const EditProject = () => {
           onChange={(e) =>
             setFormData({ ...formData, projectDescription: e.target.value })
           }
+          className={styles.textField}
         />
-        <PrimaryButton onClick={handleUpdateProject}>Update</PrimaryButton>
+        <PrimaryButton onClick={handleUpdateProject} className={styles.updateButton}>Update</PrimaryButton>
       </DialogContent>
     </Dialog>
   );

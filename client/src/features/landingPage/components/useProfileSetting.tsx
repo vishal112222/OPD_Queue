@@ -32,6 +32,7 @@ const useProfileSetting = () => {
             console.log('Logout successful', response.data);
 
             if (response.data.message === 'Logged out successfully') {
+              localStorage.removeItem('persist:root');
                 console.log(response.data.message);
                 navigate('/');
         }

@@ -23,7 +23,6 @@ interface DefineQstnrState {
   title: string;
   description: string;
 
-  // Filter related state
   filters: {
     phase: string;
     industryType: string;

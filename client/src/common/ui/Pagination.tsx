@@ -121,6 +121,11 @@ export const Pagination: React.FC<PaginationProps> = ({
 
   return (
     <PaginationContainer>
+      
+      <PaginationInfo>
+        Showing {startItem}-{endItem} of {totalItems} items
+      </PaginationInfo>
+
       <PaginationControls>
         <NavigationButton
           onClick={() => onPageChange(currentPage - 1)}
@@ -151,9 +156,6 @@ export const Pagination: React.FC<PaginationProps> = ({
         </NavigationButton>
       </PaginationControls>
 
-      <PaginationInfo>
-        Showing {startItem}-{endItem} of {totalItems} items
-      </PaginationInfo>
     </PaginationContainer>
   );
 };

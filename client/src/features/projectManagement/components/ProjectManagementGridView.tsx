@@ -8,6 +8,7 @@ import { Box, Card, CardActions, CardContent, Grid, IconButton, Menu, MenuItem, 
 import DeleteProjectModal from './DeleteProjectModal';
 import { MoreVert as MoreVertIcon, Edit, Delete } from "@mui/icons-material";
 import useAxios from "../../../api/useAxios";
+import styles from './ProjectManagementGridView.module.css';
 
 interface Project {
     projectId: number;
@@ -82,31 +83,31 @@ const ProjectManagementGridView = () => {
     }
 
     return (
-        <Grid container spacing={2} sx={{ mt: 2 }}>
+        <Grid container spacing={2} sx={{ mt: 2 }} className={styles.gridContainer}>
             {filteredProjects.map((project: Project) => (
                 <Grid item xs={12} sm={6} md={3} key={project.projectId}>
-                    <Card sx={{ borderRadius: "8px", boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)", backgroundColor: "#fff", height: "100%" }}>
+                    <Card className={styles.projectCard}>
                         <CardContent>
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 3, mb: 2 }}>
-                                <Typography variant="h6" sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}>
+                            <Box className={styles.projectHeader} >
+                                <Typography variant="h6" className={styles.projectName}>
                                     {project.name}
                                 </Typography>
-                                <Typography variant="h6" sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}>
+                                <Typography variant="h6" className={styles.createdBy} >
                                     {project.createdBy}
                                 </Typography>
                             </Box>
-                            <Typography variant="body2" sx={{ display: "inline", backgroundColor: "#e0f7ff", color: "#007bff", borderRadius: "16px", padding: "2px 8px", fontSize: "0.75rem" }}>
+                            <Typography variant="body2" className={styles.projectStatus} >
                                 {project.status}
                             </Typography>
-                            <Typography variant="body2" sx={{ mt: 2 }}>
+                            <Typography variant="body2" className={styles.dateText} sx={{ mt: 2 }}>
                                 Start Date: {new Date(project.startDate).toLocaleDateString()}
                             </Typography>
-                            <Typography variant="body2">
+                            <Typography variant="body2" className={styles.dateText}>
                                 End Date: {new Date(project.endDate).toLocaleDateString()}
                             </Typography>
                         </CardContent>
-                        <CardActions sx={{ display: "flex", justifyContent: "space-between" }}>
-                            <Switch checked={project.status === "Active"} sx={{
+                        <CardActions className={styles.cardActions} >
+                            <Switch checked={project.status === "Active"} className={styles.switch} sx={{
                                 "& .MuiSwitch-switchBase.Mui-checked": { color: "green" },
                                 "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: "green" },
                             }} />
@@ -120,10 +121,10 @@ const ProjectManagementGridView = () => {
 
             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
                 <MenuItem onClick={handleEditProject}>
-                    <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
+                    <Edit fontSize="small" className={styles.menuIcon} /> Edit
                 </MenuItem>
                 <MenuItem onClick={() => selectedProject && handleDeleteProject(selectedProject.projectId)}>
-                    <Delete fontSize="small" sx={{ mr: 1, color: "red" }} /> Delete
+                    <Delete fontSize="small" className={styles.deleteIcon} /> Delete
                 </MenuItem>
             </Menu>
 

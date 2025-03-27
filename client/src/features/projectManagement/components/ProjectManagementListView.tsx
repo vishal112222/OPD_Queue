@@ -12,6 +12,7 @@ import Pagination from '../../../common/ui/Pagination';
 import { closeDeleteModal, openDeleteModal } from '../../../redux/DeleteProjectModalSlice';
 import DeleteProjectModal from './DeleteProjectModal';
 import useAxios from '../../../api/useAxios';
+import styles from '../ProjectManagement.module.css';
 
 interface Project {
   projectId: number;
@@ -98,7 +99,7 @@ const columns = [
 
 
 return (
-  <div style={{ marginTop: "20px" }}>
+  <div className={styles.listViewContainer}>
     <EnhancedTable
       columns={columns}
       data={currentPageData}

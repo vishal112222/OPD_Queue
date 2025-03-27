@@ -9,7 +9,7 @@ import TextInput from "../../common/ui/TextInput";
 import PrimaryButton from "../../common/ui/PrimaryButton";
 
 const Login = () => {
-  const { username, password, handleChange, handleSubmit } = useLogin();
+  const { username, password, handleCredentials, handleSubmit } = useLogin();
   return (
     <div className={styles.signInContainer}>
       <div className={styles.leftContainer}>
@@ -35,7 +35,7 @@ const Login = () => {
             <TextInput
               type="email"
               value={username}
-              onChange={handleChange}
+              onChange={handleCredentials}
               placeholder="Enter your email"
               name="username"
               id="username"
@@ -44,7 +44,7 @@ const Login = () => {
             <TextInput
               type="password"
               value={password}
-              onChange={handleChange}
+              onChange={handleCredentials}
               placeholder="Enter your password"
               name="password"
               id="password"

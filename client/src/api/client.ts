@@ -3,7 +3,7 @@ import { Client } from '../redux/AddNewClientSlice';
 export const getClients = async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.get('/api/client/all-client', { withCredentials: true });
-        return response.data;
+        return response.data.clients;
     } catch (error) {
         console.error('Error fetching clients:', error);
         throw error;
