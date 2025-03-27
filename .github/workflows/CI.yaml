@@ -204,29 +204,30 @@ jobs:
         with:
           github-push-secret: ${{secrets.TOKEN_GITHUB}}
           docker-image-name: pi-audit-server
+          dockerfile-path: "server/Dockerfile"
           docker-image-tag: ${{env.IMAGE_TAG }}
 
-  Publishing-Client_Image-to-GHCR:
-      runs-on: self-hosted
-      # needs: Trivy-Docker-Scan
-      needs: build
+  # Publishing-Client_Image-to-GHCR:
+  #     runs-on: self-hosted
+  #     # needs: Trivy-Docker-Scan
+  #     needs: build
 
-      steps:
-      - name: Setting Date
-        run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+  #     steps:
+  #     - name: Setting Date
+  #       run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
 
-      - name: changing directory
-        run: |
-             pwd
-             cd client
-             pwd
+  #     - name: changing directory
+  #       run: |
+  #            pwd
+  #            cd client
+  #            pwd
         
-      - name: Publishing Image To GitHub Container Registry
-        uses: pmorelli92/github-container-registry-build-push@2.2.1 
-        with:
-          github-push-secret: ${{secrets.TOKEN_GITHUB}}
-          docker-image-name: pi-audit-client
-          docker-image-tag: ${{env.IMAGE_TAG }}
+  #     - name: Publishing Image To GitHub Container Registry
+  #       uses: pmorelli92/github-container-registry-build-push@2.2.1 
+  #       with:
+  #         github-push-secret: ${{secrets.TOKEN_GITHUB}}
+  #         docker-image-name: pi-audit-client
+  #         docker-image-tag: ${{env.IMAGE_TAG }}
 
       
   # notify:
