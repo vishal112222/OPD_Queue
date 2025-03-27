@@ -278,4 +278,7 @@ jobs:
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
-          attachment: trivy_report.json,Server-image-trivy.json,Client-image-trivy.json
+          attachment: |
+                      trivy_report.json
+                      Server-image-trivy.json
+                      Client-image-trivy.json
