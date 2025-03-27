@@ -236,31 +236,46 @@ jobs:
     needs: [Removing_Docker_Images]
     if:  success()
     runs-on: ubuntu-latest
-    steps:    
-      - name: Download Trivy Report
+    steps:       
+      - name: Download Trivy Code Scan Report
         uses: actions/download-artifact@v4
         with:
           name: TRIVY-CODE-SCAN-REPORT  
-          path: ./  
+          path: ./
+
+      - name: Download Trivy Docker Scan Reports
+        uses: actions/download-artifact@v4
+        with:
+          name: TRIVY-DOCKER-SCAN-REPORT(Server)
+          path: ./
+
+      - name: Download Trivy Docker Scan Reports (Client)
+        uses: actions/download-artifact@v4
+        with:
+          name: TRIVY-DOCKER-SCAN-REPORT(Client)
+          path: ./
 
       - name: Verify Artifact Exists
         run: | 
-            ls -al
-            pwd
+          echo "Checking downloaded artifacts..."
+          ls -al
+          pwd
+
+      - name: Read JSON files
+        id: read_json
+        run: |
+          echo "json_content=$(jq -R -s . trivy_report.json)" >> $GITHUB_ENV
+          echo "server_json_content=$(jq -R -s . Server-image-trivy.json)" >> $GITHUB_ENV
+          echo "client_json_content=$(jq -R -s . Client-image-trivy.json)" >> $GITHUB_ENV
 
       - name: Send Notification
         uses: cinotify/github-action@main
         with:
-          # to: 'nitin.trainee@panaceainfosec.com,ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
           to: 'nitin.trainee@panaceainfosec.com'
           subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
           body: |
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
-              <a href="${{ secrets.SONAR_HOST_URL }}">🔗 SonarQube Report</a>
           type: 'text/html'
-          attachment: './trivy_report.json, ./Server-image-trivy.json, ./Client-image-trivy.json' 
-
-
-        
+          attachment: './trivy_report.json, ./Server-image-trivy.json, ./Client-image-trivy.json'
