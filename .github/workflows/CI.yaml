@@ -196,6 +196,7 @@ jobs:
         run: |
              pwd
              cd server
+             pwd
         
       - name: Publishing Image To GitHub Container Registry
         uses: pmorelli92/github-container-registry-build-push@2.2.1 
@@ -217,6 +218,7 @@ jobs:
         run: |
              pwd
              cd client
+             pwd
         
       - name: Publishing Image To GitHub Container Registry
         uses: pmorelli92/github-container-registry-build-push@2.2.1 
