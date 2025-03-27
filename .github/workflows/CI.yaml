@@ -191,6 +191,11 @@ jobs:
       steps:
       - name: Setting Date
         run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+
+      - name: changing directory
+        run: |
+             pwd
+             cd server
         
       - name: Publishing Image To GitHub Container Registry
         uses: pmorelli92/github-container-registry-build-push@2.2.1 
@@ -207,6 +212,11 @@ jobs:
       steps:
       - name: Setting Date
         run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+
+      - name: changing directory
+        run: |
+             pwd
+             cd client
         
       - name: Publishing Image To GitHub Container Registry
         uses: pmorelli92/github-container-registry-build-push@2.2.1 
