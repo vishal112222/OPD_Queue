@@ -219,7 +219,7 @@ jobs:
 
   Removing_Docker_Images:
       runs-on: self-hosted
-      needs: build
+      needs: Publishing-Client_Image-to-GHCR
       
       steps:
       - name: Removing Unwanted Docker Images
