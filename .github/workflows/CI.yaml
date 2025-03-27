@@ -110,77 +110,111 @@ jobs:
   #              cd client
   #              docker build -t pi-audit-client:${{ env.IMAGE_TAG }} .
 
-  Trivy-Docker-Scan-Server:
+  # Trivy-Docker-Scan-Server:
+  #     runs-on: self-hosted
+  #     # needs: Docker-Build
+  #     needs: build
+
+  #     steps:
+  #       - name: Setting Date
+  #         run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+          
+  #       - name: SCANNING "pi-audit-server" docker image 
+  #         uses: aquasecurity/trivy-action@0.9.2
+  #         with:
+  #           image-ref: 'pi-audit-server:${{ env.IMAGE_TAG }}'
+  #           format: 'table'
+  #           exit-code: '0'
+  #           ignore-unfixed: true
+  #           vuln-type: 'os,library'
+  #           severity: 'CRITICAL,HIGH'
+               
+  #       - name: Making Report of issues
+  #         uses: aquasecurity/trivy-action@0.9.2
+  #         with:
+  #           image-ref: 'pi-audit-server:${{ env.IMAGE_TAG }}'
+  #           format: 'table'
+  #           output: "Server-image-trivy.json"
+  #           exit-code: '0'  # Don't fail pipeline
+  #           ignore-unfixed: true
+  #           vuln-type: 'os,library'
+  #           severity: 'CRITICAL,HIGH,MEDIUM,LOW'
+
+  #       - name: Upload Trivy Scan Report
+  #         uses: actions/upload-artifact@v4.6.1
+  #         with:
+  #           name: TRIVY-DOCKER-SCAN-REPORT(Server)
+  #           path: Server-image-trivy.json
+
+  # Trivy-Docker-Scan-Client:
+  #   runs-on: self-hosted
+  #   # needs: Docker-Build
+  #   needs: build
+
+  #   steps:
+  #     - name: Setting Date
+  #       run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+        
+  #     - name: SCANNING "pi-audit-client" docker image 
+  #       uses: aquasecurity/trivy-action@0.9.2
+  #       with:
+  #         image-ref: 'pi-audit-client:${{ env.IMAGE_TAG }}'
+  #         format: 'table'
+  #         exit-code: '0'
+  #         ignore-unfixed: true
+  #         vuln-type: 'os,library'
+  #         severity: 'CRITICAL,HIGH'
+             
+  #     - name: Making Report of issues
+  #       uses: aquasecurity/trivy-action@0.9.2
+  #       with:
+  #         image-ref: 'pi-audit-client:${{ env.IMAGE_TAG }}'
+  #         format: 'table'
+  #         output: "Client-image-trivy.json"
+  #         exit-code: '0'  # Don't fail pipeline
+  #         ignore-unfixed: true
+  #         vuln-type: 'os,library'
+  #         severity: 'CRITICAL,HIGH,MEDIUM,LOW'
+
+  #     - name: Upload Trivy Scan Report
+  #       uses: actions/upload-artifact@v4.6.1
+  #       with:
+  #         name: TRIVY-DOCKER-SCAN-REPORT(Client)
+  #         path: Client-image-trivy.json
+
+
+  Publishing-Server_Image-to-GHCR:
       runs-on: self-hosted
-      # needs: Docker-Build
+      # needs: Trivy-Docker-Scan
       needs: build
 
       steps:
-        - name: Setting Date
-          run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
-          
-        - name: SCANNING "pi-audit-server" docker image 
-          uses: aquasecurity/trivy-action@0.9.2
-          with:
-            image-ref: 'pi-audit-server:${{ env.IMAGE_TAG }}'
-            format: 'table'
-            exit-code: '0'
-            ignore-unfixed: true
-            vuln-type: 'os,library'
-            severity: 'CRITICAL,HIGH'
-               
-        - name: Making Report of issues
-          uses: aquasecurity/trivy-action@0.9.2
-          with:
-            image-ref: 'pi-audit-server:${{ env.IMAGE_TAG }}'
-            format: 'table'
-            output: "Server-image-trivy.json"
-            exit-code: '0'  # Don't fail pipeline
-            ignore-unfixed: true
-            vuln-type: 'os,library'
-            severity: 'CRITICAL,HIGH,MEDIUM,LOW'
-
-        - name: Upload Trivy Scan Report
-          uses: actions/upload-artifact@v4.6.1
-          with:
-            name: TRIVY-DOCKER-SCAN-REPORT(Server)
-            path: Server-image-trivy.json
-
-  Trivy-Docker-Scan-Client:
-    runs-on: self-hosted
-    # needs: Docker-Build
-    needs: build
-
-    steps:
       - name: Setting Date
         run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
         
-      - name: SCANNING "pi-audit-client" docker image 
-        uses: aquasecurity/trivy-action@0.9.2
+      - name: Publishing Image To GitHub Container Registry
+        uses: pmorelli92/github-container-registry-build-push@2.2.1 
         with:
-          image-ref: 'pi-audit-client:${{ env.IMAGE_TAG }}'
-          format: 'table'
-          exit-code: '0'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
-             
-      - name: Making Report of issues
-        uses: aquasecurity/trivy-action@0.9.2
-        with:
-          image-ref: 'pi-audit-client:${{ env.IMAGE_TAG }}'
-          format: 'table'
-          output: "Client-image-trivy.json"
-          exit-code: '0'  # Don't fail pipeline
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH,MEDIUM,LOW'
+          github-push-secret: ${{secrets.TOKEN_GITHUB}}
+          docker-image-name: pi-audit-server
+          docker-image-tag: ${{env.IMAGE_TAG }}
 
-      - name: Upload Trivy Scan Report
-        uses: actions/upload-artifact@v4.6.1
+  Publishing-Client_Image-to-GHCR:
+      runs-on: self-hosted
+      # needs: Trivy-Docker-Scan
+      needs: build
+
+      steps:
+      - name: Setting Date
+        run: echo "IMAGE_TAG=$(date +'%d-%m-%Y')" >> $GITHUB_ENV
+        
+      - name: Publishing Image To GitHub Container Registry
+        uses: pmorelli92/github-container-registry-build-push@2.2.1 
         with:
-          name: TRIVY-DOCKER-SCAN-REPORT(Client)
-          path: Client-image-trivy.json
+          github-push-secret: ${{secrets.TOKEN_GITHUB}}
+          docker-image-name: pi-audit-client
+          docker-image-tag: ${{env.IMAGE_TAG }}
+
       
   # notify:
   #   needs: [build, Trivy]
