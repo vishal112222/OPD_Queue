@@ -263,7 +263,7 @@ jobs:
 
       - name: Set Attachment File Paths
         run: |
-          echo "ATTACHMENTS=trivy_report.json Server-image-trivy.json Client-image-trivy.json" >> $GITHUB_ENV
+          echo "ATTACHMENTS=trivy_report.json,Server-image-trivy.json,Client-image-trivy.json" >> $GITHUB_ENV
 
 
       - name: Send Notification
