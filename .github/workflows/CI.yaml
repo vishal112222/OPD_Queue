@@ -261,13 +261,6 @@ jobs:
           ls -al
           pwd
 
-      - name: Read JSON files
-        id: read_json
-        run: |
-          echo "json_content=$(jq -R -s . trivy_report.json)" >> $GITHUB_ENV
-          echo "server_json_content=$(jq -R -s . Server-image-trivy.json)" >> $GITHUB_ENV
-          echo "client_json_content=$(jq -R -s . Client-image-trivy.json)" >> $GITHUB_ENV
-
       - name: Send Notification
         uses: cinotify/github-action@main
         with:
@@ -278,4 +271,4 @@ jobs:
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
-          attachment: trivy_report.json Server-image-trivy.json Client-image-trivy.json
+          attachment: trivy_report.json, Server-image-trivy.json, Client-image-trivy.json
