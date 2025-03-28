@@ -247,7 +247,7 @@ jobs:
   
       - name: Store Build Status
         run: |
-          if [[ "${{ needs.build.result }}" == "success" ]]; then
+          if (${{ needs.build.result == 'success'); then
             echo "ACTIVITY_SUBTITLE=✅ Build Successful - Main Branch" >> $GITHUB_ENV
           else
             echo "ACTIVITY_SUBTITLE=❌ Build Failed - Main Branch" >> $GITHUB_ENV
@@ -260,8 +260,8 @@ jobs:
           echo "COMMIT_ID=${{ needs.build.outputs.commit_id }}" >> $GITHUB_ENV
           echo "AUTHOR=${{ needs.build.outputs.author }}" >> $GITHUB_ENV
 
-          echo "${{ env.COMMIT_ID }}"
-          echo "${{ env.AUTHOR }}"
+          echo "Commit ID: ${{ env.COMMIT_ID }}"
+          echo "Author: ${{ env.AUTHOR }}"
   
       - name: Fetch Artifact IDs
         id: get_artifacts
