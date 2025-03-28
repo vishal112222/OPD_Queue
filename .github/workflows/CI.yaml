@@ -237,23 +237,23 @@ jobs:
     # if:  success()
     runs-on: ubuntu-latest
     steps:       
-      - name: Download Trivy Code Scan Report
-        uses: actions/download-artifact@v4
-        with:
-          name: TRIVY-CODE-SCAN-REPORT  
-          path: ./
+      # - name: Download Trivy Code Scan Report
+      #   uses: actions/download-artifact@v4
+      #   with:
+      #     name: TRIVY-CODE-SCAN-REPORT  
+      #     path: ./
 
-      - name: Download Trivy Docker Scan Reports
-        uses: actions/download-artifact@v4
-        with:
-          name: TRIVY-DOCKER-SCAN-REPORT(Server)
-          path: ./
+      # - name: Download Trivy Docker Scan Reports
+      #   uses: actions/download-artifact@v4
+      #   with:
+      #     name: TRIVY-DOCKER-SCAN-REPORT(Server)
+      #     path: ./
 
-      - name: Download Trivy Docker Scan Reports (Client)
-        uses: actions/download-artifact@v4
-        with:
-          name: TRIVY-DOCKER-SCAN-REPORT(Client)
-          path: ./
+      # - name: Download Trivy Docker Scan Reports (Client)
+      #   uses: actions/download-artifact@v4
+      #   with:
+      #     name: TRIVY-DOCKER-SCAN-REPORT(Client)
+      #     path: ./
 
       - name: Verify Artifact Exists
         run: | 
