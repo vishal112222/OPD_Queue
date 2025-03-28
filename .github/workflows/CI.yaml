@@ -233,20 +233,24 @@ jobs:
 
    
   notify:
-    needs: [Removing_Docker_Images]
-    if: success()
     runs-on: ubuntu-latest
-
     steps:
-      - name: Get Artifact IDs from GitHub API
+      # - name: Install GitHub CLI
+      #   run: sudo apt update && sudo apt install -y gh
+
+      - name: Authenticate GitHub CLI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh auth login --with-token <<< "$GH_TOKEN"
+
+      - name: Fetch Artifact IDs
         id: get_artifacts
         run: |
-          artifacts=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts")
-
-          TRIVY_CODE_SCAN_ID=$(echo "$artifacts" | jq '.artifacts[] | select(.name=="TRIVY-CODE-SCAN-REPORT") | .id')
-          SERVER_IMAGE_SCAN_ID=$(echo "$artifacts" | jq '.artifacts[] | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Server)") | .id')
-          CLIENT_IMAGE_SCAN_ID=$(echo "$artifacts" | jq '.artifacts[] | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Client)") | .id')
+          artifacts=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/artifacts)
+          
+          TRIVY_CODE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-CODE-SCAN-REPORT") | .id // empty')
+          SERVER_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Server)") | .id // empty')
+          CLIENT_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Client)") | .id // empty')
 
           echo "TRIVY_CODE_SCAN_ID=$TRIVY_CODE_SCAN_ID" >> $GITHUB_ENV
           echo "SERVER_IMAGE_SCAN_ID=$SERVER_IMAGE_SCAN_ID" >> $GITHUB_ENV
@@ -262,16 +266,16 @@ jobs:
             "summary": "GitHub Actions Build Notification",
             "sections": [{
                 "activityTitle": "**GitHub Actions Build Notification**",
-                "activitySubtitle": "${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}",
+                "activitySubtitle": "${{ github.event.workflow_run.conclusion == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}",
                 "activityImage": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
                 "facts": [
-                    { "name": "Commit ID", "value": "${{ needs.build.outputs.commit_id }}" },
-                    { "name": "Author", "value": "${{ needs.build.outputs.author }}" },
-                    { "name": "View Logs", "value": "[🔗 View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" },
+                    { "name": "Commit ID", "value": "${{ github.event.workflow_run.head_commit.id }}" },
+                    { "name": "Author", "value": "${{ github.event.workflow_run.head_commit.author.name }}" },
+                    { "name": "View Logs", "value": "[🔗 View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }})" },
                     { "name": "SonarQube Report", "value": "[🔗 SonarQube Dashboard](${{ secrets.SONAR_HOST_URL }})" },
-                    { "name": "Trivy Code Scan", "value": "[📄 Download Report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts/${{ env.TRIVY_CODE_SCAN_ID }})" },
-                    { "name": "Server Image Scan", "value": "[📄 Download Report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts/${{ env.SERVER_IMAGE_SCAN_ID }})" },
-                    { "name": "Client Image Scan", "value": "[📄 Download Report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts/${{ env.CLIENT_IMAGE_SCAN_ID }})" }
+                    { "name": "Trivy Code Scan", "value": "${{ env.TRIVY_CODE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.event.workflow_run.id, env.TRIVY_CODE_SCAN_ID) || 'N/A' }}" },
+                    { "name": "Server Image Scan", "value": "${{ env.SERVER_IMAGE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.event.workflow_run.id, env.SERVER_IMAGE_SCAN_ID) || 'N/A' }}" },
+                    { "name": "Client Image Scan", "value": "${{ env.CLIENT_IMAGE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.event.workflow_run.id, env.CLIENT_IMAGE_SCAN_ID) || 'N/A' }}" }
                 ],
                 "markdown": true
             }]
