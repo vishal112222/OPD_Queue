@@ -234,30 +234,49 @@ jobs:
    
   notify:
     runs-on: self-hosted
-    needs: Publishing-Client_Image-to-GHCR
+    # needs: Publishing-Client_Image-to-GHCR
+    needs: build
     steps:
-    
+  
       # - name: Install GitHub CLI
       #   run: sudo apt update && sudo apt install -y gh
-
+  
       - name: Authenticate GitHub CLI
         env:
           GH_TOKEN: ${{ secrets.TOKEN_GITHUB }}
-        run: echo "$GH_TOKEN" | gh auth login --with-token
+        run: gh auth status
+  
+      - name: Store Build Status
+        run: |
+          if [[ "${{ needs.build.result }}" == "success" ]]; then
+            echo "ACTIVITY_SUBTITLE=✅ Build Successful - Main Branch" >> $GITHUB_ENV
+          else
+            echo "ACTIVITY_SUBTITLE=❌ Build Failed - Main Branch" >> $GITHUB_ENV
+          fi
+
+          echo ${{ env.ACTIVITY_SUBTITLE }}
+  
+      - name: Store Commit ID and Author
+        run: |
+          echo "COMMIT_ID=${{ needs.build.outputs.commit_id }}" >> $GITHUB_ENV
+          echo "AUTHOR=${{ needs.build.outputs.author }}" >> $GITHUB_ENV
+
+          echo ${{ env.COMMIT_ID }}
+          echo ${{ env.AUTHOR }}
   
       - name: Fetch Artifact IDs
         id: get_artifacts
         run: |
-          artifacts=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/artifacts)
+          artifacts=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts)
           
           TRIVY_CODE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-CODE-SCAN-REPORT") | .id // empty')
           SERVER_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Server)") | .id // empty')
           CLIENT_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Client)") | .id // empty')
-
+  
           echo "TRIVY_CODE_SCAN_ID=$TRIVY_CODE_SCAN_ID" >> $GITHUB_ENV
           echo "SERVER_IMAGE_SCAN_ID=$SERVER_IMAGE_SCAN_ID" >> $GITHUB_ENV
           echo "CLIENT_IMAGE_SCAN_ID=$CLIENT_IMAGE_SCAN_ID" >> $GITHUB_ENV
-
+  
       - name: Generate Microsoft Teams Notification JSON
         run: |
           cat <<EOF > teams_payload.json
@@ -268,22 +287,22 @@ jobs:
             "summary": "GitHub Actions Build Notification",
             "sections": [{
                 "activityTitle": "**GitHub Actions Build Notification**",
-                "activitySubtitle": "${{ github.event.workflow_run.conclusion == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}",
+                "activitySubtitle": "${{ env.ACTIVITY_SUBTITLE }}",
                 "activityImage": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
                 "facts": [
-                    { "name": "Commit ID", "value": "${{ github.event.workflow_run.head_commit.id }}" },
-                    { "name": "Author", "value": "${{ github.event.workflow_run.head_commit.author.name }}" },
-                    { "name": "View Logs", "value": "[🔗 View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }})" },
+                    { "name": "Commit ID", "value": "${{ env.COMMIT_ID }}" },
+                    { "name": "Author", "value": "${{ env.AUTHOR }}" },
+                    { "name": "View Logs", "value": "[🔗 View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" },
                     { "name": "SonarQube Report", "value": "[🔗 SonarQube Dashboard](${{ secrets.SONAR_HOST_URL }})" },
-                    { "name": "Trivy Code Scan", "value": "${{ env.TRIVY_CODE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.event.workflow_run.id, env.TRIVY_CODE_SCAN_ID) || 'N/A' }}" },
-                    { "name": "Server Image Scan", "value": "${{ env.SERVER_IMAGE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.event.workflow_run.id, env.SERVER_IMAGE_SCAN_ID) || 'N/A' }}" },
-                    { "name": "Client Image Scan", "value": "${{ env.CLIENT_IMAGE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.event.workflow_run.id, env.CLIENT_IMAGE_SCAN_ID) || 'N/A' }}" }
+                    { "name": "Trivy Code Scan", "value": "${{ env.TRIVY_CODE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.run_id, env.TRIVY_CODE_SCAN_ID) || 'N/A' }}" },
+                    { "name": "Server Image Scan", "value": "${{ env.SERVER_IMAGE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.run_id, env.SERVER_IMAGE_SCAN_ID) || 'N/A' }}" },
+                    { "name": "Client Image Scan", "value": "${{ env.CLIENT_IMAGE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.run_id, env.CLIENT_IMAGE_SCAN_ID) || 'N/A' }}" }
                 ],
                 "markdown": true
             }]
           }
           EOF
-
+  
       - name: Send Notification to Microsoft Teams
         run: |
           curl -H "Content-Type: application/json" -d @teams_payload.json ${{ secrets.TEAMS_WEBHOOK_URL }}
