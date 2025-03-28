@@ -234,7 +234,8 @@ jobs:
    
   notify:
     runs-on: self-hosted
-    needs: Publishing-Client_Image-to-GHCR
+    needs: [Publishing-Client_Image-to-GHCR,build]
+    if: always()
     steps:
   
       # - name: Install GitHub CLI
@@ -247,12 +248,12 @@ jobs:
   
       - name: Store Build Status
         run: |
-          if (${{ needs.build.result == 'success'); then
+          if [[ "${{ needs.build.result }}" == "success" ]]; then
             echo "ACTIVITY_SUBTITLE=✅ Build Successful - Main Branch" >> $GITHUB_ENV
           else
             echo "ACTIVITY_SUBTITLE=❌ Build Failed - Main Branch" >> $GITHUB_ENV
           fi
-
+          
           echo "${{ env.ACTIVITY_SUBTITLE }}"
   
       - name: Store Commit ID and Author
