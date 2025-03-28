@@ -265,6 +265,8 @@ jobs:
   
       - name: Fetch Artifact IDs
         id: get_artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
           artifacts=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts)
           
