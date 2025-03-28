@@ -233,14 +233,16 @@ jobs:
 
    
   notify:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
+    needs: Publishing-Client_Image-to-GHCR
     steps:
+    
       # - name: Install GitHub CLI
       #   run: sudo apt update && sudo apt install -y gh
 
       - name: Authenticate GitHub CLI
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.TOKEN_GITHUB }}
         run: gh auth login --with-token <<< "$GH_TOKEN"
 
       - name: Fetch Artifact IDs
