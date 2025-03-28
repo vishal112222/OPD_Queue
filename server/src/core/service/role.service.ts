@@ -7,6 +7,7 @@ import { BaseService } from "./base.service";
 import { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 import { RoleDTO } from "../dto/Role.dto";
+import { MainNavMenuDTO } from "../dto/mainNavMenu.dto";
 
 @Injectable()
 export class RoleService extends BaseService {
@@ -21,10 +22,14 @@ export class RoleService extends BaseService {
     return await this.roleDAO.findAll();
   }
 
+  async getMenuItemsForRoles(roleName: string[]): Promise<MainNavMenuDTO[]> {
+    return await this.roleDAO.getMenuItemsForRoles(roleName);
+  }
+
   async getPermissionsForRoles(roleName: string[]): Promise<string[]> {
     return await this.roleDAO.getPermissionsForRoles(roleName);
   }
-
+  
   @Transactional()
   async createRole(roleData: RoleDTO): Promise<RoleDTO> {
     return await this.roleDAO.create(roleData);

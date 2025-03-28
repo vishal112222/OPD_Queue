@@ -6,11 +6,13 @@ import FolderIcon from "@mui/icons-material/Folder";
 import PeopleIcon from "@mui/icons-material/People";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import { NavLink } from "react-router-dom";
+import { Tooltip } from "@mui/material";
 
 const iconMap: { [key: string]: React.ElementType } = {
   Dashboard: DashboardIcon,
   Projects: FolderIcon,
   Clients: PeopleIcon,
+  DefaultIcon: PeopleIcon,
 };
 
 const LPSideMenuBar: React.FC = () => {
@@ -36,9 +38,20 @@ const LPSideMenuBar: React.FC = () => {
                   `${styles.menuItem} ${isActive ? styles.activeMenuItem : ""}`
                 }
               >
+                {isCollapsed ? (
+
+            <Tooltip key={item.label} title={item.tooltip || ""} placement="right">
               <div className={styles.icon}>
                 <Icon />
               </div>
+              </Tooltip>
+                ):
+                (
+              <div className={styles.icon}>
+                <Icon />
+              </div>
+                )
+                }
               {!isCollapsed && (
                 <span className={styles.label}>{item.label}</span>
               )}

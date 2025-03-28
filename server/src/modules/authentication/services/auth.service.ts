@@ -56,15 +56,16 @@ export class AuthService extends BaseService {
       tenantId: user.tenantId,
     };
 
-    
-    const permissions = await this.roleService.getPermissionsForRoles(user.roles);
-    const mappedMenuItems = permissions.map((menu, index) => ({
-      id: `${menu}-${index}`,
-      path:  "DefaultPath",
-      icon:  "DefaultIcon",
-      label: menu,
-      tooltip: menu,
+    const menuItems = await this.roleService.getMenuItemsForRoles(user.roles);
+    const uniqueMenuItems = [...new Set(menuItems)];
+    const mappedMenuItems= uniqueMenuItems.map((menu, index) => ({
+      id: menu.id,
+      path: menu.path,
+      icon: menu.icon ,
+      label: menu.label,
+      tooltip: menu.tooltip,
     }));
+
 
     return {
       success: true,
