@@ -265,15 +265,46 @@ jobs:
         run: |
           echo "ATTACHMENTS=trivy_report.json,Server-image-trivy.json,Client-image-trivy.json" >> $GITHUB_ENV
 
+      - name: Generate Microsoft Teams Notification JSON
+        run: |
+          cat <<EOF > teams_payload.json
+          {
+            "@type": "MessageCard",
+            "@context": "http://schema.org/extensions",
+            "themeColor": "0076D7",
+            "summary": "GitHub Actions Build Notification",
+            "sections": [{
+                "activityTitle": "**GitHub Actions Build Notification**",
+                "activitySubtitle": "${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}",
+                "activityImage": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
+                "facts": [
+                    { "name": "Commit ID", "value": "${{ needs.build.outputs.commit_id }}" },
+                    { "name": "Author", "value": "${{ needs.build.outputs.author }}" },
+                    { "name": "View Logs", "value": "[🔗 View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" },
+                    { "name": "SonarQube Report", "value": "[🔗 SonarQube Dashboard](${{ secrets.SONAR_HOST_URL }})" },
+                    { "name": "Trivy Code Scan", "value": "[📄 Download Report](https://github.com/${{ github.repository }}/actions/artifacts/trivy_report.json)" },
+                    { "name": "Server Image Scan", "value": "[📄 Download Report](https://github.com/${{ github.repository }}/actions/artifacts/Server-image-trivy.json)" },
+                    { "name": "Client Image Scan", "value": "[📄 Download Report](https://github.com/${{ github.repository }}/actions/artifacts/Client-image-trivy.json)" }
+                ],
+                "markdown": true
+            }]
+          }
+          EOF
 
-      - name: Send Notification
-        uses: cinotify/github-action@main
-        with:
-          to: 'nitin.trainee@panaceainfosec.com'
-          subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
-          body: |
-              <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
-              <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
-              <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
-          type: 'text/html'
-          attachment: ${{ env.ATTACHMENTS }}
+      - name: Send Notification to Microsoft Teams
+        run: |
+          curl -H "Content-Type: application/json" -d @teams_payload.json ${{ secrets.TEAMS_WEBHOOK_URL }}
+
+
+          
+      # - name: Send Notification
+      #   uses: cinotify/github-action@main
+      #   with:
+      #     to: 'nitin.trainee@panaceainfosec.com'
+      #     subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
+      #     body: |
+      #         <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
+      #         <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
+      #         <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
+      #     type: 'text/html'
+      #     attachment: ${{ env.ATTACHMENTS }}
