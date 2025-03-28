@@ -5,13 +5,13 @@ import { setCurrentPage, setEditingUser, deleteUser, fetchUsers } from "../../..
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import { Edit, Delete } from "@mui/icons-material";
-import { IconButton, Switch, Tooltip } from "@mui/material";
+import { IconButton } from "@mui/material";
 import useAxios from "../../../api/useAxios";
 import { useEffect, useState } from "react";
 import { AppDispatch, RootState } from "../../../redux/store";
 import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
 import DeleteUserModal from "./DeleteUserModal";
-
+import styles from "../UserManagement.module.css";
 
 interface User {
   id: number;
@@ -93,29 +93,23 @@ const UserManagementListView = () => {
   };
 
   const columns = [
-    { key: "name", header: "Name" },
-    { key: "email", header: "Email" },
+    { key: "name", header: "User Name" },
     { key: "roles", header: "Role" },
-    { key: "countryCode", header: "Country Code" },
-    { key: "mobileNumber", header: "Mobile Number" },
+    { key: "mobileNumber", header: "Contact Number" },
+    { key: "email", header: "email" },
     {
-      key: "status",
+       key: "status",
       header: "Status",
       render: (_: number, row: User) => (
-        <Tooltip title={row.status}>
-          <Switch
-            checked={row.status === "Active"}
-            // disabled
-            sx={{
-              "& .MuiSwitch-switchBase.Mui-checked": {
-                color: "green", // Thumb color when active
-              },
-              "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                backgroundColor: "green", // Track color when active
-              },
-            }}
-          />
-        </Tooltip>
+        <div
+          className={
+            row.status === "Active"
+              ? styles.activeStatus
+              : styles.inactiveStatus
+          }
+        >
+          {row.status === "Active" ? "Active" : "Inactive"}
+        </div>
       ),
     },
 
@@ -126,18 +120,18 @@ const UserManagementListView = () => {
         // console.log("Row inside render function:", row);
         return (
           <>
-            <IconButton
+            <IconButton 
               onClick={() => {
                 handleEditUser(row);
                 // console.log("Row when clicking Edit:", row);
               }}
             >
-              <Edit />
+              <Edit fontSize="small" />
             </IconButton>
             <IconButton
               onClick={() => { handleDeleteUser(row.id); console.log("Row when clicking Delete:", row); }}
             >
-              <Delete color="error" />
+              <Delete fontSize="small" />
             </IconButton>
           </>
         );
@@ -150,7 +144,7 @@ const UserManagementListView = () => {
       <EnhancedTable
         columns={columns}
         data={paginatedData}
-        showCheckbox={true}
+        showCheckbox={false}
         idField="id"
       />
       <Pagination

@@ -10,8 +10,9 @@ import {
     Menu,
     MenuItem,
     CircularProgress,
+    Divider,
 } from "@mui/material";
-import { MoreVert as MoreVertIcon, Edit, Delete } from "@mui/icons-material";
+import { MoreVert as MoreVertIcon, Edit, Delete, MoreHoriz } from "@mui/icons-material";
 import { RootState, AppDispatch } from "../../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
@@ -21,6 +22,7 @@ import DeleteUserModal from "./DeleteUserModal";
 import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import useAxios from "../../../api/useAxios";
+import styles from "./UserManagementGridView.module.css";
 
 interface User {
     id: number;
@@ -102,60 +104,76 @@ const UserManagementGridView = () => {
     }
 
     return (
-        <Grid container spacing={2} sx={{ mt: 2 }}>
+        <Grid container spacing={2} className={styles.gridContainer}>
             {paginatedData.map((user) => (
                 <Grid item xs={12} sm={6} md={3} key={user.id}>
-                    <Card sx={{ borderRadius: "8px", boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)", backgroundColor: "#fff", height: "100%" }}>
-                        <CardContent>
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 3, mb: 2 }}>
-                                <Typography variant="h6" sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}>
+                    <Card className={styles.gridCard} >
+                        <div className={styles.headerContainer}>
+                            <div className={styles.contentContainer}>
+                                <Typography variant="h4" >
                                     {user.name}
                                 </Typography>
-                            </Box>
-                            <Typography variant="body2" sx={{ display: "inline", backgroundColor: "#e0f7ff", color: "#007bff", borderRadius: "16px", padding: "2px 8px", fontSize: "0.75rem" }}>
-                                {user.roles.join(", ")}
-                            </Typography>
-                            <Typography variant="body2" sx={{ mt: 2 }}>
-                                {user.email}
-                            </Typography>
-                            <Typography variant="body2" sx={{ mt: 1 }}>
-                                Phone: +{user.countryCode} {user.mobileNumber}
-                            </Typography>
-                        </CardContent>
-                        <CardActions sx={{ display: "flex", justifyContent: "space-between" }}>
-                            <Switch checked={user.status === "Active"} sx={{
-                                "& .MuiSwitch-switchBase.Mui-checked": { color: "green" },
-                                "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: "green" },
-                            }} />
+                                <Typography variant="body2" className={styles.roleContainer} >
+                                    {user.roles.join(", ")}
+                                </Typography>
+
+                            </div>
+
+                            <Divider />
+                            <div className={styles.dataContainer}>
+                                <Box className={styles.leftgridData}>
+                                    <Typography variant="body2">
+                                        Contact
+                                    </Typography>
+                                    <Typography variant="body2">
+                                        Email
+                                    </Typography>
+                                </Box>
+                                <Box className={styles.gridData}>
+                                    <Typography variant="body2">
+                                        +{user.countryCode} - {user.mobileNumber}
+                                    </Typography>
+                                    <Typography variant="body2">
+                                        {user.email}
+                                    </Typography>
+                                </Box>
+                            </div>
+                        </div>
+                        <Divider />
+                        <CardActions className={styles.cardActions} >
+                            <div className={user.status === "Active" ? styles.activeStatusGrid : styles.inactiveStatusGrid}>
+                                {user.status === "Active" ? "Active" : "Inactive"}
+                            </div>
                             <IconButton onClick={(event) => handleMenuOpen(event, user)}>
-                                <MoreVertIcon />
+                                <MoreHoriz />
                             </IconButton>
                         </CardActions>
                     </Card>
                 </Grid>
-            ))}
+            ))
+            }
 
             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
                 <MenuItem onClick={handleEditUser}>
                     <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
                 </MenuItem>
                 <MenuItem onClick={() => selectedUser && handleDeleteUser(selectedUser.id)}>
-                    <Delete fontSize="small" sx={{ mr: 1, color: "red" }} /> Delete
+                    <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
                 </MenuItem>
             </Menu>
 
-            <DeleteUserModal 
-                open={isDeleteModalOpen} 
-                onClose={() => dispatch(closeDeleteModal())} 
-                userId={selectedUserId ?? 0} 
+            <DeleteUserModal
+                open={isDeleteModalOpen}
+                onClose={() => dispatch(closeDeleteModal())}
+                userId={selectedUserId ?? 0}
                 onDelete={() => {
                     if (selectedUserId) {
                         dispatch(deleteUser(selectedUserId));
                         dispatch(closeDeleteModal());
                     }
-                }} 
+                }}
             />
-        </Grid>
+        </Grid >
     );
 };
 
