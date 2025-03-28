@@ -1,10 +1,8 @@
 import {
     Grid,
     Card,
-    CardContent,
     Typography,
     IconButton,
-    Switch,
     CardActions,
     Box,
     Menu,
@@ -12,7 +10,7 @@ import {
     CircularProgress,
     Divider,
 } from "@mui/material";
-import { MoreVert as MoreVertIcon, Edit, Delete, MoreHoriz } from "@mui/icons-material";
+import { MoreVert as  Edit, Delete, MoreHoriz } from "@mui/icons-material";
 import { RootState, AppDispatch } from "../../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
