@@ -4,13 +4,13 @@ import { Job } from 'bull';
 import { OutboxMessageDAO } from '../daos/outbox-message.dao';
 import { LoggerService } from '../../logger/services/logger.service';
 import { UserContext } from '../../contexts/user.context';
-import { RabbitMQService } from '../../messaging/services/rabbitmq.service';
+//import { RabbitMQService } from '../../messaging/services/rabbitmq.service';
 
 @Processor('rabbitmq-processor')
 export class RabbitMQProcessorService {
   constructor(
     private readonly outboxMessageDAO: OutboxMessageDAO,
-    private readonly rabbitMQService: RabbitMQService,
+    //private readonly rabbitMQService: RabbitMQService,
     private readonly logger: LoggerService
   ) {}
   
@@ -63,15 +63,15 @@ export class RabbitMQProcessorService {
       };
       
       // Publish to RabbitMQ
-      const result = await this.rabbitMQService.publish(
-        exchange,
-        routingKey,
-        messageWithHeader,
-        options
-      );
-      
-      // Mark as completed
-      await this.outboxMessageDAO.markAsCompleted(messageId, result);
+      // const result = await this.rabbitMQService.publish(
+      //   exchange,
+      //   routingKey,
+      //   messageWithHeader,
+      //   options
+      // );
+      const result = true;
+      // // Mark as completed
+      // await this.outboxMessageDAO.markAsCompleted(messageId, result);
       
       return result;
     } catch (error) {

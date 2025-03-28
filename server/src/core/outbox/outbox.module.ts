@@ -17,10 +17,10 @@ import { DistributedLockService } from '../service/distributed-lock.service';
 
 // Import required services from other modules
 import { LoggerModule } from '../logger/logger.module';
-import { EmailModule } from '../email/email.module';
-import { StorageModule } from '../storage/storage.module';
-import { MessagingModule } from '../messaging/messaging.module';
-import { QueueModule } from '../queue/queue.module';
+import { EmailModule } from '../../modules/email/mail.module';
+// import { StorageModule } from '../storage/storage.module';
+// import { MessagingModule } from '../messaging/messaging.module';
+// import { QueueModule } from '../queue/queue.module';
 
 @Module({
   imports: [
@@ -99,9 +99,9 @@ import { QueueModule } from '../queue/queue.module';
     // Import required modules
     LoggerModule,
     EmailModule,
-    StorageModule,
-    QueueModule,
-    MessagingModule
+    // StorageModule,
+    // QueueModule,
+    // MessagingModule
   ],
   
   // Register service providers

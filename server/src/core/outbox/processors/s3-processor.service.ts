@@ -4,16 +4,16 @@ import { Job } from 'bull';
 import { OutboxMessageDAO } from '../daos/outbox-message.dao';
 import { LoggerService } from '../../logger/services/logger.service';
 import { UserContext } from '../../contexts/user.context';
-import { S3Service } from '../../storage/services/s3.service';
-import { GridFsService } from '../../storage/services/gridfs.service';
+// import { S3Service } from '../../storage/services/s3.service';
+// import { GridFsService } from '../../storage/services/gridfs.service';
 import { createHash } from 'crypto';
 
 @Processor('s3-upload-processor')
 export class S3ProcessorService {
   constructor(
     private readonly outboxMessageDAO: OutboxMessageDAO,
-    private readonly s3Service: S3Service,
-    private readonly gridFsService: GridFsService,
+    // private readonly s3Service: S3Service,
+    // private readonly gridFsService: GridFsService,
     private readonly logger: LoggerService
   ) {}
   
@@ -59,24 +59,31 @@ export class S3ProcessorService {
         .digest('hex');
       
       // Check if already uploaded
-      const fileExists = await this.s3Service.checkIfExists(key);
+      // const fileExists = await this.s3Service.checkIfExists(key);
+      const fileExists = true;
       if (fileExists) {
         await this.outboxMessageDAO.markAsCompleted(messageId, { alreadyUploaded: true, key });
         return { alreadyUploaded: true, key };
       }
       
       // Get file from GridFS (temporary storage)
-      const fileStream = await this.gridFsService.getFileStream(fileId);
+      //const fileStream = await this.gridFsService.getFileStream(fileId);
+      const fileStream = true;
       if (!fileStream) {
         throw new Error(`File not found in GridFS: ${fileId}`);
       }
       
       // Upload to S3
-      const result = await this.s3Service.upload(key, fileStream, contentType, {
-        ...metadata,
-        idempotencyKey,
-        outboxMessageId: messageId
-      });
+      // const result = await this.s3Service.upload(key, fileStream, contentType, {
+      //   ...metadata,
+      //   idempotencyKey,
+      //   outboxMessageId: messageId
+      // });
+      const result ={
+        firstName: "John",
+        lastName: "Doe",
+        orderNumber: 12345
+      }
       
       // Mark as completed
       await this.outboxMessageDAO.markAsCompleted(messageId, result);
