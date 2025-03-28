@@ -10,7 +10,6 @@ export interface User {
     roles: string[];
     countryCode: number;
     mobileNumber: number;
-    status: string;
     __v: number;
 }
 
