@@ -272,10 +272,4 @@ jobs:
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
           attachment: |
-                      'trivy_report.json',        
-                      'Server-image-trivy.json'
-
-
-
-                      
-        # 'Client-image-trivy.json'
+                      'trivy_report.json', 'Server-image-trivy.json' ,'Client-image-trivy.json'
