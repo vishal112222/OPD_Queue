@@ -24,7 +24,6 @@ import plReducer from "./plSlice";
 import deviceIdentificationReducer from "./deviceIdentificationSlice";
 import createDeviceReducer from "./createDeviceSlice";
 import salesScopingReducer from "./salesScopingSlice";
-import logoutReducer from "./LogoutSlice";
 import projectmodalReducer from "./DeleteProjectModalSlice";
 import projectManagementReducer from "./projectManagementSlice";
 import editProjectReducer from "./EditProjectSlice";
@@ -60,7 +59,6 @@ const rootReducer = combineReducers({
   filters: qstnrFilterReducer,
   defineQstnr: defineQstnrReducer,
   qstnrQuestion: QstnrQuestionReducer,
-  logout: logoutReducer,
   salesScoping: salesScopingReducer,
   assessment: assessmentReducer,
   projectView: projectViewReducer,

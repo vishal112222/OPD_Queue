@@ -263,7 +263,7 @@
   background-color: #f6f6f6;
   color: #828282;
   border-radius: 25px;
-  padding: 0.3rem 0.5rem;
+  padding: 0.4rem 1.65rem;
 }
 
 /* ------------------- ClientManagementListView ------------------------- */
@@ -285,7 +285,7 @@
   background-color: #f6f6f6;
   color: #828282;
   border-radius: 25px;
-  padding: 0.4rem 2rem;
+  padding: 0.4rem 1.65rem;
 }
 
 /* ----------------------EditClient----------------------------- */

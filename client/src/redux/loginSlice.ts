@@ -46,14 +46,6 @@ export const loginUser = createAsyncThunk(
       if (response.data.success) {
                 return { 
                 response,
-                allowedMenuItems: [
-            { id: 1, path: "/landing/dashboard", icon: "Dashboard", label: "Dashboard", tooltip: "Click here for the dashboard" },
-            { id: 2, path: "/landing/projects", icon: "Projects", label: "Projects", tooltip: "Click here for the projects" },
-            { id: 3, path: "/landing/clients", icon: "Clients", label: "Clients", tooltip: "Click here for the clients" },
-            { id: 4, path: "/landing/questionnaire", icon: "Projects", label: "Questionnaire Admin", tooltip: "Click here for the questionnaire admin" },
-            { id: 5, path: "/landing/users", icon: "Projects", label: "User Management", tooltip: "Click here for the User management" },
-            { id: 6, path: "/landing/project-management", icon: "Projects", label: "Project Management", tooltip: "Click here for the Project management" },
-          ],
         };
       } else {
         return rejectWithValue(response.data.message || "Invalid credentials");
@@ -80,8 +72,9 @@ const loginSlice = createSlice({
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
-        const {response,allowedMenuItems } = action.payload;
-        state.userMenu = allowedMenuItems;
+        const {response} = action.payload;
+        console.log(response)
+        state.userMenu =response.data.authState.menuItem;
         state.user = response.data.authState.user;
         state.username = response.data.authState.user.email;
       })

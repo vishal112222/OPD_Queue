@@ -32,6 +32,8 @@ const LandingPage: React.FC = () => {
               <Route path='/projects' element={<PLQSA />} />
               <Route path='/ProjectView' element={<AuditProject />} />
               <Route path="/project-management" element={<ProjectManagement/>}/>
+              <Route path="/DefaultPath" element={<Dashboard/>}/>
+              
           </Routes>
         </div>
       </div>

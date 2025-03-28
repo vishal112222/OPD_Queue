@@ -4,9 +4,9 @@ import { RootState, AppDispatch } from '../../../redux/store';
 import { deleteProject, setEditingProject, fetchProjects } from '../../../redux/projectManagementSlice';
 import { openEditProjectModal } from '../../../redux/EditProjectSlice';
 import { closeDeleteModal, openDeleteModal } from '../../../redux/DeleteProjectModalSlice';
-import { Box, Card, CardActions, CardContent, Grid, IconButton, Menu, MenuItem, Switch, Typography, CircularProgress } from '@mui/material';
+import { Box, Card, CardActions, Grid, IconButton, Menu, MenuItem, Typography, CircularProgress, Divider } from '@mui/material';
 import DeleteProjectModal from './DeleteProjectModal';
-import { MoreVert as MoreVertIcon, Edit, Delete } from "@mui/icons-material";
+import { Edit, Delete, AccountBalance, MoreHoriz } from "@mui/icons-material";
 import useAxios from "../../../api/useAxios";
 import styles from './ProjectManagementGridView.module.css';
 
@@ -86,33 +86,39 @@ const ProjectManagementGridView = () => {
         <Grid container spacing={2} sx={{ mt: 2 }} className={styles.gridContainer}>
             {filteredProjects.map((project: Project) => (
                 <Grid item xs={12} sm={6} md={3} key={project.projectId}>
-                    <Card className={styles.projectCard}>
-                        <CardContent>
-                            <Box className={styles.projectHeader} >
-                                <Typography variant="h6" className={styles.projectName}>
+                    <Card className={styles.gridCard}>
+                        <div className={styles.cardHeaderContainer}>
+                            <div className={styles.cardContentContainer} >
+                                <AccountBalance/>
+                                <Typography variant="h2">
                                     {project.name}
                                 </Typography>
-                                <Typography variant="h6" className={styles.createdBy} >
-                                    {project.createdBy}
-                                </Typography>
+                            </div>
+                            
+                        <Divider />
+                            <Box className={styles.data}>
+                            <Typography variant="body2">
+                                QSA: {new Date(project.startDate).toLocaleDateString()}
+                            </Typography>
                             </Box>
-                            <Typography variant="body2" className={styles.projectStatus} >
-                                {project.status}
+                            <Box className={styles.data}>
+                            <Typography variant="body2" >
+                                AE POC: {new Date(project.endDate).toLocaleDateString()}
                             </Typography>
-                            <Typography variant="body2" className={styles.dateText} sx={{ mt: 2 }}>
-                                Start Date: {new Date(project.startDate).toLocaleDateString()}
+                            </Box>
+                            <Box className={styles.data}>
+                            <Typography variant="body2">
+                                Last Updated: {new Date(project.endDate).toLocaleDateString()}
                             </Typography>
-                            <Typography variant="body2" className={styles.dateText}>
-                                End Date: {new Date(project.endDate).toLocaleDateString()}
-                            </Typography>
-                        </CardContent>
+                            </Box>
+                        </div>
+                        <Divider />
                         <CardActions className={styles.cardActions} >
-                            <Switch checked={project.status === "Active"} className={styles.switch} sx={{
-                                "& .MuiSwitch-switchBase.Mui-checked": { color: "green" },
-                                "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: "green" },
-                            }} />
+                        <div className={project.status === "Active" ? styles.activeStatusGrid : styles.inactiveStatusGrid}>
+            {project.status === "Active" ? "Active" : "Inactive"}
+          </div>
                             <IconButton onClick={(event) => handleMenuOpen(event, project)}>
-                                <MoreVertIcon />
+                                <MoreHoriz />
                             </IconButton>
                         </CardActions>
                     </Card>
