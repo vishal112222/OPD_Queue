@@ -11,6 +11,17 @@ export const getUsers = async (axiosInstance: AxiosInstance) => {
     }
 };
 
+export const getAllRoles = async (axiosInstance: AxiosInstance, ) => {
+    try {
+        const response = await axiosInstance.get('/api/users/lookup', { withCredentials: true });
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching roles:', error);
+        throw error;
+    }
+    
+}
+
 export const addUsers = async (axiosInstance: AxiosInstance, user: User) => {
     try {
         const response = await axiosInstance.post('/api/users/createuser', user, 

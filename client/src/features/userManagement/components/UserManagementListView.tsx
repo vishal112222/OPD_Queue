@@ -150,7 +150,7 @@ const UserManagementListView = () => {
       <EnhancedTable
         columns={columns}
         data={paginatedData}
-        showCheckbox={true}
+        showCheckbox={false}
         idField="id"
       />
       <Pagination
