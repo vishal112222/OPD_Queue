@@ -40,8 +40,8 @@ import { EmailModule } from '../../modules/email/mail.module';
           password: configService.get('REDIS_PASSWORD', ''),
           db: configService.get<number>('REDIS_DB', 0),
           // High availability settings
-          enableReadyCheck: true,
-          maxRetriesPerRequest: 3,
+          //enableReadyCheck: true,
+         // maxRetriesPerRequest: 3,
           connectTimeout: 10000,
           // TLS configuration if needed
           tls: configService.get('REDIS_USE_TLS') === 'true' ? {
@@ -119,7 +119,8 @@ import { EmailModule } from '../../modules/email/mail.module';
   
   // Export services for use in other modules
   exports: [
-    OutboxService
+    OutboxService,
+    OutboxMessageDAO
   ]
 })
 export class OutboxModule {}

@@ -9,9 +9,10 @@ import {
   OutboxMessageDocument,
   OutboxMessageStatus,
 } from "../model/outbox-message.schema";
+import { TenantDAO } from "src/core/dao/base-tenant.dao";
 
 @Injectable()
-export class OutboxMessageDAO extends SharedDAO<
+export class OutboxMessageDAO extends TenantDAO<
   OutboxMessageDocument,
   OutboxMessageDTO
 > {
