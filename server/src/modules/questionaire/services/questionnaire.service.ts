@@ -128,7 +128,18 @@ export class QuestionnaireService extends BaseService {
   }
 
   async deleteQuestionFromQuestionnaire(questionnaireId: string, questionId: string): Promise<CreateQuestionnaireDto> {
-    return this.questionnaireDao.removeQuestion(questionnaireId, questionId);
+    const existingDto = await this.questionnaireDao.findById(questionnaireId);
+    
+    if (!existingDto) {
+        throw new NotFoundException(`Questionnaire with ID "${questionnaireId}" not found`);
+    }
+    existingDto.questions = existingDto.questions.filter(q => q._id.toString() !== questionId);
+    const updatedDto = await this.questionnaireDao.update(questionnaireId, { questions: existingDto.questions });
+
+    return {
+        ...updatedDto,
+        createDtTime: new Date(updatedDto.createDtTime).toISOString(),
+    };
   }
 
   async duplicateQuestion(questionnaireId: string, questionId: string): Promise<CreateQuestionnaireDto> {

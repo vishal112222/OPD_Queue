@@ -110,21 +110,6 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
   
     return modelObj;
   }
-  async removeQuestion(questionnaireId: string, questionId: string): Promise<CreateQuestionnaireDto> {
-    const updateResult = await this.model.findByIdAndUpdate(
-      questionnaireId,
-      {
-        $pull: { questions: { _id: new Types.ObjectId(questionId) } },
-      },
-      { new: true }
-    );
-  
-    if (!updateResult) {
-      throw new NotFoundException('Questionnaire not found');
-    }
-  
-    return this.modelToDTO(updateResult);
-  }
   
   protected isTenantEntity(): boolean {
     return true;
