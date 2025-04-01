@@ -11,7 +11,7 @@ import { deleteUser } from "../../../redux/DeleteUserModalSlice";
 interface DeleteUserModalProps {
   open: boolean;
   onClose: () => void;
-  userId: number | null;
+  userId: string ;
   onDelete: (userId: number) => void;
 }
 

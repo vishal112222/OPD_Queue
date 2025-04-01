@@ -30,9 +30,10 @@ export class UserDTO extends BaseDTO{
 
   @IsOptional()
   tenantId?: string;
-  
+
+  @IsOptional()
   @IsString()
-  status: string;
+  status?: string;
 
   @IsNumber()
   countryCode:number;
