@@ -24,33 +24,33 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v2
           
-      # - name: Cache npm dependencies
-      #   uses: actions/cache@v3
-      #   with:
-      #     path: ~/.npm
-      #     key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-      #     restore-keys: |
-      #       ${{ runner.os }}-node-
+      - name: Cache npm dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
-      # - name: Get Commit Details
-      #   id: commit_info
-      #   run: |
-      #     echo commit_id=$(git rev-parse HEAD)
-      #     echo author=$(git log -1 --pretty=format:'%an')
-      #     echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      #     echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
+      - name: Get Commit Details
+        id: commit_info
+        run: |
+          echo commit_id=$(git rev-parse HEAD)
+          echo author=$(git log -1 --pretty=format:'%an')
+          echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
 
-      # - name: Deploy .env file from GitHub Secrets
-      #   run: | 
-      #    echo "${{ secrets.ENV }}" > server/.env 
+      - name: Deploy .env file from GitHub Secrets
+        run: | 
+         echo "${{ secrets.ENV }}" > server/.env 
           
-      # - name: Install Dependencies
-      #   run: |
-      #     chmod +x scripts/build.sh
-      #     echo "✔️✔️✔️🛫🛫version checking "
-      #     node -v
-      #     npm -v
-      #     ./scripts/build.sh
+      - name: Install Dependencies
+        run: |
+          chmod +x scripts/build.sh
+          echo "✔️✔️✔️🛫🛫version checking "
+          node -v
+          npm -v
+          ./scripts/build.sh
 
   Trivy:
     runs-on: self-hosted
@@ -296,10 +296,7 @@ jobs:
                     { "name": "Author", "value": "${{ env.AUTHOR }}" },
                     { "name": "View Logs", "value": "[🔗 View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" },
                     { "name": "SonarQube Report", "value": "[🔗 SonarQube Dashboard](${{ secrets.SONAR_HOST_URL }})" },
-                    { "name": "Trivy Code Scan", "value": "${{ env.TRIVY_CODE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.run_id, env.TRIVY_CODE_SCAN_ID) || 'N/A' }}" },
-                    { "name": "Server Image Scan", "value": "${{ env.SERVER_IMAGE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.run_id, env.SERVER_IMAGE_SCAN_ID) || 'N/A' }}" },
-                    { "name": "Client Image Scan", "value": "${{ env.CLIENT_IMAGE_SCAN_ID != '' && format('[📄 Download Report](https://github.com/{0}/actions/runs/{1}/artifacts/{2})', github.repository, github.run_id, env.CLIENT_IMAGE_SCAN_ID) || 'N/A' }}" }
-                ],
+                    ],
                 "markdown": true
             }]
           }
