@@ -1,4 +1,4 @@
-name: CI
+name: Continuous Integration
 
 on:
   workflow_dispatch:
@@ -234,7 +234,7 @@ jobs:
    
   notify:
     runs-on: self-hosted
-    needs: Publishing-Client_Image-to-GHCR
+    needs: [Publishing-Client_Image-to-GHCR , build]
     if: always()
     steps:
   
@@ -249,20 +249,20 @@ jobs:
       - name: Store Build Status
         run: |
           if [[ "${{ needs.Publishing-Client_Image-to-GHCR.result }}" == "success" ]]; then
-            echo "ACTIVITY_SUBTITLE=✅ Build Successful - Main Branch" >> $GITHUB_ENV
+            echo "ACTIVITY_SUBTITLE=✅ Continuous Integration Successful - Main Branch" >> $GITHUB_ENV
           else
-            echo "ACTIVITY_SUBTITLE=❌ Build Failed - Main Branch" >> $GITHUB_ENV
+            echo "ACTIVITY_SUBTITLE=❌ Continuous Integration Failed - Main Branch" >> $GITHUB_ENV
           fi
           
           echo "${{ env.ACTIVITY_SUBTITLE }}"
   
-      - name: Store Commit ID and Author
-        run: |
-          echo "COMMIT_ID=${{ needs.Publishing-Client_Image-to-GHCR.outputs.commit_id }}" >> $GITHUB_ENV
-          echo "AUTHOR=${{ needs.Publishing-Client_Image-to-GHCR.outputs.author }}" >> $GITHUB_ENV
+      # - name: Store Commit ID and Author
+      #   run: |
+      #     echo "COMMIT_ID=${{ needs.Publishing-Client_Image-to-GHCR.outputs.commit_id }}" >> $GITHUB_ENV
+      #     echo "AUTHOR=${{ needs.Publishing-Client_Image-to-GHCR.outputs.author }}" >> $GITHUB_ENV
 
-          echo "Commit ID: ${{ env.COMMIT_ID }}"
-          echo "Author: ${{ env.AUTHOR }}"
+      #     echo "Commit ID: ${{ env.COMMIT_ID }}"
+      #     echo "Author: ${{ env.AUTHOR }}"
   
       # - name: Fetch Artifact IDs
       #   id: get_artifacts
@@ -292,8 +292,8 @@ jobs:
                 "activitySubtitle": "${{ env.ACTIVITY_SUBTITLE }}",
                 "activityImage": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
                 "facts": [
-                    { "name": "Commit ID", "value": "${{ env.COMMIT_ID }}" },
-                    { "name": "Author", "value": "${{ env.AUTHOR }}" },
+                    { "name": "Commit ID", "value": "${{ needs.build.outputs.commit_id}}" },
+                    { "name": "Author", "value": "${{ needs.build.outputs.author }}" },
                     { "name": "View Logs", "value": "[🔗 View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" },
                     { "name": "SonarQube Report", "value": "[🔗 SonarQube Dashboard](${{ secrets.SONAR_HOST_URL }})" },
                     ],
