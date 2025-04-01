@@ -1,9 +1,9 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { deleteUsers } from '../api/user';
-import { AxiosInstance } from 'axios';
+import axios, { AxiosInstance } from 'axios';
 
 interface User {
-  id: number;
+  id: string;
   name: string;
   email: string;
   roles: string[];
@@ -16,10 +16,10 @@ interface User {
 const initialState = {
   isDeleteModalOpen: false,
   users: [] as User[],
-  userIdToDelete: null as number | null,
+  userIdToDelete: null as string | null,
 };
 
-export const deleteUser = createAsyncThunk<number, { userId: number; axiosInstance: AxiosInstance }>(
+export const deleteUser = createAsyncThunk<string, { userId: string; axiosInstance: AxiosInstance }>(
   'user/deleteUser',
     async ({ userId, axiosInstance }, { rejectWithValue }) => {
       try {
@@ -30,8 +30,12 @@ export const deleteUser = createAsyncThunk<number, { userId: number; axiosInstan
         }else{
           return rejectWithValue(response.data.message);
         }
-      } catch (error: any) {
-        return rejectWithValue(error.response?.data?.message || "Failed to delete user");
+      } catch (error: unknown) {
+        if (axios.isAxiosError(error)) {
+          return rejectWithValue(error.response?.data?.message || "Failed to delete user");
+        } else {
+          return rejectWithValue("An unknown error occurred");
+        }
       }
   }
 )

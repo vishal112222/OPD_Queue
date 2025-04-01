@@ -16,8 +16,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
 import {
   setEditingUser,
-  deleteUser,
+  // deleteUser,
   fetchUsers,
+  deleteUser,
 } from "../../../redux/userManagementSlice";
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import DeleteUserModal from "./DeleteUserModal";
@@ -28,18 +29,7 @@ import {
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import useAxios from "../../../api/useAxios";
 import styles from "./UserManagementGridView.module.css";
-
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  roles: string[];
-  countryCode: number;
-  mobileNumber: number;
-  status: string;
-  __v: number;
-}
-
+import {User} from "../../../redux/userManagementSlice";
 const UserManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
@@ -57,7 +47,7 @@ const UserManagementGridView = () => {
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
   useEffect(() => {
     dispatch(fetchUsers(axiosInstance));
@@ -94,7 +84,7 @@ const UserManagementGridView = () => {
     handleMenuClose();
   };
 
-  const handleDeleteUser = (userId: number) => {
+  const handleDeleteUser = (userId: string) => {
     setSelectedUserId(userId);
     dispatch(openDeleteModal(true));
     handleMenuClose();
@@ -190,7 +180,7 @@ const UserManagementGridView = () => {
       <DeleteUserModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        userId={selectedUserId ?? 0}
+        userId={selectedUserId?.toString() ?? ''}
         onDelete={() => {
           if (selectedUserId) {
             dispatch(deleteUser(selectedUserId));

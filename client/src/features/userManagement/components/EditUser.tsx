@@ -5,26 +5,25 @@ import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
-import { editUser } from "../../../redux/userManagementSlice";
 import { closeEditUserModal } from "../../../redux/EditUserSlice";
 import TextInput from "../../../common/ui/TextInput";
-import { getAllRoles } from "../../../api/user";
+import { updateUsers } from "../../../api/user";
 import useAxios from "../../../api/useAxios";
-
 const EditUser = () => {
   const dispatch = useDispatch();
+  const axiosInstance = useAxios();
   const open = useSelector(
     (state: RootState) => state.editUser.isEditUserModalOpen
   );
   const editingUser = useSelector(
     (state: RootState) => state.userManagement.editingUser
   );
-  const [dropdownRoles, setDropdownRoles] = useState<string[]>([]);
-  // console.log("This is the state of EditingUser in the EditUser form", editingUser);
-  const axiosInstance = useAxios();
-
+  console.log("editingUser", editingUser);
+  const dropdownRoles = useSelector(
+    (state: RootState) => state.usermodal.dropdownRoles
+  );
+  const [editUserID, setEditUserID] = useState<string>("");
   const [formData, setFormData] = useState({
-    id: 0,
     name: "",
     email: "",
     roles: [""],
@@ -37,7 +36,6 @@ const EditUser = () => {
   useEffect(() => {
     if (editingUser) {
       setFormData({
-        id: editingUser.id,
         name: editingUser.name,
         email: editingUser.email,
         roles: editingUser.roles,
@@ -46,40 +44,15 @@ const EditUser = () => {
         mobileNumber: editingUser.mobileNumber,
         __v: editingUser.__v,
       });
-      // redux save
+      setEditUserID(editingUser.id);
     }
   }, [editingUser]);
-
   const handleUpdateUser = () => {
-    if (
-      !formData.name ||
-      !formData.email ||
-      !formData.roles.length ||
-      !formData.status
-    ) {
-      alert("Please fill in all required fields.");
-      return;
-    }
-
-    dispatch(editUser(formData));
+    console.log("Updating user:", formData);
+    updateUsers(axiosInstance, formData, editUserID);
     dispatch(closeEditUserModal());
   };
-  useEffect(() => {
-    const fetchRoles = async () => {
-      try {
-        const data = await getAllRoles(axiosInstance);
-        const dropdownRolesData = data.data.values
-          .filter((item: { value: string }) => item.value !== "SuperAdmin")
-          .map((item: { value: string }) => item.value);
 
-        setDropdownRoles(dropdownRolesData);
-      } catch (error) {
-        console.error("Error fetching roles:", error);
-      }
-    };
-
-    fetchRoles();
-  }, []);
   return (
     <Dialog
       open={open}
