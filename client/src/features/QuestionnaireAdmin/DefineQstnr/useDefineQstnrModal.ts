@@ -38,9 +38,9 @@ export const useDefineQstnrModal = () => {
       dispatch(setDescription(""));
       dispatch(resetFilters());
   
-      setTimeout(() => {
+      // setTimeout(() => {
         navigate(`/landing/add-question?questionnaireId=${questionnaireId}`);
-      }, 2000);
+      // }, 2000);
     } catch (error) {
       console.error("Error creating questionnaire:", error);
     }

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createQstn, getQstnrQuestions } from "../api/qstnr";
+import { createQstn, deleteQstn, duplicateQstn, getQstnrQuestions } from "../api/qstnr";
 import { AxiosInstance } from "axios";
 
 export interface Choice {
@@ -106,6 +106,18 @@ interface BuildQstnrState {
   error: string | null;
 }
 
+interface DuplicateQstnParams {
+  questionId: string;
+  questionnaireId: string;
+  axiosInstance: AxiosInstance;
+}
+
+interface DeleteQstnParams {
+  id: string;
+  qstnrId: string;
+  axiosInstance: AxiosInstance;
+}
+
 const initialState: BuildQstnrState = {
   questions: [],
   type: "",
@@ -149,6 +161,30 @@ export const createQuestionThunk = createAsyncThunk(
     }
   }
 );
+
+export const duplicateQstnThunk = createAsyncThunk<unknown, DuplicateQstnParams>(
+  "questionnaire/duplicateQstn",
+  async ({ questionId, questionnaireId, axiosInstance }, { rejectWithValue }) => {
+    try {
+      const result = await duplicateQstn(questionId, questionnaireId, axiosInstance);
+      return result;
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
+export const deleteQstnThunk = createAsyncThunk<void, DeleteQstnParams>(
+  "questionnaire/deleteQstn",
+  async ({ id, qstnrId, axiosInstance }, { rejectWithValue }) => {
+    try {
+      await deleteQstn(id, qstnrId, axiosInstance);
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
 
 const QstnrQuestionSlice = createSlice({
   name: "buildQstnr",
