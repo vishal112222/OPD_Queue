@@ -234,7 +234,7 @@ jobs:
    
   notify:
     runs-on: self-hosted
-    needs: [Publishing-Client_Image-to-GHCR,build]
+    needs: Publishing-Client_Image-to-GHCR
     if: always()
     steps:
   
@@ -248,7 +248,7 @@ jobs:
   
       - name: Store Build Status
         run: |
-          if [[ "${{ needs.build.result }}" == "success" ]]; then
+          if [[ "${{ needs.Publishing-Client_Image-to-GHCR.result }}" == "success" ]]; then
             echo "ACTIVITY_SUBTITLE=✅ Build Successful - Main Branch" >> $GITHUB_ENV
           else
             echo "ACTIVITY_SUBTITLE=❌ Build Failed - Main Branch" >> $GITHUB_ENV
@@ -258,26 +258,26 @@ jobs:
   
       - name: Store Commit ID and Author
         run: |
-          echo "COMMIT_ID=${{ needs.build.outputs.commit_id }}" >> $GITHUB_ENV
-          echo "AUTHOR=${{ needs.build.outputs.author }}" >> $GITHUB_ENV
+          echo "COMMIT_ID=${{ needs.Publishing-Client_Image-to-GHCR.outputs.commit_id }}" >> $GITHUB_ENV
+          echo "AUTHOR=${{ needs.Publishing-Client_Image-to-GHCR.outputs.author }}" >> $GITHUB_ENV
 
           echo "Commit ID: ${{ env.COMMIT_ID }}"
           echo "Author: ${{ env.AUTHOR }}"
   
-      - name: Fetch Artifact IDs
-        id: get_artifacts
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: |
-          artifacts=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts)
+      # - name: Fetch Artifact IDs
+      #   id: get_artifacts
+      #   env:
+      #     GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      #   run: |
+      #     artifacts=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts)
           
-          TRIVY_CODE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-CODE-SCAN-REPORT") | .id // empty')
-          SERVER_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Server)") | .id // empty')
-          CLIENT_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Client)") | .id // empty')
+      #     TRIVY_CODE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-CODE-SCAN-REPORT") | .id // empty')
+      #     SERVER_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Server)") | .id // empty')
+      #     CLIENT_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Client)") | .id // empty')
   
-          echo "TRIVY_CODE_SCAN_ID=$TRIVY_CODE_SCAN_ID" >> $GITHUB_ENV
-          echo "SERVER_IMAGE_SCAN_ID=$SERVER_IMAGE_SCAN_ID" >> $GITHUB_ENV
-          echo "CLIENT_IMAGE_SCAN_ID=$CLIENT_IMAGE_SCAN_ID" >> $GITHUB_ENV
+      #     echo "TRIVY_CODE_SCAN_ID=$TRIVY_CODE_SCAN_ID" >> $GITHUB_ENV
+      #     echo "SERVER_IMAGE_SCAN_ID=$SERVER_IMAGE_SCAN_ID" >> $GITHUB_ENV
+      #     echo "CLIENT_IMAGE_SCAN_ID=$CLIENT_IMAGE_SCAN_ID" >> $GITHUB_ENV
   
       - name: Generate Microsoft Teams Notification JSON
         run: |
@@ -286,9 +286,9 @@ jobs:
             "@type": "MessageCard",
             "@context": "http://schema.org/extensions",
             "themeColor": "0076D7",
-            "summary": "GitHub Actions Build Notification",
+            "summary": "GitHub Actions Continuous Integration Notification",
             "sections": [{
-                "activityTitle": "**GitHub Actions Build Notification**",
+                "activityTitle": "**GitHub Actions Continuous Integration Notification**",
                 "activitySubtitle": "${{ env.ACTIVITY_SUBTITLE }}",
                 "activityImage": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
                 "facts": [
