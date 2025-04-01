@@ -1,7 +1,7 @@
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
 import { useDispatch, useSelector } from "react-redux";
-import { setCurrentPage, setEditingUser, deleteUser, fetchUsers } from "../../../redux/userManagementSlice";
+import { setCurrentPage, setEditingUser, fetchUsers } from "../../../redux/userManagementSlice";
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import { Edit, Delete } from "@mui/icons-material";
@@ -12,68 +12,27 @@ import { AppDispatch, RootState } from "../../../redux/store";
 import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
 import DeleteUserModal from "./DeleteUserModal";
 import styles from "../UserManagement.module.css";
+import {User} from "../../../redux/userManagementSlice";
 
-interface User {
-  id: number;
-  username: string;
-  name: string;
-  email: string;
-  roles: string[];
-  countryCode: 1;
-  mobileNumber: 7804545454;
-  __v: number;
-  status: string;
-}
 
 const UserManagementListView = () => {
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const isDeleteModalOpen = useSelector((state: RootState) => state.userDeleteModal.isDeleteModalOpen);
   const { search, status, users } = useSelector((state: RootState) => state.userManagement);
   const { totalPages, currentPage, rowsPerPage } = useUserManagementTable();
   // const [selectedUserId] = useState<number | null>(null);
   // const userData = useSelector((state: RootState) => state.userManagement.users);
-
+console.log("users",users);
   useEffect(() => {
     dispatch(fetchUsers(axiosInstance));
   }, [dispatch, axiosInstance]);
 
   const handleEditUser = (user: User) => {
-    console.log("Editing User: ", user);
     dispatch(setEditingUser(user));
     dispatch(openEditUserModal());
   };
-
-  // const handleUpdateUser = async (user: User) => {
-  //   console.log("Updating user:", user);
-
-  //  const payload = {
-  //    name: user.name,
-  //    __v: user.__v,
-  //  }
-  //  console.log("This is payload", payload);
-  //   try {
-  //     const response = await axiosInstance.patch(`/api/users/updateuser/${user.id}`, payload, {
-  //       withCredentials: true,
-  //     })
-  //     console.log("Update User API response:", response);
-  //     if (response.status === 200) {
-  //       const updatedUser = response.data;  
-
-  //       dispatch(setEditingUser(updatedUser)); 
-
-  //       setUserData((prevUserData) =>
-  //           prevUserData.map((existingUser) =>
-  //               existingUser.id === updatedUser.id ? { ...existingUser, ...updatedUser } : existingUser
-  //           )
-  //       );
-  //       fetchUsers();
-  //     }
-  //   } catch (error) {
-  //     console.error("Error Updating User", error);
-  //   }
-  // };
 
   const filteredUserData = users.filter((user) => {
     const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
@@ -87,7 +46,7 @@ const UserManagementListView = () => {
     currentPage * rowsPerPage
   );
 
-  const handleDeleteUser = (userId: number) => {
+  const handleDeleteUser = (userId: string) => {
     setSelectedUserId(userId);
     dispatch(openDeleteModal(true));
   };
@@ -123,7 +82,7 @@ const UserManagementListView = () => {
             <IconButton 
               onClick={() => {
                 handleEditUser(row);
-                // console.log("Row when clicking Edit:", row);
+                console.log("Row when clicking Edit:", row);
               }}
             >
               <Edit fontSize="small" />
@@ -158,11 +117,8 @@ const UserManagementListView = () => {
       <DeleteUserModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        userId={selectedUserId ?? 0}
+        userId={selectedUserId?.toString() ?? ''}
         onDelete={() => {
-          if (selectedUserId !== null) {
-            dispatch(deleteUser(selectedUserId));
-          }
           dispatch(closeDeleteModal())
         }} />
     </div>

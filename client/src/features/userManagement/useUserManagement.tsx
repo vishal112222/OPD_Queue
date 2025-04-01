@@ -13,12 +13,13 @@ export const useUserManagement = () => {
       const open = useSelector(
         (state: RootState) => state.usermodal.isAddUserModalOpen
       );
+      const dropDownRoles = useSelector((state: RootState) => state.usermodal.dropdownRoles);
     // const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [roles, setRole] = useState<string[]>([]);
     const [mobileNumber, setMobileNumber] = useState("");
-    const [dropDownRoles, setDropdownRoles] = useState<string[]>([]);
+
 
       const handleCreateUser = async () => {
         if (!name || !email || roles.length === 0) {
@@ -84,7 +85,6 @@ export const useUserManagement = () => {
         mobileNumber,
         setMobileNumber,
         dropDownRoles,
-        setDropdownRoles,
         handleCreateUser
     };
 };

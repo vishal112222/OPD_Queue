@@ -2,18 +2,15 @@ import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
 import { getUsers } from "../api/user";
 
-interface User {
-    id: number;
+export interface User {
+    id: string;
     name: string;
     email: string;
     roles: string[];
     countryCode: number;
     mobileNumber: number;
-    // dateJoined: string;
-    // lastLogin: string;
     status: string;
     __v: number;
-    // description?: string;
 }
 
 interface UserFilter {
@@ -38,11 +35,7 @@ const initialState: UserFilter = {
     rowsPerPage: 5,
     selectedRows: [],
     viewMode: "list",
-    users: [
-        // { name: "John Doe", email: "john@example.com", role: "Admin", dateJoined: "2023-01-01", lastLogin: "2023-02-10", status: "Active" },
-        // {name: "Jane Smith", email: "jane@example.com", role: "User", dateJoined: "2023-03-15", lastLogin: "2023-04-05", status: "Inactive" },
-        // { , name: "Alice Johnson", email: "alice@example.com", role: "Manager", dateJoined: "2022-06-20", lastLogin: "2022-08-12", status: "Active" },
-    ],
+    users: [],
     editingUser: null,
     loading: false,
     error: null
@@ -101,18 +94,11 @@ const userManagementSlice = createSlice({
             const newUser = { ...action.payload };
             state.users.push(newUser);
         },
-        editUser: (state, action: PayloadAction<User>) => {
-            const index = state.users.findIndex(user => user.id === action.payload.id);
-            if (index !== -1) {
-                state.users[index] = action.payload;
-            }
-        },
         setEditingUser: (state, action: PayloadAction<User | null>) => {
-            // console.log("Setting editingUser:", action.payload);  // Debugging log
             state.editingUser = action.payload;
-            console.log("Updated state:", state.editingUser);  // Confirm state update
+            console.log("Updated state:", state.editingUser);  
         },
-        deleteUser: (state, action: PayloadAction<number>) => {
+        deleteUser: (state, action: PayloadAction<string>) => {
             state.users = state.users.filter(user => user.id !== action.payload);
         },
     },
@@ -177,7 +163,7 @@ export const {
     setCurrentPage,
     setRowsPerPage,
     addUser, 
-    editUser, 
+     
     deleteUser,
     setEditingUser,
     setSelectedRows,

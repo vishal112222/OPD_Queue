@@ -4,35 +4,25 @@ import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "./AddNewUser.module.css";
-import {  useAppDispatch } from "../../../redux/store";
+import {   useAppDispatch } from "../../../redux/store";
 import useUserManagement from "../useUserManagement";
-import { closeAddNewUserModal } from "../../../redux/AddNewUserSlice";
+import { closeAddNewUserModal, fetchRoles } from "../../../redux/AddNewUserSlice";
 import useAxios from "../../../api/useAxios";
 import TextInput from "../../../common/ui/TextInput";
-import { getAllRoles } from "../../../api/user";
+
 
 const AddNewUser = () => {
   const dispatch = useAppDispatch();
   const axiosInstance = useAxios();
 
-  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,dropDownRoles,setDropdownRoles,handleCreateUser } = useUserManagement();
+  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,handleCreateUser,dropDownRoles } = useUserManagement();
 
+ 
   useEffect(() => {
-    const fetchRoles = async () => {
-      try {
-        const data = await getAllRoles(axiosInstance);
-        const dropdownRolesData = data.data.values
-          .filter((item: { value: string }) => item.value !== "SuperAdmin")
-          .map((item: { value: string }) => item.value);
-  
-        setDropdownRoles(dropdownRolesData);
-      } catch (error) {
-        console.error("Error fetching roles:", error);
-      }
-    };
-  
-    fetchRoles();
-  }, []);
+    dispatch(fetchRoles(axiosInstance)); 
+  }, [dispatch]);
+
+ 
   return (
     <div className={styles.mainContainer}>
       <Dialog
