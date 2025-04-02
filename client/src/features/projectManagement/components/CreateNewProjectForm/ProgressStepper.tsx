@@ -21,7 +21,7 @@ export default function ProgressStepper({ activeStep }: ProgressStepperProps) {
     <Box className={styles.stepperContainer} sx={{ width: '100%' }} >
     <Stepper className={styles.activeStep} activeStep={activeStep} alternativeLabel>
         {steps.map((label) => (
-            <Step key={label}>
+            <Step key={label} >
                 <StepLabel>{label}</StepLabel>
             </Step>
         ))}

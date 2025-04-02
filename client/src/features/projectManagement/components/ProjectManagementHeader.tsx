@@ -22,11 +22,8 @@ const ProjectManagementHeader = () => {
             <div className={styles.buttonContainer}>
                 <NavLink to='/landing/createNewProject' className={styles.navlink}>
                 <PrimaryButton
-                    className={styles.primaryButton}
-                >
-
-                    + Add New Project
-                </PrimaryButton>
+                    children={"+ Create New Project"}
+                />
                     </NavLink>
 
                 {/* SearchBar */}

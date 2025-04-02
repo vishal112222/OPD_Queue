@@ -23,15 +23,14 @@ import useAxios from "../../../api/useAxios";
 import styles from "../ProjectManagement.module.css";
 
 interface Project {
-  projectId: number;
-  name: string;
-  description: string;
-  startDate: string;
-  endDate: string;
-  assignedUsers: string[];
-  createdBy: string;
-  projectStatus: string;
-  status?: string;
+  projectId: number; 
+    name: string;
+    projectStage: string;
+    qsa: string;
+    qsaAssignedDate: string;
+    lastUpdated: string;
+    aePOC:string;
+    status?: string;
 }
 
 const ProjectManagementListView: React.FC = () => {
@@ -69,11 +68,11 @@ const ProjectManagementListView: React.FC = () => {
 
   const columns = [
     { key: "name", header: "Name", render: (_:number, row:Project) => <div className={styles.name}><AccountBalance/> {row.name}</div>},
-    { key: "description", header: "Description" },
-    { key: "startDate", header: "Start Date" },
-    { key: "endDate", header: "End Date" },
-    { key: "assignedUsers", header: "Assigned Users" },
-    { key: "createdBy", header: "Created By" },
+    { key: "projectStage", header: "Project Stage" },
+    { key: "qsa", header: "QSA" },
+    { key: "qsaAssignedDate", header: "QSA Assigned date" },
+    { key: "lastUpdated", header: "Last Updated" },
+    { key: "aePOC", header: "AE POC" },
     {
       key: "status",
       header: "Status",

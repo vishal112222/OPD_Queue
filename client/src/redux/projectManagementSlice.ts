@@ -5,11 +5,11 @@ import { getProjects } from "../api/project";
 interface Project {
     projectId: number; 
     name: string;
-    description: string;
-    startDate: string;
-    endDate: string;
-    assignedUsers: string[];
-    createdBy: string;
+    projectStage: string;
+    qsa: string;
+    qsaAssignedDate: string;
+    lastUpdated: string;
+    aePOC:string;
     status?: string;
     tenantId?: string;
     fileName?: string;
@@ -38,8 +38,8 @@ const initialState: ProjectFilter = {
     selectedRows: [],
     viewMode: "list",
     projects: [
-        { projectId: 1, name: "Project 1", description: "This is project 1", startDate: "2023-01-01", endDate: "2023-02-10", assignedUsers: ["user1", "user2"], createdBy: "admin", status: "Active" },
-        { projectId: 2, name: "Project 2", description: "This is project 2", startDate: "2023-01-01", endDate: "2023-02-10", assignedUsers: ["user1", "user2"], createdBy: "admin", status: "Inactive" },
+        { projectId: 1, name: "Project 1", projectStage: "Scoping", qsa: "Shreya Malhotra", qsaAssignedDate: "2023-02-10", lastUpdated: "2023-02-10", aePOC:'Eshmeet Kaur', status: "Active" },
+        { projectId: 2, name: "Project 2", projectStage: "Assessment", qsa: "Neha Kapoor", qsaAssignedDate: "2023-02-10", lastUpdated: "2023-02-10", aePOC:'Shubham', status: "Inactive" },
     ],
     editingProject: null,
     loading: false,

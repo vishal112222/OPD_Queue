@@ -29,7 +29,14 @@
     text-transform: none;
     border-radius: 24px 0 0 24px;
     background-color: white;
-    color: black;
+}
+
+.toggleIcon{
+    color:#4B4B4B;
+}
+
+.activeIcon{
+    color:white;
 }
 
 .toggleButton:hover {
@@ -38,6 +45,5 @@
 }
 
 .active {
-    background-color: #ccc5c5 !important;
-    color: white !important;
+    background-color: #4b4b4b !important;
 }

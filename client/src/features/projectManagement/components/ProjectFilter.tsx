@@ -56,8 +56,7 @@ const ProjectFilter = () => {
                         className={`${styles.toggleButton} ${viewMode === "list" ? styles.active : ''}`}
                         
                     >
-                        <ListIcon />
-                        List
+                        <ListIcon className={`${styles.toggleIcon} ${viewMode === "list" ? styles.activeIcon : ''}`}/>
                     </ToggleButton>
 
                     {/* Grid View Button */}
@@ -66,8 +65,7 @@ const ProjectFilter = () => {
                         aria-label="Grid View"
                         className={`${styles.toggleButton} ${viewMode === "grid" ? styles.active : ''}`}
                     >
-                        <AppsIcon />
-                        Grid
+                        <AppsIcon  className={`${styles.toggleIcon} ${viewMode === "grid" ? styles.activeIcon : ''}`}/>
                     </ToggleButton>
                 </ToggleButtonGroup>
             </Box>
