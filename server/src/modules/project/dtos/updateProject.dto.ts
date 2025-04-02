@@ -7,6 +7,7 @@ import {
   IsDateString,
   IsObject,
 } from "class-validator";
+import { AuditEntity } from "./auditEntity.dto";
 
 export class updateProjectDto {
 
@@ -63,4 +64,36 @@ export class updateProjectDto {
 
     @IsOptional()
     QSAInfo?: object;
+
+    @IsOptional()
+    @IsString()
+    clientDBA?: string;
+  
+    @IsOptional()
+    @IsString()
+    clientWebsiteLink?: string;
+  
+    @IsOptional()
+    @IsString()
+    clientPocName?: string;
+  
+    @IsOptional()
+    @IsString()
+    clientContactNumber?: string;
+  
+    @IsOptional()
+    @IsString()
+    clientEmailAddress?: string;
+
+    @IsObject()
+    @IsOptional()
+    auditEntity?: AuditEntity;
+
+    @IsString()
+    @IsOptional()
+    QSA?: string;
+
+    @IsString()
+    @IsOptional()
+    QA?: string;
 }
