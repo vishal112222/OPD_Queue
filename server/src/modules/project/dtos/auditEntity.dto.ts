@@ -11,9 +11,17 @@ export class AuditEntity {
 
   @IsNumber()
   @IsNotEmpty()
-  pocCountryCode: number;
-
-  @IsNumber()
-  @IsNotEmpty()
   pocPhoneNumber: number;
+
+  @IsString()
+  @IsNotEmpty()
+  assessedEntityname: String;
+
+  @IsString()
+  @IsNotEmpty()
+  assessedDba: String;
+
+  @IsString()
+  @IsNotEmpty()
+  assessedWebsiteLink: String;
 }

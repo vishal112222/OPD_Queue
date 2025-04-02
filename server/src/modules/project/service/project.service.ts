@@ -17,6 +17,8 @@ import { RoleService } from "src/core/service/role.service";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 import { ClientDTO } from "src/modules/client/dto/client.dto";
+import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
+import { CreateQuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -25,6 +27,7 @@ export class ProjectService extends BaseService {
     @Inject(DATABASE_CONSTANTS.PROJECT_DAO) private readonly projectDao: ProjectDAO,
     private readonly clientService: ClientService,
     private readonly userService: UserService,
+    private readonly questionaireService: QuestionnaireService,
     private readonly passwordHashingService: PasswordHashingService,
   ) {
     super(connection);
@@ -32,16 +35,35 @@ export class ProjectService extends BaseService {
 
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
-  projectData.clientInfo = await this.getClientDetails(projectData.client);
-  projectData.QSAInfo = await this.getUserDetails(projectData.QSA);
-  projectData.QAInfo =  await this.getUserDetails(projectData.QA);
+  
+  // projectData.QSAInfo = await this.getUserDetails(projectData.QSA);
+  // projectData.QAInfo =  await this.getUserDetails(projectData.QA);
   projectData.status = UserStatus.InProgress;
   projectData.currentAuditStage = UserStatus.PreScoping;
-
-  return { message: "Project onboarded successfully", projectId: projectData.id }
+  const response = await this.projectDao.create(projectData)
+  if(response)
+  {
+    return { message: "Project onboarded successfully", projectId: projectData.id }
+  }
+  
   }
 
   async updateProject(id: string,projectData: updateProjectDto): Promise<ProjectUpdateResponseDTO> {
+
+  if(projectData.client)
+  {
+     projectData.clientInfo = await this.getClientDetails(projectData.client);
+  }
+  if(projectData.QSA && projectData.QA)
+  {
+    projectData.QSAInfo = await this.getUserDetails(projectData.QSA);
+    projectData.QAInfo =  await this.getUserDetails(projectData.QA);
+  }
+
+  if(projectData.scopingQSTRNR)
+    {
+      projectData.scopingQSTRNRData = await this.getQuestionaireData(projectData.scopingQSTRNR);
+    }
    await this.projectDao.update(id, projectData);
    return {message: "Project details updated successfully"}
   }
@@ -117,6 +139,14 @@ export class ProjectService extends BaseService {
     return userDetails
   }
 
+  async getQuestionaireData(questionaireId:string): Promise<CreateQuestionnaireDto>{
+    const questionaireData = await this.questionaireService.getQuestionnaireById(questionaireId);
+    if (!questionaireData) {
+      throw new Error(`Questionaire with ID ${questionaireId} not found`);
+    }
+    return questionaireData
+  }
+
   async getClientDetails(userId:string): Promise<ClientDTO> {
 
    const userDetails = await this.clientService.getClientById(userId);
@@ -135,26 +165,25 @@ export class ProjectService extends BaseService {
       throw new Error(`Project with ID ${projectId} not found`);
     }
 
-    const userCreate: UserDTO = {
-      username: projectDetails.auditEntity.pocEmail,
-      email: projectDetails.auditEntity.pocEmail,
-      password: await this.passwordHashingService.hashPassword("Test@1234"),
-      name: projectDetails.auditEntity.pocName,
-      roles: [UserRole.AEPOC],
-      countryCode: projectDetails.auditEntity.pocCountryCode,
-      mobileNumber: projectDetails.auditEntity.pocPhoneNumber,
-      status: UserStatus.Active,
-      createdBy: "system",
-      defaultPasswordchange: true
-    };
+    // const userCreate: UserDTO = {
+    //   username: projectDetails.auditEntity.pocEmail,
+    //   email: projectDetails.auditEntity.pocEmail,
+    //   password: await this.passwordHashingService.hashPassword("Test@1234"),
+    //   name: projectDetails.auditEntity.pocName,
+    //   roles: [UserRole.AEPOC],
+    //   countryCode: projectDetails.auditEntity.pocCountryCode,
+    //   mobileNumber: projectDetails.auditEntity.pocPhoneNumber,
+    //   status: UserStatus.Active,
+    //   createdBy: "system",
+    //   defaultPasswordchange: true
+    // };
     
-     const response = await this.userService.createUser(userCreate);
-     if(response)
-     {
+    //  const response = await this.userService.createUser(userCreate);
+     
       let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
       projectUpdateDetails.currentAuditStage = UserStatus.Scoping
       await this.updateProject(projectId, projectUpdateDetails);
-     }
+     
   }
 
   @Transactional()
