@@ -47,7 +47,7 @@ const initialState: createNewProjectState = {
     aePOC: "",
     aeContactNumber: 0,
     aeEmail: "",
-    isSameEntity: false,
+    isSameEntity: true,
     auditTeamQSA: "",
     auditTeamQA: "",
     scopingQuestionnaire: "",
@@ -64,7 +64,7 @@ export const submitProject = createAsyncThunk(
         console.log("This is the formData", formData);
     //   const response = await axios.post("/api/projects", formData);
     //   return response.data;
-    }catch (error: unknown) {  // ✅ Fix: Use 'unknown'
+    }catch (error: unknown) { 
         if (axios.isAxiosError(error)) {
           return rejectWithValue(error.response?.data || "Error submitting project");
         }

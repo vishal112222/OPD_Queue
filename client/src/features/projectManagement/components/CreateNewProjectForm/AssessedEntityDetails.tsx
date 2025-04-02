@@ -11,16 +11,15 @@ interface ProjectDetailsProps {
 
 
 const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }) => {
-  // const [same, setSame] = useState(false);
 
   return (
     <div className={styles.AEdetails}>
       <div className={styles.radio}>
-      <FormControlLabel control={<Radio checked={!formData.isSameEntity} onChange={() => handleChange("isSameEntity", false)} />} label="Yes" />
-      <FormControlLabel control={<Radio checked={formData.isSameEntity} onChange={() => handleChange("isSameEntity", true)}/>} label="No, this audit is for another entity" />
+      <FormControlLabel control={<Radio checked={formData.isSameEntity} onChange={() => handleChange("isSameEntity", true)} />} label="Yes" />
+      <FormControlLabel control={<Radio checked={!formData.isSameEntity} onChange={() => handleChange("isSameEntity", false)}/>} label="No, this audit is for another entity" />
       </div>
       
-      {formData.isSameEntity && (
+      {!formData.isSameEntity && (
         <div className={styles.details}>
           <div className={styles.formRow}>
             <div>
