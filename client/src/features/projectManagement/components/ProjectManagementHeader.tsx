@@ -5,14 +5,13 @@ import SearchBar from '../../../common/ui/SearchBar'
 import AddNewProject from './AddNewProject'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '../../../redux/store'
-import useProjectManagement from '../useProjectManagement'
 import EditProject from './EditProject'
 import { setSearchFilter } from '../../../redux/projectManagementSlice'
+import { NavLink } from 'react-router-dom'
 
 const ProjectManagementHeader = () => {
     const dispatch = useDispatch();
     const search = useSelector((state: RootState) => state.projectManagement.search);
-    const { handleAddNewProjectClick } = useProjectManagement();
   return (
     <div className={styles.headerContainer}>
             <div className={styles.headerText}>
@@ -21,12 +20,11 @@ const ProjectManagementHeader = () => {
 
             {/* PrimaryButton */}
             <div className={styles.buttonContainer}>
+                <NavLink to='/landing/createNewProject' className={styles.navlink}>
                 <PrimaryButton
-                    className={styles.primaryButton}
-                    onClick={handleAddNewProjectClick} // Open the modal when clicked
-                >
-                    + Add New Project
-                </PrimaryButton>
+                    children={"+ Create New Project"}
+                />
+                    </NavLink>
 
                 {/* SearchBar */}
                 <div className={styles.searchBar}>

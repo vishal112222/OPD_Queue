@@ -90,3 +90,112 @@
     margin-right: 0.5rem;
     color: #afafaf;
   }
+
+  .navlink{
+    text-decoration: none;
+  }
+
+
+  /* -------------------CreateNewProject.tsx------------------ */
+
+  .projectForm{
+    max-height:100vh;
+    overflow-y:scroll;
+    margin-left: 2rem;
+  }
+
+
+ .navigation{
+    display: flex;
+    justify-items: center;
+    align-items:center;
+    gap:1rem;
+ }
+
+  .icon{
+    color:black;
+  }
+
+  .heading{
+    text-align: left !important;
+    margin-top: 3rem !important;
+    margin-left: 3rem !important;
+  }
+
+  .formTitle{
+    margin-top: 3rem !important;
+    display: flex;
+    justify-items: center;
+    align-items: center;
+    gap:1rem;
+    margin-left: 3rem !important;
+  }
+
+  .upIcon{
+    rotate:180deg;
+    width:6px;
+    height: 6px;
+    cursor:pointer;
+  }
+  .downIcon{
+    width:6px;
+    height: 6px;
+    cursor:pointer;
+  }
+
+  .formComponent{
+    margin-left: 4rem !important;
+  }
+  
+
+  /* ----------------- ProjectDetails.tsx--------------------- */
+
+  .required {
+    color: #ff0000;
+  }
+
+  .details{
+    padding: 2rem;
+    padding-left: 1rem;
+    width:62vw;
+    margin-top: 1rem;
+  }
+
+  .textInput{
+    margin-bottom: 2rem ;
+}
+.clientTextInput{
+    min-width: 20vw !important;
+    margin-bottom: 2rem ;
+}
+
+.formRow{
+    display: flex;
+    gap:1rem;
+  }
+
+  .radio{
+    display: flex;
+    gap:1rem;
+    width:50vw;
+
+  }
+
+  .teamDetails{
+    display: flex;
+    gap:1rem;
+    width:40vw;
+    margin-top: 2rem;
+  }
+
+  .navigationButtons{
+    display: flex;
+    gap:1rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  /* --------------------------------ProgressStepper-------------------- */
+ .stepperContainer{
+  margin-top: 2rem;
+ }

@@ -5,11 +5,11 @@ import { getProjects } from "../api/project";
 interface Project {
     projectId: number; 
     name: string;
-    description: string;
-    startDate: string;
-    endDate: string;
-    assignedUsers: string[];
-    createdBy: string;
+    projectStage: string;
+    qsa: string;
+    qsaAssignedDate: string;
+    lastUpdated: string;
+    aePOC: string;
     status?: string;
     tenantId?: string;
     fileName?: string;
@@ -20,9 +20,12 @@ interface Project {
 interface ProjectFilter {
     search: string;
     projectStatus: string;
+    projectStage: string;
+    ongoingProjects: string;
+    qsa: string;
     currentPage: number;
     rowsPerPage: number;
-    selectedRows: string[];  // Changed to string[] for MongoDB ObjectIds
+    selectedRows: string[];
     viewMode: "list" | "grid";
     projects: Project[];
     editingProject: Project | null;
@@ -33,25 +36,28 @@ interface ProjectFilter {
 const initialState: ProjectFilter = {
     search: "",
     projectStatus: "",
+    projectStage: "All",
+    ongoingProjects: "",
+    qsa: "All",
     currentPage: 1,
     rowsPerPage: 5,
     selectedRows: [],
     viewMode: "list",
     projects: [
-        { projectId: 1, name: "Project 1", description: "This is project 1", startDate: "2023-01-01", endDate: "2023-02-10", assignedUsers: ["user1", "user2"], createdBy: "admin", status: "Active" },
-        { projectId: 2, name: "Project 2", description: "This is project 2", startDate: "2023-01-01", endDate: "2023-02-10", assignedUsers: ["user1", "user2"], createdBy: "admin", status: "Inactive" },
+        { projectId: 1, name: "Project 1", projectStage: "Scoping", qsa: "Shreya Malhotra", qsaAssignedDate: "2025-02-02", lastUpdated: "2025-02-02", aePOC: "Eshmeet Kaur", status: "Active" },
+        { projectId: 2, name: "Project 2", projectStage: "Assessment", qsa: "Neha Kapoor", qsaAssignedDate: "2025-03-01", lastUpdated: "2025-02-02", aePOC: "Shubham", status: "Inactive" },
     ],
     editingProject: null,
     loading: false,
     error: null
 };
 
+// **🔹 Fetch Projects from API**
 export const fetchProjects = createAsyncThunk<Project[], AxiosInstance>(
     "projectManagement/fetchProjects",
     async (axiosInstance, { rejectWithValue }) => {
       try {
         const response = await getProjects(axiosInstance);
-        console.log("API Response:", response);
         return response;
       } catch (error) {
         if (error instanceof Error) {
@@ -75,6 +81,15 @@ const projectManagementSlice = createSlice({
         setProjectStatusFilter: (state, action: PayloadAction<string>) => {
             state.projectStatus = action.payload;
         },
+        setProjectStageFilter: (state, action: PayloadAction<string>) => {
+            state.projectStage = action.payload;
+        },
+        setOngoingProjectsFilter: (state, action: PayloadAction<string>) => {
+            state.ongoingProjects = action.payload;
+        },
+        setQsaFilter: (state, action: PayloadAction<string>) => {
+            state.qsa = action.payload;
+        },
         setCurrentPage: (state, action: PayloadAction<number>) => {
             state.currentPage = action.payload;
         },
@@ -90,6 +105,9 @@ const projectManagementSlice = createSlice({
         resetProjectFilters: (state) => {
             state.search = "";
             state.projectStatus = "";
+            state.projectStage = "All";
+            state.ongoingProjects = "";
+            state.qsa = "All";
         },
         addProject: (state, action: PayloadAction<Project>) => {
             state.projects.push(action.payload);
@@ -101,7 +119,6 @@ const projectManagementSlice = createSlice({
             }
         },
         deleteProject: (state, action: PayloadAction<number>) => {
-            console.log("Deleting project:", action.payload);
             state.projects = state.projects.filter((project) => project.projectId !== action.payload);
         },
     },
@@ -125,20 +142,38 @@ const projectManagementSlice = createSlice({
 
 // **🔹 Selector Function to Get Filtered Projects**
 export const selectFilteredProjects = (state: { projectManagement: ProjectFilter }) => {
-    const { search, projectStatus, projects } = state.projectManagement;
+    const { search, projectStatus, projectStage, ongoingProjects, qsa, projects } = state.projectManagement;
 
     return projects.filter((project) => {
-        return (
-            project.name.toLowerCase().includes(search.toLowerCase()) &&
-            (projectStatus ? project.status === projectStatus : true)
-        );
+        const matchesSearch = project.name.toLowerCase().includes(search.toLowerCase());
+        const matchesStatus = projectStatus ? project.status === projectStatus : true;
+        const matchesStage = projectStage === "All" || project.projectStage === projectStage;
+        const matchesQsa = qsa === "All" || project.qsa === qsa;
+
+        // ✅ Ensure correct date parsing
+        const projectLastUpdated = new Date(project.lastUpdated).getTime();
+        
+        let matchesOngoing = true;
+        if (ongoingProjects) {
+            const filterDate = new Date(ongoingProjects).getTime();
+            if (!isNaN(filterDate)) {
+                matchesOngoing = projectLastUpdated >= filterDate; // Compare timestamps
+            }
+        }
+
+        return matchesSearch && matchesStatus && matchesStage && matchesOngoing && matchesQsa;
     });
 };
+
+
 
 export const { 
     setViewMode,
     setSearchFilter,
     setProjectStatusFilter,
+    setProjectStageFilter,
+    setOngoingProjectsFilter,
+    setQsaFilter,
     setCurrentPage,
     setRowsPerPage,
     setSelectedRows,
