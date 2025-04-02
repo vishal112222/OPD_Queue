@@ -29,6 +29,7 @@ import projectManagementReducer from "./projectManagementSlice";
 import editProjectReducer from "./EditProjectSlice";
 import newProjectModalReducer from "./AddNewProjectSlice";
 import assessmentReducer from "./assessmentSlice";
+import createNewProjectReducer from "./createNewProjectSlice";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 import storage from "redux-persist/lib/storage";
 import { persistReducer, persistStore } from "redux-persist";
@@ -73,6 +74,7 @@ const rootReducer = combineReducers({
   projectManagement: projectManagementReducer,
   editProject: editProjectReducer,
   addProjectmodal: newProjectModalReducer,
+  createNewProject: createNewProjectReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

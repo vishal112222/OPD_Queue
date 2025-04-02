@@ -1,6 +1,12 @@
 import React from "react";
 import { Typography } from "@mui/material";
-import { useCreateProjectForm } from "../hooks/useCreateProjectForm";
+import { useAppDispatch, useAppSelector } from "../../../redux/store";
+import {
+  updateFormField,
+  nextStep,
+  prevStep,
+  submitProject,
+} from "../../../redux/createNewProjectSlice";
 import ProgressStepper from "./CreateNewProjectForm/ProgressStepper";
 import ProjectDetails from "./CreateNewProjectForm/ProjectDetails";
 import ClientDetails from "./CreateNewProjectForm/ClientDetails";
@@ -25,8 +31,10 @@ const sections = [
 ];
 
 const CreateNewProject: React.FC = () => {
-  const { activeStep, formData, handleChange, nextStep, prevStep, submitForm } =
-    useCreateProjectForm();
+  const dispatch = useAppDispatch();
+  const { activeStep, formData, isLoading, error } = useAppSelector(
+    (state) => state.createNewProject
+  );
   const ActiveComponent = sections[activeStep].component;
 
   return (
@@ -37,25 +45,41 @@ const CreateNewProject: React.FC = () => {
         </NavLink>
         Project Overview
       </div>
-      <ProgressStepper activeStep={activeStep} />
       <Typography variant="h2" className={styles.heading}>
         Create New Project
       </Typography>
+      <ProgressStepper activeStep={activeStep} />
       <Typography variant="h3" className={styles.formTitle}>
         {sections[activeStep].title}
       </Typography>
       <div className={styles.formComponent}>
-        <ActiveComponent formData={formData} handleChange={handleChange} />
+        <ActiveComponent
+          formData={formData}
+          handleChange={(field, value) =>
+            dispatch(updateFormField({ field, value }))
+          }
+        />
         <div className={styles.navigationButtons}>
           {activeStep > 0 && (
-            <PrimaryButton onClick={prevStep} children={"Previous"} />
+            <PrimaryButton
+              onClick={() => dispatch(prevStep())}
+              children={"Previous"}
+            />
           )}
           {activeStep < sections.length - 1 ? (
-            <PrimaryButton onClick={nextStep} children={"Next"} />
+            <PrimaryButton
+              onClick={() => dispatch(nextStep())}
+              children={"Next"}
+            />
           ) : (
-            <PrimaryButton onClick={submitForm} children={"Submit"} />
+            <PrimaryButton
+              onClick={() => dispatch(submitProject(formData))}
+              disabled={isLoading}
+              children={"Submit"}
+            />
           )}
         </div>
+        {error && <Typography color="error">{error}</Typography>}
       </div>
     </div>
   );
