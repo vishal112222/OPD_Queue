@@ -101,6 +101,10 @@ export class CreateQuestionnaireDto {
   @IsBoolean()
   isDeleted?: boolean;
 
+  @IsBoolean()
+  @IsOptional()
+  isPublished?: boolean;
+
   @IsOptional()
   @IsString()
   tenantId?: string;

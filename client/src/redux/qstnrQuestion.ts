@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createQstn, deleteQstn, duplicateQstn, getQstnrQuestions } from "../api/qstnr";
+import { createQstn, deleteQstn, duplicateQstn, getQstnrQuestions, PublishQstnr } from "../api/qstnr";
 import { AxiosInstance } from "axios";
 
 export interface Choice {
@@ -90,6 +90,7 @@ interface UpdateQuestionPayload {
   selectedOperation?: string;
   selectedValue?: string;
   selectedValueId?: string;
+
 }
 
 interface BuildQstnrState {
@@ -104,6 +105,7 @@ interface BuildQstnrState {
   selectedValues: Choice[];
   loading: boolean;
   error: string | null;
+  
 }
 
 interface DuplicateQstnParams {
@@ -185,6 +187,25 @@ export const deleteQstnThunk = createAsyncThunk<void, DeleteQstnParams>(
   }
 );
 
+export const publishQstnrThunk = createAsyncThunk(
+  "buildQstnr/createQuestionThunk",
+  async (
+    {
+      qstnrId,
+      data,
+      axiosInstance,
+    }: { qstnrId: string | undefined; data: object; axiosInstance: AxiosInstance },
+  ) => {
+    try {
+      const response = await PublishQstnr(qstnrId, data, axiosInstance); 
+      return response;
+    } catch (error) {
+      console.error("Failed to Publish question:", error);
+      throw error;
+    }
+  }
+);
+
 
 const QstnrQuestionSlice = createSlice({
   name: "buildQstnr",
@@ -211,7 +232,6 @@ const QstnrQuestionSlice = createSlice({
 
       const questionIndex = state.questions.findIndex((q) => q._id === action.payload._id);
       if (questionIndex !== -1) {
-        // Create a new question object with updated fields
         const updatedQuestion = {
           ...state.questions[questionIndex],
           text: action.payload.text ?? state.questions[questionIndex].text,
@@ -220,9 +240,7 @@ const QstnrQuestionSlice = createSlice({
           branchingLogic: action.payload.branchingLogic ? [...action.payload.branchingLogic] : state.questions[questionIndex].branchingLogic,
           formBranchingLogic: action.payload.formBranchingLogic ? [...action.payload.formBranchingLogic] : state.questions[questionIndex].formBranchingLogic,
         };
-        // Update the question in the questions array
         state.questions[questionIndex] = updatedQuestion;
-        // If this is the selected question, update it too
         if (state.selectedQuestion?._id === action.payload._id) {
           state.selectedQuestion = { ...updatedQuestion };
         }
@@ -272,6 +290,7 @@ const QstnrQuestionSlice = createSlice({
     })
     .addCase(createQuestionThunk.fulfilled, (state, action) => {
       state.loading = false;
+      // state.isPublished = action.payload.isPublished.isPublished
    console.log('Question created:', action.payload);
     })
     .addCase(createQuestionThunk.rejected, (state, action) => {
