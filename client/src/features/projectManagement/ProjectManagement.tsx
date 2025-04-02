@@ -14,7 +14,6 @@ const ProjectManagement = () => {
             <ProjectManagementHeader />
             <div className={styles.bodyContainer}>
                 <ProjectFilter />
-
                 <div className={styles.scrollableArea}>
                     <div className={styles.gridContainer}></div>
                     {viewMode === 'list' ? (

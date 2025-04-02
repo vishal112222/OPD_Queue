@@ -70,7 +70,7 @@ const theme = createTheme({
     },
     h2: {
       fontWeight: '600',
-      fontSize: '1.125rem',
+      fontSize: '1.5rem',
       '@media (max-width:600px)': { fontSize: '1rem' },
     },
     h3: {
