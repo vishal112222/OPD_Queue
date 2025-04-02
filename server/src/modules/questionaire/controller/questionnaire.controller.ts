@@ -47,6 +47,13 @@ export class QuestionnaireController {
   }
 
   @Permissions("Questionnaire")
+  @Get('phase/scoping')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+    async getScopingQuestionnaires(): Promise<CreateQuestionnaireDto[]> {
+      return this.questionnaireService.getScopingQuestionnaires();
+    }
+
+  @Permissions("Questionnaire")
   @Post("duplicate/:id")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async duplicateQuestionnaire(

@@ -47,6 +47,10 @@ export class QuestionnaireService extends BaseService {
     return await this.questionnaireDao.find(filter, mergedOptions);
     }
 
+    async getScopingQuestionnaires(): Promise<CreateQuestionnaireDto[]> {
+      return this.questionnaireDao.find({ phase: 'Scoping' });
+    }
+
   async getQuestionnaireById(id: string): Promise<CreateQuestionnaireDto> {
     const dto = await this.questionnaireDao.findById(id);
     if (!dto) {
