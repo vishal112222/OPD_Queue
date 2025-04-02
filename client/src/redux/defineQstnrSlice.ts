@@ -179,6 +179,10 @@ const defineQstnrSlice = createSlice({
     addQstnrId: (state, action: PayloadAction<string>) => {
       state.qstnr = { questionnaireId: action.payload };
     },
+
+    clearQstnr: (state) =>{
+      state.qstnr = {questionnaireId: ""};
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -227,7 +231,7 @@ const defineQstnrSlice = createSlice({
 });
 
 // Export actions
-export const { setName, setDescription, setFilter, resetFilters, addQstnrId } = defineQstnrSlice.actions;
+export const { setName, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr } = defineQstnrSlice.actions;
 
 // Export reducer
 export default defineQstnrSlice.reducer;

@@ -19,6 +19,9 @@ export class Questionnaire extends TenantBaseModel {
   @Prop({ default: false })
   isDeleted!: boolean;
 
+  @Prop({ default: false})
+  isPublished!: boolean;
+
   @Prop()
   version?: string;
 

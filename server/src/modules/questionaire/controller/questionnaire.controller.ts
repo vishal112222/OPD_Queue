@@ -111,4 +111,14 @@ export class QuestionnaireController {
   ) {
   return await this.questionnaireService.duplicateQuestion(questionnaireId, questionId);
   }
+
+  @Permissions("Questionnaire")
+  @Post(':id/publish')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async publishQuestionnaire(
+  @Param('id') id: string,
+  @Body() questions: Partial<QuestionDto>[]
+  ) {
+  return this.questionnaireService.publishQuestionnaire(id,{ questions });
+  }
 }

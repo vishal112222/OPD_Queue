@@ -114,7 +114,7 @@ export class QuestionnaireService extends BaseService {
       }
     }
   
-    return await this.questionnaireDao.update(id, { questions: updatedQuestions });
+    return await this.questionnaireDao.update(id, { questions: updatedQuestions, isPublished: false });
   }
 
   async evaluate(questionnaireId: string, nextQuestionId: string): Promise<QuestionDto | null> {
@@ -144,7 +144,7 @@ export class QuestionnaireService extends BaseService {
         ...updatedDto,
         createDtTime: new Date(updatedDto.createDtTime).toISOString(),
     };
-  }
+}
 
   async duplicateQuestion(questionnaireId: string, questionId: string): Promise<CreateQuestionnaireDto> {
     const questionnaire = await this.questionnaireDao.findById(questionnaireId);
@@ -159,10 +159,7 @@ export class QuestionnaireService extends BaseService {
       text: `${questionToDuplicate.text}-copy`,
       isDeleted: false,
     };
-  
     questionnaire.questions.push(duplicatedQuestion);
-    
-    // Update using DAO
     const updated = await this.questionnaireDao.update(questionnaireId, {
       questions: questionnaire.questions,
       updateDtTime: new Date().toISOString(),
@@ -170,5 +167,23 @@ export class QuestionnaireService extends BaseService {
   
     return updated;
   }
+
+  async publishQuestionnaire(
+    id: string,
+    body: { questions: Partial<QuestionDto>[] }
+  ): Promise<CreateQuestionnaireDto> {
+    const { questions } = body;
   
+    await this.upsertQuestions(id, questions);
+  
+    const existingQstnr = await this.questionnaireDao.findById(id);
+    if (!existingQstnr) {
+      throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
+    }
+  
+    return this.questionnaireDao.update(id, {
+      ...existingQstnr,
+      isPublished: true,
+    });
+  }
 }

@@ -4,7 +4,7 @@ import { setFilter, resetFilters ,setViewMode} from "../../../redux/qstnrFilterS
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAxios from "../../../api/useAxios";
-import { deleteQstnrThunk, duplicateQstnrThunk, getQstnrThunk } from "../../../redux/defineQstnrSlice";
+import { clearQstnr, deleteQstnrThunk, duplicateQstnrThunk, getQstnrThunk } from "../../../redux/defineQstnrSlice";
 
 export const useQstnrAdmin = () => {
   const axiosInstance = useAxios();
@@ -63,9 +63,8 @@ export const useQstnrAdmin = () => {
 const handleDelete = async(id:string) =>{
     try {
       await dispatch(deleteQstnrThunk({ id, axiosInstance }));
-      // Optional: Refresh data or show success message
       console.log("Questionnaire deleted successfully");
-
+      dispatch(clearQstnr());
       dispatch(getQstnrThunk({ filters: filtersState, axiosInstance }));
     } catch (error) {
       console.error("Error deleting questionnaire:", error);
@@ -74,9 +73,8 @@ const handleDelete = async(id:string) =>{
 const handleDuplicate = async(id:string) =>{
     try {
       await dispatch(duplicateQstnrThunk({ id , axiosInstance }));
-      // Optional: Refresh data or show success message
       console.log("Questionnaire duplicated successfully");
-
+      dispatch(clearQstnr());
       dispatch(getQstnrThunk({ filters: filtersState, axiosInstance }));
     } catch (error) {
       console.error("Error duplicating questionnaire:", error);
