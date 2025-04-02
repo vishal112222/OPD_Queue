@@ -8,27 +8,9 @@ import { Translate, ContentCopy, Delete } from "@mui/icons-material";
 import DefineQstnForQstnr from "./DefineQstnForQstnr";
 import useBuildQstnr from "../useBuildQstnr";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
-import axios from "axios";
 const QstnrHeader = () => {
-  const { handlePublish } = useBuildQstnr();
+  const { handlePublish, handleQstnDelete, handleQstnDuplicate } = useBuildQstnr();
   const navigate = useNavigate();
-  const selectedQuestion = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedQuestion
-  );
-  const qstnrId = useSelector(
-    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
-  );
-  const deleteQstn = async () => {
-    if (selectedQuestion) {
-      
-      const response = await axios.delete(
-        `http://localhost:4000/questions/${qstnrId}/delete/${selectedQuestion._id}`
-      );
-      console.log("Deleting question with ID:", response.data);
-    }
-  };
   return (
     <>
       <div className={styles.QstnrHeader}>
@@ -65,14 +47,14 @@ const QstnrHeader = () => {
           <PrimaryButton
             className={styles.StyleButtonGroup}
             startIcon={<ContentCopy />}
-            onClick={() => {}}
+            onClick={handleQstnDuplicate}
           >
             Duplicate
           </PrimaryButton>
           <PrimaryButton
             className={styles.StyleButtonGroup}
             startIcon={<Delete />}
-            onClick={deleteQstn}
+            onClick={handleQstnDelete}
           >
             Delete
           </PrimaryButton>

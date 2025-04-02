@@ -13,6 +13,8 @@ const QstnrListView = () => {
     currentPage,
     selectedRows,
     setSelectedRows,
+    handleDelete,
+    handleDuplicate
   } = useQstnrAdmin();
   const rowsPerPage = 5;
   const totalPages = Math.ceil(qstnrList?.length / rowsPerPage);
@@ -62,16 +64,18 @@ const QstnrListView = () => {
             style={{ cursor: "pointer", marginRight: 8 }}
           />
           <Add
-            onClick={(e) => {
-              e.stopPropagation();
+            onClick={() => {
+              // e.stopPropagation();
+              handleDuplicate(row._id);
               console.log("Add clicked");
             }}
             style={{ cursor: "pointer", marginRight: 8 }}
           />
           <Delete
             color="error"
-            onClick={(e) => {
-              e.stopPropagation();
+            onClick={() => {
+              // e.stopPropagation();
+              handleDelete(row._id);
               // deleteQuestionnaire(row._id);
             }}
             style={{ cursor: "pointer" }}

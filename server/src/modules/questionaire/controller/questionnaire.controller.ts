@@ -83,5 +83,25 @@ export class QuestionnaireController {
   ) {
   const question = await this.questionnaireService.evaluate(id, body.nextQuestionId);
   return { data: question };
-}
+  }
+
+  @Permissions("Questionnaire")
+  @Delete(':questionnaireId/delete/:questionId')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async deleteQuestionFromQuestionnaire(
+  @Param('questionnaireId') questionnaireId: string,
+  @Param('questionId') questionId: string,
+  ) {
+  return this.questionnaireService.deleteQuestionFromQuestionnaire(questionnaireId, questionId);
+  }
+
+  @Permissions("Questionnaire")
+  @Post(':questionnaireId/duplicate/:questionId')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async duplicateQuestion(
+  @Param('questionnaireId') questionnaireId: string,
+  @Param('questionId') questionId: string,
+  ) {
+  return await this.questionnaireService.duplicateQuestion(questionnaireId, questionId);
+  }
 }

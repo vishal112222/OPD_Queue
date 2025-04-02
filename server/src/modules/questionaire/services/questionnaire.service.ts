@@ -5,6 +5,7 @@ import { CreateQuestionnaireDto, AddQuestionsDto, QuestionDto } from '../dto/que
 import { Connection, Types } from 'mongoose';
 import { InjectConnection } from '@nestjs/mongoose';
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from 'src/core/database/query-options.interface';
+import { buildQuestionnaireFilters } from '../Query Interface/QstnrQuery.interface';
 
 @Injectable()
 export class QuestionnaireService extends BaseService {
@@ -41,8 +42,8 @@ export class QuestionnaireService extends BaseService {
       skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
     };
   
-    const filter = { isDeleted: false }; // Ensure we only fetch non-deleted questionnaires
-  
+    const filter = buildQuestionnaireFilters(options);
+
     return await this.questionnaireDao.find(filter, mergedOptions);
     }
 
@@ -59,7 +60,7 @@ export class QuestionnaireService extends BaseService {
     if (!doc) {
       throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
     }
-    const duplicateDto: CreateQuestionnaireDto = { ...doc, title: doc.title + '_copy' };
+    const duplicateDto: CreateQuestionnaireDto = { ...doc, title: doc.title + '-copy' };
     return await this.questionnaireDao.create(duplicateDto);
   }
 
@@ -124,6 +125,46 @@ export class QuestionnaireService extends BaseService {
     }
   
     return nextQuestion;
+  }
+
+  async deleteQuestionFromQuestionnaire(questionnaireId: string, questionId: string): Promise<CreateQuestionnaireDto> {
+    const existingDto = await this.questionnaireDao.findById(questionnaireId);
+    
+    if (!existingDto) {
+        throw new NotFoundException(`Questionnaire with ID "${questionnaireId}" not found`);
+    }
+    existingDto.questions = existingDto.questions.filter(q => q._id.toString() !== questionId);
+    const updatedDto = await this.questionnaireDao.update(questionnaireId, { questions: existingDto.questions });
+
+    return {
+        ...updatedDto,
+        createDtTime: new Date(updatedDto.createDtTime).toISOString(),
+    };
+  }
+
+  async duplicateQuestion(questionnaireId: string, questionId: string): Promise<CreateQuestionnaireDto> {
+    const questionnaire = await this.questionnaireDao.findById(questionnaireId);
+    if (!questionnaire) throw new NotFoundException('Questionnaire not found');
+  
+    const questionToDuplicate = questionnaire.questions.find(q => q._id.toString() === questionId);
+    if (!questionToDuplicate) throw new NotFoundException('Question not found');
+  
+    const duplicatedQuestion = {
+      ...questionToDuplicate,
+      _id: new Types.ObjectId().toString(), // new unique ID
+      text: `${questionToDuplicate.text}-copy`,
+      isDeleted: false,
+    };
+  
+    questionnaire.questions.push(duplicatedQuestion);
+    
+    // Update using DAO
+    const updated = await this.questionnaireDao.update(questionnaireId, {
+      questions: questionnaire.questions,
+      updateDtTime: new Date().toISOString(),
+    });
+  
+    return updated;
   }
   
 }

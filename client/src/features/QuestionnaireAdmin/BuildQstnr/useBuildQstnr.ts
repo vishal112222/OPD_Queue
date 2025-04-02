@@ -19,6 +19,7 @@ import {
   Question
 } from '../../../redux/qstnrQuestion';
 import useAxios from "../../../api/useAxios";
+import { deleteQstnThunk, duplicateQstnThunk } from "../../../redux/qstnrQuestion";
  
 const useBuildQstnr = () => {
   const axiosInstance = useAxios();
@@ -36,7 +37,6 @@ const useBuildQstnr = () => {
   const questionType = useSelector(
     (state: RootState) => state.qstnrQuestion.type
   );
-  console.log("questionList", questionList);
   const selectedOperator = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedOperator
   );
@@ -311,8 +311,6 @@ const useBuildQstnr = () => {
         data: currentQuestionList,  
         axiosInstance
       }));
-      // dispatch(setQuestionList(currentQuestionList));
-      // console.log("Set question list dispatched");
       dispatch(clearQuestions());
       dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
     } catch (error) {
@@ -528,6 +526,44 @@ const useBuildQstnr = () => {
       setAdditionalConditions(newConditions);
     }
   };
+
+  const handleQstnDelete = async () => {
+    try {
+      if (selectedQuestion && qstnrId) {
+        await dispatch(deleteQstnThunk({ 
+          id: selectedQuestion._id as string,
+          qstnrId: qstnrId,
+          axiosInstance: axiosInstance,})).unwrap();
+        console.log("Question deleted successfully");
+  
+        // Optional: Refresh questions
+        dispatch(clearQuestions());
+        dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
+      }
+    } catch (error) {
+      console.error("Error deleting question:", error);
+    }
+  };
+  const handleQstnDuplicate = async () => {
+    try {
+      if (selectedQuestion && qstnrId) {
+        await dispatch(
+          duplicateQstnThunk({
+            questionId: selectedQuestion._id as string,
+            questionnaireId: qstnrId,
+            axiosInstance,
+          })
+        );
+        console.log("Question duplicated successfully");
+  
+        // Optional: Refresh questions
+        dispatch(clearQuestions());
+        dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
+      }
+    } catch (error) {
+      console.error("Error duplicating question:", error);
+    }
+  };
  
   return {
     setRules,
@@ -578,7 +614,9 @@ const useBuildQstnr = () => {
     isLogicOpen,
     setIsLogicOpen,
     handleMultipleSelectionChange,
-    selectQstn
+    selectQstn,
+    handleQstnDelete,
+    handleQstnDuplicate
   };
 };
  
