@@ -1,73 +1,48 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch } from "../../../redux/store";
+import { useEffect } from "react";
 import useProjectManagementTable from "../hooks/useProjectManagementTable";
-import { RootState } from "../../../redux/store";
 import {
   deleteProject,
   fetchProjects,
   setCurrentPage,
-  setEditingProject,
 } from "../../../redux/projectManagementSlice";
-import { openEditProjectModal } from "../../../redux/EditProjectSlice";
 import { IconButton } from "@mui/material";
 import { AccountBalance, Delete, Edit } from "@mui/icons-material";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
-import {
-  closeDeleteModal,
-  openDeleteModal,
-} from "../../../redux/DeleteProjectModalSlice";
+import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import DeleteProjectModal from "./DeleteProjectModal";
-import useAxios from "../../../api/useAxios";
 import styles from "../ProjectManagement.module.css";
-
-interface Project {
-  projectId: number; 
-    name: string;
-    projectStage: string;
-    qsa: string;
-    qsaAssignedDate: string;
-    lastUpdated: string;
-    aePOC:string;
-    status?: string;
-}
+import { Project } from "../hooks/useProjectManagementTable";
 
 const ProjectManagementListView: React.FC = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const axiosInstance = useAxios();
-  const { currentPageData, totalPages, currentPage, rowsPerPage, projects } =
-    useProjectManagementTable();
-  const isDeleteModalOpen = useSelector(
-    (state: RootState) => state.projectDeleteModal.isDeleteModalOpen
-  );
-
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(
-    null
-  );
-  console.log("Selected project ID:", selectedProjectId);
+  const {
+    currentPageData,
+    totalPages,
+    currentPage,
+    rowsPerPage,
+    projects,
+    isDeleteModalOpen,
+    selectedProjectId,
+    handleDeleteProject,
+    handleEditClient,
+    dispatch,
+    axiosInstance,
+  } = useProjectManagementTable();
 
   useEffect(() => {
-    console.log("Dispatching fetchProjects");
     dispatch(fetchProjects(axiosInstance));
   }, [dispatch]);
 
-  useEffect(() => {
-    console.log("Current projects state:", projects);
-  }, [projects]);
-
-  const handleEditClient = (project: Project) => {
-    dispatch(setEditingProject(project));
-    dispatch(openEditProjectModal());
-  };
-
-  const handleDeleteProject = (projectId: number) => {
-    setSelectedProjectId(projectId);
-    dispatch(openDeleteModal(true));
-  };
-
   const columns = [
-    { key: "name", header: "Name", render: (_:number, row:Project) => <div className={styles.name}><AccountBalance/> {row.name}</div>},
+    {
+      key: "name",
+      header: "Name",
+      render: (_: number, row: Project) => (
+        <div className={styles.name}>
+          <AccountBalance /> {row.name}
+        </div>
+      ),
+    },
     { key: "projectStage", header: "Project Stage" },
     { key: "qsa", header: "QSA" },
     { key: "qsaAssignedDate", header: "QSA Assigned date" },
@@ -94,10 +69,10 @@ const ProjectManagementListView: React.FC = () => {
       render: (_: number, row: Project) => (
         <>
           <IconButton onClick={() => handleEditClient(row)}>
-            <Edit className={styles.tableIcon}/>
+            <Edit className={styles.tableIcon} />
           </IconButton>
           <IconButton onClick={() => handleDeleteProject(row.projectId)}>
-            <Delete className={styles.tableIcon}/>
+            <Delete className={styles.tableIcon} />
           </IconButton>
         </>
       ),

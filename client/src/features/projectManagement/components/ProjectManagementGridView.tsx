@@ -1,15 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState, AppDispatch } from "../../../redux/store";
+import { useEffect } from "react";
 import {
   deleteProject,
-  setEditingProject,
   fetchProjects,
 } from "../../../redux/projectManagementSlice";
-import { openEditProjectModal } from "../../../redux/EditProjectSlice";
 import {
   closeDeleteModal,
-  openDeleteModal,
 } from "../../../redux/DeleteProjectModalSlice";
 import {
   Box,
@@ -25,72 +20,28 @@ import {
 } from "@mui/material";
 import DeleteProjectModal from "./DeleteProjectModal";
 import { Edit, Delete, AccountBalance, MoreHoriz } from "@mui/icons-material";
-import useAxios from "../../../api/useAxios";
 import styles from "./ProjectManagementGridView.module.css";
 import useProjectManagementTable from "../hooks/useProjectManagementTable";
-
-interface Project {
-  projectId: number;
-  name: string;
-  projectStage: string;
-  qsa: string;
-  qsaAssignedDate: string;
-  lastUpdated: string;
-  aePOC: string;
-  status?: string;
-}
-
+import { Project } from "../hooks/useProjectManagementTable";
 const ProjectManagementGridView = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const axiosInstance = useAxios();
-  const isDeleteModalOpen = useSelector(
-    (state: RootState) => state.projectDeleteModal.isDeleteModalOpen
-  );
-  const loading = useSelector(
-    (state: RootState) => state.projectManagement.loading
-  );
-  const error = useSelector(
-    (state: RootState) => state.projectManagement.error
-  );
-
-  const { currentPageData } = useProjectManagementTable();
-
+  const {
+    isDeleteModalOpen,
+    axiosInstance,
+    dispatch,
+    error,
+    loading,
+    currentPageData,
+    selectedProjectId,
+    selectedProject,
+    anchorEl,
+    handleMenuClose,
+    handleMenuOpen,
+    handleDeleteProject,
+    handleEditProject
+  } = useProjectManagementTable();
   useEffect(() => {
     dispatch(fetchProjects(axiosInstance));
   }, [dispatch, axiosInstance]);
-
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(
-    null
-  );
-
-  const handleMenuOpen = (
-    event: React.MouseEvent<HTMLElement>,
-    project: Project
-  ) => {
-    setAnchorEl(event.currentTarget);
-    setSelectedProject(project);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-    setSelectedProject(null);
-  };
-
-  const handleEditProject = () => {
-    if (selectedProject) {
-      dispatch(setEditingProject(selectedProject));
-      dispatch(openEditProjectModal());
-    }
-    handleMenuClose();
-  };
-
-  const handleDeleteProject = (projectId: number) => {
-    setSelectedProjectId(projectId);
-    dispatch(openDeleteModal(true));
-    handleMenuClose();
-  };
 
   if (loading) {
     return (
