@@ -11,12 +11,10 @@ import styles from "../BuildQstnr.module.css";
 import { useEffect } from "react";
 import { Add, Remove } from "@mui/icons-material";
 import useBuildQstnr from "../useBuildQstnr";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
-import { updateQuestion } from "../../../../redux/qstnrQuestion";
 
 const DefineQstnForQstnr = () => {
-  const dispatch = useDispatch();
 
   const {
     question,
@@ -27,6 +25,7 @@ const DefineQstnForQstnr = () => {
     handleAddOption,
     handleRemoveOption,
     addQuestionInList,
+    updateQuestionInList
   } = useBuildQstnr();
 
   const selectedQuestion = useSelector(
@@ -37,20 +36,6 @@ const DefineQstnForQstnr = () => {
     (state: RootState) => state.qstnrQuestion.type
   );
 
-  const updateQuestionInList = () => {
-    if (selectedQuestion) {
-      dispatch(
-        updateQuestion({
-          ...selectedQuestion,
-          text: question,
-          choices: options.map((option) => ({ _id: Date.now().toString(), value: option })),
-        })
-      );
-    } else {
-      console.error("No question selected for update.");
-    }
-  };
-
   useEffect(() => {
     if (selectedQuestion) {
       setQuestion(selectedQuestion.text || "");
@@ -59,7 +44,7 @@ const DefineQstnForQstnr = () => {
       setQuestion("");
       setOptions([]);
     }
-  }, [selectedQuestion]);
+  }, [selectedQuestion, setOptions, setQuestion]);
 
   return (
     <>

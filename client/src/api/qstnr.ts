@@ -5,7 +5,7 @@ import { QstnrFilters } from "../redux/qstnrFilterSlice";
 export const createQstn = async (qstnrId: string | undefined, data: object, axiosInstance: AxiosInstance) => {
   try {
     console.log("Creating questionnaire with data:", data);
-    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/questions`, data, {withCredentials: true});
+    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/questions`, [data], {withCredentials: true});
     return response.data;
   } catch (error) {
     console.error("Error creating questionnaire:", error);
@@ -114,5 +114,16 @@ export const duplicateQstn = async (questionId: string,questionnaireId: string,a
   }
   catch(error){
     console.error("Error fetching data:", error);
+  }
+};
+
+export const PublishQstnr = async (qstnrId: string | undefined, data: object, axiosInstance: AxiosInstance) => {
+  try {
+    console.log("Publishing questionnaire with data:", data);
+    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/publish`, data , {withCredentials: true});
+    return response.data;
+  } catch (error) {
+    console.error("Error Publishing questionnaire:", error);
+    throw error;
   }
 };
