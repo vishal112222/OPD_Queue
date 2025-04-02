@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addQuestion, setSelectedValues, updateQuestion, clearQuestions, selectQuestion, resetQuestionTypeValue, createQuestionThunk, fetchQstnrQuestionsThunk } from "../../../redux/qstnrQuestion";
+import { addQuestion, setSelectedValues, updateQuestion, clearQuestions, selectQuestion, resetQuestionTypeValue, fetchQstnrQuestionsThunk, publishQstnrThunk, createQuestionThunk } from "../../../redux/qstnrQuestion";
 import { AppDispatch, RootState } from "../../../redux/store";
 import {
   clearSelectedQuestion,
@@ -28,9 +28,9 @@ const useBuildQstnr = () => {
   const selectedQuestion = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedQuestion
   ) as Question | null;
-  const qstnrId = useSelector(
-    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
-  );
+    const qstnrId = useSelector(
+      (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
+    );
   const questionList = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
   );
@@ -80,8 +80,6 @@ const useBuildQstnr = () => {
       if (!qstnrId) return;
       dispatch(clearQuestions());
       dispatch(fetchQstnrQuestionsThunk({ qstnrId, axiosInstance }));
-      // const response = await getQstnrQuestions(qstnrId, axiosInstance);
-      // Filter out deleted questions and add metadata
       const updatedArray = questionList
       .filter((obj: Question) => obj.isDeleted === false)
       .map((obj: Question, index: number) => ({
@@ -89,17 +87,12 @@ const useBuildQstnr = () => {
         isSaved: true,
         id: index,
       }));
-      
-      // Create a Map to track unique questions by _id
       const uniqueQuestions = new Map();
-      
-      // Process all questions and keep only unique ones
       updatedArray.forEach((obj: Question) => {
         if (obj._id && !uniqueQuestions.has(obj._id)) {
           uniqueQuestions.set(obj._id, obj);
         }
       });
-      // Convert Map values to array and dispatch all questions at once
       const uniqueQuestionsArray = Array.from(uniqueQuestions.values());
       uniqueQuestionsArray.forEach(question => {
         dispatch(addQuestion(question));
@@ -108,17 +101,14 @@ const useBuildQstnr = () => {
       console.error("Error fetching questionnaire:", error);
     }
   }, [qstnrId, dispatch]);
- 
-  // Only fetch questions when qstnrId changes
   useEffect(() => {
     if (qstnrId) {
       getQuestions();
     }
-    // Cleanup function to clear questions when component unmounts
     return () => {
       dispatch(clearQuestions());
     };
-  }, [qstnrId, dispatch]);
+  }, [qstnrId, dispatch, getQuestions]);
  
  
   useEffect(() => {
@@ -127,7 +117,6 @@ const useBuildQstnr = () => {
       setForFormBranching([]);
  
       if (selectedQuestion.branchingLogic?.length) {
-       // Store branching logic rules
         setRules(selectedQuestion.branchingLogic);
  
         const formRules = selectedQuestion.branchingLogic.map(rule => ({
@@ -243,7 +232,7 @@ const useBuildQstnr = () => {
     setAnchorEl(null);
   };
  
-  const addQuestionInList = () => {
+  const addQuestionInList = async () => {
     if (question && qstnrId && questionType) {
       const newQuestion: Question = {
         questionnaireId: qstnrId,
@@ -262,6 +251,13 @@ const useBuildQstnr = () => {
       };
       
       dispatch(addQuestion(newQuestion));
+      await dispatch(createQuestionThunk({
+        qstnrId,
+        data: newQuestion,  
+        axiosInstance
+      }));
+      dispatch(clearQuestions());
+      dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
     }
     setQuestion("");
     setOptions([""]);
@@ -306,7 +302,7 @@ const useBuildQstnr = () => {
     // Send the updated question list to the backend
     console.log("Publishing questionnaire with current state:", currentQuestionList);
     try {
-      await dispatch(createQuestionThunk({
+      await dispatch(publishQstnrThunk({
         qstnrId,
         data: currentQuestionList,  
         axiosInstance
@@ -564,6 +560,39 @@ const useBuildQstnr = () => {
       console.error("Error duplicating question:", error);
     }
   };
+
+  const updateQuestionInList = async () => {
+    if (!selectedQuestion) {
+      console.error("No question selected for update.");
+      return;
+    }
+  
+    const newQuestion: Question = {
+      ...selectedQuestion,
+      text: question,
+      choices: options.map((option, index) => ({
+        _id: selectedQuestion.choices?.[index]?._id || Date.now().toString() + index,
+        value: option,
+      })),
+    };
+  
+    dispatch(updateQuestion(newQuestion));
+  
+    try {
+      await dispatch(
+        createQuestionThunk({
+          qstnrId,
+          data: newQuestion,
+          axiosInstance,
+        })
+      );
+  
+      dispatch(clearQuestions());
+      dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
+    } catch (error) {
+      console.error("Error while updating question:", error);
+    }
+  };
  
   return {
     setRules,
@@ -616,7 +645,8 @@ const useBuildQstnr = () => {
     handleMultipleSelectionChange,
     selectQstn,
     handleQstnDelete,
-    handleQstnDuplicate
+    handleQstnDuplicate,
+    updateQuestionInList
   };
 };
  

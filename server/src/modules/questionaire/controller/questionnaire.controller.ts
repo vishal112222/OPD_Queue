@@ -47,6 +47,13 @@ export class QuestionnaireController {
   }
 
   @Permissions("Questionnaire")
+  @Get('phase/scoping')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+    async getScopingQuestionnaires(): Promise<CreateQuestionnaireDto[]> {
+      return this.questionnaireService.getScopingQuestionnaires();
+    }
+
+  @Permissions("Questionnaire")
   @Post("duplicate/:id")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async duplicateQuestionnaire(
@@ -103,5 +110,15 @@ export class QuestionnaireController {
   @Param('questionId') questionId: string,
   ) {
   return await this.questionnaireService.duplicateQuestion(questionnaireId, questionId);
+  }
+
+  @Permissions("Questionnaire")
+  @Post(':id/publish')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async publishQuestionnaire(
+  @Param('id') id: string,
+  @Body() questions: Partial<QuestionDto>[]
+  ) {
+  return this.questionnaireService.publishQuestionnaire(id,{ questions });
   }
 }

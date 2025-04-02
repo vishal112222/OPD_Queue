@@ -36,7 +36,7 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
     handleOperatorChange,
     handleNextQuestionChange,
     handleValueChange,
-    questionList,
+    questionList,     
     selectedQuestion,
     handleAlwaysGoToChange,
     rulesForFormBranching,
@@ -171,24 +171,22 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
         value: {
           conditions: allConditions,
           next: selectedNextQuestion,
-          operation: "AND",  // Always use AND for multiple conditions
+          operation: "AND", 
           alwaysGoto: null
         }
       }
     };
-
-    // Call appropriate function based on whether we're editing or adding
     if (editingRuleIndex !== null) {
       updateRule(editingRuleIndex, event);
-      setEditingRuleIndex(null);  // Reset editing state
+      setEditingRuleIndex(null);
     } else {
       addRule(event);
     }
-    dispatch(setSelectedOperator(''));
-    dispatch(setSelectedValues([]));
-    dispatch(setSelectedNextQuestion(''));
-    dispatch(setSelectedOperation(''));
     setAdditionalConditions([]);
+    dispatch(setSelectedOperator(""));
+    dispatch(setSelectedValues([]));
+    dispatch(setSelectedNextQuestion(""));
+    dispatch(setSelectedOperation(""));
   };
 
   return (
