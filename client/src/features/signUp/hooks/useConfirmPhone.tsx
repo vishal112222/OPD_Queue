@@ -15,6 +15,7 @@ const useConfirmPhone = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
+  const [otpConfirmationModal, setOtpConfirmationModal] = useState(false);
 
   const {
     otp,
@@ -34,6 +35,14 @@ useEffect(()=>{
   setTenantIdVerify(JSON.parse(localStorage.getItem('tenantId') || 'null'));
 
 },[])
+
+const handleMenuopen = ()=> {
+  setOtpConfirmationModal(true);
+}
+
+const handleMenuClose = () => {
+  setOtpConfirmationModal(false);
+}
 
   useEffect(() => {
     dispatch(setIsResendDisabled(true));
@@ -97,6 +106,7 @@ useEffect(()=>{
       
       if (result.message === 'OTP verified, Check email for Login credentials.') {
         toast.success("OTP verified successfully.");
+        handleMenuopen();
       }
     } catch (error) {
       toast.error('OTP is invalid or has expired');
@@ -136,6 +146,9 @@ useEffect(()=>{
     handleKeyDown,
     handleVerifyOtp,
     handleResendOtp,
+    handleMenuopen,
+    handleMenuClose,
+    otpConfirmationModal,
   };
 };
 
