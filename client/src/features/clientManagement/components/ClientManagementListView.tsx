@@ -31,7 +31,6 @@ const ClientMangementListView: React.FC = () => {
     paginatedData,
     axiosInstance,
     dispatch,
-    clients,
     loading,error
   } = useClientManagementTable();
 
