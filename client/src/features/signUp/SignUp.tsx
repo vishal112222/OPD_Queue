@@ -9,13 +9,26 @@ import ReplayIcon from '@mui/icons-material/Replay';
 
 const Signup = () => {
   const {
-    formData,
+    tenantEmail,
+    setTenantEmail,
+    password,
+    setPassword,
+    repeatPassword,
+    setRepeatPassword,
+    tenantPhone,
+    setTenantPhone,
+    tenantPhoneCountryCode,
+    setTenantPhoneCountryCode,
+    captcha,
+    setCaptcha,
     validation,
     captchaText,
-    handleChange,
     handleSubmit,
     activeStep,
-    handleCaptchaRefresh
+    generateCaptcha,
+    showPassword,
+    showRepeatPassword,
+    successMessages,
   } = useSignup();
 
   return (
@@ -47,89 +60,72 @@ const Signup = () => {
 
           {/* Form */}
           <form className={styles.form} onSubmit={handleSubmit}>
-            {/* Username Field */}
             <label>
               Username <span className={styles.required}>*</span>
               <TextInput
                 type="email"
-                name="tenantEmail"
-                value={formData.tenantEmail}
+                value={tenantEmail}
                 placeholder="Enter your business email here"
-                onChange={(e) => handleChange(e)}
-                required={true}
-                error={validation.tenantEmail ? false : true}
+                onChange={(e) => setTenantEmail(e.target.value)}
+                required
+                error={!validation.tenantEmail}
               />
               {!validation.tenantEmail && (
                 <p className={styles.errorMessage}>
-                  Please enter a valid business email address. Free email
-                  services (like Gmail, Outlook, etc.) are not allowed.
+                  Please enter a valid business email address. Free email services (like Gmail, Outlook, etc.) are not allowed.
                 </p>
               )}
-              {validation.tenantEmail && formData.tenantEmail && (
+              {successMessages.email && (
                 <p className={styles.successMessage}>
                   This is your username for login credentials.
                 </p>
               )}
             </label>
 
-            {/* Password Field */}
             <label>
               Password <span className={styles.required}>*</span>
               <TextInput
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={(e) => handleChange(e)}
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter 8-14 characters password"
-                required={true}
-                error={validation.password ? false : true}
+                required
+                error={!validation.password}
               />
               {!validation.password && (
                 <p className={styles.errorMessage}>
-                  Try again. Password does not meet the criteria of uppercase,
-                  lowercase, number, special character.
+                  Password must contain uppercase, lowercase, numbers, and special characters.
                 </p>
               )}
-              {validation.password && formData.password && (
+              {successMessages.password && (
                 <p className={styles.successMessage}>
-                  Password meets the criteria of lowercase, uppercase, numbers,
-                  and special characters.
+                  Password meets the criteria of lowercase, uppercase, numbers and special characters.
                 </p>
               )}
             </label>
 
-            {/* Repeat Password Field */}
             <label>
-              Repeat Password{" "}
-              <span className={styles.a_required} style={{ color: "red" }}>
-                *
-              </span>
+              Repeat Password <span className={styles.required}>*</span>
               <TextInput
-                type="password"
-                name="repeatPassword"
-                value={formData.repeatPassword}
-                onChange={handleChange}
+                type={showRepeatPassword ? "text" : "password"}
+                value={repeatPassword}
+                onChange={(e) => setRepeatPassword(e.target.value)}
                 placeholder="Re-enter your password"
-                required={true}
-                error={validation.repeatPassword ? false : true}
+                required
+                error={!validation.repeatPassword}
               />
               {!validation.repeatPassword && (
                 <p className={styles.errorMessage}>Passwords do not match.</p>
               )}
-              {validation.repeatPassword && formData.repeatPassword && (
-                <p className={styles.successMessage}>Passwords match.</p>
-              )}
             </label>
 
-            {/* Phone Number Field */}
             <label>
               Phone number <span className={styles.required}>*</span>
               <div className={styles.phoneInput}>
                 <select
                   className={styles.phoneInputSelect}
-                  name="tenantPhoneCountryCode"
-                  value={formData.tenantPhoneCountryCode}
-                  onChange={handleChange}
+                  value={tenantPhoneCountryCode}
+                  onChange={(e) => setTenantPhoneCountryCode(e.target.value)}
                   required
                 >
                   <option value="91">+91</option>
@@ -137,54 +133,46 @@ const Signup = () => {
                 </select>
                 <TextInput
                   type="number"
-                  name="tenantPhone"
-                  value={formData.tenantPhone}
-                  onChange={handleChange}
+                  value={tenantPhone}
+                  onChange={(e) => setTenantPhone(e.target.value)}
                   placeholder="Enter your 10-digit number"
-                  required={true}
+                  required
                 />
               </div>
               {!validation.tenantPhone && (
-                <p className={styles.errorMessage}>
-                  Try again. The Phone number provided is not a 10-digit number.
-                </p>
+                <p className={styles.errorMessage}>Enter a valid 10-digit phone number.</p>
               )}
             </label>
 
             <label style={{ width: "65%" }}>
-              Enter Captcha{" "}
-              <span className={styles.required} style={{ color: "red" }}>
-                *
-              </span>
+              Enter Captcha <span className={styles.required}>*</span>
               <div className={styles.captchaContainer}>
                 <TextInput
                   type="text"
-                  name="captcha"
-                  value={formData.captcha}
-                  onChange={handleChange}
+                  value={captcha}
+                  onChange={(e) => setCaptcha(e.target.value)}
                   placeholder="Enter Captcha"
-                  required={true}
+                  required
                 />
 
                 <div className={styles.captchaText}>{captchaText}</div>
 
                 <button
                   type="button"
-                  onClick={handleCaptchaRefresh}
+                  onClick={generateCaptcha}
                   className={styles.refreshCaptcha}
                 >
                   <ReplayIcon sx={{ fontSize: "medium" }} />
                 </button>
               </div>
               {!validation.captcha && (
-                <p style={{ color: "red", fontSize: "10px" }}>
-                  Try again. Please complete the Captcha correctly to verify you
-                  are not a robot.
+                <p className={styles.errorMessage}>
+                  Please complete the Captcha correctly to verify you are not a robot.
                 </p>
               )}
             </label>
 
-            <PrimaryButton type="submit" children="Create Account" />
+            <PrimaryButton type="submit">Create Account</PrimaryButton>
           </form>
 
           {/* Sign-in Link */}

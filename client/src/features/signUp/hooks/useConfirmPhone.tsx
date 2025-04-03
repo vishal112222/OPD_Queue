@@ -1,69 +1,53 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { RootState, AppDispatch } from '../../../redux/store';
-import {
-  setOtp,
-  setTimer,
-  setIsResendDisabled,
-  verifyOtp,
-} from '../../../redux/confirmPhoneSlice';
 import useAxios from '../../../api/useAxios';
 
 const useConfirmPhone = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
   const [otpConfirmationModal, setOtpConfirmationModal] = useState(false);
-
-  const {
-    otp,
-    isOtpComplete,
-    attempts,
-    errorMessage,
-    timer,
-    isResendDisabled,
-    openConfirmationModal,
-    activeStep,
-    isLoading,
-  } = useSelector((state: RootState) => state.confirmPhone);
-
-  const [tenantIdVerify,setTenantIdVerify] = useState('');
-
-useEffect(()=>{
-  setTenantIdVerify(JSON.parse(localStorage.getItem('tenantId') || 'null'));
-
-},[])
-
-const handleMenuopen = ()=> {
-  setOtpConfirmationModal(true);
-}
-
-const handleMenuClose = () => {
-  setOtpConfirmationModal(false);
-}
+  const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
+  const [isOtpComplete, setIsOtpComplete] = useState(false);
+  const [attempts, setAttempts] = useState(3);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [timer, setTimer] = useState(60);
+  const [isResendDisabled, setIsResendDisabled] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [tenantIdVerify, setTenantIdVerify] = useState('');
 
   useEffect(() => {
-    dispatch(setIsResendDisabled(true));
-    dispatch(setTimer(60));
-  }, [dispatch]);
+    setTenantIdVerify(JSON.parse(localStorage.getItem('tenantId') || 'null'));
+  }, []);
+
+  const handleMenuopen = () => {
+    setOtpConfirmationModal(true);
+  };
+
+  const handleMenuClose = () => {
+    setOtpConfirmationModal(false);
+  };
 
   useEffect(() => {
-    dispatch(setOtp(otp));
-  }, [otp, dispatch]);
+    setIsResendDisabled(true);
+    setTimer(60);
+  }, []);
+
+  useEffect(() => {
+    setIsOtpComplete(otp.every((digit) => digit !== ''));
+  }, [otp]);
 
   useEffect(() => {
     if (timer > 0 && isResendDisabled) {
       const interval = setInterval(() => {
-        dispatch(setTimer(timer - 1));
+        setTimer((prevTimer) => prevTimer - 1);
       }, 1000);
 
       return () => clearInterval(interval);
     } else if (timer === 0) {
-      dispatch(setIsResendDisabled(false));
+      setIsResendDisabled(false);
     }
-  }, [timer, isResendDisabled, dispatch]);
+  }, [timer, isResendDisabled]);
 
   useEffect(() => {
     if (attempts <= 0) {
@@ -78,7 +62,7 @@ const handleMenuClose = () => {
 
     const newOtp = [...otp];
     newOtp[index] = value;
-    dispatch(setOtp(newOtp));
+    setOtp(newOtp);
 
     if (value && index < 5) {
       document.getElementById(`otp-input-${index + 1}`)?.focus();
@@ -98,33 +82,42 @@ const handleMenuClose = () => {
     }
 
     try {
-      const result = await dispatch(verifyOtp({ 
-        phoneOtp: otp.join(''), 
-        tenantId: tenantIdVerify,
-        axiosInstance 
-      })).unwrap();
-      
-      if (result.message === 'OTP verified, Check email for Login credentials.') {
+      setIsLoading(true);
+      const response = await axiosInstance.post('/api/auth/verify-otp',
+        { phoneOtp: otp.join(''), tenantId: tenantIdVerify },
+        { withCredentials: true }
+      );
+
+      if (response.data.message === 'OTP verified, Check email for Login credentials.') {
         toast.success("OTP verified successfully.");
         handleMenuopen();
+      } else {
+        setErrorMessage('Incorrect OTP.');
+        setAttempts(prev => prev - 1);
       }
     } catch (error) {
       toast.error('OTP is invalid or has expired');
+      setErrorMessage('Failed to verify OTP');
+      setAttempts(prev => prev - 1);
       console.error('Error verifying otp: ', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleResendOtp = async () => {
     try {
       console.log('Resending OTP...');
-      const response = await axiosInstance.post('/api/auth/resend-otp', { tenantId: tenantIdVerify, resendFor: 'Mobile'  }, { withCredentials: true });
+      const response = await axiosInstance.post('/api/auth/resend-otp',
+        { tenantId: tenantIdVerify, resendFor: 'Mobile' },
+        { withCredentials: true }
+      );
 
       if (response.data.message === 'OTP resent succesfully') {
         toast.success('New OTP sent successfully!');
-
-        dispatch(setOtp(Array(6).fill('')));
-        dispatch(setIsResendDisabled(true));
-        dispatch(setTimer(60));
+        setOtp(Array(6).fill(''));
+        setIsResendDisabled(true);
+        setTimer(60);
       }
     } catch (error) {
       console.error('Error resending OTP:', error);
@@ -139,8 +132,6 @@ const handleMenuClose = () => {
     errorMessage,
     timer,
     isResendDisabled,
-    openConfirmationModal,
-    activeStep,
     isLoading,
     handleChange,
     handleKeyDown,
