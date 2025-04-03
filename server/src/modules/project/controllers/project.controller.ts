@@ -19,7 +19,7 @@ export class ProjectController {
   async createProject(@Body() projectDTO: ProjectDTO): Promise<ProjectResponseDTO> {
     return await this.projectService.createProject(projectDTO);
   }
-
+x
   @Permissions("ProjectManagement")
   @Patch("updateproject/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)

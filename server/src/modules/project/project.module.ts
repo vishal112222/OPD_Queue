@@ -11,13 +11,15 @@ import { RoleDAO } from "src/core/dao/role.dao";
 import { ClientModule } from "../client/client.module";
 import { UserModule } from "../user/user.module";
 import { PasswordHashingService } from "../authentication/services/password-hasing.service";
+import { QuestionnaireModule } from "../questionaire/questionnaire.module";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: Project.name, schema: ProjectSchema }]),
     AuthModule,
     ClientModule,
-    UserModule
+    UserModule,
+    QuestionnaireModule
   ],
   controllers: [ProjectController],
   providers: [

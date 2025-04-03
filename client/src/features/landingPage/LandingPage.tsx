@@ -13,6 +13,7 @@ import QstnPreview from "../QuestionnaireAdmin/BuildQstnr/components/QstnPreview
 import PLQSA from "../ProjectListForQSA/PLQSA";
 import AuditProject from "../AuditProjectFlow/AuditProject";
 import ProjectManagement from "../projectManagement/ProjectManagement";
+import CreateNewProject from "../projectManagement/components/CreateNewProject";
 
 const LandingPage: React.FC = () => {
   return (
@@ -32,6 +33,9 @@ const LandingPage: React.FC = () => {
               <Route path='/projects' element={<PLQSA />} />
               <Route path='/ProjectView' element={<AuditProject />} />
               <Route path="/project-management" element={<ProjectManagement/>}/>
+              <Route path="/DefaultPath" element={<Dashboard/>}/>
+              <Route path="/createNewProject" element={<CreateNewProject/>} />
+              
           </Routes>
         </div>
       </div>

@@ -13,6 +13,7 @@ import { AuditEntity } from "./auditEntity.dto";
   projectId?: string;
 
   @IsString()
+  @IsOptional()
   client: string;
 
   @IsString()
@@ -26,13 +27,16 @@ import { AuditEntity } from "./auditEntity.dto";
   tenantId?: string;
 
   @IsString()
-  QSA: string;
+  @IsOptional()
+  QSA?: string;
 
   @IsString()
-  QA: string;
+  @IsOptional()
+  QA?: string;
 
   @IsObject()
-  auditEntity: AuditEntity
+  @IsOptional()
+  auditEntity?: AuditEntity
 
   @IsOptional()
   @IsString()
@@ -43,13 +47,16 @@ import { AuditEntity } from "./auditEntity.dto";
   status?: string;
 
   @IsDateString()
-  startDate: Date;
+  @IsOptional()
+  startDate?: Date;
 
   @IsDateString()
-  endDate: Date;
+  @IsOptional()
+  endDate?: Date;
 
   @IsString()
-  scopingQSTRNR: string;
+  @IsOptional()
+  scopingQSTRNR?: string;
 
   @IsOptional()
   clientInfo: object;
@@ -63,5 +70,26 @@ import { AuditEntity } from "./auditEntity.dto";
   @IsObject()
   @IsOptional()
   scopingQSTRNRData?: object;
+
+  @IsOptional()
+  @IsString()
+  clientDBA?: string;
+
+  @IsOptional()
+  @IsString()
+  clientWebsiteLink?: string;
+
+  @IsOptional()
+  @IsString()
+  clientPocName?: string;
+
+  @IsOptional()
+  @IsString()
+  clientContactNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  clientEmailAddress?: string;
+
   }
   

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createQuestionnaire, evaluateQstn, getQuestionnaires } from "../api/qstnr";
+import { createQuestionnaire, deleteQuestionnaire, duplicateQuestionnaire, evaluateQstn, getQuestionnaires } from "../api/qstnr";
 import { AxiosInstance } from "axios";
 
 export interface FilterState {
@@ -23,7 +23,6 @@ interface DefineQstnrState {
   title: string;
   description: string;
 
-  // Filter related state
   filters: {
     phase: string;
     industryType: string;
@@ -72,6 +71,17 @@ interface GetQstnrThunkPayload {
 interface EvaluateQstnrPayload {
   data: Record<string, unknown>;
 }
+
+interface DuplicateQstnrParams {
+  id: string;
+  axiosInstance: AxiosInstance;
+}
+
+interface DeleteQstnrParams {
+  id: string;
+  axiosInstance: AxiosInstance;
+}
+
 export const createQstnrThunk = createAsyncThunk(
   "defineQstnr/createQstnrThunk",
   async ({ data, axiosInstance }: CreateQstnrThunkPayload, { dispatch }) => {
@@ -116,6 +126,30 @@ export const evaluateQstnrThunk = createAsyncThunk(
 }
 );
 
+
+export const duplicateQstnrThunk = createAsyncThunk<void, DuplicateQstnrParams>(
+  "questionnaire/duplicate",
+  async ({ id, axiosInstance }, { rejectWithValue }) => {
+    try {
+      await duplicateQuestionnaire(id, axiosInstance);
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
+
+export const deleteQstnrThunk = createAsyncThunk<void, DeleteQstnrParams>(
+  "questionnaire/delete",
+  async ({ id, axiosInstance }, { rejectWithValue }) => {
+    try {
+      await deleteQuestionnaire(id, axiosInstance);
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
 const defineQstnrSlice = createSlice({
   name: "defineQstnr",
   initialState,
@@ -144,6 +178,10 @@ const defineQstnrSlice = createSlice({
     // Questionnaire ID
     addQstnrId: (state, action: PayloadAction<string>) => {
       state.qstnr = { questionnaireId: action.payload };
+    },
+
+    clearQstnr: (state) =>{
+      state.qstnr = {questionnaireId: ""};
     },
   },
   extraReducers: (builder) => {
@@ -193,7 +231,7 @@ const defineQstnrSlice = createSlice({
 });
 
 // Export actions
-export const { setName, setDescription, setFilter, resetFilters, addQstnrId } = defineQstnrSlice.actions;
+export const { setName, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr } = defineQstnrSlice.actions;
 
 // Export reducer
 export default defineQstnrSlice.reducer;

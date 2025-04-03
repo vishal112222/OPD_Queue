@@ -11,6 +11,17 @@ export const getUsers = async (axiosInstance: AxiosInstance) => {
     }
 };
 
+export const getAllRoles = async (axiosInstance: AxiosInstance, ) => {
+    try {
+        const response = await axiosInstance.get('/api/users/lookup', { withCredentials: true });
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching roles:', error);
+        throw error;
+    }
+    
+}
+
 export const addUsers = async (axiosInstance: AxiosInstance, user: User) => {
     try {
         const response = await axiosInstance.post('/api/users/createuser', user, 
@@ -22,7 +33,19 @@ export const addUsers = async (axiosInstance: AxiosInstance, user: User) => {
     }
 };
 
-export const deleteUsers = async (axiosInstance: AxiosInstance, userId: number) => {
+export const updateUsers = async (axiosInstance: AxiosInstance, user: User, id: string) => {
+    try {
+        console.log("update user details",user);
+        const response = await axiosInstance.patch(`/api/users/updateuser/${id}`, user, 
+            { withCredentials: true }); 
+        return response.data;
+    } catch (error) {
+        console.error('Error updating users:', error);
+        throw error;
+    }
+};
+
+export const deleteUsers = async (axiosInstance: AxiosInstance, userId: string) => {
     try {
         const response = await axiosInstance.delete(`/api/users/deleteuser/${userId}`, 
             { withCredentials: true }); 

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
 import { TenantDAO } from "src/core/dao/base-tenant.dao";
@@ -26,6 +26,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
         industryType: model.industryType,
         phase: model.phase,
         isDeleted: model.isDeleted,
+        isPublished: model.isPublished,
         tenantId: model?.tenantId || "",
         createdBy: model?.createdBy || "",
         updatedBy: model?.updatedBy || "",
@@ -77,6 +78,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
     if (dto.phase !== undefined) modelObj.phase = dto.phase;
     if (dto.appID !== undefined) modelObj.appID = dto.appID;
     if (dto.isDeleted !== undefined) modelObj.isDeleted = dto.isDeleted;
+    if (dto.isPublished !== undefined) modelObj.isPublished = dto.isPublished;
   
   
     if (dto.questions && Array.isArray(dto.questions)) {

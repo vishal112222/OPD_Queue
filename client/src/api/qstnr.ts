@@ -5,7 +5,7 @@ import { QstnrFilters } from "../redux/qstnrFilterSlice";
 export const createQstn = async (qstnrId: string | undefined, data: object, axiosInstance: AxiosInstance) => {
   try {
     console.log("Creating questionnaire with data:", data);
-    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/questions`, data, {withCredentials: true});
+    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/questions`, [data], {withCredentials: true});
     return response.data;
   } catch (error) {
     console.error("Error creating questionnaire:", error);
@@ -31,7 +31,7 @@ export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: Ax
 
     console.log("Query Params:", queryParams.toString());
 
-    const response = await axiosInstance.get(`/api/questionnaires/all-questionnaire`,{withCredentials: true});
+    const response = await axiosInstance.get(`/api/questionnaires/all-questionnaire`,{withCredentials: true, params:queryParams});
     return response.data;
   } catch (error) {
     console.error("Error fetching questionnaires:", error);
@@ -68,13 +68,62 @@ export const evaluateQstn = async (qstnrId: string, payload: object, axiosInstan
   }
 }
 
-// export const deleteQuestionnaire = async (id: string) => {
-//   try {
-//     const result = axiosInstance.patch(
-//       `/questionnaires/${id}/delete`
-//     );
-//     console.log("result", result);
-//   } catch (error) {
-//     console.error("Error fetching data:", error);
-//   }
-// };    
+export const deleteQuestionnaire = async (id: string, axiosInstance: AxiosInstance) => {
+  try {
+    const result = axiosInstance.delete(
+      `/api/questionnaires/deletequestionnaire/${id}`,
+      {withCredentials: true}
+    );
+    console.log("result", result);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+};  
+
+export const duplicateQuestionnaire = async (id: string, axiosInstance: AxiosInstance) => {
+  try {
+    const result = axiosInstance.post(
+      `/api/questionnaires/duplicate/${id}`,{},
+      {withCredentials: true}
+    );
+    console.log("result", result);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+};
+
+export const deleteQstn = async (id: string, qstnrid:string, axiosInstance: AxiosInstance) => {
+  try {
+    const result = axiosInstance.delete(
+      `/api/questionnaires/${qstnrid}/delete/${id}`,
+      {withCredentials: true}
+    );
+    console.log("result", result);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+};
+
+export const duplicateQstn = async (questionId: string,questionnaireId: string,axiosInstance: AxiosInstance) => {
+  try{
+    const response = await axiosInstance.post(
+      `/api/questionnaires/${questionnaireId}/duplicate/${questionId}`,{},
+      {withCredentials: true}
+    );
+    return response.data;
+  }
+  catch(error){
+    console.error("Error fetching data:", error);
+  }
+};
+
+export const PublishQstnr = async (qstnrId: string | undefined, data: object, axiosInstance: AxiosInstance) => {
+  try {
+    console.log("Publishing questionnaire with data:", data);
+    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/publish`, data , {withCredentials: true});
+    return response.data;
+  } catch (error) {
+    console.error("Error Publishing questionnaire:", error);
+    throw error;
+  }
+};

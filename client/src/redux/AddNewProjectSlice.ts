@@ -3,13 +3,13 @@ import { AxiosInstance } from 'axios';
 import { addProjects } from "../api/project";
 
 export interface Project {
-    projectId?: number;  // Made optional since it's assigned by backend
+    projectId?: number; 
     name: string;
-    description: string;
-    startDate: string;
-    endDate: string;
-    assignedUsers: string[];
-    createdBy: string;
+    projectStage: string;
+    qsa: string;
+    qsaAssignedDate: string;
+    lastUpdated: string;
+    aePOC: string;
     status?: string;
     tenantId?: string;
     fileName?: string;

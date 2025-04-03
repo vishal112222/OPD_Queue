@@ -2,8 +2,6 @@ import { useSelector, useDispatch } from "react-redux";
 import { toggleSidebar } from "../../../redux/lpSideMenuSlice";
 import { setSelectedItem } from "../../../redux/lpMainAreaSlice";
 import { RootState } from "../../../redux/store";
-import { useEffect } from "react";
-import { setAuthDetails } from "../../../redux/loginSlice";
 
 export const useLPSideMenuBar = () => {
   const dispatch = useDispatch();
@@ -25,13 +23,6 @@ export const useLPSideMenuBar = () => {
   const selectedMenuItem = useSelector(
     (state: RootState) => state.lpMainArea.selectedItem
   );
-
-  useEffect(() => {
-    const storedMenu = localStorage.getItem("menuItems");
-    if (storedMenu) {
-      dispatch(setAuthDetails(JSON.parse(storedMenu)));
-    }
-  }, [dispatch]);
 
   return {
     isCollapsed,

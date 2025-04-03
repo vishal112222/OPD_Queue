@@ -1,60 +1,83 @@
 .gridContainer {
-    padding: 1rem;
+  padding: 1rem;
+  margin-top: 2rem;
 }
 
-.projectCard {
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s ease-in-out;
-    background-color: #fff;
-    height: 100%;
+.projectName {
+  font-size: 1rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
 }
 
-.projectCard:hover {
+.menuIcon {
+  margin-right: 1rem;
+}
+
+.deleteIcon {
+  margin-right: 1rem;
+  color: red;
+}
+
+.gridCard {
+  border-radius: 10px !important;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  height: 100%;
+}
+
+.gridCard:hover{
     transform: scale(1.02);
 }
 
-.projectHeader {
-    display: flex;
-    align-items: center;
-    margin-bottom: 0.5rem;
-    gap: 0.5rem;
+.cardContentContainer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 1rem;
 }
 
-.projectName{
-    font-size: 1rem;
-    font-weight: bold;
-    margin-bottom: 1rem;
+.emailText {
+  display: inline-block;
+  background-color: #e0f7ff;
+  color: #007bff;
+  border-radius: 16px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
 }
 
-.createdBy{
-    font-size: 1rem;
-    font-weight: bold;
+.data {
+  padding: 0.5rem 1rem;
 }
 
-.projectStatus{
-    font-size: 1rem;
-    font-weight: bold;
-    color: #c62828;
-    border-radius: 16px;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.75rem;
+.cardActions {
+  display: flex;
+  padding: 0.5rem 0.2rem;
+  justify-content: flex-end;
+  align-items: center;
 }
 
-.dateText{
-    margin-top: 1rem;
+.tableIcon {
+  margin-right: 0.5rem;
+  color: #afafaf;
 }
 
-.cardActions{
-    display: flex;
-    justify-content: space-between;
+.statusContainer {
+  margin-top: 1rem;
 }
 
-.menuIcon{
-    margin-right: 1rem;
+.activeStatusGrid {
+  display: inline-block;
+  background-color: #eafff3;
+  color: #207d48;
+  border-radius: 25px;
+  padding: 0.4rem 2rem;
 }
 
-.deleteIcon{
-    margin-right: 1rem;
-    color: red;
+.inactiveStatusGrid {
+  display: inline-block;
+  background-color: #f6f6f6;
+  color: #828282;
+  border-radius: 25px;
+  padding: 0.4rem 1.65rem;
 }

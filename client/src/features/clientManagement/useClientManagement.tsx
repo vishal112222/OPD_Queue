@@ -2,37 +2,38 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 import {
-    addClient,
   closeAddNewClientModal,
   openAddNewClientModal,
 } from "../../redux/AddNewClientSlice";
 import { setViewMode } from "../../redux/clientManagementSlice";
 import useAxios from "../../api/useAxios";
 import { AppDispatch } from "../../redux/store";
+import { addClients } from "../../api/client";
 const useClientManagement = () => {
-  const dispatch:AppDispatch = useDispatch();
+  const dispatch: AppDispatch = useDispatch();
   const viewMode = useSelector(
     (state: RootState) => state.clientManagement.viewMode
   );
-  const clients = useSelector(
-    (state: RootState) => state.clientManagement.clients
-  );
-
+ 
   const [open, setOpen] = useState(false);
-
   const [clientName, setClientName] = useState("");
-  const [email, setemail] = useState("");
-  const [status, setStatus] = useState("");
-  const [location, setlocation] = useState("");
-  const [onboardDate, setOnboardDate] = useState(new Date());
-  const [address, setAddress] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [demography, setDemography] = useState<string>("");
+  const [industry, setIndustry] = useState<string>("");
+  const [businessEntity, setBusinessEntity] = useState<string>("");
+  const [entitySize, setEntitySize] = useState<string>("");
+  const [websiteLink, setWebsiteLink] = useState("");
+  const [companyLogo, setCompanyLogo] = useState("");
+  const [pocName, setPocName] = useState("");
+  const [pocContactNumber, setPocContactNumber] = useState("");
+  const [pocEmailId, setPocEmailId] = useState("");
   const axiosInstance = useAxios();
   const handleNewClient = () => {
     setOpen(true);
   };
 
   const handleClose = () => {
-    setOpen(false);
+    dispatch(closeAddNewClientModal());
   };
 
   const handleAddNewClientClick = () => {
@@ -53,38 +54,38 @@ const useClientManagement = () => {
   };
 
   const handleCreateClient = () => {
-     if (!clientName || !email || !status || !location || !address) {
-       alert("Please fill in all required fields.");
-       return;
-     }
- 
-     const clientData = {
-       clientName,
-       onboardDate: onboardDate.toISOString().split("T")[0],
-       location,
-       email,
-       address,
-       status,
-     };
- 
-     console.log("Client Data before dispatching: ", clientData);
- 
-     try {
-       dispatch(addClient({ clientData, axiosInstance }));
-       console.log("Dispatch completed");
-       dispatch(closeAddNewClientModal());
-       handleAddNewClientClose();
-       setClientName("");
-       setemail("");
-       setStatus("");
-       setAddress("");
-       setlocation("");
-       setOnboardDate(new Date());
-     } catch (error) {
-       alert(`Failed to create client: ${error}`);
-     }
-   };
-   
+    const clientData = {
+      clientName,
+      businessName,
+      demography,
+      industry,
+      businessEntity,
+      entitySize,
+      websiteLink,
+      companyLogo,
+      pocName,
+      pocContactNumber,
+      pocEmailId,
+    };
+    console.log("clientData", clientData);
+    addClients(axiosInstance, clientData);
+
+    setClientName("");
+    setBusinessName("");
+    setDemography("");
+    setIndustry("");
+    setBusinessEntity("");
+    setEntitySize("");
+    setWebsiteLink("");
+    setCompanyLogo("");
+    setPocName("");
+    setPocContactNumber("");
+    setPocEmailId("");
+
+    // Close modal
+    handleClose();
+  };
+
   return {
     handleNewClient,
     handleClose,
@@ -93,19 +94,28 @@ const useClientManagement = () => {
     viewMode,
     handleAddNewClientClick,
     handleAddNewClientClose,
-    clients,
     clientName,
     setClientName,
-    email,
-    setemail,
-    status,
-    setStatus,
-    location,
-    setlocation,
-    onboardDate,
-    setOnboardDate,
-    address,
-    setAddress,
+    businessName,
+    setBusinessEntity,
+    demography,
+    setDemography,
+    industry,
+    setIndustry,
+    businessEntity,
+    entitySize,
+    setEntitySize,
+    websiteLink,
+    setWebsiteLink,
+    companyLogo,
+    setCompanyLogo,
+    pocName,
+    setPocName,
+    pocContactNumber,
+    setPocContactNumber,
+    pocEmailId,
+    setPocEmailId,
+    setBusinessName,
     handleCreateClient,
   };
 };

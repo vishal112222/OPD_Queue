@@ -29,7 +29,7 @@ export class User extends TenantBaseModel  {
   @Prop({required: true})
   public mobileNumber:number;
 
-  @Prop({ required: true })
+  @Prop({ required: false, default: 'Active'})
   public status: string;
 
   @Prop({required: true})

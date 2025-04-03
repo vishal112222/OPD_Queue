@@ -1,4 +1,4 @@
-import { Typography } from "@mui/material";
+import { Snackbar, Typography } from "@mui/material";
 import SettingsIcon from "@mui/icons-material/Settings";
 import PlayCircleFilledIcon from "@mui/icons-material/PlayCircleFilled";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
@@ -8,27 +8,54 @@ import { Translate, ContentCopy, Delete } from "@mui/icons-material";
 import DefineQstnForQstnr from "./DefineQstnForQstnr";
 import useBuildQstnr from "../useBuildQstnr";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
-import axios from "axios";
+import QstnrActionModal from "../../QstnrAdmin/components/QstnrActionModal";
+import { useState } from "react";
+import { clearQuestions, fetchQstnrQuestionsThunk } from "../../../../redux/qstnrQuestion";
+import useAxios from "../../../../api/useAxios";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../../../redux/store";
+
 const QstnrHeader = () => {
-  const { handlePublish } = useBuildQstnr();
+  const { handlePublish, handleQstnDelete, handleQstnDuplicate } = useBuildQstnr();
+  // const qstnrIsPublish = useSelector(
+  //   (state: RootState) => state.defineQstnr
+  // );
+  // console.log("qstnrIsPublish",qstnrIsPublish)
   const navigate = useNavigate();
-  const selectedQuestion = useSelector(
-    (state: RootState) => state.qstnrQuestion.selectedQuestion
-  );
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState<"delete" | "duplicate" | null>(null);
+  const axiosInstance = useAxios();
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const dispatch = useDispatch<AppDispatch>();
   const qstnrId = useSelector(
-    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
-  );
-  const deleteQstn = async () => {
-    if (selectedQuestion) {
-      
-      const response = await axios.delete(
-        `http://localhost:4000/questions/${qstnrId}/delete/${selectedQuestion._id}`
+        (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
       );
-      console.log("Deleting question with ID:", response.data);
-    }
+
+  const handleOpenModal = (type: "delete" | "duplicate") => {
+    setModalType(type);
+    setModalOpen(true);
   };
+
+  const handleConfirmAction = async () => {
+    try{
+    if (modalType === "delete") {
+      await handleQstnDelete();
+      setSnackbarMessage("Question deleted successfully");
+    } else if (modalType === "duplicate") {
+      await handleQstnDuplicate();
+      setSnackbarMessage("Question duplicated successfully");
+    }
+    setModalOpen(false);
+    setSnackbarOpen(true);
+    dispatch(clearQuestions());
+    dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
+  }catch (error) {
+    setSnackbarMessage(`Failed to ${modalType} question`);
+    setSnackbarOpen(true);
+    console.error(`Error performing ${modalType} action:`, error);
+  }
+};
   return (
     <>
       <div className={styles.QstnrHeader}>
@@ -65,14 +92,14 @@ const QstnrHeader = () => {
           <PrimaryButton
             className={styles.StyleButtonGroup}
             startIcon={<ContentCopy />}
-            onClick={() => {}}
+            onClick={() => handleOpenModal("duplicate")}
           >
             Duplicate
           </PrimaryButton>
           <PrimaryButton
             className={styles.StyleButtonGroup}
             startIcon={<Delete />}
-            onClick={deleteQstn}
+            onClick={() => handleOpenModal("delete")}
           >
             Delete
           </PrimaryButton>
@@ -80,6 +107,20 @@ const QstnrHeader = () => {
       </Box>
 
       <DefineQstnForQstnr />
+
+      <QstnrActionModal 
+        open={modalOpen} 
+        onClose={() => setModalOpen(false)} 
+        onConfirm={handleConfirmAction} 
+        actionType={modalType ?? "delete"} 
+      />
+
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={5000}
+        onClose={() => setSnackbarOpen(false)}
+        message={snackbarMessage}
+      />
     </>
   );
 };

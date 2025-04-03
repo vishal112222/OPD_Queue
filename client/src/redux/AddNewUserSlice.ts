@@ -1,16 +1,16 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
-import { addUsers } from "../api/user";
+import { addUsers, getAllRoles } from "../api/user";
 
 export interface User {
+    // _id: string;
     name: string;
     email: string;
-    password: string;
-    username: string;
+    password?: string;
+    username?: string;
     roles: string[];
     countryCode: number;
     mobileNumber: number;
-    status: string;
     __v: number;
 }
 
@@ -19,6 +19,7 @@ interface UserManagementState {
     users: User[];
     loading: boolean;
     error: string | null;
+    dropdownRoles: string[],
 }
 
 const initialState: UserManagementState = {
@@ -26,6 +27,7 @@ const initialState: UserManagementState = {
     loading: false,
     error: null,
     users: [],
+    dropdownRoles: [],
 };
 
 interface AddUserResponse{
@@ -50,7 +52,20 @@ export const addUser= createAsyncThunk<AddUserResponse,{ userData: User, axiosIn
             }
         }
     });
-
+    export const fetchRoles = createAsyncThunk(
+        "roles/fetchRoles",
+        async (axiosInstance: AxiosInstance, { rejectWithValue }) => {
+          try {
+            const response = await getAllRoles(axiosInstance);
+            return response.data.values
+            .filter((item: { value: string }) => item.value !== "SuperAdmin")
+            .map((item: { value: string }) => item.value);
+          } catch (error) {
+            console.error("Error fetching roles:", error);
+            return rejectWithValue(error as string || "Something went wrong");
+          }
+        }
+      );
 
 const newUserModalSlice = createSlice({
     name: "usermodal",
@@ -81,9 +96,24 @@ const newUserModalSlice = createSlice({
                 .addCase(addUser.rejected, (state, action) => {
                     state.loading = false;
                     state.error = action.payload as string;
-                    console.error("API Call Failed with error:", action.payload);  // Log the full error
+                    console.error("API Call Failed with error:", action.payload); 
                     console.log("Error details:", action.error);
                     console.log("Inside the rejected state");
+                });
+
+                builder
+                .addCase(fetchRoles.pending, (state) => {
+                  state.loading = true;
+                  state.error = null;
+                })
+                .addCase(fetchRoles.fulfilled, (state, action) => {
+                  state.loading = false;
+                  state.dropdownRoles = action.payload;
+                  console.log("action.payload",action.payload);
+                })
+                .addCase(fetchRoles.rejected, (state, action) => {
+                  state.loading = false;
+                  state.error = action.payload as string;
                 });
         },
 });
