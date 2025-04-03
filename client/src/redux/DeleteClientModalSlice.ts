@@ -4,9 +4,8 @@ interface Client {
   clientId: number;
   clientName: string;
   onboardDate: string;
-  location: string;
-  email: string;
-  address: string;
+  lastUpdated: string;
+  clientPOC: string;  
   status: string;
 }
 

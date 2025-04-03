@@ -15,10 +15,9 @@ const EditClient = () => {
         (state: RootState) => state.editClient.isEditClientModalOpen
     );
 
-    const editingClient = useSelector(
-        (state: RootState) => state.clientManagement.editingClient
-    );
-    console.log("This is the state of EditingClient in the EditClient form", editingClient);
+    // const editingClient = useSelector(
+    //     (state: RootState) => state.clientManagement.editingClient
+    // );
 
     const [formData, setFormData] = useState({
         id: 0,

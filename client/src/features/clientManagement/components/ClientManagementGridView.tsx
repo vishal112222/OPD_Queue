@@ -100,13 +100,12 @@ const ClientManagementGridView = () => {
               <Divider />
               <Box className={style.data}>
                 <Typography variant="body1">
-                  Onboard Date {" "}
-                  {new Date(client.onboardDate).toLocaleDateString()}
+                  Client POC {" "}{client.clientPOC}
                 </Typography>
               </Box>
               <Box className={style.data}>
                 <Typography variant="body1">
-                Client Email {" "}{client.email}
+                Last Update   {" "}{client.lastUpdated}
                 </Typography>
               </Box>
               

@@ -1,14 +1,15 @@
 import React, { useEffect } from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import { useDispatch, useSelector } from "react-redux";
-import { Delete, Edit } from "@mui/icons-material";
+import { AccountBalance, Delete, Edit } from "@mui/icons-material";
 import { IconButton} from "@mui/material";
 import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
 import {
   deleteClient,
   fetchClients,
-  setCurrentPage, 
+  setCurrentPage,
+  setEditingClient, 
 } from "../../../redux/clientManagementSlice";
 import {
   closeDeleteModal,
@@ -19,6 +20,7 @@ import { RootState, AppDispatch } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
 import style from "../styles/ClientManagement.module.css";
 import { Client } from "../../../redux/clientManagementSlice";  
+import { openEditClientModal } from "../../../redux/EditClientSlice";
 
 const ClientMangementListView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -51,29 +53,37 @@ const ClientMangementListView: React.FC = () => {
 
 
 
-  // const handleEditClient = (client: Client) => {
-  //   dispatch(setEditingClient(client));
-  //   dispatch(openEditClientModal());
-  // };
+  const handleEditClient = (client: Client) => {
+    dispatch(setEditingClient(client));
+    dispatch(openEditClientModal());
+  };
 
   const handleDeleteClient = (clientId: number) => {
     setSelectedClientId(clientId);
     dispatch(openDeleteModal(true));
   };
 
+
   const columns = [
-    { key: "clientName", header: "Client Name" },
-    { key: "email", header: "Client Email" },
-    { key: "onboardDate", header: "Onboard Date" },
-    { key: "location", header: "Location" },
-    { key: "address", header: "Address" },
+    {
+      key: "clientName",
+      header: "Client Name",
+      render: (_:number, row:Client) =>  <div className={style.name}><AccountBalance/> {row.clientName}</div>
+    },
+    { key: "onboardDate", header: "Onboarding date" },
+    { key: "lastUpdated", header: "Last updated" },
+    { key: "clientPOC", header: "Client POC" },
     {
       key: "status",
       header: "Status",
       render: (_: number, row: Client) => (
-          <div className={row.status === "Active" ? style.activeStatus : style.inactiveStatus}>
-            {row.status === "Active" ? "Active" : "Inactive"}
-          </div>
+        <div
+          className={
+            row.status === "Active" ? style.activeStatus : style.inactiveStatus
+          }
+        >
+          {row.status === "Active" ? "Active" : "Inactive"}
+        </div>
       ),
     },
     {
@@ -81,16 +91,13 @@ const ClientMangementListView: React.FC = () => {
       header: "Actions",
       render: (_: number, row: Client) => (
         <>
-          <IconButton onClick={() => {}}>
-            <Edit className={style.tableIcon}/>
+          <IconButton onClick={() => handleEditClient(row)}>
+            <Edit className={style.tableIcon} />
           </IconButton>
-          <IconButton
-            onClick={() => {
-              handleDeleteClient(row.clientId);
-            }}
-          >
-            <Delete className={style.tableIcon} />
+            <IconButton onClick={() => handleDeleteClient(row.clientId)}>
+            <Delete className={style.tableIcon}/>
           </IconButton>
+          
         </>
       ),
     },
@@ -101,7 +108,7 @@ const ClientMangementListView: React.FC = () => {
       <EnhancedTable
         columns={columns}
         data={paginatedData}
-        showCheckbox={true}
+        showCheckbox={false}
         idField="clientId"
       />
       <Pagination
