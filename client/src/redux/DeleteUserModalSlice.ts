@@ -50,6 +50,7 @@ const modalSlice = createSlice({
       state.userIdToDelete = null;
     },
   },
+  
    extraReducers: (builder) => {
       builder
         .addCase(deleteUser.pending, (state) => {

@@ -4,7 +4,6 @@ import { useState } from "react";
 
 export const useClientManagementTable = () => {
     const filteredClients = useSelector((state:RootState) => state.clientManagement.clients);
-    console.log("These are the Filtered Clients:", filteredClients)
     const currentPage = useSelector((state: RootState) => state.clientManagement.currentPage);
     const rowsPerPage = useSelector((state: RootState) => state.clientManagement.rowsPerPage);
      const { search, status, clients } = useSelector((state: RootState) => state.clientManagement);

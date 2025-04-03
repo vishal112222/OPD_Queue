@@ -14,7 +14,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "../../../redux/store";
 import {
-  // deleteClient,
+  deleteClient,
   fetchClients,
 } from "../../../redux/clientManagementSlice";
 import DeleteClientModal from "./DeleteClientModal";
@@ -144,12 +144,12 @@ const ClientManagementGridView = () => {
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
         clientId={selectedClientId ?? 0}
-        // onDelete={() => {
-        //   if (selectedClientId) {
-        //     dispatch(deleteClient(selectedClientId));
-        //     dispatch(closeDeleteModal());
-        //   }
-        // }}
+        onDelete={() => {
+          if (selectedClientId) {
+            dispatch(deleteClient(selectedClientId));
+            dispatch(closeDeleteModal());
+          }
+        }}
       />
     </Grid>
   );

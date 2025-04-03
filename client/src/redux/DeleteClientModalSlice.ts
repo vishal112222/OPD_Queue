@@ -53,21 +53,21 @@ const modalSlice = createSlice({
     },
   },
 
-  // extraReducers: (builder) => {
-  //   builder
-  //     .addCase(deleteClient.pending, (state) => {
-  //       state.isDeleteModalOpen = true;
-  //     })
-  //     .addCase(deleteClient.fulfilled, (state, action) => {
-  //       state.clients = state.clients.filter((client) => client.clientId !== action.payload);
-  //       state.isDeleteModalOpen = false;
-  //       state.clientIdToDelete = null;
-  //     })
-  //     .addCase(deleteClient.rejected, (state, action) => {
-  //       console.error(action.payload);
-  //       state.isDeleteModalOpen = false;
-  //     });
-  // },
+  extraReducers: (builder) => {
+    builder
+      .addCase(deleteClient.pending, (state) => {
+        state.isDeleteModalOpen = true;
+      })
+      .addCase(deleteClient.fulfilled, (state, action) => {
+        state.clients = state.clients.filter((client) => client.clientId !== action.payload);
+        state.isDeleteModalOpen = false;
+        state.clientIdToDelete = null;
+      })
+      .addCase(deleteClient.rejected, (state, action) => {
+        console.error(action.payload);
+        state.isDeleteModalOpen = false;
+      });
+  },
 });
 
 export const { openDeleteModal, closeDeleteModal } = modalSlice.actions;

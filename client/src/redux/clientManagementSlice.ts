@@ -77,7 +77,6 @@ export const fetchClients = createAsyncThunk<Client[], AxiosInstance>(
     async (axiosInstance, { rejectWithValue }) => {
       try {
         const response = await getClients(axiosInstance);
-        console.log("API Response:", response);
         // Ensure we're returning an array
         return Array.isArray(response) ? response : [];
       } catch (error) {
@@ -105,6 +104,8 @@ const clientManagementSlice = createSlice({
         setClientStatusFilter: (state, action: PayloadAction<string>) => {
             state.status = action.payload;
         },
+
+        
         setCurrentPage: (state, action: PayloadAction<number>) => {
             state.currentPage = action.payload;
         },
@@ -135,7 +136,6 @@ const clientManagementSlice = createSlice({
         },
         deleteClient: (state, action: PayloadAction<number>) => {
             state.clients = state.clients.filter((client) => client.clientId !== action.payload);
-            console.log("this is the payload received", action.payload);
             // console.log("these are the updated clients", state.clients.filter((client) => client.clientId !== action.payload));
         },
 
