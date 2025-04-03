@@ -1,11 +1,7 @@
-
 import { Typography } from "@mui/material";
 import { ToastContainer } from "react-toastify";
-import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { AppDispatch } from "../../../redux/store";
 import logo from "../../../common/assets/logo.png";
-import { setOpenConfirmationModal } from "../../../redux/confirmPhoneSlice";
 import useConfirmPhone from "../hooks/useConfirmPhone";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import TextInput from "../../../common/ui/TextInput";
@@ -15,7 +11,6 @@ import styles from "../styles/ConfirmPhone.module.css";
 
 const ConfirmPhone = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>();
 
   const {
     otp,
@@ -30,7 +25,9 @@ const ConfirmPhone = () => {
     handleKeyDown,
     handleVerifyOtp,
     handleResendOtp,
-  } = useConfirmPhone();
+    handleMenuClose,
+    otpConfirmationModal,
+    } = useConfirmPhone();
 
   return (
     <div className={styles.confirmPhoneContainer}>
@@ -105,13 +102,15 @@ const ConfirmPhone = () => {
       </main>
       {openConfirmationModal && (
         <div className={styles.modalOverlay}>
+          <ToastContainer />
           <Confirmation
-            onClose={() => dispatch(setOpenConfirmationModal(false))}
+            open={otpConfirmationModal}
+            onClose={handleMenuClose}
+            onConfirm={() => {navigate("/"); handleMenuClose();}}
           />
         </div>
       )}
 
-      <ToastContainer />
     </div>
   );
 };
