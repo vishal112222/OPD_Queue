@@ -22,7 +22,6 @@ const useClientManagement = () => {
   const [industry, setIndustry] = useState<string>("");
   const [businessEntity, setBusinessEntity] = useState<string>("");
   const [entitySize, setEntitySize] = useState<string>("");
-
   const [websiteLink, setWebsiteLink] = useState("");
   const [companyLogo, setCompanyLogo] = useState("");
   const [pocName, setPocName] = useState("");
@@ -34,7 +33,7 @@ const useClientManagement = () => {
   };
 
   const handleClose = () => {
-    setOpen(false);
+    dispatch(closeAddNewClientModal());
   };
 
   const handleAddNewClientClick = () => {

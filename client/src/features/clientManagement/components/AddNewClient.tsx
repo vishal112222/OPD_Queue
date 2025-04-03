@@ -8,23 +8,19 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import { useSelector } from "react-redux";
-import { RootState, useAppDispatch } from "../../../redux/store";
-import { closeAddNewClientModal } from "../../../redux/AddNewClientSlice";
+import { RootState } from "../../../redux/store";
 import TextInput from "../../../common/ui/TextInput";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import styles from "./AddNewClient.module.css"; // Import the CSS module
 import useClientManagement from "../useClientManagement";
 
 const AddNewClient = () => {
-  const dispatch = useAppDispatch();
+ 
   const open = useSelector(
     (state: RootState) => state.clientmodal.isAddClientModalOpen
   );
-  const { clientName, setClientName ,businessName, setBusinessName,demography,handleCreateClient,setDemography,industry,setIndustry,businessEntity,setBusinessEntity,entitySize,setEntitySize,websiteLink,setWebsiteLink,companyLogo,setCompanyLogo,pocName,setPocName,pocContactNumber,setPocContactNumber,pocEmailId,setPocEmailId} = useClientManagement();
+  const { clientName, setClientName,handleClose ,businessName, setBusinessName,demography,handleCreateClient,setDemography,industry,setIndustry,businessEntity,setBusinessEntity,entitySize,setEntitySize,websiteLink,setWebsiteLink,companyLogo,setCompanyLogo,pocName,setPocName,pocContactNumber,setPocContactNumber,pocEmailId,setPocEmailId} = useClientManagement();
 
-  const handleClose = () => {
-    dispatch(closeAddNewClientModal());
-  };
 
   return (
     <Dialog

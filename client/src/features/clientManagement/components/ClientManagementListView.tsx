@@ -28,6 +28,7 @@ const ClientMangementListView: React.FC = () => {
     selectedClientId,
     setSelectedClientId,
     filteredClientData,
+    paginatedData,
     axiosInstance,
     dispatch,
     clients,
@@ -81,7 +82,7 @@ const ClientMangementListView: React.FC = () => {
       header: "Last updated",
       render: (_: number, row: Client) => (
         <div className={style.name}>
-          {row.updateDtTime ? new Date(row.updateDtTime).toLocaleString() : ""}
+          {row.updateDtTime ? new Date(row.updateDtTime).toLocaleString() : new Date(row.createDtTime).toLocaleString()}
         </div>
       ),
     },
@@ -127,7 +128,7 @@ const ClientMangementListView: React.FC = () => {
     <div className={style.listView}>
       <EnhancedTable
         columns={columns}
-        data={clients}
+        data={paginatedData}
         showCheckbox={false}
         idField="clientId"
       />

@@ -101,10 +101,6 @@ const clientManagementSlice = createSlice({
         setEditingClient: (state, action: PayloadAction<Client | null>) => {
             state.editingClient = action.payload;
         },
-        // deleteClient: (state, action: PayloadAction<number>) => {
-        //     state.clients = state.clients.filter((client) => client.clientId !== action.payload);
-        //     // console.log("these are the updated clients", state.clients.filter((client) => client.clientId !== action.payload));
-        // },
    
     },
     extraReducers: (builder) => {

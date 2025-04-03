@@ -5,7 +5,7 @@ import { RootState } from "../../../redux/store";
 const useClientManagementGridView = () => {
    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-    const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
+    const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
    const clients = useSelector(
       (state: RootState) => state.clientManagement.clients
     );

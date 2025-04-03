@@ -59,7 +59,7 @@ const ClientManagementGridView = () => {
 
 
 
-  const handleDeleteClient = (clientId: number) => {
+  const handleDeleteClient = (clientId: string) => {
     setSelectedClientId(clientId);
     dispatch(openDeleteModal(true));
     handleMenuClose();
@@ -94,12 +94,12 @@ const ClientManagementGridView = () => {
               <Divider />
               <Box className={style.data}>
                 <Typography variant="body1">
-                  Client POC {" "}{client.clientPOC}
+                  Client POC {" "}{client.pocName}
                 </Typography>
               </Box>
               <Box className={style.data}>
                 <Typography variant="body1">
-                Last Update   {" "}{client.lastUpdated}
+                Last Update   {" "}{client.updateDtTime}
                 </Typography>
               </Box>
               
@@ -126,9 +126,9 @@ const ClientManagementGridView = () => {
           <Edit className={style.edit} /> Edit
         </MenuItem>
         <MenuItem
-          // onClick={() =>
-          //   selectedClient && handleDeleteClient(selectedClient.clientId)
-          // }
+          onClick={() =>
+            selectedClient?.clientId && handleDeleteClient(selectedClient.clientId)
+          }
         >
           <Delete className={style.delete}/> Delete
         </MenuItem>
@@ -137,10 +137,10 @@ const ClientManagementGridView = () => {
       <DeleteClientModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        clientId={selectedClientId ?? 0}
+        clientId={selectedClientId ?? ""}
         onDelete={() => {
           if (selectedClientId) {
-            dispatch(deleteClient(selectedClientId));
+            // dispatch(deleteClient(selectedClientId));
             dispatch(closeDeleteModal());
           }
         }}
