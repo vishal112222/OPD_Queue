@@ -1,105 +1,233 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState, AppDispatch } from "../../redux/store";
-import {
-  updateField,
-  validateField,
-  generateCaptcha,
-  togglePasswordVisibility,
-  toggleRepeatPasswordVisibility,
-  signupUser,
-} from "../../redux/signupSlice";
 import useAxios from "../../api/useAxios";
+import { register } from "../../api/auth";
+
+interface ValidationState {
+  tenantName: boolean;
+  tenantEmail: boolean;
+  password: boolean;
+  repeatPassword: boolean;
+  tenantPhone: boolean;
+  tenantPhoneCountryCode: boolean;
+  captcha: boolean;
+}
+
+interface SuccessMessages {
+  email: boolean;
+  password: boolean;
+}
+
 const useSignup = () => {
-  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const axiosInstance = useAxios();
-  const handleCaptchaRefresh = () => dispatch(generateCaptcha());
- 
-  const {
-    formData,
-    validation,
-    captchaText,
-    showPassword,
-    showRepeatPassword,
-    activeStep,
-    loading,
-    error,
-  } = useSelector((state: RootState) => state.signup as RootState["signup"]);
- 
-  useEffect(() => {
-    dispatch(generateCaptcha());
-  }, [dispatch]);
- 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
-    dispatch(updateField({ name: name as keyof typeof formData, value }));
-    dispatch(validateField({ name, value }));
-  };
- 
-  const handlePasswordVisibility = () => dispatch(togglePasswordVisibility());
-  const handleRepeatPasswordVisibility = () =>
-    dispatch(toggleRepeatPasswordVisibility());
- 
 
-  
+  // Form state
+  const [tenantEmail, setTenantEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [repeatPassword, setRepeatPassword] = useState("");
+  const [tenantPhoneCountryCode, setTenantPhoneCountryCode] = useState("91");
+  const [tenantPhone, setTenantPhone] = useState("");
+  const [captcha, setCaptcha] = useState("");
+  const [captchaText, setCaptchaText] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showRepeatPassword, setShowRepeatPassword] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Success messages state
+  const [successMessages, setSuccessMessages] = useState<SuccessMessages>({
+    email: false,
+    password: false
+  });
+
+  // Validation state
+  const [validation, setValidation] = useState<ValidationState>({
+    tenantName: true,
+    tenantEmail: true,
+    password: true,
+    repeatPassword: true,
+    tenantPhone: true,
+    tenantPhoneCountryCode: true,
+    captcha: true,
+  });
+
+  // Validation functions
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const validatePassword = (pass: string) => {
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    return passwordRegex.test(pass);
+  };
+
+  const validatePhone = (phone: string) => {
+    const phoneRegex = /^[0-9]{10}$/;
+    return phoneRegex.test(phone);
+  };
+
+  // Generate captcha
+  const generateCaptcha = () => {
+    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
+    let captcha = "";
+    for (let i = 0; i < 6; i++) {
+      captcha += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    setCaptchaText(captcha);
+  };
+
+  // Initialize captcha
+  useEffect(() => {
+    generateCaptcha();
+  }, []);
+
+  // Handle email change
+  const handleEmailChange = (value: string) => {
+    setTenantEmail(value);
+    const isValid = validateEmail(value);
+    setValidation(prev => ({
+      ...prev,
+      tenantEmail: isValid
+    }));
+    setSuccessMessages(prev => ({
+      ...prev,
+      email: isValid
+    }));
+  };
+
+  // Handle password change
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
+    const isValid = validatePassword(value);
+    setValidation(prev => ({
+      ...prev,
+      password: isValid,
+      repeatPassword: value === repeatPassword
+    }));
+    setSuccessMessages(prev => ({
+      ...prev,
+      password: isValid
+    }));
+  };
+
+  // Handle repeat password change
+  const handleRepeatPasswordChange = (value: string) => {
+    setRepeatPassword(value);
+    setValidation(prev => ({
+      ...prev,
+      repeatPassword: value === password
+    }));
+  };
+
+  // Handle phone change
+  const handlePhoneChange = (value: string) => {
+    setTenantPhone(value);
+    setValidation(prev => ({
+      ...prev,
+      tenantPhone: validatePhone(value)
+    }));
+  };
+
+  // Handle captcha change
+  const handleCaptchaChange = (value: string) => {
+    setCaptcha(value);
+    setValidation(prev => ({
+      ...prev,
+      captcha: value === captchaText
+    }));
+  };
+
+  // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
- 
-    Object.keys(formData).forEach((field) => {
-      dispatch(
-        validateField({
-          name: field,
-          value: String(formData[field as keyof typeof formData] ?? ""),
-        })
-      );
+    setLoading(true);
+    setError(null);
+
+    // Validate all fields
+    const isEmailValid = validateEmail(tenantEmail);
+    const isPasswordValid = validatePassword(password);
+    const isPhoneValid = validatePhone(tenantPhone);
+    const isCaptchaValid = captcha === captchaText;
+    const isRepeatPasswordValid = password === repeatPassword;
+
+    setValidation({
+      tenantEmail: isEmailValid,
+      password: isPasswordValid,
+      repeatPassword: isRepeatPasswordValid,
+      tenantPhone: isPhoneValid,
+      captcha: isCaptchaValid,
+      tenantName: true,
+      tenantPhoneCountryCode: true
     });
- 
-    if (!Object.values(validation).every(Boolean)) {
-      alert("Please fix the errors before submitting.");
+
+    if (!isEmailValid || !isPasswordValid || !isPhoneValid || !isCaptchaValid || !isRepeatPasswordValid) {
+      setLoading(false);
+      alert("Please fix the validation errors before submitting.");
       return;
     }
- 
-    if (formData.password !== formData.repeatPassword) {
-      alert("Passwords do not match!");
-      return;
-    }
-    if (formData.captcha !== captchaText) {
-      alert("Captcha does not match!");
-      return;
-    }
- 
-    const resultAction = await dispatch(signupUser({ axiosInstance }));
-    if (signupUser.fulfilled.match(resultAction)) {
-      if (
-        resultAction.payload.message ===
-        "OTP sent to registered email and phone."
-      ) {
+
+    try {
+      const registrationData = {
+        tenantName: tenantEmail,
+        tenantEmail: tenantEmail,
+        password: password,
+        tenantPhone: Number(tenantPhone),
+        tenantPhoneCountryCode: Number(tenantPhoneCountryCode),
+        status: "Active",
+      };
+
+      const response = await register(axiosInstance, registrationData);
+      localStorage.setItem('tenantId', JSON.stringify(response.data.tenantId));
+      
+      if (response.data.message === "OTP sent to registered email and phone.") {
         navigate("/verify-otp");
       }
-    } else if (signupUser.rejected.match(resultAction)) {
-      alert(resultAction.payload || "An error occurred during signup");
+    } catch (error: any) {
+      if (error.response?.status === 400) {
+        setError('Bad Request: Please check the information you provided.');
+      } else if (error.response?.status === 409) {
+        setError('User already exists.');
+      } else {
+        setError('An unknown error occurred. Please try again later.');
+      }
+    } finally {
+      setLoading(false);
     }
   };
- 
+
   return {
-    formData,
-    validation,
-    showPassword,
-    showRepeatPassword,
+    // Form state
+    tenantEmail,
+    setTenantEmail: handleEmailChange,
+    password,
+    setPassword: handlePasswordChange,
+    repeatPassword,
+    setRepeatPassword: handleRepeatPasswordChange,
+    tenantPhoneCountryCode,
+    setTenantPhoneCountryCode,
+    tenantPhone,
+    setTenantPhone: handlePhoneChange,
+    captcha,
+    setCaptcha: handleCaptchaChange,
     captchaText,
+    showPassword,
+    setShowPassword,
+    showRepeatPassword,
+    setShowRepeatPassword,
     activeStep,
     loading,
     error,
-    handleChange,
-    handlePasswordVisibility,
-    handleRepeatPasswordVisibility,
-    handleCaptchaRefresh,
+    validation,
+    successMessages,
+    setActiveStep,
+    
+    // Handlers
     handleSubmit,
+    generateCaptcha,
   };
 };
- 
+
 export default useSignup;

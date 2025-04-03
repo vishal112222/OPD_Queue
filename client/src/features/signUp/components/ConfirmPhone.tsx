@@ -18,8 +18,6 @@ const ConfirmPhone = () => {
     errorMessage,
     timer,
     isResendDisabled,
-    openConfirmationModal,
-    activeStep,
     isLoading,
     handleChange,
     handleKeyDown,
@@ -27,7 +25,7 @@ const ConfirmPhone = () => {
     handleResendOtp,
     handleMenuClose,
     otpConfirmationModal,
-    } = useConfirmPhone();
+  } = useConfirmPhone();
 
   return (
     <div className={styles.confirmPhoneContainer}>
@@ -42,7 +40,7 @@ const ConfirmPhone = () => {
             </Typography>
           </div>
           <div className={styles.progressbar}>
-            <ProgressBar activeStep={activeStep} />
+            <ProgressBar activeStep={1} />
           </div>
         </div>
       </div>
@@ -60,9 +58,8 @@ const ConfirmPhone = () => {
           <div className={styles.otpVerifyContainer}>
             <div className={styles.otpInputs}>
               {otp.map((digit, index) => (
-                <div className={styles.otpInput}>
+                <div className={styles.otpInput} key={index}>
                   <TextInput
-                    key={index}
                     id={`otp-input-${index}`}
                     type="text"
                     maxLength={1}
@@ -100,7 +97,7 @@ const ConfirmPhone = () => {
           </div>
         </div>
       </main>
-      {openConfirmationModal && (
+      {otpConfirmationModal && (
         <div className={styles.modalOverlay}>
           <ToastContainer />
           <Confirmation
@@ -110,7 +107,6 @@ const ConfirmPhone = () => {
           />
         </div>
       )}
-
     </div>
   );
 };
