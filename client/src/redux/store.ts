@@ -1,5 +1,4 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
-import signupReducer from "./signupSlice";
 import loginReducer from "./loginSlice";
 import lpSideMenuReducer from "./lpSideMenuSlice";
 import lpMainAreaReducer from "./lpMainAreaSlice";
@@ -42,7 +41,6 @@ const persistConfig = {
 
 
 const rootReducer = combineReducers({
-  signup: signupReducer,
   login: loginReducer,
   lpSideMenu: lpSideMenuReducer,
   lpMainArea: lpMainAreaReducer,
