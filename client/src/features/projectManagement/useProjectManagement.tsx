@@ -13,8 +13,8 @@ import {
 } from "../../redux/projectManagementSlice";
 import useAxios from "../../api/useAxios";
 import { closeEditProjectModal } from "../../redux/EditProjectSlice";
-
-
+ 
+ 
 const useProjectManagement = () => {
   const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
@@ -28,7 +28,7 @@ const useProjectManagement = () => {
     (state: RootState) => state.projectManagement.editingProject
   );
   const [open, setOpen] = useState(false);
-
+ 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -36,19 +36,19 @@ const useProjectManagement = () => {
   const [assignedUsers, setAssignedUsers] = useState<string[]>([]);
   const [status, setStatus] = useState("");
   const [createdBy, setCreatedBy] = useState("");
-
+ 
   const handleNewProject = () => {
     setOpen(true);
   };
-
+ 
   const handleClose = () => {
     setOpen(false);
   };
-
+ 
   const handleAddNewProjectClick = () => {
     dispatch(openAddNewProjectModal());
   };
-
+ 
   const handleAddNewProjectClose = () => {
     dispatch(closeAddNewProjectModal());
   };
@@ -61,37 +61,37 @@ const useProjectManagement = () => {
       dispatch(setViewMode(newViewMode));
     }
   };
-
+ 
   // refractor code
-
+ 
   const handleAssignedUsersChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const value = event.target.value;
     setAssignedUsers(typeof value === "string" ? value.split(",") : value);
   };
-
+ 
   const handleCreateProject = async () => {
     if (!name || !description || !startDate || !endDate || !status) {
       alert("Please fill in all required fields.");
       return;
     }
-
+ 
     const projectData = {
       name,
       description,
-      startDate: new Date(startDate).toISOString(),
-      endDate: new Date(endDate).toISOString(),
-      assignedUsers,
-      createdBy,
-      status,
+      qsa:"",
+      projectStage:"",
+      qsaAssignedDate: new Date(startDate).toISOString(),
+      lastUpdated: new Date(endDate).toISOString(),
       tenantId: "",
       fileName: "",
       filePath: "",
       documentType: "",
-      projectId: 0,
+      aePOC: "",
+      status: "",
     };
-
+ 
     try {
       dispatch(addProject({ projectData, axiosInstance }));
       dispatch(closeAddNewProjectModal());
@@ -108,7 +108,7 @@ const useProjectManagement = () => {
       alert("Failed to create project. Please try again.");
     }
   };
-
+ 
   // DeleteProjectModal
   //   const handleDelete = (projectId:string,onClose) => {
   //     if (projectId !== null) {
@@ -116,7 +116,7 @@ const useProjectManagement = () => {
   //       onClose();
   //     }
   //   };
-
+ 
   //edit project
   const [formData, setFormData] = useState({
     projectId: 0,
@@ -131,6 +131,11 @@ const useProjectManagement = () => {
     projectCreatedAt: "",
     projectDueDate: "",
     projectDescription: "",
+    projectStage: "",
+    qsa: "",
+    qsaAssignedDate: "",
+    lastUpdated: "",
+    aePOC: "",
   });
   useEffect(() => {
     if (editingProject) {
@@ -140,7 +145,7 @@ const useProjectManagement = () => {
       // });
     }
   }, [editingProject]);
-
+ 
   const handleUpdateProject = () => {
     if (
       !formData.name ||
@@ -152,11 +157,11 @@ const useProjectManagement = () => {
       alert("Please fill in all required fields.");
       return;
     }
-
+ 
     dispatch(editProject(formData));
     dispatch(closeEditProjectModal());
   };
-
+ 
   return {
     handleNewProject,
     handleClose,
@@ -187,5 +192,5 @@ const useProjectManagement = () => {
     setFormData,
   };
 };
-
+ 
 export default useProjectManagement;

@@ -47,14 +47,23 @@ const AddNewProject = () => {
       return;
     }
     const projectData = {
-      name,
-      description,
-      startDate: new Date(startDate).toISOString(),
-      endDate: new Date(endDate).toISOString(),
-      assignedUsers,
-      createdBy,
-      status,
-      __v: 0,
+      projectId: 0,
+    name: "",
+    description: "",
+    startDate: "",
+    endDate: "",
+    assignedUsers: [],
+    createdBy: "",
+    status: "",
+    projectPriority: "",
+    projectCreatedAt: "",
+    projectDueDate: "",
+    projectDescription: "",
+    projectStage: "",
+    qsa: "",
+    qsaAssignedDate: "",
+    lastUpdated: "",
+    aePOC: "",
     };
 
     try {
