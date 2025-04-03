@@ -90,6 +90,9 @@ const createNewProjectSlice = createSlice({
     prevStep: (state) => {
       if (state.activeStep > 0) state.activeStep -= 1;
     },
+    setStep:(state, action:PayloadAction<number>) =>{
+      if (state.activeStep > 0 && state.activeStep < 4 )  state.activeStep = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -107,5 +110,5 @@ const createNewProjectSlice = createSlice({
   },
 });
 
-export const { updateFormField, nextStep, prevStep } = createNewProjectSlice.actions;
+export const { updateFormField, nextStep, prevStep, setStep } = createNewProjectSlice.actions;
 export default createNewProjectSlice.reducer;
