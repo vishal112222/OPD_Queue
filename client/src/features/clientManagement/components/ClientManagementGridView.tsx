@@ -14,7 +14,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "../../../redux/store";
 import {
-  deleteClient,
+  // deleteClient,
   fetchClients,
 } from "../../../redux/clientManagementSlice";
 import DeleteClientModal from "./DeleteClientModal";
@@ -57,15 +57,9 @@ const ClientManagementGridView = () => {
     );
   });
 
-  //   const handleEditClient = () => {
-  //     if (selectedClient) {
-  //       dispatch(setEditingClient(selectedClient));
-  //       dispatch(openEditClientModal());
-  //     }
-  //     handleMenuClose();
-  //   };
 
-  const handleDeleteClient = (clientId: number) => {
+
+  const handleDeleteClient = (clientId: string) => {
     setSelectedClientId(clientId);
     dispatch(openDeleteModal(true));
     handleMenuClose();
@@ -100,13 +94,12 @@ const ClientManagementGridView = () => {
               <Divider />
               <Box className={style.data}>
                 <Typography variant="body1">
-                  Onboard Date {" "}
-                  {new Date(client.onboardDate).toLocaleDateString()}
+                  Client POC {" "}{client.pocName}
                 </Typography>
               </Box>
               <Box className={style.data}>
                 <Typography variant="body1">
-                Client Email {" "}{client.email}
+                Last Update   {" "}{client.updateDtTime}
                 </Typography>
               </Box>
               
@@ -134,7 +127,7 @@ const ClientManagementGridView = () => {
         </MenuItem>
         <MenuItem
           onClick={() =>
-            selectedClient && handleDeleteClient(selectedClient.clientId)
+            selectedClient?.clientId && handleDeleteClient(selectedClient.clientId)
           }
         >
           <Delete className={style.delete}/> Delete
@@ -144,10 +137,10 @@ const ClientManagementGridView = () => {
       <DeleteClientModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        clientId={selectedClientId ?? 0}
+        clientId={selectedClientId ?? ""}
         onDelete={() => {
           if (selectedClientId) {
-            dispatch(deleteClient(selectedClientId));
+            // dispatch(deleteClient(selectedClientId));
             dispatch(closeDeleteModal());
           }
         }}
