@@ -171,7 +171,7 @@ const useSignup = () => {
 
     try {
       const registrationData = {
-        tenantName: tenantEmail,
+        tenantName: tenantEmail.split('@')[0],
         tenantEmail: tenantEmail,
         password: password,
         tenantPhone: Number(tenantPhone),
@@ -183,6 +183,7 @@ const useSignup = () => {
       localStorage.setItem('tenantId', JSON.stringify(response.data.tenantId));
       
       if (response.data.message === "OTP sent to registered email and phone.") {
+        setActiveStep(1);
         navigate("/verify-otp");
       }
     } catch (error: any) {
