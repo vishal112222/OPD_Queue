@@ -4,12 +4,19 @@ import { AxiosInstance } from "axios";
  
  
 export interface Client {
-    clientId: number;
+    clientId: string;
     clientName: string;
-    onboardDate: string;
-    lastUpdated: string;
-    clientPOC: string;  
-    status: string;
+    businessName: string;
+    demography: string;
+    industry: string;
+    businessEntity: string;
+    entitySize: string;
+    websiteLink: string;
+    companyLogo: string;
+    pocName: string;
+    pocContactNumber: string;
+    pocEmailId: string;
+    
 }
  
 interface clientManagementState {

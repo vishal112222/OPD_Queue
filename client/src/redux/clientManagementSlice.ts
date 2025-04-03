@@ -2,12 +2,21 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import  { AxiosInstance } from "axios";
 import { getClients } from "../api/client";
 export interface Client {
-    clientId: number;
-    clientName: string;
-    onboardDate: string;
-    lastUpdated: string;
-    clientPOC: string;  
-    status: string;
+    clientId?: string | undefined;
+    clientName: string, 
+    status?: string;
+    businessName:string,
+    pocEmailId:string,
+    demography:string,
+    industry:string,
+    businessEntity:string,
+    entitySize:string,
+    websiteLink:string,
+    companyLogo:string,
+    pocName:string,
+    pocContactNumber:string,
+    updateDtTime:string,
+    createDtTime:string,
 }
  
 interface ClientFilter {
@@ -31,41 +40,7 @@ const initialState: ClientFilter = {
     rowsPerPage: 5,
     selectedRows: [],
     viewMode: "list",
-    clients: [
-        {
-            clientId: 1,
-            clientName: "HDFC",
-            onboardDate: "10 Jan 2024",
-            lastUpdated: "20 Sep 2024",
-            clientPOC: "Eshmeet Kaur",
-            status: "Active",
-        },
-        {
-            clientId: 2,
-            clientName: "Axis Bank",
-            onboardDate: "10 Jan 2024",
-            lastUpdated: "20 Sep 2024",
-            clientPOC: "Mayank Jain",
-            status: "Active",
-        },
-        {
-            clientId: 3,
-            clientName: "Shoppers Stop",
-            onboardDate: "10 Jan 2024",
-            lastUpdated: "20 Sep 2024",
-            clientPOC: "Shubham",
-            status: "Inactive",
-        },
-        {
-            clientId: 4,
-            clientName: "ICICI Bank",
-            onboardDate: "10 Jan 2024",
-            lastUpdated: "20 Sep 2024",
-            clientPOC: "Jatin Sharma",
-            status: "Active",
-        },
-    ],
-   
+    clients: [],   
     editingClient: null,
     loading: false,
     error: null,
@@ -98,9 +73,6 @@ const clientManagementSlice = createSlice({
         setSearchFilter: (state, action: PayloadAction<string>) => {
             state.search = action.payload;
         },
-        // setClientRoleFilter: (state, action: PayloadAction<string>) => {
-        //     state.clientRole = action.payload;
-        // },
         setClientStatusFilter: (state, action: PayloadAction<string>) => {
             state.status = action.payload;
         },
@@ -120,11 +92,6 @@ const clientManagementSlice = createSlice({
             // state.clientRole = "";
             state.status = "";
         },
-        // addClient: (state, action: PayloadAction<Client>) => {
-        //     const newClient = { ...action.payload, id: state.clients.length + 1 };
-        //     state.clients.push(newClient);
-        //     console.log("State.Client:", newClient);
-        // },
         editClient: (state, action: PayloadAction<Client>) => {
             const index = state.clients.findIndex((client) => client.clientId === action.payload.clientId);
             if (index !== -1) {
@@ -134,32 +101,28 @@ const clientManagementSlice = createSlice({
         setEditingClient: (state, action: PayloadAction<Client | null>) => {
             state.editingClient = action.payload;
         },
-        deleteClient: (state, action: PayloadAction<number>) => {
-            state.clients = state.clients.filter((client) => client.clientId !== action.payload);
-            // console.log("these are the updated clients", state.clients.filter((client) => client.clientId !== action.payload));
-        },
-
-      
-
+        // deleteClient: (state, action: PayloadAction<number>) => {
+        //     state.clients = state.clients.filter((client) => client.clientId !== action.payload);
+        //     // console.log("these are the updated clients", state.clients.filter((client) => client.clientId !== action.payload));
+        // },
    
-
     },
-    // extraReducers: (builder) => {
-    //     builder
-    //         .addCase(fetchClients.pending, (state) => {
-    //             state.loading = true;
-    //             state.error = null;
-    //         })
-    //         .addCase(fetchClients.fulfilled, (state, action) => {
-    //             state.loading = false;
-    //             state.clients = action.payload;
-    //             state.error = null;
-    //         })
-    //         .addCase(fetchClients.rejected, (state, action) => {
-    //             state.loading = false;
-    //             state.error = action.payload as string;
-    //         });
-    // }
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchClients.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(fetchClients.fulfilled, (state, action) => {
+                state.loading = false;
+                state.clients = action.payload;
+                state.error = null;
+            })
+            .addCase(fetchClients.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload as string;
+            });
+    }
 });
  
 // **🔹 Selector Function to Get Filtered Users**
@@ -190,7 +153,7 @@ export const {
     // addClient,
     editClient,
     setEditingClient,
-    deleteClient,
+    // deleteClient,
 } = clientManagementSlice.actions;
  
 export default clientManagementSlice.reducer;

@@ -1,8 +1,11 @@
-import { useSelector } from "react-redux";
-import { RootState } from "../../../redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../../redux/store";
 import { useState } from "react";
+import useAxios from "../../../api/useAxios";
 
 export const useClientManagementTable = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const axiosInstance = useAxios();
     const filteredClients = useSelector((state:RootState) => state.clientManagement.clients);
     const currentPage = useSelector((state: RootState) => state.clientManagement.currentPage);
     const rowsPerPage = useSelector((state: RootState) => state.clientManagement.rowsPerPage);
@@ -13,7 +16,8 @@ export const useClientManagementTable = () => {
     const { loading, error } = useSelector(
         (state: RootState) => state.clientManagement
       );
-    const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
+
+    const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
 
     const totalPages = Math.ceil(filteredClients.length / rowsPerPage);
 
@@ -33,7 +37,7 @@ export const useClientManagementTable = () => {
   
   
     // console.log("Clients in current page data:", currentPageData);
-  return { clients: filteredClients, currentPageData, totalPages,loading,error, currentPage, rowsPerPage,isDeleteModalOpen ,selectedClientId,setSelectedClientId,filteredClientData,paginatedData};
+  return { clients: filteredClients, currentPageData, totalPages,loading,error, currentPage, rowsPerPage,isDeleteModalOpen,dispatch,axiosInstance ,selectedClientId,setSelectedClientId,filteredClientData,paginatedData};
 }
 
 export default useClientManagementTable;

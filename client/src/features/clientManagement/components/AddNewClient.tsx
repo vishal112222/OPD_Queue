@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,73 +9,22 @@ import CloseIcon from "@mui/icons-material/Close";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import { useSelector } from "react-redux";
 import { RootState, useAppDispatch } from "../../../redux/store";
-import { addClient, closeAddNewClientModal } from "../../../redux/AddNewClientSlice";
+import { closeAddNewClientModal } from "../../../redux/AddNewClientSlice";
 import TextInput from "../../../common/ui/TextInput";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import styles from "./AddNewClient.module.css"; // Import the CSS module
+import useClientManagement from "../useClientManagement";
 
 const AddNewClient = () => {
   const dispatch = useAppDispatch();
   const open = useSelector(
     (state: RootState) => state.clientmodal.isAddClientModalOpen
   );
-
-  // State for form fields
-  const [clientName, setClientName] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [demography, setDemography] = useState("");
-  const [industry, setIndustry] = useState("");
-  const [businessEntity, setBusinessEntity] = useState("");
-  const [entitySize, setEntitySize] = useState("");
-  const [websiteLink, setWebsiteLink] = useState("");
-  const [companyLogo, setCompanyLogo] = useState("");
-  const [pocName, setPocName] = useState("");
-  const [pocContactNumber, setPocContactNumber] = useState("");
-  const [pocEmailId, setPocEmailId] = useState("");
+  const { clientName, setClientName ,businessName, setBusinessName,demography,handleCreateClient,setDemography,industry,setIndustry,businessEntity,setBusinessEntity,entitySize,setEntitySize,websiteLink,setWebsiteLink,companyLogo,setCompanyLogo,pocName,setPocName,pocContactNumber,setPocContactNumber,pocEmailId,setPocEmailId} = useClientManagement();
 
   const handleClose = () => {
     dispatch(closeAddNewClientModal());
   };
-
-  const handleSubmit = () => {
-    dispatch(
-        addClient({
-            clientId: Math.random().toString(36).substr(2, 9), // Random ID generation
-            clientName,
-            businessName,
-            demography,
-            industry,
-            businessEntity,
-            entitySize,
-            websiteLink,
-            companyLogo,
-            pocName,
-            pocContactNumber,
-            pocEmailId,
-            dateAdded: new Date().toLocaleDateString(), // Current date when the client is added
-        })
-    );
-
-    // Reset form values
-    setClientName("");
-    setBusinessName("");
-    setDemography("India");
-    setIndustry("Banking");
-    setBusinessEntity("Payment Gateway");
-    setEntitySize("Big merchant");
-    setWebsiteLink("");
-    setCompanyLogo("");
-    setPocName("");
-    setPocContactNumber("");
-    setPocEmailId("");
-
-    // Close modal
-    handleClose();
-};
-
-
-
-
 
   return (
     <Dialog
@@ -89,8 +37,8 @@ const AddNewClient = () => {
           borderRadius: "12px",
           overflow: "hidden",
           height: "90%",
-          width:"80%"
-        }
+          width: "80%",
+        },
       }}
     >
       <Box className={styles.dialogHeader}>
@@ -125,13 +73,12 @@ const AddNewClient = () => {
             />
           </Box>
 
-       
           <Box className={styles.formField}>
             <Typography variant="body1" className={styles.formFieldLabel}>
               Demography
             </Typography>
             <SelectDropdown
-              options={["India", "USA", "UK", "Australia"]}
+              options={["India", "Africa", "America"]}
               title="Demography"
               value={demography}
               onChange={(e) => setDemography(e.target.value)}
@@ -152,7 +99,6 @@ const AddNewClient = () => {
             />
           </Box>
 
-   
           <Box className={styles.formField}>
             <Typography variant="body1" className={styles.formFieldLabel}>
               Business entity
@@ -190,34 +136,31 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-  <Typography variant="body1" className={styles.formFieldLabel}>
-    Company logo
-  </Typography>
-  <Box className={styles.uploadContainer}>
-    <TextInput
-      value={companyLogo}
-      onChange={(e) => setCompanyLogo(e.target.value)}
-      className={styles.logoInput}
-    />
-    <IconButton 
-      component="label"
-      className={styles.uploadButton}
-    >
-      <TextInput
-        type="file"
-        hidden
-        accept="image/*"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) {
-            setCompanyLogo(file.name);
-          }
-        }}
-      />
-      <FileUploadOutlinedIcon />
-    </IconButton>
-  </Box>
-</Box>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              Company logo
+            </Typography>
+            <Box className={styles.uploadContainer}>
+              <TextInput
+                value={companyLogo}
+                onChange={(e) => setCompanyLogo(e.target.value)}
+                className={styles.logoInput}
+              />
+              <IconButton component="label" className={styles.uploadButton}>
+                <TextInput
+                  type="file"
+                  hidden
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setCompanyLogo(file.name);
+                    }
+                  }}
+                />
+                <FileUploadOutlinedIcon />
+              </IconButton>
+            </Box>
+          </Box>
 
           <Box className={styles.formField}>
             <Typography variant="body1" className={styles.formFieldLabel}>
@@ -253,7 +196,7 @@ const AddNewClient = () => {
         <Box className={styles.addButtonWrapper}>
           <Box
             component="button"
-            onClick={handleSubmit}
+            onClick={handleCreateClient}
             className={styles.addButton}
           >
             Add

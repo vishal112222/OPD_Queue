@@ -3,14 +3,13 @@ import styles from "../styles/ClientManagement.module.css";
 import CloseIcon from "@mui/icons-material/Close";
 import { Modal } from "@mui/material";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import { deleteClient } from "../../../redux/clientManagementSlice";
-import { useAppDispatch } from "../../../redux/store";
-// import useAxios from "../../../api/useAxios";
+import { deleteClients } from "../../../api/client";
+import useAxios from "../../../api/useAxios";
 
 interface DeleteClientModalProps {
   open: boolean;
   onClose: () => void;
-  clientId: number;
+  clientId: string;
   onDelete: (clientId: number) => void;
 }
 
@@ -19,12 +18,11 @@ function DeleteClientModal({
   onClose,
   clientId,
 }: DeleteClientModalProps) {
-  const dispatch = useAppDispatch(); 
-  // const axiosInstance = useAxios();
+  const axiosInstance = useAxios();
   const handleDelete = () => {
     console.log("This is the clientId: ", clientId);
     if (clientId !== null) {
-      dispatch(deleteClient(clientId));
+      deleteClients(axiosInstance,clientId)
       onClose();
     }
   };

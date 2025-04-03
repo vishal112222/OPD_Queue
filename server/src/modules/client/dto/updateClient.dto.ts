@@ -9,35 +9,58 @@ import {
   import { BaseDTO } from "src/core/dto/base-dto";
   
   export class updateClientDTO extends BaseDTO {
+
     @IsString()
     @IsOptional()
-    clientId: string;
-  
+    clientId?: string;
+
     @IsString()
     @IsOptional()
     clientName: string;
-  
-    @IsDateString()
+   
     @IsOptional()
-    onboardDate: Date;
+    status:string
   
     @IsString()
     @IsOptional()
-    location: string;
+    businessName: string;
   
+    @IsString()
     @IsEmail()
     @IsOptional()
-    email: string;
+    pocEmailId: string;
   
     @IsString()
     @IsOptional()
-    address: string;
+    demography: string;
   
     @IsString()
     @IsOptional()
-    status: string;
+    industry: string;
+  
+    @IsString()
+    @IsOptional()
+    businessEntity: string;
+  
+    @IsString()
+    @IsOptional()
+    entitySize: string;
+  
+    @IsString()
+    @IsOptional()
+    websiteLink: string;
+  
+    @IsOptional()
+    companyLogo?: string;
+    
+    @IsString()
+    @IsOptional()
+    pocName: string;
 
+    @IsString()
     @IsOptional()
+    pocContactNumber: string;
+
     @IsOptional()
     tenantId: string;
 

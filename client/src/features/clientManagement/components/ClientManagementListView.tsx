@@ -1,33 +1,25 @@
 import React, { useEffect } from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
-import { useDispatch, useSelector } from "react-redux";
 import { AccountBalance, Delete, Edit } from "@mui/icons-material";
-import { IconButton} from "@mui/material";
+import { IconButton } from "@mui/material";
 import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
 import {
-  deleteClient,
   fetchClients,
   setCurrentPage,
-  setEditingClient, 
+  // setEditingClient,
 } from "../../../redux/clientManagementSlice";
 import {
   closeDeleteModal,
   openDeleteModal,
 } from "../../../redux/DeleteClientModalSlice";
 import DeleteClientModal from "./DeleteClientModal";
-import { RootState, AppDispatch } from "../../../redux/store";
-import useAxios from "../../../api/useAxios";
 import style from "../styles/ClientManagement.module.css";
-import { Client } from "../../../redux/clientManagementSlice";  
-import { openEditClientModal } from "../../../redux/EditClientSlice";
+import { Client } from "../../../redux/clientManagementSlice";
+// import { openEditClientModal } from "../../../redux/EditClientSlice";
 
 const ClientMangementListView: React.FC = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const axiosInstance = useAxios();
-  const { loading, error } = useSelector(
-    (state: RootState) => state.clientManagement
-  );
+
   const {
     totalPages,
     currentPage,
@@ -36,7 +28,10 @@ const ClientMangementListView: React.FC = () => {
     selectedClientId,
     setSelectedClientId,
     filteredClientData,
-    paginatedData
+    axiosInstance,
+    dispatch,
+    clients,
+    loading,error
   } = useClientManagementTable();
 
   useEffect(() => {
@@ -51,38 +46,62 @@ const ClientMangementListView: React.FC = () => {
     return <div>Error loading clients: {error}</div>;
   }
 
+  // const handleEditClient = (client: Client) => {
+  //   dispatch(setEditingClient(client));
+  //   dispatch(openEditClientModal());
+  // };
 
-
-  const handleEditClient = (client: Client) => {
-    dispatch(setEditingClient(client));
-    dispatch(openEditClientModal());
-  };
-
-  const handleDeleteClient = (clientId: number) => {
+  const handleDeleteClient = (clientId: string) => {
+    // deleteClients(axiosInstance,clientId)
     setSelectedClientId(clientId);
     dispatch(openDeleteModal(true));
   };
-
 
   const columns = [
     {
       key: "clientName",
       header: "Client Name",
-      render: (_:number, row:Client) =>  <div className={style.name}><AccountBalance/> {row.clientName}</div>
+      render: (_: number, row: Client) => (
+        <div className={style.name}>
+          <AccountBalance /> {row.clientName}
+        </div>
+      ),
     },
-    { key: "onboardDate", header: "Onboarding date" },
-    { key: "lastUpdated", header: "Last updated" },
-    { key: "clientPOC", header: "Client POC" },
+    {
+      key: "onboardDate",
+      header: "Onboarding date",
+      render: (_: number, row: Client) => (
+        <div className={style.name}>
+          {new Date(row.createDtTime).toLocaleString()}
+        </div>
+      ),
+    },
+    {
+      key: "lastUpdated",
+      header: "Last updated",
+      render: (_: number, row: Client) => (
+        <div className={style.name}>
+          {row.updateDtTime ? new Date(row.updateDtTime).toLocaleString() : ""}
+        </div>
+      ),
+    },
+    {
+      key: "clientPOC",
+      header: "Client POC",
+      render: (_: number, row: Client) => (
+        <div className={style.name}>{row.pocName}</div>
+      ),
+    },
     {
       key: "status",
       header: "Status",
       render: (_: number, row: Client) => (
         <div
           className={
-            row.status === "Active" ? style.activeStatus : style.inactiveStatus
+            row.status === "active" ? style.activeStatus : style.inactiveStatus
           }
         >
-          {row.status === "Active" ? "Active" : "Inactive"}
+          {row.status === "active" ? "Active" : "Inactive"}
         </div>
       ),
     },
@@ -91,13 +110,14 @@ const ClientMangementListView: React.FC = () => {
       header: "Actions",
       render: (_: number, row: Client) => (
         <>
-          <IconButton onClick={() => handleEditClient(row)}>
+          <IconButton onClick={() => {}}>
             <Edit className={style.tableIcon} />
           </IconButton>
-            <IconButton onClick={() => handleDeleteClient(row.clientId)}>
-            <Delete className={style.tableIcon}/>
+          <IconButton
+            onClick={() => row.clientId && handleDeleteClient(row.clientId)}
+          >
+            <Delete className={style.tableIcon} />
           </IconButton>
-          
         </>
       ),
     },
@@ -107,7 +127,7 @@ const ClientMangementListView: React.FC = () => {
     <div className={style.listView}>
       <EnhancedTable
         columns={columns}
-        data={paginatedData}
+        data={clients}
         showCheckbox={false}
         idField="clientId"
       />
@@ -121,10 +141,9 @@ const ClientMangementListView: React.FC = () => {
       <DeleteClientModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        clientId={selectedClientId ?? 0}
+        clientId={selectedClientId ?? ""}
         onDelete={() => {
           if (selectedClientId) {
-            dispatch(deleteClient(selectedClientId));
             dispatch(closeDeleteModal());
           }
         }}
