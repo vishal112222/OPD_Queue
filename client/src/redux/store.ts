@@ -1,9 +1,7 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
-import signupReducer from "./signupSlice";
 import loginReducer from "./loginSlice";
 import lpSideMenuReducer from "./lpSideMenuSlice";
 import lpMainAreaReducer from "./lpMainAreaSlice";
-import confirmPhoneReducer from "./confirmPhoneSlice";
 import userManagementReducer from "./userManagementSlice";
 import modalReducer from "./DeleteUserModalSlice";
 import newUserModalReducer from "./AddNewUserSlice";
@@ -43,10 +41,7 @@ const persistConfig = {
 
 
 const rootReducer = combineReducers({
-  signup: signupReducer,
-  login: loginReducer,          
-  confirmPhone: confirmPhoneReducer,
-  confirmation: confirmPhoneReducer,
+  login: loginReducer,
   lpSideMenu: lpSideMenuReducer,
   lpMainArea: lpMainAreaReducer,
   userManagement: userManagementReducer,

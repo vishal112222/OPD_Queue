@@ -3,6 +3,7 @@ import { Client } from '../redux/AddNewClientSlice';
 export const getClients = async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.get('/api/client/all-client', { withCredentials: true });
+        console.log("response.cliend.data ",response.data.clients)
         return response.data.clients;
     } catch (error) {
         console.error('Error fetching clients:', error);
@@ -12,6 +13,7 @@ export const getClients = async (axiosInstance: AxiosInstance) => {
  
 export const addClients = async (axiosInstance: AxiosInstance, client: Client) => {
     try {
+        console.log("Making API request with data:", client);
         const response = await axiosInstance.post('/api/client/createclient', client,
             { withCredentials: true });
         return response.data;
@@ -21,7 +23,7 @@ export const addClients = async (axiosInstance: AxiosInstance, client: Client) =
     }
 };
  
-export const deleteClients = async (axiosInstance: AxiosInstance, clientId: number) => {
+export const deleteClients = async (axiosInstance: AxiosInstance, clientId: string) => {
     try {
         const response = await axiosInstance.delete(`/api/client/deleteclient/${clientId}`,
             { withCredentials: true });

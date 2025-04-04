@@ -10,22 +10,22 @@ export class Project extends TenantBaseModel {
     @Prop({ required: true })
     public description: string;
   
-    @Prop({ required: true, type: Date })
+    @Prop({ type: Date })
     public startDate: Date;
   
-    @Prop({ required: true, type: Date })
+    @Prop({  type: Date })
     public endDate: Date;
   
-    @Prop({ required: true,type:Object })
+    @Prop({type:Object })
     public client: Object;
 
-    @Prop({ required: true,type:Object })
+    @Prop({type:Object })
     public QSA: Object;
 
-    @Prop({ required: true,type:Object })
+    @Prop({type:Object })
     public QA: Object;
 
-    @Prop({ required: true,type:Object })
+    @Prop({type:Object })
     public auditEntity: AuditEntity;
 
     @Prop({ required: true })
@@ -48,6 +48,23 @@ export class Project extends TenantBaseModel {
   
     @Prop()
     public documentType?: string;
+
+    @Prop()
+    clientDBA?: string;
+    
+    @Prop()
+    clientWebsiteLink?: string;
+    
+    @Prop()
+    clientPocName?: string;
+    
+    @Prop()
+    clientContactNumber?: string;
+    
+    @Prop()
+    clientEmailAddress?: string;
+
+
 }
 
 export type ProjectDocument = Project & Document;

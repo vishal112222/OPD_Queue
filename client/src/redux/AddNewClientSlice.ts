@@ -4,13 +4,19 @@ import { AxiosInstance } from "axios";
  
  
 export interface Client {
-    // clientId: string;
+    clientId?: string;
     clientName: string;
-    onboardDate: string;
-    location: string;
-    email: string;
-    address: string;
-    status: string;
+    businessName: string;
+    demography: string;
+    industry: string;
+    businessEntity: string;
+    entitySize: string;
+    websiteLink: string;
+    companyLogo: string;
+    pocName: string;
+    pocContactNumber: string;
+    pocEmailId: string;
+    
 }
  
 interface clientManagementState {
@@ -61,26 +67,7 @@ const newClientModalSlice = createSlice({
         },
     },
  
-    extraReducers: (builder) => {
-        builder
-            .addCase(addClient.pending, (state) => {
-                state.loading = true;
-                state.error = null;
-                console.log("Inside the pending state");
-            })
-            .addCase(addClient.fulfilled, (state, action) => {
-                state.loading = false;
-                state.clients.push(action.payload.client);
-                console.log("Inside the fulfilled state");
-            })
-            .addCase(addClient.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.payload as string;
-                console.error("API Call Failed with error:", action.payload);  // Log the full error
-                console.log("Error details:", action.error);
-                console.log("Inside the rejected state");
-            });
-    },
+
 });
  
 export const { openAddNewClientModal, closeAddNewClientModal } = newClientModalSlice.actions;

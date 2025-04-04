@@ -23,15 +23,22 @@ export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDA
   
     const clientDTO = new ClientDTO();
     clientDTO.clientName = model.clientName;
-    clientDTO.address = model.address;
+    clientDTO.businessName = model.businessName;
     clientDTO.clientId = model._id.toString();
     clientDTO.createdBy = model.createdBy;
-    clientDTO.createdBy = model.createdBy;
-    clientDTO.status = model.status;
     clientDTO.tenantId = model.tenantId;
-    clientDTO.email = model.email;
-    clientDTO.onboardDate = model.onboardDate;
-    clientDTO.location=model.location;
+    clientDTO.pocEmailId = model.pocEmailId;
+    clientDTO.status = model.status;
+    clientDTO.demography=model.demography;
+    clientDTO.industry=model.industry;
+    clientDTO.businessEntity=model.businessEntity;
+    clientDTO.entitySize=model.entitySize;
+    clientDTO.websiteLink=model.websiteLink;
+    clientDTO.companyLogo=model.companyLogo;
+    clientDTO.pocName=model.pocName;
+    clientDTO.pocContactNumber=model.pocContactNumber;
+    clientDTO.updateDtTime=model.updateDtTime
+    clientDTO.createDtTime= model.createDtTime
     clientDTO.__v = model.__v;
   
     return clientDTO;
@@ -43,16 +50,22 @@ export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDA
   
   protected dtoToModel(dto: Partial<ClientDTO>): Partial<Client> {
     if (!dto) return {};
-  
+  console.log("dto client model checked",dto)
     const clientModel: Partial<Client> = {};
   
     if (dto.clientName !== undefined) clientModel.clientName = dto.clientName;
-    if (dto.onboardDate !== undefined) clientModel.onboardDate = new Date(dto.onboardDate);
-    if (dto.location !== undefined) clientModel.location = dto.location;
-    if (dto.email !== undefined) clientModel.email = dto.email;
-    if (dto.address !== undefined) clientModel.address = dto.address;
-    if (dto.createdBy !== undefined) clientModel.createdBy = dto.createdBy;
     if (dto.status !== undefined) clientModel.status = dto.status;
+    if (dto.createdBy !== undefined) clientModel.createdBy = dto.createdBy;
+    if (dto.businessName !== undefined) clientModel.businessName = dto.businessName;
+    if (dto.pocEmailId !== undefined) clientModel.pocEmailId = dto.pocEmailId;
+    if (dto.demography !== undefined) clientModel.demography = dto.demography;
+    if (dto.industry !== undefined) clientModel.industry = dto.industry;
+    if (dto.businessEntity !== undefined) clientModel.businessEntity = dto.businessEntity;
+    if (dto.entitySize !== undefined) clientModel.entitySize = dto.entitySize;
+    if (dto.websiteLink !== undefined) clientModel.websiteLink = dto.websiteLink;
+    if (dto.pocName !== undefined) clientModel.pocName = dto.pocName;
+    if (dto.pocContactNumber !== undefined) clientModel.pocContactNumber = dto.pocContactNumber;
+    if (dto.companyLogo !== undefined) clientModel.companyLogo = dto.companyLogo;
     //if (dto.tenantId !== undefined) clientModel.tenantId = dto.tenantId;
     
   

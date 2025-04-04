@@ -37,6 +37,12 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.auditEntity = model.auditEntity;
     projectDTO.scopingQSTRNRData = model.scopingQSTRNR;
     projectDTO.id = model._id.toString();
+
+    projectDTO.clientDBA = model.clientDBA;
+    projectDTO.clientWebsiteLink = model.clientWebsiteLink;
+    projectDTO.clientPocName = model.clientPocName;
+    projectDTO.clientContactNumber = model.clientContactNumber;
+    projectDTO.clientEmailAddress = model.clientEmailAddress;
   
     return projectDTO;
   }
@@ -71,6 +77,12 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     if (dto.status !== undefined) projectModel.status = dto.status;
     if (dto.tenantId !== undefined) projectModel.tenantId = dto.tenantId;
     if (dto.scopingQSTRNRData !== undefined) projectModel.scopingQSTRNR = dto.scopingQSTRNRData;
+
+    if (dto.clientDBA !== undefined) projectModel.clientDBA = dto.clientDBA;
+    if (dto.clientWebsiteLink !== undefined) projectModel.clientWebsiteLink = dto.clientWebsiteLink;
+    if (dto.clientPocName !== undefined) projectModel.clientPocName = dto.clientPocName;
+    if (dto.clientContactNumber !== undefined) projectModel.clientContactNumber = dto.clientContactNumber;
+    if (dto.clientEmailAddress !== undefined) projectModel.clientEmailAddress = dto.clientEmailAddress;
   
     return projectModel;
   }
