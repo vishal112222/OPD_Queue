@@ -16,7 +16,6 @@ import {
   getAssessedEntities,
   AssessedEntity,
 } from "../../../../api/assessedEntity";
-import useAxios from "../../../../api/useAxios";
 
 interface ProjectDetailsProps {
   formData: NewProject;
@@ -38,7 +37,6 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
   );
   const [manualEntryMode, setManualEntryMode] = useState(false);
   const [inputValue, setInputValue] = useState("");
-  const axiosInstance = useAxios();
   const updateAuditEntity = <K extends keyof auditEntity>(
     field: K,
     value: auditEntity[K]
