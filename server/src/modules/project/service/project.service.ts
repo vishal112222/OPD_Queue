@@ -41,9 +41,10 @@ export class ProjectService extends BaseService {
   projectData.status = UserStatus.InProgress;
   projectData.currentAuditStage = UserStatus.PreScoping;
   const response = await this.projectDao.create(projectData)
+  console.log("response onboarding Project",response)
   if(response)
   {
-    return { message: "Project onboarded successfully", projectId: projectData.id }
+    return { message: "Project onboarded successfully", projectId: response.id}
   }
   
   }

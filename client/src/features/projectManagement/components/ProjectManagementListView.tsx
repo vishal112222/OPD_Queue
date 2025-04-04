@@ -44,23 +44,48 @@ const ProjectManagementListView: React.FC = () => {
       ),
     },
     { key: "currentAuditStage", header: "Project Stage" },
-    { key: "QSA", header: "QSA" },
-    { key: "qsaAssignedDate", header: "QSA Assigned date" },
-    { key: "updateDtTime", header: "Last Updated" },
+    {
+      key: "QSA",
+      header: "QSA",
+      render: (_: number, row: Project) => (
+        <div className={styles.name}>{row.QSAInfo.name}</div>
+      ),
+    },
+    {
+      key: "qsaAssignedDate",
+      header: "QSA Assigned date",
+      render: (_: number, row: Project) => (
+        <div className={styles.name}>
+          {row.QSAInfo.createDtTime
+            ? row.QSAInfo.createDtTime.split("T")[0]
+            : ""}
+        </div>
+      ),
+    },
+    {
+      key: "updateDtTime",
+      header: "Last Updated",
+      render: (_: number, row: Project) => (
+        <div className={styles.name}>
+          {row.QSAInfo.updateDtTime ? row.QSAInfo.updateDtTime.split("T")[0] : ""}
+        </div>
+      ),
+      
+    },
     // { key: "auditEntity", header: "AE POC"},
     {
       key: "status",
       header: "Status",
       render: (_: number, row: Project) => (
         <div
-          className={
-            row.status === "Active"
-              ? styles.activeStatus
-              : styles.inactiveStatus
-          }
-        >
-          {row.status === "Active" ? "Active" : "Inactive"}
-        </div>
+        className={
+          row.status === "Inactive"
+            ? styles.inactiveStatus
+            : styles.activeStatus
+        }
+      >
+        {row.status === "Inactive" ? "Inactive" : "Active"}
+      </div>
       ),
     },
     {

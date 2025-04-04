@@ -19,6 +19,8 @@ export interface QSA{
     mobileNumber?:string;
     status?:string;
     qsaAssignedDate?:string;
+    createDtTime?:string;
+    updateDtTime?:string;
 }
 
 export interface QA{
@@ -35,7 +37,7 @@ export interface Project {
     projectName: string;
     description?:string;
     currentAuditStage?: string;
-    QSA:QSA;
+    QSAInfo:QSA;
     updateDtTime: string;
     status?: string;
     tenantId?: string;
@@ -172,7 +174,7 @@ export const selectFilteredProjects = (state: { projectManagement: ProjectFilter
         const matchesSearch = project.projectName.toLowerCase().includes(search.toLowerCase());
         const matchesStatus = projectStatus ? project.status === projectStatus : true;
         const matchesStage = projectStage === "All" || project.currentAuditStage === projectStage;
-        const matchesQsa = qsa === "All" || project.QSA === qsa;
+        const matchesQsa = qsa === "All" || project.QSAInfo === qsa;
 
         const projectLastUpdated = new Date(project.updateDtTime).getTime();
         
