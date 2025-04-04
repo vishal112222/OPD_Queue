@@ -2,7 +2,6 @@
 import styles from '../ProjectManagement.module.css'
 import PrimaryButton from '../../../common/ui/PrimaryButton'
 import SearchBar from '../../../common/ui/SearchBar'
-import AddNewProject from './AddNewProject'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '../../../redux/store'
 import EditProject from './EditProject'
@@ -34,9 +33,6 @@ const ProjectManagementHeader = () => {
                     />
                 </div>
             </div>
-
-            {/* AddNewProject modal */}
-            <AddNewProject />
             {/* <EditProject />  */}
             <EditProject />
             {/* Add the modal */}

@@ -6,6 +6,8 @@ import StepLabel from '@mui/material/StepLabel';
 import { StepIconProps } from '@mui/material/StepIcon';
 import styles from '../../ProjectManagement.module.css';
 import CircleIcon from '@mui/icons-material/Circle';
+import { setStep } from '../../../../redux/createNewProjectSlice';
+import { useAppDispatch } from '../../../../redux/store';
 
 const steps = [
   'Project description',
@@ -29,18 +31,26 @@ const CustomStepIcon: React.FC<StepIconProps> = ({ active = false, completed = f
   );
 };
 
+
+
 export default function ProgressStepper({ activeStep }: ProgressStepperProps) {
+  const dispatch = useAppDispatch();
+  
+  const handleStepperClick= (activeStep: number, index:number)=>{
+    if (index < activeStep){
+      dispatch(setStep(index));
+    }
+  }
   return (
     <Box className={styles.stepperContainer} sx={{ width: '100%' }}>
       <Stepper activeStep={activeStep} alternativeLabel>
         {steps.map((label, index) => (
           <Step key={label}>
             <StepLabel StepIconComponent={CustomStepIcon} sx={{
-                color: activeStep === index ? '#DB1F42' : activeStep > index ? '#207D48' : '#AFAFAF',
                 '& .MuiStepLabel-label': {
                   color: activeStep === index ? '#DB1F42' : activeStep > index ? '#207D48' : '#AFAFAF',
                 }
-              }}>{label}</StepLabel>
+              }} onClick = {() => handleStepperClick(activeStep,index)}>{label}</StepLabel>
           </Step>
         ))}
       </Stepper>

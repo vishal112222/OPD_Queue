@@ -1,20 +1,11 @@
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../redux/store";
-import { selectFilteredProjects, setEditingProject } from "../../../redux/projectManagementSlice";
+import { Project, selectFilteredProjects, setEditingProject } from "../../../redux/projectManagementSlice";
 import { useState } from "react";
 import { openEditProjectModal } from "../../../redux/EditProjectSlice";
 import { openDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import useAxios from "../../../api/useAxios";
-export interface Project {
-    projectId: number; 
-      name: string;
-      projectStage: string;
-      qsa: string;
-      qsaAssignedDate: string;
-      lastUpdated: string;
-      aePOC:string;
-      status?: string;
-  }
+
 export const useProjectManagementTable = () => {
     const axiosInstance = useAxios();
     const dispatch = useDispatch<AppDispatch>();
@@ -32,7 +23,7 @@ export const useProjectManagementTable = () => {
     const error = useSelector(
     (state: RootState) => state.projectManagement.error
   );
-    const [selectedProjectId, setSelectedProjectId] = useState<number | null>(
+    const [selectedProjectId, setSelectedProjectId] = useState<string | undefined | null>(
     null
   );
     const totalPages = Math.ceil(filteredProjects.length / rowsPerPage);
@@ -67,7 +58,7 @@ export const useProjectManagementTable = () => {
         handleMenuClose();
       };
     
-  const handleDeleteProject = (projectId: number) => {
+  const handleDeleteProject = (projectId: string | undefined) => {
     setSelectedProjectId(projectId);
     dispatch(openDeleteModal(true));
   };

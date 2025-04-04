@@ -51,7 +51,7 @@ const CustomMenuItem = styled(MenuItem)({
 
 interface SelectDropdownProps extends Omit<SelectProps, 'onChange'> {
   isMultiple?: boolean;
-  value: string | string[]; // value can be either a single string or an array
+  value: string | string[] | undefined; // value can be either a single string or an array
   onChange: (event: any) => void;
   options: string[];
   title: string;
