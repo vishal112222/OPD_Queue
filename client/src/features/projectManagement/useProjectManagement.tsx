@@ -2,21 +2,13 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState, useAppDispatch } from "../../redux/store";
 import {
-  closeAddNewProjectModal,
-  openAddNewProjectModal,
-  addProject
-} from "../../redux/AddNewProjectSlice";
-import {
-//   addProject,
   editProject,
   setViewMode,
 } from "../../redux/projectManagementSlice";
-import useAxios from "../../api/useAxios";
 import { closeEditProjectModal } from "../../redux/EditProjectSlice";
  
  
 const useProjectManagement = () => {
-  const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
   const viewMode = useSelector(
     (state: RootState) => state.projectManagement.viewMode
@@ -45,13 +37,6 @@ const useProjectManagement = () => {
     setOpen(false);
   };
  
-  const handleAddNewProjectClick = () => {
-    dispatch(openAddNewProjectModal());
-  };
- 
-  const handleAddNewProjectClose = () => {
-    dispatch(closeAddNewProjectModal());
-  };
   const handleViewChange = (
     event: React.MouseEvent<HTMLElement>,
     newViewMode: "list" | "grid" | null
@@ -77,25 +62,7 @@ const useProjectManagement = () => {
       return;
     }
  
-    const projectData = {
-      name,
-      description,
-      qsa:"",
-      projectStage:"",
-      qsaAssignedDate: new Date(startDate).toISOString(),
-      lastUpdated: new Date(endDate).toISOString(),
-      tenantId: "",
-      fileName: "",
-      filePath: "",
-      documentType: "",
-      aePOC: "",
-      status: "",
-    };
- 
     try {
-      dispatch(addProject({ projectData, axiosInstance }));
-      dispatch(closeAddNewProjectModal());
-      handleAddNewProjectClose();
       setName("");
       setDescription("");
       setStartDate("");
@@ -168,8 +135,6 @@ const useProjectManagement = () => {
     open,
     handleViewChange,
     viewMode,
-    handleAddNewProjectClick,
-    handleAddNewProjectClose,
     projects,
     handleAssignedUsersChange,
     name,

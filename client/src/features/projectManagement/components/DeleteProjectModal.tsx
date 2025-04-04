@@ -10,7 +10,7 @@ import { deleteProject } from '../../../redux/projectManagementSlice';
 interface DeleteProjectModalProps {
     open: boolean;
     onClose: () => void;
-    projectId: number;
+    projectId: string;
     onDelete: (projectId: number) => void;
 }
 

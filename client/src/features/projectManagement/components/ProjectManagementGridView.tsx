@@ -22,7 +22,7 @@ import DeleteProjectModal from "./DeleteProjectModal";
 import { Edit, Delete, AccountBalance, MoreHoriz } from "@mui/icons-material";
 import styles from "./ProjectManagementGridView.module.css";
 import useProjectManagementTable from "../hooks/useProjectManagementTable";
-import { Project } from "../hooks/useProjectManagementTable";
+import { Project } from "../../../redux/projectManagementSlice";
 const ProjectManagementGridView = () => {
   const {
     isDeleteModalOpen,
@@ -72,25 +72,25 @@ const ProjectManagementGridView = () => {
   return (
     <Grid container spacing={2} sx={{ mt: 2 }} className={styles.gridContainer}>
       {currentPageData.map((project: Project) => (
-        <Grid item xs={12} sm={6} md={3} key={project.projectId}>
+        <Grid item xs={12} sm={6} md={3} key={project._id}>
           <Card className={styles.gridCard}>
             <div className={styles.cardHeaderContainer}>
               <div className={styles.cardContentContainer}>
                 <AccountBalance />
-                <Typography variant="h2">{project.name}</Typography>
+                <Typography variant="h2">{project.projectName}</Typography>
               </div>
 
               <Divider />
               <Box className={styles.data}>
-                <Typography variant="body2">QSA: {project.qsa}</Typography>
+                <Typography variant="body2">QSA: {project.QSA}</Typography>
               </Box>
               <Box className={styles.data}>
-                <Typography variant="body2">AE POC: {project.aePOC}</Typography>
+                <Typography variant="body2">AE POC: {project.auditEntity?.pocName}</Typography>
               </Box>
               <Box className={styles.data}>
                 <Typography variant="body2">
                   Last Updated:{" "}
-                  {new Date(project.lastUpdated).toLocaleDateString()}
+                  {new Date(project.updateDtTime).toLocaleDateString()}
                 </Typography>
               </Box>
             </div>
@@ -123,7 +123,7 @@ const ProjectManagementGridView = () => {
         </MenuItem>
         <MenuItem
           onClick={() =>
-            selectedProject && handleDeleteProject(selectedProject.projectId)
+            selectedProject && handleDeleteProject(selectedProject._id)
           }
         >
           <Delete fontSize="small" className={styles.deleteIcon} /> Delete

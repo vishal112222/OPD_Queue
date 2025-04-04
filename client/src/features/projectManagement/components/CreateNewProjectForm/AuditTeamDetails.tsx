@@ -1,11 +1,11 @@
 import React from "react";
 import styles from "../../ProjectManagement.module.css";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
-import { ProjectFormData } from "../../hooks/useCreateProjectForm";
+import { NewProject } from "../../../../redux/createNewProjectSlice";
 
 interface ProjectDetailsProps {
-  formData: ProjectFormData;
-  handleChange: (field: keyof ProjectFormData, value: string) => void;
+  formData: NewProject;
+  handleChange: (field: keyof NewProject, value: string) => void;
 }
 
 
@@ -13,16 +13,16 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChang
   return (
     <div className={styles.teamDetails}>
       <SelectDropdown 
-        options={['QSA 1', 'QSA 2']} 
-        value={formData.auditTeamQSA} 
+        options={['67dbab62da0694be4e5b4319']} 
+        value={formData.QSA} 
         title="QSA (Qualified Security Assessor)" 
-        onChange={(event) => handleChange("auditTeamQSA", event.target.value)} 
+        onChange={(event) => handleChange("QSA", event.target.value)} 
       />
       <SelectDropdown 
-        options={['QA 1', 'QA 2']} 
-        value={formData.auditTeamQA} 
+        options={['67dbe92d99804f3d495da3ce']} 
+        value={formData.QA} 
         title="QA" 
-        onChange={(event) => handleChange("auditTeamQA", event.target.value)} 
+        onChange={(event) => handleChange("QA", event.target.value)} 
       />
     </div>
   );

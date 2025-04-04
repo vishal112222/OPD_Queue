@@ -1,5 +1,5 @@
 import { AxiosInstance } from 'axios';
- import { Project } from '../redux/AddNewProjectSlice';
+ import { NewProject } from '../redux/createNewProjectSlice';
 export const getProjects= async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.get('/api/project/all-project', { withCredentials: true });
@@ -10,7 +10,7 @@ export const getProjects= async (axiosInstance: AxiosInstance) => {
     }
 };
  
-export const addProjects= async (axiosInstance: AxiosInstance, project: Project) => {
+export const addProjects= async (axiosInstance: AxiosInstance, project: NewProject) => {
     try {
         const response = await axiosInstance.post('/api/project/createproject', project,
             { withCredentials: true });
@@ -32,4 +32,21 @@ export const deleteProjects= async (axiosInstance: AxiosInstance, projectId: num
     }
 };
  
- 
+export const updateProject = async (
+    axiosInstance: AxiosInstance,
+    projectId: string,
+    updatedProjectData: Partial<NewProject>
+  ) => {
+    try {
+      const response = await axiosInstance.put(
+        `/api/project/updateproject/${projectId}`,
+        updatedProjectData,
+        { withCredentials: true }
+      );
+      return response;
+    } catch (error) {
+      console.error("Error updating project:", error);
+      throw error;
+    }
+  };
+  

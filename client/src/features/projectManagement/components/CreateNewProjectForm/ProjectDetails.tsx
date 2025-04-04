@@ -2,11 +2,11 @@ import React from "react";
 import TextInput from "../../../../common/ui/TextInput";
 import { Typography } from "@mui/material";
 import styles from "../../ProjectManagement.module.css";
-import { ProjectFormData } from "../../hooks/useCreateProjectForm";
+import { NewProject } from "../../../../redux/createNewProjectSlice";
 
 interface ProjectDetailsProps {
-  formData: ProjectFormData;
-  handleChange: (field: keyof ProjectFormData, value: string) => void;
+  formData: NewProject;
+  handleChange: (field: keyof NewProject, value: string) => void;
 }
 
 const ProjectDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }) => {
@@ -16,7 +16,7 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange 
       <TextInput className={styles.textInput} value={formData.projectName} onChange={(e) => handleChange("projectName", e.target.value)} />
       
       <Typography variant="body2"><b>Project Description *</b></Typography>
-      <TextInput value={formData.projectDescription} onChange={(e) => handleChange("projectDescription", e.target.value)} />
+      <TextInput value={formData.description} onChange={(e) => handleChange("description", e.target.value)} />
     </div>
   );
 };

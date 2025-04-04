@@ -12,7 +12,7 @@ import Pagination from "../../../common/ui/Pagination";
 import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import DeleteProjectModal from "./DeleteProjectModal";
 import styles from "../ProjectManagement.module.css";
-import { Project } from "../hooks/useProjectManagementTable";
+import { Project } from "../../../redux/projectManagementSlice";
 
 const ProjectManagementListView: React.FC = () => {
   const {
@@ -35,19 +35,19 @@ const ProjectManagementListView: React.FC = () => {
 
   const columns = [
     {
-      key: "name",
+      key: "projectName",
       header: "Name",
       render: (_: number, row: Project) => (
         <div className={styles.name}>
-          <AccountBalance /> {row.name}
+          <AccountBalance /> {row.projectName}
         </div>
       ),
     },
-    { key: "projectStage", header: "Project Stage" },
-    { key: "qsa", header: "QSA" },
+    { key: "currentAuditStage", header: "Project Stage" },
+    { key: "QSA", header: "QSA" },
     { key: "qsaAssignedDate", header: "QSA Assigned date" },
-    { key: "lastUpdated", header: "Last Updated" },
-    { key: "aePOC", header: "AE POC" },
+    { key: "updateDtTime", header: "Last Updated" },
+    // { key: "auditEntity", header: "AE POC"},
     {
       key: "status",
       header: "Status",
@@ -71,7 +71,7 @@ const ProjectManagementListView: React.FC = () => {
           <IconButton onClick={() => handleEditClient(row)}>
             <Edit className={styles.tableIcon} />
           </IconButton>
-          <IconButton onClick={() => handleDeleteProject(row.projectId)}>
+          <IconButton onClick={() => handleDeleteProject(row._id)}>
             <Delete className={styles.tableIcon} />
           </IconButton>
         </>
@@ -98,7 +98,7 @@ const ProjectManagementListView: React.FC = () => {
       <DeleteProjectModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        projectId={selectedProjectId ?? 0}
+        projectId={selectedProjectId ?? ""}
         onDelete={() => {
           if (selectedProjectId) {
             dispatch(deleteProject(selectedProjectId));

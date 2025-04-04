@@ -1,18 +1,18 @@
 import React from 'react'
 import styles from '../../ProjectManagement.module.css'
 import SelectDropdown from '../../../../common/ui/SelectDropdown'
-import { ProjectFormData } from "../../hooks/useCreateProjectForm";
+import { NewProject } from "../../../../redux/createNewProjectSlice";
 
 interface ProjectDetailsProps {
-  formData: ProjectFormData;
-  handleChange: (field: keyof ProjectFormData, value: string) => void;
+  formData: NewProject;
+  handleChange: (field: keyof NewProject, value: string) => void;
 }
 
 const ScopingQuestionnaire : React.FC<ProjectDetailsProps> = ({ formData, handleChange }) => {
   return (
     <React.Fragment>
       <div className={styles.teamDetails}>
-      <SelectDropdown options={['Scoping Questionnaire 1', 'Scoping Questionnaire 2']} value={formData.scopingQuestionnaire} title="Scoping Questionnaire" onChange={(event) => handleChange("scopingQuestionnaire", event.target.value)} />
+      <SelectDropdown options={['Scoping Questionnaire 1', 'Scoping Questionnaire 2']} value={formData.scopingQSTRNR} title="Scoping Questionnaire" onChange={(event) => handleChange("scopingQSTRNR", event.target.value)} />
       </div>
     </React.Fragment>
   )
