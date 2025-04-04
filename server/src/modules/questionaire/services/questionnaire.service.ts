@@ -48,7 +48,7 @@ export class QuestionnaireService extends BaseService {
     }
 
     async getScopingQuestionnaires(): Promise<CreateQuestionnaireDto[]> {
-      return this.questionnaireDao.find({ phase: 'Scoping' });
+      return this.questionnaireDao.find({ phase: 'Scoping', isDeleted:false });
     }
 
   async getQuestionnaireById(id: string): Promise<CreateQuestionnaireDto> {
@@ -155,7 +155,7 @@ export class QuestionnaireService extends BaseService {
   
     const duplicatedQuestion = {
       ...questionToDuplicate,
-      _id: new Types.ObjectId().toString(), // new unique ID
+      _id: new Types.ObjectId().toString(),
       text: `${questionToDuplicate.text}-copy`,
       isDeleted: false,
     };
@@ -173,9 +173,7 @@ export class QuestionnaireService extends BaseService {
     body: { questions: Partial<QuestionDto>[] }
   ): Promise<CreateQuestionnaireDto> {
     const { questions } = body;
-  
     await this.upsertQuestions(id, questions);
-  
     const existingQstnr = await this.questionnaireDao.findById(id);
     if (!existingQstnr) {
       throw new NotFoundException(`Questionnaire with ID "${id}" not found`);

@@ -1,31 +1,18 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState, useAppDispatch } from "../../redux/store";
 import {
-  closeAddNewProjectModal,
-  openAddNewProjectModal,
-  addProject
-} from "../../redux/AddNewProjectSlice";
-import {
-//   addProject,
-  editProject,
   setViewMode,
 } from "../../redux/projectManagementSlice";
-import useAxios from "../../api/useAxios";
-import { closeEditProjectModal } from "../../redux/EditProjectSlice";
  
  
 const useProjectManagement = () => {
-  const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
   const viewMode = useSelector(
     (state: RootState) => state.projectManagement.viewMode
   );
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
-  );
-  const editingProject = useSelector(
-    (state: RootState) => state.projectManagement.editingProject
   );
   const [open, setOpen] = useState(false);
  
@@ -45,13 +32,6 @@ const useProjectManagement = () => {
     setOpen(false);
   };
  
-  const handleAddNewProjectClick = () => {
-    dispatch(openAddNewProjectModal());
-  };
- 
-  const handleAddNewProjectClose = () => {
-    dispatch(closeAddNewProjectModal());
-  };
   const handleViewChange = (
     event: React.MouseEvent<HTMLElement>,
     newViewMode: "list" | "grid" | null
@@ -77,25 +57,7 @@ const useProjectManagement = () => {
       return;
     }
  
-    const projectData = {
-      name,
-      description,
-      qsa:"",
-      projectStage:"",
-      qsaAssignedDate: new Date(startDate).toISOString(),
-      lastUpdated: new Date(endDate).toISOString(),
-      tenantId: "",
-      fileName: "",
-      filePath: "",
-      documentType: "",
-      aePOC: "",
-      status: "",
-    };
- 
     try {
-      dispatch(addProject({ projectData, axiosInstance }));
-      dispatch(closeAddNewProjectModal());
-      handleAddNewProjectClose();
       setName("");
       setDescription("");
       setStartDate("");
@@ -119,48 +81,27 @@ const useProjectManagement = () => {
  
   //edit project
   const [formData, setFormData] = useState({
-    projectId: 0,
-    name: "",
+    client: "",
     description: "",
-    startDate: "",
-    endDate: "",
-    assignedUsers: [],
-    createdBy: "",
-    status: "",
-    projectPriority: "",
-    projectCreatedAt: "",
-    projectDueDate: "",
-    projectDescription: "",
-    projectStage: "",
-    qsa: "",
-    qsaAssignedDate: "",
-    lastUpdated: "",
-    aePOC: "",
+    projectName: "",
+    clientDBA: "",
+    clientWebsiteLink: "",
+    clientPocName: "",
+    clientContactNumber: "",
+    clientEmailAddress: "",
+    auditEntity: {
+      pocEmail: "",
+      pocName: "",
+      pocPhoneNumber: "",
+      assessedEntityname: "",
+      assessedDba: "",
+      assessedWebsiteLink: ""
+    },
+    QSAInfo:{},
+    updateDtTime: "",
+
   });
-  useEffect(() => {
-    if (editingProject) {
-      // setFormData({
-      //     ...editingProject,
-      //     projectDescription: editingProject.projectDescription ?? "",
-      // });
-    }
-  }, [editingProject]);
  
-  const handleUpdateProject = () => {
-    if (
-      !formData.name ||
-      !formData.description ||
-      !formData.createdBy ||
-      !formData.projectPriority ||
-      !formData.projectDescription
-    ) {
-      alert("Please fill in all required fields.");
-      return;
-    }
- 
-    dispatch(editProject(formData));
-    dispatch(closeEditProjectModal());
-  };
  
   return {
     handleNewProject,
@@ -168,8 +109,6 @@ const useProjectManagement = () => {
     open,
     handleViewChange,
     viewMode,
-    handleAddNewProjectClick,
-    handleAddNewProjectClose,
     projects,
     handleAssignedUsersChange,
     name,
@@ -188,7 +127,6 @@ const useProjectManagement = () => {
     setAssignedUsers,
     handleCreateProject,
     formData,
-    handleUpdateProject,
     setFormData,
   };
 };

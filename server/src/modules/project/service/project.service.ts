@@ -39,7 +39,7 @@ export class ProjectService extends BaseService {
   const response = await this.projectDao.create(projectData)
   if(response)
   {
-    return { message: "Project onboarded successfully", projectId: projectData.id }
+    return { message: "Project onboarded successfully", projectId: response.id}
   }
   
   }

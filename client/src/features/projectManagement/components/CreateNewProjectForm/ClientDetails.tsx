@@ -1,53 +1,135 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
-import { Typography } from "@mui/material";
+import { Typography, Autocomplete, TextField } from "@mui/material";
+import { NewProject } from "../../../../redux/createNewProjectSlice";
+import { getClients } from "../../../../api/client"; 
 
-import { ProjectFormData } from "../../hooks/useCreateProjectForm";
+interface Client{
+  clientName: string,
+  clientId: string,
+  businessName: string,
+  websiteLink: string,
+  pocName: string,
+  pocContactNumber: string,
+  pocEmailId: string,
+}
 
 interface ProjectDetailsProps {
-  formData: ProjectFormData;
-  handleChange: (field: keyof ProjectFormData, value: string) => void;
+  formData: NewProject;
+  handleChange: (field: keyof NewProject, value: string) => void;
 }
 
 const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }) => {
+  const [clients, setClients] = useState<Client[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [filteredClients, setFilteredClients] = useState<Client[]>([]);
+  const [selectedClient, setSelectedClient] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchClients = async () => {
+      try {
+        const axiosInstance = axios.create({ baseURL: "http://localhost:8000" });
+        const clientList = await getClients(axiosInstance);
+        setClients(clientList);
+      } catch (error) {
+        console.error("Error fetching clients:", error);
+      }
+    };
+    fetchClients();
+  }, []);
+
+  useEffect(() => {
+    if (searchTerm) {
+      const filtered = clients.filter(client =>
+        client.clientName.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      setFilteredClients(filtered);
+    } else {
+      setFilteredClients([]);
+    }
+  }, [searchTerm, clients]);
+
+  const handleClientSelect = (value: Client | null) => {
+    if (value) {
+      setSelectedClient(value.clientId);
+      handleChange("client", value.clientId);
+      handleChange("clientDBA", value.businessName);
+      handleChange("clientWebsiteLink", value.websiteLink);
+      handleChange("clientPocName", value.pocName);
+      handleChange("clientContactNumber", value.pocContactNumber);
+      handleChange("clientEmailAddress", value.pocEmailId);
+    } else {
+      setSelectedClient(null);
+      handleChange("clientDBA", "");
+      handleChange("clientWebsiteLink", "");
+      handleChange("clientPocName", "");
+      handleChange("clientContactNumber", "");
+      handleChange("clientEmailAddress", "");
+    }
+  };
+
   return (
     <React.Fragment>
       <div className={styles.details}>
         <div className={styles.formRow}>
           <div>
             <Typography variant="body2">Client Name</Typography>
-            <TextInput className={styles.clientTextInput} value={formData.clientName} onChange={(e) => handleChange("clientName", e.target.value)} />
+            <Autocomplete
+              options={filteredClients}
+              getOptionLabel={(option) => option.clientName}
+              onInputChange={(_event, newInputValue) => setSearchTerm(newInputValue)}
+              onChange={(_event, value) => handleClientSelect(value)}
+              renderInput={(params) => <TextField {...params} className={styles.clientTextInput} />}
+            />
           </div>
           <div>
-            <Typography variant="body2">
-            Doing business as (DBA)
-            </Typography>
-            <TextInput className={styles.clientTextInput} value={formData.dba} onChange={(e) => handleChange("dba", e.target.value)} />
+            <Typography variant="body2">Doing business as (DBA)</Typography>
+            <TextInput
+              className={styles.clientTextInput}
+              value={formData.clientDBA}
+              onChange={(e) => handleChange("clientDBA", e.target.value)}
+              disabled={!!selectedClient}
+            />
           </div>
           <div>
-            <Typography variant="body2">
-            Website link
-            </Typography>
-            <TextInput className={styles.clientTextInput} value={formData.website} onChange={(e) => handleChange("website", e.target.value)} />
+            <Typography variant="body2">Website link</Typography>
+            <TextInput
+              className={styles.clientTextInput}
+              value={formData.clientWebsiteLink}
+              onChange={(e) => handleChange("clientWebsiteLink", e.target.value)}
+              disabled={!!selectedClient}
+            />
           </div>
         </div>
         <div className={styles.formRow}>
           <div>
             <Typography variant="body2">POC name</Typography>
-            <TextInput className={styles.clientTextInput} value={formData.pocName} onChange={(e) => handleChange("pocName", e.target.value)}/>
+            <TextInput
+              className={styles.clientTextInput}
+              value={formData.clientPocName}
+              onChange={(e) => handleChange("clientPocName", e.target.value)}
+              disabled={!!selectedClient}
+            />
           </div>
           <div>
-            <Typography variant="body2">
-            Contact number
-            </Typography>
-            <TextInput className={styles.clientTextInput} value={formData.contactNumber} onChange={(e) => handleChange("contactNumber", e.target.value)} />
+            <Typography variant="body2">Contact number</Typography>
+            <TextInput
+              className={styles.clientTextInput}
+              value={formData.clientContactNumber}
+              onChange={(e) => handleChange("clientContactNumber", e.target.value)}
+              disabled={!!selectedClient}
+            />
           </div>
           <div>
-            <Typography variant="body2">
-            Email address
-            </Typography>
-            <TextInput className={styles.clientTextInput} value={formData.email} onChange={(e) => handleChange("email", e.target.value)} />
+            <Typography variant="body2">Email address</Typography>
+            <TextInput
+              className={styles.clientTextInput}
+              value={formData.clientEmailAddress}
+              onChange={(e) => handleChange("clientEmailAddress", e.target.value)}
+              disabled={!!selectedClient}
+            />
           </div>
         </div>
       </div>

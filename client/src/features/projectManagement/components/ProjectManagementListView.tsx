@@ -12,7 +12,7 @@ import Pagination from "../../../common/ui/Pagination";
 import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import DeleteProjectModal from "./DeleteProjectModal";
 import styles from "../ProjectManagement.module.css";
-import { Project } from "../hooks/useProjectManagementTable";
+import { Project } from "../../../redux/projectManagementSlice";
 
 const ProjectManagementListView: React.FC = () => {
   const {
@@ -24,7 +24,6 @@ const ProjectManagementListView: React.FC = () => {
     isDeleteModalOpen,
     selectedProjectId,
     handleDeleteProject,
-    handleEditClient,
     dispatch,
     axiosInstance,
   } = useProjectManagementTable();
@@ -35,32 +34,57 @@ const ProjectManagementListView: React.FC = () => {
 
   const columns = [
     {
-      key: "name",
+      key: "projectName",
       header: "Name",
       render: (_: number, row: Project) => (
         <div className={styles.name}>
-          <AccountBalance /> {row.name}
+          <AccountBalance /> {row.projectName}
         </div>
       ),
     },
-    { key: "projectStage", header: "Project Stage" },
-    { key: "qsa", header: "QSA" },
-    { key: "qsaAssignedDate", header: "QSA Assigned date" },
-    { key: "lastUpdated", header: "Last Updated" },
-    { key: "aePOC", header: "AE POC" },
+    { key: "currentAuditStage", header: "Project Stage" },
+    {
+      key: "QSA",
+      header: "QSA",
+      render: (_: number, row: Project) => (
+        <div className={styles.name}>{row.QSAInfo?.name}</div>
+      ),
+    },
+    {
+      key: "qsaAssignedDate",
+      header: "QSA Assigned date",
+      render: (_: number, row: Project) => (
+        <div className={styles.name}>
+          {row.QSAInfo?.createDtTime
+            ? row.QSAInfo?.createDtTime.split("T")[0]
+            : ""}
+        </div>
+      ),
+    },
+    {
+      key: "updateDtTime",
+      header: "Last Updated",
+      render: (_: number, row: Project) => (
+        <div className={styles.name}>
+          {row.updateDtTime ? row.updateDtTime.split("T")[0] : ""}
+        </div>
+      ),
+      
+    },
+    // { key: "auditEntity", header: "AE POC"},
     {
       key: "status",
       header: "Status",
       render: (_: number, row: Project) => (
         <div
-          className={
-            row.status === "Active"
-              ? styles.activeStatus
-              : styles.inactiveStatus
-          }
-        >
-          {row.status === "Active" ? "Active" : "Inactive"}
-        </div>
+        className={
+          row.status === "Inactive"
+            ? styles.inactiveStatus
+            : styles.activeStatus
+        }
+      >
+        {row.status === "Inactive" ? "Inactive" : "Active"}
+      </div>
       ),
     },
     {
@@ -68,10 +92,10 @@ const ProjectManagementListView: React.FC = () => {
       header: "Actions",
       render: (_: number, row: Project) => (
         <>
-          <IconButton onClick={() => handleEditClient(row)}>
+          <IconButton onClick={() => {}}>
             <Edit className={styles.tableIcon} />
           </IconButton>
-          <IconButton onClick={() => handleDeleteProject(row.projectId)}>
+          <IconButton onClick={() => handleDeleteProject(row._id || "")}>
             <Delete className={styles.tableIcon} />
           </IconButton>
         </>
@@ -98,7 +122,7 @@ const ProjectManagementListView: React.FC = () => {
       <DeleteProjectModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        projectId={selectedProjectId ?? 0}
+        projectId={selectedProjectId ?? ""}
         onDelete={() => {
           if (selectedProjectId) {
             dispatch(deleteProject(selectedProjectId));
