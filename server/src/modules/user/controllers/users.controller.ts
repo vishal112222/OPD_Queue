@@ -71,8 +71,8 @@ export class UsersController {
   @Permissions("UserManagement")
   @Get("roles/:rolename")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async getUserByRole(@Param("rolename") rolename: string): Promise<LookupResponseDto> {
-    return await this.userService.lookUp();
+  async getUserByRole(@Param("rolename") rolename: string): Promise<UserDTO[]> {
+    return await this.userService.getuserByroleName(rolename);
   }
 
   @Post("updatePasswordAEPoc/:id")

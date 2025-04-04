@@ -3,8 +3,8 @@ name: Build
 on:
   workflow_dispatch:
   pull_request:
-    branches:
-      - main
+    # branches:
+    #   - main
 
 concurrency:
   group: main-branch
@@ -86,8 +86,8 @@ jobs:
       - name: Send Notification
         uses: cinotify/github-action@main
         with:
-          # to: 'nitin.trainee@panaceainfosec.com,ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
-          to: 'nitin.trainee@panaceainfosec.com'
+          to: 'nitin.trainee@panaceainfosec.com,ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
+          # to: 'nitin.trainee@panaceainfosec.com'
           subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
           body: |
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>

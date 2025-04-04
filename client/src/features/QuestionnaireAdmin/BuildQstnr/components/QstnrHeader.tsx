@@ -10,17 +10,13 @@ import useBuildQstnr from "../useBuildQstnr";
 import { useNavigate } from "react-router-dom";
 import QstnrActionModal from "../../QstnrAdmin/components/QstnrActionModal";
 import { useState } from "react";
-import { clearQuestions, fetchQstnrQuestionsThunk } from "../../../../redux/qstnrQuestion";
+import { clearQuestions, fetchQstnrQuestionsThunk, setPublishedStatus } from "../../../../redux/qstnrQuestion";
 import useAxios from "../../../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
 
 const QstnrHeader = () => {
   const { handlePublish, handleQstnDelete, handleQstnDuplicate } = useBuildQstnr();
-  // const qstnrIsPublish = useSelector(
-  //   (state: RootState) => state.defineQstnr
-  // );
-  // console.log("qstnrIsPublish",qstnrIsPublish)
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState<"delete" | "duplicate" | null>(null);
@@ -29,8 +25,11 @@ const QstnrHeader = () => {
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const dispatch = useDispatch<AppDispatch>();
   const qstnrId = useSelector(
-        (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
-      );
+    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
+  );
+  const isPublished = useSelector(
+    (state: RootState) => state.qstnrQuestion.isPublished
+  );
 
   const handleOpenModal = (type: "delete" | "duplicate") => {
     setModalType(type);
@@ -56,6 +55,12 @@ const QstnrHeader = () => {
     console.error(`Error performing ${modalType} action:`, error);
   }
 };
+
+  const handlePublishAndUpdate = async () => {
+    await handlePublish();
+    dispatch(setPublishedStatus(true));
+  };
+
   return (
     <>
       <div className={styles.QstnrHeader}>
@@ -72,10 +77,10 @@ const QstnrHeader = () => {
             }}
           />
           <PrimaryButton
-            onClick={handlePublish}
+            onClick={handlePublishAndUpdate}
             className={styles.publishQstnbutton}
           >
-            Publish
+            {isPublished ? "Re-Publish" : "Publish"}
           </PrimaryButton>
         </div>
       </div>

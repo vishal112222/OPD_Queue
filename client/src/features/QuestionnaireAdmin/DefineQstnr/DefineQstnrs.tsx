@@ -3,6 +3,7 @@ import {
   DialogContent,
   Typography,
   IconButton,
+  Snackbar,
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
@@ -10,6 +11,7 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "../DefineQstnr/DefineQstnr.module.css";
 import TextInput from "../../../common/ui/TextInput";
 import { useDefineQstnrModal } from "./useDefineQstnrModal";
+import { useState } from "react";
 
 const DefineQstr = ({
   open,
@@ -27,6 +29,8 @@ const DefineQstr = ({
     updateFilter,
     onCreate,
   } = useDefineQstnrModal();
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
 
   return (
     <Dialog
@@ -104,11 +108,27 @@ const DefineQstr = ({
         />
         <PrimaryButton
           className={styles.modalCreateQstnrbutton}
-          onClick={onCreate}
+          onClick={async () => {
+            try {
+              await onCreate(setSnackbarMessage, setSnackbarOpen);
+            } catch {
+              setSnackbarMessage("Failed to create questionnaire.");
+              setSnackbarOpen(true);
+            }
+          }}
         >
           Create
         </PrimaryButton>
       </DialogContent>
+      <div>
+        <Snackbar
+          key={snackbarMessage}
+          open={snackbarOpen}
+          autoHideDuration={5000}
+          onClose={() => setSnackbarOpen(false)}
+          message={snackbarMessage}
+        />
+      </div>
     </Dialog>
   );
 };

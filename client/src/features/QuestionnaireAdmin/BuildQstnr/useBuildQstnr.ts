@@ -65,6 +65,7 @@ const useBuildQstnr = () => {
   const [rulesForFormBranching, setForFormBranching] = useState<FormBranchingLogic[]>([]);
   const [multipleSelection, setMultipleSelection] = useState(false);
   const [isLogicOpen, setIsLogicOpen] = useState(false);
+  const [editingRuleIndex, setEditingRuleIndex] = useState<number | null>(null);
   const selectQstn = (_id: string) => {
      dispatch(selectQuestion(_id));
      dispatch(resetQuestionTypeValue());
@@ -113,12 +114,12 @@ const useBuildQstnr = () => {
  
   useEffect(() => {
     if (selectedQuestion) {
-         setRules([]);
+      setRules([]);
       setForFormBranching([]);
- 
+
       if (selectedQuestion.branchingLogic?.length) {
         setRules(selectedQuestion.branchingLogic);
- 
+
         const formRules = selectedQuestion.branchingLogic.map(rule => ({
           operation: rule.operation,
           conditions: rule.conditions.map(condition => ({
@@ -135,27 +136,29 @@ const useBuildQstnr = () => {
         }));
         setForFormBranching(formRules);
       }
- 
-      // Set initial form values if we have rules
-      const firstRule = selectedQuestion.branchingLogic?.[0];
-      if (firstRule?.conditions?.[0]) {
-        const firstCondition = firstRule.conditions[0];
-        dispatch(setSelectedOperator(firstCondition.operator));
-        dispatch(setSelectedOperation(firstRule.operation));
-        dispatch(setSelectedNextQuestion(firstRule.next));
-        
-        if (Array.isArray(firstCondition.value)) {
-          dispatch(setSelectedValues(firstCondition.value));
+
+      // Only set form values if we're editing a rule
+      if (editingRuleIndex !== null) {
+        const rule = selectedQuestion.branchingLogic?.[editingRuleIndex];
+        if (rule?.conditions?.[0]) {
+          const condition = rule.conditions[0];
+          dispatch(setSelectedOperator(condition.operator));
+          dispatch(setSelectedOperation(rule.operation));
+          dispatch(setSelectedNextQuestion(rule.next));
+          
+          if (Array.isArray(condition.value)) {
+            dispatch(setSelectedValues(condition.value));
+          }
         }
       } else {
-        // Reset form state when no rules exist
+        // Reset form state when not editing
         dispatch(setSelectedValues([]));
         dispatch(setSelectedOperator(''));
         dispatch(setSelectedOperation(''));
         dispatch(setSelectedNextQuestion(''));
       }
     }
-  }, [selectedQuestion, dispatch]);
+  }, [selectedQuestion, dispatch, editingRuleIndex]);
  
 
  
@@ -646,7 +649,9 @@ const useBuildQstnr = () => {
     selectQstn,
     handleQstnDelete,
     handleQstnDuplicate,
-    updateQuestionInList
+    updateQuestionInList,
+    editingRuleIndex,
+    setEditingRuleIndex
   };
 };
  

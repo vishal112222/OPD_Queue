@@ -6,14 +6,13 @@ import { Transactional } from "src/core/decorators/transaction-decorator";
 import { ProjectDTO } from "../dtos/project.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { ProjectDAO } from "../dao/Project.dao";
-import { UserRole, UserStatus } from "src/modules/authentication/Constant";
+import { UserStatus } from "src/modules/authentication/Constant";
 import { updateProjectDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { ClientService } from "src/modules/client/services/client.service";
 import { UserService } from "src/modules/user/services/user.service";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
-import { RoleService } from "src/core/service/role.service";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 import { ClientDTO } from "src/modules/client/dto/client.dto";
@@ -35,9 +34,6 @@ export class ProjectService extends BaseService {
 
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
-  
-  // projectData.QSAInfo = await this.getUserDetails(projectData.QSA);
-  // projectData.QAInfo =  await this.getUserDetails(projectData.QA);
   projectData.status = UserStatus.InProgress;
   projectData.currentAuditStage = UserStatus.PreScoping;
   const response = await this.projectDao.create(projectData)
@@ -64,6 +60,19 @@ export class ProjectService extends BaseService {
   if(projectData.scopingQSTRNR)
     {
       projectData.scopingQSTRNRData = await this.getQuestionaireData(projectData.scopingQSTRNR);
+    }
+  
+    if(projectData.auditEntity){
+      // const data: ClientDTO = {
+      //   clientName: projectData.auditEntity.pocName,
+      //   location: "Deafult",
+      //   email: projectData.auditEntity.pocEmail,
+      //   address: "Deafult",
+      //   status: UserStatus.Active,
+      //   createdBy: "system"
+      // };
+      
+      // await this.clientService.createClient(data)
     }
    await this.projectDao.update(id, projectData);
    return {message: "Project details updated successfully"}
