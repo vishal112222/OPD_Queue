@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
 import { Typography, Autocomplete, TextField } from "@mui/material";
 import { NewProject } from "../../../../redux/createNewProjectSlice";
 import { getClients } from "../../../../api/client"; 
-
+import useAxios from "../../../../api/useAxios";
 interface Client{
   clientName: string,
   clientId: string,
@@ -26,11 +25,11 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filteredClients, setFilteredClients] = useState<Client[]>([]);
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
+  const axiosInstance = useAxios();
 
   useEffect(() => {
     const fetchClients = async () => {
       try {
-        const axiosInstance = axios.create({ baseURL: "http://localhost:8000" });
         const clientList = await getClients(axiosInstance);
         setClients(clientList);
       } catch (error) {
