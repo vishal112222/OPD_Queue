@@ -8,21 +8,39 @@ export class Client extends TenantBaseModel {
 
     @Prop({ required: true })
     public tenantId: string;
-
-    @Prop({ required: true, type: Date })
-    public onboardDate: Date;
-
+    
     @Prop({ required: true })
-    public location: string;
+    public businessName: string;
+
+    @Prop({ required: false, default:"Active" })
+    public status: string;
 
     @Prop({ required: true, unique:true })
-    public email: string;
+    public pocEmailId: string;
 
     @Prop({ required: true })
-    public address: string;
+    public demography: string;
 
     @Prop({ required: true })
-    public status: string;
+    public industry: string;
+    
+    @Prop({ required: true })
+    public businessEntity: string;
+
+    @Prop({ required: true })
+    public entitySize: string;
+
+    @Prop({ required: true })
+    public websiteLink: string;
+
+    @Prop({ required: false })
+    public companyLogo: string;
+
+    @Prop({ required: true })
+    public pocContactNumber: string;
+
+    @Prop({ required: true })
+    public pocName: string;
 }
 
 export type ClientDocument = Client & Document;

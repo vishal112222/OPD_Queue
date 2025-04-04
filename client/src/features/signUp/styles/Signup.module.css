@@ -201,18 +201,18 @@ margin-right:1rem;
   text-decoration: none;
 }
 
-.errorMessage{
-  color:red;
+.errorMessage {
+  color: #ff0000;
   font-size: 0.6rem;
-  margin-top: 0.3rem;
+  margin-top: 0.25rem;
+}
+
+.successMessage {
+  color: #28a745;
+  font-size: 0.6rem;
+  margin-top: 0.25rem;
 }
 
 .errorBorder{
   border-bottom: 2px solid #DB1F42;
-}
-
-.successMessage{
-  color:green;
-  font-size: 0.6rem;
-  margin-top: 0.3rem;
 }
