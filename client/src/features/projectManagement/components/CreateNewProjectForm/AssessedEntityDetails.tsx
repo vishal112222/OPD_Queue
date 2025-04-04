@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
 import {
@@ -61,12 +60,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
     } else if (formData.client) {
       const fetchEntities = async () => {
         try {
-          const axiosInstance = axios.create({
-            baseURL: "http://localhost:8000",
-          });
-          const entities = await getAssessedEntities(
-            axiosInstance
-          );
+          const entities = await getAssessedEntities();
           setAssessedEntities(entities);
         } catch (error) {
           console.error("Error fetching assessed entities:", error);

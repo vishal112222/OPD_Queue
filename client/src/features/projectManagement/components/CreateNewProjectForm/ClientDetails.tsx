@@ -17,15 +17,15 @@ interface Client{
 }
 
 interface ProjectDetailsProps {
-  formData: NewProject;
   handleChange: (field: keyof NewProject, value: string) => void;
 }
 
-const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }) => {
+const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
   const [clients, setClients] = useState<Client[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filteredClients, setFilteredClients] = useState<Client[]>([]);
-  const [selectedClient, setSelectedClient] = useState<string | null>(null);
+  const [selectedClientData, setSelectedClientData] = useState<Client | null>(null);
+  const axiosInstance = useAxios();
 
   useEffect(() => {
     const fetchClients = async () => {
@@ -53,20 +53,10 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }
 
   const handleClientSelect = (value: Client | null) => {
     if (value) {
-      setSelectedClient(value.clientId);
+      setSelectedClientData(value);
       handleChange("client", value.clientId);
-      handleChange("clientDBA", value.businessName);
-      handleChange("clientWebsiteLink", value.websiteLink);
-      handleChange("clientPocName", value.pocName);
-      handleChange("clientContactNumber", value.pocContactNumber);
-      handleChange("clientEmailAddress", value.pocEmailId);
     } else {
-      setSelectedClient(null);
-      handleChange("clientDBA", "");
-      handleChange("clientWebsiteLink", "");
-      handleChange("clientPocName", "");
-      handleChange("clientContactNumber", "");
-      handleChange("clientEmailAddress", "");
+      setSelectedClientData(null);
     }
   };
 
@@ -88,18 +78,18 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }
             <Typography variant="body2">Doing business as (DBA)</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={formData.clientDBA}
-              onChange={(e) => handleChange("clientDBA", e.target.value)}
-              disabled={!!selectedClient}
+              value={selectedClientData?.businessName || ""}
+              onChange={() => {}}
+              disabled
             />
           </div>
           <div>
             <Typography variant="body2">Website link</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={formData.clientWebsiteLink}
-              onChange={(e) => handleChange("clientWebsiteLink", e.target.value)}
-              disabled={!!selectedClient}
+              value={selectedClientData?.websiteLink || ""}
+              onChange={() => {}}
+              disabled
             />
           </div>
         </div>
@@ -108,27 +98,27 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }
             <Typography variant="body2">POC name</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={formData.clientPocName}
-              onChange={(e) => handleChange("clientPocName", e.target.value)}
-              disabled={!!selectedClient}
+              value={selectedClientData?.pocName || ""}
+              onChange={() => {}}
+              disabled
             />
           </div>
           <div>
             <Typography variant="body2">Contact number</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={formData.clientContactNumber}
-              onChange={(e) => handleChange("clientContactNumber", e.target.value)}
-              disabled={!!selectedClient}
+              value={selectedClientData?.pocContactNumber || ""}
+              onChange={() => {}}
+              disabled
             />
           </div>
           <div>
             <Typography variant="body2">Email address</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={formData.clientEmailAddress}
-              onChange={(e) => handleChange("clientEmailAddress", e.target.value)}
-              disabled={!!selectedClient}
+              value={selectedClientData?.pocEmailId || ""}
+              onChange={() => {}}
+              disabled
             />
           </div>
         </div>
@@ -136,5 +126,6 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }
     </React.Fragment>
   );
 };
+
 
 export default ClientDetails;

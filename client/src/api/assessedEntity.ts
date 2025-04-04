@@ -1,5 +1,3 @@
-import { AxiosInstance } from 'axios';
-
 export interface AssessedEntity {
   assessedEntityname: string;
   assessedDba: string;
@@ -9,10 +7,18 @@ export interface AssessedEntity {
   pocEmail: string;
 }
 
-export const getAssessedEntities = async (axiosInstance: AxiosInstance): Promise<AssessedEntity[]> => {
+export const getAssessedEntities = async (): Promise<AssessedEntity[]> => {
   try {
-    const response = await axiosInstance.get(`/api/client/assessed-entity/1234`, { withCredentials: true });
-    return response.data;
+    // const response = await axiosInstance.get(`/api/client/assessed-entity/1234`, { withCredentials: true });
+    const response = [{
+      pocEmail: "example@example.com",
+      pocName: "John Doe",
+      pocPhoneNumber: "1234567890",
+      assessedEntityname: "Default Entity",
+      assessedDba: "Default DBA",
+      assessedWebsiteLink: "https://www.example.com"
+  }]
+    return response;
   } catch (error) {
     console.error('Error fetching assessed entities:', error);
     throw error;
