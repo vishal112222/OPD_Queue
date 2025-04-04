@@ -105,7 +105,7 @@ interface BuildQstnrState {
   selectedValues: Choice[];
   loading: boolean;
   error: string | null;
-  
+  isPublished: boolean;
 }
 
 interface DuplicateQstnParams {
@@ -132,6 +132,7 @@ const initialState: BuildQstnrState = {
   selectedValues: [],
   loading: false,
   error: null,
+  isPublished: false,
 };
 
 // thunk functions
@@ -141,7 +142,10 @@ export const fetchQstnrQuestionsThunk = createAsyncThunk(
     { qstnrId, axiosInstance }: { qstnrId: string; axiosInstance: AxiosInstance }
   ) => {
     const questionnaireData = await getQstnrQuestions(qstnrId, axiosInstance);
-    return questionnaireData.questions; 
+    return {
+      questions: questionnaireData.questions,
+      isPublished: questionnaireData.isPublished
+    };
   }
 );
 
@@ -281,6 +285,9 @@ const QstnrQuestionSlice = createSlice({
       state.type = "";
       state.selectedQuestion = null;
     },
+    setPublishedStatus: (state, action: PayloadAction<boolean>) => {
+      state.isPublished = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -305,7 +312,8 @@ builder
     })
     .addCase(fetchQstnrQuestionsThunk.fulfilled, (state, action) => {
       state.loading = false;
-      state.questions = action.payload;
+      state.questions = action.payload.questions;
+      state.isPublished = action.payload.isPublished;
     })
     .addCase(fetchQstnrQuestionsThunk.rejected, (state, action) => {
       state.loading = false;
@@ -328,7 +336,8 @@ export const {
   setSelectedOperation,
   setSelectedValueAndIdOfOption,
   setSelectedValues,
-  setQuestionList
+  setQuestionList,
+  setPublishedStatus
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;

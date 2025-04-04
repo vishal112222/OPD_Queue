@@ -12,7 +12,7 @@ export const useDefineQstnrModal = () => {
   const createQstnrFilter = useSelector(
     (state: RootState) => state.defineQstnr.filters
   );
-  async function onCreate() {
+  async function onCreate(setSnackbarMessage: (msg: string) => void, setSnackbarOpen: (open: boolean) => void) {
     try {
       const payload = {
         complianceType: createQstnrFilter.complianceType,
@@ -37,12 +37,17 @@ export const useDefineQstnrModal = () => {
       dispatch(setName(""));
       dispatch(setDescription(""));
       dispatch(resetFilters());
+
+      setSnackbarMessage("Questionnaire created successfully!");
+      setSnackbarOpen(true);
   
-      // setTimeout(() => {
+      setTimeout(() => {
         navigate(`/landing/add-question?questionnaireId=${questionnaireId}`);
-      // }, 2000);
+      }, 2000);
     } catch (error) {
       console.error("Error creating questionnaire:", error);
+      setSnackbarMessage("Failed to create questionnaire.");
+      setSnackbarOpen(true);
     }
   }
   
