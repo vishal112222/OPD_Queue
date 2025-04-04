@@ -4,8 +4,8 @@ import { addProjects, updateProject } from "../api/project";
 
 export interface auditEntity{
   pocEmail?: string;
-  pocName:string;
-  pocPhoneNumber?:number;
+  pocName?:string;
+  pocPhoneNumber?:string;
   assessedEntityname?:string;
   assessedDba?:string;
   assessedWebsiteLink?:string;
@@ -57,7 +57,7 @@ const initialState: createNewProjectState = {
     auditEntity: {
       pocEmail: "",
       pocName: "",
-      pocPhoneNumber: 0,
+      pocPhoneNumber: "",
       assessedEntityname: "",
       assessedDba: "",
       assessedWebsiteLink: "",

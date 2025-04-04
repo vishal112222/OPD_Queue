@@ -5,7 +5,7 @@ import { getProjects } from "../api/project";
 export interface auditEntity{
     pocEmail?: string;
     pocName:string;
-    pocPhoneNumber?:number;
+    pocPhoneNumber?:string;
     assessedEntityname?:string;
     assessedDba?:string;
     assessedWebsiteLink?:string;
@@ -41,6 +41,7 @@ export interface Project {
     updateDtTime: string;
     status?: string;
     tenantId?: string;
+    auditEntity?: auditEntity;
 
 }
 

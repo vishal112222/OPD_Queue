@@ -24,7 +24,6 @@ const ProjectManagementListView: React.FC = () => {
     isDeleteModalOpen,
     selectedProjectId,
     handleDeleteProject,
-    handleEditClient,
     dispatch,
     axiosInstance,
   } = useProjectManagementTable();
@@ -93,10 +92,10 @@ const ProjectManagementListView: React.FC = () => {
       header: "Actions",
       render: (_: number, row: Project) => (
         <>
-          <IconButton onClick={() => handleEditClient(row)}>
+          <IconButton onClick={() => {}}>
             <Edit className={styles.tableIcon} />
           </IconButton>
-          <IconButton onClick={() => handleDeleteProject(row._id)}>
+          <IconButton onClick={() => handleDeleteProject(row._id || "")}>
             <Delete className={styles.tableIcon} />
           </IconButton>
         </>

@@ -51,7 +51,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }
     }
   }, [searchTerm, clients]);
 
-  const handleClientSelect = (event: React.SyntheticEvent, value: Client | null) => {
+  const handleClientSelect = (value: Client | null) => {
     if (value) {
       setSelectedClient(value.clientId);
       handleChange("client", value.clientId);
@@ -79,8 +79,8 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }
             <Autocomplete
               options={filteredClients}
               getOptionLabel={(option) => option.clientName}
-              onInputChange={(event, newInputValue) => setSearchTerm(newInputValue)}
-              onChange={handleClientSelect}
+              onInputChange={(_event, newInputValue) => setSearchTerm(newInputValue)}
+              onChange={(_event, value) => handleClientSelect(value)}
               renderInput={(params) => <TextField {...params} className={styles.clientTextInput} />}
             />
           </div>

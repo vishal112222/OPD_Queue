@@ -1,11 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState, useAppDispatch } from "../../redux/store";
 import {
-  editProject,
   setViewMode,
 } from "../../redux/projectManagementSlice";
-import { closeEditProjectModal } from "../../redux/EditProjectSlice";
  
  
 const useProjectManagement = () => {
@@ -15,9 +13,6 @@ const useProjectManagement = () => {
   );
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
-  );
-  const editingProject = useSelector(
-    (state: RootState) => state.projectManagement.editingProject
   );
   const [open, setOpen] = useState(false);
  
@@ -86,48 +81,27 @@ const useProjectManagement = () => {
  
   //edit project
   const [formData, setFormData] = useState({
-    projectId: 0,
-    name: "",
+    client: "",
     description: "",
-    startDate: "",
-    endDate: "",
-    assignedUsers: [],
-    createdBy: "",
-    status: "",
-    projectPriority: "",
-    projectCreatedAt: "",
-    projectDueDate: "",
-    projectDescription: "",
-    projectStage: "",
-    qsa: "",
-    qsaAssignedDate: "",
-    lastUpdated: "",
-    aePOC: "",
+    projectName: "",
+    clientDBA: "",
+    clientWebsiteLink: "",
+    clientPocName: "",
+    clientContactNumber: "",
+    clientEmailAddress: "",
+    auditEntity: {
+      pocEmail: "",
+      pocName: "",
+      pocPhoneNumber: "",
+      assessedEntityname: "",
+      assessedDba: "",
+      assessedWebsiteLink: ""
+    },
+    QSAInfo:{},
+    updateDtTime: "",
+
   });
-  useEffect(() => {
-    if (editingProject) {
-      // setFormData({
-      //     ...editingProject,
-      //     projectDescription: editingProject.projectDescription ?? "",
-      // });
-    }
-  }, [editingProject]);
  
-  const handleUpdateProject = () => {
-    if (
-      !formData.name ||
-      !formData.description ||
-      !formData.createdBy ||
-      !formData.projectPriority ||
-      !formData.projectDescription
-    ) {
-      alert("Please fill in all required fields.");
-      return;
-    }
- 
-    dispatch(editProject(formData));
-    dispatch(closeEditProjectModal());
-  };
  
   return {
     handleNewProject,
@@ -153,7 +127,6 @@ const useProjectManagement = () => {
     setAssignedUsers,
     handleCreateProject,
     formData,
-    handleUpdateProject,
     setFormData,
   };
 };

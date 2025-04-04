@@ -82,7 +82,7 @@ const ProjectManagementGridView = () => {
 
               <Divider />
               <Box className={styles.data}>
-                <Typography variant="body2">QSA: {project.QSA}</Typography>
+                <Typography variant="body2">QSA: {project.QSAInfo.name}</Typography>
               </Box>
               <Box className={styles.data}>
                 <Typography variant="body2">AE POC: {project.auditEntity?.pocName}</Typography>
@@ -123,7 +123,7 @@ const ProjectManagementGridView = () => {
         </MenuItem>
         <MenuItem
           onClick={() =>
-            selectedProject && handleDeleteProject(selectedProject._id)
+            selectedProject && handleDeleteProject(selectedProject._id || "")
           }
         >
           <Delete fontSize="small" className={styles.deleteIcon} /> Delete
@@ -133,7 +133,7 @@ const ProjectManagementGridView = () => {
       <DeleteProjectModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        projectId={selectedProjectId ?? 0}
+        projectId={selectedProjectId}
         onDelete={() => {
           if (selectedProjectId) {
             dispatch(deleteProject(selectedProjectId));
