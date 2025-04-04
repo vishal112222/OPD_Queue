@@ -15,13 +15,13 @@ export class AuditEntity {
 
   @IsString()
   @IsNotEmpty()
-  assessedEntityname: String;
+  assessedEntityname: string;
 
   @IsString()
   @IsNotEmpty()
-  assessedDba: String;
+  assessedDba: string;
 
   @IsString()
   @IsNotEmpty()
-  assessedWebsiteLink: String;
+  assessedWebsiteLink: string;
 }

@@ -151,4 +151,26 @@ export class UserService extends BaseService implements UserServiceInterface {
       return {success:true, message:"Passsword Updated Succesfully."}
     }
   }
+
+  async getuserByroleName(roleName:string): Promise<UserDTO[]>
+  {
+    const roleID: RoleDTO[] = await this.roleService.findRoleByName([roleName])
+    const roleIds = roleID.map(role => role.id);
+    const filter = {
+      roles: { $in: roleIds },
+      status: "active"
+    }
+   
+    const users = await this.userDAO.find(filter);
+
+    for (const user of users) {
+      if (user.roles && user.roles.length > 0) {
+        const roleNames = await this.roleService.findRoleNameById(user.roles);
+        user.roles = roleNames.map((role) => role.name);
+      }
+    }
+  
+    return users;
+  }
+
 }

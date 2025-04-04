@@ -31,6 +31,6 @@ import {
     status: string;
 
     @IsOptional()
-    tenantId: string;
+    tenantId?: string;
   }
   
