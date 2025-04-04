@@ -24,48 +24,48 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v2
           
-  #     - name: Cache npm dependencies
-  #       uses: actions/cache@v3
-  #       with:
-  #         path: ~/.npm
-  #         key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-  #         restore-keys: |
-  #           ${{ runner.os }}-node-
+      - name: Cache npm dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
-  #     - name: Get Commit Details
-  #       id: commit_info
-  #       run: |
-  #         echo commit_id=$(git rev-parse HEAD)
-  #         echo author=$(git log -1 --pretty=format:'%an')
-  #         echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-  #         echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
+      - name: Get Commit Details
+        id: commit_info
+        run: |
+          echo commit_id=$(git rev-parse HEAD)
+          echo author=$(git log -1 --pretty=format:'%an')
+          echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
 
-  #     - name: Deploy .env file from GitHub Secrets
-  #       run: | 
-  #        echo "${{ secrets.ENV }}" > server/.env 
+      - name: Deploy .env file from GitHub Secrets
+        run: | 
+         echo "${{ secrets.ENV }}" > server/.env 
           
-  #     - name: Install Dependencies
-  #       run: |
-  #         chmod +x scripts/build.sh
-  #         echo "✔️✔️✔️🛫🛫version checking "
-  #         node -v
-  #         npm -v
-  #         ./scripts/build.sh
+      - name: Install Dependencies
+        run: |
+          chmod +x scripts/build.sh
+          echo "✔️✔️✔️🛫🛫version checking "
+          node -v
+          npm -v
+          ./scripts/build.sh
 
-  # Trivy:
-  #   runs-on: self-hosted
-  #   needs: build
+  Trivy:
+    runs-on: self-hosted
+    needs: build
     
-  #   steps:
-  #     - name: Trivy FS scan
-  #       run: |
-  #        docker run --rm -v $(pwd):/workspace aquasec/trivy fs --format table --exit-code 0 --severity CRITICAL,HIGH -o /workspace/trivy_report.json /workspace
+    steps:
+      - name: Trivy FS scan
+        run: |
+         docker run --rm -v $(pwd):/workspace aquasec/trivy fs --format table --exit-code 0 --severity CRITICAL,HIGH -o /workspace/trivy_report.json /workspace
 
-  #     - name: Upload Trivy Scan Report
-  #       uses: actions/upload-artifact@v4.6.1
-  #       with:
-  #         name: TRIVY-CODE-SCAN-REPORT
-  #         path: trivy_report.json
+      - name: Upload Trivy Scan Report
+        uses: actions/upload-artifact@v4.6.1
+        with:
+          name: TRIVY-CODE-SCAN-REPORT
+          path: trivy_report.json
   
   SonarQube:
     runs-on: self-hosted
@@ -241,10 +241,10 @@ jobs:
       # - name: Install GitHub CLI
       #   run: sudo apt update && sudo apt install -y gh
   
-      - name: Authenticate GitHub CLI
-        env:
-          GH_TOKEN: ${{ secrets.TOKEN_GITHUB }}
-        run: gh auth status
+      # - name: Authenticate GitHub CLI
+      #   env:
+      #     GH_TOKEN: ${{ secrets.TOKEN_GITHUB }}
+      #   run: gh auth status
   
       - name: Store Build Status
         run: |
@@ -261,29 +261,6 @@ jobs:
         with:
           name: TRIVY-CODE-SCAN-REPORT  
           path: ./  
-  
-      # - name: Store Commit ID and Author
-      #   run: |
-      #     echo "COMMIT_ID=${{ needs.Publishing-Client_Image-to-GHCR.outputs.commit_id }}" >> $GITHUB_ENV
-      #     echo "AUTHOR=${{ needs.Publishing-Client_Image-to-GHCR.outputs.author }}" >> $GITHUB_ENV
-
-      #     echo "Commit ID: ${{ env.COMMIT_ID }}"
-      #     echo "Author: ${{ env.AUTHOR }}"
-  
-      # - name: Fetch Artifact IDs
-      #   id: get_artifacts
-      #   env:
-      #     GH_TOKEN: ${{ secrets.GH_TOKEN }}
-      #   run: |
-      #     artifacts=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts)
-          
-      #     TRIVY_CODE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-CODE-SCAN-REPORT") | .id // empty')
-      #     SERVER_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Server)") | .id // empty')
-      #     CLIENT_IMAGE_SCAN_ID=$(echo "$artifacts" | jq -r '.artifacts[]? | select(.name=="TRIVY-DOCKER-SCAN-REPORT(Client)") | .id // empty')
-  
-      #     echo "TRIVY_CODE_SCAN_ID=$TRIVY_CODE_SCAN_ID" >> $GITHUB_ENV
-      #     echo "SERVER_IMAGE_SCAN_ID=$SERVER_IMAGE_SCAN_ID" >> $GITHUB_ENV
-      #     echo "CLIENT_IMAGE_SCAN_ID=$CLIENT_IMAGE_SCAN_ID" >> $GITHUB_ENV
   
       - name: Generate Microsoft Teams Notification JSON
         run: |
