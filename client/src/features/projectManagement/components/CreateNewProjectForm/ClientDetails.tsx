@@ -4,15 +4,16 @@ import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
 import { Typography, Autocomplete, TextField } from "@mui/material";
 import { NewProject } from "../../../../redux/createNewProjectSlice";
-import { getClients } from "../../../../api/client"; // Adjust import path
+import { getClients } from "../../../../api/client"; 
 
 interface Client{
   clientName: string,
-  address:string,
-  clientId:string,
-  status:string,
-  email:string,
-  location:string,
+  clientId: string,
+  businessName: string,
+  websiteLink: string,
+  pocName: string,
+  pocContactNumber: string,
+  pocEmailId: string,
 }
 
 interface ProjectDetailsProps {
@@ -53,16 +54,14 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ formData, handleChange }
   const handleClientSelect = (event: React.SyntheticEvent, value: Client | null) => {
     if (value) {
       setSelectedClient(value.clientId);
-      handleChange("clientName", value.clientName);
       handleChange("client", value.clientId);
-      handleChange("clientDBA", value.clientName);
-      handleChange("clientWebsiteLink", value.email);
-      handleChange("clientPocName", value.status);
-      handleChange("clientContactNumber", value.email);
-      handleChange("clientEmailAddress", value.email);
+      handleChange("clientDBA", value.businessName);
+      handleChange("clientWebsiteLink", value.websiteLink);
+      handleChange("clientPocName", value.pocName);
+      handleChange("clientContactNumber", value.pocContactNumber);
+      handleChange("clientEmailAddress", value.pocEmailId);
     } else {
       setSelectedClient(null);
-      handleChange("clientName", "");
       handleChange("clientDBA", "");
       handleChange("clientWebsiteLink", "");
       handleChange("clientPocName", "");

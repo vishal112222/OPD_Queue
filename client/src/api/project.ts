@@ -38,7 +38,7 @@ export const updateProject = async (
     updatedProjectData: Partial<NewProject>
   ) => {
     try {
-      const response = await axiosInstance.put(
+      const response = await axiosInstance.patch(
         `/api/project/updateproject/${projectId}`,
         updatedProjectData,
         { withCredentials: true }

@@ -12,14 +12,13 @@ export interface auditEntity{
 }
 
 export interface NewProject{
-      _id?: string; 
+      // _id?: string; 
       projectName: string;
       description:string;
       currentAuditStage?: string;
       QSA?:string;
       QA?:string;
       client?:string;
-      clientName?:string;
       clientDBA?:string;
       clientWebsiteLink?:string;
       clientPocName?:string;
@@ -29,11 +28,14 @@ export interface NewProject{
       status?: string;
       tenantId?: string;
       isSameEntity?:boolean;
+      message?:string;
       scopingQSTRNR?:string;
+      __v:number;
 }
 
 interface createNewProjectState {
   activeStep: number;
+  ProjectId: string;
   Project: NewProject;
   isLoading: boolean;
   error: string | null;
@@ -42,6 +44,7 @@ interface createNewProjectState {
 // Initial state
 const initialState: createNewProjectState = {
   activeStep: 0,
+  ProjectId:"",
   Project: {
     client: "",
     description: "",
@@ -63,6 +66,7 @@ const initialState: createNewProjectState = {
     QSA: "",
     QA: "",
     scopingQSTRNR: "",
+    __v:0,
   },
   isLoading: false,
   error: null,
@@ -106,9 +110,14 @@ export const updateProjectAsync = createAsyncThunk(
   ) => {
     try {
       console.log("This is the data being added in the updatedProjectData", updatedProjectData);
-
-      // const response = await updateProject(axiosInstance, projectId, updatedProjectData);
-      // return response.data;
+      const cleanUpdate = { ...updatedProjectData };
+      delete cleanUpdate.isSameEntity;
+      delete cleanUpdate.message; 
+      console.log("This is the data being added in the Cleaned Project data", cleanUpdate);
+      
+      const response = await updateProject(axiosInstance, projectId, cleanUpdate);
+      
+      return response.data;
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         return rejectWithValue(
@@ -149,8 +158,10 @@ const createNewProjectSlice = createSlice({
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(submitProject.fulfilled, (state) => {
+      .addCase(submitProject.fulfilled, (state, action) => {
         state.isLoading = false;
+        state.ProjectId = action.payload.projectId;
+        console.log("This is the action payload from submit project fulfilled", action.payload);
       })
       .addCase(submitProject.rejected, (state, action) => {
         state.isLoading = false;

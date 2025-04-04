@@ -39,6 +39,17 @@ export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: Ax
   }
 };
 
+
+export const getScopingQstnr = async (axiosInstance: AxiosInstance) => {
+  try {
+    const response = await axiosInstance.get(`/api/questionnaires/phase/scoping/`, {withCredentials: true});
+    return response.data;
+  }catch(error) {
+    console.error("Error fetching questionnaire:", error);
+    throw error;
+  }
+
+}
 export const createQuestionnaire = async (data: object, axiosInstance: AxiosInstance) => {
   try {
     const response = await axiosInstance.post("/api/questionnaires/createquestionnaire", data,{withCredentials: true});

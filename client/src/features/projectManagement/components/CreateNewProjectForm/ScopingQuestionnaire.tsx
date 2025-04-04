@@ -1,20 +1,55 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import styles from '../../ProjectManagement.module.css'
 import SelectDropdown from '../../../../common/ui/SelectDropdown'
-import { NewProject } from "../../../../redux/createNewProjectSlice";
+import { NewProject } from "../../../../redux/createNewProjectSlice"
+import { getScopingQstnr } from "../../../../api/qstnr"
+import useAxios from "../../../../api/useAxios"
 
 interface ProjectDetailsProps {
   formData: NewProject;
   handleChange: (field: keyof NewProject, value: string) => void;
 }
 
-const ScopingQuestionnaire : React.FC<ProjectDetailsProps> = ({ formData, handleChange }) => {
+interface Questionnaire {
+  _id: string;
+  title: string;
+  isDeleted: boolean;
+  isPublished: boolean;
+}
+
+const ScopingQuestionnaire: React.FC<ProjectDetailsProps> = ({ formData, handleChange }) => {
+  const [questionnaires, setQuestionnaires] = useState<Questionnaire[]>([])
+  const axios = useAxios(); 
+
+  useEffect(() => {
+    const fetchQuestionnaires = async () => {
+      try {
+        const data = await getScopingQstnr(axios)
+        console.log("This is the scoping questionnaire data", data);
+        const filtered = data.filter((q: Questionnaire) => !q.isDeleted)
+        setQuestionnaires(filtered)
+      } catch (err) {
+        console.error("Failed to load scoping questionnaires", err)
+      }
+    }
+
+    fetchQuestionnaires()
+  }, [])
+
+  const options = questionnaires.map(q => ({
+    value: q._id,
+    label: q.title
+  }))
+
   return (
-    <React.Fragment>
-      <div className={styles.teamDetails}>
-      <SelectDropdown options={['Scoping Questionnaire 1', 'Scoping Questionnaire 2']} value={formData.scopingQSTRNR} title="Scoping Questionnaire" onChange={(event) => handleChange("scopingQSTRNR", event.target.value)} />
-      </div>
-    </React.Fragment>
+    <div className={styles.teamDetails}>
+      <SelectDropdown
+        options={options}
+        value={formData.scopingQSTRNR}
+        title="Scoping Questionnaire"
+        onChange={(event) => handleChange("scopingQSTRNR", event.target.value)}
+      />
+    </div>
   )
 }
 

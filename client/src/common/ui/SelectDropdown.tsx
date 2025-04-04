@@ -49,13 +49,16 @@ const CustomMenuItem = styled(MenuItem)({
   },
 });
 
+
+
 interface SelectDropdownProps extends Omit<SelectProps, 'onChange'> {
   isMultiple?: boolean;
   value: string | string[] | undefined; // value can be either a single string or an array
   onChange: (event: any) => void;
-  options: string[];
+  options: string[] | { label: string; value: string }[]; // options can be an array of strings or an array of objects with label and value
   title: string;
 }
+
 
 const SelectDropdown: React.FC<SelectDropdownProps> = ({
   isMultiple,
@@ -86,27 +89,27 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
   };
 
   const renderValue = (selected: unknown): ReactNode => {
-    // If the value is an array, join the selected options with commas
-    if (isMultiple && Array.isArray(selected) && selected.length > 0) {
-      return (
-        <>
-          {title}
-          <span style={{ margin: '0 4px' }}>: </span>
-          <span style={{ fontWeight: 'normal' }}>
-            {selected.join(', ')} {/* Display selected values */}
-          </span>
-        </>
+    const values = isMultiple && Array.isArray(selected) ? selected : [selected];
+  
+    const getLabel = (val: unknown): string => {
+      const match = options.find(opt =>
+        typeof opt === 'string'
+          ? opt === val
+          : opt.value === val
       );
-    }
-    // For a single selection, display only the title and selected value
+      return typeof match === 'string' ? match : match?.label ?? '';
+    };
+  
     return (
-<>
-{title} : {selected}
-
-</>
-    ) 
+      <>
+        {title}
+        <span style={{ margin: '0 4px' }}>: </span>
+        <span style={{ fontWeight: 'normal' }}>
+          {values.map(getLabel).join(', ')}
+        </span>
+      </>
+    );
   };
-
   return (
     <CustomSelect
       multiple={isMultiple} // Dynamically set the multiple prop based on the value type
@@ -117,11 +120,15 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
       renderValue={renderValue}
       {...props}
     >
-      {options.map((option) => (
-        <CustomMenuItem key={option} value={option}>
-          {option}
-        </CustomMenuItem>
-      ))}
+      {options .map((option) => {
+        const optValue = typeof option === 'string' ? option : option.value;
+        const optLabel = typeof option === 'string' ? option : option.label;
+        return (
+          <CustomMenuItem key={optValue} value={optValue}>
+            {optLabel}
+          </CustomMenuItem>
+        );
+      })}
     </CustomSelect>
   );
 };
