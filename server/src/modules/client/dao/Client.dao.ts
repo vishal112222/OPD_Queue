@@ -20,7 +20,6 @@ export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDA
 
   protected modelToDTO(model: Client | null): ClientDTO | null {
     if (!model) return null;
-  
     const clientDTO = new ClientDTO();
     clientDTO.clientName = model.clientName;
     clientDTO.businessName = model.businessName;
@@ -38,7 +37,8 @@ export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDA
     clientDTO.pocName=model.pocName;
     clientDTO.pocContactNumber=model.pocContactNumber;
     clientDTO.updateDtTime=model.updateDtTime
-    clientDTO.createDtTime= model.createDtTime
+    clientDTO.createDtTime= model.createDtTime;
+    clientDTO.auditEntity = model.auditEntity;
     clientDTO.__v = model.__v;
   
     return clientDTO;
@@ -50,7 +50,6 @@ export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDA
   
   protected dtoToModel(dto: Partial<ClientDTO>): Partial<Client> {
     if (!dto) return {};
-  console.log("dto client model checked",dto)
     const clientModel: Partial<Client> = {};
   
     if (dto.clientName !== undefined) clientModel.clientName = dto.clientName;
@@ -66,6 +65,9 @@ export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDA
     if (dto.pocName !== undefined) clientModel.pocName = dto.pocName;
     if (dto.pocContactNumber !== undefined) clientModel.pocContactNumber = dto.pocContactNumber;
     if (dto.companyLogo !== undefined) clientModel.companyLogo = dto.companyLogo;
+    if (dto.auditEntity !== undefined) {
+      clientModel.auditEntity = dto.auditEntity;
+    }
     //if (dto.tenantId !== undefined) clientModel.tenantId = dto.tenantId;
     
   

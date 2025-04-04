@@ -51,16 +51,9 @@ export class ClientController {
   @Get("assessed-entity/:clientId")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getAssessedEntity(@Param("clientId") clientId: string) {
-    return [
-      {
-        pocEmail: "example@example.com",
-        pocName: "John Doe",
-        pocPhoneNumber: "1234567890", // Keep as string if it's not used for calculations
-        assessedEntityname: "Default Entity",
-        assessedDba: "Default DBA",
-        assessedWebsiteLink: "https://www.example.com"
-      }
-    ];
+    const clientData = await this.clientService.getAssessedEntity(clientId);
+    
+    return clientData.auditEntity;
   }
 
 

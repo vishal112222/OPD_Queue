@@ -4,8 +4,10 @@ import {
     IsOptional,
     IsEmail,
     isString,
+    IsObject,
   } from "class-validator";
   import { BaseDTO } from "src/core/dto/base-dto";
+import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
   
   export class ClientDTO extends BaseDTO {
     
@@ -52,5 +54,9 @@ import {
 
     @IsOptional()
     tenantId?: string;
+
+     @IsObject()
+    @IsOptional()
+    auditEntity?: AuditEntity
   }
   

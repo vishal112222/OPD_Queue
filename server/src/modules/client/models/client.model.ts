@@ -1,5 +1,6 @@
 import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
 import { BaseModel, TenantBaseModel } from "src/core/model/base-model";
+import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
 
 @Schema()
 export class Client extends TenantBaseModel {
@@ -41,6 +42,9 @@ export class Client extends TenantBaseModel {
 
     @Prop({ required: true })
     public pocName: string;
+
+   @Prop({type:Object })
+    public auditEntity: AuditEntity;
 }
 
 export type ClientDocument = Client & Document;

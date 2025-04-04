@@ -18,6 +18,7 @@ import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCre
 import { ClientDTO } from "src/modules/client/dto/client.dto";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { CreateQuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
+import { updateClientDTO } from "src/modules/client/dto/updateClient.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -62,16 +63,21 @@ export class ProjectService extends BaseService {
     }
   
     if(projectData.auditEntity){
-      // const data: ClientDTO = {
-      //   clientName: projectData.auditEntity.pocName,
-      //   location: "Deafult",
-      //   email: projectData.auditEntity.pocEmail,
-      //   address: "Deafult",
-      //   status: UserStatus.Active,
-      //   createdBy: "system"
-      // };
+      const projectDataClient = await this.projectDao.findById(id);
       
-      // await this.clientService.createClient(data)
+      const data: updateClientDTO = {
+        auditEntity: {
+        pocEmail: projectData.auditEntity.pocEmail,
+        pocName: projectData.auditEntity.assessedWebsiteLink,
+        pocPhoneNumber: projectData.auditEntity.pocPhoneNumber,
+        assessedEntityname: projectData.auditEntity.assessedEntityname,
+        assessedDba: projectData.auditEntity.assessedDba,
+        assessedWebsiteLink:projectData.auditEntity.assessedWebsiteLink
+      },
+      __v: 0
+    };
+    
+    await this.clientService.updateClient((projectDataClient.clientInfo as any)?.clientId, data)
     }
    await this.projectDao.update(id, projectData);
    return {message: "Project details updated successfully"}

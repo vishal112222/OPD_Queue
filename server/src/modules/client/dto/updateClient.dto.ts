@@ -5,8 +5,10 @@ import {
     IsEmail,
     IsNumber,
     IsDefined,
+    IsObject,
   } from "class-validator";
   import { BaseDTO } from "src/core/dto/base-dto";
+import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
   
   export class updateClientDTO extends BaseDTO {
 
@@ -16,56 +18,60 @@ import {
 
     @IsString()
     @IsOptional()
-    clientName: string;
+    clientName?: string;
    
     @IsOptional()
-    status:string
+    status?:string
   
     @IsString()
     @IsOptional()
-    businessName: string;
+    businessName?: string;
   
     @IsString()
     @IsEmail()
     @IsOptional()
-    pocEmailId: string;
+    pocEmailId?: string;
   
     @IsString()
     @IsOptional()
-    demography: string;
+    demography?: string;
   
     @IsString()
     @IsOptional()
-    industry: string;
+    industry?: string;
   
     @IsString()
     @IsOptional()
-    businessEntity: string;
+    businessEntity?: string;
   
     @IsString()
     @IsOptional()
-    entitySize: string;
+    entitySize?: string;
   
     @IsString()
     @IsOptional()
-    websiteLink: string;
+    websiteLink?: string;
   
     @IsOptional()
     companyLogo?: string;
     
     @IsString()
     @IsOptional()
-    pocName: string;
+    pocName?: string;
 
     @IsString()
     @IsOptional()
-    pocContactNumber: string;
+    pocContactNumber?: string;
 
     @IsOptional()
-    tenantId: string;
+    tenantId?: string;
 
     @IsNumber()
     @IsDefined()
     __v:number;
+
+    @IsObject()
+    @IsOptional()
+    auditEntity?: AuditEntity
   }
   
