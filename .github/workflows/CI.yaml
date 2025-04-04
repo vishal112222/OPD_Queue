@@ -255,6 +255,12 @@ jobs:
           fi
           
           echo "${{ env.ACTIVITY_SUBTITLE }}"
+
+      - name: Download Trivy Report
+        uses: actions/download-artifact@v4
+        with:
+          name: TRIVY-CODE-SCAN-REPORT  
+          path: ./  
   
       # - name: Store Commit ID and Author
       #   run: |
@@ -306,17 +312,18 @@ jobs:
         run: |
           curl -H "Content-Type: application/json" -d @teams_payload.json ${{ secrets.TEAMS_WEBHOOK_URL }}
           
-      # - name: Send Notification
-      #   uses: cinotify/github-action@main
-      #   with:
-      #     to: 'nitin.trainee@panaceainfosec.com'
-      #     subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
-      #     body: |
-      #         <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
-      #         <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
-      #         <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
-      #     type: 'text/html'
-      #     attachment: ${{ env.ATTACHMENTS }}
+      - name: Send Notification
+        uses: cinotify/github-action@main
+        with:
+          # to: 'nitin.trainee@panaceainfosec.com,ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
+          to: 'nitin.trainee@panaceainfosec.com'
+          subject: ${{ needs.build.result == 'success' && '✅ Build Successful - Main Branch' || '❌ Build Failed - Main Branch' }}
+          body: |
+              <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
+              <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
+              <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
+          type: 'text/html'
+          attachment: './trivy_report.json' 
      
 
 
