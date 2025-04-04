@@ -62,17 +62,16 @@ export class ProjectService extends BaseService {
     }
   
     if(projectData.auditEntity){
-      const data: ClientDTO = {
-        clientName: projectData.auditEntity.pocName,
-        onboardDate: new Date(),
-        location: "Deafult",
-        email: projectData.auditEntity.pocEmail,
-        address: "Deafult",
-        status: UserStatus.Active,
-        createdBy: "system"
-      };
+      // const data: ClientDTO = {
+      //   clientName: projectData.auditEntity.pocName,
+      //   location: "Deafult",
+      //   email: projectData.auditEntity.pocEmail,
+      //   address: "Deafult",
+      //   status: UserStatus.Active,
+      //   createdBy: "system"
+      // };
       
-      await this.clientService.createClient(data)
+      // await this.clientService.createClient(data)
     }
    await this.projectDao.update(id, projectData);
    return {message: "Project details updated successfully"}
