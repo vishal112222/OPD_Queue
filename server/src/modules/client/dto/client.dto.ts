@@ -51,6 +51,6 @@ import {
     pocContactNumber: string;
 
     @IsOptional()
-    tenantId: string;
+    tenantId?: string;
   }
   
