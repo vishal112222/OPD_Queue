@@ -62,4 +62,9 @@ export class ClientService extends BaseService implements ClientServiceInterface
     return await this.clientDao.findById(id);
   }
 
+  async getAssessedEntity(id:string)
+  {
+    return await this.clientDao.findById(id);
+  }
+
 }
