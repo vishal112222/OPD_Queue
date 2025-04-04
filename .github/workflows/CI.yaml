@@ -2,12 +2,12 @@ name: Continuous Integration
 
 on:
   workflow_dispatch:
-  # pull_request:
-  #   branches:
-  #      - main
-  push:
+  pull_request:
     branches:
-      - CICD
+       - main
+  # push:
+  #   branches:
+  #     - CICD
 
 # concurrency:
 #   group: main-branch
