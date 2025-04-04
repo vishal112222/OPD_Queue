@@ -48,7 +48,7 @@ const ProjectManagementListView: React.FC = () => {
       key: "QSA",
       header: "QSA",
       render: (_: number, row: Project) => (
-        <div className={styles.name}>{row.QSAInfo.name}</div>
+        <div className={styles.name}>{row.QSAInfo?.name}</div>
       ),
     },
     {
@@ -56,8 +56,8 @@ const ProjectManagementListView: React.FC = () => {
       header: "QSA Assigned date",
       render: (_: number, row: Project) => (
         <div className={styles.name}>
-          {row.QSAInfo.createDtTime
-            ? row.QSAInfo.createDtTime.split("T")[0]
+          {row.QSAInfo?.createDtTime
+            ? row.QSAInfo?.createDtTime.split("T")[0]
             : ""}
         </div>
       ),
@@ -67,7 +67,7 @@ const ProjectManagementListView: React.FC = () => {
       header: "Last Updated",
       render: (_: number, row: Project) => (
         <div className={styles.name}>
-          {row.QSAInfo.updateDtTime ? row.QSAInfo.updateDtTime.split("T")[0] : ""}
+          {row.QSAInfo?.updateDtTime ? row.QSAInfo?.updateDtTime.split("T")[0] : ""}
         </div>
       ),
       

@@ -30,7 +30,6 @@ export const useCreateNewProject = () => {
     // if (!Project._id) return;
     await dispatch(
       updateProjectAsync({
-        projectId:  "67ee30da0ac433c97f9c5a8e",
         updatedProjectData: Project,
         axiosInstance,
       })
@@ -43,7 +42,6 @@ export const useCreateNewProject = () => {
     // if (!Project._id) return;
     const resultAction = await dispatch(
       updateProjectAsync({
-        projectId: "67ee30da0ac433c97f9c5a8e",
         updatedProjectData: Project,
         axiosInstance,
       })

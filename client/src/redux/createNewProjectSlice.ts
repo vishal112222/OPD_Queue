@@ -102,21 +102,25 @@ export const updateProjectAsync = createAsyncThunk(
   "createNewProject/updateProject",
   async (
     {
-      projectId,
       updatedProjectData,
       axiosInstance,
-    }: { projectId: string; updatedProjectData: Partial<NewProject>; axiosInstance: AxiosInstance },
-    { rejectWithValue }
+    }: { updatedProjectData: Partial<NewProject>; axiosInstance: AxiosInstance },
+    { getState, rejectWithValue }
   ) => {
     try {
+      const state = getState() as { createNewProject: createNewProjectState };
+      const projectId = state.createNewProject.ProjectId;
+
       console.log("This is the data being added in the updatedProjectData", updatedProjectData);
+      
       const cleanUpdate = { ...updatedProjectData };
       delete cleanUpdate.isSameEntity;
-      delete cleanUpdate.message; 
+      delete cleanUpdate.message;
+
       console.log("This is the data being added in the Cleaned Project data", cleanUpdate);
       
       const response = await updateProject(axiosInstance, projectId, cleanUpdate);
-      
+
       return response.data;
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
@@ -128,7 +132,6 @@ export const updateProjectAsync = createAsyncThunk(
     }
   }
 );
-
 
 // Slice definition
 const createNewProjectSlice = createSlice({
