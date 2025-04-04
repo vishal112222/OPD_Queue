@@ -256,11 +256,6 @@ jobs:
           
           echo "${{ env.ACTIVITY_SUBTITLE }}"
 
-      - name: Download Trivy Report
-        uses: actions/download-artifact@v4
-        with:
-          name: TRIVY-CODE-SCAN-REPORT  
-          path: ./  
   
       - name: Generate Microsoft Teams Notification JSON
         run: |
@@ -300,7 +295,7 @@ jobs:
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
-          attachment: './trivy_report.json' 
+          # attachment:  
      
 
 
