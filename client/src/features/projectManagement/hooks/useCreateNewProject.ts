@@ -7,6 +7,7 @@ import {
 } from "../../../redux/createNewProjectSlice";
 import useAxios from "../../../api/useAxios";
 
+
 export const useCreateNewProject = () => {
   const dispatch = useAppDispatch();
   const axiosInstance = useAxios();
@@ -16,8 +17,14 @@ export const useCreateNewProject = () => {
     (state) => state.createNewProject
   );
 
+ 
   // Function to create a new project (Only when activeStep === 0)
   const handleCreateProject = async () => { 
+
+    if ( !Project.projectName || !Project.description) {  // Example validation
+      alert("Project data is incomplete!");
+      return;
+    }
     const resultAction = await dispatch(submitProject({ Project, axiosInstance }));
     if (submitProject.fulfilled.match(resultAction)) {
       dispatch(nextStep());
