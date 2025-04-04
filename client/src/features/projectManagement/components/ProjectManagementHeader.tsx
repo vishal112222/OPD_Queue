@@ -4,7 +4,6 @@ import PrimaryButton from '../../../common/ui/PrimaryButton'
 import SearchBar from '../../../common/ui/SearchBar'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '../../../redux/store'
-import EditProject from './EditProject'
 import { setSearchFilter } from '../../../redux/projectManagementSlice'
 import { NavLink } from 'react-router-dom'
 
@@ -33,9 +32,6 @@ const ProjectManagementHeader = () => {
                     />
                 </div>
             </div>
-            {/* <EditProject />  */}
-            <EditProject />
-            {/* Add the modal */}
         </div>
   )
 }

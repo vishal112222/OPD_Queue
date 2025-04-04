@@ -24,8 +24,6 @@ import createDeviceReducer from "./createDeviceSlice";
 import salesScopingReducer from "./salesScopingSlice";
 import projectmodalReducer from "./DeleteProjectModalSlice";
 import projectManagementReducer from "./projectManagementSlice";
-import editProjectReducer from "./EditProjectSlice";
-import newProjectModalReducer from "./AddNewProjectSlice";
 import assessmentReducer from "./assessmentSlice";
 import createNewProjectReducer from "./createNewProjectSlice";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
@@ -67,8 +65,6 @@ const rootReducer = combineReducers({
   device: createDeviceReducer,
   projectDeleteModal: projectmodalReducer,
   projectManagement: projectManagementReducer,
-  editProject: editProjectReducer,
-  addProjectmodal: newProjectModalReducer,
   createNewProject: createNewProjectReducer,
 });
 

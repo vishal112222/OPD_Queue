@@ -2,7 +2,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../redux/store";
 import { Project, selectFilteredProjects, setEditingProject } from "../../../redux/projectManagementSlice";
 import { useState } from "react";
-import { openEditProjectModal } from "../../../redux/EditProjectSlice";
 import { openDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import useAxios from "../../../api/useAxios";
 
@@ -12,7 +11,7 @@ export const useProjectManagementTable = () => {
     const filteredProjects = useSelector(selectFilteredProjects);
     const currentPage = useSelector((state: RootState) => state.projectManagement.currentPage);
     const rowsPerPage = useSelector((state: RootState) => state.projectManagement.rowsPerPage);
-      const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+      const [selectedProject, setSelectedProject] = useState<Project>();
         const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const isDeleteModalOpen = useSelector(
     (state: RootState) => state.projectDeleteModal.isDeleteModalOpen
@@ -23,9 +22,7 @@ export const useProjectManagementTable = () => {
     const error = useSelector(
     (state: RootState) => state.projectManagement.error
   );
-    const [selectedProjectId, setSelectedProjectId] = useState<string | undefined | null>(
-    null
-  );
+    const [selectedProjectId, setSelectedProjectId] = useState<string>("");
     const totalPages = Math.ceil(filteredProjects.length / rowsPerPage);
 
     const currentPageData = filteredProjects.slice(
@@ -42,23 +39,21 @@ export const useProjectManagementTable = () => {
     
       const handleMenuClose = () => {
         setAnchorEl(null);
-        setSelectedProject(null);
+        setSelectedProject({} as Project);
       };
     const handleEditClient = (project: Project) => {
         dispatch(setEditingProject(project));
-        dispatch(openEditProjectModal());
       };
 
 
       const handleEditProject = () => {
         if (selectedProject) {
           dispatch(setEditingProject(selectedProject));
-          dispatch(openEditProjectModal());
         }
         handleMenuClose();
       };
     
-  const handleDeleteProject = (projectId: string | undefined) => {
+  const handleDeleteProject = (projectId: string) => {
     setSelectedProjectId(projectId);
     dispatch(openDeleteModal(true));
   };
