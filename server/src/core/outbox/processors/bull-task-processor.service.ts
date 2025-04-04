@@ -4,13 +4,13 @@ import { Job } from 'bull';
 import { OutboxMessageDAO } from '../daos/outbox-message.dao';
 import { LoggerService } from '../../logger/services/logger.service';
 import { UserContext } from '../../contexts/user.context';
-import { BullService } from '../../queue/services/bull.service';
+//import { BullService } from '../../queue/services/bull.service';
 
 @Processor('bull-task-processor')
 export class BullTaskProcessorService {
   constructor(
     private readonly outboxMessageDAO: OutboxMessageDAO,
-    private readonly bullService: BullService,
+    //private readonly bullService: BullService,
     private readonly logger: LoggerService
   ) {}
   
@@ -55,18 +55,19 @@ export class BullTaskProcessorService {
       const taskData = { ...data, _idempotencyKey: idempotencyKey };
       
       // Check if job already exists with this idempotency key
-      const existingJobs = await this.bullService.findJobsByIdempotencyKey(queue, idempotencyKey);
-      if (existingJobs.length > 0) {
-        await this.outboxMessageDAO.markAsCompleted(messageId, { alreadyQueued: true, jobId: existingJobs[0].id });
-        return { alreadyQueued: true, jobId: existingJobs[0].id };
-      }
+      //const existingJobs = await this.bullService.findJobsByIdempotencyKey(queue, idempotencyKey);
+      // if (existingJobs.length > 0) {
+      //   await this.outboxMessageDAO.markAsCompleted(messageId, { alreadyQueued: true, jobId: existingJobs[0].id });
+      //   return { alreadyQueued: true, jobId: existingJobs[0].id };
+      // }
       
       // Add to Bull queue
-      const bullJob = await this.bullService.addJob(queue, name, taskData, options);
+      // const bullJob = await this.bullService.addJob(queue, name, taskData, options);
       
-      // Mark as completed
-      const result = { jobId: bullJob.id, queue, name };
-      await this.outboxMessageDAO.markAsCompleted(messageId, result);
+      // // Mark as completed
+      //const result = { jobId: bullJob.id, queue, name };
+       const result = { jobId: 1234, queue, name };
+      // await this.outboxMessageDAO.markAsCompleted(messageId, result);
       
       return result;
     } catch (error) {

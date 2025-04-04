@@ -106,7 +106,7 @@ export class LoggerService implements NestLoggerService {
       LoggerService.instance = this;
     }
     return LoggerService.instance;
-  }
+  }  
 
   /**
    * Initialize Winston logger with appropriate transports and formats
@@ -254,11 +254,11 @@ export class LoggerService implements NestLoggerService {
    * Get a configuration value
    */
   private getConfigValue(key: string, defaultValue?: any): any {
-    if (this.configService) {
+    if (this.configService && typeof this.configService.get === 'function') {
       return this.configService.get(key, defaultValue);
     }
     return defaultValue;
-  }
+  }  
 
   /**
    * Get a contextual logger for the specified context

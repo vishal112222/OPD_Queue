@@ -16,6 +16,7 @@ import { TenantDAO } from "./dao/tenant.dao";
 import { UserService } from "../user/services/user.service";
 import { OtpService } from "../otp/service/otp.service";
 import { UserContextService } from "src/core/service/user-context.service";
+import { OutboxModule } from "src/core/outbox/outbox.module";
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { UserContextService } from "src/core/service/user-context.service";
     }),
     DatabaseModule,
     PasswordHashingModule,
+    OutboxModule,
   ],
   controllers: [AuthController],
   providers: [
@@ -56,6 +58,7 @@ import { UserContextService } from "src/core/service/user-context.service";
     PermissionsGuard,
     JwtModule,
     UserContextService,
+    
   ],
 })
 export class AuthModule {}

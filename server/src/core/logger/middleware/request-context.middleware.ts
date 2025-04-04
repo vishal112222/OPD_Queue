@@ -30,12 +30,15 @@ export class RequestContextMiddleware implements NestMiddleware {
       ip: req.ip,
       userAgent: req.headers['user-agent']
     });
-    
+
     // Add response hook to log completion
     res.on('finish', () => {
       const duration = Date.now() - req['startTime'];
-      res.setHeader('x-response-time', `${duration}ms`);
-      
+
+      if (!res.headersSent) {
+        res.setHeader('x-response-time', `${duration}ms`);
+      }
+
       // Log request completion
       this.logger.debug(`Request completed: ${req.method} ${req.url} [${res.statusCode}] ${duration}ms`, {
         method: req.method,
@@ -45,7 +48,7 @@ export class RequestContextMiddleware implements NestMiddleware {
         requestId: req.headers['x-request-id']
       });
     });
-    
+
     next();
   }
 }

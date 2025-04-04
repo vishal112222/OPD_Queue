@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { SharedBaseModel } from 'src/core/model/base-model';
+import { SharedBaseModel, TenantBaseModel } from 'src/core/model/base-model';
 
 
 export enum OutboxMessageType {
@@ -18,7 +18,7 @@ export enum OutboxMessageStatus {
 }
 
 @Schema()
-export class OutboxMessage extends SharedBaseModel {
+export class OutboxMessage extends TenantBaseModel {
   @Prop({ required: true, enum: OutboxMessageType })
   type: OutboxMessageType;
 

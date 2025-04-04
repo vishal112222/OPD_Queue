@@ -2,8 +2,8 @@ import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import * as nodemailer from "nodemailer";
 
 @Injectable()
-export class MailService {
-  private transporter;
+export class EmailService {
+  private transporter: { sendMail: (arg0: { from: string; to: string; subject: string; text: string; }) => any; };
 
   constructor() {
     this.transporter = nodemailer.createTransport({
@@ -48,5 +48,30 @@ export class MailService {
     } catch (error) {
       throw new InternalServerErrorException("Could not send OTP email");
     }
+  }
+
+  async checkIdempotencyKey(key: string)
+  {
+      return true;
+  }
+
+  async sendTemplateEmail(
+    template: string,
+    to: string,
+    body: Record<string, any>,
+    options: Record<string, any>
+  ): Promise<{ success: boolean; message: string }> {
+    console.log("Sending template email:", { template, to, body, options });
+    return { success: true, message: "Template email sent successfully" };
+  }
+
+  async sendEmail(
+    to: string,
+    subject: string,
+    body: string,
+    options: Record<string, any>
+  ): Promise<{ success: boolean; message: string }> {
+    console.log("Sending regular email:", { to, subject, body, options });
+    return { success: true, message: "Email sent successfully" };
   }
 }

@@ -17,10 +17,10 @@ import { DistributedLockService } from '../service/distributed-lock.service';
 
 // Import required services from other modules
 import { LoggerModule } from '../logger/logger.module';
-import { EmailModule } from '../email/email.module';
-import { StorageModule } from '../storage/storage.module';
-import { MessagingModule } from '../messaging/messaging.module';
-import { QueueModule } from '../queue/queue.module';
+import { EmailModule } from '../../modules/email/mail.module';
+// import { StorageModule } from '../storage/storage.module';
+// import { MessagingModule } from '../messaging/messaging.module';
+// import { QueueModule } from '../queue/queue.module';
 
 @Module({
   imports: [
@@ -40,8 +40,8 @@ import { QueueModule } from '../queue/queue.module';
           password: configService.get('REDIS_PASSWORD', ''),
           db: configService.get<number>('REDIS_DB', 0),
           // High availability settings
-          enableReadyCheck: true,
-          maxRetriesPerRequest: 3,
+          //enableReadyCheck: true,
+         // maxRetriesPerRequest: 3,
           connectTimeout: 10000,
           // TLS configuration if needed
           tls: configService.get('REDIS_USE_TLS') === 'true' ? {
@@ -99,9 +99,9 @@ import { QueueModule } from '../queue/queue.module';
     // Import required modules
     LoggerModule,
     EmailModule,
-    StorageModule,
-    QueueModule,
-    MessagingModule
+    // StorageModule,
+    // QueueModule,
+    // MessagingModule
   ],
   
   // Register service providers
@@ -119,7 +119,8 @@ import { QueueModule } from '../queue/queue.module';
   
   // Export services for use in other modules
   exports: [
-    OutboxService
+    OutboxService,
+    OutboxMessageDAO
   ]
 })
 export class OutboxModule {}

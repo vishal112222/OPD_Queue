@@ -16,6 +16,7 @@ import { UserStatus } from "src/modules/authentication/Constant";
 import { RoleDTO } from "src/core/dto/Role.dto";
 import { addUserDTO } from "../dtos/addUser.dto";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
+import { OutboxService } from "src/core/outbox/services/outbox.service";
 
 
 @Injectable()
@@ -24,7 +25,8 @@ export class UserService extends BaseService implements UserServiceInterface {
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.USER_DAO) private readonly userDAO: IUserDAO,
     private readonly passwordHashingService: PasswordHashingService,
-    private readonly roleService: RoleService
+    private readonly roleService: RoleService,
+    private readonly outBoxService: OutboxService
   ) {
     super(connection);
   }
@@ -119,7 +121,21 @@ export class UserService extends BaseService implements UserServiceInterface {
         user.roles = roleNames.map((role) => role.name);
       }
     }
-  
+    const dummyEmailData = {
+      to: ["test@example.com", "user@example.com"],
+      subject: "Welcome to Our Service",
+      body: "Hello, this is a test email body.",
+      options: { cc: ["cc@example.com"], bcc: ["bcc@example.com"], attachments: [] },
+      priority: 1,
+      correlationId: "12345-abcde",
+    };
+    const dataResultOutBox = await this.outBoxService.addEmailMessage(dummyEmailData.to,
+      dummyEmailData.subject,
+      dummyEmailData.body,
+      dummyEmailData.options,
+      dummyEmailData.priority,
+      dummyEmailData.correlationId);
+      console.log("dataResultOutBox",dataResultOutBox)
     return users;
   }
 

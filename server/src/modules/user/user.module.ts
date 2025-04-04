@@ -9,10 +9,14 @@ import { PasswordHashingService } from "../authentication/services/password-hasi
 import { RoleService } from "src/core/service/role.service";
 import { RoleDAO } from "src/core/dao/role.dao";
 import { AuthModule } from "../authentication/AuthModule";
+import { OutboxService } from "src/core/outbox/services/outbox.service";
+import { OutboxMessageDAO } from "src/core/outbox/daos/outbox-message.dao";
+import { OutboxModule } from "src/core/outbox/outbox.module";
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
-    AuthModule
+    AuthModule,
+    OutboxModule
   ],
   controllers: [UsersController],
   providers: [
@@ -26,7 +30,8 @@ import { AuthModule } from "../authentication/AuthModule";
       useClass: RoleDAO,
     },
     PasswordHashingService,
-    RoleService
+    RoleService,
+    OutboxService
   ],
   exports: [UserService],
 })

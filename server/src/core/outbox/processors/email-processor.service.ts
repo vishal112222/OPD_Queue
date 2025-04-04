@@ -4,7 +4,7 @@ import { Job } from "bull";
 import { OutboxMessageDAO } from "../daos/outbox-message.dao";
 import { LoggerService } from "../../logger/services/logger.service";
 import { UserContext } from "../../contexts/user.context";
-import { EmailService } from "../../email/services/email.service";
+import { EmailService } from "../../../modules/email/mail.service";
 import { createHash } from "crypto";
 import { OutboxMessageStatus } from "../model/outbox-message.schema";
 

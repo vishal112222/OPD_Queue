@@ -1,25 +1,24 @@
-import { ForbiddenException, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { OutboxMessageDTO } from "../dtos/outbox-message.dto";
-import { QueryOptions } from "../../database/query-options.interface";
-import { SharedDAO } from "src/core/dao/base-shared.dao";
 import {
   OutboxMessage,
   OutboxMessageDocument,
   OutboxMessageStatus,
 } from "../model/outbox-message.schema";
+import { TenantDAO } from "src/core/dao/base-tenant.dao";
 
 @Injectable()
-export class OutboxMessageDAO extends SharedDAO<
+export class OutboxMessageDAO extends TenantDAO<
   OutboxMessageDocument,
   OutboxMessageDTO
 > {
   protected isTenantEntity(): boolean {
-    return false;
+    return true;
   }
   protected isSharedEntity(): boolean {
-    return true;
+    return false;
   }
   protected isSystemEntity(): boolean {
     return false;
