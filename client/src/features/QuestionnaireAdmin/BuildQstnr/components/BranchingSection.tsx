@@ -182,11 +182,29 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
     } else {
       addRule(event);
     }
+    // Reset all form fields
     setAdditionalConditions([]);
     dispatch(setSelectedOperator(""));
     dispatch(setSelectedValues([]));
     dispatch(setSelectedNextQuestion(""));
     dispatch(setSelectedOperation(""));
+  };
+
+  const handleAddRule = () => {
+    // Reset all form fields when starting to add a new rule
+    setEditingRuleIndex(null);
+    setAdditionalConditions([]);
+    dispatch(setSelectedOperator(""));
+    dispatch(setSelectedValues([]));
+    dispatch(setSelectedNextQuestion(""));
+    dispatch(setSelectedOperation(""));
+  };
+
+  const handlePublishAndClose = () => {
+    // Call the original handlePublish from useBuildQstnr
+    handlePublish();
+    // Close the branching section
+    onClose();
   };
 
   return (
@@ -236,7 +254,7 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
 
         <Box sx={{ p: 2 }}>
           <Accordion sx={{ m: 2, borderRadius: "20px" }}>
-            <AccordionSummary expandIcon={<ExpandMore />}>
+            <AccordionSummary expandIcon={<ExpandMore />} onClick={handleAddRule}>
               <Typography variant="h4">
                 {editingRuleIndex !== null ? "Edit Rule" : "Add New Rule"}
               </Typography>
@@ -703,7 +721,7 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
               <PrimaryButton
                 children="Publish"
                 className={styles.rulePublishbtn}
-                onClick={handlePublish}
+                onClick={handlePublishAndClose}
               />
             </Box>
           </Box>
