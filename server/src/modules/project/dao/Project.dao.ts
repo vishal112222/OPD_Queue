@@ -43,7 +43,7 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.clientPocName = model.clientPocName;
     projectDTO.clientContactNumber = model.clientContactNumber;
     projectDTO.clientEmailAddress = model.clientEmailAddress;
-  
+    projectDTO.updateDtTime = model.updateDtTime; 
     return projectDTO;
   }
   

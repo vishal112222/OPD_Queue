@@ -66,7 +66,7 @@ const ProjectManagementListView: React.FC = () => {
       header: "Last Updated",
       render: (_: number, row: Project) => (
         <div className={styles.name}>
-          {row.QSAInfo?.updateDtTime ? row.QSAInfo?.updateDtTime.split("T")[0] : ""}
+          {row.updateDtTime ? row.updateDtTime.split("T")[0] : ""}
         </div>
       ),
       
