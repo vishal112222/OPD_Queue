@@ -106,4 +106,10 @@ x
       questionairId
     );
   }
+
+  @Permissions("MyProjects")
+  @Get("my-projects/:qsaid")
+  async getQSAProjects( @Param("qsaid") qsaId: string) {
+    return await this.projectService.getQSAProjects(qsaId)
+  }
 }

@@ -27,7 +27,7 @@ export class ClientService extends BaseService implements ClientServiceInterface
   }
   const response =  await this.clientDao.create(clientData);
 
-  return {message: "Client Created Succesfullt", client: response}
+  return {message: "Client Created Succesfully", client: response}
   }
 
   async updateClient(id: string,clientData: updateClientDTO) {
