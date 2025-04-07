@@ -13,7 +13,7 @@ export const useCreateNewProject = () => {
   const axiosInstance = useAxios();
   const navigate = useNavigate();
   
-  const { activeStep, Project, isLoading, error, ProjectId } = useAppSelector(
+  const { activeStep, Project, isLoading, error, ProjectId, formType} = useAppSelector(
     (state) => state.createNewProject
   );
 
@@ -31,7 +31,8 @@ export const useCreateNewProject = () => {
          dispatch(nextStep());
        }
      }else{
-      dispatch(nextStep()); 
+      console.log("This is the Projectdata", Project);
+      handleUpdateProject();
      }
   };
 
@@ -69,5 +70,6 @@ export const useCreateNewProject = () => {
     handleCreateProject,
     handleUpdateProject,
     handleSubmit,
+    formType,
   };
 };

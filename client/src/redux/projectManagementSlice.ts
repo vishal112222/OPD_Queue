@@ -32,17 +32,30 @@ export interface QA{
     status?:string;
 
 }
+
+interface SelectedClient {
+    clientId?:string;
+    clientName?:string;
+    businessName?:string;
+    pocEmailId?:string;
+    pocContactNumber?:string;
+    pocName?:string;
+    websiteLink?:string;
+}
+
 export interface Project {
+    clientInfo?:SelectedClient;
     _id?: string; 
     projectName: string;
     description?:string;
     currentAuditStage?: string;
     QSAInfo:QSA;
+    QAInfo?:QA;
     updateDtTime: string;
     status?: string;
     tenantId?: string;
     auditEntity?: auditEntity;
-
+    client?:string;
 }
 
 interface ProjectFilter {

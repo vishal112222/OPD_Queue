@@ -12,6 +12,7 @@ export interface auditEntity{
 }
 
 export interface SelectedClient{
+  clientId?:string;
   clientName?:string;
   clientDBA?:string;
   clientEmailAddress?:string;
@@ -28,11 +29,6 @@ export interface NewProject{
       QSA?:string;
       QA?:string;
       client?:string;
-      clientDBA?:string;
-      clientWebsiteLink?:string;
-      clientPocName?:string;
-      clientContactNumber?:string;
-      clientEmailAddress?:string;
       auditEntity?: auditEntity;
       status?: string;
       tenantId?: string;
@@ -49,6 +45,7 @@ interface createNewProjectState {
   isLoading: boolean;
   error: string | null;
   client?: SelectedClient;
+  formType?:string;
 }
 
 // Initial state
@@ -70,6 +67,7 @@ const initialState: createNewProjectState = {
     clientPocName: "",
     clientWebsiteLink: "",
   },
+  formType:"add",
 };
 
 // Async thunk for submitting form data
@@ -138,6 +136,9 @@ const createNewProjectSlice = createSlice({
   name: "createNewProject",
   initialState,
   reducers: {
+    setFormType: (state, action: PayloadAction<string>) => {
+      state.formType = action.payload;
+    },
     updateFormField: <K extends keyof NewProject>(
       state: createNewProjectState,
       action: PayloadAction<{ field: K; value: NewProject[K] }>
@@ -149,6 +150,9 @@ const createNewProjectSlice = createSlice({
       action: PayloadAction<SelectedClient>
     ) => {
       state.client = { ...action.payload };
+    },
+    setProjectId: (state, action: PayloadAction<string>) => {
+      state.ProjectId = action.payload;
     },
     nextStep: (state) => {
       if (state.activeStep < 4) state.activeStep += 1;
@@ -202,6 +206,6 @@ const createNewProjectSlice = createSlice({
   },
 });
 
-export const { updateFormField, nextStep, prevStep, setStep, resetProject, updateSelectedClient } =
+export const { updateFormField, nextStep, prevStep, setStep, resetProject, updateSelectedClient, setProjectId, setFormType } =
   createNewProjectSlice.actions;
 export default createNewProjectSlice.reducer;
