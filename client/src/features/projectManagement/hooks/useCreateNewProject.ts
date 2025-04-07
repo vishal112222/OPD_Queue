@@ -13,21 +13,26 @@ export const useCreateNewProject = () => {
   const axiosInstance = useAxios();
   const navigate = useNavigate();
   
-  const { activeStep, Project, isLoading, error } = useAppSelector(
+  const { activeStep, Project, isLoading, error, ProjectId } = useAppSelector(
     (state) => state.createNewProject
   );
 
  
   // Function to create a new project (Only when activeStep === 0)
   const handleCreateProject = async () => { 
+
     if ( !Project.projectName || !Project.description) {  
       alert("Project data is incomplete!");
       return;
     }
-    const resultAction = await dispatch(submitProject({ Project, axiosInstance }));
-    if (submitProject.fulfilled.match(resultAction)) {
-      dispatch(nextStep());
-    }
+     if(!ProjectId){
+       const resultAction = await dispatch(submitProject({ Project, axiosInstance }));
+       if (submitProject.fulfilled.match(resultAction)) {
+         dispatch(nextStep());
+       }
+     }else{
+      dispatch(nextStep()); 
+     }
   };
 
 
