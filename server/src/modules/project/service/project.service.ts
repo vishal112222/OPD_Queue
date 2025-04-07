@@ -234,4 +234,9 @@ export class ProjectService extends BaseService {
     return {success: true,message: "Successfully Questionair Added."}
   }
 
+  async getQSAProjects(qsaId:string){
+    const filter = { 'QA.id': qsaId };
+   return this.projectDao.find(filter);
+  }
+
 }
