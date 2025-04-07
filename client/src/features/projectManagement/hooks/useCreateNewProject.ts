@@ -20,8 +20,7 @@ export const useCreateNewProject = () => {
  
   // Function to create a new project (Only when activeStep === 0)
   const handleCreateProject = async () => { 
-
-    if ( !Project.projectName || !Project.description) {  // Example validation
+    if ( !Project.projectName || !Project.description) {  
       alert("Project data is incomplete!");
       return;
     }
@@ -31,10 +30,9 @@ export const useCreateNewProject = () => {
     }
   };
 
-  // Function to update an existing project (Used for activeStep > 0)
+
   const handleUpdateProject = async () => {
 
-    // if (!Project._id) return;
     await dispatch(
       updateProjectAsync({
         updatedProjectData: Project,
@@ -44,9 +42,7 @@ export const useCreateNewProject = () => {
     dispatch(nextStep());
   };
 
-  // Function to handle final submission
   const handleSubmit = async () => {
-    // if (!Project._id) return;
     const resultAction = await dispatch(
       updateProjectAsync({
         updatedProjectData: Project,

@@ -30,7 +30,7 @@ const ProjectManagementListView: React.FC = () => {
 
   useEffect(() => {
     dispatch(fetchProjects(axiosInstance));
-  }, [dispatch]);
+  }, []);
 
   const columns = [
     {
@@ -71,7 +71,6 @@ const ProjectManagementListView: React.FC = () => {
       ),
       
     },
-    // { key: "auditEntity", header: "AE POC"},
     {
       key: "status",
       header: "Status",
