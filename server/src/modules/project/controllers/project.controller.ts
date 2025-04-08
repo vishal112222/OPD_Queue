@@ -112,4 +112,10 @@ x
   async getQSAProjects( @Param("qsaid") qsaId: string) {
     return await this.projectService.getQSAProjects(qsaId)
   }
+
+  @Permissions("MyProjects")
+  @Get("my-projects-qa/:qaid")
+  async getQAProjects( @Param("qaid") qaid: string) {
+    return await this.projectService.getQSAProjects(qaid)
+  }
 }
