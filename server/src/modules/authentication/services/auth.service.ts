@@ -35,7 +35,7 @@ export class AuthService extends BaseService {
   async validateUser(email: string, password: string): Promise<Omit<UserDTO, "password">> {
     
     const user: UserDTO = await this.userService.validateCredentials(email, password);
-    console.log("userstatuscheck",user)
+
     if (!user) {
       throw new NotFoundException('User not found');
     }
