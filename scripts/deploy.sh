@@ -8,11 +8,11 @@ echo "🚀🚀🚀 Starting Deployment..."
 
 echo "😶‍🌫️😶‍🌫️ Installing node-module in Server 😶‍🌫️😶‍🌫️"
 cd /home/ubuntu/server
-npm install
+time npm install --verbose
 
 echo "😶‍🌫️😶‍🌫️ Installing node-module in CLient 😶‍🌫️😶‍🌫️"
 cd /home/ubuntu/client
-npm install
+time npm install --verbose
 
 echo "🫸🫸Moving Nginx file🫷🫷"
 cd
@@ -21,7 +21,7 @@ sudo chown -R ubuntu:ubuntu /etc/nginx/sites-enabled/
 mv -f default /etc/nginx/sites-enabled/default
 
 echo " 🛠️🛠️Changing Client Permission for execution🛠️🛠️"
-sudo chmod +x /home/ubuntu
+# sudo chmod +x /home/ubuntu
 sudo chmod +x /home/ubuntu/client
 sudo chmod +x /home/ubuntu/client/dist
 
