@@ -19,7 +19,7 @@ export interface FilterState {
   datePublished?: string;
 }
 // Define the combined state interface
-interface DefineQstnrState {
+export interface DefineQstnrState {
   title: string;
   description: string;
 
@@ -117,7 +117,6 @@ export const evaluateQstnrThunk = createAsyncThunk(
   async ({ qstnrId, payload, axiosInstance }: { qstnrId: string; payload: object; axiosInstance: AxiosInstance }) => {
     try {
       const response = await evaluateQstn(qstnrId, payload, axiosInstance);
-      console.log("response-------------------------------->>>", response.data);
       return response;
     } catch (error) {
       console.error("Error in createQstnrThunk:", error);
