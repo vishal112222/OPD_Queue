@@ -42,6 +42,12 @@ interface SelectedClient {
     websiteLink?:string;
 }
 
+interface scopingQSTRNR{
+    _id?:string;
+    title?:string;
+    description?:string;
+}
+
 export interface Project {
     clientInfo?:SelectedClient;
     _id?: string; 
@@ -54,7 +60,8 @@ export interface Project {
     status?: string;
     tenantId?: string;
     auditEntity?: auditEntity;
-    client?:string
+    client?:string;
+    scopingQSTRNRData?:scopingQSTRNR;
 }
 
 interface ProjectFilter {

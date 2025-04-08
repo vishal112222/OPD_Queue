@@ -91,6 +91,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
                         {...params.inputProps}
                         placeholder="Write client name"
                         className={styles.customInput}
+                        value={selectedClientData?.clientName}
                       />
                       <div className={styles.searchIconWrapper}>
                         <SearchIcon className={styles.searchIcon} />
