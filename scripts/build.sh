@@ -8,7 +8,8 @@ echo "🔨🔨🔨🔨Building Client🔨🔨🔨🔨 "
 cd client
 pwd
 # rm -rf build
-npm install typescript@5.7.3 --save-dev
+# npm install typescript@5.7.3 --save-dev
+time npm install --verbose
 npm run build
 ls
 cd ..
@@ -18,7 +19,8 @@ echo "🔨🔨🔨🔨Building Server🔨🔨🔨🔨"
 cd server
 pwd
 # rm -rf dist
-npm install
+# npm install
+time npm install --verbose
 npm run build
 ls
 cd ..  
