@@ -3,7 +3,7 @@ import { AxiosInstance } from "axios";
 import { getUsers } from "../api/user";
 
 export interface User {
-    id: string;
+    id: string ;
     name: string;
     email: string;
     roles: string[];
@@ -73,7 +73,6 @@ const userManagementSlice = createSlice({
         setStatusFilter: (state, action: PayloadAction<string>) => {
             console.log('Setting status filter:', action.payload);
             state.status = action.payload;
-            // Reset to first page when filter changes
             state.currentPage = 1;
         },
         setCurrentPage: (state, action: PayloadAction<number>) => {
@@ -158,7 +157,8 @@ export const {
     setSearchFilter,
     setRoleFilter,
     setStatusFilter,
-    setViewMode,
+     setViewMode, 
+
     resetFilters,
     setCurrentPage,
     setRowsPerPage,

@@ -3,7 +3,7 @@ import { AxiosInstance } from "axios";
 import { addUsers, getAllRoles } from "../api/user";
 
 export interface User {
-    // _id: string;
+    id?: string ;
     name: string;
     email: string;
     password?: string;
@@ -11,6 +11,9 @@ export interface User {
     roles: string[];
     countryCode: number;
     mobileNumber: number;
+    status: string | undefined;
+
+    
     __v: number;
 }
 
@@ -118,5 +121,5 @@ const newUserModalSlice = createSlice({
         },
 });
 
-export const { toggleAddUserModal, openAddNewUserModal, closeAddNewUserModal } = newUserModalSlice.actions;
+export const { toggleAddUserModal, closeAddNewUserModal,openAddNewUserModal,   } = newUserModalSlice.actions;
 export default newUserModalSlice.reducer;

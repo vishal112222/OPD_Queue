@@ -1,94 +1,46 @@
 import {
-    Grid,
-    Card,
-    Typography,
-    IconButton,
-    CardActions,
-    Box,
-    Menu,
-    MenuItem,
-    CircularProgress,
-    Divider,
+  Grid,
+  Card,
+  Typography,
+  IconButton,
+  CardActions,
+  Box,
+  Menu,
+  MenuItem,
+  CircularProgress,
+  Divider,
 } from "@mui/material";
-import { MoreVert as  Edit, Delete, MoreHoriz } from "@mui/icons-material";
-import { RootState, AppDispatch } from "../../../redux/store";
-import { useDispatch, useSelector } from "react-redux";
-import { useState, useEffect } from "react";
+import { MoreVert as Edit, Delete, MoreHoriz } from "@mui/icons-material";
+import { useEffect } from "react";
 import {
-  setEditingUser,
-  // deleteUser,
-  fetchUsers,
-  deleteUser,
-} from "../../../redux/userManagementSlice";
-import { openEditUserModal } from "../../../redux/EditUserSlice";
-import DeleteUserModal from "./DeleteUserModal";
-import {
-  closeDeleteModal,
-  openDeleteModal,
-} from "../../../redux/DeleteUserModalSlice";
-import { useUserManagementTable } from "../hooks/useUserManagementTable";
-import useAxios from "../../../api/useAxios";
-import styles from "./UserManagementGridView.module.css";
-import {User} from "../../../redux/userManagementSlice";
-const UserManagementGridView = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const axiosInstance = useAxios();
-  const { currentPage, rowsPerPage, users } = useUserManagementTable();
-  const isDeleteModalOpen = useSelector(
-    (state: RootState) => state.userDeleteModal.isDeleteModalOpen
-  );
-  const loading = useSelector(
-    (state: RootState) => state.userManagement.loading
-  );
-  const error = useSelector((state: RootState) => state.userManagement.error);
-  const { search, status } = useSelector(
-    (state: RootState) => state.userManagement
-  );
 
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  fetchUsers,
+} from "../../../redux/userManagementSlice";
+import DeleteUserModal from "./DeleteUserModal";
+
+import { useUserManagementTable } from "../hooks/useUserManagementTable";
+import styles from "./UserManagementGridView.module.css";
+
+const UserManagementGridView = () => {
+  const { dispatch,
+    loading,
+    error,
+    axiosInstance,
+    handleMenuClose,
+    handleMenuOpen,
+    anchorEl,
+    selectedUserId,
+    selectedUser,
+    paginatedData,
+    handleEditUser,
+    handleDeleteUser,
+    isDeleteModalOpen,
+    handleCloseDeleteModal,
+  } = useUserManagementTable()
 
   useEffect(() => {
     dispatch(fetchUsers(axiosInstance));
   }, [dispatch, axiosInstance]);
-
-  const filteredUsers = users.filter((user) => {
-    const matchesSearch = user.name
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchesStatus = status ? user.status === status : true;
-    return matchesSearch && matchesStatus;
-  });
-
-  const paginatedData = filteredUsers.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
-
-  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, user: User) => {
-    setAnchorEl(event.currentTarget);
-    setSelectedUser(user);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-    setSelectedUser(null);
-  };
-
-  const handleEditUser = () => {
-    if (selectedUser) {
-      dispatch(setEditingUser(selectedUser));
-      dispatch(openEditUserModal());
-    }
-    handleMenuClose();
-  };
-
-  const handleDeleteUser = (userId: string) => {
-    setSelectedUserId(userId);
-    dispatch(openDeleteModal(true));
-    handleMenuClose();
-  };
 
   if (loading) {
     return (
@@ -167,27 +119,22 @@ const UserManagementGridView = () => {
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
       >
-        <MenuItem onClick={handleEditUser}>
+        <MenuItem onClick={() => selectedUser && handleEditUser(selectedUser)}>
           <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
         </MenuItem>
         <MenuItem
-          onClick={() => selectedUser && handleDeleteUser(selectedUser.id)}
+          onClick={() => selectedUser && handleDeleteUser(selectedUser.id || '')}
         >
           <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
         </MenuItem>
       </Menu>
 
       <DeleteUserModal
-        open={isDeleteModalOpen}
-        onClose={() => dispatch(closeDeleteModal())}
-        userId={selectedUserId?.toString() ?? ''}
-        onDelete={() => {
-          if (selectedUserId) {
-            dispatch(deleteUser(selectedUserId));
-            dispatch(closeDeleteModal());
-          }
-        }}
-      />
+  open={isDeleteModalOpen}
+  onClose={handleCloseDeleteModal}
+  userId={selectedUserId?.toString() ?? ''}
+  onDelete={handleCloseDeleteModal}
+/>
     </Grid>
   );
 };

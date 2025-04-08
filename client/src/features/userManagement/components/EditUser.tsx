@@ -1,37 +1,22 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Dialog, DialogContent, Typography, IconButton } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../../redux/store";
 import { closeEditUserModal } from "../../../redux/EditUserSlice";
 import TextInput from "../../../common/ui/TextInput";
-import { updateUsers } from "../../../api/user";
-import useAxios from "../../../api/useAxios";
+import useUserManagement from "../useUserManagement";
 const EditUser = () => {
-  const dispatch = useDispatch();
-  const axiosInstance = useAxios();
-  const open = useSelector(
-    (state: RootState) => state.editUser.isEditUserModalOpen
-  );
-  const editingUser = useSelector(
-    (state: RootState) => state.userManagement.editingUser
-  );
-  console.log("editingUser", editingUser);
-  const dropdownRoles = useSelector(
-    (state: RootState) => state.usermodal.dropdownRoles
-  );
-  const [editUserID, setEditUserID] = useState<string>("");
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    roles: [""],
-    status: "",
-    countryCode: 1,
-    mobileNumber: Number(0),
-    __v: 0,
-  });
+  const {
+    setEditUserID,
+    formData,
+    setFormData,
+    dispatch,
+    editingUser,
+    dropDownRoles,
+    editOpen,
+    handleUpdateUser,
+  } = useUserManagement();
 
   useEffect(() => {
     if (editingUser) {
@@ -47,15 +32,11 @@ const EditUser = () => {
       setEditUserID(editingUser.id);
     }
   }, [editingUser]);
-  const handleUpdateUser = () => {
-    console.log("Updating user:", formData);
-    updateUsers(axiosInstance, formData, editUserID);
-    dispatch(closeEditUserModal());
-  };
 
+ 
   return (
     <Dialog
-      open={open}
+      open={editOpen}
       fullWidth
       maxWidth="md"
       sx={{ "& .MuiDialog-paper": { borderRadius: "20px" } }}
@@ -123,7 +104,7 @@ const EditUser = () => {
         >
           <SelectDropdown
             isMultiple={true}
-            options={dropdownRoles}
+            options={dropDownRoles}
             title="Role"
             value={formData.roles}
             onChange={(e) =>
