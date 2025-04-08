@@ -1,7 +1,8 @@
 import { WebSocketGateway, WebSocketServer, OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
-import { LoggerService } from '../../core/logger/services/logger.service';
+import { LoggerService } from 'src/core/logger';
+import { NotificationService } from '../services/notification.service';
 
 @WebSocketGateway({
   namespace: 'notifications',
@@ -98,73 +99,20 @@ export class NotificationGateway implements OnGatewayConnection, OnGatewayDiscon
   async handleMarkRead(client: Socket, data: { id: string }): Promise<void> {
     try {
       // Extract user info from socket
-      const token =
+      const token = client.handshake.auth.token || client.handshake.headers.authorization?.split(' ')[1];
+      const payload = this.jwtService.verify(token);
+      const userId = payload.sub;
       
-      this.logger.info(`Found ${failedProcessors.length} failed processors to retry`);
+      // Mark notification as read
+      const success = await this.notificationService.markAsRead(data.id, userId);
       
-      // Process each failed processor
-      for (const processor of failedProcessors) {
-        try {
-          // Get the domain event message
-          const message = await this.outboxService.getMessage(processor.messageId);
-          
-          if (!message) {
-            this.logger.warn(`Message not found for retry: ${processor.messageId}`);
-            continue;
-          }
-          
-          // Get the appropriate queue for this processor type
-          const queue = this.getQueueForProcessor(processor.processorType);
-          
-          if (!queue) {
-            this.logger.warn(`No queue configured for processor type: ${processor.processorType}`);
-            continue;
-          }
-          
-          // Calculate backoff delay
-          const backoffDelay = Math.pow(2, processor.attempts) * 1000; // Exponential backoff
-          
-          // Add retry job
-          await queue.add('process', {
-            messageId: processor.messageId,
-            processorType: processor.processorType,
-            eventType: message.eventType
-          }, {
-            delay: backoffDelay,
-            jobId: `retry-${processor.messageId}-${processor.processorType}-${processor.attempts + 1}`
-          });
-          
-          // Update processor status to pending for retry
-          await this.outboxService.updateProcessorStatus(
-            processor.messageId,
-            processor.processorType,
-            ProcessorStatus.PENDING,
-            { 
-              attempts: processor.attempts + 1,
-              lastAttempt: new Date()
-            }
-          );
-          
-          this.logger.debug(`Scheduled retry for ${processor.processorType} processor on message ${processor.messageId}`);
-        } catch (error) {
-          this.logger.error(`Error scheduling retry for processor: ${processor.processorType}/${processor.messageId}`, error);
-        }
+      if (success) {
+        // Send updated unread count
+        const unreadCount = await this.notificationService.getUnreadCount(userId, payload.tenantId);
+        client.emit('unread-count', { count: unreadCount });
       }
-    } finally {
-      await this.distributedLockService.release('processor-retry');
-    }
-  }
-
-  private getQueueForProcessor(processorType: string): Queue | null {
-    switch (processorType) {
-      case 'notification':
-        return this.notificationQueue;
-      case 'ai':
-        return this.aiQueue;
-      case 'audit-log':
-        return this.auditLogQueue;
-      default:
-        return null;
+    } catch (error) {
+      this.logger.error(`Error marking notification as read: ${data.id}`, error);
     }
   }
 }

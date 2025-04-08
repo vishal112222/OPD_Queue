@@ -11,6 +11,9 @@ import { OutboxMessageDAO } from 'src/core/outbox/daos/outbox-message.dao';
 import { NotificationChannel } from '../model/notification-delivery.schema';
 import { NotificationPriority, NotificationStatus, NotificationType } from '../model/notification.schema';
 import { UserContext } from 'src/core/contexts/user.context';
+import { NotificationService } from '../services/notification.service';
+import { TemplateService } from '../services/template.service';
+import { PreferenceService } from '../services/preference.service';
 // import { OutboxService } from '../../core/outbox/services/outbox.service';
 // import { OutboxMessageDAO } from '../../core/outbox/daos/outbox-message.dao';
 // import { ProcessorStatus } from '../../core/outbox/schemas/outbox-message.schema';
@@ -103,7 +106,7 @@ export class NotificationProcessor {
         content,
         priority: this.getPriorityFromEvent(eventType, eventData),
         data: eventData,
-        status: NotificationStatus.PENDING,
+        // status: NotificationStatus.PENDING,
         correlationId: message.correlationId,
         auditId: eventData.auditId,
         documentId: eventData.documentId,

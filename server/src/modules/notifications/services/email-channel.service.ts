@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { OutboxService } from '../../../core/outbox/services/outbox.service';
 import { LoggerService } from '../../../core/logger/services/logger.service';
-import { NotificationChannelService } from './notification-channel.service';
 import { UserService } from 'src/modules/user/services/user.service';
+import { NotificationChannelService } from './notification-channel.service';
 import { NotificationPriority } from '../model/notification.schema';
-
 
 @Injectable()
 export class EmailChannelService implements NotificationChannelService {
