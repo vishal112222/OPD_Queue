@@ -5,4 +5,5 @@ import { UserDTO } from "../dtos/User.dto";
 
 export interface IUserDAO extends BaseDAOInterface<User, UserDTO> {
   findByEmail(email: string, options?: QueryOptions): Promise<UserDTO | null>
+  findOneWithoutTenantFilter(filter: any, options?: QueryOptions);
 }
