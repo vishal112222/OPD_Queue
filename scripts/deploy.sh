@@ -8,11 +8,11 @@ echo "🚀🚀🚀 Starting Deployment..."
 
 echo "😶‍🌫️😶‍🌫️ Installing node-module in Server 😶‍🌫️😶‍🌫️"
 cd /home/ubuntu/server
-time npm ci --verbose
+time npm install --verbose
 
 echo "😶‍🌫️😶‍🌫️ Installing node-module in CLient 😶‍🌫️😶‍🌫️"
 cd /home/ubuntu/client
-time npm ci --verbose
+time npm install --verbose
 
 echo "🫸🫸Moving Nginx file🫷🫷"
 cd
