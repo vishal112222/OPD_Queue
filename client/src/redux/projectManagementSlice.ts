@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
-import { getProjects } from "../api/project";
+import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
 
 export interface auditEntity{
     pocEmail?: string;
@@ -32,7 +32,6 @@ export interface QA{
     status?:string;
 
 }
-
 interface SelectedClient {
     clientId?:string;
     clientName?:string;
@@ -55,7 +54,7 @@ export interface Project {
     status?: string;
     tenantId?: string;
     auditEntity?: auditEntity;
-    client?:string;
+    client?:string
 }
 
 interface ProjectFilter {
@@ -96,7 +95,6 @@ export const fetchProjects = createAsyncThunk<Project[], AxiosInstance>(
     async (axiosInstance, { rejectWithValue }) => {
       try {
         const response = await getProjects(axiosInstance);
-        console.log("This is the API response: ", response);
         return response;
       } catch (error) {
         if (error instanceof Error) {
@@ -104,6 +102,20 @@ export const fetchProjects = createAsyncThunk<Project[], AxiosInstance>(
         }
         return rejectWithValue('An unknown error occurred');
       }
+    }
+);
+export const fetchProjectById = createAsyncThunk<Project, { axiosInstance: AxiosInstance; userId: string }>(
+    "projectManagement/fetchProjectById",
+    async ({ axiosInstance, userId }, { rejectWithValue }) => {
+        try {
+            const response = await fetchProjectsOfLoginUser(axiosInstance, userId); 
+            return response;
+        } catch (error) {
+            if (error instanceof Error) {
+                return rejectWithValue(error.message);
+            }
+            return rejectWithValue('An unknown error occurred');
+        }
     }
 );
 
@@ -170,10 +182,21 @@ const projectManagementSlice = createSlice({
             .addCase(fetchProjects.fulfilled, (state, action) => {
                 state.loading = false;
                 state.projects = action.payload;
-                console.log("This is the action.payload for the projects fetch", action.payload)
                 state.error = null;
+                console.log("This is the action.payload for the All projects fetch", action.payload)
             })
             .addCase(fetchProjects.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload as string;
+            }); 
+            builder
+            .addCase(fetchProjectById.fulfilled, (state, action) => {
+                state.loading = false;
+                console.log("This is the action.payload for the All projects fetch", action.payload)
+               state.projects =Array.isArray(action.payload) ?  action.payload : [ action.payload]; 
+                state.error = null;              
+            })
+            .addCase(fetchProjectById.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload as string;
             });

@@ -20,6 +20,16 @@ export const addProjects= async (axiosInstance: AxiosInstance, project: NewProje
         throw error;
     }
 };
+
+export  const fetchProjectsOfLoginUser = async (axiosInstance: AxiosInstance,userId: string | undefined) => {
+    try {
+        const response = await axiosInstance.get(`/api/project/my-projects/${userId}`, { withCredentials: true });
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching projects:', error);
+        throw error;
+    }
+}
  
 export const deleteProjects= async (axiosInstance: AxiosInstance, projectId: number) => {
     try {

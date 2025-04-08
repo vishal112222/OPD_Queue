@@ -24,7 +24,6 @@ const UserManagementListView = () => {
   const { totalPages, currentPage, rowsPerPage } = useUserManagementTable();
   // const [selectedUserId] = useState<number | null>(null);
   // const userData = useSelector((state: RootState) => state.userManagement.users);
-console.log("users",users);
   useEffect(() => {
     dispatch(fetchUsers(axiosInstance));
   }, [dispatch, axiosInstance]);

@@ -30,7 +30,8 @@ const AuditProjectHeader: React.FC = () => {
           
           <div className={styles.details}>
             <p>
-              • Project Start Date: {project.assignedDate} | AE POC: {project.aepoc}
+              • Project Start Date: {project.updateDtTime
+              } | AE POC: {project.aepoc}
             </p>
             <p>
               • Company Name: {project.company} | Industry: {project.industry} |

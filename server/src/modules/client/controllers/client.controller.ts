@@ -52,7 +52,7 @@ export class ClientController {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getAssessedEntity(@Param("clientId") clientId: string) {
     const clientData = await this.clientService.getAssessedEntity(clientId);
-    
+  
     return [clientData.auditEntity];
   }
 
