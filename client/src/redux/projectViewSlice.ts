@@ -1,14 +1,15 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "./store";
 
-interface Project {
-  id: string;
-  company: string;
+export interface Project {
+  id?: string;
+  projectName: string;
   status: string;
   assignedDate: string;
   startDate?: string;
   pmo: string;
   aePoc?: string;
+  scopingQSTRNRData?: object
 }
 
 interface ProjectState {

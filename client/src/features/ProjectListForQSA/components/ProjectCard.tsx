@@ -10,7 +10,7 @@ import { setSelectedProject } from "../../../redux/projectViewSlice";
 
 interface Project {
     id: string;
-    company: string;
+    projectName: string;
     status: string;
     assignedDate: string;
     startDate?: string;
@@ -49,7 +49,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
     <div className={styles.card}>
       <div className={styles.cardHeader}>
         <div style={{ display: "flex" }}>
-          <div className={styles.companyTag}>{project.company}</div>
+          <div className={styles.companyTag}>{project.projectName}</div>
           <div className={`${styles.status} ${getStatusColor(project.status)}`}>
             {project.status}
           </div>

@@ -10,6 +10,7 @@ import SelectDropdown from '../../../common/ui/SelectDropdown';
 import style from '../styles/ClientManagement.module.css'
 
 const EditClient = () => {
+
     const dispatch = useDispatch();
     const open = useSelector(
         (state: RootState) => state.editClient.isEditClientModalOpen

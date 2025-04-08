@@ -9,6 +9,7 @@ interface qstnr {
   createdBy: string;
   selected: boolean;
   default: boolean;
+  scopingQSTRNRData?: object
 }
 
 interface qstnrState {
@@ -18,35 +19,7 @@ interface qstnrState {
 }
 
 const initialState: qstnrState = {
-  qstnr: [
-    {
-      id: "1",
-      name: "Finance",
-      datePublished: "10 Jan 2024",
-      lastUpdated: "10 Jan 2024",
-      createdBy: "Eshmeet Kaur",
-      selected: true,
-      default: true,
-    },
-    {
-      id: "2",
-      name: "Banking Merchant",
-      datePublished: "6 Oct 2024",
-      lastUpdated: "6 Oct 2024",
-      createdBy: "Eshmeet Kaur",
-      selected: false,
-      default: false,
-    },
-    {
-      id: "3",
-      name: "Banking Big Merchant",
-      datePublished: "6 Oct 2024",
-      lastUpdated: "6 Oct 2024",
-      createdBy: "Eshmeet Kaur",
-      selected: false,
-      default: false,
-    },
-  ],
+  qstnr: [],
   viewMode: "VIEW",
   addEditMode: "ADD_EXISTING",
 };
