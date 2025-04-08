@@ -188,7 +188,7 @@ export const selectFilteredProjects = (state: { projectManagement: ProjectFilter
         const matchesSearch = project.projectName.toLowerCase().includes(search.toLowerCase());
         const matchesStatus = projectStatus ? project.status === projectStatus : true;
         const matchesStage = projectStage === "All" || project.currentAuditStage === projectStage;
-        const matchesQsa = qsa === "All" || project.QSAInfo === qsa;
+        const matchesQsa = qsa === "All" || project.QSAInfo?.id === qsa;
 
         const projectLastUpdated = new Date(project.updateDtTime).getTime();
         
