@@ -6,6 +6,7 @@ import PrimaryButton from "../../common/ui/PrimaryButton";
 import logo from "../../common/assets/logo.png";
 import styles from "./styles/Signup.module.css";
 import ReplayIcon from '@mui/icons-material/Replay';
+import { Alert, Snackbar } from "@mui/material";
 
 const Signup = () => {
   const {
@@ -29,6 +30,8 @@ const Signup = () => {
     showPassword,
     showRepeatPassword,
     successMessages,
+    snackbar,
+    setSnackbar,
   } = useSignup();
 
   return (
@@ -181,6 +184,21 @@ const Signup = () => {
           </p>
         </div>
       </main>
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+
     </div>
   );
 };
