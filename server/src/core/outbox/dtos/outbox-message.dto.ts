@@ -1,7 +1,44 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsObject, IsNumber, IsBoolean, IsDate, IsString } from 'class-validator';
+// core/outbox/dtos/outbox-message.dto.ts
+import { IsEnum, IsNotEmpty, IsOptional, IsObject, IsNumber, IsBoolean, IsDate, IsString, IsArray } from 'class-validator';
+import { OutboxMessageStatus, OutboxMessageType, ProcessorStatus } from '../model/outbox-message.schema';
 import { BaseDTO } from 'src/core/dto/base-dto';
-import { OutboxMessageStatus, OutboxMessageType } from '../model/outbox-message.schema';
 
+
+export class OutboxMessageProcessorDTO {
+  @IsNotEmpty()
+  @IsString()
+  processorType: string;
+  
+  @IsEnum(ProcessorStatus)
+  status: ProcessorStatus;
+  
+  @IsNumber()
+  attempts: number;
+  
+  @IsOptional()
+  @IsDate()
+  lastAttempt?: Date;
+  
+  @IsOptional()
+  @IsString()
+  error?: string;
+  
+  @IsOptional()
+  @IsDate()
+  completedAt?: Date;
+  
+  @IsOptional()
+  @IsString()
+  jobId?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  locked: boolean;
+
+  @IsOptional()
+  @IsDate()
+  lockExpiresAt?: Date;
+}
 
 export class OutboxMessageDTO extends BaseDTO {
   @IsNotEmpty()
@@ -72,4 +109,25 @@ export class OutboxMessageDTO extends BaseDTO {
     permissions?: string[];
     isProductAdmin: boolean;
   };
+  
+  // Domain event specific fields
+  @IsOptional()
+  @IsString()
+  eventType?: string;
+  
+  @IsOptional()
+  @IsArray()
+  eventTags?: string[];
+  
+  @IsOptional()
+  @IsArray()
+  processors: OutboxMessageProcessorDTO[];
+  
+  @IsOptional()
+  @IsBoolean()
+  fullyProcessed: boolean;
+  
+  @IsOptional()
+  @IsString()
+  tenantId: string;
 }

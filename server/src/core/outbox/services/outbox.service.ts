@@ -3,11 +3,15 @@ import { InjectConnection } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import { OutboxMessageDAO } from '../daos/outbox-message.dao';
 import { OutboxMessageDTO } from '../dtos/outbox-message.dto';
-import { OutboxMessageType, OutboxMessageStatus } from '../model/outbox-message.schema';
+import { OutboxMessageType, OutboxMessageStatus, ProcessorStatus } from '../model/outbox-message.schema';
 import { UserContext } from '../../contexts/user.context';
 import { v4 as uuidv4 } from 'uuid';
 import { BaseService } from 'src/core/service/base.service';
 import { LoggerService } from 'src/core/logger/services/logger.service';
+import { TenantContext } from 'src/core/contexts/tenant.context';
+import { Transactional } from 'src/core/decorators/transaction-decorator';
+import { DomainEvent } from 'src/core/domain-events/domain-event.base';
+import { getProcessorsForEvent } from 'src/core/domain-events/registry/domain-event-registry';
 
 @Injectable()
 export class OutboxService extends BaseService {
@@ -34,6 +38,59 @@ export class OutboxService extends BaseService {
       isProductAdmin: userContext.isProductAdmin()
     };
   }
+
+   // Add domain event to outbox
+   @Transactional()
+   async publishDomainEvent<T extends DomainEvent>(
+     event: T,
+     options?: { 
+       priority?: number,
+       tags?: string[],
+       processorTypes?: string[] // Optional explicit processors
+     }
+   ): Promise<OutboxMessageDTO> {
+     // Capture the current user context
+     const userContext = this.getCurrentUserContext();
+     const userId = userContext?.userId;
+     const tenantId = TenantContext.getInstance().getTenantId();
+     
+     const eventType = event.getType();
+     const eventData = event.toJSON();
+     
+     this.logger.debug(`Publishing domain event: ${eventType}`, { 
+       correlationId: event.correlationId,
+       userId
+     });
+     
+     // Determine processor types from registry or explicit options
+     const processorTypes = options?.processorTypes || getProcessorsForEvent(eventType);
+     
+     // Initialize processors
+     const processors = processorTypes.map(type => ({
+       processorType: type,
+       status: ProcessorStatus.PENDING,
+       attempts: 0,
+       locked: false
+     }));
+     
+     // Create the outbox message for this domain event
+     return await this.outboxMessageDAO.create({
+       type: OutboxMessageType.DOMAIN_EVENT,
+       eventType,
+       eventTags: options?.tags || [],
+       payload: eventData,
+       status: OutboxMessageStatus.PENDING,
+       priority: options?.priority || 0,
+       correlationId: event.correlationId,
+       nextAttemptAt: new Date(), // Ready for immediate processing
+       attempts: 0,
+       initiatingUserId: userId,
+       userContext,
+       tenantId,
+       processors,
+       fullyProcessed: processors.length === 0 // If no processors, mark as fully processed
+     });
+   }
   
   // Add email message to outbox (within transaction)
   async addEmailMessage(
@@ -178,4 +235,20 @@ export class OutboxService extends BaseService {
       error: message.error
     };
   }
+
+  // Method to update processor status
+  async updateProcessorStatus(
+    id: string,
+    processorType: string,
+    status: ProcessorStatus,
+    details?: any
+  ): Promise<OutboxMessageDTO | null> {
+    return this.outboxMessageDAO.updateProcessorStatus(id, processorType, status, details);
+  }
+  
+  // Get message for a specific ID
+  async getMessage(id: string): Promise<OutboxMessageDTO | null> {
+    return this.outboxMessageDAO.findById(id);
+  }
+  
 }

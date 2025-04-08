@@ -1,13 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import { OutboxMessageDTO } from "../dtos/outbox-message.dto";
+import { OutboxMessageDTO, OutboxMessageProcessorDTO } from "../dtos/outbox-message.dto";
 import {
   OutboxMessage,
   OutboxMessageDocument,
   OutboxMessageStatus,
+  OutboxMessageType,
+  ProcessorStatus,
 } from "../model/outbox-message.schema";
 import { TenantDAO } from "src/core/dao/base-tenant.dao";
+import { LoggerService } from "src/core/logger";
 
 @Injectable()
 export class OutboxMessageDAO extends TenantDAO<
@@ -23,6 +26,8 @@ export class OutboxMessageDAO extends TenantDAO<
   protected isSystemEntity(): boolean {
     return false;
   }
+  private logger = LoggerService.getLogger('OutboxMessageDAO');
+
   constructor(
     @InjectModel(OutboxMessage.name)
     private outboxModel: Model<OutboxMessageDocument>
@@ -30,11 +35,10 @@ export class OutboxMessageDAO extends TenantDAO<
     super(outboxModel);
   }
 
-  protected modelToDTO(
-    model: OutboxMessageDocument | null
-  ): OutboxMessageDTO | null {
+  // Standard DAO methods remain the same
+  protected modelToDTO(model: OutboxMessageDocument | null): OutboxMessageDTO | null {
     if (!model) return null;
-
+    
     const dto = new OutboxMessageDTO();
     dto.id = model._id.toString();
     dto.type = model.type;
@@ -53,27 +57,29 @@ export class OutboxMessageDAO extends TenantDAO<
     dto.jobId = model.jobId;
     dto.initiatingUserId = model.initiatingUserId;
     dto.userContext = model.userContext;
+    dto.eventType = model.eventType;
+    dto.eventTags = model.eventTags;
+    dto.processors = model.processors;
+    dto.fullyProcessed = model.fullyProcessed;
+    dto.tenantId = model.tenantId;
     dto.createDtTime = model.createDtTime;
     dto.updateDtTime = model.updateDtTime;
     dto.createdBy = model.createdBy;
     dto.updatedBy = model.updatedBy;
-
+    
     return dto;
   }
 
-  protected modelToDTOArray(
-    models: OutboxMessageDocument[]
-  ): OutboxMessageDTO[] {
-    return models.map((model) => this.modelToDTO(model)!);
+  protected modelToDTOArray(models: OutboxMessageDocument[]): OutboxMessageDTO[] {
+    return models.map(model => this.modelToDTO(model)!);
   }
 
-  protected dtoToModel(
-    dto: Partial<OutboxMessageDTO>
-  ): Partial<OutboxMessageDocument> {
+  protected dtoToModel(dto: Partial<OutboxMessageDTO>): Partial<OutboxMessageDocument> {
     if (!dto) return {};
-
+    
     const model: Partial<OutboxMessageDocument> = {};
-
+    
+    // Map all fields from DTO to model...
     if (dto.type !== undefined) model.type = dto.type;
     if (dto.payload !== undefined) model.payload = dto.payload;
     if (dto.status !== undefined) model.status = dto.status;
@@ -81,41 +87,189 @@ export class OutboxMessageDAO extends TenantDAO<
     if (dto.error !== undefined) model.error = dto.error;
     if (dto.attempts !== undefined) model.attempts = dto.attempts;
     if (dto.maxAttempts !== undefined) model.maxAttempts = dto.maxAttempts;
-    if (dto.nextAttemptAt !== undefined)
-      model.nextAttemptAt = dto.nextAttemptAt;
+    if (dto.nextAttemptAt !== undefined) model.nextAttemptAt = dto.nextAttemptAt;
     if (dto.processedAt !== undefined) model.processedAt = dto.processedAt;
     if (dto.priority !== undefined) model.priority = dto.priority;
     if (dto.locked !== undefined) model.locked = dto.locked;
-    if (dto.lockExpiresAt !== undefined)
-      model.lockExpiresAt = dto.lockExpiresAt;
-    if (dto.correlationId !== undefined)
-      model.correlationId = dto.correlationId;
+    if (dto.lockExpiresAt !== undefined) model.lockExpiresAt = dto.lockExpiresAt;
+    if (dto.correlationId !== undefined) model.correlationId = dto.correlationId;
     if (dto.jobId !== undefined) model.jobId = dto.jobId;
-    if (dto.initiatingUserId !== undefined)
-      model.initiatingUserId = dto.initiatingUserId;
+    if (dto.initiatingUserId !== undefined) model.initiatingUserId = dto.initiatingUserId;
     if (dto.userContext !== undefined) model.userContext = dto.userContext;
-
+    if (dto.eventType !== undefined) model.eventType = dto.eventType;
+    if (dto.eventTags !== undefined) model.eventTags = dto.eventTags;
+    if (dto.processors !== undefined) model.processors = dto.processors;
+    if (dto.fullyProcessed !== undefined) model.fullyProcessed = dto.fullyProcessed;
+    if (dto.tenantId !== undefined) model.tenantId = dto.tenantId;
+    
     return model;
   }
 
   // Specialized methods for outbox processing using BaseDAO methods
-  async findPendingMessages(
-    batchSize: number = 20
-  ): Promise<OutboxMessageDTO[]> {
-    // Efficient query with projection to find messages that need to be queued
-    return await this.find(
-      {
-        status: OutboxMessageStatus.PENDING,
-        jobId: null,
-        locked: false, // Added to avoid processing locked messages
-        nextAttemptAt: { $lte: new Date() },
-      },
-      {
-        limit: batchSize,
-        sort: { priority: -1, createDtTime: 1 },
-        readPreference: "secondaryPreferred", // Read from secondary when possible
+  //Enhanced for processor-based domain events
+  async findPendingMessages(batchSize: number = 20): Promise<OutboxMessageDTO[]> {
+    this.logger.debug(`Finding pending messages, batch size: ${batchSize}`);
+    
+    // Enhanced query that handles both regular messages and domain events with processors
+    return await this.find({
+      $or: [
+        // Regular outbox messages (old flow)
+        {
+          status: OutboxMessageStatus.PENDING,
+          jobId: null,
+          nextAttemptAt: { $lte: new Date() },
+          type: { $ne: OutboxMessageType.DOMAIN_EVENT }
+        },
+        // Domain event messages with pending processors
+        {
+          type: OutboxMessageType.DOMAIN_EVENT,
+          'processors.status': ProcessorStatus.PENDING,
+          'processors.locked': false,
+          'processors.jobId': null,
+          nextAttemptAt: { $lte: new Date() }
+        }
+      ]
+    }, {
+      limit: batchSize,
+      sort: { priority: -1, createDtTime: 1 },
+      readPreference: 'secondaryPreferred'
+    });
+  }
+
+  // Methods for processor tracking
+  async initializeProcessors(
+    id: string,
+    processorTypes: string[]
+  ): Promise<OutboxMessageDTO | null> {
+    const processors = processorTypes.map(type => ({
+      processorType: type,
+      status: ProcessorStatus.PENDING,
+      attempts: 0,
+      locked: false
+    }));
+    
+    return this.update(id, { processors });
+  }
+  
+  async updateProcessorStatus(
+    id: string,
+    processorType: string,
+    status: ProcessorStatus,
+    details?: { 
+      error?: string,
+      attempts?: number,
+      lastAttempt?: Date,
+      completedAt?: Date,
+      jobId?: string,
+      locked?: boolean,
+      lockExpiresAt?: Date
+      result?: any
+    }
+  ): Promise<OutboxMessageDTO | null> {
+    try {
+      const message = await this.findById(id);
+      
+      if (!message) {
+        this.logger.warn(`Message not found: ${id}`);
+        return null;
       }
-    );
+      
+      // Find processor index (or add if not exists)
+      const processors = message.processors || [];
+      let processorIndex = processors.findIndex(p => p.processorType === processorType);
+      
+      if (processorIndex === -1) {
+        // Processor doesn't exist, add it
+        processors.push({
+          processorType,
+          status: ProcessorStatus.PENDING,
+          attempts: 0,
+          locked: false // Add default value
+        });
+        processorIndex = processors.length - 1;
+      }
+      
+      // Update processor status
+      processors[processorIndex].status = status;
+      
+      // Update optional fields
+      if (details) {
+        if (details.error !== undefined) processors[processorIndex].error = details.error;
+        if (details.attempts !== undefined) processors[processorIndex].attempts = details.attempts;
+        if (details.lastAttempt !== undefined) processors[processorIndex].lastAttempt = details.lastAttempt;
+        if (details.completedAt !== undefined) processors[processorIndex].completedAt = details.completedAt;
+        if (details.jobId !== undefined) processors[processorIndex].jobId = details.jobId;
+        if (details.locked !== undefined) processors[processorIndex].locked = details.locked;
+        if (details.lockExpiresAt !== undefined) processors[processorIndex].lockExpiresAt = details.lockExpiresAt;
+      }
+      
+      // Check if all processors are completed
+      const allCompleted = processors.every(p => p.status === ProcessorStatus.COMPLETED);
+      
+      // Update message
+      return this.update(id, {
+        processors,
+        fullyProcessed: allCompleted,
+        status: allCompleted ? OutboxMessageStatus.COMPLETED : message.status,
+        processedAt: allCompleted ? new Date() : message.processedAt
+      });
+    } catch (error) {
+      this.logger.error(`Error updating processor status: ${id}/${processorType}`, error);
+      throw error;
+    }
+  }
+  
+  async getProcessorStatus(
+    id: string,
+    processorType: string
+  ): Promise<OutboxMessageProcessorDTO | null> {
+    const message = await this.findById(id);
+    
+    if (!message) {
+      return null;
+    }
+    
+    return message.processors?.find(p => p.processorType === processorType) || null;
+  }
+  
+  async findFailedProcessors(
+    maxAttempts: number = 5,
+    limit: number = 20
+  ): Promise<Array<{ messageId: string, processorType: string, attempts: number }>> {
+    // Find messages with failed processors that haven't reached max attempts
+    // and aren't currently locked
+    const messages = await this.model.aggregate([
+      { $match: { 
+        'processors.status': ProcessorStatus.FAILED,
+        'processors.attempts': { $lt: maxAttempts },
+        'processors.locked': false // Only include unlocked processors
+      }},
+      { $project: {
+        messageId: '$_id',
+        processors: {
+          $filter: {
+            input: '$processors',
+            as: 'processor',
+            cond: { 
+              $and: [
+                { $eq: ['$$processor.status', ProcessorStatus.FAILED] },
+                { $lt: ['$$processor.attempts', maxAttempts] },
+                { $eq: ['$$processor.locked', false] } // Only include unlocked processors
+              ]
+            }
+          }
+        }
+      }},
+      { $unwind: '$processors' },
+      { $project: {
+        messageId: 1,
+        processorType: '$processors.processorType',
+        attempts: '$processors.attempts'
+      }},
+      { $limit: limit }
+    ]).exec();
+    
+    return messages;
   }
 
   async findNextBatchToProcess(
@@ -266,12 +420,25 @@ export class OutboxMessageDAO extends TenantDAO<
   /**
  * Efficient check if there are any pending messages
  */
-async hasPendingMessages(): Promise<boolean> {
+  async hasPendingMessages(): Promise<boolean> {
     const count = await this.count({
-      status: OutboxMessageStatus.PENDING,
-      jobId: null,
-      locked: false, // Only count unlocked messages
-      nextAttemptAt: { $lte: new Date() }
+      $or: [
+        // Regular outbox messages
+        {
+          status: OutboxMessageStatus.PENDING,
+          jobId: null,
+          nextAttemptAt: { $lte: new Date() },
+          type: { $ne: OutboxMessageType.DOMAIN_EVENT }
+        },
+        // Domain event messages with pending processors
+        {
+          type: OutboxMessageType.DOMAIN_EVENT,
+          'processors.status': ProcessorStatus.PENDING,
+          'processors.locked': false,
+          'processors.jobId': null,
+          nextAttemptAt: { $lte: new Date() }
+        }
+      ]
     });
     
     return count > 0;
