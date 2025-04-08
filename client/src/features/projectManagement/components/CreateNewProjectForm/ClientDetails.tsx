@@ -1,18 +1,23 @@
 import React, { useEffect, useState } from "react";
 import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
-import { Typography, Autocomplete, TextField } from "@mui/material";
-import { NewProject } from "../../../../redux/createNewProjectSlice";
-import { getClients } from "../../../../api/client"; 
+import { Typography, Autocomplete } from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import { NewProject, updateSelectedClient } from "../../../../redux/createNewProjectSlice";
+import { getClients } from "../../../../api/client";
 import useAxios from "../../../../api/useAxios";
-interface Client{
-  clientName: string,
-  clientId: string,
-  businessName: string,
-  websiteLink: string,
-  pocName: string,
-  pocContactNumber: string,
-  pocEmailId: string,
+import { useAppDispatch } from "../../../../redux/store";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../redux/store"; // Adjust import based on your store's file structure
+
+interface Client {
+  clientName: string;
+  clientId: string;
+  businessName: string;
+  websiteLink: string;
+  pocName: string;
+  pocContactNumber: string;
+  pocEmailId: string;
 }
 
 interface ProjectDetailsProps {
@@ -23,8 +28,11 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
   const [clients, setClients] = useState<Client[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filteredClients, setFilteredClients] = useState<Client[]>([]);
-  const [selectedClientData, setSelectedClientData] = useState<Client | null>(null);
   const axiosInstance = useAxios();
+  const dispatch = useAppDispatch();
+
+  // Get the selected client data directly from the Redux store
+  const selectedClientData = useSelector((state: RootState) => state.createNewProject.client);
 
   useEffect(() => {
     const fetchClients = async () => {
@@ -40,7 +48,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
 
   useEffect(() => {
     if (searchTerm) {
-      const filtered = clients.filter(client =>
+      const filtered = clients.filter((client) =>
         client.clientName.toLowerCase().includes(searchTerm.toLowerCase())
       );
       setFilteredClients(filtered);
@@ -51,10 +59,15 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
 
   const handleClientSelect = (value: Client | null) => {
     if (value) {
-      setSelectedClientData(value);
       handleChange("client", value.clientId);
-    } else {
-      setSelectedClientData(null);
+      dispatch(updateSelectedClient({
+        clientName: value.clientName,
+        clientDBA: value.businessName,
+        clientEmailAddress: value.pocEmailId,
+        clientContactNumber: value.pocContactNumber,
+        clientPocName: value.pocName,
+        clientWebsiteLink: value.websiteLink,
+      }));
     }
   };
 
@@ -67,27 +80,46 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
             <Autocomplete
               options={filteredClients}
               getOptionLabel={(option) => option.clientName}
-              onInputChange={(_event, newInputValue) => setSearchTerm(newInputValue)}
+              onInputChange={(_event, newInputValue) =>
+                setSearchTerm(newInputValue)
+              }
               onChange={(_event, value) => handleClientSelect(value)}
-              renderInput={(params) => <TextField {...params} className={styles.clientTextInput} />}
+              renderInput={(params) => (
+                <div ref={params.InputProps.ref}>
+                    <div className={styles.customInputWrapper}>
+                      <input
+                        {...params.inputProps}
+                        placeholder="Write client name"
+                        className={styles.customInput}
+                      />
+                      <div className={styles.searchIconWrapper}>
+                        <SearchIcon className={styles.searchIcon} />
+                      </div>
+                    </div>
+                    {/* Preserve the hidden input for Autocomplete functionality */}
+                    <input type="hidden" {...params.inputProps} />
+                  </div>
+              )}
             />
           </div>
           <div>
             <Typography variant="body2">Doing business as (DBA)</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={selectedClientData?.businessName || ""}
+              value={selectedClientData?.clientDBA || ""}
               onChange={() => {}}
               disabled
+              placeholder="Write client's business name"
             />
           </div>
           <div>
             <Typography variant="body2">Website link</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={selectedClientData?.websiteLink || ""}
+              value={selectedClientData?.clientWebsiteLink || ""}
               onChange={() => {}}
               disabled
+              placeholder="Add business website link"
             />
           </div>
         </div>
@@ -96,27 +128,30 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
             <Typography variant="body2">POC name</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={selectedClientData?.pocName || ""}
+              value={selectedClientData?.clientPocName || ""}
               onChange={() => {}}
               disabled
+              placeholder="Write point of contact's name"
             />
           </div>
           <div>
             <Typography variant="body2">Contact number</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={selectedClientData?.pocContactNumber || ""}
+              value={selectedClientData?.clientContactNumber || ""}
               onChange={() => {}}
               disabled
+              placeholder="Enter POC's contact number"
             />
           </div>
           <div>
             <Typography variant="body2">Email address</Typography>
             <TextInput
               className={styles.clientTextInput}
-              value={selectedClientData?.pocEmailId || ""}
+              value={selectedClientData?.clientEmailAddress || ""}
               onChange={() => {}}
               disabled
+              placeholder="Enter POC's email address"
             />
           </div>
         </div>
@@ -124,6 +159,5 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
     </React.Fragment>
   );
 };
-
 
 export default ClientDetails;

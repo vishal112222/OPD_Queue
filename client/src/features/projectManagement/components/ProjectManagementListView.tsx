@@ -13,6 +13,7 @@ import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import DeleteProjectModal from "./DeleteProjectModal";
 import styles from "../ProjectManagement.module.css";
 import { Project } from "../../../redux/projectManagementSlice";
+import { NavLink } from "react-router-dom";
 
 const ProjectManagementListView: React.FC = () => {
   const {
@@ -26,11 +27,12 @@ const ProjectManagementListView: React.FC = () => {
     handleDeleteProject,
     dispatch,
     axiosInstance,
+    handleEditProjectFromTable
   } = useProjectManagementTable();
 
   useEffect(() => {
     dispatch(fetchProjects(axiosInstance));
-  }, [dispatch]);
+  }, []);
 
   const columns = [
     {
@@ -69,22 +71,20 @@ const ProjectManagementListView: React.FC = () => {
           {row.updateDtTime ? row.updateDtTime.split("T")[0] : ""}
         </div>
       ),
-      
     },
-    // { key: "auditEntity", header: "AE POC"},
     {
       key: "status",
       header: "Status",
       render: (_: number, row: Project) => (
         <div
-        className={
-          row.status === "Inactive"
-            ? styles.inactiveStatus
-            : styles.activeStatus
-        }
-      >
-        {row.status === "Inactive" ? "Inactive" : "Active"}
-      </div>
+          className={
+            row.status === "Inactive"
+              ? styles.inactiveStatus
+              : styles.activeStatus
+          }
+        >
+          {row.status === "Inactive" ? "Inactive" : "Active"}
+        </div>
       ),
     },
     {
@@ -92,8 +92,12 @@ const ProjectManagementListView: React.FC = () => {
       header: "Actions",
       render: (_: number, row: Project) => (
         <>
-          <IconButton onClick={() => {}}>
-            <Edit className={styles.tableIcon} />
+          <IconButton
+             onClick={() => handleEditProjectFromTable(row)}
+          >
+            <NavLink to={`/landing/createNewProject`}>
+              <Edit className={styles.tableIcon} />
+            </NavLink>
           </IconButton>
           <IconButton onClick={() => handleDeleteProject(row._id || "")}>
             <Delete className={styles.tableIcon} />

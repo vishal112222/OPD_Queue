@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '../../../redux/store'
 import { setSearchFilter } from '../../../redux/projectManagementSlice'
 import { NavLink } from 'react-router-dom'
+import { resetProject } from '../../../redux/createNewProjectSlice'
 
 const ProjectManagementHeader = () => {
     const dispatch = useDispatch();
@@ -21,6 +22,10 @@ const ProjectManagementHeader = () => {
                 <NavLink to='/landing/createNewProject' className={styles.navlink}>
                 <PrimaryButton
                     children={"+ Create New Project"}
+                    onClick={() => {
+                        dispatch(resetProject());
+                    }
+                    }
                 />
                     </NavLink>
 

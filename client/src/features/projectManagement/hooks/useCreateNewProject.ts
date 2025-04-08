@@ -13,7 +13,7 @@ export const useCreateNewProject = () => {
   const axiosInstance = useAxios();
   const navigate = useNavigate();
   
-  const { activeStep, Project, isLoading, error } = useAppSelector(
+  const { activeStep, Project, isLoading, error, ProjectId, formType} = useAppSelector(
     (state) => state.createNewProject
   );
 
@@ -21,20 +21,24 @@ export const useCreateNewProject = () => {
   // Function to create a new project (Only when activeStep === 0)
   const handleCreateProject = async () => { 
 
-    if ( !Project.projectName || !Project.description) {  // Example validation
+    if ( !Project.projectName || !Project.description) {  
       alert("Project data is incomplete!");
       return;
     }
-    const resultAction = await dispatch(submitProject({ Project, axiosInstance }));
-    if (submitProject.fulfilled.match(resultAction)) {
-      dispatch(nextStep());
-    }
+     if(!ProjectId){
+       const resultAction = await dispatch(submitProject({ Project, axiosInstance }));
+       if (submitProject.fulfilled.match(resultAction)) {
+         dispatch(nextStep());
+       }
+     }else{
+      console.log("This is the Projectdata", Project);
+      handleUpdateProject();
+     }
   };
 
-  // Function to update an existing project (Used for activeStep > 0)
+
   const handleUpdateProject = async () => {
 
-    // if (!Project._id) return;
     await dispatch(
       updateProjectAsync({
         updatedProjectData: Project,
@@ -44,9 +48,7 @@ export const useCreateNewProject = () => {
     dispatch(nextStep());
   };
 
-  // Function to handle final submission
   const handleSubmit = async () => {
-    // if (!Project._id) return;
     const resultAction = await dispatch(
       updateProjectAsync({
         updatedProjectData: Project,
@@ -68,5 +70,6 @@ export const useCreateNewProject = () => {
     handleCreateProject,
     handleUpdateProject,
     handleSubmit,
+    formType,
   };
 };
