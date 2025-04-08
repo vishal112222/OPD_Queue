@@ -4,7 +4,6 @@ import {
   deleteProject,
   fetchProjects,
   setCurrentPage,
-  setEditingProject,
 } from "../../../redux/projectManagementSlice";
 import { IconButton } from "@mui/material";
 import { AccountBalance, Delete, Edit } from "@mui/icons-material";
@@ -14,13 +13,6 @@ import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import DeleteProjectModal from "./DeleteProjectModal";
 import styles from "../ProjectManagement.module.css";
 import { Project } from "../../../redux/projectManagementSlice";
-import {
-  setFormType,
-  setProjectId,
-  setStep,
-  updateFormField,
-  updateSelectedClient,
-} from "../../../redux/createNewProjectSlice";
 import { NavLink } from "react-router-dom";
 
 const ProjectManagementListView: React.FC = () => {
@@ -35,6 +27,7 @@ const ProjectManagementListView: React.FC = () => {
     handleDeleteProject,
     dispatch,
     axiosInstance,
+    handleEditProjectFromTable
   } = useProjectManagementTable();
 
   useEffect(() => {
@@ -100,68 +93,7 @@ const ProjectManagementListView: React.FC = () => {
       render: (_: number, row: Project) => (
         <>
           <IconButton
-            onClick={() => {
-              dispatch(setStep(0));
-              dispatch(setFormType("edit"));
-              dispatch(setEditingProject(row));
-              dispatch(setProjectId(row._id || ""));
-              dispatch(
-                updateFormField({
-                  field: "projectName",
-                  value: row.projectName,
-                })
-              );
-              dispatch(
-                updateFormField({
-                  field: "description",
-                  value: row.description,
-                })
-              );
-
-              // If `row.clientInfo` exists, update the client-related fields in the state
-              if (row.clientInfo) {
-                dispatch(
-                  updateFormField({
-                    field: "client",
-                    value: row.clientInfo.clientId || "",
-                  })
-                );
-                dispatch(
-                  updateSelectedClient({
-                    clientId: row.clientInfo.clientId || "",
-                    clientName: row.clientInfo.clientName || "",
-                    clientDBA: row.clientInfo?.businessName || "", 
-                    clientEmailAddress: row.clientInfo?.pocEmailId || "", 
-                    clientContactNumber: row.clientInfo?.pocContactNumber || "", 
-                    clientPocName: row.clientInfo?.pocName || "", 
-                    clientWebsiteLink: row.clientInfo?.websiteLink || "", 
-                  })
-                );
-              }
-
-              // Update the auditEntity if it exists in the row
-              if (row.auditEntity) {
-                dispatch(
-                  updateFormField({
-                    field: "auditEntity",
-                    value: row.auditEntity,
-                  })
-                );
-              }
-
-              // If QSAInfo and QAInfo exist, update the corresponding fields
-              if (row.QSAInfo) {
-                dispatch(
-                  updateFormField({ field: "QSA", value: row.QSAInfo.id || "" })
-                );
-              }
-
-              if (row.QAInfo) {
-                dispatch(
-                  updateFormField({ field: "QA", value: row.QAInfo.id || "" })
-                );
-              }
-            }}
+             onClick={() => handleEditProjectFromTable(row)}
           >
             <NavLink to={`/landing/createNewProject`}>
               <Edit className={styles.tableIcon} />
