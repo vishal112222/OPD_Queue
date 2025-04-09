@@ -5,6 +5,7 @@ import { NotificationService } from '../services/notification.service';
 import { UserContext } from 'src/core/contexts/user.context';
 import { TenantContext } from 'src/core/contexts/tenant.context';
 import { NotificationType } from '../model/notification.schema';
+import { ErrorService } from 'src/core/error/services/error.service';
 // import { JwtAuthGuard } from '../../core/auth/guards/jwt-auth.guard';
 // import { NotificationService } from '../services/notification.service';
 // import { LoggerService } from '../../core/logger/services/logger.service';
@@ -24,6 +25,9 @@ export class NotificationController {
     private readonly errorService: ErrorService
   ) {}
   
+  private parseBoolean(str: string): boolean {
+    return str.toLowerCase() === 'true';
+  }
   /**
    * Get notifications for current user
    */
@@ -31,26 +35,28 @@ export class NotificationController {
   async getNotifications(
     @Query('page') page?: number,
     @Query('perPage') perPage?: number,
-    @Query('read') read?: boolean,
+    @Query('read') read?: string,  // <-- change here
     @Query('types') types?: string
   ) {
     try {
       const userId = UserContext.getInstance().getUserId();
       const tenantId = TenantContext.getInstance().getTenantId();
       
-      let typesArray: NotificationType[] | undefined;
-      if (types) {
-        typesArray = types.split(',') as NotificationType[];
-      }
-      
+      const typesArray: NotificationType[] | undefined = types
+        ? types.split(',') as NotificationType[]
+        : undefined;
+  
+      const isRead: boolean | undefined = 
+        read !== undefined ? read.toLowerCase() === 'true' : undefined;
+  
       return this.notificationService.getNotifications(
         userId,
         tenantId,
         {
           page: page ? parseInt(page.toString(), 10) : 1,
           perPage: perPage ? parseInt(perPage.toString(), 10) : 20,
-          read: read !== undefined ? read === true || read === 'true' : undefined,
-          types: typesArray
+          read: isRead,
+          types: typesArray,
         }
       );
     } catch (error) {
@@ -58,6 +64,7 @@ export class NotificationController {
       throw this.errorService.mapError(error);
     }
   }
+  
   
   /**
    * Get unread notification count

@@ -14,6 +14,7 @@ import { LoggerService } from 'src/core/logger';
 import { NotificationType } from '../model/notification.schema';
 import { NotificationChannel } from '../model/notification-delivery.schema';
 import { Transactional } from 'src/core/decorators/transaction-decorator';
+import { NotificationTemplateDAO } from '../daos/notification-template.dao';
 
 @Injectable()
 export class TemplateService extends BaseService {

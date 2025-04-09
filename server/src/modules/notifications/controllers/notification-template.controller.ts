@@ -6,6 +6,7 @@ import { TenantContext } from 'src/core/contexts/tenant.context';
 import { Permissions } from 'src/core/guards/permissions.guards';
 import { NotificationType } from '../model/notification.schema';
 import { NotificationChannel } from '../model/notification-delivery.schema';
+import { ErrorService } from 'src/core/error/services/error.service';
 // import { JwtAuthGuard } from '../../core/auth/guards/jwt-auth.guard';
 // import { TemplateService } from '../services/template.service';
 // import { LoggerService } from '../../core/logger/services/logger.service';

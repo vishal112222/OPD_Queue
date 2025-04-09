@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { NotificationDeliveryDAO } from '../../daos/notification-delivery.dao';
 import { LoggerService } from '../../../core/logger/services/logger.service';
 import { NotificationChannelService } from './notification-channel.service';
 import { NotificationGateway } from '../gateways/notification.gateway';
 import { DeliveryStatus } from '../model/notification-delivery.schema';
+import { NotificationDeliveryDAO } from '../daos/notification-delivery.dao';
 
 @Injectable()
 export class InAppChannelService implements NotificationChannelService {

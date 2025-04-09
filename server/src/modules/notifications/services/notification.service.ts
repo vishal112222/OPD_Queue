@@ -11,6 +11,11 @@ import { Connection, ClientSession } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Transactional } from 'src/core/decorators/transaction-decorator';
 import { NotificationPriority, NotificationStatus, NotificationType } from '../model/notification.schema';
+import { NotificationDAO } from '../daos/notification.dao';
+import { NotificationDeliveryDAO } from '../daos/notification-delivery.dao';
+import { EmailChannelService } from './email-channel.service';
+import { InAppChannelService } from './in-app-channel.service';
+import { DigestService } from './digest.service';
 // import { NotificationDAO } from '../daos/notification.dao';
 // import { NotificationDeliveryDAO } from '../daos/notification-delivery.dao';
 // import { NotificationChannel, DeliveryStatus } from '../schemas/notification-delivery.schema';
@@ -34,7 +39,7 @@ export class NotificationService extends BaseService {
     private readonly notificationDeliveryDAO: NotificationDeliveryDAO,
     private readonly emailChannelService: EmailChannelService,
     private readonly inAppChannelService: InAppChannelService,
-    private readonly whatsAppChannelService: WhatsAppChannelService,
+    private readonly whatsAppChannelService: InAppChannelService,
     private readonly digestService: DigestService
   ) {
     super(connection);

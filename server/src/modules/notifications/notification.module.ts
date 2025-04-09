@@ -40,12 +40,17 @@ import { NotificationGateway } from './gateways/notification.gateway';
 import { OutboxModule } from '../../core/outbox/outbox.module';
 import { UserService } from '../user/services/user.service';
 import { NotificationSchema } from './model/notification.schema';
-import { NotificationDelivery, NotificationDeliverySchema, NotificationDeliverySchema } from './model/notification-delivery.schema';
+import { NotificationDelivery, NotificationDeliverySchema} from './model/notification-delivery.schema';
 import { NotificationPreference, NotificationPreferenceSchema } from './model/notification-preference.schema';
 import { NotificationTemplate, NotificationTemplateSchema } from './model/notification-template.schema';
 import { NotificationDigestQueue, NotificationDigestQueueSchema } from './model/notification-digest-queue.schema';
 import { EmailChannelService } from './services/email-channel.service';
 import { InAppChannelService } from './services/in-app-channel.service';
+import { NotificationDAO } from './daos/notification.dao';
+import { NotificationDeliveryDAO } from './daos/notification-delivery.dao';
+import { NotificationPreferenceDAO } from './daos/notification-preference.dao';
+import { NotificationTemplateDAO } from './daos/notification-template.dao';
+import { NotificationDigestQueueDAO } from './daos/notification-digest-queue.dao';
 
 @Module({
   imports: [

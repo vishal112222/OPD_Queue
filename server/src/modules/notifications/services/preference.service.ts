@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
+import { LoggerService } from 'src/core/logger';
+import { BaseService } from 'src/core/service/base.service';
 import { NotificationPreferenceDAO } from '../daos/notification-preference.dao';
-import { BaseService } from '../../core/services/base.service';
-import { LoggerService } from '../../core/logger/services/logger.service';
-import { NotificationType } from '../schemas/notification.schema';
-import { NotificationChannel } from '../schemas/notification-delivery.schema';
-import { NotificationFrequency } from '../schemas/notification-preference.schema';
-import { Transactional } from '../../core/services/decorators/transactional.decorator';
-import { getNotificationEventMetadata } from '../../core/domain-events/registry/domain-event-registry';
+import { NotificationType } from '../model/notification.schema';
+import { Transactional } from 'src/core/decorators/transaction-decorator';
+import { NotificationChannel } from '../model/notification-delivery.schema';
+import { NotificationFrequency } from '../model/notification-preference.schema';
+import { getNotificationEventMetadata } from 'src/core/domain-events/registry/domain-event-registry';
 
 @Injectable()
 export class PreferenceService extends BaseService {
@@ -146,12 +146,18 @@ export class PreferenceService extends BaseService {
     // Get default from domain event registry if available
     const eventMetadata = getNotificationEventMetadata()
       .find(e => e.eventType === this.mapNotificationTypeToEventType(type));
+
+      const defaultChannels = null;
+      if(eventMetadata.defaultChannels){
+        const defaultChannels = eventMetadata.defaultChannels.filter((val): val is NotificationChannel => val in NotificationChannel).map(val => NotificationChannel[val as keyof typeof NotificationChannel]);
+    }
+      
     
     return this.preferenceDAO.create({
       userId,
       tenantId,
       notificationType: type,
-      channels: eventMetadata?.defaultChannels || [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
+      channels: defaultChannels || [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
       frequency: NotificationFrequency.IMMEDIATE,
       enabled: eventMetadata?.enabledByDefault !== false,
       highPriorityOverride: true,

@@ -2,15 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { BaseService } from 'src/core/service/base.service';
+import { LoggerService } from 'src/core/logger';
 import { NotificationDigestQueueDAO } from '../daos/notification-digest-queue.dao';
-import { NotificationFrequency } from '../schemas/notification-preference.schema';
-import { BaseService } from '../../core/services/base.service';
-import { LoggerService } from '../../core/logger/services/logger.service';
-import { DistributedLockService } from '../../core/common/services/distributed-lock.service';
 import { NotificationService } from './notification.service';
+import { DistributedLockService } from 'src/core/service/distributed-lock.service';
 import { TemplateService } from './template.service';
-import { UserContext } from '../../core/contexts/user.context';
-import { Transactional } from '../../core/services/decorators/transactional.decorator';
+import { NotificationFrequency } from '../model/notification-preference.schema';
+import { Transactional } from 'src/core/decorators/transaction-decorator';
+import { UserContext } from 'src/core/contexts/user.context';
+
 
 @Injectable()
 export class DigestService extends BaseService {

@@ -7,6 +7,7 @@ import { TenantContext } from 'src/core/contexts/tenant.context';
 import { NotificationType } from '../model/notification.schema';
 import { NotificationChannel } from '../model/notification-delivery.schema';
 import { NotificationFrequency } from '../model/notification-preference.schema';
+import { ErrorService } from 'src/core/error/services/error.service';
 // import { JwtAuthGuard } from '../../core/auth/guards/jwt-auth.guard';
 // import { PreferenceService } from '../services/preference.service';
 // import { LoggerService } from '../../core/logger/services/logger.service';
