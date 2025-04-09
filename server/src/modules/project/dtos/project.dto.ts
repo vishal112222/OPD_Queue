@@ -3,9 +3,11 @@ import {
     IsDateString,
     IsOptional,
     IsObject,
+    IsArray,
   } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { AuditEntity } from "./auditEntity.dto";
+import { device } from "./device.dto";
   
   export class ProjectDTO extends BaseDTO  {
   @IsOptional()
@@ -90,6 +92,10 @@ import { AuditEntity } from "./auditEntity.dto";
   @IsOptional()
   @IsString()
   clientEmailAddress?: string;
+
+  @IsArray()
+  @IsOptional()
+  device?:device[]
 
   }
   

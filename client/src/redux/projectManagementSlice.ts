@@ -42,6 +42,12 @@ interface SelectedClient {
     websiteLink?:string;
 }
 
+interface scopingQSTRNR{
+    _id?:string;
+    title?:string;
+    description?:string;
+}
+
 export interface Project {
     clientInfo?:SelectedClient;
     _id?: string; 
@@ -54,7 +60,8 @@ export interface Project {
     status?: string;
     tenantId?: string;
     auditEntity?: auditEntity;
-    client?:string
+    client?:string;
+    scopingQSTRNRData?:scopingQSTRNR;
 }
 
 interface ProjectFilter {
@@ -211,7 +218,7 @@ export const selectFilteredProjects = (state: { projectManagement: ProjectFilter
         const matchesSearch = project.projectName.toLowerCase().includes(search.toLowerCase());
         const matchesStatus = projectStatus ? project.status === projectStatus : true;
         const matchesStage = projectStage === "All" || project.currentAuditStage === projectStage;
-        const matchesQsa = qsa === "All" || project.QSAInfo === qsa;
+        const matchesQsa = qsa === "All" || project.QSAInfo?.id === qsa;
 
         const projectLastUpdated = new Date(project.updateDtTime).getTime();
         
