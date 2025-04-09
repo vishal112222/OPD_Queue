@@ -13,7 +13,7 @@ export class LookupDTO extends BaseDTO  {
 lookUpId?: string;
 
 @IsString()
-category: string;
+category?: string;
 
 @IsArray()
 values: LookupValue[];
