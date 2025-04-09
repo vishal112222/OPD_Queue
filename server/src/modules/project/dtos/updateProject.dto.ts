@@ -6,8 +6,10 @@ import {
   IsDefined,
   IsDateString,
   IsObject,
+  IsArray,
 } from "class-validator";
 import { AuditEntity } from "./auditEntity.dto";
+import { device } from "./device.dto";
 
 export class updateProjectDto {
 
@@ -96,4 +98,8 @@ export class updateProjectDto {
     @IsString()
     @IsOptional()
     QA?: string;
+
+    @IsArray()
+    @IsOptional()
+    device?:device[];
 }

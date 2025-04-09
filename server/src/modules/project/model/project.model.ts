@@ -1,6 +1,7 @@
 import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
 import { TenantBaseModel } from "src/core/model/base-model";
 import { AuditEntity } from "../dtos/auditEntity.dto";
+import { device } from "../dtos/device.dto";
 
 @Schema()
 export class Project extends TenantBaseModel {
@@ -63,6 +64,9 @@ export class Project extends TenantBaseModel {
     
     @Prop()
     clientEmailAddress?: string;
+
+    @Prop({type:Object })
+    public device?: device[];
 
 
 }
