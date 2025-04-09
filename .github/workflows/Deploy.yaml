@@ -2,9 +2,9 @@ name: Deploy to Production (main branch)
 
 on:
   workflow_dispatch:
-  # push:
-  #   branches:
-  #     - main
+  push:
+    branches:
+      - main
 
 concurrency:
   group: main-branch
@@ -119,5 +119,5 @@ jobs:
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
               <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
           type: 'text/html'
-          attachment: 'artifacts.zip'  # 🔹 Attach artifacts if available
+          # attachment: 'artifacts.zip'  # 🔹 Attach artifacts if available
     
