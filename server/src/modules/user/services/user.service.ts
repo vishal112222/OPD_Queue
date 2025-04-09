@@ -158,7 +158,7 @@ export class UserService extends BaseService implements UserServiceInterface {
   
     const filter = {
       roles: { $in: roleIds },
-      status: status ?? 'active' // use provided status or default to 'active'
+      status: status ?? 'active'
     };
 
     const users = await this.userDAO.find(filter);
