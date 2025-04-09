@@ -147,9 +147,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                 <Autocomplete
                   options={assessedEntities.current}
                   getOptionLabel={(option) =>
-                    typeof option === "string"
-                      ? option
-                      : option.assessedEntityname
+                    option && typeof option === "object" ? option.assessedEntityname ?? "" : ""
                   }
                   onChange={(_event, value) => handleEntitySelect(value)}
                   inputValue={inputValue}
