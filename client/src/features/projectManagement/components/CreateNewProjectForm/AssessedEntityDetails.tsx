@@ -178,7 +178,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                           {...params.inputProps}
                           placeholder="Write AE name"
                           className={styles.customInput}
-                          value={clientData?.clientName}
+                          value={formData.auditEntity?.assessedEntityname}
                         />
                         <div className={styles.searchIconWrapper}>
                           <SearchIcon className={styles.searchIcon} />
