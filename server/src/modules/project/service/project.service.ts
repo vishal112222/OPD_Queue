@@ -239,4 +239,9 @@ export class ProjectService extends BaseService {
    return this.projectDao.find(filter);
   }
 
+  async getQAProjects(qaId:string){
+    const filter = { 'QA.id': qaId };
+   return this.projectDao.find(filter);
+  }
+
 }
