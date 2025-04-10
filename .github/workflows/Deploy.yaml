@@ -51,8 +51,8 @@ jobs:
       - name: Copying Artifact to Server 
         run: | 
               set -e
-              # echo "😶‍🌫️😶‍🌫️ Removing Existing Files😶‍🌫️😶‍🌫️"
-              # ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "cd /home/ubuntu && rm -rf * "
+              echo "😶‍🌫️😶‍🌫️ Removing Existing Files😶‍🌫️😶‍🌫️"
+              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "cd /home/ubuntu && rm -rf * "
               
               ###### Copy deploy script and Nginx config
               echo "🛩️🛩️copying deploy.sh"
