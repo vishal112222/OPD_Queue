@@ -1,5 +1,6 @@
 import { AxiosInstance } from 'axios';
  import { NewProject } from '../redux/createNewProjectSlice';
+import { device } from '../redux/projectManagementSlice';
 export const getProjects= async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.get('/api/project/all-project', { withCredentials: true });
@@ -41,7 +42,37 @@ export const deleteProjects= async (axiosInstance: AxiosInstance, projectId: num
         throw error;
     }
 };
+
+export const addDevice = async (
+    axiosInstance: AxiosInstance,
+    projectId: string,
+    payload: { __v: number; device: device[] }
+  ) => {
+    try {
+      const response = await axiosInstance.patch(
+        `/api/project/updateproject/${projectId}`,
+        payload,
+        { withCredentials: true }
+      );
+      console.log("This is the response from API after adding device:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error("Error adding device: ", error);
+      throw error;
+    }
+  };
  
+  export const deviceLookUp = async (
+    axiosInstance: AxiosInstance
+  ) => {
+    try{
+        const response = await axiosInstance.get('/api/lookup/lookupcategory/DeviceType', {withCredentials:true});
+        return response;
+    }catch(error){
+        console.log("Error fetching devices", error);
+        throw error;
+    }
+  }
 export const updateProject = async (
     axiosInstance: AxiosInstance,
     projectId: string,

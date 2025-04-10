@@ -80,16 +80,16 @@ export class ProjectService extends BaseService {
     
     await this.clientService.updateClient((projectDataClient.clientInfo as any)?.clientId, data)
     }
-    if (projectData.device && Array.isArray(projectData.device)) {
-      for (const device of projectData.device) {
-        if (Array.isArray(device.primaryAEStakeholder) && device.primaryAEStakeholder.length > 0) {
-          const stakeholderDetails = await Promise.all(
-            device.primaryAEStakeholder.map(userId => this.getUserDetails(userId)) 
-          );
-          device.primaryAEStakeholder = stakeholderDetails;
-        }
-      }
-    }
+    // if (projectData.device && Array.isArray(projectData.device)) {
+    //   for (const device of projectData.device) {
+    //     if (Array.isArray(device.primaryAEStakeholder) && device.primaryAEStakeholder.length > 0) {
+    //       const stakeholderDetails = await Promise.all(
+    //         device.primaryAEStakeholder.map(userId => this.getUserDetails(userId)) 
+    //       );
+    //       device.primaryAEStakeholder = stakeholderDetails;
+    //     }
+    //   }
+    // }
 
    await this.projectDao.update(id, projectData);
    return {message: "Project details updated successfully"}

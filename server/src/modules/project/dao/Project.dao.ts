@@ -45,6 +45,7 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.clientEmailAddress = model.clientEmailAddress;
     projectDTO.updateDtTime = model.updateDtTime; 
     projectDTO.device = model.device;
+    projectDTO.AEStakeholders = model.AEStakeholders;
     return projectDTO;
   }
   
@@ -85,6 +86,10 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
   
     if (dto.device !== undefined) {
       projectModel.device = dto.device;
+    }
+
+    if(dto.AEStakeholders !== undefined){
+      projectModel.AEStakeholders = dto.AEStakeholders;
     }
     return projectModel;
   }

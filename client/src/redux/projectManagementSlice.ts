@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
 import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
+import { User } from "./userManagementSlice";
 
 export interface auditEntity{
     pocEmail?: string;
@@ -48,6 +49,16 @@ interface scopingQSTRNR{
     description?:string;
 }
 
+export interface device{
+    deviceRefName?:string;
+    deviceType?:string;
+    questionnaire?:string;
+    department?:string;
+    primaryAEStakeholder?:string[] | User[];
+    ipAddress?:string;
+    selectedDeviceVersion?:number;
+}
+
 export interface Project {
     clientInfo?:SelectedClient;
     _id?: string; 
@@ -62,6 +73,10 @@ export interface Project {
     auditEntity?: auditEntity;
     client?:string;
     scopingQSTRNRData?:scopingQSTRNR;
+    device?:device[];
+    __v?:number;
+    AEStakeholders?:User[];
+
 }
 
 interface ProjectFilter {

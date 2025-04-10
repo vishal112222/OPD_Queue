@@ -10,20 +10,12 @@ import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { RootState } from "../../../../../redux/store";
 import { useDeviceIdentification } from "../useDeviceIdentificationView";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
-
-interface DeviceType {
-    id: string;
-    referenceName: string;
-    category: string;
-    stakeholders?: string[];
-    datePublished: string;
-    primaryStakeholder: string;
-}
+import { device } from "../../../../../redux/projectManagementSlice";
+import { User } from "../../../../../redux/userManagementSlice";
 
 const Device: React.FC = () => {
-    const categoryFilter = useSelector((state: RootState) => state.device.filteredCategory);
-    const searchTerm = useSelector((state: RootState) => state.deviceIdentification.searchTerm);
-    const devices = useSelector((state: RootState) => state.device.devices);
+    const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
+    console.log("This is the selectedProject", selectedProject);
     const {
         handleCategoryChange,
         handleDeleteClick,
@@ -31,49 +23,46 @@ const Device: React.FC = () => {
         setDeleteId,
         confirmDelete,
         currentPage,
-        setCurrentPage
+        setCurrentPage,
+        filteredDevices,
+        deviceOptions,
+        deviceCategory,
+
     } = useDeviceIdentification();
 
-    const filteredDevices = devices.filter((device) => {
-        const matchesCategory = categoryFilter ? device.category === categoryFilter : true;
-        const matchesSearch = searchTerm
-            ? device.referenceName.toLowerCase().includes(searchTerm.toLowerCase())
-            : true;
-        return matchesCategory && matchesSearch;
-    });
-
+    console.log("These are the filtered devices", filteredDevices)
     const pageSize = 4;
-    const totalItems = filteredDevices.length;
-    const totalPages = Math.ceil(totalItems / pageSize);
-    const paginatedDevices = filteredDevices.slice(
+    const totalItems = filteredDevices?.length;
+    const totalPages = Math.ceil(totalItems ?? 0 / pageSize);
+    const paginatedDevices = filteredDevices?.slice(
         (currentPage - 1) * pageSize,
         currentPage * pageSize
     );
 
     const columns = [
         {
-            key: "category",
+            key: "deviceType",
             header: (
                 <div className={styles.inlineDropdown}>
                     <SelectDropdown
-                        options={["Firewall", "Router", "Database"]}
-                        title="Devices"
-                        value={categoryFilter}
-                        onChange={(e) => handleCategoryChange(e.target.value)}
-                        className={styles.noBorderDropdown}
-                    />
+      options={deviceOptions}
+      title="Device Category"
+      value={deviceCategory}
+      onChange={(e) => handleCategoryChange(e.target.value)}
+      className={styles.noBorderDropdown}
+    />
                 </div>
             ),
         },
-        { key: "referenceName", header: "Device Reference Name" },
+        { key: "deviceRefName", header: "Device Reference Name" },
         {
-            key: "stakeholders",
+            key: "primaryAEStakeholder",
             header: "Client Stakeholder Name",
-            render: (stakeholders: string[] = []) => (
+            render: (stakeholders: User[] = []) => (
                 <div className={styles.stakeholders}>
                     {stakeholders.length ? (
                         stakeholders.map((stakeholder, i) => {
-                            const initials = stakeholder
+                            const initials = stakeholder.name
                                 .split(" ")
                                 .map((word) => word[0])
                                 .join("")
@@ -92,11 +81,15 @@ const Device: React.FC = () => {
                 </div>
             ),
         },
-        { key: "datePublished", header: "Date Published" },
+        { key: "updateDtTime", header: "Date Published", render:()=>(
+            <>
+            <p>{selectedProject?.updateDtTime.split("T")[0]}</p>
+            </>
+        ) },
         {
             key: "actions",
             header: "Actions",
-            render: (_: any, row: DeviceType) => (
+            render: (_: number, row: device) => (
                 <>
                     <Tooltip title="Play">
                         <IconButton size="small">
@@ -104,7 +97,7 @@ const Device: React.FC = () => {
                         </IconButton>
                     </Tooltip>
                     <Tooltip title="Delete">
-                        <IconButton size="small" onClick={() => handleDeleteClick(row.id)}>
+                        <IconButton size="small" onClick={() => handleDeleteClick(row.deviceRefName ?? "")}>
                             <DeleteIcon />
                         </IconButton>
                     </Tooltip>
@@ -117,7 +110,7 @@ const Device: React.FC = () => {
         <div className={styles.tableContainer}>
             <EnhancedTable
                 columns={columns}
-                data={paginatedDevices}
+                data={paginatedDevices ?? []}
                 showCheckbox={false}
                 selectedRows={[]}
                 onRowSelect={() => {}}
@@ -129,7 +122,7 @@ const Device: React.FC = () => {
                     currentPage={currentPage}
                     totalPages={totalPages}
                     pageSize={pageSize}
-                    totalItems={totalItems}
+                    totalItems={totalItems ?? 0}
                     onPageChange={setCurrentPage}
                     
                 />

@@ -20,7 +20,6 @@ import scopeDocumentReducer from './scopeDocumentSlice';
 import viewReducer from "./viewSlice";
 import plReducer from "./plSlice";
 import deviceIdentificationReducer from "./deviceIdentificationSlice";
-import createDeviceReducer from "./createDeviceSlice";
 import salesScopingReducer from "./salesScopingSlice";
 import projectmodalReducer from "./DeleteProjectModalSlice";
 import projectManagementReducer from "./projectManagementSlice";
@@ -62,7 +61,6 @@ const rootReducer = combineReducers({
   view: viewReducer,
   pl: plReducer,
   deviceIdentification: deviceIdentificationReducer,
-  device: createDeviceReducer,
   projectDeleteModal: projectmodalReducer,
   projectManagement: projectManagementReducer,
   createNewProject: createNewProjectReducer,
