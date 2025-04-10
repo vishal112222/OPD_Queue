@@ -95,6 +95,10 @@ export class CreateQuestionnaireDto {
 
   @IsOptional()
   @IsString()
+  deviceType?: string;
+
+  @IsOptional()
+  @IsString()
   appID?: string;
 
   @IsOptional()
