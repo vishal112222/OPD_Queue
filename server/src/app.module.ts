@@ -7,6 +7,7 @@ import { ProjectModule } from "./modules/project/project.module";
 import { ClientModule } from "./modules/client/client.module";
 import { AuthContextMiddleware } from "./core/guards/auth-context.middleware";
 import { QuestionnaireModule } from "./modules/questionaire/questionnaire.module";
+import { LookupModule } from "./modules/lookup/lookup.module";
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { QuestionnaireModule } from "./modules/questionaire/questionnaire.module
     ProjectModule,
     ClientModule,
     QuestionnaireModule,
+    LookupModule
   ],
 })
 export class AppModule {

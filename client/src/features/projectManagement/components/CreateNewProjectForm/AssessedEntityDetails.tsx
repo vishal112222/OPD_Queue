@@ -1,5 +1,5 @@
 import SearchIcon from "@mui/icons-material/Search";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
 import {
@@ -32,9 +32,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
   formData,
   handleChange,
 }) => {
-  const [assessedEntities, setAssessedEntities] = useState<AssessedEntity[]>(
-    []
-  );
+  const assessedEntities = useRef<AssessedEntity[]>([]);
   const [selectedEntity, setSelectedEntity] = useState<AssessedEntity | null>(
     null
   );
@@ -69,12 +67,14 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
       });
     } else if (formData.client) {
       const fetchEntities = async () => {
+        console.log("This is the client", formData.client)
         try {
           const entities = await getAssessedEntities(
             formData.client ?? "",
             axiosInstance
           );
-          setAssessedEntities(entities);
+          console.log("These are the assessed Entities", entities)
+          assessedEntities.current = entities;
         } catch (error) {
           console.error("Error fetching assessed entities:", error);
         }
@@ -145,11 +145,9 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
               </Typography>
               <div className={styles.autocompleteWrapper}>
                 <Autocomplete
-                  options={assessedEntities}
+                  options={assessedEntities.current}
                   getOptionLabel={(option) =>
-                    typeof option === "string"
-                      ? option
-                      : option.assessedEntityname
+                    option && typeof option === "object" ? option.assessedEntityname ?? "" : ""
                   }
                   onChange={(_event, value) => handleEntitySelect(value)}
                   inputValue={inputValue}
@@ -178,7 +176,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                           {...params.inputProps}
                           placeholder="Write AE name"
                           className={styles.customInput}
-                          value={clientData?.clientName}
+                          value={formData.auditEntity?.assessedEntityname}
                         />
                         <div className={styles.searchIconWrapper}>
                           <SearchIcon className={styles.searchIcon} />

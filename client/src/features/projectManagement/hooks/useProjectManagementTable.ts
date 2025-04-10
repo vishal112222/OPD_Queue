@@ -59,6 +59,10 @@ export const useProjectManagementTable = () => {
             field: "description",
             value: project.description,
         }));
+        dispatch(updateFormField({
+            field:'scopingQSTRNR',
+            value:project.scopingQSTRNRData?._id,
+        }))
 
         // If client info exists, update client-related fields
         if (project.clientInfo) {
