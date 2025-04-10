@@ -96,6 +96,14 @@ const DefineQstr = ({
             options={["PCI DSS", "HIPAA", "ISO"]}
             title="Compliance"
           />
+          {filters.phase === "Assessment" && (
+            <SelectDropdown
+              value={filters.deviceType}
+              onChange={(e) => updateFilter("deviceType", e.target.value)}
+              options={["Firewall", "Router", "Switch"]}
+              title="Device Type"
+            />
+          )}
         </div>
 
         <Typography variant="subtitle1" gutterBottom sx={{ marginTop: 2 }}>
