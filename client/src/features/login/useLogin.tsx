@@ -11,6 +11,11 @@ const useLogin = () => {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'success' as 'success' | 'error',
+  });
 
   const handleCredentials = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -22,6 +27,11 @@ const useLogin = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username || !password) {
+      setSnackbar({
+        open: true,
+        message: "Please fill out all fields",
+        severity: "error",
+      });
       console.log("Please fill out all fields");
       return;
     }
@@ -31,9 +41,21 @@ const useLogin = () => {
     );
 
     if (resultAction.type === "login/loginUser/fulfilled") {
+      setSnackbar({
+        open: true,
+        message: "Login successful!",
+        severity: "success",
+      });
       setPassword("");
       setUsername("");
       navigate("/landing/");
+    }
+    else {
+      setSnackbar({
+        open: true,
+        message: "Login failed. Please check your credentials.",
+        severity: "error",
+      });
     }
   };
   return {
@@ -41,6 +63,8 @@ const useLogin = () => {
     password,
     handleCredentials,
     handleSubmit,
+    snackbar,
+    setSnackbar,
   };
 };
 
