@@ -7,7 +7,7 @@ import { ClientDTO } from "../dto/client.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { UserStatus } from "src/modules/authentication/Constant";
 import { ClientDAO } from "../dao/Client.dao";
-import { updateClientDTO } from "../dto/updateClient.dto";
+import { UpdateClientDTO } from "../dto/updateClient.dto";
 import { ClientServiceInterface } from "./client.interface";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
 @Injectable()
@@ -28,7 +28,7 @@ export class ClientService extends BaseService implements ClientServiceInterface
   return this.clientDao.create(clientData);
   }
 
-  async updateClient(id: string,clientData: updateClientDTO) {
+  async updateClient(id: string,clientData: UpdateClientDTO) {
   return await this.clientDao.update(id, clientData);
   }
 

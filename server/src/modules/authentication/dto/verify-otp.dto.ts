@@ -1,6 +1,6 @@
 import { IsString } from "class-validator";
 
-export class verifyOtpDTO {
+export class VerifyOtpDTO {
   
   @IsString()
   tenantId: string

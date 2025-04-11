@@ -3,10 +3,10 @@ import { UserService } from "../services/user.service";
 import { UserDTO } from "../dtos/User.dto";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
-import { updateUserDto } from "../dtos/updateUser.dto";
+import { UpdateUserDto } from "../dtos/updateUser.dto";
 import { LookupResponseDto } from "../dtos/lookup.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
-import { addUserDTO } from "../dtos/addUser.dto";
+import { AddUserDTO } from "../dtos/addUser.dto";
 import { QueryOptions } from "src/core/database/query-options.interface";
 @Controller("users") // This sets the base route for the controller
 export class UsersController {
@@ -26,7 +26,7 @@ export class UsersController {
   @Permissions("UserManagement")
   @Post("createuser")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createUser(@Body() userDto: UserDTO): Promise<addUserDTO> {
+  async createUser(@Body() userDto: UserDTO): Promise<AddUserDTO> {
     return await this.userService.createUser(userDto);
   }
 
@@ -35,7 +35,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateUser(
     @Param("id") id: string, 
-    @Body() userDto: updateUserDto
+    @Body() userDto: UpdateUserDto
   ): Promise<UserDTO> {
     return await this.userService.updateUser(id, userDto);
   }

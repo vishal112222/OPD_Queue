@@ -36,6 +36,15 @@ export interface DomainEventRegistryEntry {
       defaultChannels: ['EMAIL', 'IN_APP'],
       enabledByDefault: true,
     },
+    {
+      eventType: 'CreateUser',
+      category: 'User',
+      description: 'A new User was created',
+      processorTypes: ['notification'],
+      allowedChannels: ['EMAIL'],
+      defaultChannels: ['EMAIL'],
+      enabledByDefault: true,
+    }
     // Add more events as needed
   ];
   

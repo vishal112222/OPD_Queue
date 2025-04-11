@@ -14,8 +14,6 @@ import { S3ProcessorService } from './processors/s3-processor.service';
 import { BullTaskProcessorService } from './processors/bull-task-processor.service';
 import { RabbitMQProcessorService } from './processors/rabbitmq-processor.service';
 import { DistributedLockService } from '../service/distributed-lock.service';
-
-// Import required services from other modules
 import { LoggerModule } from '../logger/logger.module';
 import { EmailModule } from '../../modules/email/mail.module';
 // import { StorageModule } from '../storage/storage.module';
@@ -90,7 +88,31 @@ import { EmailModule } from '../../modules/email/mail.module';
           removeOnComplete: true,
           removeOnFail: true,
         }
-      }
+      },
+      {
+        name: 'notification-processor',
+        defaultJobOptions: {
+          attempts: 1,
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      },
+      {
+        name: 'ai-processor',
+        defaultJobOptions: {
+          attempts: 1,
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      },
+      {
+        name: 'audit-log-processor',
+        defaultJobOptions: {
+          attempts: 1,
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      },
     ),
     
     // Enable scheduled tasks

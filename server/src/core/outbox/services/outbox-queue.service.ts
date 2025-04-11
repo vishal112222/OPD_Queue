@@ -298,7 +298,7 @@ export class OutboxQueueService implements OnModuleInit {
     if (this.isProcessing) {
       return 0;
     }
-
+console.log("Log 1 checked",this.isProcessing )
     // Use system context for this background operation
     return await this.withSystemContext(async () => {
       // Quick check if there are any messages to process
@@ -321,6 +321,7 @@ export class OutboxQueueService implements OnModuleInit {
 
         // Find pending messages
         const messages = await this.outboxMessageDAO.findPendingMessages(50);
+        console.log("mesages check karo bhai jii",messages)
         if (messages.length === 0) {
           return 0;
         }
@@ -338,6 +339,7 @@ export class OutboxQueueService implements OnModuleInit {
             ) {
               // Domain event with processors
               const queuedForMessage = await this.processDomainEvent(message);
+              console.log("Entered herere check the flow")
               queuedCount += queuedForMessage;
             } else {
               // Regular outbox message (original logic)

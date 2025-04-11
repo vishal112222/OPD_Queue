@@ -8,7 +8,7 @@ import {
   IsObject,
 } from "class-validator";
 
-export class updateProjectDto {
+export class UpdateProjectDto {
 
     @IsString()
     @IsOptional()

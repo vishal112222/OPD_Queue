@@ -7,7 +7,7 @@ import { ProjectDTO } from "../dtos/project.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { ProjectDAO } from "../dao/Project.dao";
 import { UserRole, UserStatus } from "src/modules/authentication/Constant";
-import { updateProjectDto } from "../dtos/updateProject.dto";
+import { UpdateProjectDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { ClientService } from "src/modules/client/services/client.service";
 import { UserService } from "src/modules/user/services/user.service";
@@ -45,7 +45,7 @@ export class ProjectService extends BaseService {
   return this.projectDao.create(projectData);
   }
 
-  async updateProject(id: string,projectData: updateProjectDto) {
+  async updateProject(id: string,projectData: UpdateProjectDto) {
   return await this.projectDao.update(id, projectData);
   }
 
@@ -155,7 +155,7 @@ export class ProjectService extends BaseService {
      const response = await this.userService.createUser(userCreate);
      if(response)
      {
-      let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
+      let projectUpdateDetails: UpdateProjectDto ={"__v": projectDetails.__v};
       projectUpdateDetails.currentAuditStage = UserStatus.Scoping
       await this.updateProject(projectId, projectUpdateDetails);
      }
@@ -169,7 +169,7 @@ export class ProjectService extends BaseService {
       throw new Error(`Project with ID ${projectId} not found`);
     }
     // Need to check questionairId is valid or not once questionair module is made using dummy data right now
-    let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
+    let projectUpdateDetails: UpdateProjectDto ={"__v": projectDetails.__v};
 
      projectUpdateDetails.scopingQSTRNRData = {
       title: "Dummy Questionnaire",

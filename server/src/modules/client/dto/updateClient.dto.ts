@@ -8,7 +8,7 @@ import {
   } from "class-validator";
   import { BaseDTO } from "src/core/dto/base-dto";
   
-  export class updateClientDTO extends BaseDTO {
+  export class UpdateClientDTO extends BaseDTO {
     @IsString()
     @IsOptional()
     clientId: string;
