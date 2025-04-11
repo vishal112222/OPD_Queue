@@ -43,8 +43,8 @@ export const useDeviceIdentification = () => {
   const [primaryAEStakeholder, setPrimaryAEStakeholder] = useState<User[]>([]);
   const [department, setDepartment] = useState("");
   const [ipAddress, setIpAddress] = useState("");
-  const [questionnaires, setQuestionnaires] = useState([]);
-  const [questionnaire, setQuestionnaire] = useState("");
+  const [questionnaires, setQuestionnaires] = useState<Question[]>([]);
+  const [questionnaire, setQuestionnaire] = useState<Question>();
 
   const loginUserId = useSelector((state: RootState) => state.login.user?.id);
 
@@ -58,7 +58,7 @@ export const useDeviceIdentification = () => {
           selectedProject._id,
           newDevice
         );
-
+        console.log("Device added successfully", newDevice);
         const updatedProjects = await dispatch(
           fetchProjectById({ axiosInstance, userId: loginUserId as string })
         ).unwrap();
@@ -137,7 +137,7 @@ export const useDeviceIdentification = () => {
     setPrimaryAEStakeholder([]);
     setDepartment("");
     setIpAddress("");
-    setQuestionnaire("");
+    setQuestionnaire(undefined);
   }, [projectDevices]);
 
   const handleDeviceCategoryChange = (selected: string) => {
@@ -197,5 +197,6 @@ export const useDeviceIdentification = () => {
     setDeviceOptions,
     handleDeviceCategoryChange,
     questionnaireOptions,
+    questionnaires
   };
 };

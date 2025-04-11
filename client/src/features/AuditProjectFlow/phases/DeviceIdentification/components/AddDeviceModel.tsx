@@ -16,6 +16,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     setDeviceRefName,
     deviceType,
     questionnaire,
+    questionnaires,
     setQuestionnaire,
     primaryAEStakeholder,
     setPrimaryAEStakeholder,
@@ -96,8 +97,12 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
                     option.label !== undefined && option.value !== undefined
                 ) ?? []}
               title="Questionnaire"
-              value={questionnaire}
-              onChange={(e) => setQuestionnaire(e.target.value)}
+              value={questionnaire?.title}
+              onChange={(e) => {
+                const selectedId = e.target.value;
+                const selectedQ = questionnaires.find((q) => q._id === selectedId);
+                if (selectedQ) setQuestionnaire(selectedQ);
+              }}
               sx={{ borderRadius: "8px" }}
             />
           </div>
