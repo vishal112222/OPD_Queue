@@ -7,7 +7,6 @@ const usePVHeader = () => {
 
   const project =
     useSelector((state: RootState) => state.projectView.selectedProject);
-    console.log("These are the details of the project", project)
   const toggleDetails = () => {
     setIsDetailsVisible(!isDetailsVisible);
   };

@@ -5,7 +5,7 @@ import { usePLView } from "./hooks/usePLView";
 import ProjectCard from "./components/ProjectCard";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
-import { Project } from "../../redux/projectViewSlice";
+import { Project } from "../../redux/projectManagementSlice";
 
 const PLGridView: React.FC = () => {
   const { currentPage, totalPages, totalItems, setCurrentPage } = usePLView(10);
@@ -16,7 +16,7 @@ const PLGridView: React.FC = () => {
     <div className={styles.container}>
       <div className={styles.grid}>
         {Projects.map((Project: Project) => (
-          <ProjectCard key={Project.id} project={Project} />
+          <ProjectCard key={Project._id} project={Project} />
         ))}
       </div>
       <Pagination

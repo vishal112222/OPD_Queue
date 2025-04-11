@@ -1,20 +1,26 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import {
   selectActiveTab,
   selectSearchTerm,
   selectIsModalOpen,
 } from "../../../../redux/deviceIdentificationSlice";
-import { device } from "../../../../redux/projectManagementSlice";
-import { RootState } from "../../../../redux/store";
+import {
+  device,
+  fetchProjectById,
+  Project,
+} from "../../../../redux/projectManagementSlice";
+import { RootState, useAppDispatch } from "../../../../redux/store";
 import { addDevice, deviceLookUp } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
 import { User } from "../../../../redux/userManagementSlice";
+import { getQuestionnaires } from "../../../../api/qstnr";
+import { Question } from "../../../../redux/qstnrQuestion";
+import { setSelectedProject } from "../../../../redux/projectViewSlice";
 
-
-interface DeviceOption{
-    label:string;
-    value:string;
+export interface DeviceOption {
+  label: string;
+  value: string;
 }
 
 export const useDeviceIdentification = () => {
@@ -25,32 +31,48 @@ export const useDeviceIdentification = () => {
   const projectDevices = useSelector(
     (state: RootState) => state.projectView.selectedProject?.device ?? []
   );
-  const selectedProject = useSelector((state:RootState) => state.projectView.selectedProject);
-
-  // Local state replacing slice
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
   const [devices, setDevices] = useState<device[]>(projectDevices);
   const [filteredCategory, setFilteredCategory] = useState<string>("");
-
-  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
-
-  // For handling deletion UI
   const [deleteId, setDeleteId] = useState<string | null>(null);
-
-  // Form states
   const [deviceRefName, setDeviceRefName] = useState("");
   const [deviceType, setdeviceType] = useState("");
-  const [questionnaire, setQuestionnaire] = useState("");
   const [primaryAEStakeholder, setPrimaryAEStakeholder] = useState<User[]>([]);
   const [department, setDepartment] = useState("");
   const [ipAddress, setIpAddress] = useState("");
+  const [questionnaires, setQuestionnaires] = useState([]);
+  const [questionnaire, setQuestionnaire] = useState("");
 
-  const axiosInstance = useAxios()
-  // Local logic to replace slice reducers
+  const loginUserId = useSelector((state: RootState) => state.login.user?.id);
+
+  const axiosInstance = useAxios();
+  const dispatch = useAppDispatch();
   const addNewDevice = async (newDevice: { device: device[]; __v: number }) => {
     try {
       if (selectedProject?._id && newDevice) {
-        const response = await addDevice(axiosInstance, selectedProject._id, newDevice);
+        const response = await addDevice(
+          axiosInstance,
+          selectedProject._id,
+          newDevice
+        );
+
+        const updatedProjects = await dispatch(
+          fetchProjectById({ axiosInstance, userId: loginUserId as string })
+        ).unwrap();
+        const updatedProject = Array.isArray(updatedProjects)
+          ? updatedProjects.find(
+              (project: Project) => project._id === selectedProject._id
+            )
+          : updatedProjects._id === selectedProject._id
+          ? updatedProjects
+          : null;
+        if (updatedProject) {
+          dispatch(setSelectedProject(updatedProject));
+          setDevices(updatedProject.device);
+        }
         return response;
       }
     } catch (error) {
@@ -62,11 +84,13 @@ export const useDeviceIdentification = () => {
     setDevices((prev) => prev.filter((d) => d.deviceRefName !== deviceRefName));
   };
 
-  // Filtered devices based on category
-  const filteredDevices = useMemo(() => {
-    return filteredCategory
+  const [filteredDevices, setFilteredDevices] = useState<device[]>(devices);
+
+  useEffect(() => {
+    const updatedFilteredDevices = filteredCategory
       ? devices.filter((d) => d.deviceType === filteredCategory)
       : devices;
+    setFilteredDevices(updatedFilteredDevices);
   }, [devices, filteredCategory]);
 
   const handleCategoryChange = (value: string) => {
@@ -84,11 +108,9 @@ export const useDeviceIdentification = () => {
     }
   };
 
- const [deviceOptions, setDeviceOptions] = useState<DeviceOption[]>([]);
- const [deviceCategory, setDeviceCategory] = useState<string>("");
- 
+  const [deviceOptions, setDeviceOptions] = useState<DeviceOption[]>([]);
 
- const fetchDeviceOptions = async () => {
+  const fetchDeviceOptions = async () => {
     try {
       const res = await deviceLookUp(axiosInstance);
       const lookupValues = res.data?.[0]?.values || [];
@@ -99,7 +121,6 @@ export const useDeviceIdentification = () => {
       }));
 
       setDeviceOptions(formattedOptions);
-      console.log("These are the devices", formattedOptions);
     } catch (err) {
       console.error("Error loading device options", err);
     }
@@ -109,9 +130,37 @@ export const useDeviceIdentification = () => {
     fetchDeviceOptions();
   }, []);
 
-    const handleDeviceCategoryChange = (value: string) => {
-    setDeviceCategory(value);
+  useEffect(() => {
+    setDevices(projectDevices);
+    setDeviceRefName("");
+    setdeviceType("");
+    setPrimaryAEStakeholder([]);
+    setDepartment("");
+    setIpAddress("");
+    setQuestionnaire("");
+  }, [projectDevices]);
+
+  const handleDeviceCategoryChange = (selected: string) => {
+    fetchQuestionnaires(selected);
   };
+
+  const fetchQuestionnaires = async (deviceType: string) => {
+    try {
+      const filters = {
+        phase: "Assessment",
+        deviceType: deviceType,
+      };
+      const response = await getQuestionnaires(filters, axiosInstance);
+      setQuestionnaires(response || []);
+    } catch (error) {
+      console.error("Failed to fetch questionnaires", error);
+    }
+  };
+
+  const questionnaireOptions = questionnaires.map((q: Question) => ({
+    label: q.title,
+    value: q._id,
+  }));
 
   return {
     activeTab,
@@ -147,7 +196,6 @@ export const useDeviceIdentification = () => {
     deviceOptions,
     setDeviceOptions,
     handleDeviceCategoryChange,
-    deviceCategory
-
+    questionnaireOptions,
   };
 };

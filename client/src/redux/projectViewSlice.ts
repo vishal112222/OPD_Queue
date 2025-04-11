@@ -16,11 +16,9 @@ const projectViewSlice = createSlice({
   reducers: {
     setSelectedProject: (state, action: PayloadAction<Project>) => {
       state.selectedProject = action.payload;
-      localStorage.setItem("selectedProject", JSON.stringify(action.payload)); 
     },
     clearSelectedProject: (state) => {
       state.selectedProject = null;
-      localStorage.removeItem("selectedProject"); 
     },
   },
 });

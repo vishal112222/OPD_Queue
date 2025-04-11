@@ -26,9 +26,9 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     addNewDevice,
     selectedProject,
     deviceOptions,
-    deviceCategory,
-    handleDeviceCategoryChange
-
+    handleDeviceCategoryChange,
+    questionnaireOptions,
+    setdeviceType
   } = useDeviceIdentification();
 
   if (!isOpen) return null;
@@ -42,21 +42,17 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       primaryAEStakeholder,
       ipAddress,
     };
-  
-    // Safely get existing devices from the selected project
+
     const existingDevices = selectedProject?.device ?? [];
-  
-    // Add the new device to the existing array
     const updatedDevices = [...existingDevices, newDeviceObj];
-  
+
     addNewDevice({
       __v: selectedProject?.__v ?? 0,
       device: updatedDevices,
     });
-  
+
     onClose();
   };
-  
 
   return (
     <div className={styles.modalOverlay}>
@@ -78,12 +74,15 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
           <div className={styles.inputWrapper}>
             <label>Device Type</label>
             <SelectDropdown
-      options={deviceOptions}
-      title="Device Category"
-      value={deviceCategory}
-      onChange={(e) => handleDeviceCategoryChange(e.target.value)}
-      className={styles.noBorderDropdown}
-    />
+              options={deviceOptions}
+              title="Device Category"
+              value={deviceType}
+              onChange={(e) => {
+                handleDeviceCategoryChange(e.target.value)
+                setdeviceType(e.target.value)
+              }}
+              className={styles.noBorderDropdown}
+            />
           </div>
         </div>
 
@@ -91,12 +90,14 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
           <div className={styles.inputWrapper}>
             <label>Questionnaire Name</label>
             <SelectDropdown
-              options={["Firewall Questionnaire", "Router Questionnaire"]}
+              options={questionnaireOptions
+                ?.filter(
+                  (option): option is { label: string; value: string } =>
+                    option.label !== undefined && option.value !== undefined
+                ) ?? []}
               title="Questionnaire"
               value={questionnaire}
-              onChange={(selectedValue) =>
-                setQuestionnaire(selectedValue.target.value)
-              }
+              onChange={(e) => setQuestionnaire(e.target.value)}
               sx={{ borderRadius: "8px" }}
             />
           </div>
@@ -115,29 +116,30 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
           <div className={styles.inputWrapper}>
             <label>Primary AE Stakeholder</label>
             <SelectDropdown
-            title="AE Stakeholder"
-  isMultiple={true}
-  options={
-    selectedProject?.AEStakeholders?.map((stakeholder) => ({
-      label: stakeholder.name,
-      value: stakeholder.id,
-    })) ?? []
-  }
-  value={primaryAEStakeholder.map((s) => s.id)}
-  onChange={(e) => {
-    console.log("This is the selected Value of the primaryAEStakeholder: ", e.target.value)
-    const selectedIds = e.target.value;
-    const selectedStakeholders =
-      selectedProject?.AEStakeholders?.filter((s) =>
-        selectedIds.includes(s.id)
-      );
-    if (selectedStakeholders) {
-      setPrimaryAEStakeholder(selectedStakeholders);
-    }
-  }}
-/>
-
-
+              title="AE Stakeholder"
+              isMultiple={true}
+              options={
+                selectedProject?.AEStakeholders?.map((stakeholder) => ({
+                  label: stakeholder.name,
+                  value: stakeholder.id,
+                })) ?? []
+              }
+              value={primaryAEStakeholder.map((s) => s.id)}
+              onChange={(e) => {
+                console.log(
+                  "This is the selected Value of the primaryAEStakeholder: ",
+                  e.target.value
+                );
+                const selectedIds = e.target.value;
+                const selectedStakeholders =
+                  selectedProject?.AEStakeholders?.filter((s) =>
+                    selectedIds.includes(s.id)
+                  );
+                if (selectedStakeholders) {
+                  setPrimaryAEStakeholder(selectedStakeholders);
+                }
+              }}
+            />
           </div>
           <div className={styles.inputWrapper}>
             <label>IP Address</label>

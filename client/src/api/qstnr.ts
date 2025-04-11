@@ -28,8 +28,7 @@ export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: Ax
       queryParams.append("createdStartDate", dayjs(filters.datePublished).startOf("day").toISOString());
       queryParams.append("createdEndDate", dayjs(filters.datePublished).endOf("day").toISOString());
     }
-
-    console.log("Query Params:", queryParams.toString());
+    if (filters.deviceType) queryParams.append("deviceType", filters.deviceType);
 
     const response = await axiosInstance.get(`/api/questionnaires/all-questionnaire`,{withCredentials: true, params:queryParams});
     return response.data;
