@@ -11,6 +11,7 @@ export interface QstnrQueryOptions extends QueryOptions{
     createdEndDate?: string;
     appID?: string;
     isDeleted?: boolean;
+    deviceType?: string;
   }
 
   export function buildQuestionnaireFilters(options: QstnrQueryOptions): Record<string, any> {
@@ -24,6 +25,7 @@ export interface QstnrQueryOptions extends QueryOptions{
     if (options.phase) filter.phase = options.phase;
     if (options.appID) filter.appID = options.appID;
     if (options.status !== undefined) filter.status = options.status;
+    if (options.deviceType !== undefined) filter.deviceType = options.deviceType;
   
     if (options.createdStartDate || options.createdEndDate) {
       filter.createDtTime = {};
