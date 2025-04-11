@@ -1,10 +1,15 @@
-import { Injectable, LoggerService as NestLoggerService, LogLevel } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import * as winston from 'winston';
-import DailyRotateFile from 'winston-daily-rotate-file';
-import { UserContext } from '../../contexts/user.context';
-import { TenantContext } from '../../contexts/tenant.context';
-import { TransactionContext } from '../../contexts/transaction.context';
+import {
+  Injectable,
+  LoggerService as NestLoggerService,
+  LogLevel,
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import * as winston from "winston";
+import DailyRotateFile from "winston-daily-rotate-file";
+import { UserContext } from "../../contexts/user.context";
+import { TenantContext } from "../../contexts/tenant.context";
+import { TransactionContext } from "../../contexts/transaction.context";
+import { RequestContext } from "src/core/contexts/request.context";
 
 /**
  * Lightweight contextual logger that wraps the main logger
@@ -18,7 +23,11 @@ export class ContextLogger {
   /**
    * Log at error level
    */
-  error(message: any, trace?: string | Error, meta?: Record<string, any>): void {
+  error(
+    message: any,
+    trace?: string | Error,
+    meta?: Record<string, any>
+  ): void {
     this.logger.error(message, trace, { context: this.context, ...meta });
   }
 
@@ -97,7 +106,7 @@ export class LoggerFactory {
 @Injectable()
 export class LoggerService implements NestLoggerService {
   private logger: winston.Logger;
-  private defaultContext: string = 'Application';
+  private defaultContext: string = "Application";
   private static instance: LoggerService;
 
   constructor(private readonly configService?: ConfigService) {
@@ -106,24 +115,32 @@ export class LoggerService implements NestLoggerService {
       LoggerService.instance = this;
     }
     return LoggerService.instance;
-  }  
+  }
 
   /**
    * Initialize Winston logger with appropriate transports and formats
    */
   private initializeLogger() {
     // Get config values
-    const isProduction = this.getConfigValue('NODE_ENV') === 'production';
-    const logLevel = this.getConfigValue('LOG_LEVEL', 'info');
-    const logLevelConsole = this.getConfigValue('LOG_LEVEL_CONSOLE', 'debug');
-    const logLevelFile = this.getConfigValue('LOG_LEVEL_FILE', 'info');
-    const serviceName = this.getConfigValue('SERVICE_NAME', 'api');
-    const logDir = this.getConfigValue('LOG_DIR', 'logs');
+    const isProduction = this.getConfigValue("NODE_ENV") === "production";
+    const logLevel = this.getConfigValue("LOG_LEVEL", "info");
+    const logLevelConsole = this.getConfigValue("LOG_LEVEL_CONSOLE", "debug");
+    const logLevelFile = this.getConfigValue("LOG_LEVEL_FILE", "info");
+    const serviceName = this.getConfigValue("SERVICE_NAME", "api");
+    const logDir = this.getConfigValue("LOG_DIR", "logs");
 
     // Define custom format that includes context data
     const customFormat = winston.format((info) => {
       // Try to attach context information from our application contexts
       try {
+        // Get request context first
+        const requestContext = RequestContext.getInstance();
+        const requestData = requestContext.getRequestData();
+        if (requestData) {
+          info.requestId = requestData.requestId;
+          info.url = requestData.url;
+          info.method = requestData.method;
+        }
         // Get user context
         const userContext = UserContext.getInstance();
         if (userContext) {
@@ -153,7 +170,10 @@ export class LoggerService implements NestLoggerService {
           if (transactionContext) {
             const session = transactionContext.getSession?.();
             if (session?.id) {
-              info.transactionId = typeof session.id === 'string' ? session.id : session.id.toString();
+              info.transactionId =
+                typeof session.id === "string"
+                  ? session.id
+                  : session.id.toString();
             }
           }
         } catch (err) {
@@ -169,7 +189,7 @@ export class LoggerService implements NestLoggerService {
     // Define log format for structured output
     const logFormat = winston.format.combine(
       customFormat(),
-      winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' }),
+      winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss.SSS" }),
       winston.format.errors({ stack: true }),
       winston.format.json()
     );
@@ -177,25 +197,37 @@ export class LoggerService implements NestLoggerService {
     // Define console format for readable output
     const consoleFormat = winston.format.combine(
       customFormat(),
-      winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' }),
+      winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss.SSS" }),
       winston.format.colorize(),
-      winston.format.printf(({ level, message, timestamp, context, userId, tenantId, transactionId, ...rest }) => {
-        // Format additional context info
-        const userInfo = userId ? `[User:${userId}]` : '';
-        const tenantInfo = tenantId ? `[Tenant:${tenantId}]` : '';
-        const txInfo = transactionId ? `[Tx:${transactionId}]` : '';
-        const contextInfo = context ? `[${context}]` : '';
-        
-        // Format message
-        const formattedMessage = `${timestamp} ${level} ${contextInfo}${userInfo}${tenantInfo}${txInfo}: ${message}`;
-        
-        // Add any additional properties as JSON
-        const restProps = Object.keys(rest).length > 0 
-          ? `\n${JSON.stringify(rest, null, 2)}`
-          : '';
-          
-        return `${formattedMessage}${restProps}`;
-      })
+      winston.format.printf(
+        ({
+          level,
+          message,
+          timestamp,
+          context,
+          userId,
+          tenantId,
+          transactionId,
+          ...rest
+        }) => {
+          // Format additional context info
+          const userInfo = userId ? `[User:${userId}]` : "";
+          const tenantInfo = tenantId ? `[Tenant:${tenantId}]` : "";
+          const txInfo = transactionId ? `[Tx:${transactionId}]` : "";
+          const contextInfo = context ? `[${context}]` : "";
+
+          // Format message
+          const formattedMessage = `${timestamp} ${level} ${contextInfo}${userInfo}${tenantInfo}${txInfo}: ${message}`;
+
+          // Add any additional properties as JSON
+          const restProps =
+            Object.keys(rest).length > 0
+              ? `\n${JSON.stringify(rest, null, 2)}`
+              : "";
+
+          return `${formattedMessage}${restProps}`;
+        }
+      )
     );
 
     // Configure transports
@@ -204,7 +236,7 @@ export class LoggerService implements NestLoggerService {
       new winston.transports.Console({
         level: logLevelConsole,
         format: consoleFormat,
-      })
+      }),
     ];
 
     // Add file transports in production
@@ -213,28 +245,28 @@ export class LoggerService implements NestLoggerService {
       const fileTransport = new DailyRotateFile({
         level: logLevelFile,
         dirname: logDir,
-        filename: 'application-%DATE%.log',
-        datePattern: 'YYYY-MM-DD',
+        filename: "application-%DATE%.log",
+        datePattern: "YYYY-MM-DD",
         zippedArchive: true,
-        maxFiles: '30d',
-        maxSize: '20m',
-        format: logFormat
+        maxFiles: "30d",
+        maxSize: "20m",
+        format: logFormat,
       });
-      
+
       transports.push(fileTransport);
-      
+
       // Add transport for error logs only
       const errorFileTransport = new DailyRotateFile({
-        level: 'error',
+        level: "error",
         dirname: logDir,
-        filename: 'error-%DATE%.log',
-        datePattern: 'YYYY-MM-DD',
+        filename: "error-%DATE%.log",
+        datePattern: "YYYY-MM-DD",
         zippedArchive: true,
-        maxFiles: '30d',
-        maxSize: '20m',
-        format: logFormat
+        maxFiles: "30d",
+        maxSize: "20m",
+        format: logFormat,
       });
-      
+
       transports.push(errorFileTransport);
     }
 
@@ -243,10 +275,10 @@ export class LoggerService implements NestLoggerService {
       level: logLevel,
       defaultMeta: {
         service: serviceName,
-        environment: isProduction ? 'production' : 'development'
+        environment: isProduction ? "production" : "development",
       },
       transports,
-      exitOnError: false
+      exitOnError: false,
     });
   }
 
@@ -254,11 +286,11 @@ export class LoggerService implements NestLoggerService {
    * Get a configuration value
    */
   private getConfigValue(key: string, defaultValue?: any): any {
-    if (this.configService && typeof this.configService.get === 'function') {
+    if (this.configService && typeof this.configService.get === "function") {
       return this.configService.get(key, defaultValue);
     }
     return defaultValue;
-  }  
+  }
 
   /**
    * Get a contextual logger for the specified context
@@ -286,68 +318,72 @@ export class LoggerService implements NestLoggerService {
    * Log at verbose level
    */
   verbose(message: any, ...optionalParams: any[]): void {
-    this.printMessage('verbose', message, this.defaultContext, optionalParams);
+    this.printMessage("verbose", message, this.defaultContext, optionalParams);
   }
 
   /**
    * Log at debug level
    */
   debug(message: any, ...optionalParams: any[]): void {
-    this.printMessage('debug', message, this.defaultContext, optionalParams);
+    this.printMessage("debug", message, this.defaultContext, optionalParams);
   }
 
   /**
    * Log at log level (maps to 'info' in Winston)
    */
   log(message: any, ...optionalParams: any[]): void {
-    this.printMessage('info', message, this.defaultContext, optionalParams);
+    this.printMessage("info", message, this.defaultContext, optionalParams);
   }
 
   /**
    * Log at info level
    */
   info(message: any, ...optionalParams: any[]): void {
-    this.printMessage('info', message, this.defaultContext, optionalParams);
+    this.printMessage("info", message, this.defaultContext, optionalParams);
   }
 
   /**
    * Log at warn level
    */
   warn(message: any, ...optionalParams: any[]): void {
-    this.printMessage('warn', message, this.defaultContext, optionalParams);
+    this.printMessage("warn", message, this.defaultContext, optionalParams);
   }
 
   /**
    * Log at error level
    */
-  error(message: any, trace?: string | Error, meta?: Record<string, any>): void {
+  error(
+    message: any,
+    trace?: string | Error,
+    meta?: Record<string, any>
+  ): void {
     // If the first param after message is a plain object, it's metadata not a trace
-    if (trace && typeof trace !== 'string' && !(trace instanceof Error)) {
+    if (trace && typeof trace !== "string" && !(trace instanceof Error)) {
       meta = trace as Record<string, any>;
       trace = undefined;
     }
-    
+
     const contextData = this.extractContextData(meta);
-    
+
     // If the message is an Error object, use its message and stack
     if (message instanceof Error) {
       this.logger.error(message.message, {
         error: { message: message.message, stack: message.stack },
-        ...contextData
+        ...contextData,
       });
       return;
     }
-    
+
     // Otherwise use the message and optional trace
     if (trace instanceof Error) {
       this.logger.error(message, {
         error: { message: trace.message, stack: trace.stack },
-        ...contextData
+        ...contextData,
       });
-    } else if (typeof trace === 'string') {
+    } else if (typeof trace === "string") {
       this.logger.error(message, {
         error: { stack: trace },
-        ...contextData
+        ...contextData,
       });
     } else {
       this.logger.error(message, contextData);
@@ -357,44 +393,55 @@ export class LoggerService implements NestLoggerService {
   /**
    * Print a message with context information
    */
-  private printMessage(level: string, message: any, context: string, optionalParams: any[] = []): void {
+  private printMessage(
+    level: string,
+    message: any,
+    context: string,
+    optionalParams: any[] = []
+  ): void {
     // Extract metadata from optional params
     let meta: Record<string, any> = {};
-    
+
     if (optionalParams.length > 0) {
       // If the first optional param is an object, treat it as metadata
-      if (typeof optionalParams[0] === 'object' && !(optionalParams[0] instanceof Error)) {
+      if (
+        typeof optionalParams[0] === "object" &&
+        !(optionalParams[0] instanceof Error)
+      ) {
         meta = optionalParams[0];
       }
     }
-    
+
     const contextData = this.extractContextData(meta, context);
-    
+
     // Check if message is an Error
     if (message instanceof Error) {
       this.logger[level](message.message, {
         error: { message: message.message, stack: message.stack },
-        ...contextData
+        ...contextData,
       });
       return;
     }
-    
+
     this.logger[level](message, contextData);
   }
 
   /**
    * Extract context data from metadata
    */
-  private extractContextData(meta?: Record<string, any>, context?: string): Record<string, any> {
+  private extractContextData(
+    meta?: Record<string, any>,
+    context?: string
+  ): Record<string, any> {
     const contextData: Record<string, any> = { ...(meta || {}) };
-    
+
     // Add context if provided or use default
     if (context) {
       contextData.context = context;
     } else if (this.defaultContext && !contextData.context) {
       contextData.context = this.defaultContext;
     }
-    
+
     return contextData;
   }
 }
