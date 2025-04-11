@@ -6,6 +6,10 @@ import { Connection, Types } from 'mongoose';
 import { InjectConnection } from '@nestjs/mongoose';
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from 'src/core/database/query-options.interface';
 import { buildQuestionnaireFilters } from '../Query Interface/QstnrQuery.interface';
+import { EvaluateDto } from '../controller/questionnaire.controller';
+import { BranchEvaluator } from '../classes/branch-evaluator';
+import { BranchingLogic } from '../model/branching-logic.interface';
+import { LogicBuilder } from '../classes/logic-builder';
 
 @Injectable()
 export class QuestionnaireService extends BaseService {
@@ -15,7 +19,6 @@ export class QuestionnaireService extends BaseService {
   ) {
     super(connection);
   }
-
   async createQuestionnaire(createQuestionnaireDto: CreateQuestionnaireDto): Promise<CreateQuestionnaireDto> {
     return await this.questionnaireDao.create(createQuestionnaireDto);
   }
@@ -81,12 +84,50 @@ export class QuestionnaireService extends BaseService {
   
     for (const incoming of questions) {
       const index = updatedQuestions.findIndex(q => q._id === incoming._id);
-  
+      let formBranchingLogic: BranchingLogic | null = null;
+
+if (Array.isArray(incoming.branchingLogic)) {
+  let orGroups: BranchingLogic[] = [];
+
+  for (const group of incoming.branchingLogic) {
+    const builder = new LogicBuilder(group.next ?? null);
+
+    if (Array.isArray(group.conditions)) {
+      for (const cond of group.conditions) {
+        let normalizedValue = cond.value;
+
+        if (Array.isArray(cond.value) && cond.value.length === 1) {
+          normalizedValue = cond.value[0];
+        }
+
+        builder.addCondition(
+          cond.questionId,
+          cond.operator,
+          normalizedValue,
+          'AND'
+        );
+      }
+
+      const logic = builder.getLogic();
+      orGroups.push(logic);
+    }
+  }
+
+  if (orGroups.length > 0) {
+    formBranchingLogic = {
+      operation: 'OR',
+      conditions: orGroups,
+      next: incoming.alwaysGoTo || null,
+    };
+  }
+}
+
       if (index >= 0) {
         updatedQuestions[index] = {
           ...updatedQuestions[index],
           ...incoming,
           _id: updatedQuestions[index]._id,
+          formBranchingLogic,
         };
       } else {
         updatedQuestions.push({
@@ -108,8 +149,8 @@ export class QuestionnaireService extends BaseService {
             ? incoming.alwaysGoTo.toString()
             : undefined,
           setting: incoming.setting ?? {},
-          branchingLogic: incoming.branchingLogic ?? [],
-          formBranchingLogic: incoming.formBranchingLogic ?? [],
+          branchingLogic: incoming.branchingLogic ?? null,
+          formBranchingLogic,
         });
       }
     }
@@ -183,5 +224,41 @@ export class QuestionnaireService extends BaseService {
       ...existingQstnr,
       isPublished: true,
     });
+  }
+
+  async evaluateLogicTree({ questionnaireId, responses, currentQuestionId }: EvaluateDto) {
+    const questionnaire = await this.questionnaireDao.findOne({
+      _id: new Types.ObjectId(questionnaireId),
+    });
+  
+    if (!questionnaire) {
+      throw new NotFoundException(`Questionnaire with question ${currentQuestionId} not found`);
+    }
+  
+    const question = questionnaire.questions.find(q => q._id.toString() === currentQuestionId);
+    if (!question?.formBranchingLogic) {
+      return false;
+    }
+    const fixMissingOperations = (logic: BranchingLogic): BranchingLogic => {
+      if ('conditions' in logic && Array.isArray(logic.conditions)) {
+        return {
+          ...logic,
+          operation: logic.operation || 'AND', // Default to AND if empty
+          conditions: logic.conditions.map(fixMissingOperations),
+        };
+      }
+      return logic;
+    };
+    const evaluator = new BranchEvaluator(responses);
+    const nextQuestionId = evaluator.evaluate(question.formBranchingLogic);
+
+    if (!nextQuestionId) return null;
+
+    const nextQuestion = questionnaire.questions.find(q => q._id.toString() === nextQuestionId);
+    if (!nextQuestion) {
+      throw new NotFoundException(`Next question with ID "${nextQuestionId}" not found`);
+    }
+
+    return nextQuestion;
   }
 }

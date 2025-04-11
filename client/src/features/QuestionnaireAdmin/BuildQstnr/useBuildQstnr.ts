@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addQuestion, setSelectedValues, updateQuestion, clearQuestions, selectQuestion, resetQuestionTypeValue, fetchQstnrQuestionsThunk, publishQstnrThunk, createQuestionThunk } from "../../../redux/qstnrQuestion";
+import { addQuestion, setSelectedValues, updateQuestion, clearQuestions, selectQuestion, resetQuestionTypeValue, fetchQstnrQuestionsThunk, publishQstnrThunk, createQuestionThunk, Choice } from "../../../redux/qstnrQuestion";
 import { AppDispatch, RootState } from "../../../redux/store";
 import {
   clearSelectedQuestion,
@@ -125,7 +125,10 @@ const useBuildQstnr = () => {
           conditions: rule.conditions.map(condition => ({
             ChoiceId: selectedQuestion.choices?.find(c =>
               Array.isArray(condition.value)
-                ? condition.value.some(v => v.value === c.value)
+                ? condition.value.some(v => {
+                  if (typeof v === 'string') return v === c.value;
+                  return (v as { value: string }).value === c.value;
+                })
                 : false
             )?._id || '',
             operator: condition.operator,
@@ -147,7 +150,11 @@ const useBuildQstnr = () => {
           dispatch(setSelectedNextQuestion(rule.next));
           
           if (Array.isArray(condition.value)) {
-            dispatch(setSelectedValues(condition.value));
+            const converted: Choice[] = condition.value.map(v =>
+              typeof v === 'string' ? { value: v } : v
+            );
+            
+            dispatch(setSelectedValues(converted));
           }
         }
       } else {
@@ -274,7 +281,7 @@ const useBuildQstnr = () => {
       // If this is the selected question, use its current state from Redux
       if (selectedQuestion && q._id === selectedQuestion._id) {
         questionCopy.branchingLogic = selectedQuestion.branchingLogic || [];
-        questionCopy.formBranchingLogic = selectedQuestion.formBranchingLogic || [];
+        // questionCopy.formBranchingLogic = selectedQuestion.formBranchingLogic || [];
       }
       // Strip _id from choices if they exist
       if (questionCopy.choices) {
@@ -286,20 +293,11 @@ const useBuildQstnr = () => {
           ...logic,
           conditions: logic.conditions.map(condition => ({
             ...condition,
-            value: condition.value.map(v => ({ value: v.value }))
+            value: condition.value
           }))
         }));
       }
-      // Strip _id from form branching logic values if they exist
-      if (questionCopy.formBranchingLogic) {
-        questionCopy.formBranchingLogic = questionCopy.formBranchingLogic.map(logic => ({
-          ...logic,
-          conditions: logic.conditions.map(condition => ({
-            ...condition,
-            value: condition.value.map(v => ({ value: v.value }))
-          }))
-        }));
-      }
+      delete questionCopy.formBranchingLogic;
       return questionCopy;
     });
     // Send the updated question list to the backend
@@ -351,46 +349,48 @@ const useBuildQstnr = () => {
       conditions: conditions.map(condition => ({
         questionId: selectedQuestion._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) 
-          ? condition.value.map(v => ({ _id: Date.now().toString(), value: v.value })) 
-          : [{ _id: Date.now().toString(), value: condition.value }]
+        value: Array.isArray(condition.value)
+          ? condition.value.map(v => typeof v === 'string' ? v : (v as { value: string }).value)
+          : [typeof condition.value === 'string'
+            ? condition.value
+            : (condition.value as { value: string }).value]
       })),
       next: event?.target.value.next || selectedNextQuestion,
       alwaysGoto: null,
     };
  
     // Create form version of the rule with all conditions
-    const newFormRule: FormBranchingLogic = {
-      operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
-      conditions: conditions.map(condition => ({
-        ChoiceId: selectedQuestion._id,
-        operator: condition.operator,
-        value: Array.isArray(condition.value) 
-          ? condition.value.map(v => ({ _id: Date.now().toString(), value: v.value })) 
-          : [{ _id: Date.now().toString(), value: condition.value }],
-        logic: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
-      })),
-      next: event?.target.value.next || selectedNextQuestion,
-    };
+    // const newFormRule: FormBranchingLogic = {
+    //   operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
+    //   conditions: conditions.map(condition => ({
+    //     ChoiceId: selectedQuestion._id,
+    //     operator: condition.operator,
+    //     value: Array.isArray(condition.value) 
+    //       ? condition.value.map(v => ({ _id: Date.now().toString(), value: v.value })) 
+    //       : [{ _id: Date.now().toString(), value: condition.value }],
+    //     logic: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
+    //   })),
+    //   next: event?.target.value.next || selectedNextQuestion,
+    // };
  
     // Get existing rules or initialize empty arrays
     const existingBranchingLogic = selectedQuestion.branchingLogic || [];
-    const existingFormBranchingLogic = selectedQuestion.formBranchingLogic || [];
+    // const existingFormBranchingLogic = selectedQuestion.formBranchingLogic || [];
  
     // Create new arrays with the new rules
     const updatedRules = [...existingBranchingLogic, newRule];
-    const updatedFormRules = [...existingFormBranchingLogic, newFormRule];
+    // const updatedFormRules = [...existingFormBranchingLogic, newFormRule];
  
     // Update in Redux store first
     dispatch(updateQuestion({
       _id: selectedQuestion._id,
       branchingLogic: updatedRules,
-      formBranchingLogic: updatedFormRules,
+      // formBranchingLogic: updatedFormRules,
     }));
  
     // Then update local state to match Redux
     setRules(updatedRules);
-    setForFormBranching(updatedFormRules);
+    // setForFormBranching(updatedFormRules);
  
     // Reset form
     dispatch(setSelectedOperator(''));
@@ -418,9 +418,13 @@ const useBuildQstnr = () => {
       conditions: conditions.map(condition => ({
         questionId: selectedQuestion._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) 
-          ? condition.value.map(v => ({ value: v.value })) 
-          : [{ value: condition.value }]
+        value: Array.isArray(condition.value)
+          ? condition.value.map(v =>
+            typeof v === 'string' ? v : (v as { value: string }).value
+            )
+        : [typeof condition.value === 'string'
+            ? condition.value
+            : (condition.value as { value: string }).value]
       })),
       next: event?.target.value.next || selectedNextQuestion,
       alwaysGoto: event?.target.value.alwaysGoto || null,
@@ -432,10 +436,10 @@ const useBuildQstnr = () => {
       conditions: conditions.map(condition => ({
         ChoiceId: selectedQuestion._id,
         operator: condition.operator,
-        value: Array.isArray(condition.value) 
-          ? condition.value.map(v => ({ value: v.value })) 
-          : [{ value: condition.value }],
-        logic: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
+        value: Array.isArray(condition.value)
+        ? condition.value.map(v => typeof v === 'string' ? v : v.value)
+        : [typeof condition.value === 'string' ? condition.value : (condition.value as { value: string }).value],      
+        logic: conditions.length > 1 ? "AND" : "",
       })),
       next: event?.target.value.next || selectedNextQuestion,
     };

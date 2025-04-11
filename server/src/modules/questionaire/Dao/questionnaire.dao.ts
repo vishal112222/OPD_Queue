@@ -5,6 +5,7 @@ import { TenantDAO } from "src/core/dao/base-tenant.dao";
 import { Questionnaire, QuestionnaireDocument } from "../model/questionnaire.model";
 import { QuestionType } from "../model/Question.type";
 import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
+import { BranchingLogic } from "../model/branching-logic.interface";
 
 
 @Injectable()
@@ -17,6 +18,9 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
   }
 
   protected modelToDTO(model: Questionnaire): CreateQuestionnaireDto { 
+    if (!model) {
+      throw new NotFoundException('Questionnaire not found');
+    }
     const dto: CreateQuestionnaireDto = { 
         _id: model?._id?.toString() || undefined,
         title: model.title,
@@ -47,8 +51,8 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
           subControl: q?.subControl || null,
           alwaysGoTo: q?.alwaysGoTo?.toString() || "", // Ensure alwaysGoTo exists
           setting: q?.setting || {},
-          branchingLogic: q?.branchingLogic || [],
-          formBranchingLogic: q?.formBranchingLogic || [],
+          branchingLogic: q?.branchingLogic || null,
+          formBranchingLogic: q?.formBranchingLogic || null,
         }))
       : [],
     };
@@ -105,8 +109,8 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
             ? new Types.ObjectId(q.alwaysGoTo.toString())
             : undefined,
           setting: q.setting ?? {},
-          branchingLogic: q.branchingLogic ?? [],
-          formBranchingLogic: q.formBranchingLogic ?? [],
+          branchingLogic: q.branchingLogic ?? null,
+          formBranchingLogic: q.formBranchingLogic ?? null,
         }));
     } else {
       modelObj.questions = [];

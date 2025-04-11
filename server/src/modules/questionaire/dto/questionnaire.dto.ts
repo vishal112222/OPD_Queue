@@ -2,6 +2,7 @@ import { IsString, IsOptional, IsBoolean, IsArray, ValidateNested } from 'class-
 import { Type } from 'class-transformer';
 import { QuestionType } from '../model/Question.type';
 import { BaseDTO } from 'src/core/dto/base-dto';
+import { BranchingLogic } from '../model/branching-logic.interface';
 
 export class ChoiceDto {
   @IsString()
@@ -54,12 +55,10 @@ export class QuestionDto {
     setting?: Record<string, unknown>;
   
     @IsOptional()
-    branchingLogic?: Record<string, unknown> | Record<string, unknown>[];
+    branchingLogic?: BranchingLogic;
   
     @IsOptional()
-    formBranchingLogic?: Record<string, unknown> | Record<string, unknown>[];
-
-
+    formBranchingLogic?: BranchingLogic;
 }
 
 export class CreateQuestionnaireDto {

@@ -4,10 +4,28 @@ import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard, Permissions } from "src/core/guards/permissions.guards";
 import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
 import { QstnrQueryOptions } from "../Query Interface/QstnrQuery.interface";
+import { IsMongoId, IsObject } from "class-validator";
+export class EvaluateDto {
+  @IsMongoId()
+  questionnaireId: string;
+
+  @IsObject()
+  responses: Record<string, any>;
+
+  @IsMongoId()
+  currentQuestionId: string;
+}
 
 @Controller("questionnaires")
 export class QuestionnaireController {
   constructor(private readonly questionnaireService: QuestionnaireService) {}
+  @Permissions("Questionnaire")
+  @Post('evaluate')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+    async evaluate(@Body() evaluateDto: EvaluateDto) {
+      const nextQuestion = await this.questionnaireService.evaluateLogicTree(evaluateDto);
+      return { data: nextQuestion };
+  }
 
   @Permissions("Questionnaire")
   @Post("createquestionnaire")
@@ -120,5 +138,5 @@ export class QuestionnaireController {
   @Body() questions: Partial<QuestionDto>[]
   ) {
   return this.questionnaireService.publishQuestionnaire(id,{ questions });
-  }
+}
 }

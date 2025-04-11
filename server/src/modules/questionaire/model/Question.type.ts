@@ -1,5 +1,6 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types, Document } from 'mongoose';
+import { Types, Document, Schema as MongooseSchema  } from 'mongoose';
+import { Prop, SchemaFactory,Schema } from '@nestjs/mongoose';
+import { BranchingLogic } from './branching-logic.interface';
 
 export enum QuestionType {
   MULTIPLE_CHOICE = 'multiple_choice',
@@ -29,11 +30,11 @@ export class Question {
   @Prop({ type: Boolean, default: false })
   isDeleted: boolean;
 
-  @Prop({ type: Object, required: false })
-  branchingLogic?: Record<string, any>;
+  @Prop({ type: Object, default: [] })
+  branchingLogic?: BranchingLogic;
 
-  @Prop({ type: Object, required: false })
-  formBranchingLogic?: Record<string, any>;
+  @Prop({ type: Object, default: [] })
+  formBranchingLogic?: BranchingLogic;
 
   @Prop({ type: Types.ObjectId, ref: 'Question', default: null })
   alwaysGoTo?: Types.ObjectId | null;
@@ -48,7 +49,7 @@ export class Question {
   subRequirements?: any;
 
   @Prop({ type: Object, required: false })
-  subControl?: any;
+  subControl?: any; 
 }
 
 export type QuestionDocument = Question & Document;
