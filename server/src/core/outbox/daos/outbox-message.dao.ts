@@ -32,7 +32,7 @@ export class OutboxMessageDAO extends TenantDAO<
     @InjectModel(OutboxMessage.name)
     private outboxModel: Model<OutboxMessageDocument>
   ) {
-    super(outboxModel);
+    super(outboxModel, OutboxMessageDTO);
   }
 
   // Standard DAO methods remain the same

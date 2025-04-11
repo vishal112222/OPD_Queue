@@ -11,7 +11,7 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
   constructor(
     @InjectModel(Project.name) private readonly ProjectModel: Model<Project>
   ) {
-    super(ProjectModel);
+    super(ProjectModel, ProjectDTO);
   }
 
   async findByEmail(email: string): Promise<Project | null> {

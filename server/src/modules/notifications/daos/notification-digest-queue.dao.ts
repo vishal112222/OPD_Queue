@@ -13,7 +13,7 @@ export class NotificationDigestQueueDAO extends BaseDAO<NotificationDigestQueueD
   constructor(
     @InjectModel(NotificationDigestQueue.name) private digestQueueModel: Model<NotificationDigestQueueDocument>
   ) {
-    super(digestQueueModel);
+    super(digestQueueModel, NotificationDigestQueueDTO);
   }
 
   protected isTenantEntity(): boolean {

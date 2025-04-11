@@ -13,12 +13,38 @@ import {
 import { QueryOptions } from "../database/query-options.interface";
 import { TenantContext } from "../contexts/tenant.context";
 import { UserContext } from "../contexts/user.context";
+import { BaseDTO } from "../dto/base-dto";
+import { plainToInstance, instanceToPlain } from 'class-transformer';
+import { ClassConstructor } from 'class-transformer/types/interfaces';
 
 @Injectable()
-export abstract class BaseDAO<TModel extends BaseModel, TDTO>
+export abstract class BaseDAO<TModel extends BaseModel, TDTO extends BaseDTO>
   implements BaseDAOInterface<TModel, TDTO>
 {
-  constructor(protected readonly model: Model<TModel>) {}
+  constructor(protected readonly model: Model<TModel>,
+    private readonly dtoClass: ClassConstructor<TDTO>
+  ) {
+    this.validateModelDtoCompatibility();
+  }
+
+  private validateModelDtoCompatibility(): void {
+    const dtoInstance = new this.dtoClass();
+    const dtoProperties = Object.getOwnPropertyNames(dtoInstance)
+      .filter(prop => prop !== 'constructor' && typeof dtoInstance[prop] !== 'function');
+    
+    const modelPrototype = this.model.prototype;
+    const modelSchema = this.model.schema;
+    const modelPaths = Object.keys(modelSchema.paths)
+      .filter(path => !path.startsWith('_'));
+    
+    // Check if any DTO properties are missing from model schema
+    const missingProps = dtoProperties
+      .filter(prop => !modelPaths.includes(prop) && prop !== 'id');
+    
+    if (missingProps.length > 0) {
+      console.warn(`WARNING: DTO ${this.dtoClass.name} has properties not in model: ${missingProps.join(', ')}`);
+    }
+  }
 
   public getSession(): ClientSession | undefined {
     return TransactionContext.getInstance().getSession();
@@ -104,9 +130,35 @@ export abstract class BaseDAO<TModel extends BaseModel, TDTO>
     return filter;
   }
 
-  protected abstract modelToDTO(model: TModel | null): TDTO | null;
-  protected abstract modelToDTOArray(models: TModel[]): TDTO[];
-  protected abstract dtoToModel(dto: Partial<TDTO>): Partial<TModel>;
+  protected modelToDTO(model: TModel | null): TDTO | null{
+    if (!model) return null;
+    
+    // Convert model to plain object (handling Mongoose document)
+    const plainObject = model.toObject ? model.toObject() : instanceToPlain(model);
+    
+    // Ensure _id is mapped to id
+    if (plainObject._id) {
+      plainObject.id = plainObject._id.toString();
+    }
+    
+    // Convert to DTO instance
+    return plainToInstance(this.dtoClass, plainObject)
+  }
+  protected modelToDTOArray(models: TModel[]): TDTO[]{
+    return models.map(model => this.modelToDTO(model)!);
+  }
+  protected dtoToModel(dto: Partial<TDTO>): Partial<TModel>{
+    // Create plain object from DTO
+    const plainObject = instanceToPlain(dto);
+    
+    // Handle id to _id conversion
+    if (plainObject.id && !plainObject._id) {
+      plainObject._id = plainObject.id;
+      delete plainObject.id;
+    }
+    
+    return plainObject as Partial<TModel>;
+  }
 
   @CheckReferentialIntegrity("create")
   async create(data: Partial<TDTO>): Promise<TDTO> {

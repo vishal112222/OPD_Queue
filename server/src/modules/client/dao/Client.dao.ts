@@ -9,9 +9,9 @@ import { TenantDAO } from "src/core/dao/base-tenant.dao";
 @Injectable()
 export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDAO {
   constructor(
-    @InjectModel(Client.name) private readonly ProjectModel: Model<Client>
+    @InjectModel(Client.name) private readonly clientModel: Model<Client>
   ) {
-    super(ProjectModel);
+    super(clientModel, ClientDTO);
   }
 
   async findByEmail(email: string): Promise<Client | null> {

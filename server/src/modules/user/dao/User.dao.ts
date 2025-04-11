@@ -14,7 +14,7 @@ export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<User>
   ) {
-    super(userModel);
+    super(userModel, UserDTO);
   }
 
   protected modelToDTO(model: User | null): UserDTO | null {

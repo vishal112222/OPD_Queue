@@ -11,7 +11,7 @@ export class NotificationDAO extends BaseDAO<NotificationDocument, NotificationD
   private logger = LoggerService.getLogger('NotificationDAO');
 
   constructor(@InjectModel(Notification.name) private notificationModel: Model<NotificationDocument>) {
-    super(notificationModel);
+    super(notificationModel, NotificationDTO);
   }
 
   protected isTenantEntity(): boolean {

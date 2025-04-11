@@ -13,7 +13,7 @@ export class NotificationPreferenceDAO extends BaseDAO<NotificationPreferenceDoc
   constructor(
     @InjectModel(NotificationPreference.name) private preferenceModel: Model<NotificationPreferenceDocument>
   ) {
-    super(preferenceModel);
+    super(preferenceModel, NotificationPreferenceDTO);
   }
 
   protected isTenantEntity(): boolean {

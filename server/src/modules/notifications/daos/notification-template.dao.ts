@@ -13,7 +13,7 @@ export class NotificationTemplateDAO extends BaseDAO<NotificationTemplateDocumen
   constructor(
     @InjectModel(NotificationTemplate.name) private templateModel: Model<NotificationTemplateDocument>
   ) {
-    super(templateModel);
+    super(templateModel, NotificationTemplateDTO);
   }
 
   protected isTenantEntity(): boolean {
