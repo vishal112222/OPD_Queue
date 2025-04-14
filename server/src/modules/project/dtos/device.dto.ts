@@ -1,4 +1,5 @@
-import { IsArray, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsArray, IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator";
+import { CreateQuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 
 export class device {
@@ -10,9 +11,9 @@ export class device {
   @IsNotEmpty()
   deviceType: string;
 
-  @IsString()
-  @IsNotEmpty()
-  questionnaire: string;
+  @IsObject()
+  @IsOptional()
+  questionnaire: CreateQuestionnaireDto;
 
   @IsString()
   @IsNotEmpty()

@@ -1,16 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "./store";
-
-export interface Project {
-  id?: string ;
-  projectName?: string;
-  status?: string;
-  assignedDate?: string;
-  startDate?: string;
-  pmo?: string;
-  aePoc?: string;
-  scopingQSTRNRData?: object
-}
+import { Project } from "./projectManagementSlice";
 
 interface ProjectState {
   selectedProject: Project | null;
@@ -26,11 +16,9 @@ const projectViewSlice = createSlice({
   reducers: {
     setSelectedProject: (state, action: PayloadAction<Project>) => {
       state.selectedProject = action.payload;
-      localStorage.setItem("selectedProject", JSON.stringify(action.payload)); 
     },
     clearSelectedProject: (state) => {
       state.selectedProject = null;
-      localStorage.removeItem("selectedProject"); 
     },
   },
 });

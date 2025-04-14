@@ -7,6 +7,7 @@ export interface FilterState {
   industryType: string;
   industrySize: string;
   complianceType: string;
+  deviceType: string;
 }
  interface QstnrFilters {
   page?: string;
@@ -24,6 +25,7 @@ export interface DefineQstnrState {
   description: string;
 
   filters: {
+    deviceType: string;
     phase: string;
     industryType: string;
     industrySize: string;
@@ -47,6 +49,7 @@ const initialState: DefineQstnrState = {
   description: "",
 
   filters: {
+    deviceType: "",
     phase: "",
     industryType: "",
     industrySize: "",
@@ -167,6 +170,7 @@ const defineQstnrSlice = createSlice({
     },
     resetFilters: (state) => {
       state.filters = {
+        deviceType: "",
         phase: "",
         industryType: "",
         industrySize: "",

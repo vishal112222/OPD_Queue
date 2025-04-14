@@ -10,96 +10,100 @@ import {
 } from "class-validator";
 import { AuditEntity } from "./auditEntity.dto";
 import { device } from "./device.dto";
+import { UserDTO } from "src/modules/user/dtos/User.dto";
 
 export class updateProjectDto {
+  @IsString()
+  @IsOptional()
+  projectName?: string;
 
-    @IsString()
-    @IsOptional()
-    projectName?: string;
-   
-    @IsString()
-    @IsOptional()
-    description?: string;
-   
-    @IsDateString()
-    @IsOptional()
-    startDate?: Date;
-   
-    @IsDateString()
-    @IsOptional()
-    endDate?: Date;
-   
-    @IsOptional()
-    @IsString()
-    client?: string;
-   
-    @IsString()
-    @IsOptional()
-    createdBy?: string;
- 
-    @IsString()
-    @IsOptional()
-    status?: string;
+  @IsString()
+  @IsOptional()
+  description?: string;
 
-    @IsDefined()
-    @IsNotEmpty()
-    @IsNumber()
-    __v: number;
-    
-    @IsOptional()
-    @IsString()
-    scopingQSTRNR?: string
+  @IsDateString()
+  @IsOptional()
+  startDate?: Date;
 
-    @IsOptional()
-    @IsObject()
-    scopingQSTRNRData?: object
+  @IsDateString()
+  @IsOptional()
+  endDate?: Date;
 
-    @IsOptional()
-    @IsString()
-    currentAuditStage?: string;
+  @IsOptional()
+  @IsString()
+  client?: string;
 
-    @IsOptional()
-    clientInfo?: object;
+  @IsString()
+  @IsOptional()
+  createdBy?: string;
 
-    @IsOptional()
-    QAInfo?: object;
+  @IsString()
+  @IsOptional()
+  status?: string;
 
-    @IsOptional()
-    QSAInfo?: object;
+  @IsDefined()
+  @IsNotEmpty()
+  @IsNumber()
+  __v: number;
 
-    @IsOptional()
-    @IsString()
-    clientDBA?: string;
-  
-    @IsOptional()
-    @IsString()
-    clientWebsiteLink?: string;
-  
-    @IsOptional()
-    @IsString()
-    clientPocName?: string;
-  
-    @IsOptional()
-    @IsString()
-    clientContactNumber?: string;
-  
-    @IsOptional()
-    @IsString()
-    clientEmailAddress?: string;
+  @IsOptional()
+  @IsString()
+  scopingQSTRNR?: string;
 
-    @IsObject()
-    @IsOptional()
-    auditEntity?: AuditEntity;
+  @IsOptional()
+  @IsObject()
+  scopingQSTRNRData?: object;
 
-    @IsString()
-    @IsOptional()
-    QSA?: string;
+  @IsOptional()
+  @IsString()
+  currentAuditStage?: string;
 
-    @IsString()
-    @IsOptional()
-    QA?: string;
+  @IsOptional()
+  clientInfo?: object;
 
-    @IsArray()
-    @IsOptional()
-    device?:device[];
+  @IsOptional()
+  QAInfo?: object;
+
+  @IsOptional()
+  QSAInfo?: object;
+
+  @IsOptional()
+  @IsString()
+  clientDBA?: string;
+
+  @IsOptional()
+  @IsString()
+  clientWebsiteLink?: string;
+
+  @IsOptional()
+  @IsString()
+  clientPocName?: string;
+
+  @IsOptional()
+  @IsString()
+  clientContactNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  clientEmailAddress?: string;
+
+  @IsObject()
+  @IsOptional()
+  auditEntity?: AuditEntity;
+
+  @IsString()
+  @IsOptional()
+  QSA?: string;
+
+  @IsString()
+  @IsOptional()
+  QA?: string;
+
+  @IsArray()
+  @IsOptional()
+  device?: device[];
+
+  @IsArray()
+  @IsOptional()
+  AEStakeholders?: UserDTO[];
 }

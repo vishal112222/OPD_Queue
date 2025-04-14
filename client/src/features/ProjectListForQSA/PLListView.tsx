@@ -40,7 +40,6 @@ const PLListView: React.FC = () => {
   console.log("projects:", projects);
   useEffect(() => {  
     dispatch(fetchProjectById({ axiosInstance, userId: loginUserId as string }));
-         
   }, [dispatch]);
 
   return (

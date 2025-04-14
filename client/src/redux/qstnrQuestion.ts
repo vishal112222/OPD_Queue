@@ -46,6 +46,7 @@ export interface FormBranchingLogic {
 export interface Question {
   _id?: string;
   questionnaireId: string;
+  title?:string;
   type: string;
   text: string;
   choices?: Choice[];
