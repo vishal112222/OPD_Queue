@@ -7,7 +7,7 @@ import styles from "../styles/PLHeader.module.css";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { setSelectedProject } from "../../../redux/projectViewSlice";
-import { Project } from "../../../redux/projectViewSlice";
+import { Project } from "../../../redux/projectManagementSlice";
 
 interface ProjectCardProps{
     project:Project;
@@ -54,16 +54,16 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
       <div className={styles.details}>
         <div className={styles.detailRow}>
-          <span className={styles.label}>Assigned Date: {project.assignedDate}</span>
+          <span className={styles.label}>Assigned Date: {project.QSAInfo.qsaAssignedDate}</span>
         </div>
-        {project.startDate && (
+        {project.updateDtTime && (
           <div className={styles.detailRow}>
-            <span className={styles.label}>Start Date: {project.startDate}</span>
+            <span className={styles.label}>Start Date: {project.updateDtTime}</span>
           </div>
         )}
         <div className={styles.detailRow}>
-          <span className={styles.label}>PMO: {project.pmo}</span>
-          {project.aePoc && <span className={styles.label}>AE POC: {project.aePoc}</span>}
+          <span className={styles.label}>AE: {project.auditEntity?.assessedEntityname}</span>
+          {project.auditEntity?.pocName&& <span className={styles.label}>AE POC: {project.auditEntity.pocName}</span>}
         </div>
       </div>
 

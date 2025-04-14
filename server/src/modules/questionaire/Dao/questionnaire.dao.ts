@@ -25,6 +25,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
         industrySize: model.industrySize,
         industryType: model.industryType,
         phase: model.phase,
+        deviceType: model.deviceType,
         isDeleted: model.isDeleted,
         isPublished: model.isPublished,
         tenantId: model?.tenantId || "",
@@ -76,6 +77,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
     if (dto.industrySize !== undefined) modelObj.industrySize = dto.industrySize;
     if (dto.industryType !== undefined) modelObj.industryType = dto.industryType;
     if (dto.phase !== undefined) modelObj.phase = dto.phase;
+    if (dto.deviceType !== undefined) modelObj.deviceType = dto.deviceType;
     if (dto.appID !== undefined) modelObj.appID = dto.appID;
     if (dto.isDeleted !== undefined) modelObj.isDeleted = dto.isDeleted;
     if (dto.isPublished !== undefined) modelObj.isPublished = dto.isPublished;

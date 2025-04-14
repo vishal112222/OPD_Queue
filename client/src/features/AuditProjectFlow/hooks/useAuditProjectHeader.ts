@@ -6,9 +6,7 @@ const usePVHeader = () => {
   const [isDetailsVisible, setIsDetailsVisible] = useState(false);
 
   const project =
-    useSelector((state: RootState) => state.projectView.selectedProject) ||
-    JSON.parse(localStorage.getItem("selectedProject") || "null");
-
+    useSelector((state: RootState) => state.projectView.selectedProject);
   const toggleDetails = () => {
     setIsDetailsVisible(!isDetailsVisible);
   };

@@ -1,5 +1,4 @@
-import { Typography } from "@mui/material";
-import { ToastContainer } from "react-toastify";
+import { Alert, Snackbar, Typography } from "@mui/material";
 import "react-toastify/dist/ReactToastify.css";
 import styles from "./Login.module.css";
 import logo from "../../common/assets/logo.png";
@@ -9,7 +8,7 @@ import TextInput from "../../common/ui/TextInput";
 import PrimaryButton from "../../common/ui/PrimaryButton";
 
 const Login = () => {
-  const { username, password, handleCredentials, handleSubmit } = useLogin();
+  const { username, password, handleCredentials, handleSubmit,snackbar,setSnackbar, } = useLogin();
   return (
     <div className={styles.signInContainer}>
       <div className={styles.leftContainer}>
@@ -71,7 +70,21 @@ const Login = () => {
       <div className={styles.rightContainer}>
         <img src={Signin_image} alt="Secure login illustration" />
       </div>
-      <ToastContainer />
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+
     </div>
   );
 };

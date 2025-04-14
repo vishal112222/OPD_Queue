@@ -38,7 +38,7 @@ export class Questionnaire extends TenantBaseModel {
   complianceType?: string;
 
   @Prop()
-  device?: string;
+  deviceType?: string;
 
   @Prop()
   industryType?: string;
