@@ -51,6 +51,7 @@ import { NotificationDeliveryDAO } from './daos/notification-delivery.dao';
 import { NotificationPreferenceDAO } from './daos/notification-preference.dao';
 import { NotificationTemplateDAO } from './daos/notification-template.dao';
 import { NotificationDigestQueueDAO } from './daos/notification-digest-queue.dao';
+import { BullQueueModule } from 'src/core/bull-queue.module';
 
 @Module({
   imports: [
@@ -64,9 +65,7 @@ import { NotificationDigestQueueDAO } from './daos/notification-digest-queue.dao
     ]),
     
     // Register Bull queue for notification processor
-    BullModule.registerQueue({
-      name: 'notification-processor'
-    }),
+    BullQueueModule,
     
     // Import outbox module
     OutboxModule,

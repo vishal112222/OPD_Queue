@@ -4,7 +4,7 @@ import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { InjectConnection } from "@nestjs/mongoose";
-import { Connection, ClientSession } from "mongoose";
+import { Connection } from "mongoose";
 import { OutboxMessageDAO } from "../daos/outbox-message.dao";
 import {
   OutboxMessageType,
@@ -321,7 +321,7 @@ console.log("Log 1 checked",this.isProcessing )
 
         // Find pending messages
         const messages = await this.outboxMessageDAO.findPendingMessages(50);
-        console.log("mesages check karo bhai jii",messages)
+        console.log("mesages checked",messages)
         if (messages.length === 0) {
           return 0;
         }
