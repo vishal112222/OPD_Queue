@@ -58,10 +58,10 @@ export class QuestionDto {
     branchingLogic?: BranchingLogic;
   
     @IsOptional()
-    formBranchingLogic?: BranchingLogic;
+    formBranchingLogic?: BranchingLogic[];
 }
 
-export class CreateQuestionnaireDto {
+export class QuestionnaireDto {
     @IsOptional()
   @IsString()
   id?: string;

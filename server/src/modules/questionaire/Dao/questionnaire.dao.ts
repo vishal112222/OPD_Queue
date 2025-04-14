@@ -4,12 +4,12 @@ import { Model, Types } from "mongoose";
 import { TenantDAO } from "src/core/dao/base-tenant.dao";
 import { Questionnaire, QuestionnaireDocument } from "../model/questionnaire.model";
 import { QuestionType } from "../model/Question.type";
-import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
+import { QuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
 import { BranchingLogic } from "../model/branching-logic.interface";
 
 
 @Injectable()
-export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnaireDto> {
+export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto> {
   
   constructor(
     @InjectModel(Questionnaire.name) protected readonly model: Model<QuestionnaireDocument>
@@ -17,11 +17,11 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
     super(model);
   }
 
-  protected modelToDTO(model: Questionnaire): CreateQuestionnaireDto { 
+  protected modelToDTO(model: Questionnaire): QuestionnaireDto { 
     if (!model) {
       throw new NotFoundException('Questionnaire not found');
     }
-    const dto: CreateQuestionnaireDto = { 
+    const dto: QuestionnaireDto = { 
         _id: model?._id?.toString() || undefined,
         title: model.title,
         description: model.description,
@@ -62,14 +62,14 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, CreateQuestionnai
 
   
   
-  protected modelToDTOArray(models: Questionnaire[]): CreateQuestionnaireDto[] {
+  protected modelToDTOArray(models: Questionnaire[]): QuestionnaireDto[] {
     return models.map(model => this.modelToDTO(model)!);
   }
   
   protected dtoToModel(
-    input: Partial<CreateQuestionnaireDto> | QuestionDto[]
+    input: Partial<QuestionnaireDto>
   ): Partial<Questionnaire> {
-    const dto: Partial<CreateQuestionnaireDto> = Array.isArray(input)
+    const dto: Partial<QuestionnaireDto> = Array.isArray(input)
       ? { questions: input as QuestionDto[] }
       : input;
   

@@ -34,7 +34,7 @@ export class Question {
   branchingLogic?: BranchingLogic;
 
   @Prop({ type: Object, default: [] })
-  formBranchingLogic?: BranchingLogic;
+  formBranchingLogic?: BranchingLogic[];
 
   @Prop({ type: Types.ObjectId, ref: 'Question', default: null })
   alwaysGoTo?: Types.ObjectId | null;

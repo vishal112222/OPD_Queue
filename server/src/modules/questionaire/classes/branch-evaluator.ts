@@ -9,23 +9,23 @@ export class BranchEvaluator {
   }
 
   evaluate(logic: BranchingLogic): string | false {
-    if (!logic.conditions || logic.conditions.length === 0) {
-      return false;
-    }
+    if (!logic.conditions || logic.conditions.length === 0) { 
 
-    if (logic.operation === 'OR') {
-        for (const child of logic.conditions) {
-          if (this.evaluateCondition(child)) {
-            return (child as BranchingLogic).next || logic.next || false;
-          }
-        }
-        return logic.next || false;
-      }
+      return false; 
 
-      const result = this.evaluateLogic(logic);
-      return result ? logic.next : false;
-    
   }
+  const result = this.evaluateLogic(logic);
+if (result) {
+  for (const child of logic.conditions) {
+    if ('next' in child && this.evaluateCondition(child)) {
+      return Array.isArray(child.next) ? child.next[0] : child.next;
+    }
+  }
+  return logic.next || false;
+}
+  return false;
+}
+
 
   private evaluateLogic(logic: BranchingLogic): boolean {
     switch (logic.operation) {
