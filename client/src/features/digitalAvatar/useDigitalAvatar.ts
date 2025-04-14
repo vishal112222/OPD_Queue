@@ -1,9 +1,24 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 
+
+interface Choice {
+  value: string;
+  label?: string;
+}
+interface Question {
+  _id: string;
+  questionnaireId: string;
+  type: string;
+  text: string;
+  choices: Choice[];
+  alwaysGoTo: string;
+  isDeleted: boolean;
+  isEditing: boolean;
+}
 const useDigitalAvatar = () => {
-  const [question, setQuestion] = useState({});
-  const [value, setValue] = useState("");
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [value, setValue] = useState<string[]>([]);
   const [userSpeech, setUserSpeech] = useState<string>("");
   const [chatGptResponse, setChatGptResponse] = useState<string>("");
   useEffect(() => {
@@ -12,7 +27,6 @@ const useDigitalAvatar = () => {
 
   const fetchQuestion = async () => {
     try {
-     // const response = await axios.get("YOUR_API_ENDPOINT"); // Replace with your API URL
      const response = await axios.get(
       "http://localhost:8000/api/questionnaires/all-questionnaire",
       {
@@ -31,7 +45,15 @@ const useDigitalAvatar = () => {
   };
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setValue(event.target.value);
+    setValue([event.target.value]);
+  };
+  const handleMultipleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedValue = event.target.value;
+    setValue((prev) =>
+      prev.includes(selectedValue)
+        ? prev.filter((val) => val !== selectedValue)
+        : [...prev, selectedValue]
+    );
   };
 
   const speakQuestion = async (text:string) => {
@@ -66,8 +88,30 @@ const useDigitalAvatar = () => {
       console.error("TTS error:", error);
     }
   };
-
-  return { question, value, handleChange, fetchQuestion, userSpeech, chatGptResponse ,setUserSpeech, setChatGptResponse};
+  const classifyIntent = async (requestData) => {
+    try {
+      const response = await fetch(`http://localhost:8000/response`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestData),
+      });
+  
+      console.log(" openaoi Response data:", response);
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+  
+      const data = await response.json();
+      return data; // Return the JSON data
+    } catch (error) {
+      console.error("There was a problem with the fetch operation:", error);
+      throw error; // Rethrow the error to be handled by the caller
+    }
+  };
+  
+  return { question, value, handleChange, fetchQuestion, userSpeech, chatGptResponse ,setUserSpeech, setChatGptResponse ,handleMultipleChange,classifyIntent};
 };
 
 export default useDigitalAvatar;

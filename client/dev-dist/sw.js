@@ -79,13 +79,13 @@ define(['./workbox-6244ca5c'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "index.html",
-    "revision": "0.isjn7eo0p1g"
+    "revision": "0.v9jbikfdio8"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
     allowlist: [/^\/$/]
   }));
-  workbox.registerRoute(/^http:\/\/localhost:8000\/api\/.*$/, new workbox.StaleWhileRevalidate({
+  workbox.registerRoute(/^http:\/\/13.126.133.4\/api\/.*$/, new workbox.StaleWhileRevalidate({
     "cacheName": "api-cache",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 50,

@@ -13,6 +13,7 @@ const ApiResponseSection = () => {
     setUserSpeech,
     chatGptResponse,
     setChatGptResponse,
+    classifyIntent,
   } = useDigitalAvatar();
   useEffect(() => {
     if (userSpeech) {
@@ -20,7 +21,21 @@ const ApiResponseSection = () => {
       fetchQuestion();
     }
   }, [userSpeech]);
-
+  useEffect(() => {
+    if (userSpeech !== "") {
+      const requestdata = {
+        question: "What kind of business do you have?",
+        responsetype: "single_choice",
+        possible_responses: ["online", "Merchant"],
+        user_comment: "online",
+        additional_knowledge: "",
+        question_explaination: "",
+        chatHistory: [],
+      };
+      console.log(requestdata);
+      classifyIntent(requestdata);
+    }
+  },[userSpeech]);
   return (
     <div className={styles.apiResponseSectionContainer}>
       {/* Top Section */}
@@ -49,7 +64,7 @@ const ApiResponseSection = () => {
         </p>
         <div className={styles.micButtonContainer}>
           <div className={styles.animatedCircle}></div>
-          {/* <UserRecorder onTextCaptured={setUserSpeech} /> */}
+          <UserRecorder onTextCaptured={setUserSpeech} />
           <button className={styles.micButton}>
             <MicIcon className={styles.micIcon} />
           </button>
