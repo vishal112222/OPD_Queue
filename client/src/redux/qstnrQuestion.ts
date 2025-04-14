@@ -20,7 +20,7 @@ export interface AdditionalCondition {
 export interface BranchingCondition {
   questionId?: string;
   operator: string;
-  value: Choice[];  // Always an array of Choice objects
+  value: string[];  // Always an array of Choice objects
 }
 
 export interface BranchingLogic {
@@ -33,7 +33,7 @@ export interface BranchingLogic {
 export interface FormBranchingCondition {
   ChoiceId?: string;
   operator: string;
-  value: Choice[];  // Always an array of Choice objects
+  value: string[];  // Always an array of Choice objects
   logic: string;
 }
 

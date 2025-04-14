@@ -17,7 +17,7 @@ import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-opt
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 import { ClientDTO } from "src/modules/client/dto/client.dto";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
-import { CreateQuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
+import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 import { updateClientDTO } from "src/modules/client/dto/updateClient.dto";
 
 @Injectable()
@@ -166,7 +166,7 @@ export class ProjectService extends BaseService {
     return userDetails
   }
 
-  async getQuestionaireData(questionaireId:string): Promise<CreateQuestionnaireDto>{
+  async getQuestionaireData(questionaireId:string): Promise<QuestionnaireDto>{
     const questionaireData = await this.questionaireService.getQuestionnaireById(questionaireId);
     if (!questionaireData) {
       throw new Error(`Questionaire with ID ${questionaireId} not found`);

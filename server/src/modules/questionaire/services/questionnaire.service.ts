@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { QuestionnaireDao } from '../Dao/questionnaire.dao';
 import { BaseService } from 'src/core/service/base.service';
-import { CreateQuestionnaireDto, AddQuestionsDto, QuestionDto } from '../dto/questionnaire.dto';
+import { QuestionnaireDto, AddQuestionsDto, QuestionDto } from '../dto/questionnaire.dto';
 import { Connection, Types } from 'mongoose';
 import { InjectConnection } from '@nestjs/mongoose';
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from 'src/core/database/query-options.interface';
 import { buildQuestionnaireFilters } from '../Query Interface/QstnrQuery.interface';
+import { EvaluateDto } from '../controller/questionnaire.controller';
+import { BranchEvaluator } from '../classes/branch-evaluator';
+import { BranchingLogic } from '../model/branching-logic.interface';
+import { LogicBuilder } from '../classes/logic-builder';
 
 @Injectable()
 export class QuestionnaireService extends BaseService {
@@ -15,17 +19,16 @@ export class QuestionnaireService extends BaseService {
   ) {
     super(connection);
   }
-
-  async createQuestionnaire(createQuestionnaireDto: CreateQuestionnaireDto): Promise<CreateQuestionnaireDto> {
+  async createQuestionnaire(createQuestionnaireDto: QuestionnaireDto): Promise<QuestionnaireDto> {
     return await this.questionnaireDao.create(createQuestionnaireDto);
   }
 
-  async updateQuestionnaire(id: string, updateData: Partial<CreateQuestionnaireDto>): Promise<CreateQuestionnaireDto> {
+  async updateQuestionnaire(id: string, updateData: Partial<QuestionnaireDto>): Promise<QuestionnaireDto> {
     return await this.questionnaireDao.update(id, updateData);
   }
 
   async deleteQuestionnaire(id: string): Promise<{ success: boolean; message: string }> {
-    const deleted: CreateQuestionnaireDto = await this.questionnaireDao.update(id, { isDeleted: true });
+    const deleted: QuestionnaireDto = await this.questionnaireDao.update(id, { isDeleted: true });
     if (deleted) {
       return {
         success: true,
@@ -35,7 +38,7 @@ export class QuestionnaireService extends BaseService {
     throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
   }
 
-  async allQuestionnaires(options: QueryOptions): Promise<CreateQuestionnaireDto[]> {
+  async allQuestionnaires(options: QueryOptions): Promise<QuestionnaireDto[]> {
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
@@ -47,11 +50,11 @@ export class QuestionnaireService extends BaseService {
     return await this.questionnaireDao.find(filter, mergedOptions);
     }
 
-    async getScopingQuestionnaires(): Promise<CreateQuestionnaireDto[]> {
+    async getScopingQuestionnaires(): Promise<QuestionnaireDto[]> {
       return this.questionnaireDao.find({ phase: 'Scoping', isDeleted:false });
     }
 
-  async getQuestionnaireById(id: string): Promise<CreateQuestionnaireDto> {
+  async getQuestionnaireById(id: string): Promise<QuestionnaireDto> {
     const dto = await this.questionnaireDao.findById(id);
     if (!dto) {
       throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
@@ -59,19 +62,19 @@ export class QuestionnaireService extends BaseService {
     return dto;
   }
 
-  async duplicateQuestionnaire(id: string): Promise<CreateQuestionnaireDto> {
+  async duplicateQuestionnaire(id: string): Promise<QuestionnaireDto> {
     const doc = await this.questionnaireDao.findById(id);
     if (!doc) {
       throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
     }
-    const duplicateDto: CreateQuestionnaireDto = { ...doc, title: doc.title + '-copy' };
+    const duplicateDto: QuestionnaireDto = { ...doc, title: doc.title + '-copy' };
     return await this.questionnaireDao.create(duplicateDto);
   }
 
   async upsertQuestions(
     id: string,
     questions: Partial<QuestionDto>[]
-  ): Promise<CreateQuestionnaireDto> {
+  ): Promise<QuestionnaireDto> {
     const existingDto = await this.questionnaireDao.findById(id);
     if (!existingDto) {
       throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
@@ -81,12 +84,40 @@ export class QuestionnaireService extends BaseService {
   
     for (const incoming of questions) {
       const index = updatedQuestions.findIndex(q => q._id === incoming._id);
-  
+      let formBranchingLogic: BranchingLogic[] = [];
+
+if (Array.isArray(incoming.branchingLogic)) {
+  for (const group of incoming.branchingLogic) {
+    const builder = new LogicBuilder(group.next ?? null);
+
+    if (Array.isArray(group.conditions)) {
+      for (const cond of group.conditions) {
+        let normalizedValue = cond.value;
+
+        if (Array.isArray(cond.value) && cond.value.length === 1) {
+          normalizedValue = cond.value[0];
+        }
+
+        builder.addCondition(
+          cond.questionId,
+          cond.operator,
+          normalizedValue,
+          'AND'
+        );
+      }
+
+      const logic = builder.getLogic();
+      formBranchingLogic.push(logic);
+    }
+  }
+}
+
       if (index >= 0) {
         updatedQuestions[index] = {
           ...updatedQuestions[index],
           ...incoming,
           _id: updatedQuestions[index]._id,
+          formBranchingLogic,
         };
       } else {
         updatedQuestions.push({
@@ -108,8 +139,8 @@ export class QuestionnaireService extends BaseService {
             ? incoming.alwaysGoTo.toString()
             : undefined,
           setting: incoming.setting ?? {},
-          branchingLogic: incoming.branchingLogic ?? [],
-          formBranchingLogic: incoming.formBranchingLogic ?? [],
+          branchingLogic: incoming.branchingLogic ?? null,
+          formBranchingLogic,
         });
       }
     }
@@ -131,7 +162,7 @@ export class QuestionnaireService extends BaseService {
     return nextQuestion;
   }
 
-  async deleteQuestionFromQuestionnaire(questionnaireId: string, questionId: string): Promise<CreateQuestionnaireDto> {
+  async deleteQuestionFromQuestionnaire(questionnaireId: string, questionId: string): Promise<QuestionnaireDto> {
     const existingDto = await this.questionnaireDao.findById(questionnaireId);
     
     if (!existingDto) {
@@ -146,7 +177,7 @@ export class QuestionnaireService extends BaseService {
     };
 }
 
-  async duplicateQuestion(questionnaireId: string, questionId: string): Promise<CreateQuestionnaireDto> {
+  async duplicateQuestion(questionnaireId: string, questionId: string): Promise<QuestionnaireDto> {
     const questionnaire = await this.questionnaireDao.findById(questionnaireId);
     if (!questionnaire) throw new NotFoundException('Questionnaire not found');
   
@@ -171,7 +202,7 @@ export class QuestionnaireService extends BaseService {
   async publishQuestionnaire(
     id: string,
     body: { questions: Partial<QuestionDto>[] }
-  ): Promise<CreateQuestionnaireDto> {
+  ): Promise<QuestionnaireDto> {
     const { questions } = body;
     await this.upsertQuestions(id, questions);
     const existingQstnr = await this.questionnaireDao.findById(id);
@@ -183,5 +214,45 @@ export class QuestionnaireService extends BaseService {
       ...existingQstnr,
       isPublished: true,
     });
+  }
+
+  async evaluateLogicTree({ questionnaireId, responses, currentQuestionId }: EvaluateDto) {
+    const questionnaire = await this.questionnaireDao.findOne({
+      _id: new Types.ObjectId(questionnaireId),
+    });
+  
+    if (!questionnaire) {
+      throw new NotFoundException(`Questionnaire with question ${currentQuestionId} not found`);
+    }
+  
+    const question = questionnaire.questions.find(q => q._id.toString() === currentQuestionId);
+    if (!question?.formBranchingLogic) {
+      return false;
+    }
+    const fixMissingOperations = (logic: BranchingLogic): BranchingLogic => {
+      if ('conditions' in logic && Array.isArray(logic.conditions)) {
+        return {
+          ...logic,
+          operation: logic.operation || 'AND', // Default to AND if empty
+          conditions: logic.conditions.map(fixMissingOperations),
+        };
+      }
+      return logic;
+    };
+    const evaluator = new BranchEvaluator(responses);
+    const nextQuestionId = evaluator.evaluate({
+      operation: 'OR',
+      conditions: question.formBranchingLogic as BranchingLogic[],
+      next: null,
+    });
+
+    if (!nextQuestionId) return null;
+
+    const nextQuestion = questionnaire.questions.find(q => q._id.toString() === nextQuestionId);
+    if (!nextQuestion) {
+      throw new NotFoundException(`Next question with ID "${nextQuestionId}" not found`);
+    }
+
+    return nextQuestion;
   }
 }
