@@ -4,17 +4,7 @@ import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard, Permissions } from "src/core/guards/permissions.guards";
 import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
 import { QstnrQueryOptions } from "../Query Interface/QstnrQuery.interface";
-import { IsMongoId, IsObject } from "class-validator";
-export class EvaluateDto {
-  @IsMongoId()
-  questionnaireId: string;
-
-  @IsObject()
-  responses: Record<string, any>;
-
-  @IsMongoId()
-  currentQuestionId: string;
-}
+import { EvaluateDto } from "../dto/EvaluateDto.dto";
 
 @Controller("questionnaires")
 export class QuestionnaireController {
@@ -140,3 +130,5 @@ export class QuestionnaireController {
   return this.questionnaireService.publishQuestionnaire(id,{ questions });
 }
 }
+export { EvaluateDto };
+

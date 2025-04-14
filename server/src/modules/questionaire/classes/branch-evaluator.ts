@@ -60,10 +60,20 @@ export class BranchEvaluator {
 
   private evaluateArrayCondition(response: any[], condition: Condition): boolean {
     switch (condition.operator) {
-      case 'IN':
+      case 'CONTAINS_ANY':
         return condition.value.some((val: any) => response.includes(val));
+
+      case 'CONTAINS_ALL':
+        return condition.value.every((val: any) => response.includes(val));
+
       case 'EQUALS':
-        return response.includes(condition.value);
+        if (Array.isArray(condition.value)) {
+          return (
+            response.length === condition.value.length &&
+            condition.value.every((val) => response.includes(val))
+          );
+        }
+        return response.length === 1 && response[0] === condition.value;
       case 'NOT_EQUALS':
         return !response.includes(condition.value);
       default:
@@ -101,8 +111,11 @@ export class BranchEvaluator {
         return response > condition.value;
       case 'LESS_THAN':
         return response < condition.value;
-      case 'IN':
+      case 'CONTAINS_ANY':
         return Array.isArray(condition.value) && condition.value.includes(response);
+      case 'CONTAINS_ALL':
+        return Array.isArray(condition.value) && Array.isArray(response) &&
+          condition.value.every((val) => response.includes(val));
       default:
         return false;
     }
