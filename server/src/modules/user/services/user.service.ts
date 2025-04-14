@@ -157,22 +157,22 @@ export class UserService extends BaseService implements UserServiceInterface {
   }
 
   async bgProcess(userId: string, tenantId: string) {
-    const event = new CreateUserEvent(userId, tenantId);
-    await this.outBoxService.publishDomainEvent(event);
-    // const dummyEmailData = {
-    //   to: ["test@example.com", "user@example.com"],
-    //   subject: "Welcome to Our Service",
-    //   body: "Hello, this is a test email body.",
-    //   options: { cc: ["cc@example.com"], bcc: ["bcc@example.com"], attachments: [] },
-    //   priority: 1,
-    //   correlationId: "12345-abcde",
-    // };
-    // const dataResultOutBox = await this.outBoxService.addEmailMessage(dummyEmailData.to,
-    //   dummyEmailData.subject,
-    //   dummyEmailData.body,
-    //   dummyEmailData.options,
-    //   dummyEmailData.priority,
-    //   dummyEmailData.correlationId);
-    //   console.log("dataResultOutBox",dataResultOutBox)
+    // const event = new CreateUserEvent(userId, tenantId);
+    // await this.outBoxService.publishDomainEvent(event);
+    const dummyEmailData = {
+      to: ["test@example.com", "user@example.com"],
+      subject: "Welcome to Our Service",
+      body: "Hello, this is a test email body.",
+      options: { cc: ["cc@example.com"], bcc: ["bcc@example.com"], attachments: [] },
+      priority: 1,
+      correlationId: "12345-abcde",
+    };
+    const dataResultOutBox = await this.outBoxService.addEmailMessage(dummyEmailData.to,
+      dummyEmailData.subject,
+      dummyEmailData.body,
+      dummyEmailData.options,
+      dummyEmailData.priority,
+      dummyEmailData.correlationId);
+      console.log("dataResultOutBox",dataResultOutBox)
   }
 }
