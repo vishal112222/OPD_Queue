@@ -2,7 +2,7 @@ import { Card, CardContent, FormControl, FormControlLabel, Radio, RadioGroup, Ty
 import useDigitalAvatar from '../useDigitalAvatar';
 import styles from '../DigitalAvatar.module.css'
 const SingleType = () => {
-     const { question, value, handleMultipleChange } = useDigitalAvatar();
+     const { question, value, handleChange ,chatGptResponse} = useDigitalAvatar();
   return (
     <Card className={styles.qstnCard}>
     <CardContent className={styles.cardContent}>
@@ -20,14 +20,18 @@ const SingleType = () => {
           aria-label="antivirus-subscription"
           name="antivirus-subscription"
           value={value}
-          onChange={handleMultipleChange}
+          onChange={handleChange}
         >
           {question && question?.choices?.map((option,index) => (
             
           <FormControlLabel
             key={index}
             className={styles.radioOption}
-            value={option.value}
+            value={
+              chatGptResponse?.replace(/\.$/, "").toLowerCase() === option.value.toLowerCase()
+                ? option.value
+                : undefined
+            }
             control={<Radio className={styles.radioButton} />}
             label={option.value}
           />

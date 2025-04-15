@@ -21,6 +21,8 @@ const useDigitalAvatar = () => {
   const [value, setValue] = useState<string[]>([]);
   const [userSpeech, setUserSpeech] = useState<string>("");
   const [chatGptResponse, setChatGptResponse] = useState<string>("");
+  const [isPlayingIcon, setIsPlayingIcon] = useState<boolean>(true);
+  const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   useEffect(() => {
     fetchQuestion();
   }, []);
@@ -36,7 +38,7 @@ const useDigitalAvatar = () => {
         },
       }
     );
-    console.log("Response data:", response.data[0].questions[0]);
+    console.log("Response data:", response.data[0]);
       setQuestion(response.data[0].questions[0]);
       speakQuestion("Lorem ipsum dolor sit amet, consectetur adipisicing elit"); // Speak the question when fetched
     } catch (error) {
@@ -55,9 +57,31 @@ const useDigitalAvatar = () => {
         : [...prev, selectedValue]
     );
   };
+  
 
+
+  const handleIntent = async (intent :string, chatgptContent :string) => {
+    switch (intent) {
+      case "Good Response":
+        break;
+
+      case "Clarifying Question":
+        speakQuestion(chatgptContent);
+        break;
+      case "Irrelevant to the question":
+        speakQuestion(chatgptContent);
+        break;
+      case "ACTION":
+        speakQuestion("Could you please elaborate more?");
+        break;
+      default:
+        console.warn("Unhandled intent:", intent);
+        break;
+    }
+  };
   const speakQuestion = async (text:string) => {
     try {
+      console.log("Speaking question:", text);
     //   const elevenLabsAPIKey = "sk_bceaef33addb51e53b04586f53584ac81ac571209543c7fc"; 
     //   const voiceCharlie = "IKne3meq5aSn9XLyUdCD";
     //   const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceCharlie}`, {
@@ -88,9 +112,9 @@ const useDigitalAvatar = () => {
       console.error("TTS error:", error);
     }
   };
-  const classifyIntent = async (requestData) => {
+  const classifyIntent = async (requestData :object) => {
     try {
-      const response = await fetch(`http://localhost:8000/response`, {
+      const response = await fetch(`http://127.0.0.1:8000/response`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -104,14 +128,41 @@ const useDigitalAvatar = () => {
       }
   
       const data = await response.json();
-      return data; // Return the JSON data
+      return data; 
     } catch (error) {
       console.error("There was a problem with the fetch operation:", error);
-      throw error; // Rethrow the error to be handled by the caller
+      throw error;
     }
   };
-  
-  return { question, value, handleChange, fetchQuestion, userSpeech, chatGptResponse ,setUserSpeech, setChatGptResponse ,handleMultipleChange,classifyIntent};
+  const OpenAiResponse = async () => {
+    try {
+      if (userSpeech !== "") {
+        const requestdata = {
+          question: "What kind of business do you have?",
+          responsetype: "single_choice",
+          possible_responses: ["online", "Merchant"],
+          user_comment: "My project",
+          additional_knowledge: "",
+          question_explaination: "",
+          chatHistory: [],
+        };
+        console.log(requestdata);
+        setChatGptResponse("Online."); 
+        return
+        const data = await classifyIntent(requestdata);
+        const userContent = data.response[0].content;
+        const chatgptContent = data.response[1].content;
+        const intent = data.response[0].intent;
+        console.log("User Content:", userContent);
+        console.log("ChatGPT Content:", chatgptContent);
+        console.log("Intent:", intent);
+        handleIntent(intent, chatgptContent);
+      }
+    } catch (error) {
+      console.error("There was a problem with the fetch operation:", error);
+    }
+  };
+  return { question, value, handleChange, fetchQuestion,isChatOpen,setIsChatOpen, userSpeech,handleIntent, chatGptResponse ,setUserSpeech,OpenAiResponse,isPlayingIcon,setIsPlayingIcon, setChatGptResponse ,handleMultipleChange,classifyIntent,speakQuestion};
 };
 
 export default useDigitalAvatar;

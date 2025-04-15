@@ -143,9 +143,8 @@
 
 .radioButton:global(.Mui-checked) {
   color: #237e0d !important;
-  
+  border-radius: 50% !important;
 }
-
 
 .navigationButtons {
   display: flex;
@@ -181,7 +180,7 @@
   flex-direction: column;
   align-items: center;
 }
-.apiResponseText{
+.apiResponseText {
   text-align: center !important;
   padding: 10px;
 }
@@ -231,4 +230,58 @@
   display: inline-flex;
   align-items: center;
   margin-left: 10px; /* Adjust spacing as needed */
+  cursor: pointer;
+}
+
+/* end */
+
+/* chat window */
+.ChatWindow {
+  flex: 1;
+  max-width: 700px;
+  margin-left: 20px;
+  background-color: white;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  position: absolute;
+  bottom: 90px;
+  right: 20px;
+  z-index: 1050;
+  height: 400px;
+  width: 300px;
+  overflow-y: auto;
+  max-height: calc(100vh - 100px);
+}
+
+.chatIconWrapper {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  width: 60px;
+  height: 60px;
+  background-color: #0d6efd; /* Bootstrap primary */
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 999;
+  transition: background-color 0.3s ease;
+}
+
+.chatIconWrapper:hover {
+  background-color: #0b5ed7; /* Darker on hover */
+}
+
+.chatIcon {
+  font-size: 28px;
+}
+.chatHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
 }
