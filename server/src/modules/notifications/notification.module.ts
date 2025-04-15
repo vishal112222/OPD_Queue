@@ -11,9 +11,6 @@ import { BullModule } from '@nestjs/bull';
 
 // Import services
 import { NotificationService } from './services/notification.service';
-import { TemplateService } from './services/template.service';
-import { PreferenceService } from './services/preference.service';
-import { DigestService } from './services/digest.service';
 // import { EmailChannelService } from './services/channels/email-channel.service';
 // import { InAppChannelService } from './services/channels/in-app-channel.service';
 // import { WhatsAppChannelService } from './services/channels/whatsapp-channel.service';
@@ -40,18 +37,31 @@ import { NotificationGateway } from './gateways/notification.gateway';
 import { OutboxModule } from '../../core/outbox/outbox.module';
 import { UserService } from '../user/services/user.service';
 import { NotificationSchema } from './model/notification.schema';
-import { NotificationDelivery, NotificationDeliverySchema} from './model/notification-delivery.schema';
-import { NotificationPreference, NotificationPreferenceSchema } from './model/notification-preference.schema';
-import { NotificationTemplate, NotificationTemplateSchema } from './model/notification-template.schema';
-import { NotificationDigestQueue, NotificationDigestQueueSchema } from './model/notification-digest-queue.schema';
-import { EmailChannelService } from './services/email-channel.service';
+// import { NotificationDelivery, NotificationDeliverySchema} from './model/notification-delivery.schema';
+// import { NotificationPreference, NotificationPreferenceSchema } from './model/notification-preference.schema';
+// import { NotificationTemplate, NotificationTemplateSchema } from './model/notification-template.schema';
+// import { NotificationDigestQueue, NotificationDigestQueueSchema } from './model/notification-digest-queue.schema';
+// import { EmailChannelService } from './services/email-channel.service';
 import { InAppChannelService } from './services/in-app-channel.service';
 import { NotificationDAO } from './daos/notification.dao';
-import { NotificationDeliveryDAO } from './daos/notification-delivery.dao';
+// import { NotificationDeliveryDAO } from './daos/notification-delivery.dao';
 import { NotificationPreferenceDAO } from './daos/notification-preference.dao';
 import { NotificationTemplateDAO } from './daos/notification-template.dao';
 import { NotificationDigestQueueDAO } from './daos/notification-digest-queue.dao';
-import { BullQueueModule } from 'src/core/bull-queue.module';
+import {Notification} from "../notifications/model/notification.schema"
+import { PreferenceService } from './services/preference.service';
+import { NotificationPreference, NotificationPreferenceSchema } from './model/notification-preference.schema';
+import { TemplateService } from './services/template.service';
+import { NotificationTemplate, NotificationTemplateSchema } from './model/notification-template.schema';
+import { ErrorService } from 'src/core/error/services/error.service';
+import { NotificationDeliveryDAO } from './daos/notification-delivery.dao';
+import { NotificationDelivery, NotificationDeliverySchema } from './model/notification-delivery.schema';
+import { NotificationDigestQueue, NotificationDigestQueueSchema } from './model/notification-digest-queue.schema';
+import { DigestService } from './services/digest.service';
+import { DistributedLockService } from 'src/core/service/distributed-lock.service';
+import { EmailChannelService } from './services/email-channel.service';
+import { UserModule } from '../user/user.module';
+import { JwtService } from '@nestjs/jwt';
 
 @Module({
   imports: [
@@ -63,17 +73,14 @@ import { BullQueueModule } from 'src/core/bull-queue.module';
       { name: NotificationTemplate.name, schema: NotificationTemplateSchema },
       { name: NotificationDigestQueue.name, schema: NotificationDigestQueueSchema }
     ]),
-    
-    // Register Bull queue for notification processor
-    BullQueueModule,
-    
     // Import outbox module
     OutboxModule,
+    UserModule
   ],
   
   controllers: [
     NotificationController,
-    NotificationTemplateController,
+     NotificationTemplateController,
     NotificationPreferenceController
   ],
   
@@ -82,28 +89,27 @@ import { BullQueueModule } from 'src/core/bull-queue.module';
     NotificationService,
     TemplateService,
     PreferenceService,
+    ErrorService,
     DigestService,
-    
+    DistributedLockService,
+    JwtService,
     // Channel services
     EmailChannelService,
     InAppChannelService,
-    // WhatsAppChannelService,
+    InAppChannelService,
     
     // DAOs
     NotificationDAO,
-    NotificationDeliveryDAO,
-    NotificationPreferenceDAO,
-    NotificationTemplateDAO,
+    NotificationDeliveryDAO,                                                                                     
+     NotificationPreferenceDAO,
+     NotificationTemplateDAO,
     NotificationDigestQueueDAO,
     
     // Processor
     NotificationProcessor,
     
     // Gateway
-    NotificationGateway,
-    
-    // Required services from other modules
-    UserService
+     NotificationGateway,
   ],
   
   exports: [

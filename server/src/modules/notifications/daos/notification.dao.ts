@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { BaseDAO } from 'src/core/dao/base-dao';
 import { LoggerService } from 'src/core/logger';
-import { NotificationDocument, NotificationStatus } from '../model/notification.schema';
+import { NotificationDocument, NotificationStatus, Notification } from '../model/notification.schema';
 import { NotificationDTO } from '../dtos/notification.dto';
 
 @Injectable()

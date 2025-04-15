@@ -1,9 +1,4 @@
-// ===============================================
-// 8. NOTIFICATION PROCESSOR
-// ===============================================
-
-// notifications/processors/notification-processor.service.ts
-import { Processor, Process } from '@nestjs/bull';
+import { Processor, Process, OnQueueActive } from '@nestjs/bull';
 import { Job } from 'bull';
 import { LoggerService } from 'src/core/logger';
 import { OutboxService, ProcessorStatus } from 'src/core/outbox';
@@ -14,26 +9,25 @@ import { UserContext } from 'src/core/contexts/user.context';
 import { NotificationService } from '../services/notification.service';
 import { TemplateService } from '../services/template.service';
 import { PreferenceService } from '../services/preference.service';
-// import { OutboxService } from '../../core/outbox/services/outbox.service';
-// import { OutboxMessageDAO } from '../../core/outbox/daos/outbox-message.dao';
-// import { ProcessorStatus } from '../../core/outbox/schemas/outbox-message.schema';
-// import { LoggerService } from '../../core/logger/services/logger.service';
-// import { NotificationService } from '../services/notification.service';
-// import { TemplateService } from '../services/template.service';
-// import { PreferenceService } from '../services/preference.service';
-// import { UserContext } from '../../core/contexts/user.context';
-
 @Processor('notification-processor')
 export class NotificationProcessor {
+ 
   private logger = LoggerService.getLogger('NotificationProcessor');
   
   constructor(
     private readonly outboxService: OutboxService,
     private readonly outboxMessageDAO: OutboxMessageDAO,
     private readonly notificationService: NotificationService,
-    private readonly templateService: TemplateService,
-    private readonly preferenceService: PreferenceService
-  ) {}
+     private readonly templateService: TemplateService,
+     private readonly preferenceService: PreferenceService
+  ) { console.log("Working please check now ")}
+
+  @OnQueueActive()
+  onActive(job: Job) {
+    console.log(
+      `Processing job ${job.id} of type ${job.name} with data ${job.data}...`,
+    );
+  }
   
   @Process('process')
   async processNotification(job: Job<{ messageId: string, processorType: string, eventType: string }>): Promise<any> {
@@ -96,7 +90,7 @@ export class NotificationProcessor {
       const title = inAppTemplate?.title || this.generateTitleFromEvent(eventType, eventData);
       const content = inAppTemplate?.content || JSON.stringify(eventData);
       
-      // Create notification record
+      // // Create notification record
       const notification = await this.notificationService.createNotification({
         tenantId,
         type: notificationType,
@@ -114,10 +108,10 @@ export class NotificationProcessor {
         taskId: eventData.taskId
       });
       
-      // Determine delivery approach (immediate or digest) based on preferences
-      await this.notificationService.processDeliveryStrategy(notification, preferences, renderedTemplates);
+      // // Determine delivery approach (immediate or digest) based on preferences
+       await this.notificationService.processDeliveryStrategy(notification, preferences, renderedTemplates);
       
-      // Mark processor as completed
+      // // Mark processor as completed
       await this.outboxService.updateProcessorStatus(
         messageId,
         processorType,
@@ -125,7 +119,7 @@ export class NotificationProcessor {
         { completedAt: new Date() }
       );
       
-      return { success: true, notificationId: notification.id };
+      // return { success: true, notificationId: notification.id };
     } catch (error) {
       this.logger.error(`Error processing notification for message ${messageId}`, error);
       

@@ -292,7 +292,7 @@ export class OutboxQueueService implements OnModuleInit {
   }
 
   // Main processing method
-  @Cron(CronExpression.EVERY_5_SECONDS)
+  @Cron(CronExpression.EVERY_12_HOURS)
   async queuePendingMessages(): Promise<number> {
     // Prevent concurrent processing
     if (this.isProcessing) {

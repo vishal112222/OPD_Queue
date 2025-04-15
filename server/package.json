@@ -30,6 +30,7 @@
     "@nestjs/mongoose": "^10.1.0",
     "@nestjs/passport": "^10.0.3",
     "@nestjs/platform-express": "^10.4.15",
+    "@nestjs/platform-socket.io": "^10.4.16",
     "@nestjs/schedule": "^5.0.1",
     "@nestjs/websockets": "^10.2.4",
     "amqplib": "^0.10.5",

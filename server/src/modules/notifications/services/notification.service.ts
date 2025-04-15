@@ -37,17 +37,17 @@ export class NotificationService extends BaseService {
     @InjectConnection() connection: Connection,
     private readonly notificationDAO: NotificationDAO,
     private readonly notificationDeliveryDAO: NotificationDeliveryDAO,
-    private readonly emailChannelService: EmailChannelService,
-    private readonly inAppChannelService: InAppChannelService,
-    private readonly whatsAppChannelService: InAppChannelService,
-    private readonly digestService: DigestService
+    // private readonly emailChannelService: EmailChannelService,
+    // private readonly inAppChannelService: InAppChannelService,
+    // private readonly whatsAppChannelService: InAppChannelService,
+    // private readonly digestService: DigestService
   ) {
     super(connection);
     
     // Register channel services
-    this.channelServices.set(NotificationChannel.EMAIL, this.emailChannelService);
-    this.channelServices.set(NotificationChannel.IN_APP, this.inAppChannelService);
-    this.channelServices.set(NotificationChannel.WHATSAPP, this.whatsAppChannelService);
+    // this.channelServices.set(NotificationChannel.EMAIL, this.emailChannelService);
+    // this.channelServices.set(NotificationChannel.IN_APP, this.inAppChannelService);
+    // this.channelServices.set(NotificationChannel.WHATSAPP, this.whatsAppChannelService);
   }
   
   // Create a notification record
@@ -107,20 +107,20 @@ export class NotificationService extends BaseService {
         );
       } else {
         // Queue for delivery after quiet hours
-        await this.digestService.queueForQuietHoursDelivery(
-          notification.id,
-          notification.userId,
-          notification.tenantId
-        );
+        // await this.digestService.queueForQuietHoursDelivery(
+        //   notification.id,
+        //   notification.userId,
+        //   notification.tenantId
+        // );
       }
     } else {
       // Add to digest queue based on preference frequency
-      await this.digestService.addToDigestQueue(
-        notification.id,
-        notification.userId,
-        notification.tenantId,
-        preferences.frequency
-      );
+      // await this.digestService.addToDigestQueue(
+      //   notification.id,
+      //   notification.userId,
+      //   notification.tenantId,
+      //   preferences.frequency
+      // );
     }
   }
   
@@ -163,19 +163,19 @@ export class NotificationService extends BaseService {
         });
         
         // Send to channel
-        const outboxMessageId = await channelService.send(
-          notification,
-          renderedTemplates[channel],
-          delivery.id
-        );
+        // const outboxMessageId = await channelService.send(
+        //   notification,
+        //   renderedTemplates[channel],
+        //   delivery.id
+        // );
         
         // Update delivery record with outbox message ID
-        if (outboxMessageId) {
-          await this.notificationDeliveryDAO.update(delivery.id, {
-            outboxMessageId,
-            status: DeliveryStatus.QUEUED
-          });
-        }
+        // if (outboxMessageId) {
+        //   await this.notificationDeliveryDAO.update(delivery.id, {
+        //     outboxMessageId,
+        //     status: DeliveryStatus.QUEUED
+        //   });
+        // }
       } catch (error) {
         this.logger.error(`Error delivering notification ${notification.id} to channel ${channel}`, error);
       }
@@ -287,10 +287,10 @@ export class NotificationService extends BaseService {
     });
     
     // Update delivery records
-    await this.notificationDeliveryDAO.updateMany(
-      { notificationId: id, userId },
-      { readAt: new Date(), status: DeliveryStatus.READ }
-    );
+    // await this.notificationDeliveryDAO.updateMany(
+    //   { notificationId: id, userId },
+    //   { readAt: new Date(), status: DeliveryStatus.READ }
+    // );
     
     return true;
   }

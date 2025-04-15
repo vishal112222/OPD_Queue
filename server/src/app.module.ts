@@ -6,9 +6,9 @@ import { AuthModule } from "./modules/authentication/AuthModule";
 import { ProjectModule } from "./modules/project/project.module";
 import { ClientModule } from "./modules/client/client.module";
 import { AuthContextMiddleware } from "./core/guards/auth-context.middleware";
-// Import the LoggerModule and RequestContextMiddleware
-import { LoggerModule } from "./core/logger/logger.module";
 import { RequestContextMiddleware } from "./core/logger/middleware/request-context.middleware";
+import { BullQueueModule } from "./core/bull-queue.module";
+import { NotificationModule } from "./modules/notifications/notification.module";
 
 
 @Module({
@@ -21,6 +21,7 @@ import { RequestContextMiddleware } from "./core/logger/middleware/request-conte
     AuthModule,
     ProjectModule,
     ClientModule,
+    NotificationModule
   ],
 })
 export class AppModule {
