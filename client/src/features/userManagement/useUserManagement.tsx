@@ -20,7 +20,6 @@ export const useUserManagement = () => {
   );
   const dropDownRoles = useSelector((state: RootState) => state.usermodal.dropdownRoles);
 
-   
    const editOpen = useSelector(
      (state: RootState) => state.editUser.isEditUserModalOpen
    );
@@ -111,7 +110,6 @@ export const useUserManagement = () => {
   };
 
   const handleUpdateUser = () => {
-    console.log("Updating user:", formData);
     updateUsers(axiosInstance, formData, editUserID);
     dispatch(closeEditUserModal());
   };
@@ -119,7 +117,6 @@ export const useUserManagement = () => {
 
 
   return {
-
     open,
     handleViewChange,
     viewMode,
@@ -149,9 +146,6 @@ export const useUserManagement = () => {
     editOpen,
     handleDeleteUser,
     handleUpdateUser,
-
-
-
   };
 };
 

@@ -41,10 +41,8 @@ interface AddUserResponse{
 export const addUser= createAsyncThunk<AddUserResponse,{ userData: User, axiosInstance: AxiosInstance }>(
     "/user/createuser",
     async ({ userData, axiosInstance }, { rejectWithValue }) => {
-        console.log("Making API request with data:", userData);
         try {
             const response = await addUsers(axiosInstance, userData);
-            console.log("Add User API response:", response.data);
             return response;
         }
         catch (error: unknown) {
@@ -89,19 +87,16 @@ const newUserModalSlice = createSlice({
                 .addCase(addUser.pending, (state) => {
                     state.loading = true;
                     state.error = null;
-                    console.log("Inside the pending state");
+                  
                 })
                 .addCase(addUser.fulfilled, (state, action) => {
                     state.loading = false;
                     state.users.push(action.payload.user);
-                    console.log("Inside the fulfilled state");
                 })
                 .addCase(addUser.rejected, (state, action) => {
                     state.loading = false;
                     state.error = action.payload as string;
                     console.error("API Call Failed with error:", action.payload); 
-                    console.log("Error details:", action.error);
-                    console.log("Inside the rejected state");
                 });
 
                 builder
@@ -112,7 +107,6 @@ const newUserModalSlice = createSlice({
                 .addCase(fetchRoles.fulfilled, (state, action) => {
                   state.loading = false;
                   state.dropdownRoles = action.payload;
-                  console.log("action.payload",action.payload);
                 })
                 .addCase(fetchRoles.rejected, (state, action) => {
                   state.loading = false;

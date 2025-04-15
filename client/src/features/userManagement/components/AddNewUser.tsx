@@ -5,14 +5,15 @@ import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "./AddNewUser.module.css";
 import useUserManagement from "../useUserManagement";
-import { closeAddNewUserModal, fetchRoles } from "../../../redux/AddNewUserSlice";
+import {
+  closeAddNewUserModal,
+  fetchRoles,
+} from "../../../redux/AddNewUserSlice";
 import TextInput from "../../../common/ui/TextInput";
 
-
 const AddNewUser = () => {
-
-  const { 
-    open, 
+  const {
+    open,
     name,
     setEmail,
     email,
@@ -23,16 +24,14 @@ const AddNewUser = () => {
     setMobileNumber,
     handleCreateUser,
     dropDownRoles,
-  dispatch,
-axiosInstance
- } = useUserManagement();
+    dispatch,
+    axiosInstance,
+  } = useUserManagement();
 
- 
   useEffect(() => {
-    dispatch(fetchRoles(axiosInstance)); 
+    dispatch(fetchRoles(axiosInstance));
   }, [dispatch]);
 
- 
   return (
     <div className={styles.mainContainer}>
       <Dialog
@@ -57,9 +56,7 @@ axiosInstance
           </Typography>
           <TextInput value={name} onChange={(e) => setName(e.target.value)} />
 
-          <div className={styles.inputEmailAndPhoneContainer}
-            
-          >
+          <div className={styles.inputEmailAndPhoneContainer}>
             <div style={{ width: "50%" }}>
               <Typography variant="h4" sx={{ marginTop: 2 }}>
                 User Email <span style={{ color: "red" }}>*</span>
@@ -94,7 +91,6 @@ axiosInstance
                 setRole(selectedValues);
               }}
               className={styles.selectRoleDropdown}
-             
             />
           </div>
 

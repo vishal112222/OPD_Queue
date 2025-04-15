@@ -105,5 +105,6 @@ export const useUserManagementTable = () => {
         error,
         isDeleteModalOpen,
         handleCloseDeleteModal,
+       
     };
 };

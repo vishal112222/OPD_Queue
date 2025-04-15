@@ -8,7 +8,6 @@ import DeleteUserModal from "./DeleteUserModal";
 import styles from "../UserManagement.module.css";
 import { User } from "../../../redux/userManagementSlice";
 
-
 const UserManagementListView = () => {
 
   const { totalPages,
@@ -25,12 +24,14 @@ const UserManagementListView = () => {
     handleDeleteUser, 
     isDeleteModalOpen,
     handleCloseDeleteModal,
+    
   } = useUserManagementTable();
 
   useEffect(() => {
-    dispatch(fetchUsers(axiosInstance));
-  }, [dispatch, axiosInstance]);
-
+    if (!isDeleteModalOpen) {
+      dispatch(fetchUsers(axiosInstance));
+    }
+  }, [isDeleteModalOpen]);
   const columns = [
     { key: "name", header: "User Name" },
     { key: "roles", header: "Role" },

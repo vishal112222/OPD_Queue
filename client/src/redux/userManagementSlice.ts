@@ -95,7 +95,6 @@ const userManagementSlice = createSlice({
         },
         setEditingUser: (state, action: PayloadAction<User | null>) => {
             state.editingUser = action.payload;
-            console.log("Updated state:", state.editingUser);  
         },
         deleteUser: (state, action: PayloadAction<string>) => {
             state.users = state.users.filter(user => user.id !== action.payload);
@@ -108,8 +107,7 @@ const userManagementSlice = createSlice({
                 state.error = null;
             })
             .addCase(fetchUsers.fulfilled, (state, action) => {
-                console.log('Received users from API:', action.payload);
-                console.log('Sample user status:', action.payload[0]?.status);
+
                 state.loading = false;
                 state.users = Array.isArray(action.payload) ? action.payload : [];
                 state.error = null;
@@ -124,9 +122,7 @@ const userManagementSlice = createSlice({
 // **🔹 Selector Function to Get Filtered Users**
 export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
     const { users, search, roles, status } = state.userManagement;
-    console.log('Current filters:', { search, roles, status });
-    console.log('Users before filtering:', users);
-
+  
     const filteredUsers = users.filter(user => {
         const matchesSearch = search === "" || 
             user.name.toLowerCase().includes(search.toLowerCase()) || 
@@ -137,19 +133,10 @@ export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
             
         const matchesStatus = status === "" || 
             user.status.toLowerCase() === status.toLowerCase();
-
-        console.log('Filtering user:', user.name, {
-            matchesSearch,
-            matchesRoles,
-            matchesStatus,
-            userStatus: user.status,
-            selectedStatus: status
-        });
-
         return matchesSearch && matchesRoles && matchesStatus;
     });
 
-    console.log('Users after filtering:', filteredUsers);
+    // console.log('Users after filtering:', filteredUsers);
     return filteredUsers;
 };
 
