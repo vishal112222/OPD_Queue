@@ -20,15 +20,18 @@ import useBuildQstnr from "../useBuildQstnr";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { 
-  setSelectedOperator, 
-  setSelectedValues, 
-  setSelectedNextQuestion, 
-  setSelectedOperation 
+import {
+  setSelectedOperator,
+  setSelectedValues,
+  setSelectedNextQuestion,
+  setSelectedOperation,
 } from "../../../../redux/qstnrQuestion";
-import { BranchingSectionProps } from '../../../../redux/qstnrQuestion';
+import { BranchingSectionProps } from "../../../../redux/qstnrQuestion";
 
-const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) => {
+const BranchingSection = ({
+  isOpen = false,
+  onClose,
+}: BranchingSectionProps) => {
   const {
     addRule,
     updateRule,
@@ -36,7 +39,7 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
     handleOperatorChange,
     handleNextQuestionChange,
     handleValueChange,
-    questionList,     
+    questionList,
     selectedQuestion,
     handleAlwaysGoToChange,
     rulesForFormBranching,
@@ -48,18 +51,23 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
   } = useBuildQstnr();
 
   const [editingRuleIndex, setEditingRuleIndex] = useState<number | null>(null);
-  const [additionalConditions, setAdditionalConditions] = useState<Array<{
-    operator: string;
-    values: Array<{ _id: string; value: string }>;
-  }>>([]);
+  const [additionalConditions, setAdditionalConditions] = useState<
+    Array<{
+      operator: string;
+      values: Array<{ _id: string; value: string }>;
+    }>
+  >([]);
 
   const dispatch = useDispatch();
 
   const handleAddCondition = () => {
-    setAdditionalConditions([...additionalConditions, {
-      operator: "EQUALS",
-      values: []
-    }]);
+    setAdditionalConditions([
+      ...additionalConditions,
+      {
+        operator: "EQUALS",
+        values: [],
+      },
+    ]);
   };
 
   const handleRemoveCondition = (index: number) => {
@@ -72,18 +80,21 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
     const newConditions = [...additionalConditions];
     newConditions[index] = {
       ...newConditions[index],
-      operator: value
+      operator: value,
     };
     setAdditionalConditions(newConditions);
   };
 
-  const handleConditionValueChange = (index: number, value: string | string[]) => {
+  const handleConditionValueChange = (
+    index: number,
+    value: string | string[]
+  ) => {
     const newConditions = [...additionalConditions];
     newConditions[index] = {
       ...newConditions[index],
-      values: Array.isArray(value) 
-        ? value.map(v => ({ _id: Date.now().toString(), value: v }))
-        : [{ _id: Date.now().toString(), value }]
+      values: Array.isArray(value)
+        ? value.map((v) => ({ _id: Date.now().toString(), value: v }))
+        : [{ _id: Date.now().toString(), value }],
     };
     setAdditionalConditions(newConditions);
   };
@@ -91,76 +102,99 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
   const handleEditRule = (index: number) => {
     setEditingRuleIndex(index);
     const rule = rulesForFormBranching[index];
-    const condition = rule.conditions[0];    
+    const condition = rule.conditions[0];
     // Set form values to match the rule being edited
-    handleOperatorChange({ target: { value: condition.operator } });    
+    handleOperatorChange({ target: { value: condition.operator } });
     // Handle the value based on operator type
     if (condition.operator === "EQUALS") {
       // For EQUALS, we need to find the matching choice and set it as a single value
-      const choice = selectedQuestion?.choices?.find(c => {
+      const choice = selectedQuestion?.choices?.find((c) => {
         if (!condition.value) return false;
-        const conditionValue = Array.isArray(condition.value) ? condition.value[0] : condition.value;
-        return c.value === (typeof conditionValue === 'string' ? conditionValue : conditionValue.value);
+        const conditionValue = Array.isArray(condition.value)
+          ? condition.value[0]
+          : condition.value;
+        return (
+          c.value ===
+          (typeof conditionValue === "string"
+            ? conditionValue
+            : (conditionValue as { value: string }).value)
+        );
       });
       if (choice) {
-        handleValueChange({ 
-          target: { 
-            value: choice.value
-          } 
+        handleValueChange({
+          target: {
+            value: choice.value,
+          },
         });
       }
     } else {
       // For CONTAINS_ANY/ALL, we need to handle multiple values
-      const values = Array.isArray(condition.value) 
-        ? condition.value.map(v => typeof v === 'string' ? v : v.value)
+      const values = Array.isArray(condition.value)
+        ? condition.value.map((v) =>
+            typeof v === "string" ? v : (v as { value: string }).value
+          )
         : [condition.value];
-      
+
       // Find all matching choices
-      const choices = selectedQuestion?.choices?.filter(c => 
-        values.includes(c.value)
-      ) || [];
-      
+      const choices =
+        selectedQuestion?.choices?.filter((c) => values.includes(c.value)) ||
+        [];
+
       // Set the selected values
-      handleValueChange({ 
-        target: { 
-          value: choices.map(c => c.value)
-        } 
+      handleValueChange({
+        target: {
+          value: choices.map((c) => c.value),
+        },
       });
 
       // If there are additional conditions, set them up
       if (rule.conditions.length > 1) {
-        const additionalConditions = rule.conditions.slice(1).map(cond => ({
+        const additionalConditions = rule.conditions.slice(1).map((cond) => ({
           operator: cond.operator,
-          values: Array.isArray(cond.value) 
-            ? cond.value.map(v => typeof v === 'string' 
-                ? { _id: Date.now().toString(), value: v }
-                : { _id: v._id || Date.now().toString(), value: v.value }
+          values: Array.isArray(cond.value)
+            ? cond.value.map((v) =>
+                typeof v === "string"
+                  ? { _id: Date.now().toString(), value: v }
+                  : {
+                      _id: (v as { _id: string })._id || Date.now().toString(),
+                      value: (v as { value: string }).value,
+                    }
               )
-            : [{ _id: Date.now().toString(), value: cond.value }]
+            : [{ _id: Date.now().toString(), value: cond.value }],
         }));
         setAdditionalConditions(additionalConditions);
       }
-    }    
-    handleNextQuestionChange({ target: { value: rule.next } } as React.ChangeEvent<HTMLInputElement>);
-    handleOperationChange({ target: { value: rule.operation } } as React.ChangeEvent<HTMLInputElement>);
+    }
+    handleNextQuestionChange({
+      target: { value: rule.next },
+    } as React.ChangeEvent<HTMLInputElement>);
+    handleOperationChange({
+      target: { value: rule.operation },
+    } as React.ChangeEvent<HTMLInputElement>);
   };
 
   const handleSaveRule = () => {
-    if (!selectedQuestion || !selectedOperator || !selectedNextQuestion || !selectedValues.length) {
+    if (
+      !selectedQuestion ||
+      !selectedOperator ||
+      !selectedNextQuestion ||
+      !selectedValues.length
+    ) {
       return;
     }
     // Create the primary condition
     const primaryCondition = {
       questionId: selectedQuestion._id,
       operator: selectedOperator,
-      value: selectedValues
+      value: selectedValues,
     };
     // Create additional conditions if any
-    const additionalConditionsList = additionalConditions?.map(cond => ({
-      questionId: selectedQuestion._id,
-      operator: cond.operator,
-      value: cond.values
-    })) || [];
+    const additionalConditionsList =
+      additionalConditions?.map((cond) => ({
+        questionId: selectedQuestion._id,
+        operator: cond.operator,
+        value: cond.values,
+      })) || [];
 
     // Combine all conditions
     const allConditions = [primaryCondition, ...additionalConditionsList];
@@ -169,12 +203,15 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
     const event = {
       target: {
         value: {
-          conditions: allConditions,
+          conditions: allConditions.map((condition) => ({
+            ...condition,
+            value: condition.value.map((choice) => choice.value),
+          })),
           next: selectedNextQuestion,
-          operation: "AND", 
-          alwaysGoto: null
-        }
-      }
+          operation: "AND",
+          alwaysGoto: null,
+        },
+      },
     };
     if (editingRuleIndex !== null) {
       updateRule(editingRuleIndex, event);
@@ -254,7 +291,10 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
 
         <Box sx={{ p: 2 }}>
           <Accordion sx={{ m: 2, borderRadius: "20px" }}>
-            <AccordionSummary expandIcon={<ExpandMore />} onClick={handleAddRule}>
+            <AccordionSummary
+              expandIcon={<ExpandMore />}
+              onClick={handleAddRule}
+            >
               <Typography variant="h4">
                 {editingRuleIndex !== null ? "Edit Rule" : "Add New Rule"}
               </Typography>
@@ -300,9 +340,12 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                 </Select>
 
                 <Select
-                  multiple={selectedOperator === "CONTAINS_ANY" || selectedOperator === "CONTAINS_ALL"}
+                  multiple={
+                    selectedOperator === "CONTAINS_ANY" ||
+                    selectedOperator === "CONTAINS_ALL"
+                  }
                   displayEmpty
-                  value={selectedValues.map(val => val.value)}
+                  value={selectedValues.map((val) => val.value)}
                   onChange={handleValueChange}
                   IconComponent={ExpandMore}
                   disabled={!selectedOperator}
@@ -312,30 +355,47 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                     flex: 1,
                   }}
                   renderValue={(selected) =>
-                    Array.isArray(selected) && selected.length > 0 && selectedQuestion
+                    Array.isArray(selected) &&
+                    selected.length > 0 &&
+                    selectedQuestion
                       ? selected.join(", ")
                       : "Select options"
                   }
                 >
                   {selectedQuestion?.choices?.map((option) => (
-                    <MenuItem 
-                      key={option._id} 
+                    <MenuItem
+                      key={option._id}
                       value={option.value}
                       onClick={(e) => {
-                        if (selectedOperator === "CONTAINS_ANY" || selectedOperator === "CONTAINS_ALL") {
+                        if (
+                          selectedOperator === "CONTAINS_ANY" ||
+                          selectedOperator === "CONTAINS_ALL"
+                        ) {
                           e.preventDefault();
                         }
                       }}
                     >
-                      {selectedOperator === "CONTAINS_ANY" || selectedOperator === "CONTAINS_ALL" ? (
+                      {selectedOperator === "CONTAINS_ANY" ||
+                      selectedOperator === "CONTAINS_ALL" ? (
                         <Checkbox
-                          checked={selectedValues.some(val => val.value === option.value)}
+                          checked={selectedValues.some(
+                            (val) => val.value === option.value
+                          )}
                           onChange={(e) => {
                             e.stopPropagation();
-                            const newValue = selectedValues.some(val => val.value === option.value)
-                              ? selectedValues.filter(val => val.value !== option.value)
-                              : [...selectedValues, { _id: option._id, value: option.value }];
-                            handleValueChange({ target: { value: newValue.map(v => v.value) } });
+                            const newValue = selectedValues.some(
+                              (val) => val.value === option.value
+                            )
+                              ? selectedValues.filter(
+                                  (val) => val.value !== option.value
+                                )
+                              : [
+                                  ...selectedValues,
+                                  { _id: option._id, value: option.value },
+                                ];
+                            handleValueChange({
+                              target: { value: newValue.map((v) => v.value) },
+                            });
                           }}
                         />
                       ) : null}
@@ -349,12 +409,25 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
               {selectedOperator === "CONTAINS_ANY" && (
                 <>
                   {additionalConditions.map((condition, idx) => (
-                    <Box key={idx} sx={{ display: "flex", gap: 2, mt: 2, mb: 2, alignItems: "center" }}>
-                      <Typography variant="body1" sx={{ mr: 1 }}>AND</Typography>
+                    <Box
+                      key={idx}
+                      sx={{
+                        display: "flex",
+                        gap: 2,
+                        mt: 2,
+                        mb: 2,
+                        alignItems: "center",
+                      }}
+                    >
+                      <Typography variant="body1" sx={{ mr: 1 }}>
+                        AND
+                      </Typography>
                       <Select
                         displayEmpty
                         value={condition.operator}
-                        onChange={(event) => handleConditionOperatorChange(idx, event.target.value)}
+                        onChange={(event) =>
+                          handleConditionOperatorChange(idx, event.target.value)
+                        }
                         IconComponent={ExpandMore}
                         sx={{
                           borderRadius: "50px",
@@ -368,10 +441,15 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                       </Select>
 
                       <Select
-                        multiple={condition.operator === "CONTAINS_ANY" || condition.operator === "CONTAINS_ALL"}
+                        multiple={
+                          condition.operator === "CONTAINS_ANY" ||
+                          condition.operator === "CONTAINS_ALL"
+                        }
                         displayEmpty
-                        value={condition.values?.map(val => val?.value) || []}
-                        onChange={(event) => handleConditionValueChange(idx, event.target.value)}
+                        value={condition.values?.map((val) => val?.value) || []}
+                        onChange={(event) =>
+                          handleConditionValueChange(idx, event.target.value)
+                        }
                         IconComponent={ExpandMore}
                         sx={{
                           borderRadius: "50px",
@@ -385,19 +463,34 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                         }
                       >
                         {selectedQuestion?.choices?.map((option) => (
-                          <MenuItem 
-                            key={option._id} 
-                            value={option.value}
-                          >
-                            {(condition.operator === "CONTAINS_ANY" || condition.operator === "CONTAINS_ALL") && (
+                          <MenuItem key={option._id} value={option.value}>
+                            {(condition.operator === "CONTAINS_ANY" ||
+                              condition.operator === "CONTAINS_ALL") && (
                               <Checkbox
-                                checked={condition.values?.some(val => val?.value === option.value) || false}
+                                checked={
+                                  condition.values?.some(
+                                    (val) => val?.value === option.value
+                                  ) || false
+                                }
                                 onChange={(e) => {
                                   e.stopPropagation();
-                                  const newValue = condition.values?.some(val => val?.value === option.value)
-                                    ? condition.values.filter(val => val?.value !== option.value)
-                                    : [...(condition.values || []), { _id: option._id, value: option.value }];
-                                  handleConditionValueChange(idx, newValue.map(v => v?.value || ''));
+                                  const newValue = condition.values?.some(
+                                    (val) => val?.value === option.value
+                                  )
+                                    ? condition.values.filter(
+                                        (val) => val?.value !== option.value
+                                      )
+                                    : [
+                                        ...(condition.values || []),
+                                        {
+                                          _id: option._id,
+                                          value: option.value,
+                                        },
+                                      ];
+                                  handleConditionValueChange(
+                                    idx,
+                                    newValue.map((v) => v?.value || "")
+                                  );
                                 }}
                               />
                             )}
@@ -405,7 +498,7 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                           </MenuItem>
                         ))}
                       </Select>
-                      <IconButton 
+                      <IconButton
                         onClick={() => handleRemoveCondition(idx)}
                         color="error"
                         size="small"
@@ -418,11 +511,11 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                     variant="outlined"
                     onClick={handleAddCondition}
                     startIcon={<Add />}
-                    sx={{ 
+                    sx={{
                       mt: 1,
                       borderRadius: "50px",
                       height: "35px",
-                      textTransform: "none"
+                      textTransform: "none",
                     }}
                   >
                     Add Condition
@@ -435,7 +528,7 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                 <Typography variant="body1">Then Go To</Typography>
                 <Select
                   displayEmpty
-                  value={selectedNextQuestion || ''}
+                  value={selectedNextQuestion || ""}
                   onChange={handleNextQuestionChange}
                   IconComponent={ExpandMore}
                   sx={{ borderRadius: "50px", height: "40px", flex: 1 }}
@@ -448,7 +541,9 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                 </Select>
               </Box>
               <PrimaryButton
-                children={editingRuleIndex !== null ? "Update Rule" : "Add Rule"}
+                children={
+                  editingRuleIndex !== null ? "Update Rule" : "Add Rule"
+                }
                 className={styles.SaveRulebtn}
                 onClick={handleSaveRule}
               />
@@ -466,10 +561,7 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                   >
                     <Edit />
                   </IconButton>
-                  <IconButton
-                    onClick={() => removeRule(index)}
-                    color="error"
-                  >
+                  <IconButton onClick={() => removeRule(index)} color="error">
                     <Delete />
                   </IconButton>
                 </Box>
@@ -498,7 +590,11 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                       <Box sx={{ display: "flex", gap: 2, mt: 3, mb: 2 }}>
                         <Select
                           displayEmpty
-                          value={editingRuleIndex === index ? selectedOperator : condition.operator}
+                          value={
+                            editingRuleIndex === index
+                              ? selectedOperator
+                              : condition.operator
+                          }
                           onChange={(event) => {
                             handleOperatorChange(event);
                             if (event.target.value !== "CONTAINS_ANY") {
@@ -519,12 +615,23 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                         </Select>
 
                         <Select
-                          multiple={editingRuleIndex === index ? (selectedOperator === "CONTAINS_ANY" || selectedOperator === "CONTAINS_ALL") : (condition.operator === "CONTAINS_ANY" || condition.operator === "CONTAINS_ALL")}
+                          multiple={
+                            editingRuleIndex === index
+                              ? selectedOperator === "CONTAINS_ANY" ||
+                                selectedOperator === "CONTAINS_ALL"
+                              : condition.operator === "CONTAINS_ANY" ||
+                                condition.operator === "CONTAINS_ALL"
+                          }
                           displayEmpty
-                          value={editingRuleIndex === index 
-                            ? selectedValues.map(val => val.value)
-                            : Array.isArray(condition.value) 
-                              ? condition.value.map(v => typeof v === 'string' ? v : v.value)
+                          value={
+                            editingRuleIndex === index
+                              ? selectedValues.map((val) => val.value)
+                              : Array.isArray(condition.value)
+                              ? condition.value.map((v) =>
+                                  typeof v === "string"
+                                    ? v
+                                    : (v as { value: string }).value
+                                )
                               : [condition.value]
                           }
                           onChange={handleValueChange}
@@ -542,24 +649,45 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                           }
                         >
                           {selectedQuestion?.choices?.map((option) => (
-                            <MenuItem 
-                              key={option._id} 
+                            <MenuItem
+                              key={option._id}
                               value={option.value}
                               onClick={(e) => {
-                                if (selectedOperator === "CONTAINS_ANY" || selectedOperator === "CONTAINS_ALL") {
+                                if (
+                                  selectedOperator === "CONTAINS_ANY" ||
+                                  selectedOperator === "CONTAINS_ALL"
+                                ) {
                                   e.preventDefault();
                                 }
                               }}
                             >
-                              {(selectedOperator === "CONTAINS_ANY" || selectedOperator === "CONTAINS_ALL") && editingRuleIndex === index ? (
+                              {(selectedOperator === "CONTAINS_ANY" ||
+                                selectedOperator === "CONTAINS_ALL") &&
+                              editingRuleIndex === index ? (
                                 <Checkbox
-                                  checked={selectedValues.some(val => val.value === option.value)}
+                                  checked={selectedValues.some(
+                                    (val) => val.value === option.value
+                                  )}
                                   onChange={(e) => {
                                     e.stopPropagation();
-                                    const newValue = selectedValues.some(val => val.value === option.value)
-                                      ? selectedValues.filter(val => val.value !== option.value)
-                                      : [...selectedValues, { _id: option._id, value: option.value }];
-                                    handleValueChange({ target: { value: newValue.map(v => v.value) } });
+                                    const newValue = selectedValues.some(
+                                      (val) => val.value === option.value
+                                    )
+                                      ? selectedValues.filter(
+                                          (val) => val.value !== option.value
+                                        )
+                                      : [
+                                          ...selectedValues,
+                                          {
+                                            _id: option._id,
+                                            value: option.value,
+                                          },
+                                        ];
+                                    handleValueChange({
+                                      target: {
+                                        value: newValue.map((v) => v.value),
+                                      },
+                                    });
                                   }}
                                 />
                               ) : null}
@@ -570,89 +698,146 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                       </Box>
 
                       {/* Additional Conditions Section for Existing Rules */}
-                      {editingRuleIndex === index && selectedOperator === "CONTAINS_ANY" && (
-                        <>
-                          {additionalConditions.map((cond, idx) => (
-                            <Box key={idx} sx={{ display: "flex", gap: 2, mt: 2, mb: 2, alignItems: "center" }}>
-                              <Typography variant="body1" sx={{ mr: 1 }}>AND</Typography>
-                              <Select
-                                displayEmpty
-                                value={cond.operator}
-                                onChange={(event) => handleConditionOperatorChange(idx, event.target.value)}
-                                IconComponent={ExpandMore}
+                      {editingRuleIndex === index &&
+                        selectedOperator === "CONTAINS_ANY" && (
+                          <>
+                            {additionalConditions.map((cond, idx) => (
+                              <Box
+                                key={idx}
                                 sx={{
-                                  borderRadius: "50px",
-                                  height: "40px",
-                                  width: "30%",
+                                  display: "flex",
+                                  gap: 2,
+                                  mt: 2,
+                                  mb: 2,
+                                  alignItems: "center",
                                 }}
                               >
-                                <MenuItem value="EQUALS">Is (Exact Match)</MenuItem>
-                                <MenuItem value="CONTAINS_ANY">Contains any</MenuItem>
-                                <MenuItem value="CONTAINS_ALL">Contains all</MenuItem>
-                              </Select>
-
-                              <Select
-                                multiple={cond.operator === "CONTAINS_ANY" || cond.operator === "CONTAINS_ALL"}
-                                displayEmpty
-                                value={cond.values?.map(val => val?.value) || []}
-                                onChange={(event) => handleConditionValueChange(idx, event.target.value)}
-                                IconComponent={ExpandMore}
-                                sx={{
-                                  borderRadius: "50px",
-                                  height: "40px",
-                                  flex: 1,
-                                }}
-                                renderValue={(selected) =>
-                                  Array.isArray(selected) && selected.length > 0
-                                    ? selected.join(", ")
-                                    : "Select options"
-                                }
-                              >
-                                {selectedQuestion?.choices?.map((option) => (
-                                  <MenuItem 
-                                    key={option._id} 
-                                    value={option.value}
-                                  >
-                                    {(cond.operator === "CONTAINS_ANY" || cond.operator === "CONTAINS_ALL") && (
-                                      <Checkbox
-                                        checked={cond.values?.some(val => val?.value === option.value) || false}
-                                        onChange={(e) => {
-                                          e.stopPropagation();
-                                          const newValue = cond.values?.some(val => val?.value === option.value)
-                                            ? cond.values.filter(val => val?.value !== option.value)
-                                            : [...(cond.values || []), { _id: option._id, value: option.value }];
-                                          handleConditionValueChange(idx, newValue.map(v => v?.value || ''));
-                                        }}
-                                      />
-                                    )}
-                                    <span>{option.value}</span>
+                                <Typography variant="body1" sx={{ mr: 1 }}>
+                                  AND
+                                </Typography>
+                                <Select
+                                  displayEmpty
+                                  value={cond.operator}
+                                  onChange={(event) =>
+                                    handleConditionOperatorChange(
+                                      idx,
+                                      event.target.value
+                                    )
+                                  }
+                                  IconComponent={ExpandMore}
+                                  sx={{
+                                    borderRadius: "50px",
+                                    height: "40px",
+                                    width: "30%",
+                                  }}
+                                >
+                                  <MenuItem value="EQUALS">
+                                    Is (Exact Match)
                                   </MenuItem>
-                                ))}
-                              </Select>
-                              <IconButton 
-                                onClick={() => handleRemoveCondition(idx)}
-                                color="error"
-                                size="small"
-                              >
-                                <Delete />
-                              </IconButton>
-                            </Box>
-                          ))}
-                          <Button
-                            variant="outlined"
-                            onClick={handleAddCondition}
-                            startIcon={<Add />}
-                            sx={{ 
-                              mt: 1,
-                              borderRadius: "50px",
-                              height: "35px",
-                              textTransform: "none"
-                            }}
-                          >
-                            Add Condition
-                          </Button>
-                        </>
-                      )}
+                                  <MenuItem value="CONTAINS_ANY">
+                                    Contains any
+                                  </MenuItem>
+                                  <MenuItem value="CONTAINS_ALL">
+                                    Contains all
+                                  </MenuItem>
+                                </Select>
+
+                                <Select
+                                  multiple={
+                                    cond.operator === "CONTAINS_ANY" ||
+                                    cond.operator === "CONTAINS_ALL"
+                                  }
+                                  displayEmpty
+                                  value={
+                                    cond.values?.map((val) => val?.value) || []
+                                  }
+                                  onChange={(event) =>
+                                    handleConditionValueChange(
+                                      idx,
+                                      event.target.value
+                                    )
+                                  }
+                                  IconComponent={ExpandMore}
+                                  sx={{
+                                    borderRadius: "50px",
+                                    height: "40px",
+                                    flex: 1,
+                                  }}
+                                  renderValue={(selected) =>
+                                    Array.isArray(selected) &&
+                                    selected.length > 0
+                                      ? selected.join(", ")
+                                      : "Select options"
+                                  }
+                                >
+                                  {selectedQuestion?.choices?.map((option) => (
+                                    <MenuItem
+                                      key={option._id}
+                                      value={option.value}
+                                    >
+                                      {(cond.operator === "CONTAINS_ANY" ||
+                                        cond.operator === "CONTAINS_ALL") && (
+                                        <Checkbox
+                                          checked={
+                                            cond.values?.some(
+                                              (val) =>
+                                                val?.value === option.value
+                                            ) || false
+                                          }
+                                          onChange={(e) => {
+                                            e.stopPropagation();
+                                            const newValue = cond.values?.some(
+                                              (val) =>
+                                                val?.value === option.value
+                                            )
+                                              ? cond.values.filter(
+                                                  (val) =>
+                                                    val?.value !== option.value
+                                                )
+                                              : [
+                                                  ...(cond.values || []),
+                                                  {
+                                                    _id: option._id,
+                                                    value: option.value,
+                                                  },
+                                                ];
+                                            handleConditionValueChange(
+                                              idx,
+                                              newValue.map(
+                                                (v) => v?.value || ""
+                                              )
+                                            );
+                                          }}
+                                        />
+                                      )}
+                                      <span>{option.value}</span>
+                                    </MenuItem>
+                                  ))}
+                                </Select>
+                                <IconButton
+                                  onClick={() => handleRemoveCondition(idx)}
+                                  color="error"
+                                  size="small"
+                                >
+                                  <Delete />
+                                </IconButton>
+                              </Box>
+                            ))}
+                            <Button
+                              variant="outlined"
+                              onClick={handleAddCondition}
+                              startIcon={<Add />}
+                              sx={{
+                                mt: 1,
+                                borderRadius: "50px",
+                                height: "35px",
+                                textTransform: "none",
+                              }}
+                            >
+                              Add Condition
+                            </Button>
+                          </>
+                        )}
                     </Box>
                   ))}
                 </Box>
@@ -661,7 +846,11 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                   <Typography variant="body1">Then Go To</Typography>
                   <Select
                     displayEmpty
-                    value={editingRuleIndex === index ? selectedNextQuestion : rule.next}
+                    value={
+                      editingRuleIndex === index
+                        ? selectedNextQuestion
+                        : rule.next
+                    }
                     onChange={handleNextQuestionChange}
                     disabled={editingRuleIndex !== index}
                     IconComponent={ExpandMore}
@@ -675,14 +864,21 @@ const BranchingSection = ({ isOpen = false, onClose }: BranchingSectionProps) =>
                   </Select>
                 </Box>
                 {editingRuleIndex === index && (
-                  <Box sx={{ mt: 2, display: "flex", gap: 2, justifyContent: "flex-end" }}>
+                  <Box
+                    sx={{
+                      mt: 2,
+                      display: "flex",
+                      gap: 2,
+                      justifyContent: "flex-end",
+                    }}
+                  >
                     <Button
                       variant="outlined"
                       onClick={() => setEditingRuleIndex(null)}
-                      sx={{ 
+                      sx={{
                         borderRadius: "50px",
                         height: "35px",
-                        transform: 'translate(0px, 12px)'
+                        transform: "translate(0px, 12px)",
                       }}
                     >
                       Cancel
