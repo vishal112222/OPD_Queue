@@ -4,13 +4,15 @@ import {
   Checkbox,
   FormControl,
   FormControlLabel,
-  RadioGroup,
   Typography,
+  FormGroup,
 } from "@mui/material";
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
+
 const MultipleType = () => {
-  const { question, value, handleChange } = useDigitalAvatar();
+  const { question, value, handleMultipleChange } = useDigitalAvatar();
+
   return (
     <Card className={styles.qstnCard}>
       <CardContent className={styles.cardContent}>
@@ -23,28 +25,24 @@ const MultipleType = () => {
         </Typography>
 
         <FormControl component="fieldset" className={styles.formControl}>
-          <RadioGroup
-            aria-label="antivirus-subscription"
-            name="antivirus-subscription"
-            value={value}
-            onChange={handleChange}
-          >
-            {question &&
-              question?.choices?.map((option, index) => (
-                <FormControlLabel
-                  key={index}
-                  className={styles.radioOption}
-                  value={option.value}
-                  control={
-                    <Checkbox
-                      className={styles.radioButton}
-                      checked={value.includes(option.value)}
-                    />
-                  }
-                  label={option.value}
-                />
-              ))}
-          </RadioGroup>
+          <FormGroup>
+            {question?.choices?.map((option, index) => (
+              <FormControlLabel
+                key={index}
+                className={styles.radioOption}
+                control={
+                  <Checkbox
+                 
+                    className={styles.radioButton}
+                    checked={value.includes(option.value)}
+                    value={option.value}
+                    onChange={handleMultipleChange}
+                  />
+                }
+                label={option.value}
+              />
+            ))}
+          </FormGroup>
         </FormControl>
       </CardContent>
     </Card>

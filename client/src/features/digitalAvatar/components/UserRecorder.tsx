@@ -237,7 +237,7 @@ const UserRecorder: React.FC<UserRecorderProps> = ({
   }, []);
 
   if (errorMessage) {
-    return <div style={{ color: "red" }}>{errorMessage}</div>;
+    alert(errorMessage);
   }
 
   return null;

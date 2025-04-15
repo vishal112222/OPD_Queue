@@ -3,45 +3,35 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import styles from "../DigitalAvatar.module.css";
 import MicIcon from "@mui/icons-material/Mic";
 import UserRecorder from "./UserRecorder";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import useDigitalAvatar from "../useDigitalAvatar";
+import ChatIcon from "@mui/icons-material/Chat";
 const ApiResponseSection = () => {
-  const isPlayingIcon = false;
   const {
-    fetchQuestion,
     userSpeech,
     setUserSpeech,
     chatGptResponse,
-    setChatGptResponse,
-    classifyIntent,
+    OpenAiResponse,
+    isPlayingIcon,
+    setIsPlayingIcon,
+    isChatOpen,
+    setIsChatOpen,
   } = useDigitalAvatar();
+
+  const toggleChatWindow = () => {
+    setIsChatOpen(!isChatOpen);
+  };
+
   useEffect(() => {
-    if (userSpeech) {
-      setChatGptResponse(userSpeech);
-      fetchQuestion();
-    }
+    OpenAiResponse();
   }, [userSpeech]);
-  useEffect(() => {
-    if (userSpeech !== "") {
-      const requestdata = {
-        question: "What kind of business do you have?",
-        responsetype: "single_choice",
-        possible_responses: ["online", "Merchant"],
-        user_comment: "online",
-        additional_knowledge: "",
-        question_explaination: "",
-        chatHistory: [],
-      };
-      console.log(requestdata);
-      classifyIntent(requestdata);
-    }
-  },[userSpeech]);
+
   return (
     <div className={styles.apiResponseSectionContainer}>
       {/* Top Section */}
       <div className={styles.apiResponsetopSection}>
         <div className={styles.imageContainer}>
-          <div className={styles.circleEffect}></div>
+          <div className={isPlayingIcon ? styles.circleEffect : ""}></div>
           <img
             width={"70%"}
             src="/Images/DaIcon.png"
@@ -49,11 +39,14 @@ const ApiResponseSection = () => {
             className={styles.daIcon}
           />
         </div>
-        <div className={styles.playButton}>
+        <div
+          className={styles.playButton}
+          onClick={() => setIsPlayingIcon(!isPlayingIcon)}
+        >
           {isPlayingIcon ? <PauseIcon /> : <PlayArrowIcon />}
         </div>
         <p className={styles.apiResponseText}>
-          {chatGptResponse || "Your response will appear here..."}
+          {chatGptResponse || "OpenAI's response will appear here..."}
         </p>
       </div>
 
@@ -64,12 +57,27 @@ const ApiResponseSection = () => {
         </p>
         <div className={styles.micButtonContainer}>
           <div className={styles.animatedCircle}></div>
-          <UserRecorder onTextCaptured={setUserSpeech} />
+          {/* <UserRecorder onTextCaptured={setUserSpeech} /> */}
           <button className={styles.micButton}>
             <MicIcon className={styles.micIcon} />
           </button>
         </div>
       </div>
+
+      {/* chat component */}
+      <div className={styles.chatIconWrapper} onClick={toggleChatWindow}>
+        <ChatIcon className={styles.chatIcon} />
+      </div>
+      {isChatOpen && (
+        <div className={styles.ChatWindow} style={{}}>
+          <div className={styles.chatHeader}>
+            <h5 style={{ margin: 0 }}>Chat Transcript</h5>
+          </div>
+          <div>
+            <div className={styles.chatBody}></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
