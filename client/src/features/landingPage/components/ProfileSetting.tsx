@@ -19,7 +19,7 @@ const ProfileSetting: React.FC = () => {
         aria-haspopup="true"
         aria-expanded={dropdownVisible ? "true" : "false"}
       >
-        A
+        {username?.charAt(0).toUpperCase() || 'U'}
       </h1>
       <span
         className={styles.profileName}
