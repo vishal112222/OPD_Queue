@@ -3,9 +3,10 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import styles from "../DigitalAvatar.module.css";
 import MicIcon from "@mui/icons-material/Mic";
 import UserRecorder from "./UserRecorder";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import useDigitalAvatar from "../useDigitalAvatar";
 import ChatIcon from "@mui/icons-material/Chat";
+import QuestionSection from "./QuestionSection";
 const ApiResponseSection = () => {
   const {
     userSpeech,
@@ -16,6 +17,9 @@ const ApiResponseSection = () => {
     setIsPlayingIcon,
     isChatOpen,
     setIsChatOpen,
+    mobileView,
+    isMobile,
+    setMobileView,
   } = useDigitalAvatar();
 
   const toggleChatWindow = () => {
@@ -26,12 +30,18 @@ const ApiResponseSection = () => {
     OpenAiResponse();
   }, [userSpeech]);
 
+  useEffect(() => {
+    setMobileView(isMobile);
+  }, [isMobile]);
+
   return (
     <div className={styles.apiResponseSectionContainer}>
       {/* Top Section */}
       <div className={styles.apiResponsetopSection}>
         <div className={styles.imageContainer}>
-          <div className={isPlayingIcon ? styles.circleEffect : ""}></div>
+          <div className={isPlayingIcon ? styles.circleEffect2 : ""}></div>
+          <div className={isPlayingIcon ? styles.circleEffect3: ""}></div>
+          <div className={isPlayingIcon ? styles.circleEffect4 : ""}></div>
           <img
             width={"70%"}
             src="/Images/DaIcon.png"
@@ -49,6 +59,12 @@ const ApiResponseSection = () => {
           {chatGptResponse || "OpenAI's response will appear here..."}
         </p>
       </div>
+        {
+          mobileView &&(
+            
+      <div className={styles.questionSection}><QuestionSection /></div>
+          )
+}
 
       {/* Bottom Section */}
       <div className={styles.apiResponsebottomSection}>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { useMediaQuery } from "@mui/material";
 
 
 interface Choice {
@@ -26,6 +27,14 @@ const useDigitalAvatar = () => {
   useEffect(() => {
     fetchQuestion();
   }, []);
+
+    const isMobile = useMediaQuery("(max-width:768px)");
+    const [mobileView, setMobileView] = useState(false);
+  
+    useEffect(() => {
+      setMobileView(isMobile);
+    }, [isMobile]);
+  
 
   const fetchQuestion = async () => {
     try {
@@ -162,7 +171,7 @@ const useDigitalAvatar = () => {
       console.error("There was a problem with the fetch operation:", error);
     }
   };
-  return { question, value, handleChange, fetchQuestion,isChatOpen,setIsChatOpen, userSpeech,handleIntent, chatGptResponse ,setUserSpeech,OpenAiResponse,isPlayingIcon,setIsPlayingIcon, setChatGptResponse ,handleMultipleChange,classifyIntent,speakQuestion};
+  return { mobileView, isMobile, setMobileView, question, value, handleChange, fetchQuestion,isChatOpen,setIsChatOpen, userSpeech,handleIntent, chatGptResponse ,setUserSpeech,OpenAiResponse,isPlayingIcon,setIsPlayingIcon, setChatGptResponse ,handleMultipleChange,classifyIntent,speakQuestion};
 };
 
 export default useDigitalAvatar;
