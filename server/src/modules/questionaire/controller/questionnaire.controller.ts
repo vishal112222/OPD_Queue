@@ -2,19 +2,27 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuard
 import { QuestionnaireService } from "../services/questionnaire.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard, Permissions } from "src/core/guards/permissions.guards";
-import { CreateQuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
+import { QuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
 import { QstnrQueryOptions } from "../Query Interface/QstnrQuery.interface";
+import { EvaluateDto } from "../dto/EvaluateDto.dto";
 
 @Controller("questionnaires")
 export class QuestionnaireController {
   constructor(private readonly questionnaireService: QuestionnaireService) {}
+  @Permissions("Questionnaire")
+  @Post('evaluate')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+    async evaluate(@Body() evaluateDto: EvaluateDto) {
+      const nextQuestion = await this.questionnaireService.evaluateLogicTree(evaluateDto);
+      return { data: nextQuestion };
+  }
 
   @Permissions("Questionnaire")
   @Post("createquestionnaire")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async createQuestionnaire(
-    @Body() createQuestionnaireDto: CreateQuestionnaireDto
-  ): Promise<CreateQuestionnaireDto> {
+    @Body() createQuestionnaireDto: QuestionnaireDto
+  ): Promise<QuestionnaireDto> {
     return await this.questionnaireService.createQuestionnaire(createQuestionnaireDto);
   }
 
@@ -23,8 +31,8 @@ export class QuestionnaireController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async updateQuestionnaire(
     @Param("id") id: string, 
-    @Body() updateData: Partial<CreateQuestionnaireDto>
-  ): Promise<CreateQuestionnaireDto> {
+    @Body() updateData: Partial<QuestionnaireDto>
+  ): Promise<QuestionnaireDto> {
     return await this.questionnaireService.updateQuestionnaire(id, updateData);
   }
 
@@ -42,14 +50,14 @@ export class QuestionnaireController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async allQuestionnaire(
     @Query() query: Partial<QstnrQueryOptions>
-  ): Promise<CreateQuestionnaireDto[]> {
+  ): Promise<QuestionnaireDto[]> {
     return await this.questionnaireService.allQuestionnaires(query);
   }
 
   @Permissions("Questionnaire")
   @Get('phase/scoping')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-    async getScopingQuestionnaires(): Promise<CreateQuestionnaireDto[]> {
+    async getScopingQuestionnaires(): Promise<QuestionnaireDto[]> {
       return this.questionnaireService.getScopingQuestionnaires();
     }
 
@@ -58,7 +66,7 @@ export class QuestionnaireController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async duplicateQuestionnaire(
     @Param("id") id: string
-  ): Promise<CreateQuestionnaireDto> {
+  ): Promise<QuestionnaireDto> {
     return await this.questionnaireService.duplicateQuestionnaire(id);
   }
 
@@ -67,7 +75,7 @@ export class QuestionnaireController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async getQuestionnaireById(
     @Param("id") id: string
-  ): Promise<CreateQuestionnaireDto> {
+  ): Promise<QuestionnaireDto> {
     return await this.questionnaireService.getQuestionnaireById(id);
   }
 
@@ -77,7 +85,7 @@ export class QuestionnaireController {
   async upsertQuestions(
     @Param("id") id: string,
     @Body() questions: Partial<QuestionDto>[]
-  ): Promise<CreateQuestionnaireDto> {
+  ): Promise<QuestionnaireDto> {
     return await this.questionnaireService.upsertQuestions(id, questions);
   }
 
@@ -120,5 +128,7 @@ export class QuestionnaireController {
   @Body() questions: Partial<QuestionDto>[]
   ) {
   return this.questionnaireService.publishQuestionnaire(id,{ questions });
-  }
 }
+}
+export { EvaluateDto };
+
