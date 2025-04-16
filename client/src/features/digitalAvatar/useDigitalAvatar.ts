@@ -1,0 +1,193 @@
+import { useState, useEffect } from "react";
+import useAxios from "../../api/useAxios";
+import { addResponse, chatgptResponse, evaluateQstnrThunk, removeResponse, setResponses } from "../../redux/DigitalAvatarSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../redux/store";
+
+const useDigitalAvatar = () => {
+  const dispatch: AppDispatch = useDispatch();
+  const axiosInstance = useAxios();
+  const [userSpeech, setUserSpeech] = useState<string>("");
+  const [isPlayingIcon, setIsPlayingIcon] = useState<boolean>(true);
+  const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
+  const [pendingNextQuestion, setPendingNextQuestion] = useState<boolean>(false);
+  const [currentIntent, setCurrentIntent] = useState<string>("");
+  
+  const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
+  const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
+  const questionnaireId = useSelector((state: RootState) => state.digitalAvatar.questionnaireId);
+  const chatGptResponse = useSelector((state: RootState) => state.digitalAvatar.chatgptResponse);
+  
+  // Effect to handle pending next question after responses are updated
+  useEffect(() => {
+    if (pendingNextQuestion && currentIntent === "Good Response" && currentResponses.length > 0) {
+      fetchNextQuestion();
+      setPendingNextQuestion(false);
+    }
+  }, [currentResponses, pendingNextQuestion]);
+
+  const OpenAiResponse = async () => {
+    try {
+      if (userSpeech !== "") {
+        const requestdata = {
+          question: currentQuestion.text,
+          responsetype: currentQuestion.type,
+          possible_responses: currentQuestion.choices.map(item => item.value),
+          user_comment: userSpeech,
+          additional_knowledge: "",
+          question_explaination: "",
+          chatHistory: [],
+        };
+  
+        const data = await classifyIntent(requestdata);
+        const chatgptContent = data.response[1].content;
+        const intent = data.response[0].intent;
+    
+        dispatch(chatgptResponse(chatgptContent));
+        if (chatgptContent){
+          handleIntent(intent, chatgptContent);
+        }
+        setUserSpeech("");
+      }
+    } catch (error) {
+      console.error("There was a problem with the fetch operation:", error);
+    }
+  };
+
+  const classifyIntent = async (requestData :object) => {
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/response`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestData),
+      });
+  
+      console.log(" openaoi Response data:", response);
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+  
+      const data = await response.json();
+      return data; 
+    } catch (error) {
+      console.error("There was a problem with the fetch operation:", error);
+      throw error;
+    }
+  };
+
+  const handleIntent = async (intent :string, chatgptContent :string) => {
+    setCurrentIntent(intent);
+    
+    switch (intent) {
+      case "Good Response":
+        // Set flag to fetch next question after responses are updated
+        setPendingNextQuestion(true);
+        break;
+      case "Clarifying Question":
+        speakQuestion(chatgptContent);
+        break;
+      case "Irrelevant to the question":
+        speakQuestion(chatgptContent);
+        break;
+      case "ACTION":
+        speakQuestion("Could you please elaborate more?");
+        break;
+      default:
+        console.warn("Unhandled intent:", intent);
+        break;
+    }
+  };
+
+  const fetchNextQuestion = async () => {
+    const payload = {
+      questionnaireId,
+      currentQuestionId: currentQuestion._id,
+      responses: {
+        [currentQuestion._id]: currentResponses.length > 0 ? currentResponses : [],
+      }
+    };
+    console.log("payload", payload);
+    dispatch(evaluateQstnrThunk({ payload, axiosInstance }));
+    dispatch(setResponses([]));
+  };
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    
+    if (currentQuestion.type !== 'multiple_choice') {
+      dispatch(setResponses([value]));
+    }
+  };  
+  
+  const handleMultipleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedValue = event.target.value;
+    if (currentResponses.includes(selectedValue)) {
+      dispatch(removeResponse(selectedValue));
+    } else {
+      dispatch(addResponse(selectedValue));
+    }
+  };
+
+  const toggleChatWindow = () => {
+    setIsChatOpen(!isChatOpen);
+  };
+  
+  const speakQuestion = async (text:string) => {
+    try {
+    
+          const elevenLabsAPIKey = "sk_bceaef33addb51e53b04586f53584ac81ac571209543c7fc"; 
+          const voiceCharlie = "IKne3meq5aSn9XLyUdCD";
+          const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceCharlie}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "xi-api-key": elevenLabsAPIKey,
+            },
+            body: JSON.stringify({
+              text,
+              model_id: "eleven_multilingual_v2",
+              voice_settings: {
+                stability: 0.5,
+                similarity_boost: 0.8,
+              },
+            }),
+          });
+          if (!response.ok) {
+            throw new Error("Failed to generate TTS audio");
+          }
+          const audioBlob = await response.blob();
+          const audioUrl = URL.createObjectURL(audioBlob);
+          const audio = new Audio(audioUrl);
+          audio.play();
+       
+    } catch (error) {
+      console.error("TTS error:", error);
+    }
+  };
+ 
+  return { 
+    currentQuestion, 
+    value: currentResponses,
+    dispatch,
+    setResponses,
+    toggleChatWindow,
+    fetchNextQuestion, 
+    handleChange,
+    isChatOpen,
+    setIsChatOpen, 
+    userSpeech,
+    handleIntent, 
+    chatGptResponse,
+    setUserSpeech,
+    OpenAiResponse,
+    isPlayingIcon,
+    setIsPlayingIcon,
+    handleMultipleChange,
+    classifyIntent,
+    speakQuestion
+  };
+};
+
+export default useDigitalAvatar;

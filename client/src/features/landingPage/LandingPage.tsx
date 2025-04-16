@@ -14,6 +14,7 @@ import PLQSA from "../ProjectListForQSA/PLQSA";
 import AuditProject from "../AuditProjectFlow/AuditProject";
 import ProjectManagement from "../projectManagement/ProjectManagement";
 import CreateNewProject from "../projectManagement/components/CreateNewProject";
+import DigitalAvatar from "../digitalAvatar/digitalAvatar";
 
 const LandingPage: React.FC = () => {
   return (
@@ -35,6 +36,7 @@ const LandingPage: React.FC = () => {
               <Route path="/project-management" element={<ProjectManagement/>}/>
               <Route path="/DefaultPath" element={<Dashboard/>}/>
               <Route path="/createNewProject" element={<CreateNewProject/>} />
+              <Route path="/digital-avatar" element={<DigitalAvatar/>} />
               
           </Routes>
         </div>
