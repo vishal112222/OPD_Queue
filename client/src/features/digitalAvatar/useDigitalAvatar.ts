@@ -5,7 +5,6 @@ import useAxios from "../../api/useAxios";
 import { addResponse, evaluateQstnrThunk, removeResponse, setResponses } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
-import { Palette } from "@mui/icons-material";
 interface Choice {
   value: string;
   label?: string;

@@ -53,9 +53,12 @@ const ApiResponseSection = () => {
         >
           {isPlayingIcon ? <PauseIcon /> : <PlayArrowIcon />}
         </div>
-        <p className={styles.apiResponseText}>
-          {chatGptResponse || "Your speech will appear here...Your speech will appear here...Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptatibus cum autem amet, voluptatem non recusandae corrupti repellendus officia id possimus tempore eaque dicta incidunt sint ab fugiat! Odio, explicabo deleniti!"}
+        {!mobileView && (
+          <p className={styles.apiResponseText}>
+          {chatGptResponse || "Chatgpt's response..."}
         </p>
+        )
+        }
 
         {
           mobileView &&(
