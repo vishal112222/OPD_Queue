@@ -174,11 +174,12 @@
     gap:1rem;
   }
 
-  .radio{
+  .radio {
     display: flex;
-    gap:1rem;
-    width:50vw;
-
+    flex-direction: row !important;
+    align-items: center;
+    gap: 1rem;
+    width: 50vw;
   }
 
   .teamDetails{
