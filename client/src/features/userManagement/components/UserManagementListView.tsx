@@ -24,6 +24,10 @@ const UserManagementListView = () => {
   const { totalPages, currentPage, rowsPerPage } = useUserManagementTable();
   // const [selectedUserId] = useState<number | null>(null);
   // const userData = useSelector((state: RootState) => state.userManagement.users);
+
+  const currentUser = useSelector((state: RootState) => state.login.user); 
+  const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
+
   useEffect(() => {
     dispatch(fetchUsers(axiosInstance));
   }, [dispatch, axiosInstance]);
@@ -36,8 +40,10 @@ const UserManagementListView = () => {
   const filteredUserData = users.filter((user) => {
     const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = status ? user.status === status : true;
-    return matchesSearch && matchesStatus;
+    const canViewUser = isCurrentUserSuperAdmin || !user.roles.includes("SuperAdmin");
+    return matchesSearch && matchesStatus && canViewUser;
   });
+  
 
   // Pagination logic
   const paginatedData = filteredUserData.slice(
@@ -86,11 +92,15 @@ const UserManagementListView = () => {
             >
               <Edit fontSize="small" />
             </IconButton>
-            <IconButton
-              onClick={() => { handleDeleteUser(row.id); console.log("Row when clicking Delete:", row); }}
+            {/* if the role is SuperAdmin, do not show the delete button */}
+            {!row.roles.includes("SuperAdmin") && (
+            <IconButton 
+              onClick={() => { handleDeleteUser(row.id); }}
             >
-              <Delete fontSize="small" />
+            <Delete fontSize="small" />
             </IconButton>
+            )}
+
           </>
         );
       },
