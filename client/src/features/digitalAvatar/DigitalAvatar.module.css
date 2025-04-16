@@ -5,7 +5,7 @@
 .questionSection {
   display: grid;
   align-items: center;
-  height: 90vh;
+  flex: 0 0 40%;
 }
 /* apiResponseSection */
 /* ApiResponse.module.css */
@@ -45,17 +45,26 @@
 
 .animatedCircle {
   position: absolute;
-  width: 74px;
-  height: 74px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background-color: rgba(231, 29, 54, 0.3);
   animation: pulseRed 2s infinite ease-in-out;
 }
 
+.animatedCircle1{
+  position: absolute;
+  width: 71px;
+  height: 71px;
+  background-color: rgba(219, 31, 66, 0.089);
+  border-radius: 50%;
+  animation: pulseRed 2s infinite ease-in-out;
+}
+
 .micButton {
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   background-color: #e71d36; /* Bright red color like in the image */
   border: none;
@@ -90,9 +99,6 @@
   border-radius: 10px 10px 0px 0px;
 }
 
-.userResponseText {
-  text-align: center !important;
-}
 /* end */
 
 /* questionSection */
@@ -120,7 +126,8 @@
 
 .questionText {
   margin-bottom: 1.5rem !important;
-  font-weight: 500;
+  font-weight: 400;
+  font-size: 0.8rem;
 }
 
 .formControl {
@@ -331,22 +338,201 @@
 }
 
 .qstnCard {
-  border-radius: 25px !important;
+  border-radius: 8px !important;
   border: 1px solid rgba(241, 243, 245, 1) !important;
   position: relative;
   overflow: visible;
-  padding: 1% !important;
+  padding: 2% !important;
+
 }
+
 
 .digitalAvatarcontainer {
   display: grid;
-  width:90vw !important;
-  /* justify-content: space-between; */
+  justify-content: center;
+  max-width: 100vw !important;
+  overflow: hidden;
+  min-height: 90vh !important;
 }
-
 .questionSection {
-  display: grid;
-  width:90vw !important;
+  width: 90vw;
 }
 
+.questionText {
+  margin-bottom: 0.6rem !important;
+  font-weight: 400;
+  font-size: 12px !important;
+}
+
+.customLabel{
+  font-size: 12px !important; /* your desired size */
+}
+
+.navigationButtons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+  gap: 1rem;
+}
+
+.apiResponseText {
+  text-align: center !important;
+  max-height: 50px;
+  overflow-y: scroll;
+  font-size: 12px !important;
+}
+
+.cardContent {
+  padding-inline: 18px !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+
+.radioOption {
+  border: 1px solid #ddd;
+  border-radius: 30px;
+  width: 75vw;
+  padding: 0.4rem;
+  margin: 0 0 6px 0;
+  height: 34px;
+}
+
+.radioOption:last-child {
+  margin-bottom: 0;
+}
+
+.prevButton {
+  display: flex !important;
+  align-items: center !important;
+  height:28px !important;
+  width: 76px !important;
+  font-size: 10px !important;
+
+}
+
+.nextButton {
+  display: flex !important;
+  align-items: center !important;
+  height:28px !important;
+  width: 57px !important;
+  font-size: 10px !important;
+}
+
+.buttonIcon{
+  width:6px !important;
+  height: 10px !important;
+}
+
+/* .apiResponseText {
+  text-align: center !important;
+  font-size: 12px !important;
+} */
+
+.apiResponseSectionContainer {
+  display: flex;
+  flex-direction: column;
+  height: 80vh;
+}
+
+.apiResponseText,
+.userResponseText {
+  text-align: center !important;
+  min-height: 50px;
+  overflow-y: scroll;
+  font-size: 12px !important;
+}
+
+.apiResponsebottomSection {
+  position: fixed;
+  bottom: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding:2rem;
+  width: 100%;
+  height: 150px;
+  background-color: white;
+  border-radius: 10px 10px 0px 0px;
+}
+
+.chatIconWrapper {
+  position: fixed;
+  bottom: 4rem;
+  right: 1rem;
+  width: 40px;
+  height: 40px;
+  background-color: #0d6efd; /* Bootstrap primary */
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 1111;
+  transition: background-color 0.3s ease;
+}
+
+.micButton {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #e71d36; /* Bright red color like in the image */
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 1;
+  box-shadow: 0 2px 8px rgba(231, 29, 54, 0.5);
+}
+
+.animatedCircle{
+  width: 48px;
+  height: 48px;
+  position: absolute;
+  border-radius: 50%;
+  background-color: rgba(231, 29, 54, 0.3);
+  animation: pulseRed 2s infinite ease-in-out;
+}
+.animatedCircle1{
+  position: absolute;
+  width: 57px;
+  height: 57px;
+  background-color: rgba(219, 31, 66, 0.205);
+  opacity:20%;
+  border-radius: 50%;
+  animation: pulseRed 2s infinite ease-in-out;
+  z-index:-999;
+}
+
+}
+
+@media screen and (max-width: 320px) {
+  .prevButton,
+  .nextButton {
+    width: 50px !important;
+    height: 24px !important;
+    font-size: 8px !important;
+  }
+
+  .apiResponseText,
+.userResponseText {
+  text-align: center !important;
+  min-height: 50px;
+  overflow-y: scroll;
+  font-size: 12px !important;
+}
+
+  .radioOption {
+    font-size: 10px;
+    padding: 6px;
+  }
+
+  .ChatWindow {
+    height: 250px;
+    font-size: 12px;
+  }
 }

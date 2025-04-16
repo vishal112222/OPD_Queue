@@ -3,7 +3,7 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import styles from "../DigitalAvatar.module.css";
 import MicIcon from "@mui/icons-material/Mic";
 import UserRecorder from "./UserRecorder";
-import { useEffect, useState } from "react";
+import { useEffect} from "react";
 import useDigitalAvatar from "../useDigitalAvatar";
 import ChatIcon from "@mui/icons-material/Chat";
 import QuestionSection from "./QuestionSection";
@@ -56,24 +56,27 @@ const ApiResponseSection = () => {
           {isPlayingIcon ? <PauseIcon /> : <PlayArrowIcon />}
         </div>
         <p className={styles.apiResponseText}>
-          {chatGptResponse || "OpenAI's response will appear here..."}
+          {chatGptResponse || "Your speech will appear here...Your speech will appear here...Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptatibus cum autem amet, voluptatem non recusandae corrupti repellendus officia id possimus tempore eaque dicta incidunt sint ab fugiat! Odio, explicabo deleniti!"}
         </p>
-      </div>
+
         {
           mobileView &&(
             
       <div className={styles.questionSection}><QuestionSection /></div>
           )
 }
+      </div>
+        
 
       {/* Bottom Section */}
       <div className={styles.apiResponsebottomSection}>
         <p className={styles.userResponseText}>
-          {userSpeech || "Your speech will appear here..."}
+          {userSpeech || "Your speech will appear here...Your speech will appear here...Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptatibus cum autem amet, voluptatem non recusandae corrupti repellendus officia id possimus tempore eaque dicta incidunt sint ab fugiat! Odio, explicabo deleniti!"}
         </p>
         <div className={styles.micButtonContainer}>
           <div className={styles.animatedCircle}></div>
-          {/* <UserRecorder onTextCaptured={setUserSpeech} /> */}
+          <div className={styles.animatedCircle1}></div>
+          <UserRecorder onTextCaptured={setUserSpeech} />
           <button className={styles.micButton}>
             <MicIcon className={styles.micIcon} />
           </button>

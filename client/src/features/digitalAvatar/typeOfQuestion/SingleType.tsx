@@ -7,7 +7,6 @@ const SingleType = () => {
     <Card className={styles.qstnCard}>
     <CardContent className={styles.cardContent}>
       <Typography
-        variant="h3"
         component="div"
         className={styles.questionText}
       >
