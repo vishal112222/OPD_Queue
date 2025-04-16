@@ -117,9 +117,9 @@ export const getQstnrThunk = createAsyncThunk(
 
 export const evaluateQstnrThunk = createAsyncThunk(
   "defineQstnr/evaluateQstnrThunk",
-  async ({ qstnrId, payload, axiosInstance }: { qstnrId: string; payload: object; axiosInstance: AxiosInstance }) => {
+  async ({payload, axiosInstance }: {payload: object; axiosInstance: AxiosInstance }) => {
     try {
-      const response = await evaluateQstn(qstnrId, payload, axiosInstance);
+      const response = await evaluateQstn( payload, axiosInstance);
       return response;
     } catch (error) {
       console.error("Error in createQstnrThunk:", error);

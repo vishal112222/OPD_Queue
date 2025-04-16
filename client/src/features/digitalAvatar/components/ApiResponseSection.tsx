@@ -15,12 +15,9 @@ const ApiResponseSection = () => {
     isPlayingIcon,
     setIsPlayingIcon,
     isChatOpen,
-    setIsChatOpen,
+    toggleChatWindow,
   } = useDigitalAvatar();
 
-  const toggleChatWindow = () => {
-    setIsChatOpen(!isChatOpen);
-  };
 
   useEffect(() => {
     OpenAiResponse();

@@ -118,7 +118,7 @@ export class AuthService extends BaseService {
       countryCode: response.tenantPhoneCountryCode,
       mobileNumber: response.tenantPhone,
       tenantId: response.id,
-      status: response.tenantName,
+      status: response.status,
       createdBy: "system",
     };
 

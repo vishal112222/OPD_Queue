@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-
-
+import useAxios from "../../api/useAxios";
+import { addResponse, evaluateQstnrThunk, removeResponse, setResponses } from "../../redux/DigitalAvatarSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../redux/store";
+import { Palette } from "@mui/icons-material";
 interface Choice {
   value: string;
   label?: string;
@@ -17,15 +20,24 @@ interface Question {
   isEditing: boolean;
 }
 const useDigitalAvatar = () => {
+  const dispatch: AppDispatch = useDispatch();
+  const axiosInstance = useAxios();
   const [question, setQuestion] = useState<Question | null>(null);
-  const [value, setValue] = useState<string[]>([]);
   const [userSpeech, setUserSpeech] = useState<string>("");
   const [chatGptResponse, setChatGptResponse] = useState<string>("");
   const [isPlayingIcon, setIsPlayingIcon] = useState<boolean>(true);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
+  const [questionnaireId, setQuestionnaireId] = useState<string | null>(null);
+  
+  const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
+  const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
+
+  console.log("currentQuestion", currentQuestion);
+
   useEffect(() => {
-    fetchQuestion();
+    fetchQuestion();    
   }, []);
+  
 
   const fetchQuestion = async () => {
     try {
@@ -39,6 +51,7 @@ const useDigitalAvatar = () => {
       }
     );
     console.log("Response data:", response.data[0]);
+    setQuestionnaireId(response.data[0]._id);
       setQuestion(response.data[0].questions[0]);
       speakQuestion("Lorem ipsum dolor sit amet, consectetur adipisicing elit"); // Speak the question when fetched
     } catch (error) {
@@ -46,18 +59,45 @@ const useDigitalAvatar = () => {
     }
   };
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setValue([event.target.value]);
-  };
-  const handleMultipleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedValue = event.target.value;
-    setValue((prev) =>
-      prev.includes(selectedValue)
-        ? prev.filter((val) => val !== selectedValue)
-        : [...prev, selectedValue]
-    );
-  };
   
+  const fetchNextQuestion = async () => {
+    console.log("hello")
+    // if (!questionnaireId || !currentQuestion._id) {
+    //   console.warn("Questionnaire ID or Question ID is missing.");
+    //   return;
+    // }
+    
+    const payload = {
+      questionnaireId,
+      currentQuestionId: question?._id ||currentQuestion._id,
+      responses: {
+        [question?._id || currentQuestion._id]: currentResponses,
+      }
+    };
+    dispatch(evaluateQstnrThunk({ payload, axiosInstance }));
+  };
+
+  
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    
+    
+    if (currentQuestion.type !== 'multiple_choice') {
+      dispatch(setResponses([value]));
+    }
+  };  const handleMultipleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedValue = event.target.value;
+    
+    // For multiple choice, toggle the value in the array
+    if (currentResponses.includes(selectedValue)) {
+      dispatch(removeResponse(selectedValue));
+    } else {
+      dispatch(addResponse(selectedValue));
+    }
+  };
+  const toggleChatWindow = () => {
+    setIsChatOpen(!isChatOpen);
+  };
 
 
   const handleIntent = async (intent :string, chatgptContent :string) => {
@@ -162,7 +202,7 @@ const useDigitalAvatar = () => {
       console.error("There was a problem with the fetch operation:", error);
     }
   };
-  return { question, value, handleChange, fetchQuestion,isChatOpen,setIsChatOpen, userSpeech,handleIntent, chatGptResponse ,setUserSpeech,OpenAiResponse,isPlayingIcon,setIsPlayingIcon, setChatGptResponse ,handleMultipleChange,classifyIntent,speakQuestion};
+  return { question, value:currentResponses,toggleChatWindow,fetchNextQuestion, handleChange, fetchQuestion,isChatOpen,setIsChatOpen, userSpeech,handleIntent, chatGptResponse ,setUserSpeech,OpenAiResponse,isPlayingIcon,setIsPlayingIcon, setChatGptResponse ,handleMultipleChange,classifyIntent,speakQuestion};
 };
 
 export default useDigitalAvatar;

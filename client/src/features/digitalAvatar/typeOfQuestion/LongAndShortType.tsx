@@ -8,6 +8,7 @@ import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
 const LongAndShortType = () => {
   const { question, value } = useDigitalAvatar();
+  console.log("wjvdehskclaeb,dsfnmcsla.kdf",question);
   return (
     <Card className={styles.qstnCard}>
       <CardContent className={styles.cardContent}>
