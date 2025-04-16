@@ -57,7 +57,7 @@ const UserRecorder: React.FC<UserRecorderProps> = ({
     const isSilent = dataArray.every((value) => value < threshold - 50);
 
     if (isTTSDetected) {
-      console.log("TTS audio detected, ignoring microphone input.");
+      // console.log("TTS audio detected, ignoring microphone input.");
     } else if (!isSilent) {
       clearTimeout(silenceTimeoutRef.current!);
 
@@ -66,7 +66,7 @@ const UserRecorder: React.FC<UserRecorderProps> = ({
         mediaRecorderRef.current.state === "inactive"
       ) {
         audioChunksRef.current = [];
-        console.log("Starting recording");
+        // console.log("Starting recording");
         mediaRecorderRef.current.start();
       }
     } else if (
@@ -76,7 +76,7 @@ const UserRecorder: React.FC<UserRecorderProps> = ({
     ) {
       silenceTimeoutRef.current = setTimeout(() => {
         if (mediaRecorderRef.current) {
-          console.log("Stopping recording due to silence");
+          // console.log("Stopping recording due to silence");
           mediaRecorderRef.current.stop();
         }
       }, 1000);

@@ -49,17 +49,21 @@ const UserManagementGridView = () => {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
+  const currentUser = useSelector((state: RootState) => state.login.user); // Adjust based on your actual auth slice
+  const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
+
+
   useEffect(() => {
     dispatch(fetchUsers(axiosInstance));
   }, [dispatch, axiosInstance]);
 
   const filteredUsers = users.filter((user) => {
-    const matchesSearch = user.name
-      .toLowerCase()
-      .includes(search.toLowerCase());
+    const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = status ? user.status === status : true;
-    return matchesSearch && matchesStatus;
+    const canViewUser = isCurrentUserSuperAdmin || !user.roles.includes("SuperAdmin");
+    return matchesSearch && matchesStatus && canViewUser;
   });
+  
 
   const paginatedData = filteredUsers.slice(
     (currentPage - 1) * rowsPerPage,
@@ -170,11 +174,15 @@ const UserManagementGridView = () => {
         <MenuItem onClick={handleEditUser}>
           <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
         </MenuItem>
-        <MenuItem
+        
+        {selectedUser?.roles.includes("SuperAdmin") ? null : (
+          <MenuItem
           onClick={() => selectedUser && handleDeleteUser(selectedUser.id)}
-        >
-          <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
-        </MenuItem>
+          >
+            <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
+          </MenuItem>
+        )}
+
       </Menu>
 
       <DeleteUserModal

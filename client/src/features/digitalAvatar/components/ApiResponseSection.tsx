@@ -23,9 +23,10 @@ const ApiResponseSection = () => {
     toggleChatWindow,
   } = useDigitalAvatar();
 
-
   useEffect(() => {
-    OpenAiResponse();
+    if (userSpeech !== "") {
+      OpenAiResponse();
+    }
   }, [userSpeech]);
 
   useEffect(() => {

@@ -26,4 +26,7 @@ const DigitalAvatar = () => {
   );
 };
 
-export default DigitalAvatar;
+export default digitalAvatar;
+/**
+ * domain event->core-> 
+ */

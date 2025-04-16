@@ -1,13 +1,8 @@
-import {
-  Card,
-  CardContent,
-  FormControl,
-  Typography,
-} from "@mui/material";
+import { Card, CardContent, FormControl, Typography } from "@mui/material";
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
 const FileType = () => {
-  const { question } = useDigitalAvatar();
+  const { currentQuestion } = useDigitalAvatar();
   return (
     <Card className={styles.qstnCard}>
       <CardContent className={styles.cardContent}>
@@ -16,11 +11,11 @@ const FileType = () => {
           component="div"
           className={styles.questionText}
         >
-          {question?.text || "Loading..."}
+          {currentQuestion?.text || "Loading..."}
         </Typography>
 
         <FormControl component="fieldset" className={styles.formControl}>
-         <input type="file" />
+          <input type="file" />
         </FormControl>
       </CardContent>
     </Card>
