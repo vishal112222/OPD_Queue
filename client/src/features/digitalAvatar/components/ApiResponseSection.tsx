@@ -20,11 +20,9 @@ const ApiResponseSection = () => {
     mobileView,
     isMobile,
     setMobileView,
+    toggleChatWindow,
   } = useDigitalAvatar();
 
-  const toggleChatWindow = () => {
-    setIsChatOpen(!isChatOpen);
-  };
 
   useEffect(() => {
     OpenAiResponse();

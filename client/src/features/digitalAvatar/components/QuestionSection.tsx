@@ -9,7 +9,8 @@ import LongAndShortType from "../typeOfQuestion/LongAndShortType";
 import FileType from "../typeOfQuestion/FileType";
 
 const QuestionSection = () => {
-  const { question, fetchQuestion } = useDigitalAvatar();
+  const { question, fetchNextQuestion } = useDigitalAvatar();
+  
   return (
     <div>
       {question?.type === "single_choice" && <SingleType />}
@@ -28,7 +29,7 @@ const QuestionSection = () => {
         />
 
         <PrimaryButton
-          onClick={fetchQuestion}
+          onClick={fetchNextQuestion}
           className={styles.nextButton}
           endIcon={<ArrowForwardIosIcon className={styles.buttonIcon}/>}
         >
