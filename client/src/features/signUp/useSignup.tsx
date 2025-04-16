@@ -62,8 +62,23 @@ const useSignup = () => {
   // Validation functions
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    const personalDomains = [
+      "gmail.com",
+      "yahoo.com",
+      "hotmail.com",
+      "outlook.com",
+      "aol.com",
+      "protonmail.com",
+      "icloud.com",
+      "zoho.com"
+    ];
+  
+    if (!emailRegex.test(email)) return false;
+  
+    const domain = email.split("@")[1].toLowerCase();
+    return !personalDomains.includes(domain);
   };
+  
 
   const validatePassword = (pass: string) => {
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
