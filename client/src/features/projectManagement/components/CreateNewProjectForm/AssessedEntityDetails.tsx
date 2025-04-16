@@ -7,6 +7,8 @@ import {
   Typography,
   FormControlLabel,
   Autocomplete,
+  FormControl,
+  RadioGroup,
 } from "@mui/material";
 import {
   NewProject,
@@ -112,26 +114,29 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
 
   return (
     <div className={styles.AEdetails}>
-      <div className={styles.radio}>
-        <FormControlLabel
-          control={
-            <Radio
-              checked={formData.isSameEntity}
-              onChange={() => handleChange("isSameEntity", true)}
-            />
-          }
-          label="Yes"
-        />
-        <FormControlLabel
-          control={
-            <Radio
-              checked={!formData.isSameEntity}
-              onChange={() => handleChange("isSameEntity", false)}
-            />
-          }
-          label="No, this audit is for another entity"
-        />
+      <FormControl component="fieldset" >
+  <RadioGroup
+    name="isSameEntity"
+    value={formData.isSameEntity ? "yes" : "no"}
+    onChange={(e) =>
+      handleChange("isSameEntity", e.target.value === "yes")
+    }
+  >
+    <div className={styles.radio}>
+
+    <FormControlLabel
+      value="yes"
+      control={<Radio />}
+      label="Yes"
+      />
+    <FormControlLabel
+      value="no"
+      control={<Radio />}
+      label="No, this audit is for another entity"
+      />
       </div>
+  </RadioGroup>
+</FormControl>
 
       {!formData.isSameEntity && (
         <div className={styles.details}>
