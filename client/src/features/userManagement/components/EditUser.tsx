@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, Typography, IconButton } from "@mui/material";
-import SelectDropdown from "../../../common/ui/SelectDropdown";
+import { Dialog, DialogContent, Typography, IconButton ,Box} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useDispatch, useSelector } from "react-redux";
@@ -9,6 +8,7 @@ import { closeEditUserModal } from "../../../redux/EditUserSlice";
 import TextInput from "../../../common/ui/TextInput";
 import { updateUsers } from "../../../api/user";
 import useAxios from "../../../api/useAxios";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 const EditUser = () => {
   const dispatch = useDispatch();
   const axiosInstance = useAxios();
@@ -17,10 +17,6 @@ const EditUser = () => {
   );
   const editingUser = useSelector(
     (state: RootState) => state.userManagement.editingUser
-  );
-  console.log("editingUser", editingUser);
-  const dropdownRoles = useSelector(
-    (state: RootState) => state.usermodal.dropdownRoles
   );
   const [editUserID, setEditUserID] = useState<string>("");
   const [formData, setFormData] = useState({
@@ -121,24 +117,42 @@ const EditUser = () => {
             marginBottom: "20px",
           }}
         >
-          <SelectDropdown
-            isMultiple={true}
-            options={dropdownRoles}
-            title="Role"
-            value={formData.roles}
-            onChange={(e) =>
-              setFormData({ ...formData, roles: e.target.value })
-            }
-          />
-          <SelectDropdown
-            isMultiple={false}
-            options={["Active", "Inactive"]}
-            title="Status"
-            value={formData.status}
-            onChange={(e) =>
-              setFormData({ ...formData, status: e.target.value })
-            }
-          />
+        <Box display="flex"  mt={3} mb={4}>
+          <Box 
+            sx={{
+              border: '1px solid #DB1F42',
+              borderRadius: '25px',
+              padding: '10px 15px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              width: '230px',
+              color: '#DB1F42',
+              marginRight: '190px',
+            }}
+          >
+            <Typography>Role: {formData.roles}</Typography>
+            <KeyboardArrowUpIcon fontSize="small" sx={{ color: '#DB1F42' }} />
+            
+          </Box>
+          
+          <Box 
+            sx={{
+              border: '1px solid #DB1F42',
+              borderRadius: '25px',
+              padding: '10px 15px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              width: '230px',
+              color: '#DB1F42'
+            }}
+          >
+            <Typography>Status: {formData.status}</Typography>
+            <KeyboardArrowUpIcon fontSize="small" sx={{ color: '#DB1F42' }} />
+            
+          </Box>
+        </Box>
         </div>
 
         <PrimaryButton onClick={handleUpdateUser}>Update</PrimaryButton>
