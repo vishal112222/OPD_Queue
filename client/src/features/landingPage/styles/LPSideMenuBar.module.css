@@ -40,7 +40,7 @@
 }
 
 .icon {
-  width: 40px;
+  width: 14px;
   display: flex;
   justify-content: center;
 }
@@ -48,6 +48,7 @@
 .label {
   flex-grow: 1;
   margin-left: 0.5rem !important;
+  font-size: 0.8rem;
 }
 
 .toolbar {
@@ -91,8 +92,8 @@
   }
 
   .icon {
-    max-width: 16px !important;
-    max-height: 16px !important;
+    max-width: 14px !important;
+    max-height: 14px !important;
   }
 
   .label {

@@ -58,8 +58,12 @@ const LPSideMenuBar = () => {
               )}
 
               {(mobileView || !isCollapsed) && (
-                <span className={styles.label}>{item.label}</span>
+                <span className={styles.label}>{item.label} </span>
               )}
+{( !isCollapsed && !mobileView) &&
+(<ChevronLeftIcon 
+                style={{ transform: "rotate(180deg)", width:'12px' }}
+              />)}
             </NavLink>
           );
         })}
@@ -68,10 +72,10 @@ const LPSideMenuBar = () => {
         <div className={styles.toolbar} onClick={handleToggleSidebar}>
           <div className={styles.toggleButton}>
             <ChevronLeftIcon
-              style={{ transform: isCollapsed ? "rotate(180deg)" : "none" }}
+              style={{ transform: isCollapsed ? "rotate(180deg)" : "none", width:'12px'  }}
             />
           </div>
-          {!isCollapsed && <span>Collapse</span>}
+          {!isCollapsed && <span className={styles.label}>Collapse</span>}
         </div>
       )}
     </div>
