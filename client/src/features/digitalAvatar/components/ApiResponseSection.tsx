@@ -18,9 +18,10 @@ const ApiResponseSection = () => {
     toggleChatWindow,
   } = useDigitalAvatar();
 
-
   useEffect(() => {
-    OpenAiResponse();
+    if (userSpeech !== "") {
+      OpenAiResponse();
+    }
   }, [userSpeech]);
 
   return (
@@ -54,7 +55,7 @@ const ApiResponseSection = () => {
         </p>
         <div className={styles.micButtonContainer}>
           <div className={styles.animatedCircle}></div>
-          {/* <UserRecorder onTextCaptured={setUserSpeech} /> */}
+          <UserRecorder onTextCaptured={setUserSpeech} />
           <button className={styles.micButton}>
             <MicIcon className={styles.micIcon} />
           </button>

@@ -34,11 +34,11 @@ interface FormBranchingLogic {
 }
 
 interface NextQuestion {
-  _id?: string;
+  _id: string;
   questionnaireId: string;
   type: string;
   text: string;
-  choices?: Choice[];
+  choices: Choice[];
   requirements: null | string;
   subRequirements: null | string;
   subControl: null | string;
@@ -48,6 +48,7 @@ interface NextQuestion {
   formBranchingLogic?: FormBranchingLogic[];
   alwaysGoTo: null | string;
   currentResponses: string[];
+  chatgptResponse?: string;
 }
 
 // Payload type for our thunk
@@ -72,6 +73,7 @@ const initialState: NextQuestion = {
   formBranchingLogic: [],
   alwaysGoTo: null,
   currentResponses: [],
+  chatgptResponse: '',
 };
 
 export const evaluateQstnrThunk = createAsyncThunk(
@@ -106,6 +108,15 @@ const DigitalAvatarSlice = createSlice({
       },
       clearResponses: (state) => {
         state.currentResponses = [];
+      },
+      setQuestion: (state, action: PayloadAction<NextQuestion>) => {
+        return {
+          ...state,
+          ...action.payload,
+        };
+      },
+      chatgptResponse: (state, action: PayloadAction<string>) => {
+        state.chatgptResponse = action.payload;
       }
   },
   extraReducers: (builder) => {
@@ -125,5 +136,6 @@ const DigitalAvatarSlice = createSlice({
     });
   },
 });
-export const { setResponses, addResponse, removeResponse, clearResponses } = DigitalAvatarSlice.actions;
+export const { setResponses, addResponse, removeResponse, clearResponses, setQuestion ,chatgptResponse} = DigitalAvatarSlice.actions;
+
 export default DigitalAvatarSlice.reducer;

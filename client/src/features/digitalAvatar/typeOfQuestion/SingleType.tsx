@@ -9,8 +9,40 @@ import {
 } from "@mui/material";
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
+import { useEffect } from "react";
 const SingleType = () => {
-  const { question, value, handleChange } = useDigitalAvatar();
+  const {
+    currentQuestion,
+    value,
+    handleChange,
+    chatGptResponse,
+    dispatch,
+    setResponses,
+  } = useDigitalAvatar();
+
+  useEffect(() => {
+    if (currentQuestion?.choices && chatGptResponse) {
+      const normalize = (text: string) =>
+        text
+          .toLowerCase()
+          .replace(/[^\w\s]|_/g, "")
+          .trim();
+
+      const normalizedResponse = normalize(chatGptResponse);
+
+      const match = currentQuestion.choices.find((choice) => {
+        const normalizedChoice = normalize(choice.value);
+        return normalizedChoice === normalizedResponse;
+      });
+
+      console.log("Match found:", match);
+
+      if (match !== undefined) {
+        dispatch(setResponses([match.value]));
+      }
+    }
+  }, [chatGptResponse]);
+
   return (
     <Card className={styles.qstnCard}>
       <CardContent className={styles.cardContent}>
@@ -19,7 +51,7 @@ const SingleType = () => {
           component="div"
           className={styles.questionText}
         >
-          {question?.text || "Loading..."}
+          {currentQuestion?.text || "Loading..."}
         </Typography>
 
         <FormControl component="fieldset" className={styles.formControl}>
@@ -29,8 +61,8 @@ const SingleType = () => {
             value={value}
             onChange={handleChange}
           >
-            {question &&
-              question?.choices?.map((option, index) => (
+            {currentQuestion &&
+              currentQuestion?.choices?.map((option, index) => (
                 <FormControlLabel
                   key={index}
                   className={styles.radioOption}

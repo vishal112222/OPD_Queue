@@ -11,7 +11,7 @@ import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
 
 const MultipleType = () => {
-  const { question, value, handleMultipleChange } = useDigitalAvatar();
+  const { currentQuestion, value, handleMultipleChange } = useDigitalAvatar();
 
   return (
     <Card className={styles.qstnCard}>
@@ -21,12 +21,12 @@ const MultipleType = () => {
           component="div"
           className={styles.questionText}
         >
-          {question?.text || "Loading..."}
+          {currentQuestion?.text || "Loading..."}
         </Typography>
 
         <FormControl component="fieldset" className={styles.formControl}>
           <FormGroup>
-            {question?.choices?.map((option, index) => (
+            {currentQuestion && currentQuestion?.choices?.map((option, index) => (
               <FormControlLabel
                 key={index}
                 className={styles.radioOption}
