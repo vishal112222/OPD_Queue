@@ -5,7 +5,7 @@ import styles from '../styles/LPHeader.module.css';
 const Notification: React.FC = () => {
   return (
     <div className={styles.notificationContainer}>
-        <NotificationsIcon sx={{color:'#4B4B4B', height:'32px', width:'32px'}}/>
+        <NotificationsIcon className={styles.lpHeaderIcon}/>
         <div className={styles.notificationNumber}>
           1
         </div>

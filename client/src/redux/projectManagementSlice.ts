@@ -4,6 +4,10 @@ import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
 import { User } from "./userManagementSlice";
 import { Question } from "./qstnrQuestion";
 
+interface mongoDate{
+    $date: string;
+}
+
 export interface auditEntity{
     pocEmail?: string;
     pocName:string;
@@ -77,6 +81,7 @@ export interface Project {
     device?:device[];
     __v?:number;
     AEStakeholders?:User[];
+    createDtTime?:mongoDate;
 
 }
 
