@@ -1,9 +1,10 @@
 import React from 'react'
 import BookmarkAddIcon from '@mui/icons-material/BookmarkAdd';
+import styles from '../styles/LPHeader.module.css';
 const Bookmark: React.FC = () => {
   return (
     <div>
-        <BookmarkAddIcon sx={{color:'#4B4B4B', height:'32px', width:'32px'}}/>
+        <BookmarkAddIcon className={styles.lpHeaderIcon}/>
     </div>
   )
 }
