@@ -20,6 +20,7 @@ export const useDefineQstnrModal = () => {
         industrySize: createQstnrFilter.industrySize,
         industryType: createQstnrFilter.industryType,
         phase: createQstnrFilter.phase,
+        deviceType:createQstnrFilter.deviceType,
         questions: [],
         title: modalState.title,
       };
@@ -40,10 +41,7 @@ export const useDefineQstnrModal = () => {
 
       setSnackbarMessage("Questionnaire created successfully!");
       setSnackbarOpen(true);
-  
-      setTimeout(() => {
-        navigate(`/landing/add-question?questionnaireId=${questionnaireId}`);
-      }, 2000);
+      navigate(`/landing/add-question?questionnaireId=${questionnaireId}`);
     } catch (error) {
       console.error("Error creating questionnaire:", error);
       setSnackbarMessage("Failed to create questionnaire.");
@@ -58,7 +56,7 @@ export const useDefineQstnrModal = () => {
     filters: createQstnrFilter,
     setName: (name: string) => dispatch(setName(name)),
     setDescription: (desc: string) => dispatch(setDescription(desc)),
-updateFilter: (filterKey: keyof FilterState, value: string) =>
+    updateFilter: (filterKey: keyof FilterState, value: string) =>
       dispatch(setFilter({ key: filterKey, value })),
     onCreate
   };

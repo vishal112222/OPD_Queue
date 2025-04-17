@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
-
+const API_BASE_URL = "http://13.126.133.4/api";
 export default defineConfig({
   plugins: [
     react(),
@@ -64,7 +64,8 @@ export default defineConfig({
       workbox: {
         runtimeCaching: [
           {
-            urlPattern: /^http:\/\/localhost:8000\/api\/.*$/,
+            // urlPattern: /^http:\/\/localhost:8000\/api\/.*$/,
+            urlPattern: new RegExp(`^${API_BASE_URL}/.*$`), 
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "api-cache",

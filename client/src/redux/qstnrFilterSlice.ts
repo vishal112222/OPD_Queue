@@ -9,6 +9,7 @@ export interface QstnrFilters {
   Phase?: string;
   status?: string;
   datePublished?: string;
+  deviceType?:string;
 }
 
 interface FilterState {

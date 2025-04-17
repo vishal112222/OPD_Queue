@@ -1,6 +1,12 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
 import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
+import { User } from "./userManagementSlice";
+import { Question } from "./qstnrQuestion";
+
+interface mongoDate{
+    $date: string;
+}
 
 export interface auditEntity{
     pocEmail?: string;
@@ -42,6 +48,22 @@ interface SelectedClient {
     websiteLink?:string;
 }
 
+interface scopingQSTRNR{
+    _id?:string;
+    title?:string;
+    description?:string;
+}
+
+export interface device{
+    deviceRefName?:string;
+    deviceType?:string;
+    questionnaire?:Question;
+    department?:string;
+    primaryAEStakeholder?:string[] | User[];
+    ipAddress?:string;
+    selectedDeviceVersion?:number;
+}
+
 export interface Project {
     clientInfo?:SelectedClient;
     _id?: string; 
@@ -54,7 +76,13 @@ export interface Project {
     status?: string;
     tenantId?: string;
     auditEntity?: auditEntity;
-    client?:string
+    client?:string;
+    scopingQSTRNRData?:scopingQSTRNR;
+    device?:device[];
+    __v?:number;
+    AEStakeholders?:User[];
+    createDtTime?:mongoDate;
+
 }
 
 interface ProjectFilter {
@@ -211,7 +239,7 @@ export const selectFilteredProjects = (state: { projectManagement: ProjectFilter
         const matchesSearch = project.projectName.toLowerCase().includes(search.toLowerCase());
         const matchesStatus = projectStatus ? project.status === projectStatus : true;
         const matchesStage = projectStage === "All" || project.currentAuditStage === projectStage;
-        const matchesQsa = qsa === "All" || project.QSAInfo === qsa;
+        const matchesQsa = qsa === "All" || project.QSAInfo?.id === qsa;
 
         const projectLastUpdated = new Date(project.updateDtTime).getTime();
         
