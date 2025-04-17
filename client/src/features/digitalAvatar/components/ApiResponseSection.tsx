@@ -14,12 +14,13 @@ const ApiResponseSection = () => {
     chatGptResponse,
     OpenAiResponse,
     isPlayingIcon,
-    setIsPlayingIcon,
     isChatOpen,
     mobileView,
     isMobile,
     setMobileView,
     toggleChatWindow,
+    recorderRef,
+    handlePlayPauseClick,
   } = useDigitalAvatar();
 
   useEffect(() => {
@@ -47,10 +48,7 @@ const ApiResponseSection = () => {
             className={styles.daIcon}
           />
         </div>
-        <div
-          className={styles.playButton}
-          onClick={() => setIsPlayingIcon(!isPlayingIcon)}
-        >
+        <div className={styles.playButton} onClick={handlePlayPauseClick}>
           {isPlayingIcon ? <PauseIcon /> : <PlayArrowIcon />}
         </div>
         {!mobileView && (
@@ -77,7 +75,9 @@ const ApiResponseSection = () => {
         <div className={styles.micButtonContainer}>
           <div className={styles.animatedCircle}></div>
           <div className={styles.animatedCircle1}></div>
-          <UserRecorder onTextCaptured={setUserSpeech} />
+          {isPlayingIcon && (
+            <UserRecorder onTextCaptured={setUserSpeech} ref={recorderRef} />
+          )}
           <button className={styles.micButton}>
             <MicIcon className={styles.micIcon} />
           </button>

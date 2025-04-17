@@ -9,6 +9,7 @@ const DigitalAvatar = () => {
   useEffect(() => {
     setMobileView(isMobile);
   }, [isMobile]);
+  
   return (
     <div className={styles.digitalAvatarcontainer}>
       {!mobileView && (
