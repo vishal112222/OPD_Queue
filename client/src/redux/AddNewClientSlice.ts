@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice,  PayloadAction } from "@reduxjs/toolkit";
 import { addClients } from "../api/client";
 import { AxiosInstance } from "axios";
  
@@ -24,6 +24,9 @@ interface clientManagementState {
     isAddClientModalOpen: boolean;
     loading: boolean;
     error: string | null;
+    isEditMode: boolean;
+    editingClient: Client | null;
+    clientId?: string;
 }
  
 const initialState: clientManagementState = {
@@ -31,6 +34,10 @@ const initialState: clientManagementState = {
     isAddClientModalOpen: false,
     loading: false,
     error: null,
+    isEditMode:false,
+    editingClient: null,
+    clientId: "",
+    
 };
  
 interface AddClientResponse {
@@ -61,14 +68,25 @@ const newClientModalSlice = createSlice({
     reducers: {
         openAddNewClientModal: (state) => {
             state.isAddClientModalOpen = true;
+            state.isEditMode = false; 
+        },
+        openEditClientModal: (state, action: PayloadAction<Client>) => {
+            state.isAddClientModalOpen = true;
+            state.isEditMode = true;
+            state.editingClient = action.payload;
         },
         closeAddNewClientModal: (state) => {
             state.isAddClientModalOpen = false;
+            state.isEditMode = false;
+            state.editingClient = null;
         },
+        setClientId: (state, action: PayloadAction<string>) => {
+            state.clientId = action.payload;
+        }
     },
  
 
 });
  
-export const { openAddNewClientModal, closeAddNewClientModal } = newClientModalSlice.actions;
+export const { openAddNewClientModal, closeAddNewClientModal , openEditClientModal, setClientId} = newClientModalSlice.actions;
 export default newClientModalSlice.reducer;
