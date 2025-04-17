@@ -21,14 +21,12 @@ export interface Client {
  
 interface ClientFilter {
     search: string;
-    // clientRole: string;
     status: string;
     currentPage: number;
     rowsPerPage: number;
     selectedRows: number[];
     viewMode: "list" | "grid";
     clients: Client[];
-    editingClient: Client | null;
     loading: boolean;
     error: string | null;
 }
@@ -41,7 +39,6 @@ const initialState: ClientFilter = {
     selectedRows: [],
     viewMode: "list",
     clients: [],   
-    editingClient: null,
     loading: false,
     error: null,
 };
@@ -62,7 +59,7 @@ export const fetchClients = createAsyncThunk<Client[], AxiosInstance>(
       }
     }
 );
- 
+
 const clientManagementSlice = createSlice({
     name: "clientManagement",
     initialState,
@@ -76,7 +73,6 @@ const clientManagementSlice = createSlice({
         setClientStatusFilter: (state, action: PayloadAction<string>) => {
             state.status = action.payload;
         },
-
         
         setCurrentPage: (state, action: PayloadAction<number>) => {
             state.currentPage = action.payload;
@@ -97,9 +93,6 @@ const clientManagementSlice = createSlice({
             if (index !== -1) {
                 state.clients[index] = action.payload;
             }
-        },
-        setEditingClient: (state, action: PayloadAction<Client | null>) => {
-            state.editingClient = action.payload;
         },
    
     },
@@ -148,7 +141,6 @@ export const {
     resetFilters,
     // addClient,
     editClient,
-    setEditingClient,
     // deleteClient,
 } = clientManagementSlice.actions;
  

@@ -35,7 +35,10 @@ const ClientFilter = () => {
         <SelectDropdown
           value={status}
           onChange={(e) => dispatch(setClientStatusFilter(e.target.value))}
-          options={["Active", "Inactive"]}
+          options={[
+            { label: "Active", value: "active" },
+            { label: "Inactive", value: "inActive" }
+          ]}
           title="Status"
           isMultiple={false}
         />

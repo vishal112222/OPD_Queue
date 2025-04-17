@@ -106,8 +106,8 @@ const ClientManagementGridView = () => {
              </div>
              <Divider />
             <div className={style.cardActions}>
-            <div className={client.status === "Active" ? style.activeStatusGrid : style.inactiveStatusGrid}>
-            {client.status === "Active" ? "Active" : "Inactive"}
+            <div className={client.status === "inActive" ? style.inactiveStatusGrid : style.activeStatusGrid}>
+            {client.status === "inActive" ? "Inactive" : "Active"}
           </div>
               <IconButton onClick={(event) => handleMenuOpen(event, client)}>
                 <MoreHoriz />
