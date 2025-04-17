@@ -1,13 +1,8 @@
-import {
-  Card,
-  CardContent,
-  FormControl,
-  Typography,
-} from "@mui/material";
+import { Card, CardContent, FormControl, Typography } from "@mui/material";
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
 const LongAndShortType = () => {
-  const { currentQuestion, value } = useDigitalAvatar();
+  const { currentQuestion, userSpeech } = useDigitalAvatar();
   return (
     <Card className={styles.qstnCard}>
       <CardContent className={styles.cardContent}>
@@ -20,7 +15,7 @@ const LongAndShortType = () => {
         </Typography>
 
         <FormControl component="fieldset" className={styles.formControl}>
-          <textarea className={styles.textarea} value={value}></textarea>
+          <textarea className={styles.textarea} value={userSpeech}></textarea>
         </FormControl>
       </CardContent>
     </Card>

@@ -1,13 +1,13 @@
 import axios from "axios";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef,forwardRef, useImperativeHandle  } from "react";
 
 interface UserRecorderProps {
   onTextCaptured?: (text: string) => void;
 }
 
-const UserRecorder: React.FC<UserRecorderProps> = ({
-  onTextCaptured = () => {},
-}) => {
+const UserRecorder = forwardRef<
+  { startRecording: () => Promise<void>; stopRecording: () => void },
+  UserRecorderProps>(({ onTextCaptured = () => {} }, ref) => {
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -20,6 +20,10 @@ const UserRecorder: React.FC<UserRecorderProps> = ({
   const ttsFrequencySignature = [500, 1000, 1500]; // Example frequencies of TTS output
   const threshold = 150; // Sensitivity threshold for frequency matching
 
+  useImperativeHandle(ref, () => ({
+    startRecording,
+    stopRecording
+  }));
   const validateAudioBuffer = async (audioBlob: Blob): Promise<boolean> => {
     const audioContext = new (window.AudioContext ??
       (window as unknown as { webkitAudioContext: typeof AudioContext })
@@ -241,6 +245,6 @@ const UserRecorder: React.FC<UserRecorderProps> = ({
   }
 
   return null;
-};
+});
 
 export default UserRecorder;
