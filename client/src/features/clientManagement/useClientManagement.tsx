@@ -5,7 +5,7 @@ import {
   closeAddNewClientModal,
   openAddNewClientModal,
 } from "../../redux/AddNewClientSlice";
-import { setViewMode } from "../../redux/clientManagementSlice";
+import {setViewMode } from "../../redux/clientManagementSlice";
 import useAxios from "../../api/useAxios";
 import { AppDispatch } from "../../redux/store";
 import { addClients, updateClient } from "../../api/client";
@@ -38,21 +38,21 @@ const useClientManagement = () => {
   };
 
   const handleClose = () => {
+    setClientName("");
+    setBusinessName("");
+    setDemography("");
+    setIndustry("");
+    setBusinessEntity("");
+    setEntitySize("");
+    setWebsiteLink("");
+    setCompanyLogo("");
+    setPocName("");
+    setPocContactNumber("");
+    setPocEmailId("");
     dispatch(closeAddNewClientModal());
   };
 
   const handleAddNewClientClick = () => {
-    setClientName("");
-  setBusinessName("");
-  setDemography("");
-  setIndustry("");
-  setBusinessEntity("");
-  setEntitySize("");
-  setWebsiteLink("");
-  setCompanyLogo("");
-  setPocName("");
-  setPocContactNumber("");
-  setPocEmailId("");
     dispatch(openAddNewClientModal());
   };
 
@@ -84,19 +84,18 @@ const useClientManagement = () => {
       pocContactNumber,
       pocEmailId,
     };
-    console.log("clientData", clientData);
-
     if(isEditMode){
       if (clientId) {
         updateClient(axiosInstance, clientId, clientData);
+        console.log("clientData", clientData);
       } else {
         console.error("Client ID is undefined. Cannot update client.");
       }
-
+      
     }else{
       addClients(axiosInstance, clientData);
     }
-
+    
     setClientName("");
     setBusinessName("");
     setDemography("");
