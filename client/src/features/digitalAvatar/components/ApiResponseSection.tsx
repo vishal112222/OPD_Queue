@@ -16,7 +16,6 @@ const ApiResponseSection = () => {
     isPlayingIcon,
     setIsPlayingIcon,
     isChatOpen,
-    setIsChatOpen,
     mobileView,
     isMobile,
     setMobileView,
@@ -73,7 +72,7 @@ const ApiResponseSection = () => {
       {/* Bottom Section */}
       <div className={styles.apiResponsebottomSection}>
         <p className={styles.userResponseText}>
-          {userSpeech || "Your speech will appear here...Your speech will appear here...Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptatibus cum autem amet, voluptatem non recusandae corrupti repellendus officia id possimus tempore eaque dicta incidunt sint ab fugiat! Odio, explicabo deleniti!"}
+          {userSpeech || "Your speech will appear here..."}
         </p>
         <div className={styles.micButtonContainer}>
           <div className={styles.animatedCircle}></div>
@@ -85,7 +84,6 @@ const ApiResponseSection = () => {
         </div>
       </div>
 
-      {/* chat component */}
       <div className={styles.chatIconWrapper} onClick={toggleChatWindow}>
         <ChatIcon className={styles.chatIcon} />
       </div>
