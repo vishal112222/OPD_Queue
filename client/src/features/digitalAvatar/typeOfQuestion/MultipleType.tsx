@@ -29,6 +29,9 @@ const MultipleType = () => {
             {currentQuestion && currentQuestion?.choices?.map((option, index) => (
               <FormControlLabel
                 key={index}
+                classes={{
+                  label: styles.customLabel, // create this in your CSS module
+                }}
                 className={styles.radioOption}
                 control={
                   <Checkbox

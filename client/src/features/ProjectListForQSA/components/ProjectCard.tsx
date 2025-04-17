@@ -54,16 +54,16 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
       <div className={styles.details}>
         <div className={styles.detailRow}>
-          <span className={styles.label}>Assigned Date: {project.QSAInfo.qsaAssignedDate}</span>
+          <span className={styles.label}>Assigned Date: {project.QSAInfo?.qsaAssignedDate}</span>
         </div>
-        {project.updateDtTime && (
+        {project.createDtTime && (
           <div className={styles.detailRow}>
-            <span className={styles.label}>Start Date: {project.updateDtTime}</span>
+            <span className={styles.label}>Start Date: {project.createDtTime.$date.split("T")[0]}</span>
           </div>
         )}
         <div className={styles.detailRow}>
           <span className={styles.label}>AE: {project.auditEntity?.assessedEntityname}</span>
-          {project.auditEntity?.pocName&& <span className={styles.label}>AE POC: {project.auditEntity.pocName}</span>}
+          {project.auditEntity?.pocName&& <span className={styles.label}>AE POC: {project.auditEntity?.pocName}</span>}
         </div>
       </div>
 

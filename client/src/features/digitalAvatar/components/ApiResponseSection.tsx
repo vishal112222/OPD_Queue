@@ -3,9 +3,10 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import styles from "../DigitalAvatar.module.css";
 import MicIcon from "@mui/icons-material/Mic";
 import UserRecorder from "./UserRecorder";
-import { useEffect } from "react";
+import { useEffect} from "react";
 import useDigitalAvatar from "../useDigitalAvatar";
 import ChatIcon from "@mui/icons-material/Chat";
+import QuestionSection from "./QuestionSection";
 const ApiResponseSection = () => {
   const {
     userSpeech,
@@ -15,6 +16,9 @@ const ApiResponseSection = () => {
     isPlayingIcon,
     setIsPlayingIcon,
     isChatOpen,
+    mobileView,
+    isMobile,
+    setMobileView,
     toggleChatWindow,
   } = useDigitalAvatar();
 
@@ -24,12 +28,18 @@ const ApiResponseSection = () => {
     }
   }, [userSpeech]);
 
+  useEffect(() => {
+    setMobileView(isMobile);
+  }, [isMobile]);
+
   return (
     <div className={styles.apiResponseSectionContainer}>
       {/* Top Section */}
       <div className={styles.apiResponsetopSection}>
         <div className={styles.imageContainer}>
-          <div className={isPlayingIcon ? styles.circleEffect : ""}></div>
+          <div className={isPlayingIcon ? styles.circleEffect2 : ""}></div>
+          <div className={isPlayingIcon ? styles.circleEffect3: ""}></div>
+          <div className={isPlayingIcon ? styles.circleEffect4 : ""}></div>
           <img
             width={"70%"}
             src="/Images/DaIcon.png"
@@ -43,10 +53,21 @@ const ApiResponseSection = () => {
         >
           {isPlayingIcon ? <PauseIcon /> : <PlayArrowIcon />}
         </div>
-        <p className={styles.apiResponseText}>
-          {chatGptResponse || "OpenAI's response will appear here..."}
+        {!mobileView && (
+          <p className={styles.apiResponseText}>
+          {chatGptResponse || "Chatgpt's response..."}
         </p>
+        )
+        }
+
+        {
+          mobileView &&(
+            
+      <div className={styles.questionSection}><QuestionSection /></div>
+          )
+}
       </div>
+        
 
       {/* Bottom Section */}
       <div className={styles.apiResponsebottomSection}>
@@ -55,6 +76,7 @@ const ApiResponseSection = () => {
         </p>
         <div className={styles.micButtonContainer}>
           <div className={styles.animatedCircle}></div>
+          <div className={styles.animatedCircle1}></div>
           <UserRecorder onTextCaptured={setUserSpeech} />
           <button className={styles.micButton}>
             <MicIcon className={styles.micIcon} />
@@ -62,7 +84,6 @@ const ApiResponseSection = () => {
         </div>
       </div>
 
-      {/* chat component */}
       <div className={styles.chatIconWrapper} onClick={toggleChatWindow}>
         <ChatIcon className={styles.chatIcon} />
       </div>

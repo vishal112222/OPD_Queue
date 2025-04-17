@@ -3,6 +3,7 @@ import useAxios from "../../api/useAxios";
 import { addResponse, chatgptResponse, evaluateQstnrThunk, removeResponse, setResponses } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
+import { useMediaQuery } from "@mui/material";
 
 const useDigitalAvatar = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -25,6 +26,13 @@ const useDigitalAvatar = () => {
       setPendingNextQuestion(false);
     }
   }, [currentResponses, pendingNextQuestion]);
+
+  const isMobile = useMediaQuery("(max-width:768px)");
+  const [mobileView, setMobileView] = useState(false);
+
+  useEffect(() => {
+    setMobileView(isMobile);
+  }, [isMobile]);
 
   const OpenAiResponse = async () => {
     try {
@@ -186,7 +194,10 @@ const useDigitalAvatar = () => {
     setIsPlayingIcon,
     handleMultipleChange,
     classifyIntent,
-    speakQuestion
+    speakQuestion,
+    mobileView,
+    setMobileView,
+    isMobile,
   };
 };
 
