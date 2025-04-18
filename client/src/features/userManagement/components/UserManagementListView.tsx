@@ -13,6 +13,8 @@ import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModa
 import DeleteUserModal from "./DeleteUserModal";
 import styles from "../UserManagement.module.css";
 import {User} from "../../../redux/userManagementSlice";
+import PermissionDialog from "../../../common/ui/PermissionDialog";
+import { usePermissions } from "../hooks/usePermissions";
 
 
 const UserManagementListView = () => {
@@ -24,6 +26,10 @@ const UserManagementListView = () => {
   const { totalPages, currentPage, rowsPerPage } = useUserManagementTable();
   // const [selectedUserId] = useState<number | null>(null);
   // const userData = useSelector((state: RootState) => state.userManagement.users);
+  const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState(''); // Assuming dialogMessage is also state
+
+  const { canEditUser, canDeleteUser } = usePermissions();
 
   const currentUser = useSelector((state: RootState) => state.login.user); 
   const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
@@ -33,6 +39,11 @@ const UserManagementListView = () => {
   }, [dispatch, axiosInstance]);
 
   const handleEditUser = (user: User) => {
+    if (!canEditUser(user)) {
+      setDialogMessage("You are not allowed to edit this user.");
+      setPermissionDialogOpen(true);
+      return;
+    }
     dispatch(setEditingUser(user));
     dispatch(openEditUserModal());
   };
@@ -51,7 +62,12 @@ const UserManagementListView = () => {
     currentPage * rowsPerPage
   );
 
-  const handleDeleteUser = (userId: string) => {
+  const handleDeleteUser = (userId: string, user: User) => {
+    if (!canDeleteUser(user)) {
+      setDialogMessage("You are not allowed to delete this user.");
+      setPermissionDialogOpen(true);
+      return;
+    }
     setSelectedUserId(userId);
     dispatch(openDeleteModal(true));
   };
@@ -95,7 +111,7 @@ const UserManagementListView = () => {
             {/* if the role is SuperAdmin, do not show the delete button */}
             {!row.roles.includes("SuperAdmin") && (
             <IconButton 
-              onClick={() => { handleDeleteUser(row.id); }}
+              onClick={() => { handleDeleteUser(row.id,row); }}
             >
             <Delete fontSize="small" />
             </IconButton>
@@ -129,7 +145,14 @@ const UserManagementListView = () => {
         userId={selectedUserId?.toString() ?? ''}
         onDelete={() => {
           dispatch(closeDeleteModal())
-        }} />
+        }} 
+      />
+      <PermissionDialog
+      open={permissionDialogOpen}
+      onClose={() => setPermissionDialogOpen(false)}
+      message={dialogMessage}
+       />
+        
     </div>
   );
 };

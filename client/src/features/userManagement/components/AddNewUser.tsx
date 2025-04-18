@@ -15,7 +15,7 @@ const AddNewUser = () => {
   const dispatch = useAppDispatch();
   const axiosInstance = useAxios();
 
-  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,handleCreateUser,dropDownRoles } = useUserManagement();
+  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,handleCreateUser,dropDownRoles,roleError,setRoleError,emailError,setEmailError} = useUserManagement();
 
  
   useEffect(() => {
@@ -56,8 +56,20 @@ const AddNewUser = () => {
               </Typography>
               <TextInput
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError(false);
+                }}
+                
               />
+              {emailError && (
+                <Typography
+                variant="body2"
+                sx={{ color: "#DB1F42", marginTop: "4px" }}
+                >
+                Please enter a valid business email address.
+                </Typography>
+              )}
             </div>
             <div style={{ width: "50%" }}>
               <Typography variant="h4" sx={{ marginTop: 2 }}>
@@ -82,10 +94,18 @@ const AddNewUser = () => {
                   : [e.target.value];
 
                 setRole(selectedValues);
+                if (selectedValues.length > 0){
+                  setRoleError(false);
+                }
               }}
               className={styles.selectRoleDropdown}
              
             />
+            {roleError && (
+              <Typography variant="body2" sx={{ color: "#DB1F42", marginTop: "-10px", marginBottom: "10px" }}>
+                Please select at least one role.
+              </Typography>
+            )}
           </div>
 
           <PrimaryButton
