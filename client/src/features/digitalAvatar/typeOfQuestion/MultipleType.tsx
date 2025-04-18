@@ -9,9 +9,34 @@ import {
 } from "@mui/material";
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
+import { useEffect } from "react";
 
 const MultipleType = () => {
-  const { currentQuestion, value, handleMultipleChange } = useDigitalAvatar();
+  
+  const { currentQuestion, value, handleMultipleChange,dispatch,setResponses ,chatGptResponse} = useDigitalAvatar();
+  
+  useEffect(() => {
+    if (currentQuestion?.choices && chatGptResponse) {
+      const normalize = (text: string) =>
+        text.toLowerCase().replace(/[^\w\s]|_/g, "").trim();
+
+      const responseValues = chatGptResponse
+        .split(",")
+        .map((val) => normalize(val));
+
+      const matched = currentQuestion.choices
+        .filter((choice) =>
+          responseValues.includes(normalize(choice.value))
+        )
+        .map((match) => match.value);
+
+      console.log("Matched values:", matched);
+
+      if (matched.length > 0) {
+        dispatch(setResponses(matched));
+      }
+    }
+  }, [chatGptResponse]);
 
   return (
     <Card className={styles.qstnCard}>
@@ -29,6 +54,9 @@ const MultipleType = () => {
             {currentQuestion && currentQuestion?.choices?.map((option, index) => (
               <FormControlLabel
                 key={index}
+                classes={{
+                  label: styles.customLabel, // create this in your CSS module
+                }}
                 className={styles.radioOption}
                 control={
                   <Checkbox

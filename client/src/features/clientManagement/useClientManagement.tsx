@@ -1,19 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 import {
   closeAddNewClientModal,
   openAddNewClientModal,
 } from "../../redux/AddNewClientSlice";
-import { setViewMode } from "../../redux/clientManagementSlice";
+import {setViewMode } from "../../redux/clientManagementSlice";
 import useAxios from "../../api/useAxios";
 import { AppDispatch } from "../../redux/store";
-import { addClients } from "../../api/client";
+import { addClients, updateClient } from "../../api/client";
 const useClientManagement = () => {
   const dispatch: AppDispatch = useDispatch();
   const viewMode = useSelector(
     (state: RootState) => state.clientManagement.viewMode
   );
+   const editingClient = useSelector((state: RootState) => state.clientmodal.editingClient);
+  const isEditMode = useSelector((state: RootState) => state.clientmodal.isEditMode);
+  const clientId = useSelector((state: RootState) => state.clientmodal.clientId);
+
  
   const [open, setOpen] = useState(false);
   const [clientName, setClientName] = useState("");
@@ -28,11 +32,23 @@ const useClientManagement = () => {
   const [pocContactNumber, setPocContactNumber] = useState("");
   const [pocEmailId, setPocEmailId] = useState("");
   const axiosInstance = useAxios();
+
   const handleNewClient = () => {
     setOpen(true);
   };
 
   const handleClose = () => {
+    setClientName("");
+    setBusinessName("");
+    setDemography("");
+    setIndustry("");
+    setBusinessEntity("");
+    setEntitySize("");
+    setWebsiteLink("");
+    setCompanyLogo("");
+    setPocName("");
+    setPocContactNumber("");
+    setPocEmailId("");
     dispatch(closeAddNewClientModal());
   };
 
@@ -42,6 +58,7 @@ const useClientManagement = () => {
 
   const handleAddNewClientClose = () => {
     dispatch(closeAddNewClientModal());
+    
   };
 
   const handleViewChange = (
@@ -67,9 +84,18 @@ const useClientManagement = () => {
       pocContactNumber,
       pocEmailId,
     };
-    console.log("clientData", clientData);
-    addClients(axiosInstance, clientData);
-
+    if(isEditMode){
+      if (clientId) {
+        updateClient(axiosInstance, clientId, clientData);
+        console.log("clientData", clientData);
+      } else {
+        console.error("Client ID is undefined. Cannot update client.");
+      }
+      
+    }else{
+      addClients(axiosInstance, clientData);
+    }
+    
     setClientName("");
     setBusinessName("");
     setDemography("");
@@ -81,10 +107,24 @@ const useClientManagement = () => {
     setPocName("");
     setPocContactNumber("");
     setPocEmailId("");
-
-    // Close modal
     handleClose();
   };
+
+  useEffect(() => {
+    if (editingClient && isEditMode) {
+      setClientName(editingClient.clientName || "");
+      setBusinessName(editingClient.businessName || "");
+      setDemography(editingClient.demography || "");
+      setIndustry(editingClient.industry || "");
+      setBusinessEntity(editingClient.businessEntity || "");
+      setEntitySize(editingClient.entitySize || "");
+      setWebsiteLink(editingClient.websiteLink || "");
+      setCompanyLogo(editingClient.companyLogo || "");
+      setPocName(editingClient.pocName || "");
+      setPocContactNumber(editingClient.pocContactNumber || "");
+      setPocEmailId(editingClient.pocEmailId || "");
+    }
+  }, [editingClient, isEditMode]);
 
   return {
     handleNewClient,
@@ -117,6 +157,7 @@ const useClientManagement = () => {
     setPocEmailId,
     setBusinessName,
     handleCreateClient,
+    isEditMode
   };
 };
 

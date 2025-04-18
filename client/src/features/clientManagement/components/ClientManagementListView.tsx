@@ -6,9 +6,9 @@ import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
 import {
   fetchClients,
-  setCurrentPage,
-  // setEditingClient,
+  setCurrentPage
 } from "../../../redux/clientManagementSlice";
+import { openEditClientModal, setClientId} from "../../../redux/AddNewClientSlice"
 import {
   closeDeleteModal,
   openDeleteModal,
@@ -16,7 +16,6 @@ import {
 import DeleteClientModal from "./DeleteClientModal";
 import style from "../styles/ClientManagement.module.css";
 import { Client } from "../../../redux/clientManagementSlice";
-// import { openEditClientModal } from "../../../redux/EditClientSlice";
 
 const ClientMangementListView: React.FC = () => {
 
@@ -46,13 +45,12 @@ const ClientMangementListView: React.FC = () => {
     return <div>Error loading clients: {error}</div>;
   }
 
-  // const handleEditClient = (client: Client) => {
-  //   dispatch(setEditingClient(client));
-  //   dispatch(openEditClientModal());
-  // };
+  const handleEditClient = (client: Client) => {
+    dispatch(openEditClientModal(client));
+    dispatch(setClientId(client.clientId || ""));
+  };
 
   const handleDeleteClient = (clientId: string) => {
-    // deleteClients(axiosInstance,clientId)
     setSelectedClientId(clientId);
     dispatch(openDeleteModal(true));
   };
@@ -98,10 +96,10 @@ const ClientMangementListView: React.FC = () => {
       render: (_: number, row: Client) => (
         <div
           className={
-            row.status === "active" ? style.activeStatus : style.inactiveStatus
+            row.status === "inActive" ? style.inactiveStatus : style.activeStatus
           }
         >
-          {row.status === "active" ? "Active" : "Inactive"}
+          {row.status === "inActive" ? "Inactive" : "Active"}
         </div>
       ),
     },
@@ -110,7 +108,7 @@ const ClientMangementListView: React.FC = () => {
       header: "Actions",
       render: (_: number, row: Client) => (
         <>
-          <IconButton onClick={() => {}}>
+          <IconButton onClick={() => row && handleEditClient(row)}>
             <Edit className={style.tableIcon} />
           </IconButton>
           <IconButton

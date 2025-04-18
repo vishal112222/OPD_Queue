@@ -15,12 +15,36 @@ import styles from "./AddNewClient.module.css"; // Import the CSS module
 import useClientManagement from "../useClientManagement";
 
 const AddNewClient = () => {
- 
   const open = useSelector(
     (state: RootState) => state.clientmodal.isAddClientModalOpen
   );
-  const { clientName, setClientName,handleClose ,businessName, setBusinessName,demography,handleCreateClient,setDemography,industry,setIndustry,businessEntity,setBusinessEntity,entitySize,setEntitySize,websiteLink,setWebsiteLink,companyLogo,setCompanyLogo,pocName,setPocName,pocContactNumber,setPocContactNumber,pocEmailId,setPocEmailId} = useClientManagement();
-
+  const {
+    clientName,
+    setClientName,
+    handleClose,
+    businessName,
+    setBusinessName,
+    demography,
+    handleCreateClient,
+    setDemography,
+    industry,
+    setIndustry,
+    businessEntity,
+    setBusinessEntity,
+    entitySize,
+    setEntitySize,
+    websiteLink,
+    setWebsiteLink,
+    companyLogo,
+    setCompanyLogo,
+    pocName,
+    setPocName,
+    pocContactNumber,
+    setPocContactNumber,
+    pocEmailId,
+    setPocEmailId,
+    isEditMode,
+  } = useClientManagement();
 
   return (
     <Dialog
@@ -39,7 +63,7 @@ const AddNewClient = () => {
     >
       <Box className={styles.dialogHeader}>
         <Typography variant="h3" className={styles.dialogTitle}>
-          Add New Client
+          {isEditMode ? "Edit Client" : "Add New Client"}
         </Typography>
         <IconButton aria-label="close" onClick={handleClose}>
           <CloseIcon />
@@ -190,13 +214,13 @@ const AddNewClient = () => {
         </Box>
 
         <Box className={styles.addButtonWrapper}>
-          <Box
-            component="button"
-            onClick={handleCreateClient}
-            className={styles.addButton}
-          >
-            Add
-          </Box>
+        <Box
+  component="button"
+  onClick={handleCreateClient}
+  className={styles.addButton}
+>
+  {isEditMode ? "Update" : "Add"}
+</Box>
         </Box>
       </DialogContent>
     </Dialog>

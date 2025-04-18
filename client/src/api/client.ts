@@ -33,4 +33,22 @@ export const deleteClients = async (axiosInstance: AxiosInstance, clientId: stri
         throw error;
     }
 };
+
+export const updateClient = async(
+    axiosInstance: AxiosInstance,
+    clientId: string,
+    clientData: Client
+) => {
+    try {
+        const response = await axiosInstance.patch(
+            `/api/client/updateclient/${clientId}`,
+            clientData,
+            { withCredentials: true }
+        );
+        return response.data;
+    } catch (error) {
+        console.error('Error updating client:', error);
+        throw error;
+    }
+};
  

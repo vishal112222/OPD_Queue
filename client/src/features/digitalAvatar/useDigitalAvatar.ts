@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect ,useRef} from "react";
 import useAxios from "../../api/useAxios";
 import { addResponse, chatgptResponse, evaluateQstnrThunk, removeResponse, setResponses } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
+import { useMediaQuery } from "@mui/material";
 
 const useDigitalAvatar = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -12,7 +13,10 @@ const useDigitalAvatar = () => {
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [pendingNextQuestion, setPendingNextQuestion] = useState<boolean>(false);
   const [currentIntent, setCurrentIntent] = useState<string>("");
-  
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+ // Reference to the UserRecorder instance
+ const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
+
   const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
   const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
   const questionnaireId = useSelector((state: RootState) => state.digitalAvatar.questionnaireId);
@@ -21,11 +25,30 @@ const useDigitalAvatar = () => {
   // Effect to handle pending next question after responses are updated
   useEffect(() => {
     if (pendingNextQuestion && currentIntent === "Good Response" && currentResponses.length > 0) {
-      fetchNextQuestion();
-      setPendingNextQuestion(false);
+      setTimeout(() => {
+        fetchNextQuestion();
+        setPendingNextQuestion(false);
+      }, 1000);
     }
   }, [currentResponses, pendingNextQuestion]);
 
+  const isMobile = useMediaQuery("(max-width:768px)");
+  const [mobileView, setMobileView] = useState(false);
+
+  useEffect(() => {
+    setMobileView(isMobile);
+  }, [isMobile]);
+
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+  
   const OpenAiResponse = async () => {
     try {
       if (userSpeech !== "") {
@@ -44,6 +67,7 @@ const useDigitalAvatar = () => {
         const intent = data.response[0].intent;
     
         dispatch(chatgptResponse(chatgptContent));
+
         if (chatgptContent){
           handleIntent(intent, chatgptContent);
         }
@@ -64,13 +88,13 @@ const useDigitalAvatar = () => {
         body: JSON.stringify(requestData),
       });
   
-      console.log(" openaoi Response data:", response);
       if (!response.ok) {
         throw new Error("Network response was not ok");
       }
   
       const data = await response.json();
       return data; 
+
     } catch (error) {
       console.error("There was a problem with the fetch operation:", error);
       throw error;
@@ -108,7 +132,6 @@ const useDigitalAvatar = () => {
         [currentQuestion._id]: currentResponses.length > 0 ? currentResponses : [],
       }
     };
-    console.log("payload", payload);
     dispatch(evaluateQstnrThunk({ payload, axiosInstance }));
     dispatch(setResponses([]));
   };
@@ -134,38 +157,69 @@ const useDigitalAvatar = () => {
     setIsChatOpen(!isChatOpen);
   };
   
-  const speakQuestion = async (text:string) => {
+  const speakQuestion = async (text: string) => {
     try {
-    
-          const elevenLabsAPIKey = "sk_bceaef33addb51e53b04586f53584ac81ac571209543c7fc"; 
-          const voiceCharlie = "IKne3meq5aSn9XLyUdCD";
-          const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceCharlie}`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "xi-api-key": elevenLabsAPIKey,
-            },
-            body: JSON.stringify({
-              text,
-              model_id: "eleven_multilingual_v2",
-              voice_settings: {
-                stability: 0.5,
-                similarity_boost: 0.8,
-              },
-            }),
-          });
-          if (!response.ok) {
-            throw new Error("Failed to generate TTS audio");
-          }
-          const audioBlob = await response.blob();
-          const audioUrl = URL.createObjectURL(audioBlob);
-          const audio = new Audio(audioUrl);
-          audio.play();
-       
+      // Properly clean up previous audio
+      if (audioRef.current) {
+        audioRef.current.pause();
+        // Release the old object URL to prevent memory leaks
+        URL.revokeObjectURL(audioRef.current.src);
+        audioRef.current = null;
+      }
+  
+      const elevenLabsAPIKey = "sk_bceaef33addb51e53b04586f53584ac81ac571209543c7fc"; 
+      // const voiceCharlie = "IKne3meq5aSn9XLyUdCD";
+      const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/{voiceCharlie}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "xi-api-key": elevenLabsAPIKey,
+        },
+        body: JSON.stringify({
+          text,
+          model_id: "eleven_multilingual_v2",
+          voice_settings: {
+            stability: 0.5,
+            similarity_boost: 0.8,
+          },
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to generate TTS audio");
+      }
+      
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+      
+      // Add event listener to clean up URL object when audio finishes
+      audio.addEventListener('ended', () => {
+        URL.revokeObjectURL(audioUrl);
+      });
+      
+      audioRef.current = audio;
+      audio.play();
     } catch (error) {
       console.error("TTS error:", error);
     }
   };
+
+
+   // Handle play/pause button click
+ const handlePlayPauseClick = () => {
+  const newPlayingState = !isPlayingIcon;
+  setIsPlayingIcon(newPlayingState);
+  
+  // Control the recorder based on new state
+  if (newPlayingState) {
+    // If we're now playing (showing pause icon), start recording
+    recorderRef.current?.startRecording();
+  } else {
+    // If we're now paused (showing play icon), stop recording
+    recorderRef.current?.stopRecording();
+  }
+};
  
   return { 
     currentQuestion, 
@@ -186,7 +240,12 @@ const useDigitalAvatar = () => {
     setIsPlayingIcon,
     handleMultipleChange,
     classifyIntent,
-    speakQuestion
+    speakQuestion,
+    mobileView,
+    setMobileView,
+    isMobile,
+    recorderRef,
+    handlePlayPauseClick,
   };
 };
 

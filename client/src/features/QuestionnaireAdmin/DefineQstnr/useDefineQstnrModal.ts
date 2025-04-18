@@ -41,10 +41,7 @@ export const useDefineQstnrModal = () => {
 
       setSnackbarMessage("Questionnaire created successfully!");
       setSnackbarOpen(true);
-  
-      setTimeout(() => {
-        navigate(`/landing/add-question?questionnaireId=${questionnaireId}`);
-      }, 2000);
+      navigate(`/landing/add-question?questionnaireId=${questionnaireId}`);
     } catch (error) {
       console.error("Error creating questionnaire:", error);
       setSnackbarMessage("Failed to create questionnaire.");

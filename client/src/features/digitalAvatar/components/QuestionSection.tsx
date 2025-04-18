@@ -61,15 +61,14 @@ const QuestionSection = () => {
             /* Handle Previous */
           }}
           className={styles.prevButton}
-          startIcon={<ArrowBackIosNewIcon />}
-        >
-          Previous
-        </PrimaryButton>
+          startIcon={<ArrowBackIosNewIcon className={styles.buttonIcon}/>}
+          children={"Previous"}
+        />
 
         <PrimaryButton
           onClick={fetchNextQuestion}
           className={styles.nextButton}
-          endIcon={<ArrowForwardIosIcon />}
+          endIcon={<ArrowForwardIosIcon className={styles.buttonIcon}/>}
         >
           Next
         </PrimaryButton>

@@ -27,6 +27,7 @@ import { Client } from "../../../redux/clientManagementSlice";
 import useClientManagementGridView from "../hooks/useClientManagementGridView";
 import style from "../styles/ClientManagement.module.css";
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import { openEditClientModal, setClientId} from "../../../redux/AddNewClientSlice"
 
 const ClientManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -81,6 +82,11 @@ const ClientManagementGridView = () => {
     );
   }
 
+    const handleEditClient = (client: Client) => {
+      dispatch(openEditClientModal(client));
+      dispatch(setClientId(client.clientId || ""));
+    };
+
   return (
     <Grid container spacing={2} className={style.gridContainer}>
       {filteredClients.map((client: Client) => (
@@ -106,8 +112,8 @@ const ClientManagementGridView = () => {
              </div>
              <Divider />
             <div className={style.cardActions}>
-            <div className={client.status === "Active" ? style.activeStatusGrid : style.inactiveStatusGrid}>
-            {client.status === "Active" ? "Active" : "Inactive"}
+            <div className={client.status === "inActive" ? style.inactiveStatusGrid : style.activeStatusGrid}>
+            {client.status === "inActive" ? "Inactive" : "Active"}
           </div>
               <IconButton onClick={(event) => handleMenuOpen(event, client)}>
                 <MoreHoriz />
@@ -122,7 +128,7 @@ const ClientManagementGridView = () => {
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
       >
-        <MenuItem>
+        <MenuItem onClick={()=>selectedClient && handleEditClient(selectedClient)}>
           <Edit className={style.edit} /> Edit
         </MenuItem>
         <MenuItem
