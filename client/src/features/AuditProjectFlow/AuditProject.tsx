@@ -5,7 +5,6 @@ import AuditProjectHeader from "./components/AuditProjectHeader";
 
 const AuditProject: React.FC = () => {
   const { project } = useProjectView();
-
   if (!project) {
     return <div>No project selected</div>;
   }

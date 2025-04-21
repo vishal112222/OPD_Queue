@@ -9,6 +9,7 @@ import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
+import { device } from "../dtos/device.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -19,7 +20,7 @@ export class ProjectController {
   async createProject(@Body() projectDTO: ProjectDTO): Promise<ProjectResponseDTO> {
     return await this.projectService.createProject(projectDTO);
   }
-x
+
   @Permissions("ProjectManagement")
   @Patch("updateproject/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
@@ -111,5 +112,11 @@ x
   @Get("my-projects/:qsaid")
   async getQSAProjects( @Param("qsaid") qsaId: string) {
     return await this.projectService.getQSAProjects(qsaId)
+  }
+
+  @Permissions("MyProjects")
+  @Get("my-projects-qa/:qaid")
+  async getQAProjects( @Param("qaid") qaid: string) {
+    return await this.projectService.getQSAProjects(qaid)
   }
 }

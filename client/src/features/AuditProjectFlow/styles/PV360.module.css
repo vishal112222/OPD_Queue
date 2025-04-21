@@ -6,6 +6,13 @@
 
 }
 
+.headingContainer{
+  display: flex;
+  align-items: center;
+  gap:1rem;
+
+}
+
 .heading{
     font-size: 18px;
     font-weight: 600;

@@ -1,17 +1,17 @@
 .container {
   display: flex;
   flex-direction: column;
-  height: 100vh;
 }
 
 .mainContent {
   display: flex;
   flex: 1;
-  transition: margin-left 0.3s ease; /* Smooth transition */
+  transition: margin-left 0.3s ease; 
 }
   .mainArea {
+    max-height: 90vh;
     flex: 1; 
-    overflow: auto; 
+    overflow-y: auto; 
     padding-inline: 1rem;
     padding-top: 1rem;
 }

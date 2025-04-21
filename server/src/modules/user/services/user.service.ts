@@ -152,15 +152,15 @@ export class UserService extends BaseService implements UserServiceInterface {
     }
   }
 
-  async getuserByroleName(roleName:string): Promise<UserDTO[]>
-  {
-    const roleID: RoleDTO[] = await this.roleService.findRoleByName([roleName])
+  async getuserByroleName(roleName: string, status?: 'active' | 'inActive'): Promise<UserDTO[]> {
+    const roleID: RoleDTO[] = await this.roleService.findRoleByName([roleName]);
     const roleIds = roleID.map(role => role.id);
+  
     const filter = {
       roles: { $in: roleIds },
-      status: "active"
-    }
-   
+      status: status ?? 'active'
+    };
+
     const users = await this.userDAO.find(filter);
 
     for (const user of users) {
@@ -171,6 +171,11 @@ export class UserService extends BaseService implements UserServiceInterface {
     }
   
     return users;
+  }
+
+  async getUserWithouthTenant(filter: any)
+  {
+    return this.userDAO.findOneWithoutTenantFilter(filter)
   }
 
 }

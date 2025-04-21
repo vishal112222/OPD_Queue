@@ -41,6 +41,12 @@ const useSignup = () => {
     email: false,
     password: false
   });
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'success' as 'success' | 'error' | 'warning' | 'info',
+  });
+  
 
   // Validation state
   const [validation, setValidation] = useState<ValidationState>({
@@ -56,8 +62,23 @@ const useSignup = () => {
   // Validation functions
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    const personalDomains = [
+      "gmail.com",
+      "yahoo.com",
+      "hotmail.com",
+      "outlook.com",
+      "aol.com",
+      "protonmail.com",
+      "icloud.com",
+      "zoho.com"
+    ];
+  
+    if (!emailRegex.test(email)) return false;
+  
+    const domain = email.split("@")[1].toLowerCase();
+    return !personalDomains.includes(domain);
   };
+  
 
   const validatePassword = (pass: string) => {
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
@@ -165,6 +186,11 @@ const useSignup = () => {
 
     if (!isEmailValid || !isPasswordValid || !isPhoneValid || !isCaptchaValid || !isRepeatPasswordValid) {
       setLoading(false);
+      setSnackbar({
+        open: true,
+        message: "Please fix the validation errors before submitting.",
+        severity: "error",
+      });
       alert("Please fix the validation errors before submitting.");
       return;
     }
@@ -184,14 +210,34 @@ const useSignup = () => {
       
       if (response.data.message === "OTP sent to registered email and phone.") {
         setActiveStep(1);
+        setSnackbar({
+          open: true,
+          message: "OTP sent successfully!",
+          severity: "success",
+        });
         navigate("/verify-otp");
       }
     } catch (error: any) {
       if (error.response?.status === 400) {
+        setSnackbar({
+          open: true,
+          message: "Bad Request: Please check the information you provided.",
+          severity: "error",
+        });
         setError('Bad Request: Please check the information you provided.');
       } else if (error.response?.status === 409) {
+        setSnackbar({
+          open: true,
+          message: "User already exists.",
+          severity: "error",
+        });
         setError('User already exists.');
       } else {
+        setSnackbar({
+          open: true,
+          message: "An unknown error occurred. Please try again later.",
+          severity: "error",
+        });
         setError('An unknown error occurred. Please try again later.');
       }
     } finally {
@@ -228,6 +274,8 @@ const useSignup = () => {
     // Handlers
     handleSubmit,
     generateCaptcha,
+    snackbar,
+    setSnackbar,
   };
 };
 

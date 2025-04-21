@@ -3,12 +3,22 @@ import axios, { AxiosInstance } from "axios";
 import { addProjects, updateProject } from "../api/project";
 
 export interface auditEntity{
-  pocEmail?: string;
-  pocName?:string;
-  pocPhoneNumber?:string;
   assessedEntityname?:string;
   assessedDba?:string;
+  pocEmail?: string;
+  pocPhoneNumber?:string;
+  pocName?:string;
   assessedWebsiteLink?:string;
+}
+
+export interface SelectedClient{
+  clientId?:string;
+  clientName?:string;
+  clientDBA?:string;
+  clientEmailAddress?:string;
+  clientContactNumber?:string;
+  clientPocName?:string;
+  clientWebsiteLink?:string;
 }
 
 export interface NewProject{
@@ -19,11 +29,6 @@ export interface NewProject{
       QSA?:string;
       QA?:string;
       client?:string;
-      clientDBA?:string;
-      clientWebsiteLink?:string;
-      clientPocName?:string;
-      clientContactNumber?:string;
-      clientEmailAddress?:string;
       auditEntity?: auditEntity;
       status?: string;
       tenantId?: string;
@@ -39,6 +44,8 @@ interface createNewProjectState {
   Project: NewProject;
   isLoading: boolean;
   error: string | null;
+  client?: SelectedClient;
+  formType?:string;
 }
 
 // Initial state
@@ -52,6 +59,15 @@ const initialState: createNewProjectState = {
   },
   isLoading: false,
   error: null,
+  client: {
+    clientName: "",
+    clientDBA: "",
+    clientEmailAddress: "",
+    clientContactNumber: "",
+    clientPocName: "",
+    clientWebsiteLink: "",
+  },
+  formType:"add",
 };
 
 // Async thunk for submitting form data
@@ -120,11 +136,23 @@ const createNewProjectSlice = createSlice({
   name: "createNewProject",
   initialState,
   reducers: {
+    setFormType: (state, action: PayloadAction<string>) => {
+      state.formType = action.payload;
+    },
     updateFormField: <K extends keyof NewProject>(
       state: createNewProjectState,
       action: PayloadAction<{ field: K; value: NewProject[K] }>
     ) => {
       state.Project[action.payload.field] = action.payload.value;
+    },
+    updateSelectedClient: (
+      state: createNewProjectState,
+      action: PayloadAction<SelectedClient>
+    ) => {
+      state.client = { ...action.payload };
+    },
+    setProjectId: (state, action: PayloadAction<string>) => {
+      state.ProjectId = action.payload;
     },
     nextStep: (state) => {
       if (state.activeStep < 4) state.activeStep += 1;
@@ -133,9 +161,20 @@ const createNewProjectSlice = createSlice({
       if (state.activeStep > 0) state.activeStep -= 1;
     },
     setStep: (state, action: PayloadAction<number>) => {
-      if (state.activeStep > 0 && state.activeStep < 4)
-        state.activeStep = action.payload;
+      state.activeStep = action.payload;
     },
+    resetProject: (state) => {
+      state.Project = {
+        description: "",
+        projectName: "",
+        __v: 0,
+      };
+      state.activeStep = 0;
+      state.ProjectId = "";
+      state.isLoading = false;
+      state.error = null;
+    }
+
   },
   extraReducers: (builder) => {
     builder
@@ -167,6 +206,6 @@ const createNewProjectSlice = createSlice({
   },
 });
 
-export const { updateFormField, nextStep, prevStep, setStep } =
+export const { updateFormField, nextStep, prevStep, setStep, resetProject, updateSelectedClient, setProjectId, setFormType } =
   createNewProjectSlice.actions;
 export default createNewProjectSlice.reducer;

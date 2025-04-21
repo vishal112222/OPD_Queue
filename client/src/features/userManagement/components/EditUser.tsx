@@ -74,10 +74,19 @@ const EditUser = () => {
             </Typography>
             <TextInput
               value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
+              onChange={(e) =>{
+                setFormData({ ...formData, email: e.target.value });
+                setEmailError(false);
+              }}
             />
+            {emailError && (
+              <Typography
+               variant="body2"
+               sx={{ color: "#DB1F42", marginTop: "4px" }}
+              >
+              Please enter a valid business email address.
+              </Typography>
+            )}
           </div>
           <div style={{ width: "50%" }}>
             <Typography variant="h4" sx={{ marginTop: 2 }}>

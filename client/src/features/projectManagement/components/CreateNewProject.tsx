@@ -31,6 +31,7 @@ const CreateNewProject: React.FC = () => {
     handleCreateProject,
     handleUpdateProject,
     handleSubmit,
+    formType
   } = useCreateNewProject();
 
   const ActiveComponent = sections[activeStep].component;
@@ -43,9 +44,17 @@ const CreateNewProject: React.FC = () => {
         </NavLink>
         Project Overview
       </div>
+      { formType === "add" ? (
       <Typography variant="h2" className={styles.heading}>
         Create New Project
       </Typography>
+      ) : (
+      <Typography variant="h2" className={styles.heading}>
+        Edit Project
+      </Typography>
+
+      )
+        }
       <ProgressStepper activeStep={activeStep} />
       <Typography variant="h3" className={styles.formTitle}>
         {sections[activeStep].title}

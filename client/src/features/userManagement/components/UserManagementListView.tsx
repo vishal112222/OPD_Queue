@@ -67,11 +67,15 @@ const UserManagementListView = () => {
             >
               <Edit fontSize="small" />
             </IconButton>
-            <IconButton
-              onClick={() => { handleDeleteUser(row.id); console.log("Row when clicking Delete:", row); }}
+            {/* if the role is SuperAdmin, do not show the delete button */}
+            {!row.roles.includes("SuperAdmin") && (
+            <IconButton 
+              onClick={() => { handleDeleteUser(row.id,row); }}
             >
-              <Delete fontSize="small" />
+            <Delete fontSize="small" />
             </IconButton>
+            )}
+
           </>
         );
       },

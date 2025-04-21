@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import SearchIcon from "@mui/icons-material/Search";
+import React, { useEffect, useRef, useState } from "react";
 import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
 import {
@@ -6,7 +7,8 @@ import {
   Typography,
   FormControlLabel,
   Autocomplete,
-  TextField,
+  FormControl,
+  RadioGroup,
 } from "@mui/material";
 import {
   NewProject,
@@ -16,6 +18,9 @@ import {
   getAssessedEntities,
   AssessedEntity,
 } from "../../../../api/assessedEntity";
+import useAxios from "../../../../api/useAxios";
+import { useSelector } from "react-redux"; // Import useSelector from react-redux
+import { RootState } from "../../../../redux/store"; // Import RootState to type the state properly
 
 interface ProjectDetailsProps {
   formData: NewProject;
@@ -29,14 +34,19 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
   formData,
   handleChange,
 }) => {
-  const [assessedEntities, setAssessedEntities] = useState<AssessedEntity[]>(
-    []
-  );
+  const assessedEntities = useRef<AssessedEntity[]>([]);
   const [selectedEntity, setSelectedEntity] = useState<AssessedEntity | null>(
     null
   );
   const [manualEntryMode, setManualEntryMode] = useState(false);
   const [inputValue, setInputValue] = useState("");
+  const axiosInstance = useAxios();
+
+  // Use useSelector to directly get the clientData from the Redux store
+  const clientData = useSelector(
+    (state: RootState) => state.createNewProject.client
+  );
+
   const updateAuditEntity = <K extends keyof auditEntity>(
     field: K,
     value: auditEntity[K]
@@ -48,33 +58,37 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
   };
 
   useEffect(() => {
-    if (formData.isSameEntity) {
+    if (formData.isSameEntity && clientData) {
       handleChange("auditEntity", {
-        assessedEntityname: formData.client,
-        assessedDba: formData.clientDBA,
-        assessedWebsiteLink: formData.clientWebsiteLink,
-        pocName: formData.clientPocName,
-        pocPhoneNumber: formData.clientContactNumber,
-        pocEmail: formData.clientEmailAddress,
+        assessedEntityname: clientData.clientName,
+        assessedDba: clientData.clientDBA,
+        assessedWebsiteLink: clientData.clientWebsiteLink,
+        pocName: clientData.clientPocName,
+        pocPhoneNumber: clientData.clientContactNumber,
+        pocEmail: clientData.clientEmailAddress,
       });
     } else if (formData.client) {
       const fetchEntities = async () => {
+        console.log("This is the client", formData.client)
         try {
-          const entities = await getAssessedEntities();
-          setAssessedEntities(entities);
+          const entities = await getAssessedEntities(
+            formData.client ?? "",
+            axiosInstance
+          );
+          console.log("These are the assessed Entities", entities)
+          assessedEntities.current = entities;
         } catch (error) {
           console.error("Error fetching assessed entities:", error);
         }
       };
       fetchEntities();
     }
-  }, [formData.isSameEntity, formData.client]);
+  }, [formData.isSameEntity, formData.client, clientData]);
 
-  const handleEntitySelect = (
-    value: string | AssessedEntity | null
-  ) => {
+  const handleEntitySelect = (value: string | AssessedEntity | null) => {
     if (value && typeof value !== "string") {
       setSelectedEntity(value);
+      console.log("Selected entity:", value);
       setManualEntryMode(false); // Disable manual entry if an entity is selected
       handleChange("auditEntity", {
         assessedEntityname: value.assessedEntityname,
@@ -100,67 +114,85 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
 
   return (
     <div className={styles.AEdetails}>
-      <div className={styles.radio}>
-        <FormControlLabel
-          control={
-            <Radio
-              checked={formData.isSameEntity}
-              onChange={() => handleChange("isSameEntity", true)}
-            />
-          }
-          label="Yes"
-        />
-        <FormControlLabel
-          control={
-            <Radio
-              checked={!formData.isSameEntity}
-              onChange={() => handleChange("isSameEntity", false)}
-            />
-          }
-          label="No, this audit is for another entity"
-        />
+      <FormControl component="fieldset" >
+  <RadioGroup
+    name="isSameEntity"
+    value={formData.isSameEntity ? "yes" : "no"}
+    onChange={(e) =>
+      handleChange("isSameEntity", e.target.value === "yes")
+    }
+  >
+    <div className={styles.radio}>
+
+    <FormControlLabel
+      value="yes"
+      control={<Radio />}
+      label="Yes"
+      />
+    <FormControlLabel
+      value="no"
+      control={<Radio />}
+      label="No, this audit is for another entity"
+      />
       </div>
+  </RadioGroup>
+</FormControl>
 
       {!formData.isSameEntity && (
         <div className={styles.details}>
           <div className={styles.formRow}>
-            <div>
-              <Typography variant="body2">Assessed entity name</Typography>
-              <Autocomplete
-                options={assessedEntities}
-                getOptionLabel={(option) =>
-                  typeof option === "string" ? option : option.assessedEntityname
-                }
-                onChange={(_event, value) =>
-                  handleEntitySelect(value)
-                }
-                inputValue={inputValue}
-                onInputChange={(_event, newInputValue, reason) => {
-                  setInputValue(newInputValue);
-                  // When user types manually and doesn't select from list
-    if (reason === "input") {
-      setSelectedEntity(null);
-  setManualEntryMode(true);
-  handleChange("auditEntity", {
-    assessedEntityname: newInputValue,
-    assessedDba: "",
-    assessedWebsiteLink: "",
-    pocName: "",
-    pocPhoneNumber: "",
-    pocEmail: "",
-  });
-    }
-                }}
-                freeSolo
-                noOptionsText="No entity found. You can enter details manually."
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    placeholder="Start typing..."
-                    className={styles.clientTextInput}
-                  />
-                )}
-              />
+            <div className={styles.assessedEntityContainer}>
+              <Typography
+                variant="body2"
+                className={styles.assessedEntityLabel}
+              >
+                Assessed entity name
+              </Typography>
+              <div className={styles.autocompleteWrapper}>
+                <Autocomplete
+                  options={assessedEntities.current}
+                  getOptionLabel={(option) =>
+                    option && typeof option === "object" ? option.assessedEntityname ?? "" : ""
+                  }
+                  onChange={(_event, value) => handleEntitySelect(value)}
+                  inputValue={inputValue}
+                  onInputChange={(_event, newInputValue, reason) => {
+                    setInputValue(newInputValue);
+                    // When user types manually and doesn't select from list
+                    if (reason === "input") {
+                      setSelectedEntity(null);
+                      setManualEntryMode(true);
+                      handleChange("auditEntity", {
+                        assessedEntityname: newInputValue,
+                        assessedDba: "",
+                        assessedWebsiteLink: "",
+                        pocName: "",
+                        pocPhoneNumber: "",
+                        pocEmail: "",
+                      });
+                    }
+                  }}
+                  freeSolo
+                  noOptionsText="No entity found. You can enter details manually."
+                  renderInput={(params) => (
+                    <div ref={params.InputProps.ref}>
+                      <div className={styles.customInputWrapper}>
+                        <input
+                          {...params.inputProps}
+                          placeholder="Write AE name"
+                          className={styles.customInput}
+                          value={formData.auditEntity?.assessedEntityname}
+                        />
+                        <div className={styles.searchIconWrapper}>
+                          <SearchIcon className={styles.searchIcon} />
+                        </div>
+                      </div>
+                      {/* Preserve the hidden input for Autocomplete functionality */}
+                      <input type="hidden" {...params.inputProps} />
+                    </div>
+                  )}
+                />
+              </div>
             </div>
             <div>
               <Typography variant="body2">Doing business as (DBA)</Typography>
@@ -171,7 +203,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                   updateAuditEntity("assessedDba", e.target.value)
                 }
                 disabled={!!selectedEntity && !manualEntryMode}
-
+                placeholder="Write AE’s business name"
               />
             </div>
             <div>
@@ -183,7 +215,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                   updateAuditEntity("assessedWebsiteLink", e.target.value)
                 }
                 disabled={!!selectedEntity && !manualEntryMode}
-
+                placeholder="Add business website link"
               />
             </div>
           </div>
@@ -195,14 +227,13 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                 value={formData.auditEntity?.pocName ?? ""}
                 onChange={(e) => updateAuditEntity("pocName", e.target.value)}
                 disabled={!!selectedEntity && !manualEntryMode}
-
+                placeholder="Write point of contact’s name"
               />
             </div>
             <div>
               <Typography variant="body2">Contact number</Typography>
               <TextInput
                 className={styles.clientTextInput}
-                type="number"
                 value={formData.auditEntity?.pocPhoneNumber?.toString() ?? ""}
                 onChange={(e) =>
                   updateAuditEntity(
@@ -211,7 +242,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                   )
                 }
                 disabled={!!selectedEntity && !manualEntryMode}
-
+                placeholder="Enter POC’s contact number"
               />
             </div>
             <div>
@@ -222,7 +253,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                 value={formData.auditEntity?.pocEmail ?? ""}
                 onChange={(e) => updateAuditEntity("pocEmail", e.target.value)}
                 disabled={!!selectedEntity && !manualEntryMode}
-
+                placeholder="Enter POC’s email address"
               />
             </div>
           </div>

@@ -28,8 +28,7 @@ export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: Ax
       queryParams.append("createdStartDate", dayjs(filters.datePublished).startOf("day").toISOString());
       queryParams.append("createdEndDate", dayjs(filters.datePublished).endOf("day").toISOString());
     }
-
-    console.log("Query Params:", queryParams.toString());
+    if (filters.deviceType) queryParams.append("deviceType", filters.deviceType);
 
     const response = await axiosInstance.get(`/api/questionnaires/all-questionnaire`,{withCredentials: true, params:queryParams});
     return response.data;
@@ -69,9 +68,9 @@ export const getQstnrQuestions = async (qstnrId: string, axiosInstance: AxiosIns
     throw error;
   }
 }
-export const evaluateQstn = async (qstnrId: string, payload: object, axiosInstance: AxiosInstance) => {
+export const evaluateQstn = async ( payload: object, axiosInstance: AxiosInstance) => {
   try {
-    const response = await axiosInstance.post(`/api/questionnaires/${qstnrId}/evaluate`, payload, {withCredentials: true});
+    const response = await axiosInstance.post(`/api/questionnaires/evaluate`, payload, {withCredentials: true});
     return response.data;
   } catch (error) {
     console.error("Error evaluating questionnaire:", error);

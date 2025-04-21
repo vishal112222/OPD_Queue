@@ -3,9 +3,7 @@ import {
   deleteProject,
   fetchProjects,
 } from "../../../redux/projectManagementSlice";
-import {
-  closeDeleteModal,
-} from "../../../redux/DeleteProjectModalSlice";
+import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import {
   Box,
   Card,
@@ -37,7 +35,7 @@ const ProjectManagementGridView = () => {
     handleMenuClose,
     handleMenuOpen,
     handleDeleteProject,
-    handleEditProject
+    handleEditProjectFromTable,
   } = useProjectManagementTable();
   useEffect(() => {
     dispatch(fetchProjects(axiosInstance));
@@ -68,7 +66,6 @@ const ProjectManagementGridView = () => {
       </Box>
     );
   }
-
   return (
     <Grid container spacing={2} sx={{ mt: 2 }} className={styles.gridContainer}>
       {currentPageData.map((project: Project) => (
@@ -82,10 +79,14 @@ const ProjectManagementGridView = () => {
 
               <Divider />
               <Box className={styles.data}>
-                <Typography variant="body2">QSA: {project.QSAInfo.name}</Typography>
+                <Typography variant="body2">
+                  QSA: {project.QSAInfo?.name}
+                </Typography>
               </Box>
               <Box className={styles.data}>
-                <Typography variant="body2">AE POC: {project.auditEntity?.pocName}</Typography>
+                <Typography variant="body2">
+                  AE POC: {project.auditEntity?.pocName}
+                </Typography>
               </Box>
               <Box className={styles.data}>
                 <Typography variant="body2">
@@ -118,7 +119,11 @@ const ProjectManagementGridView = () => {
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
       >
-        <MenuItem onClick={handleEditProject}>
+        <MenuItem
+          onClick={() =>
+            selectedProject && handleEditProjectFromTable(selectedProject)
+          }
+        >
           <Edit fontSize="small" className={styles.menuIcon} /> Edit
         </MenuItem>
         <MenuItem

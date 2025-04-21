@@ -17,28 +17,21 @@ const AuditProjectHeader: React.FC = () => {
     <>
     <div className={styles.container}>
       <div>
-        <div className="flex items-center gap-2 cursor-pointer" onClick={toggleDetails}>
+        <div className={styles.headingContainer} onClick={toggleDetails}>
           <h1 className={styles.heading}>{project.projectName}</h1>
+          <div>
+            <p className={styles.details}>
+              Project Start Date: {project.updateDtTime.split("T")[0] } | AE POC: {project.auditEntity?.assessedEntityname} | 
+            PMO: {project.clientInfo?.pocName}</p>
+          </div>
           {isDetailsVisible ? (
             <KeyboardArrowUpIcon className="w-5 h-5" />
           ) : (
             <KeyboardArrowDownIcon className="w-5 h-5" />
           )}
         </div>
-
-        {isDetailsVisible && (
           
-          <div className={styles.details}>
-            <p>
-              • Project Start Date: {project.assignedDate} | AE POC: {project.aepoc}
-            </p>
-            <p>
-              • Company Name: {project.company} | Industry: {project.industry} |
-              Size: {project.size}
-            </p>
-            <p>• PMO: {project.pmo}</p>
-          </div>
-        )}
+          
       </div>
       <PrimaryButton children={"View Stakeholder"} onClick={() => {}} className={styles.button} />
       </div>

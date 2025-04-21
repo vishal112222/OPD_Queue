@@ -7,6 +7,7 @@ export interface FilterState {
   industryType: string;
   industrySize: string;
   complianceType: string;
+  deviceType: string;
 }
  interface QstnrFilters {
   page?: string;
@@ -19,11 +20,12 @@ export interface FilterState {
   datePublished?: string;
 }
 // Define the combined state interface
-interface DefineQstnrState {
+export interface DefineQstnrState {
   title: string;
   description: string;
 
   filters: {
+    deviceType: string;
     phase: string;
     industryType: string;
     industrySize: string;
@@ -47,6 +49,7 @@ const initialState: DefineQstnrState = {
   description: "",
 
   filters: {
+    deviceType: "",
     phase: "",
     industryType: "",
     industrySize: "",
@@ -114,10 +117,9 @@ export const getQstnrThunk = createAsyncThunk(
 
 export const evaluateQstnrThunk = createAsyncThunk(
   "defineQstnr/evaluateQstnrThunk",
-  async ({ qstnrId, payload, axiosInstance }: { qstnrId: string; payload: object; axiosInstance: AxiosInstance }) => {
+  async ({payload, axiosInstance }: {payload: object; axiosInstance: AxiosInstance }) => {
     try {
-      const response = await evaluateQstn(qstnrId, payload, axiosInstance);
-      console.log("response-------------------------------->>>", response.data);
+      const response = await evaluateQstn( payload, axiosInstance);
       return response;
     } catch (error) {
       console.error("Error in createQstnrThunk:", error);
@@ -168,6 +170,7 @@ const defineQstnrSlice = createSlice({
     },
     resetFilters: (state) => {
       state.filters = {
+        deviceType: "",
         phase: "",
         industryType: "",
         industrySize: "",
