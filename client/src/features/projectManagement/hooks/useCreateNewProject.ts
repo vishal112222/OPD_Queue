@@ -51,7 +51,7 @@ export const useCreateNewProject = () => {
   const handleSubmit = async () => {
     const resultAction = await dispatch(
       updateProjectAsync({
-        updatedProjectData: Project,
+        updatedProjectData: {...Project, status:"In-Progress"},
         axiosInstance,
       })
     );

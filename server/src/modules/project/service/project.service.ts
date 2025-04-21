@@ -35,7 +35,7 @@ export class ProjectService extends BaseService {
 
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
-  projectData.status = UserStatus.InProgress;
+  projectData.status = UserStatus.YetToStart;
   projectData.currentAuditStage = UserStatus.PreScoping;
   const response = await this.projectDao.create(projectData)
   if(response)
@@ -247,12 +247,23 @@ export class ProjectService extends BaseService {
   }
 
   async getQSAProjects(qsaId:string){
-    const filter = { 'QSA.id': qsaId };
-   return this.projectDao.find(filter);
+    const filter = { 'QSA.id': qsaId , status: UserStatus.InProgress || UserStatus.Completed };
+    const projects = await this.projectDao.find(filter);
+
+    // Custom sort in JS (if your DB/ORM doesn't support custom status priority sort)
+    const sorted = projects.sort((a, b) => {
+      // Give priority to InProgress over Completed
+      if (a.status === b.status) {
+        return new Date(b.updateDtTime?.getTime()).getTime() - new Date(a.updateDtTime?.getTime()).getTime(); // Descending updatedAt
+      }
+      return a.status === UserStatus.InProgress ? -1 : 1;
+    });
+  
+    return sorted;
   }
 
   async getQAProjects(qaId:string){
-    const filter = { 'QA.id': qaId };
+    const filter = { 'QA.id': qaId ,status: UserStatus.InProgress || UserStatus.Completed };
    return this.projectDao.find(filter);
   }
 
