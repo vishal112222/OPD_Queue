@@ -1,43 +1,84 @@
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
+import { useDispatch, useSelector } from "react-redux";
+import { setCurrentPage, setEditingUser, fetchUsers } from "../../../redux/userManagementSlice";
+import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import { Edit, Delete } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
-import { useEffect } from "react";
+import useAxios from "../../../api/useAxios";
+import { useEffect, useState } from "react";
+import { AppDispatch, RootState } from "../../../redux/store";
+import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
 import DeleteUserModal from "./DeleteUserModal";
 import styles from "../UserManagement.module.css";
-import { User } from "../../../redux/userManagementSlice";
+import {User} from "../../../redux/userManagementSlice";
+import PermissionDialog from "../../../common/ui/PermissionDialog";
+import { usePermissions } from "../hooks/usePermissions";
+
 
 const UserManagementListView = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const axiosInstance = useAxios();
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const isDeleteModalOpen = useSelector((state: RootState) => state.userDeleteModal.isDeleteModalOpen);
+  const { search, status, users } = useSelector((state: RootState) => state.userManagement);
+  const { totalPages, currentPage, rowsPerPage } = useUserManagementTable();
+  // const [selectedUserId] = useState<number | null>(null);
+  // const userData = useSelector((state: RootState) => state.userManagement.users);
+  const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState(''); // Assuming dialogMessage is also state
 
-  const { totalPages,
-    currentPage,
-    rowsPerPage,
-    selectedUserId,
-    paginatedData, 
-    filteredUserData, 
-    handleEditUser, 
-    setCurrentPage, 
-    fetchUsers, 
-    dispatch, 
-    axiosInstance,
-    handleDeleteUser, 
-    isDeleteModalOpen,
-    handleCloseDeleteModal,
-  } = useUserManagementTable();
+  const { canEditUser, canDeleteUser } = usePermissions();
+
+  const currentUser = useSelector((state: RootState) => state.login.user); 
+  const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
 
   useEffect(() => {
-    if (!isDeleteModalOpen) {
-      dispatch(fetchUsers(axiosInstance));
+    dispatch(fetchUsers(axiosInstance));
+  }, [dispatch, axiosInstance]);
+
+  const handleEditUser = (user: User) => {
+    if (!canEditUser(user)) {
+      setDialogMessage("You are not allowed to edit this user.");
+      setPermissionDialogOpen(true);
+      return;
     }
-  }, [isDeleteModalOpen]);
+    dispatch(setEditingUser(user));
+    dispatch(openEditUserModal());
+  };
+
+  const filteredUserData = users.filter((user) => {
+    const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = status ? user.status === status : true;
+    const canViewUser = isCurrentUserSuperAdmin || !user.roles.includes("SuperAdmin");
+    return matchesSearch && matchesStatus && canViewUser;
+  });
+  
+
+  // Pagination logic
+  const paginatedData = filteredUserData.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+
+  const handleDeleteUser = (userId: string, user: User) => {
+    if (!canDeleteUser(user)) {
+      setDialogMessage("You are not allowed to delete this user.");
+      setPermissionDialogOpen(true);
+      return;
+    }
+    setSelectedUserId(userId);
+    dispatch(openDeleteModal(true));
+  };
+
   const columns = [
     { key: "name", header: "User Name" },
     { key: "roles", header: "Role" },
     { key: "mobileNumber", header: "Contact Number" },
     { key: "email", header: "email" },
     {
-      key: "status",
+       key: "status",
       header: "Status",
       render: (_: number, row: User) => (
         <div
@@ -56,9 +97,10 @@ const UserManagementListView = () => {
       key: "actions",
       header: "Actions",
       render: (_: number, row: User) => {
+        // console.log("Row inside render function:", row);
         return (
           <>
-            <IconButton
+            <IconButton 
               onClick={() => {
                 handleEditUser(row);
                 console.log("Row when clicking Edit:", row);
@@ -69,7 +111,7 @@ const UserManagementListView = () => {
             {/* if the role is SuperAdmin, do not show the delete button */}
             {!row.roles.includes("SuperAdmin") && (
             <IconButton 
-              onClick={() => { handleDeleteUser(row.id); }}
+              onClick={() => { handleDeleteUser(row.id,row); }}
             >
             <Delete fontSize="small" />
             </IconButton>
@@ -96,13 +138,21 @@ const UserManagementListView = () => {
         totalItems={filteredUserData.length}
         onPageChange={(page) => dispatch(setCurrentPage(page))}
       />
-      
-<DeleteUserModal
-  open={isDeleteModalOpen}
-  onClose={handleCloseDeleteModal}
-  userId={selectedUserId?.toString() ?? ''}
-  onDelete={handleCloseDeleteModal}
-/>
+      {/* Delete Modal Component */}
+      <DeleteUserModal
+        open={isDeleteModalOpen}
+        onClose={() => dispatch(closeDeleteModal())}
+        userId={selectedUserId?.toString() ?? ''}
+        onDelete={() => {
+          dispatch(closeDeleteModal())
+        }} 
+      />
+      <PermissionDialog
+      open={permissionDialogOpen}
+      onClose={() => setPermissionDialogOpen(false)}
+      message={dialogMessage}
+       />
+        
     </div>
   );
 };
