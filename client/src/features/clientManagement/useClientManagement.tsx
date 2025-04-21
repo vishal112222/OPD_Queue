@@ -5,7 +5,7 @@ import {
   closeAddNewClientModal,
   openAddNewClientModal,
 } from "../../redux/AddNewClientSlice";
-import {setViewMode } from "../../redux/clientManagementSlice";
+import {fetchClients, setViewMode } from "../../redux/clientManagementSlice";
 import useAxios from "../../api/useAxios";
 import { AppDispatch } from "../../redux/store";
 import { addClients, updateClient } from "../../api/client";
@@ -50,6 +50,7 @@ const useClientManagement = () => {
     setPocContactNumber("");
     setPocEmailId("");
     dispatch(closeAddNewClientModal());
+    dispatch(fetchClients(axiosInstance));
   };
 
   const handleAddNewClientClick = () => {
@@ -62,7 +63,6 @@ const useClientManagement = () => {
   };
 
   const handleViewChange = (
-    // event: React.MouseEvent<HTMLElement>,
     newViewMode: "list" | "grid" | null
   ) => {
     if (newViewMode) {
@@ -95,7 +95,7 @@ const useClientManagement = () => {
     }else{
       addClients(axiosInstance, clientData);
     }
-    
+    dispatch(fetchClients(axiosInstance));
     setClientName("");
     setBusinessName("");
     setDemography("");

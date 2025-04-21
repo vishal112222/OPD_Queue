@@ -1,43 +1,124 @@
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../redux/store";
-import { useState } from "react";
 import useAxios from "../../../api/useAxios";
+import { Client, fetchClients, setCurrentPage } from "../../../redux/clientManagementSlice";
+import { openEditClientModal, setClientId } from "../../../redux/AddNewClientSlice";
+import { openDeleteModal, closeDeleteModal } from "../../../redux/DeleteClientModalSlice";
 
 export const useClientManagementTable = () => {
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
-    const filteredClients = useSelector((state:RootState) => state.clientManagement.clients);
-    const currentPage = useSelector((state: RootState) => state.clientManagement.currentPage);
-    const rowsPerPage = useSelector((state: RootState) => state.clientManagement.rowsPerPage);
-     const { search, status, clients } = useSelector((state: RootState) => state.clientManagement);
-    const isDeleteModalOpen = useSelector(
-      (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
-    );
-    const { loading, error } = useSelector(
-        (state: RootState) => state.clientManagement
-      );
 
-    const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
-
-    const totalPages = Math.ceil(filteredClients.length / rowsPerPage);
-
-    const currentPageData = filteredClients.slice(
-        (currentPage - 1) * rowsPerPage,
-        currentPage * rowsPerPage
-    );
-    const filteredClientData = clients.filter((client) => {
-      const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
-      const matchesStatus = status ? client.status === status : true;
-      return matchesSearch && matchesStatus;
-    });
-    const paginatedData = filteredClientData.slice(
-      (currentPage - 1) * rowsPerPage,
-      currentPage * rowsPerPage
-    );
+  // State from Redux
+  const { 
+    clients, 
+    currentPage, 
+    rowsPerPage, 
+    search, 
+    status, 
+    loading, 
+    error 
+  } = useSelector((state: RootState) => state.clientManagement);
   
-  
-    // console.log("Clients in current page data:", currentPageData);
-  return { clients: filteredClients, currentPageData, totalPages,loading,error, currentPage, rowsPerPage,isDeleteModalOpen,dispatch,axiosInstance ,selectedClientId,setSelectedClientId,filteredClientData,paginatedData};
-}
+  const isDeleteModalOpen = useSelector(
+    (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
+  );
+
+  // Local state
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+
+  // Filter clients based on search and status
+  const filteredClientData = clients.filter((client) => {
+    const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = status ? client.status === status : true;
+    return matchesSearch && matchesStatus;
+  });
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredClientData.length / rowsPerPage);
+  const paginatedData = filteredClientData.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+
+  // Menu handlers for grid view
+  const handleMenuOpen = (
+    event: React.MouseEvent<HTMLElement>,
+    client: Client
+  ) => {
+    setAnchorEl(event.currentTarget);
+    setSelectedClient(client);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setSelectedClient(null);
+  };
+
+  // Edit and delete handlers
+  const handleEditClient = (client: Client) => {
+    dispatch(openEditClientModal(client));
+    dispatch(setClientId(client.clientId || ""));
+    handleMenuClose(); 
+  };
+
+  const handleDeleteClient = (clientId: string) => {
+    setSelectedClientId(clientId);
+    dispatch(openDeleteModal(true));
+    handleMenuClose();
+  };
+
+  // Modal handlers
+  const handleCloseDeleteModal = () => {
+    dispatch(closeDeleteModal());
+  };
+
+  // Page change handler
+  const handlePageChange = (page: number) => {
+    dispatch(setCurrentPage(page));
+  };
+
+  // Load clients on component mount
+  const loadClients = () => {
+    dispatch(fetchClients(axiosInstance));
+  };
+
+  return {
+    // Data
+    clients,
+    filteredClientData,
+    paginatedData,
+    totalPages,
+    currentPage,
+    rowsPerPage,
+    loading,
+    error,
+    
+    // Grid view specific
+    anchorEl,
+    selectedClient,
+    handleMenuOpen,
+    handleMenuClose,
+    
+    // Common
+    selectedClientId,
+    setSelectedClientId,
+    isDeleteModalOpen,
+    search,
+    status,
+    dispatch,
+    axiosInstance,
+    
+    // Actions
+    handleEditClient,
+    handleDeleteClient,
+    handleCloseDeleteModal,
+    handlePageChange,
+    loadClients
+  };
+};
 
 export default useClientManagementTable;

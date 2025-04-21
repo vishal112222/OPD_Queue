@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import styles from "./AddDeviceModel.module.css";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
@@ -32,6 +32,17 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     setdeviceType
   } = useDeviceIdentification();
 
+  useEffect(() => {
+    if (isOpen) {
+      setDeviceRefName("");
+      setdeviceType("");
+      setQuestionnaire(undefined);
+      setDepartment("");
+      setPrimaryAEStakeholder([]);
+      setIpAddress("");
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleAddDevice = () => {
@@ -51,7 +62,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       __v: selectedProject?.__v ?? 0,
       device: updatedDevices,
     });
-
+    
     onClose();
   };
 
