@@ -4,13 +4,13 @@ import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
 
 @Schema()
 export class Client extends TenantBaseModel {
-    @Prop({ required: true })
+    @Prop({ required: true, unique:true })
     public clientName: string;
 
     @Prop({ required: true })
     public tenantId: string;
     
-    @Prop({ required: true })
+    @Prop({ required: true , unique:true})
     public businessName: string;
 
     @Prop({ required: false, default:"Active" })
@@ -25,13 +25,13 @@ export class Client extends TenantBaseModel {
     @Prop({ required: true })
     public industry: string;
     
-    @Prop({ required: true })
+    @Prop({ required: true})
     public businessEntity: string;
 
     @Prop({ required: true })
     public entitySize: string;
 
-    @Prop({ required: true })
+    @Prop({ required: true , unique:true})
     public websiteLink: string;
 
     @Prop({ required: false })
