@@ -30,6 +30,9 @@ import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import useAxios from "../../../api/useAxios";
 import styles from "./UserManagementGridView.module.css";
 import {User} from "../../../redux/userManagementSlice";
+import PermissionDialog from "../../../common/ui/PermissionDialog";
+import { usePermissions } from "../hooks/usePermissions";
+
 const UserManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
@@ -51,6 +54,11 @@ const UserManagementGridView = () => {
 
   const currentUser = useSelector((state: RootState) => state.login.user); // Adjust based on your actual auth slice
   const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
+  const { canEditUser, canDeleteUser } = usePermissions();
+
+  const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState('');
+
 
 
   useEffect(() => {
@@ -81,6 +89,13 @@ const UserManagementGridView = () => {
   };
 
   const handleEditUser = () => {
+    if (selectedUser && !canEditUser(selectedUser)) {
+      setDialogMessage("You are not allowed to edit this user.");
+      setPermissionDialogOpen(true);
+      handleMenuClose();
+      return;
+    }
+  
     if (selectedUser) {
       dispatch(setEditingUser(selectedUser));
       dispatch(openEditUserModal());
@@ -89,6 +104,12 @@ const UserManagementGridView = () => {
   };
 
   const handleDeleteUser = (userId: string) => {
+    if (selectedUser && !canDeleteUser(selectedUser)) {
+      setDialogMessage("You are not allowed to delete this user.");
+      setPermissionDialogOpen(true);
+      handleMenuClose();
+      return;
+    }
     setSelectedUserId(userId);
     dispatch(openDeleteModal(true));
     handleMenuClose();
@@ -196,6 +217,12 @@ const UserManagementGridView = () => {
           }
         }}
       />
+      <PermissionDialog
+        open={permissionDialogOpen}
+        onClose={() => setPermissionDialogOpen(false)}
+       message={dialogMessage}
+      />
+
     </Grid>
   );
 };

@@ -4,7 +4,7 @@ import { AppDispatch, RootState } from "../../redux/store";
 import { setViewMode } from "../../redux/userManagementSlice";
 import { openAddNewUserModal, closeAddNewUserModal, addUser } from "../../redux/AddNewUserSlice";
 import useAxios from "../../api/useAxios";
-
+import { validateEmail } from "./utils/validateEmail";
 export const useUserManagement = () => {
     const dispatch: AppDispatch = useDispatch();
     const viewMode = useSelector((state: RootState) => state.userManagement.viewMode);
@@ -19,11 +19,29 @@ export const useUserManagement = () => {
     const [email, setEmail] = useState("");
     const [roles, setRole] = useState<string[]>([]);
     const [mobileNumber, setMobileNumber] = useState("");
+    const [roleError, setRoleError] = useState(false);
+    const [emailError, setEmailError] = useState(false);
+
+
+
+    
+
+
 
 
       const handleCreateUser = async () => {
-        if (!name || !email || roles.length === 0) {
+        setRoleError(false);
+        setEmailError(false);
+        if (!name || !email || !mobileNumber) {
           alert("Please fill in all required fields.");
+          return;
+        }
+        if (!validateEmail(email)) {
+          setEmailError(true);
+          return;
+        }
+        if (roles.length === 0) {
+          setRoleError(true);
           return;
         }
     
@@ -85,7 +103,11 @@ export const useUserManagement = () => {
         mobileNumber,
         setMobileNumber,
         dropDownRoles,
-        handleCreateUser
+        handleCreateUser,
+        roleError,
+        setRoleError,
+        emailError,
+        setEmailError,
     };
 };
 

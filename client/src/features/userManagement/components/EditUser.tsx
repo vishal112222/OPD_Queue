@@ -9,6 +9,7 @@ import TextInput from "../../../common/ui/TextInput";
 import { updateUsers } from "../../../api/user";
 import useAxios from "../../../api/useAxios";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import { validateEmail } from "../utils/validateEmail";
 const EditUser = () => {
   const dispatch = useDispatch();
   const axiosInstance = useAxios();
@@ -28,6 +29,7 @@ const EditUser = () => {
     mobileNumber: Number(0),
     __v: 0,
   });
+  const [emailError, setEmailError] = useState(false);
 
   useEffect(() => {
     if (editingUser) {
@@ -44,6 +46,10 @@ const EditUser = () => {
     }
   }, [editingUser]);
   const handleUpdateUser = () => {
+    if (!validateEmail(formData.email)) {
+      setEmailError(true);
+      return;
+    }
     console.log("Updating user:", formData);
     updateUsers(axiosInstance, formData, editUserID);
     dispatch(closeEditUserModal());
@@ -89,10 +95,19 @@ const EditUser = () => {
             </Typography>
             <TextInput
               value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
+              onChange={(e) =>{
+                setFormData({ ...formData, email: e.target.value });
+                setEmailError(false);
+              }}
             />
+            {emailError && (
+              <Typography
+               variant="body2"
+               sx={{ color: "#DB1F42", marginTop: "4px" }}
+              >
+              Please enter a valid business email address.
+              </Typography>
+            )}
           </div>
           <div style={{ width: "50%" }}>
             <Typography variant="h4" sx={{ marginTop: 2 }}>
