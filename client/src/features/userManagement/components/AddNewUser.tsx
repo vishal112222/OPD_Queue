@@ -4,19 +4,14 @@ import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "./AddNewUser.module.css";
-import { useAppDispatch } from "../../../redux/store";
 import useUserManagement from "../useUserManagement";
 import {
   closeAddNewUserModal,
   fetchRoles,
 } from "../../../redux/AddNewUserSlice";
-import useAxios from "../../../api/useAxios";
 import TextInput from "../../../common/ui/TextInput";
 
 const AddNewUser = () => {
-  const dispatch = useAppDispatch();
-  const axiosInstance = useAxios();
-
   const {
     open,
     name,
@@ -29,10 +24,12 @@ const AddNewUser = () => {
     setMobileNumber,
     handleCreateUser,
     dropDownRoles,
+    dispatch,
+    axiosInstance,
     roleError,
-    setRoleError,
     emailError,
     setEmailError,
+    setRoleError,
   } = useUserManagement();
 
   useEffect(() => {
