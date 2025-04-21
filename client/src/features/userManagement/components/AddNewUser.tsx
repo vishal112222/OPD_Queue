@@ -4,25 +4,38 @@ import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "./AddNewUser.module.css";
-import {   useAppDispatch } from "../../../redux/store";
 import useUserManagement from "../useUserManagement";
-import { closeAddNewUserModal, fetchRoles } from "../../../redux/AddNewUserSlice";
-import useAxios from "../../../api/useAxios";
+import {
+  closeAddNewUserModal,
+  fetchRoles,
+} from "../../../redux/AddNewUserSlice";
 import TextInput from "../../../common/ui/TextInput";
 
-
 const AddNewUser = () => {
-  const dispatch = useAppDispatch();
-  const axiosInstance = useAxios();
+  const {
+    open,
+    name,
+    setEmail,
+    email,
+    setName,
+    roles,
+    setRole,
+    mobileNumber,
+    setMobileNumber,
+    handleCreateUser,
+    dropDownRoles,
+    dispatch,
+    axiosInstance,
+    roleError,
+    emailError,
+    setEmailError,
+    setRoleError,
+  } = useUserManagement();
 
-  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,handleCreateUser,dropDownRoles,roleError,setRoleError,emailError,setEmailError} = useUserManagement();
-
- 
   useEffect(() => {
-    dispatch(fetchRoles(axiosInstance)); 
+    dispatch(fetchRoles(axiosInstance));
   }, [dispatch]);
 
- 
   return (
     <div className={styles.mainContainer}>
       <Dialog
@@ -47,9 +60,7 @@ const AddNewUser = () => {
           </Typography>
           <TextInput value={name} onChange={(e) => setName(e.target.value)} />
 
-          <div className={styles.inputEmailAndPhoneContainer}
-            
-          >
+          <div className={styles.inputEmailAndPhoneContainer}>
             <div style={{ width: "50%" }}>
               <Typography variant="h4" sx={{ marginTop: 2 }}>
                 User Email <span style={{ color: "red" }}>*</span>
@@ -60,14 +71,13 @@ const AddNewUser = () => {
                   setEmail(e.target.value);
                   setEmailError(false);
                 }}
-                
               />
               {emailError && (
                 <Typography
-                variant="body2"
-                sx={{ color: "#DB1F42", marginTop: "4px" }}
+                  variant="body2"
+                  sx={{ color: "#DB1F42", marginTop: "4px" }}
                 >
-                Please enter a valid business email address.
+                  Please enter a valid business email address.
                 </Typography>
               )}
             </div>
@@ -94,15 +104,21 @@ const AddNewUser = () => {
                   : [e.target.value];
 
                 setRole(selectedValues);
-                if (selectedValues.length > 0){
+                if (selectedValues.length > 0) {
                   setRoleError(false);
                 }
               }}
               className={styles.selectRoleDropdown}
-             
             />
             {roleError && (
-              <Typography variant="body2" sx={{ color: "#DB1F42", marginTop: "-10px", marginBottom: "10px" }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "#DB1F42",
+                  marginTop: "-10px",
+                  marginBottom: "10px",
+                }}
+              >
                 Please select at least one role.
               </Typography>
             )}

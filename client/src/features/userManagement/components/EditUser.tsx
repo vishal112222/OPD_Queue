@@ -1,35 +1,26 @@
-import { useState, useEffect } from "react";
-import { Dialog, DialogContent, Typography, IconButton ,Box} from "@mui/material";
+import { useEffect } from "react";
+import { Dialog, DialogContent, Typography, IconButton } from "@mui/material";
+import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../../redux/store";
 import { closeEditUserModal } from "../../../redux/EditUserSlice";
 import TextInput from "../../../common/ui/TextInput";
-import { updateUsers } from "../../../api/user";
-import useAxios from "../../../api/useAxios";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
-import { validateEmail } from "../utils/validateEmail";
+import useUserManagement from "../useUserManagement";
 const EditUser = () => {
-  const dispatch = useDispatch();
-  const axiosInstance = useAxios();
-  const open = useSelector(
-    (state: RootState) => state.editUser.isEditUserModalOpen
-  );
-  const editingUser = useSelector(
-    (state: RootState) => state.userManagement.editingUser
-  );
-  const [editUserID, setEditUserID] = useState<string>("");
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    roles: [""],
-    status: "",
-    countryCode: 1,
-    mobileNumber: Number(0),
-    __v: 0,
-  });
-  const [emailError, setEmailError] = useState(false);
+  const {
+    setEditUserID,
+    formData,
+    setFormData,
+    dispatch,
+    editingUser,
+    dropDownRoles,
+    editOpen,
+    handleUpdateUser,
+    setEmailError,
+    emailError,
+  } = useUserManagement();
+
+
 
   useEffect(() => {
     if (editingUser) {
@@ -45,19 +36,11 @@ const EditUser = () => {
       setEditUserID(editingUser.id);
     }
   }, [editingUser]);
-  const handleUpdateUser = () => {
-    if (!validateEmail(formData.email)) {
-      setEmailError(true);
-      return;
-    }
-    console.log("Updating user:", formData);
-    updateUsers(axiosInstance, formData, editUserID);
-    dispatch(closeEditUserModal());
-  };
 
+ 
   return (
     <Dialog
-      open={open}
+      open={editOpen}
       fullWidth
       maxWidth="md"
       sx={{ "& .MuiDialog-paper": { borderRadius: "20px" } }}
@@ -132,42 +115,24 @@ const EditUser = () => {
             marginBottom: "20px",
           }}
         >
-        <Box display="flex"  mt={3} mb={4}>
-          <Box 
-            sx={{
-              border: '1px solid #DB1F42',
-              borderRadius: '25px',
-              padding: '10px 15px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              width: '230px',
-              color: '#DB1F42',
-              marginRight: '190px',
-            }}
-          >
-            <Typography>Role: {formData.roles}</Typography>
-            <KeyboardArrowUpIcon fontSize="small" sx={{ color: '#DB1F42' }} />
-            
-          </Box>
-          
-          <Box 
-            sx={{
-              border: '1px solid #DB1F42',
-              borderRadius: '25px',
-              padding: '10px 15px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              width: '230px',
-              color: '#DB1F42'
-            }}
-          >
-            <Typography>Status: {formData.status}</Typography>
-            <KeyboardArrowUpIcon fontSize="small" sx={{ color: '#DB1F42' }} />
-            
-          </Box>
-        </Box>
+          <SelectDropdown
+            isMultiple={true}
+            options={dropDownRoles}
+            title="Role"
+            value={formData.roles}
+            onChange={(e) =>
+              setFormData({ ...formData, roles: e.target.value })
+            }
+          />
+          <SelectDropdown
+            isMultiple={false}
+            options={["Active", "Inactive"]}
+            title="Status"
+            value={formData.status}
+            onChange={(e) =>
+              setFormData({ ...formData, status: e.target.value })
+            }
+          />
         </div>
 
         <PrimaryButton onClick={handleUpdateUser}>Update</PrimaryButton>
