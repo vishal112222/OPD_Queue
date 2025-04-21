@@ -1,46 +1,119 @@
 import {
-  Grid,
-  Card,
-  Typography,
-  IconButton,
-  CardActions,
-  Box,
-  Menu,
-  MenuItem,
-  CircularProgress,
-  Divider,
+    Grid,
+    Card,
+    Typography,
+    IconButton,
+    CardActions,
+    Box,
+    Menu,
+    MenuItem,
+    CircularProgress,
+    Divider,
 } from "@mui/material";
-import { MoreVert as Edit, Delete, MoreHoriz } from "@mui/icons-material";
-import { useEffect } from "react";
+import { MoreVert as  Edit, Delete, MoreHoriz } from "@mui/icons-material";
+import { RootState, AppDispatch } from "../../../redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import { useState, useEffect } from "react";
 import {
-
+  setEditingUser,
+  // deleteUser,
   fetchUsers,
+  deleteUser,
 } from "../../../redux/userManagementSlice";
+import { openEditUserModal } from "../../../redux/EditUserSlice";
 import DeleteUserModal from "./DeleteUserModal";
-
+import {
+  closeDeleteModal,
+  openDeleteModal,
+} from "../../../redux/DeleteUserModalSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
+import useAxios from "../../../api/useAxios";
 import styles from "./UserManagementGridView.module.css";
+import {User} from "../../../redux/userManagementSlice";
+import PermissionDialog from "../../../common/ui/PermissionDialog";
+import { usePermissions } from "../hooks/usePermissions";
 
 const UserManagementGridView = () => {
-  const { dispatch,
-    loading,
-    error,
-    axiosInstance,
-    handleMenuClose,
-    handleMenuOpen,
-    anchorEl,
-    selectedUserId,
-    selectedUser,
-    paginatedData,
-    handleEditUser,
-    handleDeleteUser,
-    isDeleteModalOpen,
-    handleCloseDeleteModal,
-  } = useUserManagementTable()
+  const dispatch = useDispatch<AppDispatch>();
+  const axiosInstance = useAxios();
+  const { currentPage, rowsPerPage, users } = useUserManagementTable();
+  const isDeleteModalOpen = useSelector(
+    (state: RootState) => state.userDeleteModal.isDeleteModalOpen
+  );
+  const loading = useSelector(
+    (state: RootState) => state.userManagement.loading
+  );
+  const error = useSelector((state: RootState) => state.userManagement.error);
+  const { search, status } = useSelector(
+    (state: RootState) => state.userManagement
+  );
+
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+
+  const currentUser = useSelector((state: RootState) => state.login.user); // Adjust based on your actual auth slice
+  const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
+  const { canEditUser, canDeleteUser } = usePermissions();
+
+  const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState('');
+
+
 
   useEffect(() => {
     dispatch(fetchUsers(axiosInstance));
   }, [dispatch, axiosInstance]);
+
+  const filteredUsers = users.filter((user) => {
+    const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = status ? user.status === status : true;
+    const canViewUser = isCurrentUserSuperAdmin || !user.roles.includes("SuperAdmin");
+    return matchesSearch && matchesStatus && canViewUser;
+  });
+  
+
+  const paginatedData = filteredUsers.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, user: User) => {
+    setAnchorEl(event.currentTarget);
+    setSelectedUser(user);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setSelectedUser(null);
+  };
+
+  const handleEditUser = () => {
+    if (selectedUser && !canEditUser(selectedUser)) {
+      setDialogMessage("You are not allowed to edit this user.");
+      setPermissionDialogOpen(true);
+      handleMenuClose();
+      return;
+    }
+  
+    if (selectedUser) {
+      dispatch(setEditingUser(selectedUser));
+      dispatch(openEditUserModal());
+    }
+    handleMenuClose();
+  };
+
+  const handleDeleteUser = (userId: string) => {
+    if (selectedUser && !canDeleteUser(selectedUser)) {
+      setDialogMessage("You are not allowed to delete this user.");
+      setPermissionDialogOpen(true);
+      handleMenuClose();
+      return;
+    }
+    setSelectedUserId(userId);
+    dispatch(openDeleteModal(true));
+    handleMenuClose();
+  };
 
   if (loading) {
     return (
@@ -119,22 +192,37 @@ const UserManagementGridView = () => {
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
       >
-        <MenuItem onClick={() => selectedUser && handleEditUser(selectedUser)}>
+        <MenuItem onClick={handleEditUser}>
           <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
         </MenuItem>
-        <MenuItem
-          onClick={() => selectedUser && handleDeleteUser(selectedUser.id || '')}
-        >
-          <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
-        </MenuItem>
+        
+        {selectedUser?.roles.includes("SuperAdmin") ? null : (
+          <MenuItem
+          onClick={() => selectedUser && handleDeleteUser(selectedUser.id)}
+          >
+            <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
+          </MenuItem>
+        )}
+
       </Menu>
 
       <DeleteUserModal
-  open={isDeleteModalOpen}
-  onClose={handleCloseDeleteModal}
-  userId={selectedUserId?.toString() ?? ''}
-  onDelete={handleCloseDeleteModal}
-/>
+        open={isDeleteModalOpen}
+        onClose={() => dispatch(closeDeleteModal())}
+        userId={selectedUserId?.toString() ?? ''}
+        onDelete={() => {
+          if (selectedUserId) {
+            dispatch(deleteUser(selectedUserId));
+            dispatch(closeDeleteModal());
+          }
+        }}
+      />
+      <PermissionDialog
+        open={permissionDialogOpen}
+        onClose={() => setPermissionDialogOpen(false)}
+       message={dialogMessage}
+      />
+
     </Grid>
   );
 };

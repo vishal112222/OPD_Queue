@@ -2,17 +2,16 @@ import styles from "../UserManagement.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import SearchBar from "../../../common/ui/SearchBar";
 import useUserManagement from "../useUserManagement";
+import { useSelector, useDispatch } from "react-redux";
 import { setSearchFilter } from "../../../redux/userManagementSlice";
+import { RootState } from "../../../redux/store";
 import AddNewUser from "./AddNewUser";
 import EditUser from "./EditUser";
 
 const UserManagementHeader = () => {
-
-  const {
-    handleAddNewUserClick,
-    dispatch,
-    search
-  } = useUserManagement();
+  const dispatch = useDispatch();
+  const search = useSelector((state: RootState) => state.userManagement.search);
+  const { handleAddNewUserClick } = useUserManagement();
 
   return (
     <div>
@@ -38,10 +37,10 @@ const UserManagementHeader = () => {
         </div>
       </div>
       <AddNewUser />
-      <EditUser /> {/* Add the modal */}
+    <EditUser /> {/* Add the modal */}
     </div>
 
-
+    
   );
 };
 
