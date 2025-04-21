@@ -7,16 +7,16 @@ import {
 import { ToggleButton, ToggleButtonGroup, Box } from "@mui/material";
 import ListIcon from "@mui/icons-material/List";
 import AppsIcon from "@mui/icons-material/Apps";
-
-import useUserManagement from "../useUserManagement";
+import { useDispatch, useSelector } from "react-redux";
+import { setViewMode } from "../../../redux/userManagementSlice";
+import { RootState } from "../../../redux/store";
 
 const UserFilter = () => {
-  const {
-    viewMode,
-    setViewMode,
-    dispatch,
-    status
-  } = useUserManagement();
+  const dispatch = useDispatch();
+  const { status } = useSelector((state: RootState) => state.userManagement);
+  const viewMode = useSelector(
+    (state: RootState) => state.userManagement.viewMode
+  );
 
   return (
     <Stack
@@ -25,6 +25,14 @@ const UserFilter = () => {
       sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
     >
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+        {/* Role Filter */}
+        {/* <SelectDropdown
+          value={role}
+          onChange={(e) => dispatch(setRoleFilter(e.target.value))}
+          options={["Admin", "User", "Manager"]}
+          title="Role"
+          isMultiple={true}
+        /> */}
 
         {/* Status Filter */}
         <SelectDropdown

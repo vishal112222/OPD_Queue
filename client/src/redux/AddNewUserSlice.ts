@@ -3,7 +3,7 @@ import { AxiosInstance } from "axios";
 import { addUsers, getAllRoles } from "../api/user";
 
 export interface User {
-    id?: string ;
+    // _id: string;
     name: string;
     email: string;
     password?: string;
@@ -11,9 +11,6 @@ export interface User {
     roles: string[];
     countryCode: number;
     mobileNumber: number;
-    status: string | undefined;
-
-    
     __v: number;
 }
 
@@ -41,8 +38,10 @@ interface AddUserResponse{
 export const addUser= createAsyncThunk<AddUserResponse,{ userData: User, axiosInstance: AxiosInstance }>(
     "/user/createuser",
     async ({ userData, axiosInstance }, { rejectWithValue }) => {
+        console.log("Making API request with data:", userData);
         try {
             const response = await addUsers(axiosInstance, userData);
+            console.log("Add User API response:", response.data);
             return response;
         }
         catch (error: unknown) {
@@ -87,16 +86,19 @@ const newUserModalSlice = createSlice({
                 .addCase(addUser.pending, (state) => {
                     state.loading = true;
                     state.error = null;
-                  
+                    console.log("Inside the pending state");
                 })
                 .addCase(addUser.fulfilled, (state, action) => {
                     state.loading = false;
                     state.users.push(action.payload.user);
+                    console.log("Inside the fulfilled state");
                 })
                 .addCase(addUser.rejected, (state, action) => {
                     state.loading = false;
                     state.error = action.payload as string;
                     console.error("API Call Failed with error:", action.payload); 
+                    console.log("Error details:", action.error);
+                    console.log("Inside the rejected state");
                 });
 
                 builder
@@ -107,6 +109,7 @@ const newUserModalSlice = createSlice({
                 .addCase(fetchRoles.fulfilled, (state, action) => {
                   state.loading = false;
                   state.dropdownRoles = action.payload;
+                  console.log("action.payload",action.payload);
                 })
                 .addCase(fetchRoles.rejected, (state, action) => {
                   state.loading = false;
@@ -115,5 +118,5 @@ const newUserModalSlice = createSlice({
         },
 });
 
-export const { toggleAddUserModal, closeAddNewUserModal,openAddNewUserModal,   } = newUserModalSlice.actions;
+export const { toggleAddUserModal, openAddNewUserModal, closeAddNewUserModal } = newUserModalSlice.actions;
 export default newUserModalSlice.reducer;
