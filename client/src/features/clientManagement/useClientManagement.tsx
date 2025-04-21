@@ -9,6 +9,7 @@ import {fetchClients, setViewMode } from "../../redux/clientManagementSlice";
 import useAxios from "../../api/useAxios";
 import { AppDispatch } from "../../redux/store";
 import { addClients, updateClient } from "../../api/client";
+import useClientManagementTable from "./hooks/useClientManagementTable";
 const useClientManagement = () => {
   const dispatch: AppDispatch = useDispatch();
   const viewMode = useSelector(
@@ -17,6 +18,7 @@ const useClientManagement = () => {
    const editingClient = useSelector((state: RootState) => state.clientmodal.editingClient);
   const isEditMode = useSelector((state: RootState) => state.clientmodal.isEditMode);
   const clientId = useSelector((state: RootState) => state.clientmodal.clientId);
+  const {showSnackbar} = useClientManagementTable();
 
  
   const [open, setOpen] = useState(false);
@@ -87,13 +89,16 @@ const useClientManagement = () => {
     if(isEditMode){
       if (clientId) {
         updateClient(axiosInstance, clientId, clientData);
+        showSnackbar("Client updated successfully", "success");
         console.log("clientData", clientData);
       } else {
         console.error("Client ID is undefined. Cannot update client.");
+        showSnackbar("Client ID is undefined. Cannot update client.", "error");
       }
       
     }else{
       addClients(axiosInstance, clientData);
+      showSnackbar("New Client Added Successfully", "success");
     }
     dispatch(fetchClients(axiosInstance));
     setClientName("");

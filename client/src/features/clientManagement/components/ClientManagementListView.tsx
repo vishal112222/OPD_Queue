@@ -7,6 +7,7 @@ import useClientManagement from "../hooks/useClientManagementTable";
 import DeleteClientModal from "./DeleteClientModal";
 import style from "../styles/ClientManagement.module.css";
 import { Client } from "../../../redux/clientManagementSlice";
+import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
 
 const ClientManagementListView: React.FC = () => {
   const {
@@ -23,7 +24,9 @@ const ClientManagementListView: React.FC = () => {
     handlePageChange,
     isDeleteModalOpen,
     selectedClientId,
-    loadClients
+    loadClients,
+    snackbar,
+    handleSnackbarClose
   } = useClientManagement();
 
   useEffect(() => {
@@ -123,6 +126,12 @@ const ClientManagementListView: React.FC = () => {
         onClose={handleCloseDeleteModal}
         clientId={selectedClientId ?? ""}
         onDelete={handleCloseDeleteModal}
+      />
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleSnackbarClose}
       />
     </div>
   );

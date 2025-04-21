@@ -30,6 +30,21 @@ export const useClientManagementTable = () => {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
 
+  type SnackbarSeverity = "success" | "error" | "info" | "warning";
+
+  // Snackbar state
+  interface SnackbarState {
+    open: boolean;
+    message: string;
+    severity: SnackbarSeverity;
+  }
+
+  const [snackbar, setSnackbar] = useState<SnackbarState>({
+    open: false,
+    message: "",
+    severity: "info"
+  });
+
   // Filter clients based on search and status
   const filteredClientData = clients.filter((client) => {
     const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
@@ -58,11 +73,24 @@ export const useClientManagementTable = () => {
     setSelectedClient(null);
   };
 
+    // Snackbar handlers
+    const handleSnackbarClose = () => {
+      setSnackbar({ ...snackbar, open: false });
+    };
+  
+    const showSnackbar = (message: string, severity: SnackbarSeverity = "info") => {
+      setSnackbar({
+        open: true,
+        message,
+        severity
+      });
+    };
+
   // Edit and delete handlers
   const handleEditClient = (client: Client) => {
     dispatch(openEditClientModal(client));
     dispatch(setClientId(client.clientId || ""));
-    handleMenuClose(); 
+    handleMenuClose();
   };
 
   const handleDeleteClient = (clientId: string) => {
@@ -111,6 +139,11 @@ export const useClientManagementTable = () => {
     status,
     dispatch,
     axiosInstance,
+
+      // Snackbar
+      snackbar,
+      handleSnackbarClose,
+      showSnackbar,
     
     // Actions
     handleEditClient,
