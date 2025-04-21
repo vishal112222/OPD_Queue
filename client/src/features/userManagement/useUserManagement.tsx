@@ -2,41 +2,70 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { setViewMode } from "../../redux/userManagementSlice";
-import { openAddNewUserModal, closeAddNewUserModal, addUser } from "../../redux/AddNewUserSlice";
+import {
+  openAddNewUserModal,
+  closeAddNewUserModal,
+  addUser,
+} from "../../redux/AddNewUserSlice";
 import useAxios from "../../api/useAxios";
 import { deleteUsers, updateUsers } from "../../api/user";
 import { closeEditUserModal } from "../../redux/EditUserSlice";
 
+import { validateEmail } from "./utils/validateEmail";
 export const useUserManagement = () => {
   const dispatch: AppDispatch = useDispatch();
-  const viewMode = useSelector((state: RootState) => state.userManagement.viewMode);
+  const viewMode = useSelector(
+    (state: RootState) => state.userManagement.viewMode
+  );
   const users = useSelector((state: RootState) => state.userManagement.users);
-  const search = useSelector((state: RootState) => state.userManagement.search);
-  const { status } = useSelector((state: RootState) => state.userManagement);
-
   const axiosInstance = useAxios();
   const open = useSelector(
     (state: RootState) => state.usermodal.isAddUserModalOpen
   );
-  const dropDownRoles = useSelector((state: RootState) => state.usermodal.dropdownRoles);
+  const dropDownRoles = useSelector(
+    (state: RootState) => state.usermodal.dropdownRoles
+  );
+  const editOpen = useSelector(
+    (state: RootState) => state.editUser.isEditUserModalOpen
+  );
+  const editingUser = useSelector(
+    (state: RootState) => state.userManagement.editingUser
+  );
 
-   const editOpen = useSelector(
-     (state: RootState) => state.editUser.isEditUserModalOpen
-   );
-   const editingUser = useSelector(
-     (state: RootState) => state.userManagement.editingUser
-   );
- 
+  const search = useSelector((state: RootState) => state.userManagement.search);
+  const { status } = useSelector((state: RootState) => state.userManagement);
+  const [editUserID, setEditUserID] = useState<string>("");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    roles: [""],
+    status: "",
+    countryCode: 1,
+    mobileNumber: Number(0),
+    __v: 0,
+  });
+
+  // const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [roles, setRole] = useState<string[]>([]);
   const [mobileNumber, setMobileNumber] = useState("");
-
-
+  const [roleError, setRoleError] = useState(false);
+  const [emailError, setEmailError] = useState(false);
 
   const handleCreateUser = async () => {
-    if (!name || !email || roles.length === 0) {
+    setRoleError(false);
+    setEmailError(false);
+    if (!name || !email || !mobileNumber) {
       alert("Please fill in all required fields.");
+      return;
+    }
+    if (!validateEmail(email)) {
+      setEmailError(true);
+      return;
+    }
+    if (roles.length === 0) {
+      setRoleError(true);
       return;
     }
 
@@ -46,8 +75,8 @@ export const useUserManagement = () => {
       password: "Test@123",
       roles,
       name,
-      status,
       countryCode: 91,
+      status,
       mobileNumber: Number(mobileNumber),
       __v: 0,
     };
@@ -65,7 +94,6 @@ export const useUserManagement = () => {
     }
   };
 
-
   const handleAddNewUserClick = () => {
     dispatch(openAddNewUserModal());
   };
@@ -74,28 +102,17 @@ export const useUserManagement = () => {
     dispatch(closeAddNewUserModal());
   };
 
-  const handleViewChange = (
-    newViewMode: "list" | "grid" | null
-  ) => {
+  const handleViewChange = (newViewMode: "list" | "grid" | null) => {
     if (newViewMode) {
       dispatch(setViewMode(newViewMode));
-   
     }
   };
 
-  const [editUserID, setEditUserID] = useState<string>("");
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    roles: [""],
-    status: "",
-    countryCode: 1,
-    mobileNumber: Number(0),
-    __v: 0,
-  });
-
-
-  const handleDeleteUser = async (userId: string, onDelete: (id: string) => void, onClose: () => void) => {
+  const handleDeleteUser = async (
+    userId: string,
+    onDelete: (id: string) => void,
+    onClose: () => void
+  ) => {
     try {
       const res = await deleteUsers(axiosInstance, userId);
       if (res.success) {
@@ -110,11 +127,14 @@ export const useUserManagement = () => {
   };
 
   const handleUpdateUser = () => {
+    if (!validateEmail(formData.email)) {
+      setEmailError(true);
+      return;
+    }
+    console.log("Updating user:", formData);
     updateUsers(axiosInstance, formData, editUserID);
     dispatch(closeEditUserModal());
   };
-
-
 
   return {
     open,
@@ -135,9 +155,9 @@ export const useUserManagement = () => {
     dropDownRoles,
     handleCreateUser,
     dispatch,
-    editUserID, 
+    editUserID,
     setEditUserID,
-    formData, 
+    formData,
     setFormData,
     search,
     status,
@@ -146,6 +166,10 @@ export const useUserManagement = () => {
     editOpen,
     handleDeleteUser,
     handleUpdateUser,
+    roleError,
+    emailError,
+    setEmailError,
+    setRoleError,
   };
 };
 

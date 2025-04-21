@@ -24,7 +24,6 @@ const UserManagementListView = () => {
     handleDeleteUser, 
     isDeleteModalOpen,
     handleCloseDeleteModal,
-    
   } = useUserManagementTable();
 
   useEffect(() => {
@@ -70,7 +69,7 @@ const UserManagementListView = () => {
             {/* if the role is SuperAdmin, do not show the delete button */}
             {!row.roles.includes("SuperAdmin") && (
             <IconButton 
-              onClick={() => { handleDeleteUser(row.id,row); }}
+              onClick={() => { handleDeleteUser(row.id); }}
             >
             <Delete fontSize="small" />
             </IconButton>

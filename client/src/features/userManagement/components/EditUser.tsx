@@ -16,7 +16,11 @@ const EditUser = () => {
     dropDownRoles,
     editOpen,
     handleUpdateUser,
+    setEmailError,
+    emailError,
   } = useUserManagement();
+
+
 
   useEffect(() => {
     if (editingUser) {
