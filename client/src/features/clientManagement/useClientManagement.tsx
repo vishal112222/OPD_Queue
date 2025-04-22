@@ -149,10 +149,16 @@ const useClientManagement = () => {
       handleClose();
     } catch (error) {
       console.error("Error creating/updating client:", error);
-      showSnackbarMessage(
-        "Error processing client data. Please try again.",
-        "error"
-      );
+      if ((error as { status?: number }).status === 409) {
+        showSnackbarMessage("Duplicate record found.", "error");
+      }else{
+
+        showSnackbarMessage(
+          "Error processing client data. Please try again.",
+          "error"
+        );
+      }
+
     }
   };
 
