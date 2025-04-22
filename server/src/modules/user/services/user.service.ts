@@ -61,7 +61,7 @@ export class UserService extends BaseService implements UserServiceInterface {
 
   async updateUser(id: string,userData: updateUserDto): Promise<{message:string,user:UserDTO}> {
 
-    const getRolesIDs: RoleDTO[] = await this.roleService.findRoleNameById(userData.roles)
+    const getRolesIDs: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
     userData.roles =  getRolesIDs.map(role => role.id);
     const response =  await this.userDAO.update(id, userData);
     const getRoles: RoleDTO[] = await this.roleService.findRoleNameById(response.roles)

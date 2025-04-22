@@ -149,11 +149,13 @@ export class AuthService extends BaseService {
   
     const filter = {
       roles: { $in: roleIds },
-      tenant: tenant.id
+      tenantId: tenant.id
     };
 
     const superadminData = await this.userService.getUserWithouthTenant(filter);
-    superadminData.status = UserStatus.Active
+    superadminData.status = UserStatus.Active;
+    superadminData.roles = [UserRole.SuperAdmin];
+
     await this.userService.updateUser(superadminData.id,superadminData);
     
     if(responseOtp)
