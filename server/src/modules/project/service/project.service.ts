@@ -68,7 +68,7 @@ export class ProjectService extends BaseService {
       const data: updateClientDTO = {
         auditEntity: {
         pocEmail: projectData.auditEntity.pocEmail,
-        pocName: projectData.auditEntity.assessedWebsiteLink,
+        pocName: projectData.auditEntity.pocName,
         pocPhoneNumber: projectData.auditEntity.pocPhoneNumber,
         assessedEntityname: projectData.auditEntity.assessedEntityname,
         assessedDba: projectData.auditEntity.assessedDba,
@@ -247,10 +247,8 @@ export class ProjectService extends BaseService {
   }
 
   async getQSAProjects(qsaId:string){
-    const filter = { 'QSA.id': qsaId , status: UserStatus.InProgress || UserStatus.Completed };
+    const filter = { 'QSA.id': qsaId ,status: { $in: [UserStatus.Completed, UserStatus.InProgress] } };
     const projects = await this.projectDao.find(filter);
-
-    // Custom sort in JS (if your DB/ORM doesn't support custom status priority sort)
     const sorted = projects.sort((a, b) => {
       // Give priority to InProgress over Completed
       if (a.status === b.status) {
@@ -258,13 +256,20 @@ export class ProjectService extends BaseService {
       }
       return a.status === UserStatus.InProgress ? -1 : 1;
     });
-  
-    return sorted;
+      return sorted;
   }
 
   async getQAProjects(qaId:string){
     const filter = { 'QA.id': qaId ,status: UserStatus.InProgress || UserStatus.Completed };
-   return this.projectDao.find(filter);
+    const projects = await this.projectDao.find(filter);
+    const sorted = projects.sort((a, b) => {
+      // Give priority to InProgress over Completed
+      if (a.status === b.status) {
+        return new Date(b.updateDtTime?.getTime()).getTime() - new Date(a.updateDtTime?.getTime()).getTime(); // Descending updatedAt
+      }
+      return a.status === UserStatus.InProgress ? -1 : 1;
+    });
+      return sorted;
   }
 
 }

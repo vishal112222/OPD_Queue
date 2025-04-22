@@ -6,6 +6,7 @@ import {
   updateProjectAsync,
 } from "../../../redux/createNewProjectSlice";
 import useAxios from "../../../api/useAxios";
+import { addUsers } from "../../../api/user";
 
 
 export const useCreateNewProject = () => {
@@ -55,7 +56,22 @@ export const useCreateNewProject = () => {
         axiosInstance,
       })
     );
-
+    if (Project.auditEntity && Project.auditEntity.pocEmail && Project.auditEntity.pocName && Project.auditEntity.pocPhoneNumber) {
+      const createPocUserdata = {
+        email: Project.auditEntity.pocEmail,
+        username: Project.auditEntity.pocEmail,
+        name: Project.auditEntity.pocName,
+        countryCode: 91,
+        mobileNumber:Number(Project.auditEntity.pocPhoneNumber),
+        password: "Test@123",
+        roles: ["AEPoC"],
+        __v: 0
+      }
+      await addUsers(axiosInstance, createPocUserdata);
+    } else {
+      console.error('Invalid project data');
+    }
+    console.log("This is the resultAction", Project);
     if (updateProjectAsync.fulfilled.match(resultAction)) {
       navigate("/landing/project-management");
     }
