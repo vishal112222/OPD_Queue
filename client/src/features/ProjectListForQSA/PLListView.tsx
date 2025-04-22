@@ -8,6 +8,7 @@ import useAxios from "../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { fetchProjectById } from "../../redux/projectManagementSlice";
+import { setSelectedProject } from "../../redux/projectViewSlice";
 
 const PLListView: React.FC = () => {
   const columns = [
@@ -33,13 +34,15 @@ const PLListView: React.FC = () => {
   const axiosInstance = useAxios();
   const { currentPage, totalPages, totalItems, setCurrentPage } = usePLView(10);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const loginUserId = useSelector(
-    (state: RootState) => state.login.user?.id
-  )
-  const projects = useSelector((state: RootState) => state.projectManagement.projects);
+  const loginUserId = useSelector((state: RootState) => state.login.user?.id);
+  const projects = useSelector(
+    (state: RootState) => state.projectManagement.projects
+  );
   console.log("projects:", projects);
-  useEffect(() => {  
-    dispatch(fetchProjectById({ axiosInstance, userId: loginUserId as string }));
+  useEffect(() => {
+    dispatch(
+      fetchProjectById({ axiosInstance, userId: loginUserId as string })
+    );
   }, [dispatch]);
 
   return (
@@ -51,6 +54,10 @@ const PLListView: React.FC = () => {
         selectedRows={selectedRows}
         onRowSelect={setSelectedRows}
         idField="id"
+        getRowLink={(row) => {
+          dispatch(setSelectedProject(row));
+          return "/landing/ProjectView";
+        }}
       />
       <Pagination
         currentPage={currentPage}
