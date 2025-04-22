@@ -10,6 +10,8 @@ import { updateUsers } from "../../../api/user";
 import useAxios from "../../../api/useAxios";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { validateEmail } from "../utils/validateEmail";
+import { validatePhone } from "../utils/validatePhone";
+import styles from "./EditUser.module.css";
 const EditUser = () => {
   const dispatch = useDispatch();
   const axiosInstance = useAxios();
@@ -30,6 +32,8 @@ const EditUser = () => {
     __v: 0,
   });
   const [emailError, setEmailError] = useState(false);
+  const [phoneError, setPhoneError] = useState(false);
+
 
   useEffect(() => {
     if (editingUser) {
@@ -46,10 +50,16 @@ const EditUser = () => {
     }
   }, [editingUser]);
   const handleUpdateUser = () => {
+    let hasError = false;
     if (!validateEmail(formData.email)) {
       setEmailError(true);
-      return;
+      hasError = true;
     }
+    if (!validatePhone(formData.mobileNumber.toString())) {
+      setPhoneError(true);
+      hasError = true;
+    }
+    if (hasError) return;
     console.log("Updating user:", formData);
     updateUsers(axiosInstance, formData, editUserID);
     dispatch(closeEditUserModal());
@@ -103,7 +113,7 @@ const EditUser = () => {
             {emailError && (
               <Typography
                variant="body2"
-               sx={{ color: "#DB1F42", marginTop: "4px" }}
+                className={styles.emailErrorText}
               >
               Please enter a valid business email address.
               </Typography>
@@ -115,13 +125,23 @@ const EditUser = () => {
             </Typography>
             <TextInput
               value={formData.mobileNumber}
-              onChange={(e) =>
+              onChange={(e) =>{
                 setFormData({
                   ...formData,
                   mobileNumber: Number(e.target.value),
-                })
-              }
+                });
+                setPhoneError(false);
+              }}
             />
+            {phoneError && (
+             <Typography
+               variant="body2"
+               className={styles.phoneErrorText}
+              >
+              Please enter a valid 10-digit phone number.
+            </Typography>
+)}
+
           </div>
         </div>
         <div
@@ -132,19 +152,8 @@ const EditUser = () => {
             marginBottom: "20px",
           }}
         >
-        <Box display="flex"  mt={3} mb={4}>
-          <Box 
-            sx={{
-              border: '1px solid #DB1F42',
-              borderRadius: '25px',
-              padding: '10px 15px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              width: '230px',
-              color: '#DB1F42',
-              marginRight: '190px',
-            }}
+        <Box className={styles.roleBoxWrapper}>
+          <Box className={styles.roleBox}
           >
             <Typography>Role: {formData.roles}</Typography>
             <KeyboardArrowUpIcon fontSize="small" sx={{ color: '#DB1F42' }} />
@@ -152,20 +161,10 @@ const EditUser = () => {
           </Box>
           
           <Box 
-            sx={{
-              border: '1px solid #DB1F42',
-              borderRadius: '25px',
-              padding: '10px 15px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              width: '230px',
-              color: '#DB1F42'
-            }}
+            className={styles.statusBox}
           >
             <Typography>Status: {formData.status}</Typography>
             <KeyboardArrowUpIcon fontSize="small" sx={{ color: '#DB1F42' }} />
-            
           </Box>
         </Box>
         </div>

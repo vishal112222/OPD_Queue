@@ -6,7 +6,7 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "./AddNewUser.module.css";
 import {   useAppDispatch } from "../../../redux/store";
 import useUserManagement from "../useUserManagement";
-import { closeAddNewUserModal, fetchRoles } from "../../../redux/AddNewUserSlice";
+import {  fetchRoles } from "../../../redux/AddNewUserSlice";
 import useAxios from "../../../api/useAxios";
 import TextInput from "../../../common/ui/TextInput";
 
@@ -15,7 +15,7 @@ const AddNewUser = () => {
   const dispatch = useAppDispatch();
   const axiosInstance = useAxios();
 
-  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,handleCreateUser,dropDownRoles,roleError,setRoleError,emailError,setEmailError} = useUserManagement();
+  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,handleCreateUser,handleAddNewUserClose,dropDownRoles,roleError,setRoleError,emailError,setEmailError,phoneError,setPhoneError,emailErrorMessage,setEmailErrorMessage} = useUserManagement();
 
  
   useEffect(() => {
@@ -33,7 +33,7 @@ const AddNewUser = () => {
       >
         <IconButton
           aria-label="close"
-          onClick={() => dispatch(closeAddNewUserModal())}
+          onClick={handleAddNewUserClose}
           sx={{ position: "absolute", right: 8, top: 8 }}
         >
           <CloseIcon />
@@ -59,15 +59,16 @@ const AddNewUser = () => {
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setEmailError(false);
+                  setEmailErrorMessage("");
                 }}
                 
               />
               {emailError && (
                 <Typography
                 variant="body2"
-                sx={{ color: "#DB1F42", marginTop: "4px" }}
+                className={styles.emailErrorText}
                 >
-                Please enter a valid business email address.
+                 {emailErrorMessage || "Please enter a valid business email address."}
                 </Typography>
               )}
             </div>
@@ -77,8 +78,20 @@ const AddNewUser = () => {
               </Typography>
               <TextInput
                 value={mobileNumber}
-                onChange={(e) => setMobileNumber(e.target.value)}
+                onChange={(e) =>{
+                  setMobileNumber(e.target.value);
+                  setPhoneError(false);
+                }
+                } 
               />
+              {phoneError && (
+               <Typography
+               variant="body2"
+               className={styles.phoneErrorText}
+              >
+              Please enter a valid 10-digit phone number.
+            </Typography>
+                )}
             </div>
           </div>
 
@@ -102,7 +115,7 @@ const AddNewUser = () => {
              
             />
             {roleError && (
-              <Typography variant="body2" sx={{ color: "#DB1F42", marginTop: "-10px", marginBottom: "10px" }}>
+              <Typography variant="body2" className={styles.roleErrorText}>
                 Please select at least one role.
               </Typography>
             )}

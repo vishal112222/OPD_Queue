@@ -17,4 +17,20 @@
     background-color: #007bff !important; /* Highlight color */
     color: white !important;
     font-weight: bold;
-  }
+}
+
+.roleErrorText {
+    color: #DB1F42;
+    margin-top: -10px;
+    margin-bottom: 10px;
+}
+
+.phoneErrorText {
+    color: #DB1F42;
+    margin-top: 4px;
+}
+
+.emailErrorText {
+    color: #DB1F42;
+    margin-top: 4px;
+}

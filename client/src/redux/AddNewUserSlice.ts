@@ -18,7 +18,7 @@ interface UserManagementState {
     isAddUserModalOpen: boolean;
     users: User[];
     loading: boolean;
-    error: string | null;
+    error: string | { message: string; status?: number } | null;
     dropdownRoles: string[],
 }
 
@@ -35,7 +35,7 @@ interface AddUserResponse{
     user: User;
 }
 
-export const addUser= createAsyncThunk<AddUserResponse,{ userData: User, axiosInstance: AxiosInstance }>(
+export const addUser= createAsyncThunk<AddUserResponse,{ userData: User, axiosInstance: AxiosInstance },{ rejectValue: { message: string; status?: number } }>(
     "/user/createuser",
     async ({ userData, axiosInstance }, { rejectWithValue }) => {
         console.log("Making API request with data:", userData);
@@ -44,12 +44,11 @@ export const addUser= createAsyncThunk<AddUserResponse,{ userData: User, axiosIn
             console.log("Add User API response:", response.data);
             return response;
         }
-        catch (error: unknown) {
-            if (error instanceof Error) {
-                return rejectWithValue(error.message);
-            } else {
-                return rejectWithValue(error as string || "Something went wrong");
-            }
+        catch (error:any) {
+          const message =
+          error?.response?.data?.message || error?.message || "Something went wrong";
+          const status = error?.response?.status;
+          return rejectWithValue({ message, status });
         }
     });
     export const fetchRoles = createAsyncThunk(
@@ -95,8 +94,8 @@ const newUserModalSlice = createSlice({
                 })
                 .addCase(addUser.rejected, (state, action) => {
                     state.loading = false;
-                    state.error = action.payload as string;
-                    console.error("API Call Failed with error:", action.payload); 
+                    state.error = action.payload as { message: string; status?: number };
+                    console.error("API Call Failed with error: ******************", state.error); 
                     console.log("Error details:", action.error);
                     console.log("Inside the rejected state");
                 });
