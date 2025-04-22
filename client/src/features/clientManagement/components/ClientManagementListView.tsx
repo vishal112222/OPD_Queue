@@ -1,13 +1,16 @@
 import React, { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../redux/store";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import { AccountBalance, Delete, Edit } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 import Pagination from "../../../common/ui/Pagination";
-import useClientManagement from "../hooks/useClientManagementTable";
+import useClientManagementTable from "../hooks/useClientManagementTable";
 import DeleteClientModal from "./DeleteClientModal";
 import style from "../styles/ClientManagement.module.css";
 import { Client } from "../../../redux/clientManagementSlice";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
+import useClientManagement from "../useClientManagement";
 
 const ClientManagementListView: React.FC = () => {
   const {
@@ -24,19 +27,24 @@ const ClientManagementListView: React.FC = () => {
     handlePageChange,
     isDeleteModalOpen,
     selectedClientId,
-    loadClients,
-    snackbar,
-    handleSnackbarClose
-  } = useClientManagement();
-
+    loadClients
+  } = useClientManagementTable();
+  
+  // Get handleSnackbarClose from our hook, but get the snackbar state directly from Redux
+  const { handleSnackbarClose } = useClientManagement();
+  
+  // Get snackbar state directly from Redux store
+  const snackbar = useSelector((state: RootState) => state.clientManagement.snackbar);
+  
   useEffect(() => {
     loadClients();
   }, []);
-
+  
   if (loading) return <div>Loading clients...</div>;
   if (error) return <div>Error loading clients: {error}</div>;
-
+  
   const columns = [
+    // ...your columns definition remains the same
     {
       key: "clientName",
       header: "Client Name",
@@ -105,7 +113,7 @@ const ClientManagementListView: React.FC = () => {
       ),
     },
   ];
-
+  
   return (
     <div className={style.listView}>
       <EnhancedTable

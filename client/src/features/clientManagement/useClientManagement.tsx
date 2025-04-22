@@ -5,22 +5,52 @@ import {
   closeAddNewClientModal,
   openAddNewClientModal,
 } from "../../redux/AddNewClientSlice";
-import {fetchClients, setViewMode } from "../../redux/clientManagementSlice";
+import {
+  fetchClients,
+  setViewMode,
+  showSnackbar,
+  closeSnackbar,
+} from "../../redux/clientManagementSlice";
 import useAxios from "../../api/useAxios";
 import { AppDispatch } from "../../redux/store";
 import { addClients, updateClient } from "../../api/client";
-import useClientManagementTable from "./hooks/useClientManagementTable";
+
+// You can still define the type here for convenience
+type SnackbarSeverity = "success" | "error" | "info" | "warning";
+
 const useClientManagement = () => {
   const dispatch: AppDispatch = useDispatch();
   const viewMode = useSelector(
     (state: RootState) => state.clientManagement.viewMode
   );
-   const editingClient = useSelector((state: RootState) => state.clientmodal.editingClient);
-  const isEditMode = useSelector((state: RootState) => state.clientmodal.isEditMode);
-  const clientId = useSelector((state: RootState) => state.clientmodal.clientId);
-  const {showSnackbar} = useClientManagementTable();
+  const editingClient = useSelector(
+    (state: RootState) => state.clientmodal.editingClient
+  );
+  const isEditMode = useSelector(
+    (state: RootState) => state.clientmodal.isEditMode
+  );
+  const clientId = useSelector(
+    (state: RootState) => state.clientmodal.clientId
+  );
 
- 
+  // Get snackbar state from Redux instead of local state
+  const snackbar = useSelector(
+    (state: RootState) => state.clientManagement.snackbar
+  );
+
+  // Update snackbar handlers to use Redux actions
+  const handleSnackbarClose = () => {
+    dispatch(closeSnackbar());
+  };
+
+  const showSnackbarMessage = (
+    message: string,
+    severity: SnackbarSeverity = "info"
+  ) => {
+    dispatch(showSnackbar({ message, severity }));
+    console.log("Snackbar message:", message);
+  };
+
   const [open, setOpen] = useState(false);
   const [clientName, setClientName] = useState("");
   const [businessName, setBusinessName] = useState("");
@@ -61,18 +91,15 @@ const useClientManagement = () => {
 
   const handleAddNewClientClose = () => {
     dispatch(closeAddNewClientModal());
-    
   };
 
-  const handleViewChange = (
-    newViewMode: "list" | "grid" | null
-  ) => {
+  const handleViewChange = (newViewMode: "list" | "grid" | null) => {
     if (newViewMode) {
       dispatch(setViewMode(newViewMode));
     }
   };
 
-  const handleCreateClient = () => {
+  const handleCreateClient = async () => {
     const clientData = {
       clientName,
       businessName,
@@ -86,33 +113,47 @@ const useClientManagement = () => {
       pocContactNumber,
       pocEmailId,
     };
-    if(isEditMode){
-      if (clientId) {
-        updateClient(axiosInstance, clientId, clientData);
-        showSnackbar("Client updated successfully", "success");
-        console.log("clientData", clientData);
+
+    try {
+      if (isEditMode) {
+        if (clientId) {
+          await updateClient(axiosInstance, clientId, clientData);
+          showSnackbarMessage("Client updated successfully", "success");
+        } else {
+          console.error("Client ID is undefined. Cannot update client.");
+          showSnackbarMessage(
+            "Client ID is undefined. Cannot update client.",
+            "error"
+          );
+          return;
+        }
       } else {
-        console.error("Client ID is undefined. Cannot update client.");
-        showSnackbar("Client ID is undefined. Cannot update client.", "error");
+        await addClients(axiosInstance, clientData);
+        showSnackbarMessage("New Client Added Successfully", "success");
       }
-      
-    }else{
-      addClients(axiosInstance, clientData);
-      showSnackbar("New Client Added Successfully", "success");
+
+      dispatch(fetchClients(axiosInstance));
+
+      setClientName("");
+      setBusinessName("");
+      setDemography("");
+      setIndustry("");
+      setBusinessEntity("");
+      setEntitySize("");
+      setWebsiteLink("");
+      setCompanyLogo("");
+      setPocName("");
+      setPocContactNumber("");
+      setPocEmailId("");
+
+      handleClose();
+    } catch (error) {
+      console.error("Error creating/updating client:", error);
+      showSnackbarMessage(
+        "Error processing client data. Please try again.",
+        "error"
+      );
     }
-    dispatch(fetchClients(axiosInstance));
-    setClientName("");
-    setBusinessName("");
-    setDemography("");
-    setIndustry("");
-    setBusinessEntity("");
-    setEntitySize("");
-    setWebsiteLink("");
-    setCompanyLogo("");
-    setPocName("");
-    setPocContactNumber("");
-    setPocEmailId("");
-    handleClose();
   };
 
   useEffect(() => {
@@ -162,7 +203,10 @@ const useClientManagement = () => {
     setPocEmailId,
     setBusinessName,
     handleCreateClient,
-    isEditMode
+    isEditMode,
+    snackbar,
+    handleSnackbarClose,
+    showSnackbar: showSnackbarMessage,
   };
 };
 
