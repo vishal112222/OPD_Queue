@@ -16,10 +16,6 @@ const EditClient = () => {
         (state: RootState) => state.editClient.isEditClientModalOpen
     );
 
-    // const editingClient = useSelector(
-    //     (state: RootState) => state.clientManagement.editingClient
-    // );
-
     const [formData, setFormData] = useState({
         id: 0,
         clientName: "",
@@ -44,7 +40,6 @@ const EditClient = () => {
             return;
         }
 
-        // dispatch(editClient(formData));
         dispatch(closeEditClientModal());
     };
 

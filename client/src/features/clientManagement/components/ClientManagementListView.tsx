@@ -1,61 +1,50 @@
 import React, { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../redux/store";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import { AccountBalance, Delete, Edit } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
-import {
-  fetchClients,
-  setCurrentPage
-} from "../../../redux/clientManagementSlice";
-import { openEditClientModal, setClientId} from "../../../redux/AddNewClientSlice"
-import {
-  closeDeleteModal,
-  openDeleteModal,
-} from "../../../redux/DeleteClientModalSlice";
 import DeleteClientModal from "./DeleteClientModal";
 import style from "../styles/ClientManagement.module.css";
 import { Client } from "../../../redux/clientManagementSlice";
+import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
+import useClientManagement from "../useClientManagement";
 
-const ClientMangementListView: React.FC = () => {
-
+const ClientManagementListView: React.FC = () => {
   const {
+    paginatedData,
     totalPages,
     currentPage,
     rowsPerPage,
+    filteredClientData,
+    loading,
+    error,
+    handleEditClient,
+    handleDeleteClient,
+    handleCloseDeleteModal,
+    handlePageChange,
     isDeleteModalOpen,
     selectedClientId,
-    setSelectedClientId,
-    filteredClientData,
-    paginatedData,
-    axiosInstance,
-    dispatch,
-    loading,error
+    loadClients
   } = useClientManagementTable();
-
+  
+  // Get handleSnackbarClose from our hook, but get the snackbar state directly from Redux
+  const { handleSnackbarClose } = useClientManagement();
+  
+  // Get snackbar state directly from Redux store
+  const snackbar = useSelector((state: RootState) => state.clientManagement.snackbar);
+  
   useEffect(() => {
-    dispatch(fetchClients(axiosInstance));
-  }, [dispatch]);
-
-  if (loading) {
-    return <div>Loading clients...</div>;
-  }
-
-  if (error) {
-    return <div>Error loading clients: {error}</div>;
-  }
-
-  const handleEditClient = (client: Client) => {
-    dispatch(openEditClientModal(client));
-    dispatch(setClientId(client.clientId || ""));
-  };
-
-  const handleDeleteClient = (clientId: string) => {
-    setSelectedClientId(clientId);
-    dispatch(openDeleteModal(true));
-  };
-
+    loadClients();
+  }, []);
+  
+  if (loading) return <div>Loading clients...</div>;
+  if (error) return <div>Error loading clients: {error}</div>;
+  
   const columns = [
+    // ...your columns definition remains the same
     {
       key: "clientName",
       header: "Client Name",
@@ -79,7 +68,9 @@ const ClientMangementListView: React.FC = () => {
       header: "Last updated",
       render: (_: number, row: Client) => (
         <div className={style.name}>
-          {row.updateDtTime ? new Date(row.updateDtTime).toLocaleString() : new Date(row.createDtTime).toLocaleString()}
+          {row.updateDtTime
+            ? new Date(row.updateDtTime).toLocaleString()
+            : new Date(row.createDtTime).toLocaleString()}
         </div>
       ),
     },
@@ -96,7 +87,9 @@ const ClientMangementListView: React.FC = () => {
       render: (_: number, row: Client) => (
         <div
           className={
-            row.status === "inActive" ? style.inactiveStatus : style.activeStatus
+            row.status === "inActive"
+              ? style.inactiveStatus
+              : style.activeStatus
           }
         >
           {row.status === "inActive" ? "Inactive" : "Active"}
@@ -120,7 +113,7 @@ const ClientMangementListView: React.FC = () => {
       ),
     },
   ];
-
+  
   return (
     <div className={style.listView}>
       <EnhancedTable
@@ -134,20 +127,22 @@ const ClientMangementListView: React.FC = () => {
         totalPages={totalPages}
         pageSize={rowsPerPage}
         totalItems={filteredClientData.length}
-        onPageChange={(page) => dispatch(setCurrentPage(page))}
+        onPageChange={handlePageChange}
       />
       <DeleteClientModal
         open={isDeleteModalOpen}
-        onClose={() => dispatch(closeDeleteModal())}
+        onClose={handleCloseDeleteModal}
         clientId={selectedClientId ?? ""}
-        onDelete={() => {
-          if (selectedClientId) {
-            dispatch(closeDeleteModal());
-          }
-        }}
+        onDelete={handleCloseDeleteModal}
+      />
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleSnackbarClose}
       />
     </div>
   );
 };
 
-export default ClientMangementListView;
+export default ClientManagementListView;

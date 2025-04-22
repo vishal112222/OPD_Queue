@@ -24,7 +24,6 @@ export interface DeviceOption {
 }
 
 export const useDeviceIdentification = () => {
-  // Redux selectors
   const activeTab = useSelector(selectActiveTab);
   const searchTerm = useSelector(selectSearchTerm);
   const isModalOpen = useSelector(selectIsModalOpen);
@@ -78,6 +77,13 @@ export const useDeviceIdentification = () => {
     } catch (error) {
       console.error("Error occurred while adding device", error);
     }
+
+    setDeviceRefName("");
+    setdeviceType("");
+    setQuestionnaire(undefined);
+    setDepartment("");
+    setPrimaryAEStakeholder([]);
+    setIpAddress("");
   };
 
   const deleteDevice = (deviceRefName: string) => {
@@ -132,12 +138,6 @@ export const useDeviceIdentification = () => {
 
   useEffect(() => {
     setDevices(projectDevices);
-    setDeviceRefName("");
-    setdeviceType("");
-    setPrimaryAEStakeholder([]);
-    setDepartment("");
-    setIpAddress("");
-    setQuestionnaire(undefined);
   }, [projectDevices]);
 
   const handleDeviceCategoryChange = (selected: string) => {
@@ -197,6 +197,6 @@ export const useDeviceIdentification = () => {
     setDeviceOptions,
     handleDeviceCategoryChange,
     questionnaireOptions,
-    questionnaires
+    questionnaires,
   };
 };
