@@ -5,6 +5,9 @@ import { Modal } from "@mui/material";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { deleteClients } from "../../../api/client";
 import useAxios from "../../../api/useAxios";
+import { useAppDispatch } from "../../../redux/store";
+import { fetchClients } from "../../../redux/clientManagementSlice";
+import useClientManagement from "../useClientManagement";
 
 interface DeleteClientModalProps {
   open: boolean;
@@ -13,19 +16,33 @@ interface DeleteClientModalProps {
   onDelete: (clientId: number) => void;
 }
 
+
+
 function DeleteClientModal({
   open,
   onClose,
   clientId,
 }: DeleteClientModalProps) {
   const axiosInstance = useAxios();
-  const handleDelete = () => {
+  const dispatch = useAppDispatch();
+  const { showSnackbar } = useClientManagement();
+  const handleDelete = async () => {
     console.log("This is the clientId: ", clientId);
     if (clientId !== null) {
-      deleteClients(axiosInstance,clientId)
-      onClose();
+      try {
+        await deleteClients(axiosInstance, clientId); 
+        await dispatch(fetchClients(axiosInstance)); 
+        showSnackbar("Client deleted successfully", "success");
+        onClose(); 
+        
+      } catch (error) {
+        console.error("Error deleting client:", error);
+        showSnackbar("Error deleting client");
+      }
     }
   };
+ // Assuming you have this function in your hook
+  
   
   return (
     <div>
