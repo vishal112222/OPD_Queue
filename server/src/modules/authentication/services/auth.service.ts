@@ -148,7 +148,8 @@ export class AuthService extends BaseService {
     const roleIds = roleID.map(role => role.id);
   
     const filter = {
-      roles: { $in: roleIds }
+      roles: { $in: roleIds },
+      tenant: tenant.id
     };
 
     const superadminData = await this.userService.getUserWithouthTenant(filter);
