@@ -4,11 +4,12 @@ import { LoggerService } from 'src/core/logger';
 import { OutboxService, ProcessorStatus } from 'src/core/outbox';
 import { OutboxMessageDAO } from 'src/core/outbox/daos/outbox-message.dao';
 import { NotificationChannel } from '../model/notification-delivery.schema';
-import { NotificationPriority, NotificationStatus, NotificationType } from '../model/notification.schema';
+import { NotificationPriority, NotificationType } from '../model/notification.schema';
 import { UserContext } from 'src/core/contexts/user.context';
 import { NotificationService } from '../services/notification.service';
 import { TemplateService } from '../services/template.service';
 import { PreferenceService } from '../services/preference.service';
+import { TenantContext } from 'src/core/contexts/tenant.context';
 @Processor('notification-processor')
 export class NotificationProcessor {
  
@@ -20,14 +21,7 @@ export class NotificationProcessor {
     private readonly notificationService: NotificationService,
      private readonly templateService: TemplateService,
      private readonly preferenceService: PreferenceService
-  ) { console.log("Working please check now ")}
-
-  @OnQueueActive()
-  onActive(job: Job) {
-    console.log(
-      `Processing job ${job.id} of type ${job.name} with data ${job.data}...`,
-    );
-  }
+  ) { }
   
   @Process('process')
   async processNotification(job: Job<{ messageId: string, processorType: string, eventType: string }>): Promise<any> {
@@ -41,10 +35,10 @@ export class NotificationProcessor {
       if (!message) {
         throw new Error(`Message not found: ${messageId}`);
       }
-      
+
       // Set up context from the original message
       await this.setupUserContext(message);
-      
+
       // Get recipient info from the event data
       const eventData = message.payload;
       const userId = eventData.userId;
@@ -52,74 +46,109 @@ export class NotificationProcessor {
       
       // Map domain event type to notification type
       const notificationType = this.mapEventTypeToNotificationType(eventType);
-      
+
       // Get category for this notification type
       const categoryCode = this.getCategoryForNotificationType(notificationType);
-      
       // Get user's preferences for this notification type
-      const preferences = await this.preferenceService.getUserPreferenceForType(
-        userId,
-        notificationType,
-        tenantId
-      );
-      
+      // const preferences = await this.preferenceService.getUserPreferenceForType(
+      //   userId,
+      //   notificationType,
+      //   tenantId
+      // );
+      //console.log("checking value for this one ",preferences.enabled)
       // If notifications are disabled, don't send
-      if (!preferences.enabled) {
-        this.logger.debug(`Notifications disabled for user ${userId} and type ${notificationType}`);
+      // if (!preferences.enabled) {
+      //   this.logger.debug(`Notifications disabled for user ${userId} and type ${notificationType}`);
         
-        // Still mark as completed since this was intentionally skipped
+      //   // Still mark as completed since this was intentionally skipped
+      //   await this.outboxService.updateProcessorStatus(
+      //     messageId,
+      //     processorType,
+      //     ProcessorStatus.COMPLETED,
+      //     { completedAt: new Date() }
+      //   );
+        
+      //   return { success: true, skipped: true, reason: 'notifications_disabled' };
+      // }
+     
+      // Process templates to get notification content
+      
+      
+      
+      // // Use in-app template for fallback title/content if not provided
+      // const inAppTemplate = renderedTemplates[NotificationChannel.IN_APP];
+      // const title = inAppTemplate?.title || this.generateTitleFromEvent(eventType, eventData);
+      // const content = inAppTemplate?.content || JSON.stringify(eventData);
+      
+      // // Create notification record
+      // const notification = await this.notificationService.createNotification({
+      //   tenantId,
+      //   type: notificationType,
+      //   categoryCode,
+      //   userId,
+      //   title,
+      //   content,
+      //   priority: this.getPriorityFromEvent(eventType, eventData),
+      //   data: eventData,
+      //   // status: NotificationStatus.PENDING,
+      //   correlationId: message.correlationId,
+      //   auditId: eventData.auditId,
+      //   documentId: eventData.documentId,
+      //   findingId: eventData.findingId,
+      //   taskId: eventData.taskId
+      // });
+      
+      // // Determine delivery approach (immediate or digest) based on preferences
+      //await this.notificationService.processDeliveryStrategy(notification, preferences, renderedTemplates);
+      
+      // // Mark processor as completed
+
+      // Will Be Removed only for testing purpose
+
+      return await TenantContext.getInstance()
+      .run(tenantId, async () => {
+        // You now have access to tenantId contextually
+        await this.setupUserContext(message);
+  
+        const notificationType = this.mapEventTypeToNotificationType(eventType);
+        const categoryCode = this.getCategoryForNotificationType(notificationType);
+        const renderedTemplates = await this.templateService.getTemplate(
+          notificationType,
+          NotificationChannel.EMAIL,
+          tenantId
+        );
+        console.log("renderedTemplates.EMAIL.:", renderedTemplates);
+  
+        const dummyEmailData = {
+          to: ["kartik.bhargava@bigsteptech.com"],
+          subject: renderedTemplates.subject,
+          body: renderedTemplates.contentTemplate,
+          options: { },
+          priority: 1,
+          correlationId: "12345-abcde",
+        };
+  
+        await this.outboxService.addEmailMessageWithoutTenant(
+          dummyEmailData.to,
+          dummyEmailData.subject,
+          dummyEmailData.body,
+          dummyEmailData.options,
+          dummyEmailData.priority,
+          dummyEmailData.correlationId,
+          tenantId,
+          userId 
+        );
+  
         await this.outboxService.updateProcessorStatus(
           messageId,
           processorType,
           ProcessorStatus.COMPLETED,
           { completedAt: new Date() }
         );
-        
-        return { success: true, skipped: true, reason: 'notifications_disabled' };
-      }
-      
-      // Process templates to get notification content
-      const renderedTemplates = await this.templateService.processTemplatesForNotification(
-        notificationType,
-        eventData,
-        tenantId
-      );
-      
-      // Use in-app template for fallback title/content if not provided
-      const inAppTemplate = renderedTemplates[NotificationChannel.IN_APP];
-      const title = inAppTemplate?.title || this.generateTitleFromEvent(eventType, eventData);
-      const content = inAppTemplate?.content || JSON.stringify(eventData);
-      
-      // // Create notification record
-      const notification = await this.notificationService.createNotification({
-        tenantId,
-        type: notificationType,
-        categoryCode,
-        userId,
-        title,
-        content,
-        priority: this.getPriorityFromEvent(eventType, eventData),
-        data: eventData,
-        // status: NotificationStatus.PENDING,
-        correlationId: message.correlationId,
-        auditId: eventData.auditId,
-        documentId: eventData.documentId,
-        findingId: eventData.findingId,
-        taskId: eventData.taskId
+  
+        return { success: true, notificationId: 1234 };
       });
-      
-      // // Determine delivery approach (immediate or digest) based on preferences
-       await this.notificationService.processDeliveryStrategy(notification, preferences, renderedTemplates);
-      
-      // // Mark processor as completed
-      await this.outboxService.updateProcessorStatus(
-        messageId,
-        processorType,
-        ProcessorStatus.COMPLETED,
-        { completedAt: new Date() }
-      );
-      
-      // return { success: true, notificationId: notification.id };
+
     } catch (error) {
       this.logger.error(`Error processing notification for message ${messageId}`, error);
       

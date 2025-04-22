@@ -15,6 +15,8 @@ import { ITenantDAO } from "../dao/tenant.dao.interface";
 import { UserRole, UserStatus } from "../Constant";
 import { TenantDTO } from "../dto/Tenant.dto";
 import { RoleDTO } from "src/core/dto/Role.dto";
+import { CreateUserEvent } from "src/core/domain-events/createuser-events";
+import { OutboxService } from "src/core/outbox/services/outbox.service";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -27,7 +29,8 @@ export class AuthService extends BaseService {
     private readonly jwtService: JwtService,
     private readonly passwordHashingService: PasswordHashingService,
     private readonly roleService: RoleService,
-    private readonly otpService: OtpService
+    private readonly otpService: OtpService,
+    private readonly outBoxService: OutboxService
   ) {
     super(connection);
   }
@@ -116,7 +119,10 @@ export class AuthService extends BaseService {
       createdBy: "system",
     };
 
-    await this.userService.createSuperAdmin(userCreate);
+    const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
+
+    const event = new CreateUserEvent(SuperAdminData.id, response.id);
+     await this.outBoxService.publishDomainEventWithOutTenant(event);
 
     const userResponse = {
       "success": true,

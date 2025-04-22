@@ -9,8 +9,8 @@ export class EmailService {
     this.transporter = nodemailer.createTransport({
       service: "gmail", // Use your email provider
       auth: {
-        user: process.env.EMAIL_USER, // Your email address
-        pass: process.env.EMAIL_PASS, // Your email password
+        user: "kartik.bhargava@bigsteptech.com", // Your email address
+        pass: "hgkg rmww ddnt nbjc", // Your email password
       },
     });
   }
@@ -52,7 +52,7 @@ export class EmailService {
 
   async checkIdempotencyKey(key: string)
   {
-      return true;
+      return false;
   }
 
   async sendTemplateEmail(
@@ -65,13 +65,28 @@ export class EmailService {
     return { success: true, message: "Template email sent successfully" };
   }
 
-  async sendEmail(
+   async sendEmail(
     to: string,
     subject: string,
     body: string,
-    options: Record<string, any>
+    options: Record<string, any> = {}
   ): Promise<{ success: boolean; message: string }> {
-    console.log("Sending regular email:", { to, subject, body, options });
-    return { success: true, message: "Email sent successfully" };
+    try {
+      const mailOptions = {
+        from: "kartik.bhargava@bigsteptech.com",
+        to,
+        subject,
+        text: body,
+        ...options, // allows HTML, attachments etc.
+      };
+  
+      const info = await this.transporter.sendMail(mailOptions);
+  
+      console.log('✅ Email sent:', info.response);
+      return { success: true, message: 'Email sent successfully' };
+    } catch (error: any) {
+      console.error('❌ Email sending failed:', error);
+      return { success: false, message: error.message };
+    }
   }
 }

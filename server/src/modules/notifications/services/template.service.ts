@@ -2,12 +2,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
-// import { NotificationTemplateDAO } from '../daos/notification-template.dao';
-// import { NotificationChannel } from '../schemas/notification-delivery.schema';
-// import { NotificationType } from '../schemas/notification.schema';
-// import { LoggerService } from '../../core/logger/services/logger.service';
-// import { BaseService } from '../../core/services/base.service';
-// import { Transactional } from '../../core/services/decorators/transactional.decorator';
 import * as Handlebars from 'handlebars';
 import { BaseService } from 'src/core/service/base.service';
 import { LoggerService } from 'src/core/logger';
@@ -109,6 +103,9 @@ export class TemplateService extends BaseService {
     const result: Record<NotificationChannel, { subject?: string, title?: string, content: string }> = {} as any;
     
     // Get templates for all channels
+    console.log("notificationType processTemplatesForNotification",type)
+    console.log("eventData processTemplatesForNotification",data)
+    console.log("tenantId processTemplatesForNotification",tenantId)
     for (const channel of Object.values(NotificationChannel)) {
       try {
         const template = await this.getTemplate(type, channel, tenantId);
@@ -227,17 +224,7 @@ export class TemplateService extends BaseService {
     if (channel === NotificationChannel.EMAIL) {
       subject = `Notification: ${typeName}`;
       titleTemplate = `{{_appName}} - ${typeName}`;
-      contentTemplate = `
-        <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #333;">{{title}}</h2>
-          <p>Hello,</p>
-          <p>{{#if documentName}}A document named "{{documentName}}" has been uploaded.{{/if}}</p>
-          <p>{{#if auditName}}Related to audit: {{auditName}}{{/if}}</p>
-          <p>{{#if findingTitle}}Finding: {{findingTitle}}{{/if}}</p>
-          <p>Please check your dashboard for more details.</p>
-          <p>Thank you,<br/>{{_appName}} Team</p>
-        </div>
-      `;
+      contentTemplate = "Hi User \nTenant {{tenantName}} has been registered successfully.";
     } else if (channel === NotificationChannel.IN_APP) {
       titleTemplate = typeName;
       contentTemplate = `
