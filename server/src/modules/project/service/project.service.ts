@@ -35,7 +35,7 @@ export class ProjectService extends BaseService {
 
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
-  projectData.status = UserStatus.InProgress;
+  projectData.status = UserStatus.YetToStart;
   projectData.currentAuditStage = UserStatus.PreScoping;
   const response = await this.projectDao.create(projectData)
   if(response)
@@ -68,7 +68,7 @@ export class ProjectService extends BaseService {
       const data: updateClientDTO = {
         auditEntity: {
         pocEmail: projectData.auditEntity.pocEmail,
-        pocName: projectData.auditEntity.assessedWebsiteLink,
+        pocName: projectData.auditEntity.pocName,
         pocPhoneNumber: projectData.auditEntity.pocPhoneNumber,
         assessedEntityname: projectData.auditEntity.assessedEntityname,
         assessedDba: projectData.auditEntity.assessedDba,
@@ -247,13 +247,29 @@ export class ProjectService extends BaseService {
   }
 
   async getQSAProjects(qsaId:string){
-    const filter = { 'QSA.id': qsaId };
-   return this.projectDao.find(filter);
+    const filter = { 'QSA.id': qsaId ,status: { $in: [UserStatus.Completed, UserStatus.InProgress] } };
+    const projects = await this.projectDao.find(filter);
+    const sorted = projects.sort((a, b) => {
+      // Give priority to InProgress over Completed
+      if (a.status === b.status) {
+        return new Date(b.updateDtTime?.getTime()).getTime() - new Date(a.updateDtTime?.getTime()).getTime(); // Descending updatedAt
+      }
+      return a.status === UserStatus.InProgress ? -1 : 1;
+    });
+      return sorted;
   }
 
   async getQAProjects(qaId:string){
-    const filter = { 'QA.id': qaId };
-   return this.projectDao.find(filter);
+    const filter = { 'QA.id': qaId ,status: UserStatus.InProgress || UserStatus.Completed };
+    const projects = await this.projectDao.find(filter);
+    const sorted = projects.sort((a, b) => {
+      // Give priority to InProgress over Completed
+      if (a.status === b.status) {
+        return new Date(b.updateDtTime?.getTime()).getTime() - new Date(a.updateDtTime?.getTime()).getTime(); // Descending updatedAt
+      }
+      return a.status === UserStatus.InProgress ? -1 : 1;
+    });
+      return sorted;
   }
 
 }
