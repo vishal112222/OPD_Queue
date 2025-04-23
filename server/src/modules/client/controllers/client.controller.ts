@@ -27,9 +27,8 @@ export class ClientController {
   async updateClient(
     @Param("id") id: string, 
     @Body() userDto: UpdateClientDTO
-  ) {
-    @Body() userDto: updateClientDTO
   ): Promise<{message: string,client: ClientDTO}> {
+    
     return await this.clientService.updateClient(id, userDto);
   }
 

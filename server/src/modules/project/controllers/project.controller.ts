@@ -26,7 +26,7 @@ export class ProjectController {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateProject(
     @Param("id") id: string, 
-    @Body() projectDTO: updateProjectDto
+    @Body() projectDTO: UpdateProjectDto
   ): Promise<ProjectUpdateResponseDTO> {
     return await this.projectService.updateProject(id, projectDTO);
   }

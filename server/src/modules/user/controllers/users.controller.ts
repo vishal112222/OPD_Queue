@@ -36,7 +36,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateUser(
     @Param("id") id: string, 
-    @Body() userDto: updateUserDto
+    @Body() userDto: UpdateUserDto
   ): Promise<{message:string,user:UserDTO}> {
     return await this.userService.updateUser(id, userDto);
   }

@@ -33,7 +33,7 @@ export class UserService extends BaseService implements UserServiceInterface {
   }
 
   @Transactional()
-  async createUser(userData: UserDTO): Promise<addUserDTO> {
+  async createUser(userData: UserDTO): Promise<AddUserDTO> {
     userData.password = await this.passwordHashingService.hashPassword(
       userData.password || "Test@1234"
     );
@@ -61,7 +61,7 @@ export class UserService extends BaseService implements UserServiceInterface {
     return this.userDAO.findByEmail(email);
   }
 
-  async updateUser(id: string,userData: updateUserDto): Promise<{message:string,user:UserDTO}> {
+  async updateUser(id: string,userData: UpdateUserDto): Promise<{message:string,user:UserDTO}> {
 
     const getRolesIDs: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
     userData.roles =  getRolesIDs.map(role => role.id);

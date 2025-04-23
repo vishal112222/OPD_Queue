@@ -14,7 +14,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
   constructor(
     @InjectModel(Questionnaire.name) protected readonly model: Model<QuestionnaireDocument>
   ) {
-    super(model);
+    super(model,QuestionnaireDto);
   }
 
   protected modelToDTO(model: Questionnaire): QuestionnaireDto { 
@@ -22,7 +22,6 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
       throw new NotFoundException('Questionnaire not found');
     }
     const dto: QuestionnaireDto = { 
-        _id: model?._id?.toString() || undefined,
         title: model.title,
         description: model.description,
         complianceType: model.complianceType,
@@ -35,8 +34,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
         tenantId: model?.tenantId || "",
         createdBy: model?.createdBy || "",
         updatedBy: model?.updatedBy || "",
-        createDtTime: model?.createDtTime ? new Date(model.createDtTime).toISOString() : undefined,
-        updateDtTime: model?.updateDtTime ? new Date(model.updateDtTime).toISOString() : undefined,
+        
         questions: Array.isArray(model?.questions)
       ? model.questions.map(q => ({
           _id: q?._id?.toString() || new Types.ObjectId().toString(), // Ensure _id exists

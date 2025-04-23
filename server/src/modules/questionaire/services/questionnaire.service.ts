@@ -173,7 +173,6 @@ if (Array.isArray(incoming.branchingLogic)) {
 
     return {
         ...updatedDto,
-        createDtTime: new Date(updatedDto.createDtTime).toISOString(),
     };
 }
 
@@ -193,7 +192,6 @@ if (Array.isArray(incoming.branchingLogic)) {
     questionnaire.questions.push(duplicatedQuestion);
     const updated = await this.questionnaireDao.update(questionnaireId, {
       questions: questionnaire.questions,
-      updateDtTime: new Date().toISOString(),
     });
   
     return updated;

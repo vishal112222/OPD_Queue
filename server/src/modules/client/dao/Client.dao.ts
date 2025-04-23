@@ -11,7 +11,7 @@ export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDA
   constructor(
     @InjectModel(Client.name) private readonly ClientModel: Model<Client>
   ) {
-    super(ClientModel);
+    super(ClientModel,ClientDTO);
   }
 
   async findByEmail(email: string): Promise<Client | null> {

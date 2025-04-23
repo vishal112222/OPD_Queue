@@ -18,7 +18,7 @@ import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCre
 import { ClientDTO } from "src/modules/client/dto/client.dto";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
-import { updateClientDTO } from "src/modules/client/dto/updateClient.dto";
+import { UpdateClientDTO } from "src/modules/client/dto/updateClient.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -45,7 +45,7 @@ export class ProjectService extends BaseService {
   
   }
 
-  async updateProject(id: string,projectData: updateProjectDto): Promise<ProjectUpdateResponseDTO> {
+  async updateProject(id: string,projectData: UpdateProjectDto): Promise<ProjectUpdateResponseDTO> {
 
   if(projectData.client)
   {
@@ -65,7 +65,7 @@ export class ProjectService extends BaseService {
     if(projectData.auditEntity){
       const projectDataClient = await this.projectDao.findById(id);
       
-      const data: updateClientDTO = {
+      const data: UpdateClientDTO = {
         auditEntity: {
         pocEmail: projectData.auditEntity.pocEmail,
         pocName: projectData.auditEntity.pocName,
@@ -206,7 +206,7 @@ export class ProjectService extends BaseService {
     // };
     //  const response = await this.userService.createUser(userCreate);
      
-      let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
+      let projectUpdateDetails: UpdateProjectDto ={"__v": projectDetails.__v};
       projectUpdateDetails.currentAuditStage = UserStatus.Scoping
       await this.updateProject(projectId, projectUpdateDetails);
      
