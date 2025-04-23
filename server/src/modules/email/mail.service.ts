@@ -2,7 +2,7 @@ import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import * as nodemailer from "nodemailer";
 
 @Injectable()
-export class EmailService {
+export class EmailService  {
   private transporter: { sendMail: (arg0: { from: string; to: string; subject: string; text: string; }) => any; };
 
   constructor() {
