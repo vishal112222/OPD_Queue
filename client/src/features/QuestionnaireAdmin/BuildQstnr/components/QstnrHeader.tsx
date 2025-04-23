@@ -10,16 +10,23 @@ import useBuildQstnr from "../useBuildQstnr";
 import { useNavigate } from "react-router-dom";
 import QstnrActionModal from "../../QstnrAdmin/components/QstnrActionModal";
 import { useState } from "react";
-import { clearQuestions, fetchQstnrQuestionsThunk, setPublishedStatus } from "../../../../redux/qstnrQuestion";
+import {
+  clearQuestions,
+  fetchQstnrQuestionsThunk,
+  setPublishedStatus,
+} from "../../../../redux/qstnrQuestion";
 import useAxios from "../../../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
 
 const QstnrHeader = () => {
-  const { handlePublish, handleQstnDelete, handleQstnDuplicate } = useBuildQstnr();
+  const { handlePublish, handleQstnDelete, handleQstnDuplicate } =
+    useBuildQstnr();
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalType, setModalType] = useState<"delete" | "duplicate" | null>(null);
+  const [modalType, setModalType] = useState<"delete" | "duplicate" | null>(
+    null
+  );
   const axiosInstance = useAxios();
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
@@ -37,24 +44,26 @@ const QstnrHeader = () => {
   };
 
   const handleConfirmAction = async () => {
-    try{
-    if (modalType === "delete") {
-      await handleQstnDelete();
-      setSnackbarMessage("Question deleted successfully");
-    } else if (modalType === "duplicate") {
-      await handleQstnDuplicate();
-      setSnackbarMessage("Question duplicated successfully");
+    try {
+      if (modalType === "delete") {
+        await handleQstnDelete();
+        setSnackbarMessage("Question deleted successfully");
+      } else if (modalType === "duplicate") {
+        await handleQstnDuplicate();
+        setSnackbarMessage("Question duplicated successfully");
+      }
+      setModalOpen(false);
+      setSnackbarOpen(true);
+      dispatch(clearQuestions());
+      dispatch(
+        fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance })
+      );
+    } catch (error) {
+      setSnackbarMessage(`Failed to ${modalType} question`);
+      setSnackbarOpen(true);
+      console.error(`Error performing ${modalType} action:`, error);
     }
-    setModalOpen(false);
-    setSnackbarOpen(true);
-    dispatch(clearQuestions());
-    dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
-  }catch (error) {
-    setSnackbarMessage(`Failed to ${modalType} question`);
-    setSnackbarOpen(true);
-    console.error(`Error performing ${modalType} action:`, error);
-  }
-};
+  };
 
   const handlePublishAndUpdate = async () => {
     await handlePublish();
@@ -78,9 +87,11 @@ const QstnrHeader = () => {
           />
           <PrimaryButton
             onClick={handlePublishAndUpdate}
-            className={styles.publishQstnbutton}
+            className={`${styles.publishQstnbutton} ${
+              isPublished ? styles.published : ""
+            }`}
           >
-            {isPublished ? "Re-Publish" : "Publish"}
+            {isPublished ? "Published" : "Publish"}
           </PrimaryButton>
         </div>
       </div>
@@ -113,11 +124,11 @@ const QstnrHeader = () => {
 
       <DefineQstnForQstnr />
 
-      <QstnrActionModal 
-        open={modalOpen} 
-        onClose={() => setModalOpen(false)} 
-        onConfirm={handleConfirmAction} 
-        actionType={modalType ?? "delete"} 
+      <QstnrActionModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleConfirmAction}
+        actionType={modalType ?? "delete"}
       />
 
       <Snackbar

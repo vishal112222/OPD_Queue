@@ -15,6 +15,9 @@ export class Questionnaire extends TenantBaseModel {
 
   @Prop()
   description: string;
+  
+  @Prop({default:"Draft"})
+  status:string
 
   @Prop({ default: false })
   isDeleted!: boolean;
