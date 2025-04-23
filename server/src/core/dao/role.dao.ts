@@ -14,7 +14,7 @@ export class RoleDAO extends SharedDAO<Role, RoleDTO> implements IRoleDAO {
   constructor(
     @InjectModel(Role.name) private readonly roleModel: Model<RoleDocument>,
   ) {
-    super(roleModel);
+    super(roleModel, RoleDTO);
   }
  
   async findByNames(names: string[]): Promise<RoleDTO[]> {

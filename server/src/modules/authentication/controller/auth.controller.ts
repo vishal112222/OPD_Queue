@@ -13,8 +13,8 @@ import { AuthService } from "../services/auth.service";
 import { JwtAuthGuard } from "../../../core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../../../core/guards/permissions.guards";
 import { TenantDTO } from "../dto/Tenant.dto";
-import { verifyOtpDTO } from "../dto/verify-otp.dto";
-import { resendOtpDTO } from "../dto/resend-otp.dto";
+import { VerifyOtpDTO } from "../dto/verify-otp.dto";
+import { ResendOtpDTO } from "../dto/resend-otp.dto";
 
 interface Response extends ExpressResponse {
   cookie(name: string, value: string, options?: any): this;
@@ -77,7 +77,7 @@ export class AuthController {
 
   @Post('verify-otp')
   @UseGuards(PermissionsGuard)
-  async verifyOtp(@Body() verifyDto: verifyOtpDTO)
+  async verifyOtp(@Body() verifyDto: VerifyOtpDTO)
   {
     const tenant = await this.authService.otpVerify(
       verifyDto.tenantId,
@@ -88,7 +88,7 @@ export class AuthController {
   }
 
   @Post('resend-otp')
-  async resendOtp(@Body() verifyDto:resendOtpDTO)
+  async resendOtp(@Body() verifyDto:ResendOtpDTO)
   {
     const tenant = await this.authService.resendOTP(
       verifyDto.tenantId,

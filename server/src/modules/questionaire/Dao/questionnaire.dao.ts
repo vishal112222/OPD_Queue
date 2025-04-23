@@ -14,7 +14,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
   constructor(
     @InjectModel(Questionnaire.name) protected readonly model: Model<QuestionnaireDocument>
   ) {
-    super(model);
+    super(model,QuestionnaireDto);
   }
 
   protected modelToDTO(model: Questionnaire): QuestionnaireDto { 

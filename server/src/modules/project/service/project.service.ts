@@ -6,8 +6,8 @@ import { Transactional } from "src/core/decorators/transaction-decorator";
 import { ProjectDTO } from "../dtos/project.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { ProjectDAO } from "../dao/Project.dao";
-import { UserStatus } from "src/modules/authentication/Constant";
-import { updateProjectDto } from "../dtos/updateProject.dto";
+import { UserRole, UserStatus } from "src/modules/authentication/Constant";
+import { UpdateProjectDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { ClientService } from "src/modules/client/services/client.service";
 import { UserService } from "src/modules/user/services/user.service";
@@ -18,7 +18,7 @@ import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCre
 import { ClientDTO } from "src/modules/client/dto/client.dto";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
-import { updateClientDTO } from "src/modules/client/dto/updateClient.dto";
+import { UpdateClientDTO } from "src/modules/client/dto/updateClient.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -45,7 +45,7 @@ export class ProjectService extends BaseService {
   
   }
 
-  async updateProject(id: string,projectData: updateProjectDto): Promise<ProjectUpdateResponseDTO> {
+  async updateProject(id: string,projectData: UpdateProjectDto): Promise<ProjectUpdateResponseDTO> {
 
   if(projectData.client)
   {
@@ -65,7 +65,7 @@ export class ProjectService extends BaseService {
     if(projectData.auditEntity){
       const projectDataClient = await this.projectDao.findById(id);
       
-      const data: updateClientDTO = {
+      const data: UpdateClientDTO = {
         auditEntity: {
         pocEmail: projectData.auditEntity.pocEmail,
         pocName: projectData.auditEntity.pocName,
@@ -204,10 +204,9 @@ export class ProjectService extends BaseService {
     //   createdBy: "system",
     //   defaultPasswordchange: true
     // };
-    
     //  const response = await this.userService.createUser(userCreate);
      
-      let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
+      let projectUpdateDetails: UpdateProjectDto ={"__v": projectDetails.__v};
       projectUpdateDetails.currentAuditStage = UserStatus.Scoping
       await this.updateProject(projectId, projectUpdateDetails);
      
@@ -221,7 +220,7 @@ export class ProjectService extends BaseService {
       throw new Error(`Project with ID ${projectId} not found`);
     }
     // Need to check questionairId is valid or not once questionair module is made using dummy data right now
-    let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
+    let projectUpdateDetails: UpdateProjectDto ={"__v": projectDetails.__v};
 
      projectUpdateDetails.scopingQSTRNRData = {
       title: "Dummy Questionnaire",
