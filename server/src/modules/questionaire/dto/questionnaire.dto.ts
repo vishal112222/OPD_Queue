@@ -61,13 +61,10 @@ export class QuestionDto {
     formBranchingLogic?: BranchingLogic[];
 }
 
-export class QuestionnaireDto {
+export class QuestionnaireDto extends BaseDTO {
     @IsOptional()
   @IsString()
   id?: string;
-
-  @IsOptional()
-  _id?:string;
 
   @IsString()
   title!: string;
@@ -119,14 +116,6 @@ export class QuestionnaireDto {
   @IsOptional()
   @IsString()
   updatedBy?: string;
-
-  @IsOptional()
-  @IsString()
-  createDtTime?: string; // ISO string
-
-  @IsOptional()
-  @IsString()
-  updateDtTime?: string;
 
   @IsArray()
   @ValidateNested({ each: true })

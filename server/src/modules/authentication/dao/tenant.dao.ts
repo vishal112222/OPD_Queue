@@ -11,7 +11,7 @@ export class TenantDAO extends BaseDAO<Tenant, TenantDTO> {
     @InjectModel(Tenant.name)
     private readonly tenantModel: Model<TenantDocument>
   ) {
-    super(tenantModel);
+    super(tenantModel, TenantDTO);
   }
   async findByEmail(email: string): Promise<Tenant | null> {
     return this.model.findOne({ email }).exec();

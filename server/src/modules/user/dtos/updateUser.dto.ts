@@ -8,7 +8,7 @@ import {
   IsArray,
 } from "class-validator";
 
-export class updateUserDto {
+export class UpdateUserDto {
 
   @IsString()
   @IsOptional()

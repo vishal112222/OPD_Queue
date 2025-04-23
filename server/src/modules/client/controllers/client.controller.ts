@@ -5,7 +5,7 @@ import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { AuthenticatedRequest } from "src/modules/user/customTypes";
 import { Permissions } from "src/core/guards/permissions.guards";
 import { ClientDTO } from "../dto/client.dto";
-import { updateClientDTO } from "../dto/updateClient.dto";
+import { UpdateClientDTO } from "../dto/updateClient.dto";
 import { QueryOptions } from "src/core/database/query-options.interface";
 
 @Controller("client") // This sets the base route for the controller
@@ -26,8 +26,9 @@ export class ClientController {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateClient(
     @Param("id") id: string, 
-    @Body() userDto: updateClientDTO
+    @Body() userDto: UpdateClientDTO
   ): Promise<{message: string,client: ClientDTO}> {
+    
     return await this.clientService.updateClient(id, userDto);
   }
 

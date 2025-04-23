@@ -12,7 +12,7 @@ import { AuditEntity } from "./auditEntity.dto";
 import { device } from "./device.dto";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 
-export class updateProjectDto {
+export class UpdateProjectDto {
   @IsString()
   @IsOptional()
   projectName?: string;

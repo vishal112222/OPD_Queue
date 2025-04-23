@@ -10,7 +10,7 @@ export class LookupDAO extends TenantDAO<Lookup, LookupDTO> {
   constructor(
     @InjectModel(Lookup.name) private readonly LookupModel: Model<Lookup>
   ) {
-    super(LookupModel);
+    super(LookupModel,LookupDTO);
   }
 
   async findByEmail(email: string): Promise<Lookup | null> {

@@ -6,6 +6,9 @@ import { AuthModule } from "./modules/authentication/AuthModule";
 import { ProjectModule } from "./modules/project/project.module";
 import { ClientModule } from "./modules/client/client.module";
 import { AuthContextMiddleware } from "./core/guards/auth-context.middleware";
+import { RequestContextMiddleware } from "./core/logger/middleware/request-context.middleware";
+import { BullQueueModule } from "./core/bull-queue.module";
+import { NotificationModule } from "./modules/notifications/notification.module";
 import { QuestionnaireModule } from "./modules/questionaire/questionnaire.module";
 import { LookupModule } from "./modules/lookup/lookup.module";
 
@@ -19,6 +22,7 @@ import { LookupModule } from "./modules/lookup/lookup.module";
     AuthModule,
     ProjectModule,
     ClientModule,
+    NotificationModule,
     QuestionnaireModule,
     LookupModule
   ],
@@ -27,7 +31,7 @@ export class AppModule {
 
   configure(consumer: MiddlewareConsumer) {
     consumer
-      .apply(AuthContextMiddleware)
+      .apply(RequestContextMiddleware, AuthContextMiddleware)
       .forRoutes('*');  // Apply to all routes
   }
 }
