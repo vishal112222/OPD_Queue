@@ -17,11 +17,11 @@ export class NotificationTemplateDAO extends BaseDAO<NotificationTemplateDocumen
   }
 
   protected isTenantEntity(): boolean {
-    return false; // Templates can be tenant-specific or system-wide
+    return true; // Templates can be tenant-specific or system-wide
   }
 
   protected isSharedEntity(): boolean {
-    return true; // Templates can be shared (system templates)
+    return false; // Templates can be shared (system templates)
   }
 
   protected isSystemEntity(): boolean {

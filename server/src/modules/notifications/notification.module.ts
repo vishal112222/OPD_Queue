@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { BullModule } from '@nestjs/bull';
 
@@ -75,7 +75,7 @@ import { JwtService } from '@nestjs/jwt';
     ]),
     // Import outbox module
     OutboxModule,
-    UserModule
+    forwardRef(() =>UserModule)
   ],
   
   controllers: [
@@ -113,7 +113,8 @@ import { JwtService } from '@nestjs/jwt';
   ],
   
   exports: [
-    NotificationService
+    NotificationService,
+    NotificationTemplateDAO
   ]
 })
 export class NotificationModule {}

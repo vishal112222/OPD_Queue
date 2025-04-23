@@ -44,8 +44,7 @@ export class NotificationTemplateController {
   /**
    * Create or update a template
    */
-  @Post()
-  @Permissions('notifications:manage-templates')
+  @Post("create-template")
   async createOrUpdateTemplate(@Body() template: {
     type: NotificationType;
     channel: NotificationChannel;
@@ -55,6 +54,7 @@ export class NotificationTemplateController {
     whatsappTemplateName?: string;
     active?: boolean;
   }) {
+  
     try {
       const tenantId = TenantContext.getInstance().getTenantId();
       
