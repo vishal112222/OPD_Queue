@@ -1,185 +1,229 @@
-import { useState } from "react";
 import {
   Dialog,
   DialogContent,
-  TextField,
   Typography,
   IconButton,
+  Box,
 } from "@mui/material";
-import styles from "./AddNewClient.module.css";
-import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
-import PrimaryButton from "../../../common/ui/PrimaryButton";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import { useSelector } from "react-redux";
-import { RootState, useAppDispatch } from "../../../redux/store";
+import { RootState } from "../../../redux/store";
+import TextInput from "../../../common/ui/TextInput";
+import SelectDropdown from "../../../common/ui/SelectDropdown";
+import styles from "./AddNewClient.module.css"; // Import the CSS module
 import useClientManagement from "../useClientManagement";
-import { addClient } from "../../../redux/AddNewClientSlice";
-import { closeAddNewClientModal } from "../../../redux/AddNewClientSlice";
 
 const AddNewClient = () => {
-  const dispatch = useAppDispatch();
   const open = useSelector(
     (state: RootState) => state.clientmodal.isAddClientModalOpen
   );
-  const { handleAddNewClientClose } = useClientManagement();
-
-  const [clientName, setClientName] = useState("");
-  const [email, setemail] = useState("");
-  const [status, setStatus] = useState("");
-  const [location, setlocation] = useState("");
-  const [onboardDate, setOnboardDate] = useState(new Date());
-  const [address, setAddress] = useState("");
-  // const [clientDescription, setClientDescription] = useState("");
-
-  const handleCreateClient = async  () => {
-    if (!clientName || !email || !status || !location || !address) {
-      alert("Please fill in all required fields.");
-      return;
-    }
-
-    const clientData = {
-      clientName,
-      onboardDate:onboardDate.toISOString().split("T")[0],  //Need to stringify the date.
-      location,
-      email,
-      address,
-      status,
-    };
-
-    console.log("Client Data before dispatching: ", clientData); 
-
-    try {
-      console.log("inside the try block")
-      console.log("Client data:", clientData);
-      await dispatch(addClient(clientData)); // Issue creating line 
-      console.log("Dispatch completed");
-      dispatch(closeAddNewClientModal());
-      handleAddNewClientClose();
-  
-      // Reset form fields
-      setClientName("");
-      setemail("");
-      setStatus("");
-      setAddress("");
-      setlocation("");
-      setOnboardDate(new Date());
-  
-      alert("Client created successfully!");
-    } catch (error) {
-      alert(`Failed to create client: ${error}`);
-    }
-  };
+  const {
+    clientName,
+    setClientName,
+    handleClose,
+    businessName,
+    setBusinessName,
+    demography,
+    handleCreateClient,
+    setDemography,
+    industry,
+    setIndustry,
+    businessEntity,
+    setBusinessEntity,
+    entitySize,
+    setEntitySize,
+    websiteLink,
+    setWebsiteLink,
+    companyLogo,
+    setCompanyLogo,
+    pocName,
+    setPocName,
+    pocContactNumber,
+    setPocContactNumber,
+    pocEmailId,
+    setPocEmailId,
+    isEditMode,
+  } = useClientManagement();
 
   return (
-    <div className={styles.mainContainerpopup}>
-      <Dialog
-        open={open} // Controlled by the parent
-        fullWidth
-        maxWidth="md"
-        sx={{
-          "& .MuiDialog-paper": {
-            borderRadius: "20px",
-          },
-        }}
-      >
-        <IconButton
-          aria-label="close"
-          onClick={() => dispatch(closeAddNewClientModal())}
-          sx={{ position: "absolute", right: 8, top: 8 }}
-        >
+    <Dialog
+      open={open}
+      fullWidth
+      maxWidth="md"
+      onClose={handleClose}
+      PaperProps={{
+        sx: {
+          borderRadius: "12px",
+          overflow: "hidden",
+          height: "90%",
+          width: "80%",
+        },
+      }}
+    >
+      <Box className={styles.dialogHeader}>
+        <Typography variant="h3" className={styles.dialogTitle}>
+          {isEditMode ? "Edit Client" : "Add New Client"}
+        </Typography>
+        <IconButton aria-label="close" onClick={handleClose}>
           <CloseIcon />
         </IconButton>
-        <DialogContent dividers sx={{ padding: 5 }}>
-          <Typography variant="subtitle1" gutterBottom>
-            1. Client Name <span style={{ color: "red" }}>*</span>
-          </Typography>
-          <TextField
-            fullWidth
-            placeholder="Write Name Here..."
-            margin="dense"
-            value={clientName}
-            onChange={(e) => setClientName(e.target.value)}
-            sx={{ borderRadius: "8px" }}
-          />
+      </Box>
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            2. Client Email <span style={{ color: "red" }}>*</span>
-          </Typography>
-          <TextField
-            fullWidth
-            placeholder="Write Email Here..."
-            margin="dense"
-            value={email}
-            onChange={(e) => setemail(e.target.value)}
-            sx={{ borderRadius: "8px" }}
-          />
-
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            3. Client Location <span style={{ color: "red" }}>*</span>
-          </Typography>
-          <TextField
-            fullWidth
-            placeholder="Write Location Here..."
-            margin="dense"
-            value={location}
-            onChange={(e) => setlocation(e.target.value)}
-            sx={{ borderRadius: "8px" }}
-          />
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            3. Client Address <span style={{ color: "red" }}>*</span>
-          </Typography>
-          <TextField
-            fullWidth
-            placeholder="Write Location Here..."
-            margin="dense"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            sx={{ borderRadius: "8px" }}
-          />
-
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            5. Select categories from each{" "}
-            <span style={{ color: "red" }}>*</span>
-          </Typography>
-          <div
-            style={{
-              display: "flex",
-              gap: "10px",
-              flexWrap: "wrap",
-              marginTop: "20px",
-            }}
-          >
-
-            <SelectDropdown
-              isMultiple={false}
-              options={["Active", "Inactive"]}
-              title="Status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              sx={{ borderRadius: "8px", marginBottom: "1rem" }}
+      <DialogContent className={styles.dialogContent}>
+        <Box className={styles.formRow}>
+          {/* First row */}
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              Client name
+            </Typography>
+            <TextInput
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
             />
-          </div>
+          </Box>
 
-          <Typography sx={{ marginTop: 2, mb: 2 }}>
-            6. Client onboard date <span style={{ color: "red" }}>*</span>
-          </Typography>
-          <TextField
-            fullWidth
-            placeholder="Client onboard date Here..."
-            margin="dense"
-            value={onboardDate ? onboardDate.toISOString().split("T")[0] : ""}
-            onChange={(e) => setOnboardDate(new Date(e.target.value))}
-            sx={{ borderRadius: "8px" }}
-          />
-          <PrimaryButton
-            className={styles.modalCreateClientbutton}
-            onClick={handleCreateClient}
-          >
-            Create
-          </PrimaryButton>
-        </DialogContent>
-      </Dialog>
-    </div>
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              Doing business as (DBA)
+            </Typography>
+            <TextInput
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+            />
+          </Box>
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              Demography
+            </Typography>
+            <SelectDropdown
+              options={["India", "Africa", "America"]}
+              title="Demography"
+              value={demography}
+              onChange={(e) => setDemography(e.target.value)}
+              className={styles.selectDropdown}
+            />
+          </Box>
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              Industry
+            </Typography>
+            <SelectDropdown
+              options={["Banking", "Technology", "Healthcare", "Retail"]}
+              title="Industry"
+              value={industry}
+              onChange={(e) => setIndustry(e.target.value)}
+              className={styles.selectDropdown}
+            />
+          </Box>
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              Business entity
+            </Typography>
+            <SelectDropdown
+              options={["Payment Gateway", "Corporation", "LLC", "Partnership"]}
+              title="Business entity"
+              value={businessEntity}
+              onChange={(e) => setBusinessEntity(e.target.value)}
+              className={styles.selectDropdown}
+            />
+          </Box>
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              Entity size
+            </Typography>
+            <SelectDropdown
+              options={["Big merchant", "Small", "Medium", "Enterprise"]}
+              title="Entity size"
+              value={entitySize}
+              onChange={(e) => setEntitySize(e.target.value)}
+              className={styles.selectDropdown}
+            />
+          </Box>
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              Website link
+            </Typography>
+            <TextInput
+              value={websiteLink}
+              onChange={(e) => setWebsiteLink(e.target.value)}
+            />
+          </Box>
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              Company logo
+            </Typography>
+            <Box className={styles.uploadContainer}>
+              <TextInput
+                value={companyLogo}
+                onChange={(e) => setCompanyLogo(e.target.value)}
+                className={styles.logoInput}
+              />
+              <IconButton component="label" className={styles.uploadButton}>
+                <TextInput
+                  type="file"
+                  hidden
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setCompanyLogo(file.name);
+                    }
+                  }}
+                />
+                <FileUploadOutlinedIcon />
+              </IconButton>
+            </Box>
+          </Box>
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              POC name
+            </Typography>
+            <TextInput
+              value={pocName}
+              onChange={(e) => setPocName(e.target.value)}
+            />
+          </Box>
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              POC Contact number
+            </Typography>
+            <TextInput
+              value={pocContactNumber}
+              onChange={(e) => setPocContactNumber(e.target.value)}
+            />
+          </Box>
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              POC email id
+            </Typography>
+            <TextInput
+              value={pocEmailId}
+              onChange={(e) => setPocEmailId(e.target.value)}
+            />
+          </Box>
+        </Box>
+
+        <Box className={styles.addButtonWrapper}>
+        <Box
+  component="button"
+  onClick={handleCreateClient}
+  className={styles.addButton}
+>
+  {isEditMode ? "Update" : "Add"}
+</Box>
+        </Box>
+      </DialogContent>
+    </Dialog>
   );
 };
 

@@ -1,0 +1,141 @@
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { evaluateQstn } from "../../src/api/qstnr";
+import { AxiosInstance } from "axios";
+
+interface Choice {
+  _id?: string;
+  value: string;
+}
+
+interface BranchingCondition {
+  questionId?: string;
+  operator: string;
+  value: string[];  // Always an array of Choice objects
+}
+
+interface BranchingLogic {
+  operation: string;
+  conditions: BranchingCondition[];
+  next: string;
+  alwaysGoto: string | null;
+}
+
+export interface FormBranchingCondition {
+  ChoiceId?: string;
+  operator: string;
+  value: string[];  // Always an array of Choice objects
+  logic: string;
+}
+
+interface FormBranchingLogic {
+  operation: string;
+  conditions: FormBranchingCondition[];
+  next: string;
+}
+
+interface NextQuestion {
+  _id: string;
+  questionnaireId: string;
+  type: string;
+  text: string;
+  choices: Choice[];
+  requirements: null | string;
+  subRequirements: null | string;
+  subControl: null | string;
+  isEditing: boolean;
+  isDeleted: boolean;
+  branchingLogic?: BranchingLogic[];
+  formBranchingLogic?: FormBranchingLogic[];
+  alwaysGoTo: null | string;
+  currentResponses: string[];
+  chatgptResponse?: string;
+}
+
+// Payload type for our thunk
+interface EvaluateQstnPayload {
+  questionnaireId: string;
+  currentQuestionId: string;
+  responses: Record<string, string[]>;
+}
+
+const initialState: NextQuestion = {
+  _id: '',
+  questionnaireId: '',
+  type: '',
+  text: '',
+  choices: [],
+  requirements: null,
+  subRequirements: null,
+  subControl: null,
+  isEditing: false,
+  isDeleted: false,
+  branchingLogic: [],
+  formBranchingLogic: [],
+  alwaysGoTo: null,
+  currentResponses: [],
+  chatgptResponse: '',
+};
+
+export const evaluateQstnrThunk = createAsyncThunk(
+  "digitalAvatar/evaluateQstnrThunk",
+  async ({payload, axiosInstance}: {payload: EvaluateQstnPayload; axiosInstance: AxiosInstance}) => {
+    try {
+      const response = await evaluateQstn(payload, axiosInstance);
+      return response.data;
+    } catch (error) {
+      console.error("Error in evaluateQstnrThunk:", error);
+      throw error;
+    }
+  }
+);
+
+const DigitalAvatarSlice = createSlice({
+  name: "digitalAvatar",
+  initialState,
+  reducers: {
+    setResponses: (state, action: PayloadAction<string[]>) => {
+        state.currentResponses = action.payload;
+      },
+      addResponse: (state, action: PayloadAction<string>) => {
+        if (!state.currentResponses.includes(action.payload)) {
+          state.currentResponses.push(action.payload);
+        }
+      },
+      removeResponse: (state, action: PayloadAction<string>) => {
+        state.currentResponses = state.currentResponses.filter(
+          response => response !== action.payload
+        );
+      },
+      clearResponses: (state) => {
+        state.currentResponses = [];
+      },
+      setQuestion: (state, action: PayloadAction<NextQuestion>) => {
+        return {
+          ...state,
+          ...action.payload,
+        };
+      },
+      chatgptResponse: (state, action: PayloadAction<string>) => {
+        state.chatgptResponse = action.payload;
+      }
+  },
+  extraReducers: (builder) => {
+    builder.addCase(evaluateQstnrThunk.fulfilled, (state, action: PayloadAction<NextQuestion>) => {
+            return {
+        ...state,
+        ...action.payload
+      };
+      
+    });
+    
+    builder.addCase(evaluateQstnrThunk.pending, (state) => {
+        console.log("Inside the pending state",state);
+    });
+    builder.addCase(evaluateQstnrThunk.rejected, ( action) => {
+      console.error("Failed to evaluate question:", action);
+    });
+  },
+});
+export const { setResponses, addResponse, removeResponse, clearResponses, setQuestion ,chatgptResponse} = DigitalAvatarSlice.actions;
+
+export default DigitalAvatarSlice.reducer;

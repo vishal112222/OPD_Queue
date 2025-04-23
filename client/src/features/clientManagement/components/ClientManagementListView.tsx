@@ -1,112 +1,99 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../redux/store";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
-import { useDispatch, useSelector } from "react-redux";
-import { Delete, Edit } from "@mui/icons-material";
-import { IconButton, Switch, Tooltip } from "@mui/material";
+import { AccountBalance, Delete, Edit } from "@mui/icons-material";
+import { IconButton } from "@mui/material";
 import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
-import {
-  deleteClient,
-  fetchClients,
-  setCurrentPage,
-  setEditingClient,
-} from "../../../redux/clientManagementSlice";
-import { openEditClientModal } from "../../../redux/EditClientSlice";
-import {
-  closeDeleteModal,
-  openDeleteModal,
-} from "../../../redux/DeleteClientModalSlice";
 import DeleteClientModal from "./DeleteClientModal";
-import { RootState, AppDispatch } from "../../../redux/store";
-// import useAxios from "../../../api/useAxios";
+import style from "../styles/ClientManagement.module.css";
+import { Client } from "../../../redux/clientManagementSlice";
+import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
+import useClientManagement from "../useClientManagement";
 
-interface Client {
-  clientId: number;
-  clientName: string;
-  onboardDate: string;
-  location: string;
-  email: string;
-  address: string;
-  status: string;
-}
-
-const ClientMangementListView: React.FC = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  // const axiosInstance = useAxios();
-
-  const { search, status, clients, loading, error } = useSelector((state: RootState) => state.clientManagement);
-  const { totalPages, currentPage, rowsPerPage } =
-    useClientManagementTable();
-  const isDeleteModalOpen = useSelector(
-    (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
-  );
-
-  const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
-
+const ClientManagementListView: React.FC = () => {
+  const {
+    paginatedData,
+    totalPages,
+    currentPage,
+    rowsPerPage,
+    filteredClientData,
+    loading,
+    error,
+    handleEditClient,
+    handleDeleteClient,
+    handleCloseDeleteModal,
+    handlePageChange,
+    isDeleteModalOpen,
+    selectedClientId,
+    loadClients
+  } = useClientManagementTable();
+  
+  // Get handleSnackbarClose from our hook, but get the snackbar state directly from Redux
+  const { handleSnackbarClose } = useClientManagement();
+  
+  // Get snackbar state directly from Redux store
+  const snackbar = useSelector((state: RootState) => state.clientManagement.snackbar);
+  
   useEffect(() => {
-    console.log("Dispatching fetchClients");
-    dispatch(fetchClients());
-  }, [dispatch]);
-
-  useEffect(() => {
-    console.log("Current clients state:", clients);
-  }, [clients]);
-
-  if (loading) {
-    return <div>Loading clients...</div>;
-  }
-
-  if (error) {
-    return <div>Error loading clients: {error}</div>;
-  }
-
-  const filteredClientData = clients.filter((client) => {
-    const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = status ? client.status === status : true;
-    return matchesSearch && matchesStatus;
-  });
-
-  // Pagination logic
-  const paginatedData = filteredClientData.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
-
-  const handleEditClient = (client: Client) => {
-    console.log("This is client from the handleEditClient", client);
-    dispatch(setEditingClient(client));
-    dispatch(openEditClientModal());
-  };
-
-  const handleDeleteClient = (clientId: number) => {
-    setSelectedClientId(clientId);
-    dispatch(openDeleteModal(true));
-  };
-
+    loadClients();
+  }, []);
+  
+  if (loading) return <div>Loading clients...</div>;
+  if (error) return <div>Error loading clients: {error}</div>;
+  
   const columns = [
-    { key: "clientName", header: "Client Name" },
-    { key: "email", header: "Client Email" },
-    { key: "onboardDate", header: "Onboard Date" },
-    { key: "location", header: "Location" },
-    { key: "address", header: "Address" },
+    // ...your columns definition remains the same
+    {
+      key: "clientName",
+      header: "Client Name",
+      render: (_: number, row: Client) => (
+        <div className={style.name}>
+          <AccountBalance /> {row.clientName}
+        </div>
+      ),
+    },
+    {
+      key: "onboardDate",
+      header: "Onboarding date",
+      render: (_: number, row: Client) => (
+        <div className={style.name}>
+          {new Date(row.createDtTime).toLocaleString()}
+        </div>
+      ),
+    },
+    {
+      key: "lastUpdated",
+      header: "Last updated",
+      render: (_: number, row: Client) => (
+        <div className={style.name}>
+          {row.updateDtTime
+            ? new Date(row.updateDtTime).toLocaleString()
+            : new Date(row.createDtTime).toLocaleString()}
+        </div>
+      ),
+    },
+    {
+      key: "clientPOC",
+      header: "Client POC",
+      render: (_: number, row: Client) => (
+        <div className={style.name}>{row.pocName}</div>
+      ),
+    },
     {
       key: "status",
       header: "Status",
       render: (_: number, row: Client) => (
-        <Tooltip title={row.status}>
-          <Switch
-            checked={row.status === "Active"}
-            // disabled
-            sx={{
-              "& .MuiSwitch-switchBase.Mui-checked": {
-                color: "green", // Thumb color when active
-              },
-              "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                backgroundColor: "green", // Track color when active
-              },
-            }}
-          />
-        </Tooltip>
+        <div
+          className={
+            row.status === "inActive"
+              ? style.inactiveStatus
+              : style.activeStatus
+          }
+        >
+          {row.status === "inActive" ? "Inactive" : "Active"}
+        </div>
       ),
     },
     {
@@ -114,27 +101,25 @@ const ClientMangementListView: React.FC = () => {
       header: "Actions",
       render: (_: number, row: Client) => (
         <>
-          <IconButton onClick={() => handleEditClient(row)}>
-            <Edit />
+          <IconButton onClick={() => row && handleEditClient(row)}>
+            <Edit className={style.tableIcon} />
           </IconButton>
           <IconButton
-            onClick={() => {
-              handleDeleteClient(row.clientId);
-            }}
+            onClick={() => row.clientId && handleDeleteClient(row.clientId)}
           >
-            <Delete color="error" />
+            <Delete className={style.tableIcon} />
           </IconButton>
         </>
       ),
     },
   ];
-
+  
   return (
-    <div style={{ marginTop: "20px" }}>
+    <div className={style.listView}>
       <EnhancedTable
         columns={columns}
         data={paginatedData}
-        showCheckbox={true}
+        showCheckbox={false}
         idField="clientId"
       />
       <Pagination
@@ -142,21 +127,22 @@ const ClientMangementListView: React.FC = () => {
         totalPages={totalPages}
         pageSize={rowsPerPage}
         totalItems={filteredClientData.length}
-        onPageChange={(page) => dispatch(setCurrentPage(page))}
+        onPageChange={handlePageChange}
       />
       <DeleteClientModal
         open={isDeleteModalOpen}
-        onClose={() => dispatch(closeDeleteModal())}
-        clientId={selectedClientId ?? 0}
-        onDelete={() => {
-          if (selectedClientId) {
-            dispatch(deleteClient(selectedClientId));
-            dispatch(closeDeleteModal());
-          }
-        }}
+        onClose={handleCloseDeleteModal}
+        clientId={selectedClientId ?? ""}
+        onDelete={handleCloseDeleteModal}
+      />
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleSnackbarClose}
       />
     </div>
   );
 };
 
-export default ClientMangementListView;
+export default ClientManagementListView;

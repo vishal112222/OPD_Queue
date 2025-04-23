@@ -3,9 +3,12 @@ import {
     IsDateString,
     IsOptional,
     IsObject,
+    IsArray,
   } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { AuditEntity } from "./auditEntity.dto";
+import { device } from "./device.dto";
+import { UserDTO } from "src/modules/user/dtos/User.dto";
   
   export class ProjectDTO extends BaseDTO  {
   @IsOptional()
@@ -13,6 +16,7 @@ import { AuditEntity } from "./auditEntity.dto";
   projectId?: string;
 
   @IsString()
+  @IsOptional()
   client: string;
 
   @IsString()
@@ -26,13 +30,16 @@ import { AuditEntity } from "./auditEntity.dto";
   tenantId?: string;
 
   @IsString()
-  QSA: string;
+  @IsOptional()
+  QSA?: string;
 
   @IsString()
-  QA: string;
+  @IsOptional()
+  QA?: string;
 
   @IsObject()
-  auditEntity: AuditEntity
+  @IsOptional()
+  auditEntity?: AuditEntity
 
   @IsOptional()
   @IsString()
@@ -43,13 +50,16 @@ import { AuditEntity } from "./auditEntity.dto";
   status?: string;
 
   @IsDateString()
-  startDate: Date;
+  @IsOptional()
+  startDate?: Date;
 
   @IsDateString()
-  endDate: Date;
+  @IsOptional()
+  endDate?: Date;
 
   @IsString()
-  scopingQSTRNR: string;
+  @IsOptional()
+  scopingQSTRNR?: string;
 
   @IsOptional()
   clientInfo: object;
@@ -63,5 +73,34 @@ import { AuditEntity } from "./auditEntity.dto";
   @IsObject()
   @IsOptional()
   scopingQSTRNRData?: object;
+
+  @IsOptional()
+  @IsString()
+  clientDBA?: string;
+
+  @IsOptional()
+  @IsString()
+  clientWebsiteLink?: string;
+
+  @IsOptional()
+  @IsString()
+  clientPocName?: string;
+
+  @IsOptional()
+  @IsString()
+  clientContactNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  clientEmailAddress?: string;
+
+  @IsArray()
+  @IsOptional()
+  device?:device[]
+
+  @IsArray()
+  @IsOptional()
+  AEStakeholders?:UserDTO[]
+
   }
   

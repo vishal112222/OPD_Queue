@@ -37,7 +37,15 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.auditEntity = model.auditEntity;
     projectDTO.scopingQSTRNRData = model.scopingQSTRNR;
     projectDTO.id = model._id.toString();
-  
+    projectDTO.currentAuditStage = model.currentAuditStage;
+    projectDTO.clientDBA = model.clientDBA;
+    projectDTO.clientWebsiteLink = model.clientWebsiteLink;
+    projectDTO.clientPocName = model.clientPocName;
+    projectDTO.clientContactNumber = model.clientContactNumber;
+    projectDTO.clientEmailAddress = model.clientEmailAddress;
+    projectDTO.updateDtTime = model.updateDtTime; 
+    projectDTO.device = model.device;
+    projectDTO.AEStakeholders = model.AEStakeholders;
     return projectDTO;
   }
   
@@ -60,18 +68,29 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     if (dto.auditEntity !== undefined) {
       projectModel.auditEntity = dto.auditEntity;
     }
-    if (dto.QA !== undefined) {
-      projectModel.QA = dto.QAInfo;
-    }
-    if (dto.QSA !== undefined) {
-      projectModel.QSA = dto.QSAInfo;
-    }
+    if (dto.QA !== undefined) projectModel.QA = dto.QAInfo;
+    if (dto.QSA !== undefined) projectModel.QSA = dto.QSAInfo;
+    
     if (dto.currentAuditStage !== undefined) projectModel.currentAuditStage = dto.currentAuditStage;
     if (dto.createdBy !== undefined) projectModel.createdBy = dto.createdBy;
     if (dto.status !== undefined) projectModel.status = dto.status;
     if (dto.tenantId !== undefined) projectModel.tenantId = dto.tenantId;
     if (dto.scopingQSTRNRData !== undefined) projectModel.scopingQSTRNR = dto.scopingQSTRNRData;
+    
+
+    if (dto.clientDBA !== undefined) projectModel.clientDBA = dto.clientDBA;
+    if (dto.clientWebsiteLink !== undefined) projectModel.clientWebsiteLink = dto.clientWebsiteLink;
+    if (dto.clientPocName !== undefined) projectModel.clientPocName = dto.clientPocName;
+    if (dto.clientContactNumber !== undefined) projectModel.clientContactNumber = dto.clientContactNumber;
+    if (dto.clientEmailAddress !== undefined) projectModel.clientEmailAddress = dto.clientEmailAddress;
   
+    if (dto.device !== undefined) {
+      projectModel.device = dto.device;
+    }
+
+    if(dto.AEStakeholders !== undefined){
+      projectModel.AEStakeholders = dto.AEStakeholders;
+    }
     return projectModel;
   }
 

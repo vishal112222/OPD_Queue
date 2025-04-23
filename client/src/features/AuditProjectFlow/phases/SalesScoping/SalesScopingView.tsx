@@ -12,10 +12,32 @@ import {
   setAddEditMode,
 } from "../../../../redux/salesScopingSlice";
 import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "../../../../redux/store";
+
+interface RowData {
+  scopingQSTRNRData: {
+    title?: string;
+    createDtTime?: string;
+  };
+}
 const columns = [
-  { key: "name", header: "Name (Scoping Questionnaire)" },
-  { key: "datePublished", header: "Date Published" },
-  { key: "lastUpdated", header: "Last Updated" },
+  {
+    key: "name",
+    header: "Name (Scoping Questionnaire)",
+    render: (_: number, row: RowData) => row.scopingQSTRNRData?.title,
+  },
+  {
+    key: "datePublished",
+    header: "Date Published",
+    render: (_: number, row: RowData) =>
+      row.scopingQSTRNRData?.createDtTime?.split("T")[0] ?? "",
+  },
+  {
+    key: "lastUpdated",
+    header: "Last Updated",
+    render: (_: number, row: RowData) =>
+      row.scopingQSTRNRData?.createDtTime?.split("T")[0] ?? "",
+  },
   { key: "createdBy", header: "Created By" },
   {
     key: "actions",
@@ -39,7 +61,6 @@ const columns = [
 
 const SalesScopingView: React.FC = () => {
   const {
-    paginatedSelectedData,
     currentPageSelected,
     totalPagesSelected,
     totalItemsSelected,
@@ -48,14 +69,16 @@ const SalesScopingView: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const viewMode = useSelector(selectViewMode);
   const dispatch = useDispatch();
-
+  const project = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
   return (
     <div style={{ marginTop: "1rem" }}>
       {viewMode === "VIEW" && (
         <div>
           <EnhancedTable
             columns={columns}
-            data={paginatedSelectedData}
+            data={Array.isArray(project?.scopingQSTRNRData) ? project.scopingQSTRNRData : []}
             showCheckbox={false}
             selectedRows={selectedRows}
             onRowSelect={setSelectedRows}
@@ -69,30 +92,29 @@ const SalesScopingView: React.FC = () => {
             onPageChange={setCurrentPageSelected}
           />
           <div
-        style={{ color: "#DB1F42" }}
-        onClick={() => (dispatch(setViewMode("ADD_EDIT")),
-            dispatch(setAddEditMode("ADD_EXISTING")))}
-      >
-        + Add/Edit
-      </div>
+            style={{ color: "#DB1F42" }}
+            onClick={() => (
+              dispatch(setViewMode("ADD_EDIT")),
+              dispatch(setAddEditMode("ADD_EXISTING"))
+            )}
+          >
+            + Add/Edit
+          </div>
         </div>
       )}
       {viewMode === "ADD_EDIT" && (
         <>
-        <div>
-          <SalesScopingAddEdit />
-        </div>
-         <div
-         style={{ color: "#DB1F42" }}
-         onClick={() =>(
-            dispatch(setViewMode("VIEW"))
-        )}
-         >
-         ← Go Back
-       </div>
+          <div>
+            <SalesScopingAddEdit />
+          </div>
+          <div
+            style={{ color: "#DB1F42" }}
+            onClick={() => dispatch(setViewMode("VIEW"))}
+          >
+            ← Go Back
+          </div>
         </>
       )}
-      
     </div>
   );
 };

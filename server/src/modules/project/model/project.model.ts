@@ -1,6 +1,8 @@
 import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
 import { TenantBaseModel } from "src/core/model/base-model";
 import { AuditEntity } from "../dtos/auditEntity.dto";
+import { device } from "../dtos/device.dto";
+import { UserDTO } from "src/modules/user/dtos/User.dto";
 
 @Schema()
 export class Project extends TenantBaseModel {
@@ -10,22 +12,22 @@ export class Project extends TenantBaseModel {
     @Prop({ required: true })
     public description: string;
   
-    @Prop({ required: true, type: Date })
+    @Prop({ type: Date })
     public startDate: Date;
   
-    @Prop({ required: true, type: Date })
+    @Prop({  type: Date })
     public endDate: Date;
   
-    @Prop({ required: true,type:Object })
+    @Prop({type:Object })
     public client: Object;
 
-    @Prop({ required: true,type:Object })
+    @Prop({type:Object })
     public QSA: Object;
 
-    @Prop({ required: true,type:Object })
+    @Prop({type:Object })
     public QA: Object;
 
-    @Prop({ required: true,type:Object })
+    @Prop({type:Object })
     public auditEntity: AuditEntity;
 
     @Prop({ required: true })
@@ -48,6 +50,31 @@ export class Project extends TenantBaseModel {
   
     @Prop()
     public documentType?: string;
+
+    @Prop()
+    clientDBA?: string;
+    
+    @Prop()
+    clientWebsiteLink?: string;
+    
+    @Prop()
+    clientPocName?: string;
+    
+    @Prop()
+    clientContactNumber?: string;
+    
+    @Prop()
+    clientEmailAddress?: string;
+
+    @Prop({type:Array })
+    public device?: device[];
+
+    @Prop({type:Array })
+    public AEStakeholders?: UserDTO[];
+
+
+
+
 }
 
 export type ProjectDocument = Project & Document;

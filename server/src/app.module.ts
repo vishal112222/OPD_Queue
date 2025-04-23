@@ -9,7 +9,8 @@ import { AuthContextMiddleware } from "./core/guards/auth-context.middleware";
 import { RequestContextMiddleware } from "./core/logger/middleware/request-context.middleware";
 import { BullQueueModule } from "./core/bull-queue.module";
 import { NotificationModule } from "./modules/notifications/notification.module";
-
+import { QuestionnaireModule } from "./modules/questionaire/questionnaire.module";
+import { LookupModule } from "./modules/lookup/lookup.module";
 
 @Module({
   imports: [
@@ -21,7 +22,9 @@ import { NotificationModule } from "./modules/notifications/notification.module"
     AuthModule,
     ProjectModule,
     ClientModule,
-    NotificationModule
+    NotificationModule,
+    QuestionnaireModule,
+    LookupModule
   ],
 })
 export class AppModule {

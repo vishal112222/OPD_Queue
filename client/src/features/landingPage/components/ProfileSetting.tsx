@@ -3,15 +3,12 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import styles from '../styles/LPHeader.module.css';
 import { useLPHeader } from '../hooks/useLPHeader';
 import LogOut from './LogOut';
-import {useSelector } from 'react-redux';
-import { RootState } from '../../../redux/store';
 import useProfileSetting from './useProfileSetting';
 
 
 const ProfileSetting: React.FC = () => {
   const { username } = useLPHeader();
-  const isLogoutModalOpen = useSelector((state: RootState) => state.logout.isLogoutModalOpen);
-  const {toggleDropdown, dropdownVisible, setDropdownVisible, handleMenuOpen, handleMenuClose, handleLogout} = useProfileSetting();
+  const {toggleDropdown, dropdownVisible, setDropdownVisible, handleMenuOpen, handleMenuClose, handleLogout, isLogoutModalOpen  } = useProfileSetting();
   
 
   return (
@@ -22,7 +19,7 @@ const ProfileSetting: React.FC = () => {
         aria-haspopup="true"
         aria-expanded={dropdownVisible ? "true" : "false"}
       >
-        A
+        {username?.charAt(0).toUpperCase() || 'U'}
       </h1>
       <span
         className={styles.profileName}

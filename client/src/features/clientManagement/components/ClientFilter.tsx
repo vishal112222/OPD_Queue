@@ -8,7 +8,6 @@ import {
 import { useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
 import {
-  // setClientRoleFilter,
   setClientStatusFilter,
   resetFilters,
   setViewMode,
@@ -20,9 +19,7 @@ import AppsIcon from "@mui/icons-material/Apps";
 
 const ClientFilter = () => {
   const dispatch = useDispatch();
-  const {  status } = useSelector(
-    (state: RootState) => state.clientManagement
-  );
+  const { status } = useSelector((state: RootState) => state.clientManagement);
   const viewMode = useSelector(
     (state: RootState) => state.clientManagement.viewMode
   );
@@ -34,20 +31,14 @@ const ClientFilter = () => {
       sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
     >
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-        {/* Role Filter */}
-        {/* <SelectDropdown
-          value={clientRole}
-          onChange={(e) => dispatch(setClientRoleFilter(e.target.value))}
-          options={["Admin", "User", "Manager"]}
-          title="Role"
-          isMultiple={true}
-        /> */}
-
         {/* Status Filter */}
         <SelectDropdown
           value={status}
           onChange={(e) => dispatch(setClientStatusFilter(e.target.value))}
-          options={["Active", "Inactive"]}
+          options={[
+            { label: "Active", value: "active" },
+            { label: "Inactive", value: "inActive" }
+          ]}
           title="Status"
           isMultiple={false}
         />

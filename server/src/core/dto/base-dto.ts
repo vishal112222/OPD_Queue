@@ -6,7 +6,7 @@ export class BaseDTO {
   id?: string;
 
   @IsOptional()
-  createdBy: string;
+  createdBy?: string;
   
   @IsOptional()
   updatedBy?: string;

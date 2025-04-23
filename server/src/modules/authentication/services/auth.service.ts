@@ -1,4 +1,4 @@
-import { Injectable, Inject, NotFoundException } from "@nestjs/common";
+import { Injectable, Inject, NotFoundException, ForbiddenException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { DATABASE_CONSTANTS } from "../../../core/database/constant";
 import { BaseService } from "../../../core/service/base.service";
@@ -42,8 +42,13 @@ export class AuthService extends BaseService {
   async validateUser(email: string, password: string): Promise<Omit<UserDTO, "password">> {
     
     const user: UserDTO = await this.userService.validateCredentials(email, password);
+
     if (!user) {
-      return null;
+      throw new NotFoundException('User not found');
+    }
+    
+    if (user.status === UserStatus.InActive) {
+      throw new ForbiddenException('User is inactive');
     }
     
     const getRoleName = await this.roleService.findRoleNameById(user.roles);
@@ -63,15 +68,16 @@ export class AuthService extends BaseService {
       tenantId: user.tenantId,
     };
 
-    
-    const permissions = await this.roleService.getPermissionsForRoles(user.roles);
-    const mappedMenuItems = permissions.map((menu, index) => ({
-      id: `${menu}-${index}`,
-      path:  "DefaultPath",
-      icon:  "DefaultIcon",
-      label: menu,
-      tooltip: menu,
+    const menuItems = await this.roleService.getMenuItemsForRoles(user.roles);
+    const uniqueMenuItems = [...new Set(menuItems)];
+    const mappedMenuItems= uniqueMenuItems.map((menu, index) => ({
+      id: menu.id,
+      path: menu.path,
+      icon: menu.icon ,
+      label: menu.label,
+      tooltip: menu.tooltip,
     }));
+
 
     return {
       success: true,
@@ -119,7 +125,7 @@ export class AuthService extends BaseService {
       countryCode: response.tenantPhoneCountryCode,
       mobileNumber: response.tenantPhone,
       tenantId: response.id,
-      status: response.tenantName,
+      status: response.status,
       createdBy: "system",
     };
 
@@ -144,10 +150,23 @@ export class AuthService extends BaseService {
     const responseOtp = this.otpService.verifyOtp(tenantId, otp);
 
     const tenant = await this.tenantDAO.findById(tenantId);
-    
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
     }
+    const roleID: RoleDTO[] = await this.roleService.findRoleByName([UserRole.SuperAdmin]);
+    const roleIds = roleID.map(role => role.id);
+  
+    const filter = {
+      roles: { $in: roleIds },
+      tenantId: tenant.id
+    };
+
+    const superadminData = await this.userService.getUserWithouthTenant(filter);
+    superadminData.status = UserStatus.Active;
+    superadminData.roles = [UserRole.SuperAdmin];
+
+    await this.userService.updateUser(superadminData.id,superadminData);
+    
     if(responseOtp)
     {
       await this.tenantDAO.update(tenantId,{status: UserStatus.Active})

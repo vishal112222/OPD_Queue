@@ -4,16 +4,27 @@ import CloseIcon from "@mui/icons-material/Close";
 import { Modal } from "@mui/material";
 
 import PrimaryButton from "../../../common/ui/PrimaryButton";
+import { useAppDispatch } from "../../../redux/store";
+import useAxios from "../../../api/useAxios";
+import { deleteUser } from "../../../redux/DeleteUserModalSlice";
 
 interface DeleteUserModalProps {
   open: boolean;
   onClose: () => void;
-  userId: number | null;
+  userId: string ;
   onDelete: (userId: number) => void;
 }
 
-function DeleteUserModal({ open, onClose, onDelete }: DeleteUserModalProps) {
-
+function DeleteUserModal({ open, onClose, userId }: DeleteUserModalProps) {
+  const dispatch = useAppDispatch(); 
+  const axiosInstance = useAxios();
+  const handleDelete = () => {
+    if (userId !== null) {
+      dispatch(deleteUser({ userId, axiosInstance })).then(() => {
+        onClose(); 
+      });
+    }
+  };
   return (
     <div>
       <Modal
@@ -33,7 +44,7 @@ function DeleteUserModal({ open, onClose, onDelete }: DeleteUserModalProps) {
             <button onClick={onClose} className={styles.cancelButton}>
               Cancel
             </button>
-            <PrimaryButton className={styles.deleteButton} onClick={() => onDelete}>
+            <PrimaryButton className={styles.deleteButton} onClick={handleDelete}>
               Delete
             </PrimaryButton>
           </div>

@@ -33,12 +33,11 @@ export class UserService extends BaseService implements UserServiceInterface {
   }
 
   @Transactional()
-  async createUser(userData: UserDTO): Promise<AddUserDTO> {
+  async createUser(userData: UserDTO): Promise<addUserDTO> {
     userData.password = await this.passwordHashingService.hashPassword(
       userData.password || "Test@1234"
     );
     
-
     const getRoles: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
     userData.roles =  getRoles.map(role => role.id);
 
@@ -62,7 +61,7 @@ export class UserService extends BaseService implements UserServiceInterface {
     return this.userDAO.findByEmail(email);
   }
 
-  async updateUser(id: string,userData: UpdateUserDto): Promise<UserDTO> {
+  async updateUser(id: string,userData: updateUserDto): Promise<{message:string,user:UserDTO}> {
 
     const getRolesIDs: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
     userData.roles =  getRolesIDs.map(role => role.id);
@@ -71,7 +70,7 @@ export class UserService extends BaseService implements UserServiceInterface {
     response.roles =  getRoles.map(role => role.name);
 
     const {password,...result} = response
-    return result;
+    return {message:"User Updated Sucessfully", user: result };
   }
 
 
@@ -106,16 +105,16 @@ export class UserService extends BaseService implements UserServiceInterface {
     }
   }
 
-  async allUser(options: QueryOptions): Promise<UserDTO[]>
+  async allUser(filter: Record<string, any>, options: QueryOptions): Promise<UserDTO[]>
   {
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
       skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
     };
+   
+    const users = await this.userDAO.find(filter,mergedOptions);
 
-    const users = await this.userDAO.findAll(mergedOptions);
-    //const users = await this.userDAO.findAll();
     for (const user of users) {
       if (user.roles && user.roles.length > 0) {
         const roleNames = await this.roleService.findRoleNameById(user.roles);
@@ -156,6 +155,7 @@ export class UserService extends BaseService implements UserServiceInterface {
     }
   }
 
+
   async bgProcess(userId: string, tenantId: string) {
     const event = new CreateUserEvent(userId, tenantId);
     await this.outBoxService.publishDomainEvent(event);
@@ -175,4 +175,30 @@ export class UserService extends BaseService implements UserServiceInterface {
   //     dummyEmailData.correlationId);
   //     console.log("dataResultOutBox",dataResultOutBox)
    }
+
+  async getuserByroleName(roleName: string, status?: 'active' | 'inActive'): Promise<UserDTO[]> {
+    const roleID: RoleDTO[] = await this.roleService.findRoleByName([roleName]);
+    const roleIds = roleID.map(role => role.id);
+  
+    const filter = {
+      roles: { $in: roleIds },
+      status: status ?? 'active'
+    };
+
+    const users = await this.userDAO.find(filter);
+
+    for (const user of users) {
+      if (user.roles && user.roles.length > 0) {
+        const roleNames = await this.roleService.findRoleNameById(user.roles);
+        user.roles = roleNames.map((role) => role.name);
+      }
+    }
+  
+    return users;
+  }
+
+  async getUserWithouthTenant(filter: any)
+  {
+    return this.userDAO.findOneWithoutTenantFilter(filter)
+  }
 }

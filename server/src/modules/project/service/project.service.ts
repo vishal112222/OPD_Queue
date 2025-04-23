@@ -13,8 +13,12 @@ import { ClientService } from "src/modules/client/services/client.service";
 import { UserService } from "src/modules/user/services/user.service";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
-import { RoleService } from "src/core/service/role.service";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
+import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
+import { ClientDTO } from "src/modules/client/dto/client.dto";
+import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
+import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
+import { updateClientDTO } from "src/modules/client/dto/updateClient.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -23,45 +27,86 @@ export class ProjectService extends BaseService {
     @Inject(DATABASE_CONSTANTS.PROJECT_DAO) private readonly projectDao: ProjectDAO,
     private readonly clientService: ClientService,
     private readonly userService: UserService,
+    private readonly questionaireService: QuestionnaireService,
     private readonly passwordHashingService: PasswordHashingService,
-    private readonly roleService: RoleService,
   ) {
     super(connection);
   }
 
   @Transactional()
-  async createProject(projectData: ProjectDTO): Promise<ProjectDTO> {
-  if(!projectData.status)
-  {
-    projectData.status = UserStatus.InProgress;
-  }
-  projectData.clientInfo = await this.getClientDetails(projectData.client);
-  projectData.QSAInfo = await this.getUserDetails(projectData.QSA);
-  projectData.QAInfo =  await this.getUserDetails(projectData.QA);
-  projectData.status = UserStatus.InProgress;
-  projectData.currentAuditStage = UserStatus.InProgress;
+  async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
+  projectData.status = UserStatus.YetToStart;
   projectData.currentAuditStage = UserStatus.PreScoping;
-
-  return this.projectDao.create(projectData);
+  const response = await this.projectDao.create(projectData)
+  if(response)
+  {
+    return { message: "Project onboarded successfully", projectId: response.id}
+  }
+  
   }
 
-  async updateProject(id: string,projectData: UpdateProjectDto) {
-  return await this.projectDao.update(id, projectData);
+  async updateProject(id: string,projectData: updateProjectDto): Promise<ProjectUpdateResponseDTO> {
+
+  if(projectData.client)
+  {
+     projectData.clientInfo = await this.getClientDetails(projectData.client);
+  }
+  if(projectData.QSA && projectData.QA)
+  {
+    projectData.QSAInfo = await this.getUserDetails(projectData.QSA);
+    projectData.QAInfo =  await this.getUserDetails(projectData.QA);
+  }
+
+  if(projectData.scopingQSTRNR)
+    {
+      projectData.scopingQSTRNRData = await this.getQuestionaireData(projectData.scopingQSTRNR);
+    }
+  
+    if(projectData.auditEntity){
+      const projectDataClient = await this.projectDao.findById(id);
+      
+      const data: updateClientDTO = {
+        auditEntity: {
+        pocEmail: projectData.auditEntity.pocEmail,
+        pocName: projectData.auditEntity.pocName,
+        pocPhoneNumber: projectData.auditEntity.pocPhoneNumber,
+        assessedEntityname: projectData.auditEntity.assessedEntityname,
+        assessedDba: projectData.auditEntity.assessedDba,
+        assessedWebsiteLink:projectData.auditEntity.assessedWebsiteLink
+      },
+      
+      __v: 0
+    };
+    
+    await this.clientService.updateClient((projectDataClient.clientInfo as any)?.clientId, data)
+    }
+    // if (projectData.device && Array.isArray(projectData.device)) {
+    //   for (const device of projectData.device) {
+    //     if (Array.isArray(device.primaryAEStakeholder) && device.primaryAEStakeholder.length > 0) {
+    //       const stakeholderDetails = await Promise.all(
+    //         device.primaryAEStakeholder.map(userId => this.getUserDetails(userId)) 
+    //       );
+    //       device.primaryAEStakeholder = stakeholderDetails;
+    //     }
+    //   }
+    // }
+
+   await this.projectDao.update(id, projectData);
+   return {message: "Project details updated successfully"}
   }
 
   @Transactional()
-  async deleteProject(id: string): Promise<{ success: boolean; message: string }> {
+  async deleteProject(id: string): Promise<{ message: string }> {
     const deleted: ProjectDTO = await this.projectDao.update(id, {status: UserStatus.InActive} )
 
     if (deleted) {
       return {
-        success: true,
-        message: "User deleted successfully.",
+        message: "Project deleted successfully.",
       };
     }
   }
 
-  async allProject(options: QueryOptions): Promise<ProjectDTO[]>
+  async allProject(options: QueryOptions): Promise<{projects:ProjectDTO[]}>
   {
     const mergedOptions: QueryOptions = {
           ...DEFAULT_QUERY_OPTIONS,
@@ -69,7 +114,8 @@ export class ProjectService extends BaseService {
           skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
     };
     
-    return await this.projectDao.findAll(mergedOptions);
+     const response  =await this.projectDao.findAll(mergedOptions);
+     return {projects:response }
   }
 
   async deleteUserFromProject(projectId: string, userId: string) : Promise<{ success: boolean; message: string }>
@@ -84,13 +130,12 @@ export class ProjectService extends BaseService {
     }
   }
 
-  async addUserToProject(projectId: string, userId: string) : Promise<{ success: boolean; message: string }>
+  async addUserToProject(projectId: string, userId: string) : Promise<{ message: string }>
   {
     const added: ProjectDTO = await this.projectDao.update(projectId, {client: userId} )
 
     if (added) {
       return {
-        success: true,
         message: "User assigned to the project successfully.",
       };
     }
@@ -113,7 +158,7 @@ export class ProjectService extends BaseService {
     return this.projectDao.findById(projectId);
   }
 
-  async getUserDetails(qsaId:string){
+  async getUserDetails(qsaId:string): Promise<UserDTO>{
     const userDetails = await this.userService.findUserById(qsaId);
     if (!userDetails) {
       throw new Error(`Client with ID ${qsaId} not found`);
@@ -121,7 +166,15 @@ export class ProjectService extends BaseService {
     return userDetails
   }
 
-  async getClientDetails(userId:string){
+  async getQuestionaireData(questionaireId:string): Promise<QuestionnaireDto>{
+    const questionaireData = await this.questionaireService.getQuestionnaireById(questionaireId);
+    if (!questionaireData) {
+      throw new Error(`Questionaire with ID ${questionaireId} not found`);
+    }
+    return questionaireData
+  }
+
+  async getClientDetails(userId:string): Promise<ClientDTO> {
 
    const userDetails = await this.clientService.getClientById(userId);
    if (!userDetails) {
@@ -139,26 +192,24 @@ export class ProjectService extends BaseService {
       throw new Error(`Project with ID ${projectId} not found`);
     }
 
-    const userCreate: UserDTO = {
-      username: projectDetails.auditEntity.pocEmail,
-      email: projectDetails.auditEntity.pocEmail,
-      password: await this.passwordHashingService.hashPassword("Test@1234"),
-      name: projectDetails.auditEntity.pocName,
-      roles: [UserRole.AEPOC],
-      countryCode: projectDetails.auditEntity.pocCountryCode,
-      mobileNumber: projectDetails.auditEntity.pocPhoneNumber,
-      status: UserStatus.Active,
-      createdBy: "system",
-      defaultPasswordchange: true
-    };
-    
-     const response = await this.userService.createUser(userCreate);
-     if(response)
-     {
-      let projectUpdateDetails: UpdateProjectDto ={"__v": projectDetails.__v};
+    // const userCreate: UserDTO = {
+    //   username: projectDetails.auditEntity.pocEmail,
+    //   email: projectDetails.auditEntity.pocEmail,
+    //   password: await this.passwordHashingService.hashPassword("Test@1234"),
+    //   name: projectDetails.auditEntity.pocName,
+    //   roles: [UserRole.AEPOC],
+    //   countryCode: projectDetails.auditEntity.pocCountryCode,
+    //   mobileNumber: projectDetails.auditEntity.pocPhoneNumber,
+    //   status: UserStatus.Active,
+    //   createdBy: "system",
+    //   defaultPasswordchange: true
+    // };
+    //  const response = await this.userService.createUser(userCreate);
+     
+      let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
       projectUpdateDetails.currentAuditStage = UserStatus.Scoping
       await this.updateProject(projectId, projectUpdateDetails);
-     }
+     
   }
 
   @Transactional()
@@ -191,7 +242,33 @@ export class ProjectService extends BaseService {
   
     // Update the project with new data
     await this.updateProject(projectId, projectUpdateDetails);
-    return {success: true,message: "Succesuly Questionair Added."}
+    return {success: true,message: "Successfully Questionair Added."}
+  }
+
+  async getQSAProjects(qsaId:string){
+    const filter = { 'QSA.id': qsaId ,status: { $in: [UserStatus.Completed, UserStatus.InProgress] } };
+    const projects = await this.projectDao.find(filter);
+    const sorted = projects.sort((a, b) => {
+      // Give priority to InProgress over Completed
+      if (a.status === b.status) {
+        return new Date(b.updateDtTime?.getTime()).getTime() - new Date(a.updateDtTime?.getTime()).getTime(); // Descending updatedAt
+      }
+      return a.status === UserStatus.InProgress ? -1 : 1;
+    });
+      return sorted;
+  }
+
+  async getQAProjects(qaId:string){
+    const filter = { 'QA.id': qaId ,status: UserStatus.InProgress || UserStatus.Completed };
+    const projects = await this.projectDao.find(filter);
+    const sorted = projects.sort((a, b) => {
+      // Give priority to InProgress over Completed
+      if (a.status === b.status) {
+        return new Date(b.updateDtTime?.getTime()).getTime() - new Date(a.updateDtTime?.getTime()).getTime(); // Descending updatedAt
+      }
+      return a.status === UserStatus.InProgress ? -1 : 1;
+    });
+      return sorted;
   }
 
 }

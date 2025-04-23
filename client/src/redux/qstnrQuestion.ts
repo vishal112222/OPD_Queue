@@ -1,0 +1,344 @@
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createQstn, deleteQstn, duplicateQstn, getQstnrQuestions, PublishQstnr } from "../api/qstnr";
+import { AxiosInstance } from "axios";
+
+export interface Choice {
+  _id?: string;
+  value: string;
+}
+
+export interface BranchingSectionProps {
+  isOpen?: boolean;
+  onClose: () => void;
+}
+
+export interface AdditionalCondition {
+  operator: string;
+  values: Choice[];
+}
+
+export interface BranchingCondition {
+  questionId?: string;
+  operator: string;
+  value: string[];  // Always an array of Choice objects
+}
+
+export interface BranchingLogic {
+  operation: string;
+  conditions: BranchingCondition[];
+  next: string;
+  alwaysGoto: string | null;
+}
+
+export interface FormBranchingCondition {
+  ChoiceId?: string;
+  operator: string;
+  value: string[];  // Always an array of Choice objects
+  logic: string;
+}
+
+export interface FormBranchingLogic {
+  operation: string;
+  conditions: FormBranchingCondition[];
+  next: string;
+}
+
+export interface Question {
+  _id?: string;
+  questionnaireId: string;
+  title?:string;
+  type: string;
+  text: string;
+  choices?: Choice[];
+  requirements: null | string;
+  subRequirements: null | string;
+  subControl: null | string;
+  isEditing: boolean;
+  isDeleted: boolean;
+  branchingLogic?: BranchingLogic[];
+  formBranchingLogic?: FormBranchingLogic[];
+  alwaysGoTo: null | string;
+  setting?: {
+    characterLimit?: number;
+    placeholder?: string;
+    required?: boolean;
+    enableSpellCheck?: boolean;
+    displayCharacterCounter?: boolean;
+    autoCapitalization?: boolean;
+    nextQuestion?: string;
+    displaySettings?: 'Vertical' | 'Horizontal';
+    optionOrder?: 'Fixed Order' | 'Sorting' | 'Random';
+    maximum_selected_values?: number;
+    minimum_selected_values?: number;
+    defaultValue?: string[];
+    scoring?: Array<{
+      option: string;
+      value: string;
+    }>;
+    nextQuestionId?: string;
+  };
+}
+
+interface UpdateQuestionPayload {
+  _id?: string;
+  text?: string;
+  choices?: Choice[];
+  alwaysGoTo?: string | null;
+  branchingLogic?: BranchingLogic[];
+  formBranchingLogic?: FormBranchingLogic[];
+  selectedOperator?: string;
+  selectedNextQuestion?: string;
+  selectedOperation?: string;
+  selectedValue?: string;
+  selectedValueId?: string;
+
+}
+
+interface BuildQstnrState {
+  questions: Question[];
+  type?: string;
+  selectedQuestion: Question | null;
+  selectedOperator?: string;
+  selectedNextQuestion?: string;
+  selectedOperation?: string;
+  selectedValue?: string;
+  selectedValueId?: string;
+  selectedValues: Choice[];
+  loading: boolean;
+  error: string | null;
+  isPublished: boolean;
+}
+
+interface DuplicateQstnParams {
+  questionId: string;
+  questionnaireId: string;
+  axiosInstance: AxiosInstance;
+}
+
+interface DeleteQstnParams {
+  id: string;
+  qstnrId: string;
+  axiosInstance: AxiosInstance;
+}
+
+const initialState: BuildQstnrState = {
+  questions: [],
+  type: "",
+  selectedQuestion: null,
+  selectedOperator: "", 
+  selectedNextQuestion: "",
+  selectedOperation: "",
+  selectedValue: "",
+  selectedValueId: "",
+  selectedValues: [],
+  loading: false,
+  error: null,
+  isPublished: false,
+};
+
+// thunk functions
+export const fetchQstnrQuestionsThunk = createAsyncThunk(
+  "buildQstnr/fetchQstnrQuestionsThunk",
+  async (
+    { qstnrId, axiosInstance }: { qstnrId: string; axiosInstance: AxiosInstance }
+  ) => {
+    const questionnaireData = await getQstnrQuestions(qstnrId, axiosInstance);
+    return {
+      questions: questionnaireData.questions,
+      isPublished: questionnaireData.isPublished
+    };
+  }
+);
+
+export const createQuestionThunk = createAsyncThunk(
+  "buildQstnr/createQuestionThunk",
+  async (
+    {
+      qstnrId,
+      data,
+      axiosInstance,
+    }: { qstnrId: string | undefined; data: object; axiosInstance: AxiosInstance },
+  ) => {
+    try {
+      const createdQuestion: Question = await createQstn(qstnrId, data, axiosInstance); 
+      return createdQuestion;
+    } catch (error) {
+      console.error("Failed to create question:", error);
+      throw error;
+    }
+  }
+);
+
+export const duplicateQstnThunk = createAsyncThunk<unknown, DuplicateQstnParams>(
+  "questionnaire/duplicateQstn",
+  async ({ questionId, questionnaireId, axiosInstance }, { rejectWithValue }) => {
+    try {
+      const result = await duplicateQstn(questionId, questionnaireId, axiosInstance);
+      return result;
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
+export const deleteQstnThunk = createAsyncThunk<void, DeleteQstnParams>(
+  "questionnaire/deleteQstn",
+  async ({ id, qstnrId, axiosInstance }, { rejectWithValue }) => {
+    try {
+      await deleteQstn(id, qstnrId, axiosInstance);
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
+export const publishQstnrThunk = createAsyncThunk(
+  "buildQstnr/createQuestionThunk",
+  async (
+    {
+      qstnrId,
+      data,
+      axiosInstance,
+    }: { qstnrId: string | undefined; data: object; axiosInstance: AxiosInstance },
+  ) => {
+    try {
+      const response = await PublishQstnr(qstnrId, data, axiosInstance); 
+      return response;
+    } catch (error) {
+      console.error("Failed to Publish question:", error);
+      throw error;
+    }
+  }
+);
+
+
+const QstnrQuestionSlice = createSlice({
+  name: "buildQstnr",
+  initialState,
+  reducers: {
+    setQuestionList: (state, action: PayloadAction<Question[]>) => {
+      state.questions = action.payload;
+    },
+
+
+    addQuestion: (state, action: PayloadAction<Question>) => {
+      // Check if question with same _id already exists
+      if (action.payload._id && state.questions.some(q => q._id === action.payload._id)) {
+        return;
+      }
+      state.questions.push(action.payload);
+    },
+    updateQuestion: (state, action: PayloadAction<UpdateQuestionPayload>) => {
+      // If no _id is provided, we can't update the question
+      if (!action.payload._id) {
+        console.warn('Cannot update question: no _id provided');
+        return;
+      }
+
+      const questionIndex = state.questions.findIndex((q) => q._id === action.payload._id);
+      if (questionIndex !== -1) {
+        const updatedQuestion = {
+          ...state.questions[questionIndex],
+          text: action.payload.text ?? state.questions[questionIndex].text,
+          choices: action.payload.choices ? [...action.payload.choices] : state.questions[questionIndex].choices,
+          alwaysGoTo: action.payload.alwaysGoTo ?? state.questions[questionIndex].alwaysGoTo,
+          branchingLogic: action.payload.branchingLogic ? [...action.payload.branchingLogic] : state.questions[questionIndex].branchingLogic,
+          formBranchingLogic: action.payload.formBranchingLogic ? [...action.payload.formBranchingLogic] : state.questions[questionIndex].formBranchingLogic,
+        };
+        state.questions[questionIndex] = updatedQuestion;
+        if (state.selectedQuestion?._id === action.payload._id) {
+          state.selectedQuestion = { ...updatedQuestion };
+        }
+      }
+    },
+    setSelectedValues: (state, action: PayloadAction<Choice[]>) => {
+      state.selectedValues = action.payload;
+    },
+    selectQuestion: (state, action: PayloadAction<string | null>) => {
+      state.selectedQuestion = action.payload
+        ? state.questions.find((q) => q._id === action.payload) || null
+        : null;
+    },
+    clearSelectedQuestion: (state) => {
+      state.selectedQuestion = null;
+    },
+    questionTypeValue: (state, action: PayloadAction<string>) => {
+      state.type = action.payload;
+    },
+    resetQuestionTypeValue: (state) => {
+      state.type = "";
+    },
+    setSelectedOperator: (state, action: PayloadAction<string>) => {
+      state.selectedOperator = action.payload;
+    },
+    setSelectedNextQuestion: (state, action: PayloadAction<string>) => {
+      state.selectedNextQuestion = action.payload;
+    },
+    setSelectedOperation: (state, action: PayloadAction<string>) => {
+     state.selectedOperation = action.payload;
+    },
+    setSelectedValueAndIdOfOption: (state, action: PayloadAction<{ value: string; _id: string }>) => {
+    state.selectedValue = action.payload.value;
+    state.selectedValueId = action.payload._id;
+    },
+    clearQuestions: (state) => {
+      state.questions = [];
+      state.type = "";
+      state.selectedQuestion = null;
+    },
+    setPublishedStatus: (state, action: PayloadAction<boolean>) => {
+      state.isPublished = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+    .addCase(createQuestionThunk.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    })
+    .addCase(createQuestionThunk.fulfilled, (state, action) => {
+      state.loading = false;
+      // state.isPublished = action.payload.isPublished.isPublished
+   console.log('Question created:', action.payload);
+    })
+    .addCase(createQuestionThunk.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.error.message || "Failed to create question";
+    });
+
+builder
+    .addCase(fetchQstnrQuestionsThunk.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    })
+    .addCase(fetchQstnrQuestionsThunk.fulfilled, (state, action) => {
+      state.loading = false;
+      state.questions = action.payload.questions;
+      state.isPublished = action.payload.isPublished;
+    })
+    .addCase(fetchQstnrQuestionsThunk.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.error.message || "Failed to fetch questionnaire";
+    });
+  },
+
+});
+
+export const { 
+  addQuestion, 
+  questionTypeValue, 
+  clearQuestions, 
+  updateQuestion, 
+  selectQuestion, 
+  clearSelectedQuestion, 
+  resetQuestionTypeValue ,
+  setSelectedOperator,
+  setSelectedNextQuestion,
+  setSelectedOperation,
+  setSelectedValueAndIdOfOption,
+  setSelectedValues,
+  setQuestionList,
+  setPublishedStatus
+} = QstnrQuestionSlice.actions;
+
+export default QstnrQuestionSlice.reducer;

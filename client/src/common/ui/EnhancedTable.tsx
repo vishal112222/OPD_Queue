@@ -4,6 +4,7 @@ import { IconButton, Tooltip, Checkbox } from "@mui/material";
 import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutline";
+import { useNavigate } from "react-router-dom";
 
 export const TableContainer = styled("div")({
   width: "100%",
@@ -135,6 +136,7 @@ interface EnhancedTableProps {
   onRowSelect?: (selectedIds: string[]) => void;
   idField?: string;
   getRowStyle?: (row: any) => React.CSSProperties;
+  getRowLink?: (row: any) => string | undefined;
 }
 
 export const EnhancedTable: React.FC<EnhancedTableProps> = ({
@@ -146,7 +148,9 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
   onRowSelect,
   idField = "id",
   getRowStyle,
+  getRowLink,
 }) => {
+  const navigate = useNavigate();
   const handleCheckboxChange = (rowId: string) => {
     if (!onRowSelect) return;
 
@@ -175,7 +179,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
               <StyledTableHeaderCell style={{ width: "48px" }}>
                 <Checkbox
                   checked={
-                    data.length > 0 && selectedRows.length === data.length
+                    data?.length > 0 && selectedRows.length === data.length
                   }
                   indeterminate={
                     selectedRows.length > 0 && selectedRows.length < data.length
@@ -197,14 +201,21 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
           <div style={{ marginBottom: "4px" }}></div>
         </StyledTableHead>
         <StyledTableBody>
-          {data.map((row, rowIndex) => (
+          {data?.map((row, rowIndex) => (
             <StyledTableRow
               key={rowIndex}
-              onClick={() => onRowClick?.(row)}
+              onClick={() => {
+                const path = getRowLink?.(row);
+                if (path) {
+                  navigate(path); 
+                  return;
+                }
+                onRowClick?.(row);
+              }}
               sx={{
                 backgroundColor: getRowStyle?.(row)?.backgroundColor,
                 borderTop: getRowStyle?.(row)?.borderTop,
-                cursor: onRowClick ? "pointer" : "default",
+                cursor: onRowClick || getRowLink ? "pointer" : "default",
               }}
             >
               {showCheckbox && (

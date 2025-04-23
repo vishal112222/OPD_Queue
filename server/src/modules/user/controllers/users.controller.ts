@@ -8,6 +8,7 @@ import { LookupResponseDto } from "../dtos/lookup.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
 import { AddUserDTO } from "../dtos/addUser.dto";
 import { QueryOptions } from "src/core/database/query-options.interface";
+import { separateQueryOptions } from "src/utils/util";
 @Controller("users") // This sets the base route for the controller
 export class UsersController {
   constructor(private readonly userService: UserService) {}
@@ -35,8 +36,8 @@ export class UsersController {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateUser(
     @Param("id") id: string, 
-    @Body() userDto: UpdateUserDto
-  ): Promise<UserDTO> {
+    @Body() userDto: updateUserDto
+  ): Promise<{message:string,user:UserDTO}> {
     return await this.userService.updateUser(id, userDto);
   }
 
@@ -52,8 +53,12 @@ export class UsersController {
   @Permissions("UserManagement")
   @Get("search")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allUser(@Query() query: Partial<QueryOptions> ): Promise<UserDTO[]>{
-    return await this.userService.allUser(query);
+  async allUser(@Query() query: Partial<QueryOptions> ): Promise<{users: UserDTO[]}> {
+    const { options, filter } = separateQueryOptions(query);
+    
+    const response = await this.userService.allUser(filter, options);
+
+    return {users: response}
   }
 
   @Permissions("UserManagement")
@@ -66,11 +71,11 @@ export class UsersController {
   @Permissions("UserManagement")
   @Get("roles/:rolename")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async getUserByRole(@Param("rolename") rolename: string): Promise<LookupResponseDto> {
-    return await this.userService.lookUp();
+  async getUserByRole(@Param("rolename") rolename: string): Promise<UserDTO[]> {
+    return await this.userService.getuserByroleName(rolename);
   }
 
-  @Post("updatePasswordAEPoc")
+  @Post("updatePasswordAEPoc/:id")
   async updatePasswordAEPoC(@Param("id") id: string, 
   @Body() password: string){
     return await this.userService.updatePassword(id, password);

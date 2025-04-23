@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      # - UserManagement
 
 concurrency:
   group: main-branch
@@ -15,9 +14,21 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    outputs:
+      commit_id: ${{ steps.commit_info.outputs.commit_id }}
+      author: ${{ steps.commit_info.outputs.author }}
+      
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
+
+      - name: Get Commit Details
+        id: commit_info
+        run: |
+          echo commit_id=$(git rev-parse HEAD)
+          echo author=$(git log -1 --pretty=format:'%an')
+          echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
 
       - name: Deploy .env file from GitHub Secrets
         run: | 
@@ -82,9 +93,31 @@ jobs:
               echo "🛩️🛩️copying /client/package.json"
               scp -o StrictHostKeyChecking=no -r ./client/package.json ubuntu@13.126.133.4:/home/ubuntu/client/package.json
               
-              ##### Execute the deployment script on the server
+              #### Execute the deployment script on the server
+              
               echo "🛩️🛩️executing deploy.sh"
               ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "cd /home/ubuntu && bash deploy.sh"
           
               echo "Connected to the server!"
-              
+
+      
+
+  notify:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    
+      - name: Send Notification
+        uses: cinotify/github-action@main
+        with:
+          to: 'nitin.trainee@panaceainfosec.com, ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
+          # to: 'nitin.trainee@panaceainfosec.com'
+          subject: ${{ needs.build.result == 'success' && '✅ Deployement Successful - Main Branch' || '❌ Deployment Failed - Main Branch' }}
+          body: |
+              <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
+              <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
+              <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔗 View Logs</a>
+          type: 'text/html'
+          # attachment: 'artifacts.zip'  # 🔹 Attach artifacts if available
+    

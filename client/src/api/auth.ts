@@ -1,6 +1,14 @@
 import { AxiosInstance } from 'axios';
-import { RegisterData } from '../redux/signupSlice';
- 
+
+interface RegisterData {
+  tenantName: string;
+  tenantEmail: string;
+  password: string;
+  tenantPhone: number;
+  tenantPhoneCountryCode: number;
+  status: string;
+}
+
 export const login = async (axiosInstance: AxiosInstance, credentials: { userEmail: string; password: string }) => {
     try {
         const response = await axiosInstance.post('/api/auth/login', credentials, { withCredentials: true });
@@ -14,7 +22,7 @@ export const login = async (axiosInstance: AxiosInstance, credentials: { userEma
 export const logout = async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.post('/api/auth/logout', {}, { withCredentials: true });
-        return response.data;
+        return response;
     } catch (error) {
         console.error('Error during logout:', error);
         throw error;

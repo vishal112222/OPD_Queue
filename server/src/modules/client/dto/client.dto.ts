@@ -3,34 +3,60 @@ import {
     IsDateString,
     IsOptional,
     IsEmail,
+    isString,
+    IsObject,
   } from "class-validator";
   import { BaseDTO } from "src/core/dto/base-dto";
+import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
   
   export class ClientDTO extends BaseDTO {
+    
     @IsString()
     @IsOptional()
     clientId?: string;
-  
+
     @IsString()
     clientName: string;
-  
-    @IsDateString()
-    onboardDate: Date;
+   
+    @IsOptional()
+    status:string
   
     @IsString()
-    location: string;
+    businessName: string;
   
     @IsString()
     @IsEmail()
-    email: string;
+    pocEmailId: string;
   
     @IsString()
-    address: string;
+    demography: string;
   
     @IsString()
-    status: string;
+    industry: string;
+  
+    @IsString()
+    businessEntity: string;
+  
+    @IsString()
+    entitySize: string;
+  
+    @IsString()
+    websiteLink: string;
+  
+    @IsOptional()
+    companyLogo?: string;
+    
+    @IsString()
+    pocName: string;
+
+    @IsString()
+    pocContactNumber: string;
 
     @IsOptional()
-    tenantId: string;
+    tenantId?: string;
+
+     @IsObject()
+    @IsOptional()
+    auditEntity?: AuditEntity
   }
   

@@ -1,19 +1,16 @@
-import { useState } from "react";
 import { Switch, FormControlLabel, Box } from "@mui/material";
 
-const ToggleSwitch = () => {
-  const [isActive, setIsActive] = useState(true);
+interface ToggleSwitchProps {
+  checked: boolean;
+}
 
-  const handleToggle = () => {
-    setIsActive((prev) => !prev);
-  };
-
+const ToggleSwitch = ({ checked }: ToggleSwitchProps) => {
   return (
     <FormControlLabel
       control={
         <Switch
-          checked={isActive}
-          onChange={handleToggle}
+          checked={checked}
+          disabled
           color="success"
           size="small" 
         />
@@ -25,15 +22,15 @@ const ToggleSwitch = () => {
             textAlign: "center",
             fontSize: "12px",
             fontWeight: "bold",
-            color: isActive ? "green" : "gray",
+            color: checked ? "green" : "gray",
             marginLeft:-1
           }}
         >
-          {isActive ? "Active" : "Inactive"}
+          {checked ? "Active" : "Inactive"}
         </Box>
       }
       sx={{
-        bgcolor: isActive ? "rgba(0, 200, 83, 0.1)" : "rgba(0, 0, 0, 0.05)",
+        bgcolor: checked ? "rgba(0, 200, 83, 0.1)" : "rgba(0, 0, 0, 0.05)",
         px: 0.5,
         py: 0.5,
         borderRadius: 5,

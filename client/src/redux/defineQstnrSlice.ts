@@ -1,0 +1,240 @@
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createQuestionnaire, deleteQuestionnaire, duplicateQuestionnaire, evaluateQstn, getQuestionnaires } from "../api/qstnr";
+import { AxiosInstance } from "axios";
+
+export interface FilterState {
+  phase: string;
+  industryType: string;
+  industrySize: string;
+  complianceType: string;
+  deviceType: string;
+}
+ interface QstnrFilters {
+  page?: string;
+  name?: string;
+  industry?: string;
+  industrySize?: string;
+  compliance?: string;
+  Phase?: string;
+  status?: string;
+  datePublished?: string;
+}
+// Define the combined state interface
+export interface DefineQstnrState {
+  title: string;
+  description: string;
+
+  filters: {
+    deviceType: string;
+    phase: string;
+    industryType: string;
+    industrySize: string;
+    complianceType: string;
+  };
+
+  // Questionnaire ID state
+  qstnr: {
+    questionnaireId: string;
+  } | null;
+
+  loading: boolean;
+  error: string | null;
+  qstnrList: [];
+  nextQuestionData: Record<string, unknown>;
+}
+
+// Initial state
+const initialState: DefineQstnrState = {
+  title: "",
+  description: "",
+
+  filters: {
+    deviceType: "",
+    phase: "",
+    industryType: "",
+    industrySize: "",
+    complianceType: "",
+  },
+
+  qstnr: null,
+  loading: false,
+  error: null,
+  qstnrList: [],
+  nextQuestionData:{}
+};
+interface CreateQstnrThunkPayload {
+  data: object;
+  axiosInstance: AxiosInstance;
+}
+interface GetQstnrThunkPayload {
+  filters: QstnrFilters;
+  axiosInstance: AxiosInstance;
+}
+
+interface EvaluateQstnrPayload {
+  data: Record<string, unknown>;
+}
+
+interface DuplicateQstnrParams {
+  id: string;
+  axiosInstance: AxiosInstance;
+}
+
+interface DeleteQstnrParams {
+  id: string;
+  axiosInstance: AxiosInstance;
+}
+
+export const createQstnrThunk = createAsyncThunk(
+  "defineQstnr/createQstnrThunk",
+  async ({ data, axiosInstance }: CreateQstnrThunkPayload, { dispatch }) => {
+    try {
+      const response = await createQuestionnaire(data, axiosInstance);
+      if (response && response._id) {
+        dispatch(addQstnrId(response._id));
+      } else {
+        throw new Error("Invalid response: " + JSON.stringify(response));
+      }
+      return response;
+    } catch (error) {
+      console.error("Error in createQstnrThunk:", error);
+      throw error;
+    }
+  }
+);
+export const getQstnrThunk = createAsyncThunk(
+  "defineQstnr/getQstnrThunk",
+  async ({ filters, axiosInstance }: GetQstnrThunkPayload) => {
+    try {
+      const data = await getQuestionnaires(filters, axiosInstance);
+      return data;
+    } catch (error) {
+      console.error("Error in createQstnrThunk:", error);
+      throw error;
+    }
+  }
+);
+
+export const evaluateQstnrThunk = createAsyncThunk(
+  "defineQstnr/evaluateQstnrThunk",
+  async ({payload, axiosInstance }: {payload: object; axiosInstance: AxiosInstance }) => {
+    try {
+      const response = await evaluateQstn( payload, axiosInstance);
+      return response;
+    } catch (error) {
+      console.error("Error in createQstnrThunk:", error);
+      throw error;
+    }
+}
+);
+
+
+export const duplicateQstnrThunk = createAsyncThunk<void, DuplicateQstnrParams>(
+  "questionnaire/duplicate",
+  async ({ id, axiosInstance }, { rejectWithValue }) => {
+    try {
+      await duplicateQuestionnaire(id, axiosInstance);
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
+
+export const deleteQstnrThunk = createAsyncThunk<void, DeleteQstnrParams>(
+  "questionnaire/delete",
+  async ({ id, axiosInstance }, { rejectWithValue }) => {
+    try {
+      await deleteQuestionnaire(id, axiosInstance);
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
+const defineQstnrSlice = createSlice({
+  name: "defineQstnr",
+  initialState,
+  reducers: {
+    // Title & Description
+    setName: (state, action: PayloadAction<string>) => {
+      state.title = action.payload;
+    },
+    setDescription: (state, action: PayloadAction<string>) => {
+      state.description = action.payload;
+    },
+
+    // Filters
+    setFilter: (state, action: PayloadAction<{ key: keyof DefineQstnrState['filters']; value: string }>) => {
+      state.filters[action.payload.key] = action.payload.value;
+    },
+    resetFilters: (state) => {
+      state.filters = {
+        deviceType: "",
+        phase: "",
+        industryType: "",
+        industrySize: "",
+        complianceType: "",
+      };
+    },
+
+    // Questionnaire ID
+    addQstnrId: (state, action: PayloadAction<string>) => {
+      state.qstnr = { questionnaireId: action.payload };
+    },
+
+    clearQstnr: (state) =>{
+      state.qstnr = {questionnaireId: ""};
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(createQstnrThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(createQstnrThunk.fulfilled, (state) => {
+        state.loading = false;
+        state.error = null;
+      })
+      .addCase(createQstnrThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || "Failed to create questionnaire";
+      });
+
+
+      builder
+      .addCase(getQstnrThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getQstnrThunk.fulfilled, (state, action: PayloadAction<[]>) => {
+        state.loading = false;
+        state.qstnrList = action.payload;
+      })
+      .addCase(getQstnrThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      });
+
+
+      builder .addCase(evaluateQstnrThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(evaluateQstnrThunk.fulfilled, (state, action: PayloadAction<EvaluateQstnrPayload>) => {
+        state.loading = false;
+        state.nextQuestionData = action.payload?.data || {}; 
+      })
+      .addCase(evaluateQstnrThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || "Failed to evaluate questionnaire";
+      });
+  },
+});
+
+// Export actions
+export const { setName, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr } = defineQstnrSlice.actions;
+
+// Export reducer
+export default defineQstnrSlice.reducer;

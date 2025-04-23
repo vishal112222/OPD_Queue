@@ -1,11 +1,7 @@
-
 import { Typography } from "@mui/material";
 import { ToastContainer } from "react-toastify";
-import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { AppDispatch } from "../../../redux/store";
 import logo from "../../../common/assets/logo.png";
-import { setOpenConfirmationModal } from "../../../redux/confirmPhoneSlice";
 import useConfirmPhone from "../hooks/useConfirmPhone";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import TextInput from "../../../common/ui/TextInput";
@@ -15,7 +11,6 @@ import styles from "../styles/ConfirmPhone.module.css";
 
 const ConfirmPhone = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>();
 
   const {
     otp,
@@ -23,13 +18,13 @@ const ConfirmPhone = () => {
     errorMessage,
     timer,
     isResendDisabled,
-    openConfirmationModal,
-    activeStep,
     isLoading,
     handleChange,
     handleKeyDown,
     handleVerifyOtp,
     handleResendOtp,
+    handleMenuClose,
+    otpConfirmationModal,
   } = useConfirmPhone();
 
   return (
@@ -45,7 +40,7 @@ const ConfirmPhone = () => {
             </Typography>
           </div>
           <div className={styles.progressbar}>
-            <ProgressBar activeStep={activeStep} />
+            <ProgressBar activeStep={1} />
           </div>
         </div>
       </div>
@@ -63,9 +58,8 @@ const ConfirmPhone = () => {
           <div className={styles.otpVerifyContainer}>
             <div className={styles.otpInputs}>
               {otp.map((digit, index) => (
-                <div className={styles.otpInput}>
+                <div className={styles.otpInput} key={index}>
                   <TextInput
-                    key={index}
                     id={`otp-input-${index}`}
                     type="text"
                     maxLength={1}
@@ -103,15 +97,16 @@ const ConfirmPhone = () => {
           </div>
         </div>
       </main>
-      {openConfirmationModal && (
+      {otpConfirmationModal && (
         <div className={styles.modalOverlay}>
+          <ToastContainer />
           <Confirmation
-            onClose={() => dispatch(setOpenConfirmationModal(false))}
+            open={otpConfirmationModal}
+            onClose={handleMenuClose}
+            onConfirm={() => {navigate("/"); handleMenuClose();}}
           />
         </div>
       )}
-
-      <ToastContainer />
     </div>
   );
 };

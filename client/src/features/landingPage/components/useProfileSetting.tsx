@@ -1,38 +1,36 @@
 import { useState } from 'react'
-import { openLogoutModal, closeLogoutModal } from '../../../redux/LogoutSlice';
-import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import useAxios from '../../../api/useAxios';
+import { logout } from '../../../api/auth';
 
 const useProfileSetting = () => {
-      const dispatch = useDispatch();
       const navigate = useNavigate();
       const axiosInstance = useAxios();
 
     const [dropdownVisible, setDropdownVisible] = useState(false);
+    const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
     const toggleDropdown = () => {
         setDropdownVisible(prevState => !prevState);
       };
     
       const handleMenuOpen = () => {
-        dispatch(openLogoutModal());
+        setIsLogoutModalOpen(true);
         setDropdownVisible(true);
       };
     
       const handleMenuClose = () => {
-        dispatch(closeLogoutModal());
-        setDropdownVisible(true);
+        setIsLogoutModalOpen(false);
+        setDropdownVisible(false);
       };
     
       const handleLogout = async() => {
         console.log('Logging out...');
         try{
-            const response = await axiosInstance.post('/api/auth/logout');
-            console.log('Logout successful', response.data);
+            const response = await logout(axiosInstance);
 
             if (response.data.message === 'Logged out successfully') {
-                console.log(response.data.message);
+              localStorage.removeItem('persist:root');
                 navigate('/');
         }
         } catch (error) {
@@ -51,6 +49,7 @@ const useProfileSetting = () => {
     handleMenuOpen,
     handleMenuClose,
     handleLogout,
+    isLogoutModalOpen,
   }
 }
 

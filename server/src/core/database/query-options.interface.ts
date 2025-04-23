@@ -18,10 +18,12 @@ export interface QueryOptions {
     options?: any;
     populate?: string | PopulateOptions | PopulateOptions[];
   }
-
+  
   export const DEFAULT_QUERY_OPTIONS: QueryOptions = {
     limit: 10,
     sort: { createdAt: -1 },
     readPreference: "primary",
     page: 1,
   };
+
+

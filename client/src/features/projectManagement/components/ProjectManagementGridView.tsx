@@ -1,0 +1,153 @@
+import { useEffect } from "react";
+import {
+  deleteProject,
+  fetchProjects,
+} from "../../../redux/projectManagementSlice";
+import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
+import {
+  Box,
+  Card,
+  CardActions,
+  Grid,
+  IconButton,
+  Menu,
+  MenuItem,
+  Typography,
+  CircularProgress,
+  Divider,
+} from "@mui/material";
+import DeleteProjectModal from "./DeleteProjectModal";
+import { Edit, Delete, AccountBalance, MoreHoriz } from "@mui/icons-material";
+import styles from "./ProjectManagementGridView.module.css";
+import useProjectManagementTable from "../hooks/useProjectManagementTable";
+import { Project } from "../../../redux/projectManagementSlice";
+const ProjectManagementGridView = () => {
+  const {
+    isDeleteModalOpen,
+    axiosInstance,
+    dispatch,
+    error,
+    loading,
+    currentPageData,
+    selectedProjectId,
+    selectedProject,
+    anchorEl,
+    handleMenuClose,
+    handleMenuOpen,
+    handleDeleteProject,
+    handleEditProjectFromTable,
+  } = useProjectManagementTable();
+  useEffect(() => {
+    dispatch(fetchProjects(axiosInstance));
+  }, [dispatch, axiosInstance]);
+
+  if (loading) {
+    return (
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        minHeight="200px"
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        minHeight="200px"
+      >
+        <Typography color="error">{error}</Typography>
+      </Box>
+    );
+  }
+  return (
+    <Grid container spacing={2} sx={{ mt: 2 }} className={styles.gridContainer}>
+      {currentPageData.map((project: Project) => (
+        <Grid item xs={12} sm={6} md={3} key={project._id}>
+          <Card className={styles.gridCard}>
+            <div className={styles.cardHeaderContainer}>
+              <div className={styles.cardContentContainer}>
+                <AccountBalance />
+                <Typography variant="h2">{project.projectName}</Typography>
+              </div>
+
+              <Divider />
+              <Box className={styles.data}>
+                <Typography variant="body2">
+                  QSA: {project.QSAInfo?.name}
+                </Typography>
+              </Box>
+              <Box className={styles.data}>
+                <Typography variant="body2">
+                  AE POC: {project.auditEntity?.pocName}
+                </Typography>
+              </Box>
+              <Box className={styles.data}>
+                <Typography variant="body2">
+                  Last Updated:{" "}
+                  {new Date(project.updateDtTime).toLocaleDateString()}
+                </Typography>
+              </Box>
+            </div>
+            <Divider />
+            <CardActions className={styles.cardActions}>
+              <div
+                className={
+                  project.status === "Active"
+                    ? styles.activeStatusGrid
+                    : styles.inactiveStatusGrid
+                }
+              >
+                {project.status === "Active" ? "Active" : "Inactive"}
+              </div>
+              <IconButton onClick={(event) => handleMenuOpen(event, project)}>
+                <MoreHoriz />
+              </IconButton>
+            </CardActions>
+          </Card>
+        </Grid>
+      ))}
+
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+      >
+        <MenuItem
+          onClick={() =>
+            selectedProject && handleEditProjectFromTable(selectedProject)
+          }
+        >
+          <Edit fontSize="small" className={styles.menuIcon} /> Edit
+        </MenuItem>
+        <MenuItem
+          onClick={() =>
+            selectedProject && handleDeleteProject(selectedProject._id || "")
+          }
+        >
+          <Delete fontSize="small" className={styles.deleteIcon} /> Delete
+        </MenuItem>
+      </Menu>
+
+      <DeleteProjectModal
+        open={isDeleteModalOpen}
+        onClose={() => dispatch(closeDeleteModal())}
+        projectId={selectedProjectId}
+        onDelete={() => {
+          if (selectedProjectId) {
+            dispatch(deleteProject(selectedProjectId));
+            dispatch(closeDeleteModal());
+          }
+        }}
+      />
+    </Grid>
+  );
+};
+
+export default ProjectManagementGridView;

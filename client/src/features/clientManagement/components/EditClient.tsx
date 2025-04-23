@@ -7,17 +7,14 @@ import CloseIcon from "@mui/icons-material/Close";
 import { Dialog, IconButton, DialogContent, Typography, TextField } from '@mui/material';
 import PrimaryButton from '../../../common/ui/PrimaryButton';
 import SelectDropdown from '../../../common/ui/SelectDropdown';
+import style from '../styles/ClientManagement.module.css'
 
 const EditClient = () => {
+
     const dispatch = useDispatch();
     const open = useSelector(
         (state: RootState) => state.editClient.isEditClientModalOpen
     );
-
-    const editingClient = useSelector(
-        (state: RootState) => state.clientManagement.editingClient
-    );
-    console.log("This is the state of EditingClient in the EditClient form", editingClient);
 
     const [formData, setFormData] = useState({
         id: 0,
@@ -32,15 +29,6 @@ const EditClient = () => {
         clientDescription: "",
     });
 
-    // useEffect(() => {
-    //     if (editingClient) {
-    //         setFormData({
-    //             ...editingClient,
-    //             clientDescription: editingClient.clientDescription ?? "",
-    //         });
-    //     }
-    // }, [editingClient]);
-
     const handleUpdateClient = () => {
         if (
             !formData.clientName ||
@@ -52,7 +40,6 @@ const EditClient = () => {
             return;
         }
 
-        // dispatch(editClient(formData));
         dispatch(closeEditClientModal());
     };
 
@@ -61,7 +48,7 @@ const EditClient = () => {
             <IconButton
                 aria-label="close"
                 onClick={() => dispatch(closeEditClientModal())}
-                sx={{ position: "absolute", right: 8, top: 8 }}
+                className={style.closeButton}
             >
                 <CloseIcon />
             </IconButton>

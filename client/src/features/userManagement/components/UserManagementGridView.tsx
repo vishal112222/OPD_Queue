@@ -1,151 +1,230 @@
 import {
     Grid,
     Card,
-    CardContent,
     Typography,
     IconButton,
-    Switch,
     CardActions,
     Box,
     Menu,
     MenuItem,
     CircularProgress,
+    Divider,
 } from "@mui/material";
-import { MoreVert as MoreVertIcon, Edit, Delete } from "@mui/icons-material";
+import { MoreVert as  Edit, Delete, MoreHoriz } from "@mui/icons-material";
 import { RootState, AppDispatch } from "../../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
-import { setEditingUser, deleteUser, fetchUsers } from "../../../redux/userManagementSlice";
+import {
+  setEditingUser,
+  // deleteUser,
+  fetchUsers,
+  deleteUser,
+} from "../../../redux/userManagementSlice";
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import DeleteUserModal from "./DeleteUserModal";
-import { closeDeleteModal, openDeleteModal } from "../../../redux/DeleteUserModalSlice";
+import {
+  closeDeleteModal,
+  openDeleteModal,
+} from "../../../redux/DeleteUserModalSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
-
-interface User {
-    id: number;
-    name: string;
-    email: string;
-    roles: string[];
-    countryCode: number;
-    mobileNumber: number;
-    status: string;
-    __v: number;
-}
+import useAxios from "../../../api/useAxios";
+import styles from "./UserManagementGridView.module.css";
+import {User} from "../../../redux/userManagementSlice";
+import PermissionDialog from "../../../common/ui/PermissionDialog";
+import { usePermissions } from "../hooks/usePermissions";
 
 const UserManagementGridView = () => {
-    const dispatch = useDispatch<AppDispatch>();
-    const { currentPageData } = useUserManagementTable();
-    const isDeleteModalOpen = useSelector((state: RootState) => state.modal.isDeleteModalOpen);
-    const loading = useSelector((state: RootState) => state.userManagement.loading);
-    const error = useSelector((state: RootState) => state.userManagement.error);
+  const dispatch = useDispatch<AppDispatch>();
+  const axiosInstance = useAxios();
+  const { currentPage, rowsPerPage, users } = useUserManagementTable();
+  const isDeleteModalOpen = useSelector(
+    (state: RootState) => state.userDeleteModal.isDeleteModalOpen
+  );
+  const loading = useSelector(
+    (state: RootState) => state.userManagement.loading
+  );
+  const error = useSelector((state: RootState) => state.userManagement.error);
+  const { search, status } = useSelector(
+    (state: RootState) => state.userManagement
+  );
 
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
-    useEffect(() => {
-        dispatch(fetchUsers());
-    }, [dispatch]);
+  const currentUser = useSelector((state: RootState) => state.login.user); // Adjust based on your actual auth slice
+  const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
+  const { canEditUser, canDeleteUser } = usePermissions();
 
-    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, user: User) => {
-        setAnchorEl(event.currentTarget);
-        setSelectedUser(user);
-    };
+  const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState('');
 
-    const handleMenuClose = () => {
-        setAnchorEl(null);
-        setSelectedUser(null);
-    };
 
-    const handleEditUser = () => {
-        if (selectedUser) {
-            dispatch(setEditingUser(selectedUser));
-            dispatch(openEditUserModal());
-        }
-        handleMenuClose();
-    };
 
-    const handleDeleteUser = () => {
-        if (selectedUser) {
-            dispatch(openDeleteModal());
-            dispatch(deleteUser(selectedUser.id));
-        }
-        handleMenuClose();
-    };
+  useEffect(() => {
+    dispatch(fetchUsers(axiosInstance));
+  }, [dispatch, axiosInstance]);
 
-    if (loading) {
-        return (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
-                <CircularProgress />
-            </Box>
-        );
+  const filteredUsers = users.filter((user) => {
+    const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = status ? user.status === status : true;
+    const canViewUser = isCurrentUserSuperAdmin || !user.roles.includes("SuperAdmin");
+    return matchesSearch && matchesStatus && canViewUser;
+  });
+  
+
+  const paginatedData = filteredUsers.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, user: User) => {
+    setAnchorEl(event.currentTarget);
+    setSelectedUser(user);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setSelectedUser(null);
+  };
+
+  const handleEditUser = () => {
+    if (selectedUser && !canEditUser(selectedUser)) {
+      setDialogMessage("You are not allowed to edit this user.");
+      setPermissionDialogOpen(true);
+      handleMenuClose();
+      return;
     }
-
-    if (error) {
-        return (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
-                <Typography color="error">{error}</Typography>
-            </Box>
-        );
+  
+    if (selectedUser) {
+      dispatch(setEditingUser(selectedUser));
+      dispatch(openEditUserModal());
     }
+    handleMenuClose();
+  };
 
+  const handleDeleteUser = (userId: string) => {
+    if (selectedUser && !canDeleteUser(selectedUser)) {
+      setDialogMessage("You are not allowed to delete this user.");
+      setPermissionDialogOpen(true);
+      handleMenuClose();
+      return;
+    }
+    setSelectedUserId(userId);
+    dispatch(openDeleteModal(true));
+    handleMenuClose();
+  };
+
+  if (loading) {
     return (
-        <Grid container spacing={2} sx={{ mt: 2 }}>
-            {currentPageData.map((user) => (
-                <Grid item xs={12} sm={6} md={3} key={user.id}>
-                    <Card sx={{ borderRadius: "8px", boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)", backgroundColor: "#fff", height: "100%" }}>
-                        <CardContent>
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 3, mb: 2 }}>
-                                <Typography variant="h6" sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}>
-                                    {user.name}
-                                </Typography>
-                            </Box>
-                            <Typography variant="body2" sx={{ display: "inline", backgroundColor: "#e0f7ff", color: "#007bff", borderRadius: "16px", padding: "2px 8px", fontSize: "0.75rem" }}>
-                                {user.roles.join(", ")}
-                            </Typography>
-                            <Typography variant="body2" sx={{ mt: 2 }}>
-                                {user.email}
-                            </Typography>
-                            <Typography variant="body2" sx={{ mt: 1 }}>
-                                Phone: +{user.countryCode} {user.mobileNumber}
-                            </Typography>
-                        </CardContent>
-                        <CardActions sx={{ display: "flex", justifyContent: "space-between" }}>
-                            <Switch checked={user.status === "Active"} sx={{
-                                "& .MuiSwitch-switchBase.Mui-checked": { color: "green" },
-                                "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: "green" },
-                            }} />
-                            <IconButton onClick={(event) => handleMenuOpen(event, user)}>
-                                <MoreVertIcon />
-                            </IconButton>
-                        </CardActions>
-                    </Card>
-                </Grid>
-            ))}
-
-            {/* Menu for Actions */}
-            <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-                <MenuItem onClick={handleEditUser}>
-                    <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
-                </MenuItem>
-                <MenuItem onClick={handleDeleteUser}>
-                    <Delete fontSize="small" sx={{ mr: 1, color: "red" }} /> Delete
-                </MenuItem>
-            </Menu>
-
-            {/* Delete Modal Component */}
-            <DeleteUserModal 
-                open={isDeleteModalOpen} 
-                onClose={handleMenuClose} 
-                userId={selectedUser?.id ?? null} 
-                onDelete={() => {
-                    if (selectedUser?.id) {
-                        dispatch(deleteUser(selectedUser.id));
-                        dispatch(closeDeleteModal());
-                    }
-                }} 
-            />
-        </Grid>
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        minHeight="200px"
+      >
+        <CircularProgress />
+      </Box>
     );
+  }
+
+  if (error) {
+    return (
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        minHeight="200px"
+      >
+        <Typography color="error">{error}</Typography>
+      </Box>
+    );
+  }
+
+  return (
+    <Grid container spacing={2} className={styles.gridContainer}>
+      {paginatedData.map((user) => (
+        <Grid item xs={12} sm={6} md={3} key={user.id}>
+          <Card className={styles.gridCard}>
+            <div className={styles.headerContainer}>
+              <div className={styles.contentContainer}>
+                <Typography variant="h4">{user.name}</Typography>
+                <Typography variant="body2" className={styles.roleContainer}>
+                  {user.roles.join(", ")}
+                </Typography>
+              </div>
+
+              <Divider />
+              <div className={styles.dataContainer}>
+                <Box className={styles.leftgridData}>
+                  <Typography variant="body2">Contact</Typography>
+                  <Typography variant="body2">Email</Typography>
+                </Box>
+                <Box className={styles.gridData}>
+                  <Typography variant="body2">
+                    +{user.countryCode} - {user.mobileNumber}
+                  </Typography>
+                  <Typography variant="body2">{user.email}</Typography>
+                </Box>
+              </div>
+            </div>
+            <Divider />
+            <CardActions className={styles.cardActions}>
+              <div
+                className={
+                  user.status === "inActive"
+                    ? styles.inactiveStatusGrid
+                    : styles.activeStatusGrid
+                }
+              >
+                {user.status === "inActive" ? "Inactive" : "Active"}
+              </div>
+              <IconButton onClick={(event) => handleMenuOpen(event, user)}>
+                <MoreHoriz />
+              </IconButton>
+            </CardActions>
+          </Card>
+        </Grid>
+      ))}
+
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+      >
+        <MenuItem onClick={handleEditUser}>
+          <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
+        </MenuItem>
+        
+        {selectedUser?.roles.includes("SuperAdmin") ? null : (
+          <MenuItem
+          onClick={() => selectedUser && handleDeleteUser(selectedUser.id)}
+          >
+            <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
+          </MenuItem>
+        )}
+
+      </Menu>
+
+      <DeleteUserModal
+        open={isDeleteModalOpen}
+        onClose={() => dispatch(closeDeleteModal())}
+        userId={selectedUserId?.toString() ?? ''}
+        onDelete={() => {
+          if (selectedUserId) {
+            dispatch(deleteUser(selectedUserId));
+            dispatch(closeDeleteModal());
+          }
+        }}
+      />
+      <PermissionDialog
+        open={permissionDialogOpen}
+        onClose={() => setPermissionDialogOpen(false)}
+       message={dialogMessage}
+      />
+
+    </Grid>
+  );
 };
 
 export default UserManagementGridView;

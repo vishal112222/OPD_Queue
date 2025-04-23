@@ -1,18 +1,16 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { AxiosInstance } from "axios";
+import { getUsers } from "../api/user";
 
-interface User {
-    id: number;
+export interface User {
+    id: string;
     name: string;
     email: string;
     roles: string[];
     countryCode: number;
     mobileNumber: number;
-    // dateJoined: string;
-    // lastLogin: string;
     status: string;
     __v: number;
-    // description?: string;
 }
 
 interface UserFilter {
@@ -37,25 +35,19 @@ const initialState: UserFilter = {
     rowsPerPage: 5,
     selectedRows: [],
     viewMode: "list",
-    users: [
-        // { name: "John Doe", email: "john@example.com", role: "Admin", dateJoined: "2023-01-01", lastLogin: "2023-02-10", status: "Active" },
-        // {name: "Jane Smith", email: "jane@example.com", role: "User", dateJoined: "2023-03-15", lastLogin: "2023-04-05", status: "Inactive" },
-        // { , name: "Alice Johnson", email: "alice@example.com", role: "Manager", dateJoined: "2022-06-20", lastLogin: "2022-08-12", status: "Active" },
-    ],
+    users: [],
     editingUser: null,
     loading: false,
     error: null
 };
 
 // Async thunk to fetch users from the API
-export const fetchUsers = createAsyncThunk<User[]>(
+export const fetchUsers = createAsyncThunk<User[], AxiosInstance>(
     "userManagement/fetchUsers",
-    async (_, { rejectWithValue }) => {
+    async (axiosInstance, { rejectWithValue }) => {
         try {
-            const response = await axios.get("http://localhost:8000/api/users/search", {
-                withCredentials: true,
-            });
-            return response.data;
+            const response = await getUsers(axiosInstance);
+            return response;
         } catch (error) {
             if (error instanceof Error) {
                 return rejectWithValue(error.message);
@@ -102,18 +94,11 @@ const userManagementSlice = createSlice({
             const newUser = { ...action.payload };
             state.users.push(newUser);
         },
-        editUser: (state, action: PayloadAction<User>) => {
-            const index = state.users.findIndex(user => user.id === action.payload.id);
-            if (index !== -1) {
-                state.users[index] = action.payload;
-            }
-        },
         setEditingUser: (state, action: PayloadAction<User | null>) => {
-            // console.log("Setting editingUser:", action.payload);  // Debugging log
             state.editingUser = action.payload;
-            console.log("Updated state:", state.editingUser);  // Confirm state update
+            console.log("Updated state:", state.editingUser);  
         },
-        deleteUser: (state, action: PayloadAction<number>) => {
+        deleteUser: (state, action: PayloadAction<string>) => {
             state.users = state.users.filter(user => user.id !== action.payload);
         },
     },
@@ -127,7 +112,7 @@ const userManagementSlice = createSlice({
                 console.log('Received users from API:', action.payload);
                 console.log('Sample user status:', action.payload[0]?.status);
                 state.loading = false;
-                state.users = action.payload;
+                state.users = Array.isArray(action.payload) ? action.payload : [];
                 state.error = null;
             })
             .addCase(fetchUsers.rejected, (state, action) => {
@@ -178,7 +163,7 @@ export const {
     setCurrentPage,
     setRowsPerPage,
     addUser, 
-    editUser, 
+     
     deleteUser,
     setEditingUser,
     setSelectedRows,
