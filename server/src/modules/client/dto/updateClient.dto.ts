@@ -10,8 +10,7 @@ import {
   import { BaseDTO } from "src/core/dto/base-dto";
 import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
   
-  export class updateClientDTO extends BaseDTO {
-
+  export class UpdateClientDTO extends BaseDTO {
     @IsString()
     @IsOptional()
     clientId?: string;

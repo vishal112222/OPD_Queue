@@ -8,14 +8,16 @@ import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
-import { updateUserDto } from "../dtos/updateUser.dto";
+import { UpdateUserDto } from "../dtos/updateUser.dto";
 import { RolesEnum } from "../customTypes";
 import { RoleService } from "src/core/service/role.service";
 import { LookupResponseDto, LookupValueDto } from "../dtos/lookup.dto";
 import { UserStatus } from "src/modules/authentication/Constant";
 import { RoleDTO } from "src/core/dto/Role.dto";
-import { addUserDTO } from "../dtos/addUser.dto";
+import { AddUserDTO } from "../dtos/addUser.dto";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
+import { OutboxService } from "src/core/outbox/services/outbox.service";
+import { CreateUserEvent } from "src/core/domain-events/createuser-events";
 
 
 @Injectable()
@@ -24,14 +26,14 @@ export class UserService extends BaseService implements UserServiceInterface {
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.USER_DAO) private readonly userDAO: IUserDAO,
     private readonly passwordHashingService: PasswordHashingService,
-    private readonly roleService: RoleService
+    private readonly roleService: RoleService,
+    private readonly outBoxService: OutboxService
   ) {
     super(connection);
   }
 
   @Transactional()
   async createUser(userData: UserDTO): Promise<addUserDTO> {
-    
     userData.password = await this.passwordHashingService.hashPassword(
       userData.password || "Test@1234"
     );
@@ -119,7 +121,8 @@ export class UserService extends BaseService implements UserServiceInterface {
         user.roles = roleNames.map((role) => role.name);
       }
     }
-  
+    await this.bgProcess(users[0].id,users[0].tenantId);
+    
     return users;
   }
 
@@ -152,6 +155,27 @@ export class UserService extends BaseService implements UserServiceInterface {
     }
   }
 
+
+  async bgProcess(userId: string, tenantId: string) {
+    const event = new CreateUserEvent(userId, tenantId);
+    await this.outBoxService.publishDomainEvent(event);
+  //   const dummyEmailData = {
+  //     to: ["test@example.com", "user@example.com"],
+  //     subject: "Welcome to Our Service",
+  //     body: "Hello, this is a test email body.",
+  //     options: { cc: ["cc@example.com"], bcc: ["bcc@example.com"], attachments: [] },
+  //     priority: 1,
+  //     correlationId: "12345-abcde",
+  //   };
+  //   const dataResultOutBox = await this.outBoxService.addEmailMessage(dummyEmailData.to,
+  //     dummyEmailData.subject,
+  //     dummyEmailData.body,
+  //     dummyEmailData.options,
+  //     dummyEmailData.priority,
+  //     dummyEmailData.correlationId);
+  //     console.log("dataResultOutBox",dataResultOutBox)
+   }
+
   async getuserByroleName(roleName: string, status?: 'active' | 'inActive'): Promise<UserDTO[]> {
     const roleID: RoleDTO[] = await this.roleService.findRoleByName([roleName]);
     const roleIds = roleID.map(role => role.id);
@@ -177,5 +201,4 @@ export class UserService extends BaseService implements UserServiceInterface {
   {
     return this.userDAO.findOneWithoutTenantFilter(filter)
   }
-
 }

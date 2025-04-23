@@ -6,8 +6,8 @@ import { Transactional } from "src/core/decorators/transaction-decorator";
 import { ProjectDTO } from "../dtos/project.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { ProjectDAO } from "../dao/Project.dao";
-import { UserStatus } from "src/modules/authentication/Constant";
-import { updateProjectDto } from "../dtos/updateProject.dto";
+import { UserRole, UserStatus } from "src/modules/authentication/Constant";
+import { UpdateProjectDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { ClientService } from "src/modules/client/services/client.service";
 import { UserService } from "src/modules/user/services/user.service";
@@ -204,7 +204,6 @@ export class ProjectService extends BaseService {
     //   createdBy: "system",
     //   defaultPasswordchange: true
     // };
-    
     //  const response = await this.userService.createUser(userCreate);
      
       let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
@@ -221,7 +220,7 @@ export class ProjectService extends BaseService {
       throw new Error(`Project with ID ${projectId} not found`);
     }
     // Need to check questionairId is valid or not once questionair module is made using dummy data right now
-    let projectUpdateDetails: updateProjectDto ={"__v": projectDetails.__v};
+    let projectUpdateDetails: UpdateProjectDto ={"__v": projectDetails.__v};
 
      projectUpdateDetails.scopingQSTRNRData = {
       title: "Dummy Questionnaire",

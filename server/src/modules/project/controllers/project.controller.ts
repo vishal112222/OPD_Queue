@@ -4,7 +4,7 @@ import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { ProjectDTO } from "../dtos/project.dto";
 import { Permissions } from "src/core/guards/permissions.guards";
-import { updateProjectDto } from "../dtos/updateProject.dto";
+import { UpdateProjectDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { QueryOptions } from "src/core/database/query-options.interface";

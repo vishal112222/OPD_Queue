@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { SystemBaseModel } from '../model/base-model';
 import { BaseDAO } from './base-dao';
+import { BaseDTO } from '../dto/base-dto';
 
 
 @Injectable()
-export abstract class SystemDAO<TModel extends SystemBaseModel, TDTO> extends BaseDAO<TModel, TDTO> {
+export abstract class SystemDAO<TModel extends SystemBaseModel, TDTO extends BaseDTO> extends BaseDAO<TModel, TDTO> {
   // Override to enforce super admin access for all operations
 //   @CheckSuperAdminAccess()
   async create(data: Partial<TDTO>): Promise<TDTO> {
