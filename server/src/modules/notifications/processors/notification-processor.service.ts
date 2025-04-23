@@ -72,9 +72,9 @@ export class NotificationProcessor {
       }
      
       // Process templates to get notification content
-      const renderedTemplates = await this.templateService.getTemplate(
+      const renderedTemplates = await this.templateService.processTemplatesForNotification(
         notificationType,
-        NotificationChannel.EMAIL,
+        eventData,
         tenantId
       );
       
