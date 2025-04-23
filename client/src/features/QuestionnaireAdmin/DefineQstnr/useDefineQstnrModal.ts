@@ -28,20 +28,21 @@ export const useDefineQstnrModal = () => {
       // Await the thunk dispatch
       const response = await dispatch(createQstnrThunk({ data: payload, axiosInstance })).unwrap();
   
-      if (!response || !response._id) {
+      if (!response || !response.id) {
         throw new Error("Invalid response: " + JSON.stringify(response));
       }
   
-      const questionnaireId = response._id;
+      const questionnaireId = response.id;
       console.log("Questionnaire created with ID:", questionnaireId);
-  
-      dispatch(setName(""));
-      dispatch(setDescription(""));
-      dispatch(resetFilters());
+      navigate(`/landing/add-question?questionnaireId=${questionnaireId}`);
+      setTimeout(() => {
+        dispatch(setName(""));
+        dispatch(setDescription(""));
+        dispatch(resetFilters());
+      }, 2000);
 
       setSnackbarMessage("Questionnaire created successfully!");
       setSnackbarOpen(true);
-      navigate(`/landing/add-question?questionnaireId=${questionnaireId}`);
     } catch (error) {
       console.error("Error creating questionnaire:", error);
       setSnackbarMessage("Failed to create questionnaire.");
