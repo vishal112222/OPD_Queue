@@ -12,10 +12,14 @@ import {
 import { MoreHoriz, Edit, Delete } from "@mui/icons-material";
 import { useEffect } from "react";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
-import useClientManagement from "../hooks/useClientManagementTable";
+import useClientManagementTable from "../hooks/useClientManagementTable";
 import DeleteClientModal from "./DeleteClientModal";
 import { Client } from "../../../redux/clientManagementSlice";
 import style from "../styles/ClientManagement.module.css";
+import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
+import useClientManagement from "../useClientManagement";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../redux/store";
 
 const ClientManagementGridView = () => {
   const {
@@ -32,7 +36,11 @@ const ClientManagementGridView = () => {
     handleDeleteClient,
     handleCloseDeleteModal,
     loadClients
-  } = useClientManagement();
+  } = useClientManagementTable();
+
+    const { handleSnackbarClose } = useClientManagement();
+    const snackbar = useSelector((state: RootState) => state.clientManagement.snackbar);
+    
 
   useEffect(() => {
     loadClients();
@@ -121,6 +129,12 @@ const ClientManagementGridView = () => {
         clientId={selectedClientId ?? ""}
         onDelete={handleCloseDeleteModal}
       />
+      <FeedbackSnackbar
+              open={snackbar.open}
+              message={snackbar.message}
+              severity={snackbar.severity}
+              onClose={handleSnackbarClose}
+            />
     </Grid>
   );
 };

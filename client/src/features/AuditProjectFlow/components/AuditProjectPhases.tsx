@@ -9,7 +9,7 @@ const AuditProjectPhases: React.FC = () => {
   return (
     <div className={styles.container}>
       {phases.map((phase, index) => {
-        const isSelected = selectedPhase === phase.number;
+        const isSelected = selectedPhase === phase.phaseName;
         const backgroundColor = getStatusColor(phase);
         const isCompleted = backgroundColor === "#22c55e";
    
@@ -17,7 +17,7 @@ const AuditProjectPhases: React.FC = () => {
           <React.Fragment key={index}>
             <div
               className={styles.phaseContainer}
-              onClick={() => handlePhaseClick(phase.number)}
+              onClick={() => handlePhaseClick(phase.phaseName)}
             >
               {/* Phase Number Circle */}
               <div
@@ -30,7 +30,7 @@ const AuditProjectPhases: React.FC = () => {
                   height: isSelected && !isCompleted ? "28px" : "24px",
                 }}
               >
-                {phase.number}
+                {phase.id}
               </div>
 
               {/* Phase Title & Subtitle */}
@@ -52,7 +52,7 @@ const AuditProjectPhases: React.FC = () => {
             {index < phases.length - 1 && (
               <div
                 className={`${styles.connector} ${
-                  index < selectedPhase - 1 ? styles.completedConnector : ""
+                  index < phase.id - 1 ? styles.completedConnector : ""
                 }`}
               />
             )}

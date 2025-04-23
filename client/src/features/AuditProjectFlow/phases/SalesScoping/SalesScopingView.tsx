@@ -16,27 +16,27 @@ import { RootState } from "../../../../redux/store";
 
 interface RowData {
   scopingQSTRNRData: {
-    title: string;
-    createDtTime: string;
+    title?: string;
+    createDtTime?: string;
   };
 }
 const columns = [
   {
     key: "name",
     header: "Name (Scoping Questionnaire)",
-    render: (_: number, row: RowData) => row.scopingQSTRNRData.title,
+    render: (_: number, row: RowData) => row.scopingQSTRNRData?.title,
   },
   {
     key: "datePublished",
     header: "Date Published",
     render: (_: number, row: RowData) =>
-      row.scopingQSTRNRData.createDtTime.split("T")[0],
+      row.scopingQSTRNRData?.createDtTime?.split("T")[0] ?? "",
   },
   {
     key: "lastUpdated",
     header: "Last Updated",
     render: (_: number, row: RowData) =>
-      row.scopingQSTRNRData.createDtTime.split("T")[0],
+      row.scopingQSTRNRData?.createDtTime?.split("T")[0] ?? "",
   },
   { key: "createdBy", header: "Created By" },
   {
@@ -78,7 +78,7 @@ const SalesScopingView: React.FC = () => {
         <div>
           <EnhancedTable
             columns={columns}
-            data={project ? [project] : []}
+            data={Array.isArray(project?.scopingQSTRNRData) ? project.scopingQSTRNRData : []}
             showCheckbox={false}
             selectedRows={selectedRows}
             onRowSelect={setSelectedRows}

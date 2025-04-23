@@ -12,5 +12,9 @@ export enum UserRole {
     InProgress = "In-Progress",
     PreScoping = "preScoping",
     Scoping = "scoping",
-    Completed = "completed"
+    Completed = "completed",
+    DeviceIdentification = "deviceIdentification",
+    Assessment = "assessment",
+    GapAndRemediation = "gapAndRemediation",
+    ComplianceReport = "complianceReport",
   }

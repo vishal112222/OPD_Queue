@@ -2,18 +2,18 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "./store";
 
 interface PhaseState {
-  selectedPhase: number;
+  selectedPhase: string;
 }
 
 const initialState: PhaseState = {
-  selectedPhase: 1, // Default phase
+  selectedPhase: 'preScoping', 
 };
 
 const phaseSlice = createSlice({
   name: "phase",
   initialState,
   reducers: {
-    setSelectedPhase: (state, action: PayloadAction<number>) => {
+    setSelectedPhase: (state, action: PayloadAction<string>) => {
       state.selectedPhase = action.payload;
     },
   },
