@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
-import { setViewMode } from "../../redux/userManagementSlice";
+import { setViewMode,fetchUsers } from "../../redux/userManagementSlice";
 import { openAddNewUserModal, closeAddNewUserModal, addUser } from "../../redux/AddNewUserSlice";
 import useAxios from "../../api/useAxios";
-import { validateEmail } from "./utils/validateEmail";
+import { validateEmail} from "./utils/validateEmail";
+import { validatePhone } from "./utils/validatePhone";
 export const useUserManagement = () => {
     const dispatch: AppDispatch = useDispatch();
     const viewMode = useSelector((state: RootState) => state.userManagement.viewMode);
@@ -21,29 +22,31 @@ export const useUserManagement = () => {
     const [mobileNumber, setMobileNumber] = useState("");
     const [roleError, setRoleError] = useState(false);
     const [emailError, setEmailError] = useState(false);
-
-
-
-    
-
+    const [phoneError, setPhoneError] = useState(false);
+    const [emailErrorMessage, setEmailErrorMessage] = useState("");
 
 
 
       const handleCreateUser = async () => {
-        setRoleError(false);
-        setEmailError(false);
+        let hasError = false;
         if (!name || !email || !mobileNumber) {
           alert("Please fill in all required fields.");
           return;
         }
         if (!validateEmail(email)) {
           setEmailError(true);
-          return;
+          hasError = true;
         }
         if (roles.length === 0) {
           setRoleError(true);
-          return;
+          hasError = true;
         }
+        if (!validatePhone(mobileNumber)) {
+          setPhoneError(true);
+          hasError = true;
+        }
+         
+        if (hasError) return;
     
         const userData = {
           username: email,
@@ -55,18 +58,28 @@ export const useUserManagement = () => {
           mobileNumber: Number(mobileNumber),
           __v: 0,
         };
-    
-        try {
-          dispatch(addUser({ userData, axiosInstance }));
-          dispatch(closeAddNewUserModal());
-          handleAddNewUserClose();
-          setName("");
-          setEmail("");
-          setRole([]);
-          setMobileNumber("");
-        } catch (error) {
-          alert(`Failed to create client: ${error}`);
+
+
+        const resultAction = await dispatch(addUser({ userData, axiosInstance }));
+
+        if (addUser.rejected.match(resultAction)) {
+        const error = resultAction.payload as { message: string; status?: number };
+
+        if (error?.status === 409) {
+        setEmailError(true);
+        setEmailErrorMessage("User already exists with this email ID.");
+        return;
         }
+
+        alert(`Failed to create user: ${error?.message || "Unknown error"}`);
+        return;
+      }
+    
+      // dispatch(closeAddNewUserModal());
+      handleAddNewUserClose();
+      
+      dispatch(fetchUsers(axiosInstance));
+       
       };
 
 
@@ -76,6 +89,15 @@ export const useUserManagement = () => {
 
     const handleAddNewUserClose = () => {
         dispatch(closeAddNewUserModal());
+        setName("");
+        setEmail("");
+        setRole([]);
+        setMobileNumber("");
+        setEmailError(false);
+        setRoleError(false);
+        setPhoneError(false);
+        setEmailErrorMessage("");
+
     };
 
     const handleViewChange = (
@@ -108,6 +130,10 @@ export const useUserManagement = () => {
         setRoleError,
         emailError,
         setEmailError,
+        phoneError, 
+        setPhoneError,
+        emailErrorMessage,
+        setEmailErrorMessage,
     };
 };
 
