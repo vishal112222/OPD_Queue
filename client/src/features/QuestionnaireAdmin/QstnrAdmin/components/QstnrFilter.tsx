@@ -68,7 +68,7 @@ const QstnrFilter = () => {
         <SelectDropdown
           value={filters.status}
           onChange={(e) => updateFilter("status", e.target.value)}
-          options={["Active", "Inactive", "Draft"]}
+          options={[ "Published", "Draft"]}
           title="Status"
         />
 

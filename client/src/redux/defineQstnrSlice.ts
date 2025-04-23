@@ -90,8 +90,8 @@ export const createQstnrThunk = createAsyncThunk(
   async ({ data, axiosInstance }: CreateQstnrThunkPayload, { dispatch }) => {
     try {
       const response = await createQuestionnaire(data, axiosInstance);
-      if (response && response._id) {
-        dispatch(addQstnrId(response._id));
+      if (response && response.id) {
+        dispatch(addQstnrId(response.id));
       } else {
         throw new Error("Invalid response: " + JSON.stringify(response));
       }

@@ -145,7 +145,7 @@ if (Array.isArray(incoming.branchingLogic)) {
       }
     }
   
-    return await this.questionnaireDao.update(id, { questions: updatedQuestions, isPublished: false });
+    return await this.questionnaireDao.update(id, { questions: updatedQuestions, isPublished: false,status:"Draft" });
   }
 
   async evaluate(questionnaireId: string, nextQuestionId: string): Promise<QuestionDto | null> {
@@ -173,7 +173,7 @@ if (Array.isArray(incoming.branchingLogic)) {
 
     return {
         ...updatedDto,
-        createDtTime: new Date(updatedDto.createDtTime).toISOString(),
+        // createDtTime: new Date(updatedDto.createDtTime).toISOString(),
     };
 }
 
@@ -193,7 +193,7 @@ if (Array.isArray(incoming.branchingLogic)) {
     questionnaire.questions.push(duplicatedQuestion);
     const updated = await this.questionnaireDao.update(questionnaireId, {
       questions: questionnaire.questions,
-      updateDtTime: new Date().toISOString(),
+      // updateDtTime: new Date().toISOString(),
     });
   
     return updated;
@@ -213,6 +213,7 @@ if (Array.isArray(incoming.branchingLogic)) {
     return this.questionnaireDao.update(id, {
       ...existingQstnr,
       isPublished: true,
+      status: "Published",
     });
   }
 

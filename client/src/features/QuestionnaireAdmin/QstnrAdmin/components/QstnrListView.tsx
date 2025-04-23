@@ -1,6 +1,5 @@
 import { Snackbar, Typography } from "@mui/material";
 import { Edit, PlayArrow, Add, Delete } from "@mui/icons-material";
-import ToggleSwitch from "../../../../common/ui/ToggleSwitch";
 import { EnhancedTable } from "../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../common/ui/Pagination";
 import { useQstnrAdmin } from "../useQstnrAdmin";
@@ -20,12 +19,14 @@ const QstnrListView = () => {
     selectedRows,
     setSelectedRows,
     handleDelete,
-    handleDuplicate
+    handleDuplicate,
   } = useQstnrAdmin();
   const rowsPerPage = 5;
   const totalPages = Math.ceil(qstnrList?.length / rowsPerPage);
   const [modalOpen, setModalOpen] = useState(false);
-  const [actionType, setActionType] = useState<"delete" | "duplicate">("delete");
+  const [actionType, setActionType] = useState<"delete" | "duplicate">(
+    "delete"
+  );
   const [selectedQstnrId, setSelectedQstnrId] = useState<string | null>(null);
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
@@ -45,26 +46,26 @@ const QstnrListView = () => {
   };
 
   const confirmAction = () => {
-    try{
-    if (selectedQstnrId) {
-      if (actionType === "delete") {
-        handleDelete(selectedQstnrId);
-        setSnackbarMessage("Questionnaire deleted successfully");
-      } else {
-        handleDuplicate(selectedQstnrId);
-        setSnackbarMessage("Questionnaire duplicated successfully");
+    try {
+      if (selectedQstnrId) {
+        if (actionType === "delete") {
+          handleDelete(selectedQstnrId);
+          setSnackbarMessage("Questionnaire deleted successfully");
+        } else {
+          handleDuplicate(selectedQstnrId);
+          setSnackbarMessage("Questionnaire duplicated successfully");
+        }
       }
+      setModalOpen(false);
+      setSnackbarOpen(true);
+      dispatch(clearQstnr());
+      dispatch(getQstnrThunk({ filters: filtersState, axiosInstance }));
+    } catch (error) {
+      setSnackbarMessage(`Failed to ${actionType} questionnaire`);
+      setSnackbarOpen(true);
+      console.error(`Error performing ${actionType} action:`, error);
     }
-    setModalOpen(false);
-    setSnackbarOpen(true);
-    dispatch(clearQstnr());
-    dispatch(getQstnrThunk({ filters: filtersState, axiosInstance }));
-  }catch (error) {
-    setSnackbarMessage(`Failed to ${actionType} questionnaire`);
-    setSnackbarOpen(true);
-    console.error(`Error performing ${actionType} action:`, error);
-  }
-};
+  };
 
   const columns = [
     {
@@ -78,23 +79,65 @@ const QstnrListView = () => {
         <Typography color="primary">{value}</Typography>
       ),
     },
-    { key: "createdAt", header: "Date Published" },
-    { key: "updatedAt", header: "Last Updated" },
+    {
+      key: "phase",
+      header: "Questionnaire type"
+    },
+    {
+      key: "createDtTime",
+      header: "Date Published",
+      render: (value: string) => {
+        const date = new Date(value);
+        const isValidDate = !isNaN(date.getTime());
+
+        return (
+          <Typography>
+            {isValidDate
+              ? date.toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "—"}{" "}
+            {/* or "" or "N/A" */}
+          </Typography>
+        );
+      },
+    },
+    {
+      key: "updateDtTime",
+      header: "Last Updated",
+      render: (value: string) => {
+        const date = new Date(value);
+        const isValidDate = !isNaN(date.getTime());
+
+        return (
+          <Typography>
+            {isValidDate
+              ? date.toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : ""}
+          </Typography>
+        );
+      },
+    },
     {
       key: "status",
-      header: "Status",
-      render: (value: string) => <ToggleSwitch checked={value === "active"} />,
+      header: "Status"
     },
-    { key: "__v", header: "Version" },
+    // { key: "__v", header: "Version" },
     {
       key: "actions",
       header: "Actions",
-      render: (_: unknown, row: { _id: string }) => (
+      render: (_: unknown, row: { id: string }) => (
         <>
           <Edit
             onClick={(e) => {
               e.stopPropagation();
-              handleEdit(row._id);
+              handleEdit(row.id);
             }}
             style={{ cursor: "pointer", marginRight: 8 }}
           />
@@ -108,7 +151,7 @@ const QstnrListView = () => {
           <Add
             onClick={() => {
               // e.stopPropagation();
-              openModal("duplicate", row._id);
+              openModal("duplicate", row.id);
               console.log("Add clicked");
             }}
             style={{ cursor: "pointer", marginRight: 8 }}
@@ -117,7 +160,7 @@ const QstnrListView = () => {
             color="error"
             onClick={() => {
               // e.stopPropagation();
-              openModal("delete", row._id);
+              openModal("delete", row.id);
               // deleteQuestionnaire(row._id);
             }}
             style={{ cursor: "pointer" }}
@@ -132,7 +175,6 @@ const QstnrListView = () => {
       <EnhancedTable
         columns={columns}
         data={currentPageData}
-        showCheckbox
         selectedRows={selectedRows}
         onRowSelect={setSelectedRows}
         idField="id"

@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsBoolean, IsArray, ValidateNested } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, IsArray, ValidateNested, isString } from 'class-validator';
 import { Type } from 'class-transformer';
 import { QuestionType } from '../model/Question.type';
 import { BaseDTO } from 'src/core/dto/base-dto';
@@ -61,13 +61,13 @@ export class QuestionDto {
     formBranchingLogic?: BranchingLogic[];
 }
 
-export class QuestionnaireDto {
+export class QuestionnaireDto extends BaseDTO {
     @IsOptional()
   @IsString()
   id?: string;
 
-  @IsOptional()
-  _id?:string;
+  // @IsOptional()
+  // _id?:string;
 
   @IsString()
   title!: string;
@@ -104,6 +104,9 @@ export class QuestionnaireDto {
   @IsBoolean()
   isDeleted?: boolean;
 
+  @IsOptional()
+  status: string;
+
   @IsBoolean()
   @IsOptional()
   isPublished?: boolean;
@@ -120,13 +123,13 @@ export class QuestionnaireDto {
   @IsString()
   updatedBy?: string;
 
-  @IsOptional()
-  @IsString()
-  createDtTime?: string; // ISO string
+  // @IsOptional()
+  // @IsString()
+  // createDtTime?: string; // ISO string
 
-  @IsOptional()
-  @IsString()
-  updateDtTime?: string;
+  // @IsOptional()
+  // @IsString()
+  // updateDtTime?: string;
 
   @IsArray()
   @ValidateNested({ each: true })

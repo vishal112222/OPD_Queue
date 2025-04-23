@@ -22,7 +22,8 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
       throw new NotFoundException('Questionnaire not found');
     }
     const dto: QuestionnaireDto = { 
-        _id: model?._id?.toString() || undefined,
+        // _id: model?._id?.toString() || undefined,
+        id: model._id.toString(),
         title: model.title,
         description: model.description,
         complianceType: model.complianceType,
@@ -32,11 +33,15 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
         deviceType: model.deviceType,
         isDeleted: model.isDeleted,
         isPublished: model.isPublished,
+        status: model.status,
         tenantId: model?.tenantId || "",
         createdBy: model?.createdBy || "",
         updatedBy: model?.updatedBy || "",
-        createDtTime: model?.createDtTime ? new Date(model.createDtTime).toISOString() : undefined,
-        updateDtTime: model?.updateDtTime ? new Date(model.updateDtTime).toISOString() : undefined,
+        createDtTime: model?.createDtTime,
+        updateDtTime: model?.updateDtTime,
+        __v: model.__v,
+        // createDtTime: model?.createDtTime ? new Date(model.createDtTime).toISOString() : undefined,
+        // updateDtTime: model?.updateDtTime ? new Date(model.updateDtTime).toISOString() : undefined,
         questions: Array.isArray(model?.questions)
       ? model.questions.map(q => ({
           _id: q?._id?.toString() || new Types.ObjectId().toString(), // Ensure _id exists
@@ -85,7 +90,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
     if (dto.appID !== undefined) modelObj.appID = dto.appID;
     if (dto.isDeleted !== undefined) modelObj.isDeleted = dto.isDeleted;
     if (dto.isPublished !== undefined) modelObj.isPublished = dto.isPublished;
-  
+    if (dto.status !== undefined) modelObj.status = dto.status;
   
     if (dto.questions && Array.isArray(dto.questions)) {
       modelObj.questions = dto.questions
