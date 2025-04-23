@@ -55,7 +55,7 @@ export class NotificationProcessor {
         notificationType,
         tenantId
       );
-      //console.log("checking value for this one ",preferences.enabled)
+
       // If notifications are disabled, don't send
       if (!preferences.enabled) {
         this.logger.debug(`Notifications disabled for user ${userId} and type ${notificationType}`);
