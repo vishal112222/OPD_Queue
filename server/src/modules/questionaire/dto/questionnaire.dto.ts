@@ -62,7 +62,6 @@ export class QuestionDto {
 }
 
 export class QuestionnaireDto extends BaseDTO {
-export class QuestionnaireDto extends BaseDTO {
     @IsOptional()
   @IsString()
   id?: string;
