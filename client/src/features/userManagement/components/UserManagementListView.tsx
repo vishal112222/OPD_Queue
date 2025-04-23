@@ -83,12 +83,12 @@ const UserManagementListView = () => {
       render: (_: number, row: User) => (
         <div
           className={
-            row.status === "Active"
-              ? styles.activeStatus
-              : styles.inactiveStatus
+            row.status === "inActive"
+              ? styles.inactiveStatus
+              : styles.activeStatus
           }
         >
-          {row.status === "Active" ? "Active" : "Inactive"}
+           {row.status === "inActive" ? "Inactive" : "Active"}
         </div>
       ),
     },
