@@ -137,7 +137,9 @@ export const useDeviceIdentification = () => {
   }, []);
 
   useEffect(() => {
-    setDevices(projectDevices);
+    if (projectDevices && projectDevices.length > 0) {
+      setDevices(projectDevices);
+    }
   }, [projectDevices]);
 
   const handleDeviceCategoryChange = (selected: string) => {
