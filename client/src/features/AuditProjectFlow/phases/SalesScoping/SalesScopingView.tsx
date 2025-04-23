@@ -13,6 +13,7 @@ import {
 } from "../../../../redux/salesScopingSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
+import PrimaryButton from "../../../../common/ui/PrimaryButton";
 
 interface RowData {
   scopingQSTRNRData: {
@@ -65,6 +66,7 @@ const SalesScopingView: React.FC = () => {
     totalPagesSelected,
     totalItemsSelected,
     setCurrentPageSelected,
+    handleSend,
   } = useSalesScoping(5);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const viewMode = useSelector(selectViewMode);
@@ -78,7 +80,11 @@ const SalesScopingView: React.FC = () => {
         <div>
           <EnhancedTable
             columns={columns}
-            data={Array.isArray(project?.scopingQSTRNRData) ? project.scopingQSTRNRData : []}
+            data={
+              Array.isArray(project?.scopingQSTRNRData)
+                ? project.scopingQSTRNRData
+                : []
+            }
             showCheckbox={false}
             selectedRows={selectedRows}
             onRowSelect={setSelectedRows}
@@ -100,6 +106,9 @@ const SalesScopingView: React.FC = () => {
           >
             + Add/Edit
           </div>
+          <div style={{ position: "fixed", bottom: "4rem",}}>
+            <PrimaryButton onClick={handleSend} children="Send" />
+          </div>
         </div>
       )}
       {viewMode === "ADD_EDIT" && (
@@ -108,7 +117,7 @@ const SalesScopingView: React.FC = () => {
             <SalesScopingAddEdit />
           </div>
           <div
-            style={{ color: "#DB1F42" }}
+            style={{ color: "#DB1F42"}}
             onClick={() => dispatch(setViewMode("VIEW"))}
           >
             ← Go Back

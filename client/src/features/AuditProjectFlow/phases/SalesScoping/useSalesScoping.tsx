@@ -1,12 +1,33 @@
 import { useState, useMemo } from "react";
 import { useSelector } from "react-redux";
-import { selectAllQuestionnaires, selectSelectedQuestionnaires } from "../../../../redux/salesScopingSlice";
+import {
+  selectAllQuestionnaires,
+  selectSelectedQuestionnaires,
+} from "../../../../redux/salesScopingSlice";
+import { RootState, useAppDispatch } from "../../../../redux/store";
+import useAxios from "../../../../api/useAxios";
+import {
+  setProjectId,
+  updateProjectAsync,
+} from "../../../../redux/createNewProjectSlice";
+import { addUsers } from "../../../../api/user";
 
 export const useSalesScoping = (pageSize: number) => {
+  const dispatch = useAppDispatch();
+  const axiosInstance = useAxios();
   const allQuestionnaires = useSelector(selectAllQuestionnaires);
   const selectedQuestionnaires = useSelector(selectSelectedQuestionnaires);
-  const memoizedAllData = useMemo(() => allQuestionnaires || [], [allQuestionnaires]);
-  const memoizedSelectedData = useMemo(() => selectedQuestionnaires || [], [selectedQuestionnaires]);
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
+  const memoizedAllData = useMemo(
+    () => allQuestionnaires || [],
+    [allQuestionnaires]
+  );
+  const memoizedSelectedData = useMemo(
+    () => selectedQuestionnaires || [],
+    [selectedQuestionnaires]
+  );
 
   const [currentPageAll, setCurrentPageAll] = useState(1);
   const [currentPageSelected, setCurrentPageSelected] = useState(1);
@@ -26,6 +47,45 @@ export const useSalesScoping = (pageSize: number) => {
     return memoizedSelectedData.slice(startIndex, startIndex + pageSize);
   }, [memoizedSelectedData, currentPageSelected, pageSize]);
 
+  const ProjectData = selectedProject
+    ? {
+        __v: selectedProject.__v,
+        currentAuditStage: "scoping",
+      }
+    : null;
+
+  const handleSend = async () => {
+    dispatch(setProjectId(selectedProject?._id || ""));
+    if (ProjectData) {
+      await dispatch(
+        updateProjectAsync({ updatedProjectData: ProjectData, axiosInstance })
+      );
+      if (
+        selectedProject?.auditEntity &&
+        selectedProject?.auditEntity?.pocEmail &&
+        selectedProject?.auditEntity?.pocName &&
+        selectedProject?.auditEntity?.pocPhoneNumber
+      ) {
+        const createPocUserdata = {
+          email: selectedProject?.auditEntity?.pocEmail,
+          username: selectedProject?.auditEntity?.pocEmail,
+          name: selectedProject?.auditEntity?.pocName,
+          countryCode: 91,
+          mobileNumber: Number(selectedProject?.auditEntity?.pocPhoneNumber),
+          password: "Test@123",
+          roles: ["AEPoC"],
+          __v: 0,
+        };
+        await addUsers(axiosInstance, createPocUserdata);
+      } else {
+        console.error("Invalid project data");
+      }
+      console.log("This is the Projectdata", ProjectData);
+    } else {
+      console.error("ProjectData is null and cannot be dispatched.");
+    }
+  };
+
   return {
     paginatedAllData,
     paginatedSelectedData,
@@ -37,5 +97,6 @@ export const useSalesScoping = (pageSize: number) => {
     totalItemsSelected,
     setCurrentPageAll,
     setCurrentPageSelected,
+    handleSend,
   };
 };
