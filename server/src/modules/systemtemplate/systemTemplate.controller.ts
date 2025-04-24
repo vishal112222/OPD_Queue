@@ -17,7 +17,7 @@ export class SystemTemplateController {
   async getTemplates(@Param('templateName') templateName: string,) {
     try {
      
-      return this.systemService.getTemplates(templateName);
+      return this.systemService.getTemplate(templateName);
     } catch (error) {
       this.logger.error('Failed to get templates', error);
     }
