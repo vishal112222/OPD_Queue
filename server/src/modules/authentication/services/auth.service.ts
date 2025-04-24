@@ -19,6 +19,7 @@ import { CreateUserEvent } from "src/core/domain-events/createuser-events";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { EmailService } from "src/modules/email/mail.service";
 import { SystemTemplate } from "src/modules/systemtemplate/systemTemplate.service";
+import { TenantContext } from "src/core/contexts/tenant.context";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -167,6 +168,17 @@ export class AuthService extends BaseService {
     superadminData.roles = [UserRole.SuperAdmin];
 
     await this.userService.updateUser(superadminData.id,superadminData);
+
+    const temaplateData = await this.systemTemplate.getTemplates("Register Tenant");
+
+     await TenantContext.getInstance()
+      .run(tenantId, async () => {
+    const dataResultOutBox = await this.outBoxService.addEmailMessage(superadminData.email,
+      temaplateData[0].subject,
+      temaplateData[0].contentTemplate,
+      "",
+      1);
+    });
     
     if(responseOtp)
     {
