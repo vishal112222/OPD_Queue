@@ -132,8 +132,8 @@ export class AuthService extends BaseService {
 
     const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
 
-    const temaplateData = await this.systemTemplate.getTemplates("OTP Verify");
-    await this.emailService.sendEmail(response.tenantEmail,temaplateData[0].subject,temaplateData[0].contentTemplate)
+    const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
+    await this.emailService.sendEmail(response.tenantEmail,temaplateData.subject,temaplateData.contentTemplate)
     
     const userResponse = {
       "success": true,
@@ -169,13 +169,13 @@ export class AuthService extends BaseService {
 
     await this.userService.updateUser(superadminData.id,superadminData);
 
-    const temaplateData = await this.systemTemplate.getTemplates("Register Tenant");
+    const temaplateData = await this.systemTemplate.getTemplate("Register Tenant");
 
      await TenantContext.getInstance()
       .run(tenantId, async () => {
     const dataResultOutBox = await this.outBoxService.addEmailMessage(superadminData.email,
-      temaplateData[0].subject,
-      temaplateData[0].contentTemplate,
+      temaplateData.subject,
+      temaplateData.contentTemplate,
       "",
       1);
     });
