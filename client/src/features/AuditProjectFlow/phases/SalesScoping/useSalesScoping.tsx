@@ -4,16 +4,11 @@ import {
   selectAllQuestionnaires,
   selectSelectedQuestionnaires,
 } from "../../../../redux/salesScopingSlice";
-import { RootState, useAppDispatch } from "../../../../redux/store";
+import { RootState} from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
-import {
-  setProjectId,
-  updateProjectAsync,
-} from "../../../../redux/createNewProjectSlice";
-import { addUsers } from "../../../../api/user";
+import { scopingOnboardAEPOC } from "../../../../api/project";
 
 export const useSalesScoping = (pageSize: number) => {
-  const dispatch = useAppDispatch();
   const axiosInstance = useAxios();
   const allQuestionnaires = useSelector(selectAllQuestionnaires);
   const selectedQuestionnaires = useSelector(selectSelectedQuestionnaires);
@@ -47,44 +42,30 @@ export const useSalesScoping = (pageSize: number) => {
     return memoizedSelectedData.slice(startIndex, startIndex + pageSize);
   }, [memoizedSelectedData, currentPageSelected, pageSize]);
 
-  const ProjectData = selectedProject
-    ? {
-        __v: selectedProject.__v,
-        currentAuditStage: "scoping",
-      }
-    : null;
-
-  const handleSend = async () => {
-    dispatch(setProjectId(selectedProject?._id || ""));
-    if (ProjectData) {
-      await dispatch(
-        updateProjectAsync({ updatedProjectData: ProjectData, axiosInstance })
-      );
+    const handleSend = async () => {
       if (
-        selectedProject?.auditEntity &&
+        selectedProject?._id &&
         selectedProject?.auditEntity?.pocEmail &&
         selectedProject?.auditEntity?.pocName &&
         selectedProject?.auditEntity?.pocPhoneNumber
       ) {
-        const createPocUserdata = {
-          email: selectedProject?.auditEntity?.pocEmail,
-          username: selectedProject?.auditEntity?.pocEmail,
-          name: selectedProject?.auditEntity?.pocName,
-          countryCode: 91,
-          mobileNumber: Number(selectedProject?.auditEntity?.pocPhoneNumber),
-          password: "Test@123",
-          roles: ["AEPoC"],
-          __v: 0,
-        };
-        await addUsers(axiosInstance, createPocUserdata);
+        const pocData = selectedProject?.auditEntity;
+    
+        try {
+          const response = await scopingOnboardAEPOC(
+            axiosInstance,
+            selectedProject._id,
+            pocData
+          );
+          console.log("Scoping Onboard AE POC Response:", response.data);
+        } catch (error) {
+          console.error("Failed to onboard AE POC:", error);
+        }
       } else {
-        console.error("Invalid project data");
+        console.error("Missing project ID or AE POC details.");
       }
-      console.log("This is the Projectdata", ProjectData);
-    } else {
-      console.error("ProjectData is null and cannot be dispatched.");
-    }
-  };
+    };
+    
 
   return {
     paginatedAllData,
