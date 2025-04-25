@@ -7,21 +7,31 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useAppDispatch } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
 import { deleteUser } from "../../../redux/DeleteUserModalSlice";
+import { showSnackbar } from "../../../redux/userManagementSlice";
 
 interface DeleteUserModalProps {
   open: boolean;
   onClose: () => void;
   userId: string ;
   onDelete: (userId: number) => void;
+  onDeleteSuccess?: () => void;
 }
 
-function DeleteUserModal({ open, onClose, userId }: DeleteUserModalProps) {
+function DeleteUserModal({ open, onClose, userId,onDeleteSuccess }: DeleteUserModalProps) {
   const dispatch = useAppDispatch(); 
   const axiosInstance = useAxios();
   const handleDelete = () => {
     if (userId !== null) {
       dispatch(deleteUser({ userId, axiosInstance })).then(() => {
+        dispatch(
+          showSnackbar({
+            message: "User deleted successfully.",
+            severity: "success",
+          })
+        );
+
         onClose(); 
+        if (onDeleteSuccess) onDeleteSuccess();
       });
     }
   };
