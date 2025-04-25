@@ -1,8 +1,3 @@
-// ===============================================
-// 8. NOTIFICATION PROCESSOR
-// ===============================================
-
-// notifications/processors/notification-processor.service.ts
 import { Processor, Process } from '@nestjs/bull';
 import { Job } from 'bull';
 import { LoggerService } from 'src/core/logger';
@@ -14,14 +9,7 @@ import { UserContext } from 'src/core/contexts/user.context';
 import { NotificationService } from '../services/notification.service';
 import { TemplateService } from '../services/template.service';
 import { PreferenceService } from '../services/preference.service';
-// import { OutboxService } from '../../core/outbox/services/outbox.service';
-// import { OutboxMessageDAO } from '../../core/outbox/daos/outbox-message.dao';
-// import { ProcessorStatus } from '../../core/outbox/schemas/outbox-message.schema';
-// import { LoggerService } from '../../core/logger/services/logger.service';
-// import { NotificationService } from '../services/notification.service';
-// import { TemplateService } from '../services/template.service';
-// import { PreferenceService } from '../services/preference.service';
-// import { UserContext } from '../../core/contexts/user.context';
+import { TenantContext } from 'src/core/contexts/tenant.context';
 
 @Processor('notification-processor')
 export class NotificationProcessor {
@@ -55,77 +43,25 @@ export class NotificationProcessor {
       const eventData = message.payload;
       const userId = eventData.userId;
       const tenantId = eventData.tenantId;
-      
-      // Map domain event type to notification type
-      const notificationType = this.mapEventTypeToNotificationType(eventType);
-      
-      // Get category for this notification type
-      const categoryCode = this.getCategoryForNotificationType(notificationType);
-      
-      // Get user's preferences for this notification type
-      const preferences = await this.preferenceService.getUserPreferenceForType(
-        userId,
-        notificationType,
-        tenantId
-      );
-      
-      // If notifications are disabled, don't send
-      if (!preferences.enabled) {
-        this.logger.debug(`Notifications disabled for user ${userId} and type ${notificationType}`);
+      const permissions = eventData.permisisons
+
+      await UserContext.getInstance().run({
+        userId: userId,
+        roles: eventData.roles || [],
+        permissions,
+        isProductAdmin: false
+      }, async () => {
+        // Set up tenant context if tenantId exists
         
-        // Still mark as completed since this was intentionally skipped
-        await this.outboxService.updateProcessorStatus(
-          messageId,
-          processorType,
-          ProcessorStatus.COMPLETED,
-          { completedAt: new Date() }
-        );
+          await TenantContext.getInstance().run(tenantId, async () => {
+           
+          await this.processNotificationProcessor(eventType,userId,tenantId,messageId,processorType, eventData, message);
+
+          });
         
-        return { success: true, skipped: true, reason: 'notifications_disabled' };
-      }
-      
-      // Process templates to get notification content
-      const renderedTemplates = await this.templateService.processTemplatesForNotification(
-        notificationType,
-        eventData,
-        tenantId
-      );
-      
-      // Use in-app template for fallback title/content if not provided
-      const inAppTemplate = renderedTemplates[NotificationChannel.IN_APP];
-      const title = inAppTemplate?.title || this.generateTitleFromEvent(eventType, eventData);
-      const content = inAppTemplate?.content || JSON.stringify(eventData);
-      
-      // Create notification record
-      const notification = await this.notificationService.createNotification({
-        tenantId,
-        type: notificationType,
-        categoryCode,
-        userId,
-        title,
-        content,
-        priority: this.getPriorityFromEvent(eventType, eventData),
-        data: eventData,
-        // status: NotificationStatus.PENDING,
-        correlationId: message.correlationId,
-        auditId: eventData.auditId,
-        documentId: eventData.documentId,
-        findingId: eventData.findingId,
-        taskId: eventData.taskId
       });
       
-      // Determine delivery approach (immediate or digest) based on preferences
-      await this.notificationService.processDeliveryStrategy(notification, preferences, renderedTemplates);
       
-      // Mark processor as completed
-      await this.outboxService.updateProcessorStatus(
-        messageId,
-        processorType,
-        ProcessorStatus.COMPLETED,
-        { completedAt: new Date() }
-      );
-      
-      return { success: true, notificationId: notification.id };
     } catch (error) {
       this.logger.error(`Error processing notification for message ${messageId}`, error);
       
@@ -172,6 +108,7 @@ export class NotificationProcessor {
       'DocumentUploaded': NotificationType.DOCUMENT_UPLOADED,
       'AuditMilestone': NotificationType.AUDIT_MILESTONE,
       'FindingCreated': NotificationType.FINDING_CREATED,
+      'CreateProject': NotificationType.CreateProject,
       // Add mappings for other event types
     };
     
@@ -187,7 +124,8 @@ export class NotificationProcessor {
       [NotificationType.TASK_ASSIGNED]: 'TASK',
       [NotificationType.TASK_COMPLETED]: 'TASK',
       [NotificationType.COMMENT_ADDED]: 'COMMENT',
-      [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM'
+      [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
+      [NotificationType.CreateProject]: 'CreateProject'
     };
     
     return mapping[type] || 'GENERAL';
@@ -202,6 +140,8 @@ export class NotificationProcessor {
         return `Audit milestone completed: ${eventData.milestoneName}`;
       case 'FindingCreated':
         return `New finding created: ${eventData.findingTitle}`;
+      case 'CreateProject':
+        return `New finding created: ${eventData.projectId}`;
       default:
         return `New notification: ${eventType}`;
     }
@@ -222,5 +162,92 @@ export class NotificationProcessor {
     }
     
     return NotificationPriority.MEDIUM;
+  }
+
+  async processNotificationProcessor(eventType,userId,tenantId,messageId,processorType, eventData, message)
+  {
+    // Map domain event type to notification type
+    const notificationType = this.mapEventTypeToNotificationType(eventType);
+      
+    // Get category for this notification type
+    const categoryCode = this.getCategoryForNotificationType(notificationType);
+    
+    // Get user's preferences for this notification type
+    const preferences = await this.preferenceService.getUserPreferenceForType(
+      userId,
+      notificationType,
+      tenantId
+    );
+    
+    // If notifications are disabled, don't send
+    if (!preferences.enabled) {
+      this.logger.debug(`Notifications disabled for user ${userId} and type ${notificationType}`);
+      
+      // Still mark as completed since this was intentionally skipped
+      await this.outboxService.updateProcessorStatus(
+        messageId,
+        processorType,
+        ProcessorStatus.COMPLETED,
+        { completedAt: new Date() }
+      );
+      
+      return { success: true, skipped: true, reason: 'notifications_disabled' };
+    }
+    
+    // Process templates to get notification content
+    const renderedTemplates = await this.templateService.processTemplatesForNotification(
+      notificationType,
+      eventData,
+      tenantId
+    );
+    
+    // Use in-app template for fallback title/content if not provided
+    const inAppTemplate = renderedTemplates[NotificationChannel.IN_APP];
+    const title = inAppTemplate?.title || this.generateTitleFromEvent(eventType, eventData);
+    const content = inAppTemplate?.content || JSON.stringify(eventData);
+    
+    // Create notification record
+    const notification = await this.notificationService.createNotification({
+      tenantId,
+      type: notificationType,
+      categoryCode,
+      userId,
+      title,
+      content,
+      priority: this.getPriorityFromEvent(eventType, eventData),
+      data: eventData,
+      // status: NotificationStatus.PENDING,
+      correlationId: message.correlationId,
+      auditId: eventData.auditId,
+      documentId: eventData.documentId,
+      findingId: eventData.findingId,
+      taskId: eventData.taskId
+    });
+    
+    // Determine delivery approach (immediate or digest) based on preferences
+    //await this.notificationService.processDeliveryStrategy(notification, preferences, renderedTemplates);
+
+    if(renderedTemplates.EMAIL){
+
+      await this.outboxService.addEmailMessage(
+        "rjdeepkaur999@gmail.com" ,
+        renderedTemplates.EMAIL.subject,
+        renderedTemplates.EMAIL.content,
+        "",
+        1,
+        message.correlationId,
+        tenantId
+       );
+     }
+    
+    // Mark processor as completed
+    await this.outboxService.updateProcessorStatus(
+      messageId,
+      processorType,
+      ProcessorStatus.COMPLETED,
+      { completedAt: new Date() }
+    );
+    
+    return { success: true, notificationId: notification.id };
   }
 }

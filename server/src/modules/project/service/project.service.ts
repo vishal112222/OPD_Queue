@@ -12,13 +12,14 @@ import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { ClientService } from "src/modules/client/services/client.service";
 import { UserService } from "src/modules/user/services/user.service";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
-import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 import { ClientDTO } from "src/modules/client/dto/client.dto";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 import { UpdateClientDTO } from "src/modules/client/dto/updateClient.dto";
+import { OutboxService } from "src/core/outbox/services/outbox.service";
+import { CreateProjectEvent } from "src/core/domain-events/createproject-events";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -28,20 +29,22 @@ export class ProjectService extends BaseService {
     private readonly clientService: ClientService,
     private readonly userService: UserService,
     private readonly questionaireService: QuestionnaireService,
-    private readonly passwordHashingService: PasswordHashingService,
+    private readonly outBoxService: OutboxService
   ) {
     super(connection);
   }
 
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
-  projectData.status = UserStatus.YetToStart;
-  projectData.currentAuditStage = UserStatus.PreScoping;
-  const response = await this.projectDao.create(projectData)
-  if(response)
-  {
-    return { message: "Project onboarded successfully", projectId: response.id}
-  }
+    projectData.status = UserStatus.YetToStart;
+    projectData.currentAuditStage = UserStatus.PreScoping;
+    const response = await this.projectDao.create(projectData);
+     const event = new CreateProjectEvent(response.id);
+     await this.outBoxService.publishDomainEvent(event);
+    if(response)
+    {
+      return { message: "Project onboarded successfully", projectId: response.id}
+    }
   
   }
 

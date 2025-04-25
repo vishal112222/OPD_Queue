@@ -44,6 +44,15 @@ export interface DomainEventRegistryEntry {
       allowedChannels: ['EMAIL'],
       defaultChannels: ['EMAIL'],
       enabledByDefault: true,
+    },
+    {
+      eventType: 'CreateProject',
+      category: 'Project',
+      description: 'A new Project was created',
+      processorTypes: ['notification'],
+      allowedChannels: ['EMAIL'],
+      defaultChannels: ['EMAIL'],
+      enabledByDefault: true,
     }
     // Add more events as needed
   ];

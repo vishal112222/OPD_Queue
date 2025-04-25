@@ -2,7 +2,6 @@ import { Controller, Get, Post, Delete, Body, Param } from '@nestjs/common';
 import { LoggerService } from 'src/core/logger';
 import { TenantContext } from 'src/core/contexts/tenant.context';
 import { Permissions } from 'src/core/guards/permissions.guards';
-import { ErrorService } from 'src/core/error/services/error.service';
 import { SystemTemplate } from './systemTemplate.service';
 
 @Controller('system-templates')

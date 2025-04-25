@@ -177,7 +177,8 @@ export class PreferenceService extends BaseService {
       [NotificationType.TASK_ASSIGNED]: 'TaskAssigned',
       [NotificationType.TASK_COMPLETED]: 'TaskCompleted',
       [NotificationType.COMMENT_ADDED]: 'CommentAdded',
-      [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SystemAnnouncement'
+      [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SystemAnnouncement',
+      [NotificationType.CreateProject]: 'CreateProject'
     };
     
     return mapping[type] || '';
@@ -194,7 +195,8 @@ export class PreferenceService extends BaseService {
       [NotificationType.TASK_ASSIGNED]: 'TASK',
       [NotificationType.TASK_COMPLETED]: 'TASK',
       [NotificationType.COMMENT_ADDED]: 'COMMENT',
-      [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM'
+      [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
+      [NotificationType.CreateProject]: 'CreateProject'
     };
     
     return types.reduce((result, type) => {
