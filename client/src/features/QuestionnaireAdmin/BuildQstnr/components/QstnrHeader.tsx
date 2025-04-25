@@ -20,8 +20,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
 
 const QstnrHeader = () => {
-  const { handlePublish, handleQstnDelete, handleQstnDuplicate } =
-    useBuildQstnr();
+  const { handlePublish, handleQstnDelete, handleQstnDuplicate } = useBuildQstnr();
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState<"delete" | "duplicate" | null>(
