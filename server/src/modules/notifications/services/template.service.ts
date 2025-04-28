@@ -278,6 +278,8 @@ export class TemplateService extends BaseService {
         return 'Comment Added';
       case NotificationType.SYSTEM_ANNOUNCEMENT:
         return 'System Announcement';
+      case NotificationType.AEPOC_CREATED:
+        return 'System Announcement';
       default:
         return 'Notification';
     }

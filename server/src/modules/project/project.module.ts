@@ -12,6 +12,7 @@ import { ClientModule } from "../client/client.module";
 import { UserModule } from "../user/user.module";
 import { PasswordHashingService } from "../authentication/services/password-hasing.service";
 import { QuestionnaireModule } from "../questionaire/questionnaire.module";
+import { OutboxModule } from "src/core/outbox";
 
 @Module({
   imports: [
@@ -19,7 +20,8 @@ import { QuestionnaireModule } from "../questionaire/questionnaire.module";
     AuthModule,
     ClientModule,
     UserModule,
-    QuestionnaireModule
+    QuestionnaireModule,
+    OutboxModule,
   ],
   controllers: [ProjectController],
   providers: [

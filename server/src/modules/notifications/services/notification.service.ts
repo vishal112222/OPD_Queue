@@ -135,7 +135,7 @@ export class NotificationService extends BaseService {
       status: NotificationStatus.DELIVERED,
       deliveredAt: new Date()
     });
-    
+
     // Deliver to each channel
     for (const channel of channels) {
       try {
@@ -146,7 +146,8 @@ export class NotificationService extends BaseService {
         }
         
         // Get channel service
-        const channelService = this.channelServices.get(channel);
+        const channelService = await this.channelServices.get(channel);
+      console.log('channelService', channelService)
         
         if (!channelService) {
           this.logger.error(`No service found for channel ${channel}`);
@@ -163,19 +164,19 @@ export class NotificationService extends BaseService {
         });
         
         // Send to channel
-        // const outboxMessageId = await channelService.send(
-        //   notification,
-        //   renderedTemplates[channel],
-        //   delivery.id
-        // );
+        const outboxMessageId = await channelService.send(
+          notification,
+          renderedTemplates[channel],
+          delivery.id
+        );
         
         // Update delivery record with outbox message ID
-        // if (outboxMessageId) {
-        //   await this.notificationDeliveryDAO.update(delivery.id, {
-        //     outboxMessageId,
-        //     status: DeliveryStatus.QUEUED
-        //   });
-        // }
+        if (outboxMessageId) {
+          await this.notificationDeliveryDAO.update(delivery.id, {
+            outboxMessageId,
+            status: DeliveryStatus.QUEUED
+          });
+        }
       } catch (error) {
         this.logger.error(`Error delivering notification ${notification.id} to channel ${channel}`, error);
       }

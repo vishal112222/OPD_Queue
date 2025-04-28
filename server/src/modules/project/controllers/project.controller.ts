@@ -9,7 +9,7 @@ import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
-import { device } from "../dtos/device.dto";
+import { AuditEntity } from "../dtos/auditEntity.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -118,5 +118,15 @@ export class ProjectController {
   @Get("my-projects-qa/:qaid")
   async getQAProjects( @Param("qaid") qaid: string) {
     return await this.projectService.getQSAProjects(qaid)
+  }
+
+
+  @Permissions("MyProjects")
+  @Post("scoping-onboard-aepoc/:projectId")
+  async scopingOnboardAE(
+    @Param("projectId") projectId: string,
+    @Body() aepocData: AuditEntity
+  ) {
+    return await this.projectService.scopingOnboardAEPOC(projectId, aepocData)
   }
 }

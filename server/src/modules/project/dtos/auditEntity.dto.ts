@@ -9,9 +9,9 @@ export class AuditEntity {
   @IsNotEmpty()
   pocName: string;
 
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  pocPhoneNumber: number;
+  pocPhoneNumber: string;
 
   @IsString()
   @IsNotEmpty()
