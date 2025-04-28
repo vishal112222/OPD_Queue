@@ -266,30 +266,17 @@ export class ProjectService extends BaseService {
     return { success: true, message: "Successfully Questionair Added." };
   }
 
-  async getQSAProjects(qsaId: string) {
+  async getProjects(id: string, roleName: string) {
     const filter = {
-      "QSA.id": qsaId,
+      assignedTo: {
+        $elemMatch: {
+          id: id,
+          role: roleName,
+        },
+      },
       status: { $in: [UserStatus.Completed, UserStatus.InProgress] },
     };
-    const projects = await this.projectDao.find(filter);
-    const sorted = projects.sort((a, b) => {
-      // Give priority to InProgress over Completed
-      if (a.status === b.status) {
-        return (
-          new Date(b.updateDtTime?.getTime()).getTime() -
-          new Date(a.updateDtTime?.getTime()).getTime()
-        ); // Descending updatedAt
-      }
-      return a.status === UserStatus.InProgress ? -1 : 1;
-    });
-    return sorted;
-  }
-
-  async getQAProjects(qaId: string) {
-    const filter = {
-      "QA.id": qaId,
-      status: UserStatus.InProgress || UserStatus.Completed,
-    };
+  
     const projects = await this.projectDao.find(filter);
     const sorted = projects.sort((a, b) => {
       // Give priority to InProgress over Completed

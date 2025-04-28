@@ -109,15 +109,10 @@ export class ProjectController {
   }
 
   @Permissions("MyProjects")
-  @Get("my-projects/:qsaid")
-  async getQSAProjects( @Param("qsaid") qsaId: string) {
-    return await this.projectService.getQSAProjects(qsaId)
-  }
-
-  @Permissions("MyProjects")
-  @Get("my-projects-qa/:qaid")
-  async getQAProjects( @Param("qaid") qaid: string) {
-    return await this.projectService.getQSAProjects(qaid)
+  @Get("my-projects/:id/:rolename")
+  async getQSAProjects( @Param("qsaid") id: string,
+  @Param("rolename") roleName: string) {
+    return await this.projectService.getProjects(id,roleName)
   }
 
 
