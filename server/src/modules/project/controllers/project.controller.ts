@@ -110,11 +110,10 @@ export class ProjectController {
 
   @Permissions("MyProjects")
   @Get("my-projects/:id/:rolename")
-  async getQSAProjects( @Param("qsaid") id: string,
+  async getQSAProjects( @Param("id") id: string,
   @Param("rolename") roleName: string) {
-    return await this.projectService.getProjects(id,roleName)
+    return await this.projectService.getProjects(id, roleName)
   }
-
 
   @Permissions("MyProjects")
   @Post("scoping-onboard-aepoc/:projectId")

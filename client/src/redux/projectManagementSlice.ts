@@ -4,10 +4,6 @@ import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
 import { User } from "./userManagementSlice";
 import { Question } from "./qstnrQuestion";
 
-interface mongoDate{
-    $date: string;
-}
-
 export interface auditEntity{
     pocEmail?: string;
     pocName:string;
@@ -17,27 +13,12 @@ export interface auditEntity{
     assessedWebsiteLink?:string;
 }
 
-export interface QSA{
-    id?:string;
-    name?:string;
-    email?:string;
-    countryCode?:string;
-    mobileNumber?:string;
-    status?:string;
-    qsaAssignedDate?:string;
-    createDtTime?:string;
-    updateDtTime?:string;
+export interface assignedEntity{
+    id:string;
+    role:string;
+    name:string;
 }
 
-export interface QA{
-    id?:string;
-    name?:string;
-    email?:string;
-    countryCode?:string;
-    mobileNumber?:string;
-    status?:string;
-
-}
 interface SelectedClient {
     clientId?:string;
     clientName?:string;
@@ -49,7 +30,7 @@ interface SelectedClient {
 }
 
 interface scopingQSTRNR{
-    _id?:string;
+    id?:string;
     title?:string;
     description?:string;
 }
@@ -70,8 +51,6 @@ export interface Project {
     projectName: string;
     description?:string;
     currentAuditStage?: string;
-    QSAInfo:QSA;
-    QAInfo?:QA;
     updateDtTime: string;
     status?: string;
     tenantId?: string;
@@ -81,7 +60,8 @@ export interface Project {
     device?:device[];
     __v?:number;
     AEStakeholders?:User[];
-    createDtTime?:mongoDate;
+    assignedTo?:assignedEntity[];
+    createDtTime?:string;
 
 }
 
@@ -132,11 +112,11 @@ export const fetchProjects = createAsyncThunk<Project[], AxiosInstance>(
       }
     }
 );
-export const fetchProjectById = createAsyncThunk<Project, { axiosInstance: AxiosInstance; userId: string }>(
+export const fetchProjectById = createAsyncThunk<Project, { axiosInstance: AxiosInstance; userId: string; role: string[] }>(
     "projectManagement/fetchProjectById",
-    async ({ axiosInstance, userId }, { rejectWithValue }) => {
+    async ({ axiosInstance, userId, role }, { rejectWithValue }) => {
         try {
-            const response = await fetchProjectsOfLoginUser(axiosInstance, userId); 
+            const response = await fetchProjectsOfLoginUser(axiosInstance, userId, role); 
             return response;
         } catch (error) {
             if (error instanceof Error) {
@@ -239,7 +219,7 @@ export const selectFilteredProjects = (state: { projectManagement: ProjectFilter
         const matchesSearch = project.projectName.toLowerCase().includes(search.toLowerCase());
         const matchesStatus = projectStatus ? project.status === projectStatus : true;
         const matchesStage = projectStage === "All" || project.currentAuditStage === projectStage;
-        const matchesQsa = qsa === "All" || project.QSAInfo?.id === qsa;
+        const matchesQsa = qsa === "All" || project.assignedTo?.find(entity => entity.role === 'QSA')?.id === qsa;
 
         const projectLastUpdated = new Date(project.updateDtTime).getTime();
         

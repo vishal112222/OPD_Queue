@@ -9,6 +9,7 @@ import { BaseDTO } from "src/core/dto/base-dto";
 import { AuditEntity } from "./auditEntity.dto";
 import { device } from "./device.dto";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
+import { assignedEntity } from "./assignedEntity.dto";
   
   export class ProjectDTO extends BaseDTO  {
   @IsOptional()
@@ -64,12 +65,6 @@ import { UserDTO } from "src/modules/user/dtos/User.dto";
   @IsOptional()
   clientInfo: object;
 
-  @IsOptional()
-  QAInfo: object;
-
-  @IsOptional()
-  QSAInfo: object;
-
   @IsObject()
   @IsOptional()
   scopingQSTRNRData?: object;
@@ -101,6 +96,10 @@ import { UserDTO } from "src/modules/user/dtos/User.dto";
   @IsArray()
   @IsOptional()
   AEStakeholders?:UserDTO[]
+
+  @IsArray()
+  @IsOptional()
+  assignedTo?:assignedEntity[]
 
   }
   

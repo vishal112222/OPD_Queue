@@ -11,6 +11,7 @@ import {
 import { AuditEntity } from "./auditEntity.dto";
 import { device } from "./device.dto";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
+import { assignedEntity } from "./assignedEntity.dto";
 
 export class UpdateProjectDto {
   @IsString()
@@ -62,12 +63,6 @@ export class UpdateProjectDto {
   clientInfo?: object;
 
   @IsOptional()
-  QAInfo?: object;
-
-  @IsOptional()
-  QSAInfo?: object;
-
-  @IsOptional()
   @IsString()
   clientDBA?: string;
 
@@ -106,4 +101,10 @@ export class UpdateProjectDto {
   @IsArray()
   @IsOptional()
   AEStakeholders?: UserDTO[];
+
+  
+    @IsArray()
+    @IsOptional()
+    assignedTo?:assignedEntity[]
+  
 }

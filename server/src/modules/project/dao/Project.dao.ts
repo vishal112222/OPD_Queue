@@ -30,8 +30,6 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.createdBy = model.createdBy;
     projectDTO.status = model.status;
     projectDTO.tenantId = model.tenantId;
-    projectDTO.QSAInfo = model.QSA;
-    projectDTO.QAInfo = model.QA;
     projectDTO._id = model.id;
     projectDTO.__v = model.__v;
     projectDTO.auditEntity = model.auditEntity;
@@ -46,6 +44,7 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.updateDtTime = model.updateDtTime; 
     projectDTO.device = model.device;
     projectDTO.AEStakeholders = model.AEStakeholders;
+    projectDTO.assignedTo = model.assignedTo;
     return projectDTO;
   }
   
@@ -68,9 +67,7 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     if (dto.auditEntity !== undefined) {
       projectModel.auditEntity = dto.auditEntity;
     }
-    if (dto.QA !== undefined) projectModel.QA = dto.QAInfo;
-    if (dto.QSA !== undefined) projectModel.QSA = dto.QSAInfo;
-    
+  
     if (dto.currentAuditStage !== undefined) projectModel.currentAuditStage = dto.currentAuditStage;
     if (dto.createdBy !== undefined) projectModel.createdBy = dto.createdBy;
     if (dto.status !== undefined) projectModel.status = dto.status;
@@ -91,6 +88,11 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     if(dto.AEStakeholders !== undefined){
       projectModel.AEStakeholders = dto.AEStakeholders;
     }
+
+    if(dto.assignedTo !== undefined){
+      projectModel.assignedTo = dto.assignedTo;
+    }
+
     return projectModel;
   }
 
