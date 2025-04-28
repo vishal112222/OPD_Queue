@@ -61,7 +61,7 @@ export const useProjectManagementTable = () => {
         }));
         dispatch(updateFormField({
             field:'scopingQSTRNR',
-            value:project.scopingQSTRNRData?._id,
+            value:project.scopingQSTRNRData?.id,
         }))
 
         // If client info exists, update client-related fields
@@ -90,12 +90,11 @@ export const useProjectManagementTable = () => {
         }
 
         // Handle QSA and QA info if they exist
-        if (project.QSAInfo) {
-            dispatch(updateFormField({ field: "QSA", value: project.QSAInfo.id || "" }));
-        }
-
-        if (project.QAInfo) {
-            dispatch(updateFormField({ field: "QA", value: project.QAInfo.id || "" }));
+        if (project.assignedTo && project.assignedTo.length > 0) {
+            dispatch(updateFormField({
+                field: "assignedTo",
+                value: project.assignedTo,
+            }));
         }
 
         // Close the menu after selecting the edit option

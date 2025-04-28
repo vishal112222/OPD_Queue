@@ -34,14 +34,14 @@ const PLListView: React.FC = () => {
   const axiosInstance = useAxios();
   const { currentPage, totalPages, totalItems, setCurrentPage } = usePLView(10);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const loginUserId = useSelector((state: RootState) => state.login.user?.id);
+  const loginUser = useSelector((state: RootState) => state.login.user);
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
   );
   console.log("projects:", projects);
   useEffect(() => {
     dispatch(
-      fetchProjectById({ axiosInstance, userId: loginUserId as string })
+      fetchProjectById({ axiosInstance, userId: loginUser?.id as string,  role: loginUser?.roles as string[]})
     );
   }, [dispatch]);
 

@@ -22,9 +22,9 @@ export const addProjects= async (axiosInstance: AxiosInstance, project: NewProje
     }
 };
 
-export  const fetchProjectsOfLoginUser = async (axiosInstance: AxiosInstance,userId: string | undefined) => {
+export  const fetchProjectsOfLoginUser = async (axiosInstance: AxiosInstance,userId: string | undefined, role: string[] | undefined) => {
     try {
-        const response = await axiosInstance.get(`/api/project/my-projects/${userId}`, { withCredentials: true });
+        const response = await axiosInstance.get(`/api/project/my-projects/${userId}/${(role ?? [])[0]}`, { withCredentials: true });
         return response.data;
     } catch (error) {
         console.error('Error fetching projects:', error);

@@ -64,10 +64,6 @@ export class ProjectService extends BaseService {
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
     }
-    if (projectData.QSA && projectData.QA) {
-      projectData.QSAInfo = await this.getUserDetails(projectData.QSA);
-      projectData.QAInfo = await this.getUserDetails(projectData.QA);
-    }
 
     if (projectData.scopingQSTRNR) {
       projectData.scopingQSTRNRData = await this.getQuestionaireData(
@@ -325,7 +321,7 @@ export class ProjectService extends BaseService {
       const newUser: UserDTO = new UserDTO();
       newUser.username = aepocData.pocEmail;
       newUser.email = aepocData.pocEmail;
-      newUser.password = await this.passwordHashingService.hashPassword("Test@1234");
+      newUser.password = "Test@123";
       newUser.name = aepocData.pocName;
       newUser.roles = [UserRole.AEPOC];
       newUser.countryCode = 91;
@@ -340,9 +336,22 @@ export class ProjectService extends BaseService {
     const templateId = "680b4a8420849b0ab53db906";
   const subjectLine = isNewUser ? "New User Created - Task Assigned" : "Task Assigned";
 
+  // Add the AEPOC user to the assignedTo array
+  const aepocAssignment = {
+    id: aepocUser.id, 
+    name: aepocUser.name,  
+    role: UserRole.AEPOC, 
+  };
+
+  // Ensure the AEPOC user is not already assigned to the project
+  if (!projectDetails.assignedTo.some(entity => entity.id === aepocUser.id && entity.role === UserRole.AEPOC)) {
+    projectDetails.assignedTo.push(aepocAssignment);
+    await this.projectDao.update(projectId, projectDetails);
+  }
+
    // Send email to AEPOC
    await this.sendTaskEmailToAEPOC(
-    (projectDetails.QSAInfo as { id: string })?.id, 
+    projectDetails.assignedTo?.find(entity => entity.role === 'QSA')?.id, 
     projectDetails.tenantId,
     aepocData.pocEmail, 
     templateId,

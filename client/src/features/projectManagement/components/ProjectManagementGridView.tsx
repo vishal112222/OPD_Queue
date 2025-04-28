@@ -80,7 +80,7 @@ const ProjectManagementGridView = () => {
               <Divider />
               <Box className={styles.data}>
                 <Typography variant="body2">
-                  QSA: {project.QSAInfo?.name}
+                  QSA: {project.assignedTo?.find((entity) => entity.role === "QSA")?.name}
                 </Typography>
               </Box>
               <Box className={styles.data}>
