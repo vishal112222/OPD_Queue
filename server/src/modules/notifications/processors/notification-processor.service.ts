@@ -58,6 +58,7 @@ export class NotificationProcessor {
       const eventData = message.payload;
       const userId = eventData.userId;
       const tenantId = eventData.tenantId;
+      const email = eventData.email;
       
 
       TenantContext.getInstance().run(tenantId,async () => {
@@ -125,7 +126,7 @@ export class NotificationProcessor {
  if(renderedTemplates.EMAIL){
 
    await this.outboxService.addEmailMessage(
-     "rjdeepkaur999@gmail.com" ,
+     email,
      renderedTemplates.EMAIL.subject,
      renderedTemplates.EMAIL.content,
      "",
@@ -168,6 +169,7 @@ export class NotificationProcessor {
   // Set up user context from original message
   private async setupUserContext(message: any): Promise<void> {
     if (message.userContext) {
+
       // Use the original user's context if available
       await UserContext.getInstance().run(message.userContext, async () => {
         this.logger.debug(`Processing with user context: ${message.userContext.userId}`);
