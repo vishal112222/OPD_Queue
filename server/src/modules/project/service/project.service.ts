@@ -322,9 +322,6 @@ async sendAepocCreatedEmail(qsaId: string, tenantId: string, aepocId: string, te
       tenantId         
   );
 
-  console.log("THIS IS THE EVENT BEING PUBLISHED", event);
-
-  // Publish the event to the OutBox service
   await this.outBoxService.publishDomainEvent(event);
 }
 
@@ -353,7 +350,7 @@ async sendAepocCreatedEmail(qsaId: string, tenantId: string, aepocId: string, te
       const result = await this.userService.createUser(newUser);
       aepocUser = result.data;
     }
-    
+
   const aepocAssignment = {
     id: aepocUser.id, 
     name: aepocUser.name,  
