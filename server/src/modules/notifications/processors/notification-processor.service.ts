@@ -58,7 +58,8 @@ export class NotificationProcessor {
       const eventData = message.payload;
       const userId = eventData.userId;
       const tenantId = eventData.tenantId;
-      const email = eventData.email;
+      const email = eventData.recipientEmailId;
+      const subject = eventData.subject;
       
 
       TenantContext.getInstance().run(tenantId,async () => {
@@ -95,7 +96,6 @@ export class NotificationProcessor {
           eventData,
           tenantId
         );
-        console.log({renderedTemplates});
         
         // Use in-app template for fallback title/content if not provided
         const inAppTemplate = renderedTemplates[NotificationChannel.IN_APP];
@@ -127,7 +127,7 @@ export class NotificationProcessor {
 
    await this.outboxService.addEmailMessage(
      email,
-     renderedTemplates.EMAIL.subject,
+     subject,
      renderedTemplates.EMAIL.content,
      "",
      1,
@@ -195,6 +195,8 @@ export class NotificationProcessor {
       'DocumentUploaded': NotificationType.DOCUMENT_UPLOADED,
       'AuditMilestone': NotificationType.AUDIT_MILESTONE,
       'FindingCreated': NotificationType.FINDING_CREATED,
+      'AssignTask': NotificationType.TASK_ASSIGNED,
+      'AEPOCCreated': NotificationType.AEPOC_CREATED,
       // Add mappings for other event types
     };
     
@@ -211,7 +213,7 @@ export class NotificationProcessor {
       [NotificationType.TASK_COMPLETED]: 'TASK',
       [NotificationType.COMMENT_ADDED]: 'COMMENT',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
-      [NotificationType.AEPOC_CREATED]: 'SYSTEM',
+      [NotificationType.AEPOC_CREATED]: 'TASK',
       
     };
     

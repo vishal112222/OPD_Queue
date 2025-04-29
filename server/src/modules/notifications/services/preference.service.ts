@@ -178,7 +178,7 @@ export class PreferenceService extends BaseService {
       [NotificationType.TASK_COMPLETED]: 'TaskCompleted',
       [NotificationType.COMMENT_ADDED]: 'CommentAdded',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SystemAnnouncement',
-      [NotificationType.AEPOC_CREATED]: 'SystemAnnouncement'
+      [NotificationType.AEPOC_CREATED]: 'AEPOCCreated'
     };
     
     return mapping[type] || '';
