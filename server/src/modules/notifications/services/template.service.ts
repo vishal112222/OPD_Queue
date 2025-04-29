@@ -279,7 +279,7 @@ export class TemplateService extends BaseService {
       case NotificationType.SYSTEM_ANNOUNCEMENT:
         return 'System Announcement';
       case NotificationType.AEPOC_CREATED:
-        return 'System Announcement';
+        return 'Task Assigned and User Created';
       default:
         return 'Notification';
     }

@@ -53,6 +53,15 @@ export interface DomainEventRegistryEntry {
       allowedChannels: ['EMAIL'], 
       defaultChannels: ['EMAIL'],  
       enabledByDefault: true,  
+    },
+    {
+      eventType: 'AEPOCCreated', 
+      category: 'Tasks',
+      description: 'User created and Task assigned',
+      processorTypes: ['notification'],  
+      allowedChannels: ['EMAIL'], 
+      defaultChannels: ['EMAIL'],  
+      enabledByDefault: true,  
     }
     // Add more events as needed
   ];
