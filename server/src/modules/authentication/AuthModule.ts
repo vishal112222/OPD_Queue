@@ -18,9 +18,7 @@ import { OtpService } from "../otp/service/otp.service";
 import { UserContextService } from "src/core/service/user-context.service";
 import { OutboxModule } from "src/core/outbox/outbox.module";
 import { EmailService } from "../email/mail.service";
-import { TemplateService } from "../notifications/services/template.service";
-import { NotificationTemplateDAO } from "../notifications/daos/notification-template.dao";
-import { NotificationModule } from "../notifications/notification.module";
+import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
 
 @Module({
   imports: [
@@ -32,7 +30,7 @@ import { NotificationModule } from "../notifications/notification.module";
     DatabaseModule,
     PasswordHashingModule,
     OutboxModule,
-    NotificationModule
+    SystemTemplateModule
   ],
   controllers: [AuthController],
   providers: [
@@ -45,7 +43,6 @@ import { NotificationModule } from "../notifications/notification.module";
     EmailService,
     UserContextService,
     EmailService,
-    TemplateService,
     {
       provide: DATABASE_CONSTANTS.USER_DAO,
       useClass: UserDAO,
@@ -66,8 +63,7 @@ import { NotificationModule } from "../notifications/notification.module";
     PermissionsGuard,
     JwtModule,
     UserContextService,
-    EmailService,
-    TemplateService,
+    EmailService
   ],
 })
 export class AuthModule {}

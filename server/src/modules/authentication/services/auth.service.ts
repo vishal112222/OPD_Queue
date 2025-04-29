@@ -18,7 +18,7 @@ import { RoleDTO } from "src/core/dto/Role.dto";
 import { CreateUserEvent } from "src/core/domain-events/createuser-events";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { EmailService } from "src/modules/email/mail.service";
-import { TemplateService } from "src/modules/notifications/services/template.service";
+import { SystemTemplate } from "src/modules/systemtemplate/systemTemplate.service";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -34,7 +34,7 @@ export class AuthService extends BaseService {
     private readonly otpService: OtpService,
     private readonly outBoxService: OutboxService,
     private readonly emailService: EmailService,
-    private readonly templateService: TemplateService
+    private readonly systemTemplate: SystemTemplate
   ) {
     super(connection);
   }
@@ -131,8 +131,9 @@ export class AuthService extends BaseService {
 
     const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
 
-    //const event = new CreateUserEvent(SuperAdminData.id, response.id);
-    //await this.outBoxService.publishDomainEventWithOutTenant(event);
+    const temaplateData = await this.systemTemplate.getTemplates("OTP Verify");
+    await this.emailService.sendEmail(response.tenantEmail,temaplateData[0].subject,temaplateData[0].contentTemplate)
+    
     const userResponse = {
       "success": true,
       "message": "OTP sent to registered email and phone.",
@@ -170,8 +171,7 @@ export class AuthService extends BaseService {
     if(responseOtp)
     {
       await this.tenantDAO.update(tenantId,{status: UserStatus.Active})
-      const temaplateData = await this.templateService.getTemplateById("6800f92078c16e151aa7b6b8")
-      this.emailService.sendEmail("nilesh@panaceainfosec.com",temaplateData.subject,temaplateData.contentTemplate)
+      
       return {
         "success": true,
         "message": "OTP verified, Check email for Login credentials.",

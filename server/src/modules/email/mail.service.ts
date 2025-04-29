@@ -79,7 +79,7 @@ export class EmailService  {
         text: body,
         ...options, // allows HTML, attachments etc.
       };
-  
+ 
       const info = await this.transporter.sendMail(mailOptions);
   
       console.log('✅ Email sent:', info.response);
