@@ -45,7 +45,7 @@ export const useDeviceIdentification = () => {
   const [questionnaires, setQuestionnaires] = useState<Question[]>([]);
   const [questionnaire, setQuestionnaire] = useState<Question>();
 
-  const loginUserId = useSelector((state: RootState) => state.login.user?.id);
+  const loginUser = useSelector((state: RootState) => state.login.user);
 
   const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
@@ -59,7 +59,7 @@ export const useDeviceIdentification = () => {
         );
         console.log("Device added successfully", newDevice);
         const updatedProjects = await dispatch(
-          fetchProjectById({ axiosInstance, userId: loginUserId as string })
+          fetchProjectById({ axiosInstance, userId: loginUser?.id as string, role: loginUser?.roles as string[]})
         ).unwrap();
         const updatedProject = Array.isArray(updatedProjects)
           ? updatedProjects.find(

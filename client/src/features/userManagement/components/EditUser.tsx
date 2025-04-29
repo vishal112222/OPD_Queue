@@ -12,8 +12,13 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { validateEmail } from "../utils/validateEmail";
 import { validatePhone } from "../utils/validatePhone";
 import styles from "./EditUser.module.css";
+import {  fetchUsers,showSnackbar} from "../../../redux/userManagementSlice";
+import { AppDispatch } from "../../../redux/store";
+
+
 const EditUser = () => {
-  const dispatch = useDispatch();
+  
+  const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
   const open = useSelector(
     (state: RootState) => state.editUser.isEditUserModalOpen
@@ -49,7 +54,7 @@ const EditUser = () => {
       setEditUserID(editingUser.id);
     }
   }, [editingUser]);
-  const handleUpdateUser = () => {
+  const handleUpdateUser = async() => {
     let hasError = false;
     if (!validateEmail(formData.email)) {
       setEmailError(true);
@@ -61,7 +66,18 @@ const EditUser = () => {
     }
     if (hasError) return;
     console.log("Updating user:", formData);
-    updateUsers(axiosInstance, formData, editUserID);
+    await updateUsers(axiosInstance, formData, editUserID);
+
+    // Show snackbar on success
+    dispatch(
+      showSnackbar({
+        message: "User updated successfully.",
+        severity: "success",
+      })
+    );
+
+    // Optionally re-fetch the users list to reflect changes
+    dispatch(fetchUsers(axiosInstance));
     dispatch(closeEditUserModal());
   };
 

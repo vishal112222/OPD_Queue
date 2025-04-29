@@ -11,6 +11,7 @@ import { BullQueueModule } from "./core/bull-queue.module";
 import { NotificationModule } from "./modules/notifications/notification.module";
 import { QuestionnaireModule } from "./modules/questionaire/questionnaire.module";
 import { LookupModule } from "./modules/lookup/lookup.module";
+import { SystemTemplateModule } from "./modules/systemtemplate/systemTemplate.module";
 
 @Module({
   imports: [
@@ -24,7 +25,8 @@ import { LookupModule } from "./modules/lookup/lookup.module";
     ClientModule,
     NotificationModule,
     QuestionnaireModule,
-    LookupModule
+    LookupModule,
+    SystemTemplateModule
   ],
 })
 export class AppModule {

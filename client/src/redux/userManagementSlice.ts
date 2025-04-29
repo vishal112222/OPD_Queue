@@ -1,6 +1,11 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
 import { getUsers } from "../api/user";
+interface SnackbarState {
+    open: boolean;
+    message: string;
+    severity: "success" | "error" | "info" | "warning";
+  }
 
 export interface User {
     id: string;
@@ -25,6 +30,7 @@ interface UserFilter {
     editingUser: User | null; 
     loading: boolean;
     error: string | null;
+    snackbar: SnackbarState;
 }
 
 const initialState: UserFilter = {
@@ -38,7 +44,13 @@ const initialState: UserFilter = {
     users: [],
     editingUser: null,
     loading: false,
-    error: null
+    error: null,
+    snackbar: {
+        open: false,
+        message: "",
+        severity: "info"
+    }
+
 };
 
 // Async thunk to fetch users from the API
@@ -101,6 +113,25 @@ const userManagementSlice = createSlice({
         deleteUser: (state, action: PayloadAction<string>) => {
             state.users = state.users.filter(user => user.id !== action.payload);
         },
+        showSnackbar: (
+            state,
+            action: PayloadAction<{
+              message: string;
+              severity: "success" | "error" | "info" | "warning";
+            }>
+          ) => {
+            state.snackbar = {
+              open: true,
+              message: action.payload.message,
+              severity: action.payload.severity,
+            };
+          },
+      
+          closeSnackbar: (state) => {
+            state.snackbar.open = false;
+          },
+
+        
     },
     extraReducers: (builder) => {
         builder
@@ -167,6 +198,8 @@ export const {
     deleteUser,
     setEditingUser,
     setSelectedRows,
+    showSnackbar,
+    closeSnackbar,
     
 } = userManagementSlice.actions;
 

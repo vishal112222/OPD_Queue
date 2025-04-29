@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from "react";
 import styles from "../../ProjectManagement.module.css";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
-import { NewProject } from "../../../../redux/createNewProjectSlice";
+import { assignedEntity, NewProject } from "../../../../redux/createNewProjectSlice";
 import useAxios from "../../../../api/useAxios";
 import { getUserByRole } from "../../../../api/user";
 import { User } from "../../../../redux/userManagementSlice";
 interface ProjectDetailsProps {
   formData: NewProject;
-  handleChange: (field: keyof NewProject, value: string) => void;
+  handleChange: (field: keyof NewProject, value: assignedEntity[]) => void;
+}
+
+interface DropdownOption {
+  label: string;
+  value: string;
 }
 
 const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
@@ -15,8 +20,8 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
   handleChange,
 }) => {
   const axiosInstance = useAxios();
-  const [QSA, setQSA] = useState<string[]>([]);
-  const [QA, setQA] = useState<string[]>([]);
+  const [QSA, setQSA] = useState<DropdownOption[]>([]);
+  const [QA, setQA] = useState<DropdownOption[]>([]);
   useEffect(() => {
     const fetchQSA = async () => {
       try {
@@ -40,22 +45,40 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
     };
     fetchQSA();
   }, []);
+
+  const handleAssignChange = (role: string, selectedUserId: string, options: DropdownOption[]) => {
+    const selectedUser = options.find((option) => option.value === selectedUserId);
+
+    if (!selectedUser) return; // If somehow not found, don't proceed
+
+    const updatedAssignedEntities = formData.assignedTo
+      ? formData.assignedTo.filter((entity) => entity.role !== role)
+      : [];
+
+    updatedAssignedEntities.push({ id: selectedUserId, role, name: selectedUser.label.split(" (")[0] });
+    handleChange("assignedTo", updatedAssignedEntities);
+  };
   return (
     <div className={styles.teamDetails}>
       <SelectDropdown
         options={QSA}
-        value={formData.QSA}
+        value={
+          formData.assignedTo?.find((entity) => entity.role === "QSA")?.id || ""
+        }
         title="QSA (Qualified Security Assessor)"
         onChange={(event) => {
-          handleChange("QSA", event.target.value);
-          console.log("This is the value of the event", event.target.value);
+          handleAssignChange("QSA", event.target.value, QSA);
         }}
       />
       <SelectDropdown
         options={QA}
-        value={formData.QA}
+        value={
+          formData.assignedTo?.find((entity) => entity.role === "QA")?.id || ""
+        }
         title="QA"
-        onChange={(event) => handleChange("QA", event.target.value)}
+        onChange={(event) => {
+          handleAssignChange("QA", event.target.value, QA);
+        }}
       />
     </div>
   );

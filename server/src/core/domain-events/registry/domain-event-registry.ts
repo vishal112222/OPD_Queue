@@ -44,6 +44,15 @@ export interface DomainEventRegistryEntry {
       allowedChannels: ['EMAIL'],
       defaultChannels: ['EMAIL'],
       enabledByDefault: true,
+    },
+    {
+      eventType: 'AssignTask', 
+      category: 'Tasks',
+      description: 'A task was assigned to a user',
+      processorTypes: ['notification'],  
+      allowedChannels: ['EMAIL'], 
+      defaultChannels: ['EMAIL'],  
+      enabledByDefault: true,  
     }
     // Add more events as needed
   ];

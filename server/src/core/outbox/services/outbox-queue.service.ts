@@ -298,7 +298,7 @@ export class OutboxQueueService implements OnModuleInit {
     if (this.isProcessing) {
       return 0;
     }
-console.log("Log 1 checked",this.isProcessing )
+
     // Use system context for this background operation
     return await this.withSystemContext(async () => {
       // Quick check if there are any messages to process

@@ -1,5 +1,5 @@
 import { AxiosInstance } from 'axios';
- import { NewProject } from '../redux/createNewProjectSlice';
+ import { auditEntity, NewProject } from '../redux/createNewProjectSlice';
 import { device } from '../redux/projectManagementSlice';
 export const getProjects= async (axiosInstance: AxiosInstance) => {
     try {
@@ -22,9 +22,9 @@ export const addProjects= async (axiosInstance: AxiosInstance, project: NewProje
     }
 };
 
-export  const fetchProjectsOfLoginUser = async (axiosInstance: AxiosInstance,userId: string | undefined) => {
+export  const fetchProjectsOfLoginUser = async (axiosInstance: AxiosInstance,userId: string | undefined, role: string[] | undefined) => {
     try {
-        const response = await axiosInstance.get(`/api/project/my-projects/${userId}`, { withCredentials: true });
+        const response = await axiosInstance.get(`/api/project/my-projects/${userId}/${(role ?? [])[0]}`, { withCredentials: true });
         return response.data;
     } catch (error) {
         console.error('Error fetching projects:', error);
@@ -90,4 +90,21 @@ export const updateProject = async (
       throw error;
     }
   };
+
+  export const scopingOnboardAEPOC = async (
+    axiosInstance: AxiosInstance,
+    projectId: string,
+    aepocData: Partial<auditEntity>) => {
+    try {
+        const response = await axiosInstance.post(
+            `/api/project/scoping-onboard-aepoc/${projectId}`,
+            aepocData,
+            { withCredentials: true }
+        );
+        return response;
+    } catch (error) {
+        console.error("Error updating project:", error);
+        throw error;
+    }
+  }
   

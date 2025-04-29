@@ -15,10 +15,12 @@ import styles from "../UserManagement.module.css";
 import {User} from "../../../redux/userManagementSlice";
 import PermissionDialog from "../../../common/ui/PermissionDialog";
 import { usePermissions } from "../hooks/usePermissions";
-
+import { closeSnackbar } from "../../../redux/userManagementSlice";
+import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
 
 const UserManagementListView = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const snackbar = useSelector((state: RootState) => state.userManagement.snackbar);
   const axiosInstance = useAxios();
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const isDeleteModalOpen = useSelector((state: RootState) => state.userDeleteModal.isDeleteModalOpen);
@@ -146,12 +148,21 @@ const UserManagementListView = () => {
         onDelete={() => {
           dispatch(closeDeleteModal())
         }} 
+        onDeleteSuccess={() => dispatch(fetchUsers(axiosInstance))} 
       />
       <PermissionDialog
       open={permissionDialogOpen}
       onClose={() => setPermissionDialogOpen(false)}
       message={dialogMessage}
        />
+      <FeedbackSnackbar
+          open={snackbar.open}
+          message={snackbar.message}
+          severity={snackbar.severity}
+          onClose={() => dispatch(closeSnackbar())}
+      />
+      
+      
         
     </div>
   );
