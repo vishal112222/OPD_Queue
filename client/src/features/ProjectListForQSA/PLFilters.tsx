@@ -1,31 +1,55 @@
 import React from "react";
 import SelectDropdown from "../../common/ui/SelectDropdown";
 import style from "./styles/PLHeader.module.css";
-import { usePLFilters } from "./hooks/usePLFilters";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "../../redux/store";
+import {
+  resetProjectFilters,
+  setOngoingProjectsFilter,
+  setProjectStatusFilter,
+} from "../../redux/projectManagementSlice";
+
+const calculateDateRanges = () => {
+  return {
+    lastWeek: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+    lastMonth: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(),
+    lastSixMonths: new Date(new Date().setMonth(new Date().getMonth() - 6)).toISOString(),
+  };
+};
 
 const PLFilters: React.FC = () => {
-  const { filters, handleFilterChange } = usePLFilters();
+  const dispatch = useDispatch();
+  const { projectStatus, ongoingProjects } = useSelector((state: RootState) => state.projectManagement);
+  
+  const dateRanges = calculateDateRanges();
+
+  const handleOngoingProjectsChange = (value: string) => {
+    
+    let dateValue = "";
+    if (value === "Last week") dateValue = dateRanges.lastWeek;
+    else if (value === "Last month") dateValue = dateRanges.lastMonth;
+    else if (value === "Last 6 months") dateValue = dateRanges.lastSixMonths;
+
+    dispatch(setOngoingProjectsFilter(dateValue));
+  };
 
   return (
     <div className={style.PLFilters}>
       <SelectDropdown
-        value={filters.projectStatus}
-        onChange={(value) => handleFilterChange("projectStatus", value.target.value)}
+        value={projectStatus}
+        onChange={(e) => dispatch(setProjectStatusFilter(e.target.value))}
         title="Project Status"
-        options={["", "New", "In Progress", "Peer Review", "QA Review"]}
+        options={["Active", "Inactive", "In-Progress"]}
       />
       <SelectDropdown
-        value={filters.projectPriority}
-        onChange={(value) => handleFilterChange("projectPriority", value.target.value)}
-        title="Project Priority"
-        options={["", "High", "Medium", "Low"]}
+        value={ongoingProjects}
+        onChange={(e) => handleOngoingProjectsChange(e.target.value)}
+        title="Ongoing Projects"
+        options={["Last week", "Last month", "Last 6 months"]}
       />
-      <SelectDropdown
-        value={filters.activeProjects}
-        onChange={(value) => handleFilterChange("activeProjects", value.target.value)}
-        title="Active Projects"
-        options={["", "This week", "Past week", "Past 30 days"]}
-      />
+      <button onClick={() => dispatch(resetProjectFilters())} style={{border:0, background:'transparent',}}>
+        X Clear all
+      </button>
     </div>
   );
 };

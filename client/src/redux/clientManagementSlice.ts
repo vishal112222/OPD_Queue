@@ -26,11 +26,20 @@ export interface Client {
   createDtTime: string;
 }
 
+interface PaginatedClientResponse{
+  clients:Client[];
+  currentPage:number;
+  totalPages:number;
+  totalCount:number;
+}
+
 interface ClientFilter {
   search: string;
   status: string;
   currentPage: number;
   rowsPerPage: number;
+  totalPages:number;
+  totalCount:number;
   selectedRows: number[];
   viewMode: "list" | "grid";
   clients: Client[];
@@ -44,6 +53,8 @@ const initialState: ClientFilter = {
   status: "",
   currentPage: 1,
   rowsPerPage: 5,
+  totalPages:1,
+  totalCount:0,
   selectedRows: [],
   viewMode: "list",
   clients: [],
@@ -57,12 +68,12 @@ const initialState: ClientFilter = {
 };
 
 // Async thunk to fetch clients from the API
-export const fetchClients = createAsyncThunk<Client[], AxiosInstance>(
+export const fetchClients = createAsyncThunk<PaginatedClientResponse, {axiosInstance:AxiosInstance; page?:number; limit?:number}>(
   "clientManagement/fetchClients",
-  async (axiosInstance, { rejectWithValue }) => {
+  async ({axiosInstance, page, limit}, { rejectWithValue }) => {
     try {
-      const response = await getClients(axiosInstance);
-      return Array.isArray(response) ? response : [];
+      const response = await getClients(axiosInstance, page, limit);
+      return response;
     } catch (error) {
       if (error instanceof Error) {
         return rejectWithValue(error.message);
@@ -81,9 +92,11 @@ const clientManagementSlice = createSlice({
     },
     setSearchFilter: (state, action: PayloadAction<string>) => {
       state.search = action.payload;
+      state.currentPage = 1;
     },
     setClientStatusFilter: (state, action: PayloadAction<string>) => {
       state.status = action.payload;
+      state.currentPage = 1;
     },
 
     setCurrentPage: (state, action: PayloadAction<number>) => {
@@ -98,6 +111,7 @@ const clientManagementSlice = createSlice({
     resetFilters: (state) => {
       state.search = "";
       state.status = "";
+      state.currentPage = 1;
     },
     editClient: (state, action: PayloadAction<Client>) => {
       const index = state.clients.findIndex(
@@ -133,7 +147,9 @@ const clientManagementSlice = createSlice({
       })
       .addCase(fetchClients.fulfilled, (state, action) => {
         state.loading = false;
-        state.clients = action.payload;
+        state.clients = action.payload.clients;
+        state.totalPages = action.payload.totalPages;
+        state.totalCount = action.payload.totalCount;
         state.error = null;
       })
       .addCase(fetchClients.rejected, (state, action) => {

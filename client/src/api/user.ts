@@ -1,10 +1,20 @@
 import { AxiosInstance } from 'axios';
 import { User } from '../redux/AddNewUserSlice';
 
-export const getUsers = async (axiosInstance: AxiosInstance) => {
+export const getUsers = async (
+    axiosInstance: AxiosInstance,
+    page?:number,
+    limit?:number
+) => {
     try {
-        const response = await axiosInstance.get('/api/users/search', { withCredentials: true }); 
-        return response.data.users;
+        const response = await axiosInstance.get('/api/users/search', { 
+            withCredentials: true,
+            params:{
+                page,
+                limit
+            }
+         }); 
+        return response.data;
     } catch (error) {
         console.error('Error fetching users:', error);
         throw error;

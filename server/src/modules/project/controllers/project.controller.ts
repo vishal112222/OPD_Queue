@@ -42,10 +42,18 @@ export class ProjectController {
 
   @Permissions("ProjectManagement")
   @Get("all-project")
-  @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allProject(@Query() query: Partial<QueryOptions>): Promise<{projects:ProjectDTO[]}>{
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async allProject(
+    @Query() query: Partial<QueryOptions>
+  ): Promise<{
+    projects: ProjectDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
     return await this.projectService.allProject(query);
   }
+  
 
   @Permissions("ProjectManagement")
   @Delete("project-id/:id/users/:user-id")
@@ -110,11 +118,19 @@ export class ProjectController {
 
   @Permissions("MyProjects")
   @Get("my-projects/:id/:rolename")
-  async getQSAProjects( @Param("id") id: string,
-  @Param("rolename") roleName: string) {
-    return await this.projectService.getProjects(id, roleName)
+  async getQSAProjects(
+    @Param("id") id: string,
+    @Param("rolename") roleName: string,
+    @Query() query: Partial<QueryOptions>
+  ): Promise<{
+    projects: ProjectDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
+    return await this.projectService.getProjects(id, roleName, query);
   }
-
+  
   @Permissions("MyProjects")
   @Post("scoping-onboard-aepoc/:projectId")
   async scopingOnboardAE(

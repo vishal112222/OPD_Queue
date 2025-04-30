@@ -42,6 +42,7 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.clientContactNumber = model.clientContactNumber;
     projectDTO.clientEmailAddress = model.clientEmailAddress;
     projectDTO.updateDtTime = model.updateDtTime; 
+    projectDTO.createDtTime = model.createDtTime; 
     projectDTO.device = model.device;
     projectDTO.AEStakeholders = model.AEStakeholders;
     projectDTO.assignedTo = model.assignedTo;

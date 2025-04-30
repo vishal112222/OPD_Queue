@@ -44,7 +44,12 @@ export class ClientController {
   @Permissions("ClientManagement")
   @Get("all-client")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allClient(@Query() query: Partial<QueryOptions>): Promise<{clients: ClientDTO[]}>{
+  async allClient(@Query() query: Partial<QueryOptions>): Promise<{
+    clients: ClientDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }>{
     return await this.clientService.allClient(query);
   }
 
