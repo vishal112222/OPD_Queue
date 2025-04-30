@@ -1,10 +1,9 @@
-import { useSelector } from "react-redux";
-import { RootState } from "../../../redux/store";
+import { RootState, useAppSelector } from "../../../redux/store";
 import { selectFilteredUsers } from "../../../redux/userManagementSlice";
 
 export const useUserManagementTable = () => {
-    const filteredUsers = useSelector(selectFilteredUsers);
-    const {currentPage, rowsPerPage, totalCount, totalPages} = useSelector((state: RootState) => state.userManagement);   
+    const filteredUsers = useAppSelector(selectFilteredUsers);
+    const {currentPage, rowsPerPage, totalCount, totalPages} = useAppSelector((state: RootState) => state.userManagement);   
     const currentPageData = filteredUsers.slice(
         (currentPage - 1) * rowsPerPage,
         currentPage * rowsPerPage

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../redux/store";
+import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
 import { setViewMode,fetchUsers } from "../../redux/userManagementSlice";
 import { openAddNewUserModal, closeAddNewUserModal, addUser } from "../../redux/AddNewUserSlice";
 import useAxios from "../../api/useAxios";
@@ -25,6 +25,7 @@ export const useUserManagement = () => {
     const [emailError, setEmailError] = useState(false);
     const [phoneError, setPhoneError] = useState(false);
     const [emailErrorMessage, setEmailErrorMessage] = useState("");
+    const {currentPage} = useAppSelector((state: RootState) => state.userManagement);   
 
 
 
@@ -82,7 +83,7 @@ export const useUserManagement = () => {
   
       handleAddNewUserClose();
       
-      dispatch(fetchUsers(axiosInstance));
+      dispatch(fetchUsers({axiosInstance, page: currentPage, limit:5}));
       dispatch(showSnackbar({
         message: "User added successfully.",
         severity: "success",
