@@ -14,7 +14,9 @@ export const useClientManagementTable = () => {
   const { 
     clients, 
     currentPage, 
-    rowsPerPage, 
+    rowsPerPage,
+    totalPages,
+    totalCount, 
     search, 
     status, 
     loading, 
@@ -37,13 +39,6 @@ export const useClientManagementTable = () => {
     const matchesStatus = status ? client.status === status : true;
     return matchesSearch && matchesStatus;
   });
-
-  // Pagination calculations
-  const totalPages = Math.ceil(filteredClientData.length / rowsPerPage);
-  const paginatedData = filteredClientData.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
 
   // Menu handlers for grid view
   const handleMenuOpen = (
@@ -80,19 +75,21 @@ export const useClientManagementTable = () => {
 
   // Page change handler
   const handlePageChange = (page: number) => {
-    dispatch(setCurrentPage(page));
+    const validPage = Math.max(1, Math.min(page, totalPages));
+    if(validPage !== currentPage){
+      dispatch(setCurrentPage(validPage));
+    }
   };
 
   // Load clients on component mount
   const loadClients = () => {
-    dispatch(fetchClients(axiosInstance));
+    dispatch(fetchClients({axiosInstance, page: currentPage, limit:5}));
   };
 
   return {
     // Data
     clients,
     filteredClientData,
-    paginatedData,
     totalPages,
     currentPage,
     rowsPerPage,
@@ -113,6 +110,8 @@ export const useClientManagementTable = () => {
     status,
     dispatch,
     axiosInstance,
+    totalCount,
+    
     
     // Actions
     handleEditClient,

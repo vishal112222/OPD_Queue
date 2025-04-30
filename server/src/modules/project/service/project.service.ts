@@ -121,19 +121,49 @@ export class ProjectService extends BaseService {
     }
   }
 
-  async allProject(options: QueryOptions): Promise<{ projects: ProjectDTO[] }> {
+  async allProject(options: QueryOptions): Promise<{
+    projects: ProjectDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
+    const isPaginated = options.limit !== undefined || options.page !== undefined;
+  
+    const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+    const page = options.page ?? 1;
+    const skip = options.skip ?? ((page - 1) * limit);
+  
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
-      skip:
-        options.skip ??
-        (options.page ? options.page - 1 : 0) *
-          (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!),
+      limit: isPaginated ? limit : undefined,
+      skip: isPaginated ? skip : undefined,
     };
-
-    const response = await this.projectDao.findAll(mergedOptions);
-    return { projects: response };
+  
+    const [projects, totalCount] = await Promise.all([
+      this.projectDao.findAll(mergedOptions),
+      this.projectDao.count({
+        ...options,
+        limit: undefined,
+        skip: undefined,
+        page: undefined,
+      }),
+    ]);
+  
+    if (!isPaginated) {
+      return { projects };
+    }
+  
+    const totalPages = Math.ceil(totalCount / limit);
+  
+    return {
+      projects,
+      currentPage: page,
+      totalPages,
+      totalCount,
+    };
   }
+  
 
   async deleteUserFromProject(
     projectId: string,
@@ -263,7 +293,22 @@ export class ProjectService extends BaseService {
     return { success: true, message: "Successfully Questionair Added." };
   }
 
-  async getProjects(id: string, roleName: string) {
+  async getProjects(
+    id: string,
+    roleName: string,
+    options?: QueryOptions
+  ): Promise<{
+    projects: ProjectDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
+    const isPaginated = options?.limit !== undefined || options?.page !== undefined;
+  
+    const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+    const page = options?.page ?? 1;
+    const skip = options?.skip ?? ((page - 1) * limit);
+  
     const filter = {
       assignedTo: {
         $elemMatch: {
@@ -274,19 +319,34 @@ export class ProjectService extends BaseService {
       status: { $in: [UserStatus.Completed, UserStatus.InProgress] },
     };
   
-    const projects = await this.projectDao.find(filter);
+    const [projects, totalCount] = await Promise.all([
+      this.projectDao.find({
+        ...filter,
+      }, isPaginated ? { limit, skip } : undefined),
+      this.projectDao.count(filter),
+    ]);
+  
     const sorted = projects.sort((a, b) => {
-      // Give priority to InProgress over Completed
       if (a.status === b.status) {
-        return (
-          new Date(b.updateDtTime?.getTime()).getTime() -
-          new Date(a.updateDtTime?.getTime()).getTime()
-        ); // Descending updatedAt
+        return new Date(b.updateDtTime!).getTime() - new Date(a.updateDtTime!).getTime();
       }
       return a.status === UserStatus.InProgress ? -1 : 1;
     });
-    return sorted;
+  
+    if (!isPaginated) {
+      return { projects: sorted };
+    }
+  
+    const totalPages = Math.ceil(totalCount / limit);
+  
+    return {
+      projects: sorted,
+      currentPage: page,
+      totalPages,
+      totalCount,
+    };
   }
+  
 
 
   async sendTaskEmailToAEPOC(qsaId: string, tenantId: string, aepocId: string, templateId:string, subjectLine:string) {

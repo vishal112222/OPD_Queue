@@ -65,7 +65,7 @@ export const useDeviceIdentification = () => {
           ? updatedProjects.find(
               (project: Project) => project._id === selectedProject._id
             )
-          : updatedProjects._id === selectedProject._id
+          : (updatedProjects as unknown as Project)?._id === selectedProject._id
           ? updatedProjects
           : null;
         if (updatedProject) {

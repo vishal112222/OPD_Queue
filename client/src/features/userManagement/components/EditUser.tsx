@@ -3,7 +3,7 @@ import { Dialog, DialogContent, Typography, IconButton ,Box} from "@mui/material
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../../redux/store";
+import { RootState, useAppSelector } from "../../../redux/store";
 import { closeEditUserModal } from "../../../redux/EditUserSlice";
 import TextInput from "../../../common/ui/TextInput";
 import { updateUsers } from "../../../api/user";
@@ -38,6 +38,7 @@ const EditUser = () => {
   });
   const [emailError, setEmailError] = useState(false);
   const [phoneError, setPhoneError] = useState(false);
+  const {currentPage} = useAppSelector((state: RootState) => state.userManagement);   
 
 
   useEffect(() => {
@@ -77,7 +78,7 @@ const EditUser = () => {
     );
 
     // Optionally re-fetch the users list to reflect changes
-    dispatch(fetchUsers(axiosInstance));
+    dispatch(fetchUsers({axiosInstance, page: currentPage, limit:5}));
     dispatch(closeEditUserModal());
   };
 

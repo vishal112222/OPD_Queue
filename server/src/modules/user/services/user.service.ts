@@ -105,26 +105,55 @@ export class UserService extends BaseService implements UserServiceInterface {
     }
   }
 
-  async allUser(filter: Record<string, any>, options: QueryOptions): Promise<UserDTO[]>
-  {
+  async allUser(
+    filter: Record<string, any>,
+    options: QueryOptions
+  ): Promise<{
+    users: UserDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
+    const isPaginated = options?.limit !== undefined || options?.page !== undefined;
+    const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+    const page = options?.page ?? 1;
+    const skip = options?.skip ?? ((page - 1) * limit);
+  
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
-      skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
+      skip,
+      limit,
     };
-   
-    const users = await this.userDAO.find(filter,mergedOptions);
-
+  
+    const [users, totalCount] = await Promise.all([
+      this.userDAO.find(filter, mergedOptions),
+      this.userDAO.count(filter),
+    ]);
+  
     for (const user of users) {
       if (user.roles && user.roles.length > 0) {
         const roleNames = await this.roleService.findRoleNameById(user.roles);
         user.roles = roleNames.map((role) => role.name);
       }
     }
-    await this.bgProcess(users[0].id,users[0].tenantId);
-    
-    return users;
+  
+    if (users.length > 0) {
+      await this.bgProcess(users[0].id, users[0].tenantId);
+    }
+  
+    if (!isPaginated) {
+      return { users };
+    }
+  
+    return {
+      users,
+      currentPage: page,
+      totalPages: Math.ceil(totalCount / limit),
+      totalCount,
+    };
   }
+  
 
   async lookUp(): Promise<LookupResponseDto>
   {

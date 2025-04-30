@@ -52,14 +52,19 @@ export class UsersController {
 
   @Permissions("UserManagement")
   @Get("search")
-  @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allUser(@Query() query: Partial<QueryOptions> ): Promise<{users: UserDTO[]}> {
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async allUser(
+    @Query() query: Partial<QueryOptions>
+  ): Promise<{
+    users: UserDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
     const { options, filter } = separateQueryOptions(query);
-    
-    const response = await this.userService.allUser(filter, options);
-
-    return {users: response}
+    return await this.userService.allUser(filter, options);
   }
+  
 
   @Permissions("UserManagement")
   @Get("lookup")
