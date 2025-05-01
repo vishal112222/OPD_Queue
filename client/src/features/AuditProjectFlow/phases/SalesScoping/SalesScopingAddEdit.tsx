@@ -4,7 +4,6 @@ import styles from "./SalesScoping.module.css";
 import {
   setAddEditMode,
   selectAddEditMode,
-  selectAllQuestionnaires,
   toggleSelection,
   toggleDefaultStatus,
 } from "../../../../redux/salesScopingSlice";
@@ -16,6 +15,9 @@ import { Tooltip, IconButton, Switch, Snackbar, Alert } from "@mui/material";
 import { useSalesScoping } from "./useSalesScoping";
 import { styled } from "@mui/material/styles";
 import SSCreateNew from "./SSCreateNew";
+import { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
+import useAxios from "../../../../api/useAxios";
+import { getScopingQstnr } from "../../../../api/qstnr";
 
 const IOSSwitch = styled(Switch)(() => ({
   marginLeft: 2,
@@ -49,8 +51,19 @@ const IOSSwitch = styled(Switch)(() => ({
 
 const SalesScopingAddEdit: React.FC = () => {
   const dispatch = useDispatch();
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const questionnaireData = useSelector(selectAllQuestionnaires);
+  const axiosInstance = useAxios();
+
+  const [allQstnr, setAllQstnr] = useState<scopingQSTRNR[]>([]);
+
+  React.useEffect(() => {
+    const fetchQuestionnaires = async () => {
+      const data = await getScopingQstnr(axiosInstance);
+      setAllQstnr(data);
+    };
+    fetchQuestionnaires();
+  }, [axiosInstance]);
+
+  const [selectedRows, setSelectedRows] = useState<string[]>(allQstnr.filter((q) => q.id !== undefined).map((q) => q.id as string));
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">("success"); // NEW
@@ -74,15 +87,18 @@ const SalesScopingAddEdit: React.FC = () => {
     setTimeout(() => setOpenSnackbar(false), 1000); // Hide after 1 sec
   };
 
+
+
+
   const columns = [
-    { key: "name", header: "Name (Scoping Questionnaire)" },
-    { key: "datePublished", header: "Date Published" },
-    { key: "lastUpdated", header: "Last Updated" },
+    { key: "name", header: "Name (Scoping Questionnaire)", render:(_:number, row:scopingQSTRNR) => row.title},
+    { key: "createDtTime", header: "Date Published", render:(_:number, row:scopingQSTRNR) => row.createDtTime?.split("T")[0] },
+    { key: "updateDtTime", header: "Last Updated", render:(_:number, row:scopingQSTRNR) => row.updateDtTime?.split("T")[0] },
     { key: "createdBy", header: "Created By" },
     {
       key: "actions",
       header: "Actions",
-      render: (_:any, row:any) => (
+      render: (_:number, row:scopingQSTRNR) => (
         <>
           <Tooltip title="Play">
             <IconButton size="small">
@@ -108,7 +124,7 @@ const SalesScopingAddEdit: React.FC = () => {
               Default{" "}
               <IOSSwitch
                 checked={row.default}
-                onChange={() => dispatch(toggleDefaultStatus(row.id))}
+                onChange={() => dispatch(toggleDefaultStatus(row.id || ""))}
               />
             </IconButton>
           </Tooltip>
@@ -150,9 +166,9 @@ const SalesScopingAddEdit: React.FC = () => {
       <div style={{ marginTop: "1rem" }}>
         <EnhancedTable
           columns={columns}
-          data={questionnaireData}
+          data={allQstnr}
           showCheckbox={true}
-          selectedRows={questionnaireData.filter((q) => q.selected).map((q) => q.id)}
+          selectedRows={selectedRows}
           onRowSelect={handleRowSelect}
           idField="id"
         />

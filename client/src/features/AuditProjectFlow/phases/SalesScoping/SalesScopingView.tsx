@@ -14,30 +14,24 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
 
-interface RowData {
-  scopingQSTRNRData: {
-    title?: string;
-    createDtTime?: string;
-  };
-}
 const columns = [
   {
-    key: "name",
+    key: "title",
     header: "Name (Scoping Questionnaire)",
-    render: (_: number, row: RowData) => row.scopingQSTRNRData?.title,
   },
   {
-    key: "datePublished",
+    key: "createDtTime",
     header: "Date Published",
-    render: (_: number, row: RowData) =>
-      row.scopingQSTRNRData?.createDtTime?.split("T")[0] ?? "",
+    render: (_: number, row: scopingQSTRNR) =>
+      row.createDtTime?.split("T")[0] ?? "",
   },
   {
     key: "lastUpdated",
     header: "Last Updated",
-    render: (_: number, row: RowData) =>
-      row.scopingQSTRNRData?.createDtTime?.split("T")[0] ?? "",
+    render: (_: number, row: scopingQSTRNR) =>
+      row.createDtTime?.split("T")[0] ?? "",
   },
   { key: "createdBy", header: "Created By" },
   {
@@ -81,8 +75,8 @@ const SalesScopingView: React.FC = () => {
           <EnhancedTable
             columns={columns}
             data={
-              Array.isArray(project?.scopingQSTRNRData)
-                ? project.scopingQSTRNRData
+              project?.scopingQSTRNRData
+                ? [project.scopingQSTRNRData]
                 : []
             }
             showCheckbox={false}
