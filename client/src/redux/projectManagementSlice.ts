@@ -2,7 +2,6 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
 import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
 import { User } from "./userManagementSlice";
-import { Question } from "./qstnrQuestion";
 
 export interface auditEntity{
     pocEmail?: string;
@@ -42,7 +41,7 @@ export interface scopingQSTRNR{
 export interface device{
     deviceRefName?:string;
     deviceType?:string;
-    questionnaire?:Question;
+    questionnaire?:scopingQSTRNR;
     department?:string;
     primaryAEStakeholder?:string[] | User[];
     ipAddress?:string;

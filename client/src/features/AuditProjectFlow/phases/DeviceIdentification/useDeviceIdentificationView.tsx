@@ -9,13 +9,13 @@ import {
   device,
   fetchProjectById,
   Project,
+  scopingQSTRNR,
 } from "../../../../redux/projectManagementSlice";
 import { RootState, useAppDispatch } from "../../../../redux/store";
 import { addDevice, deviceLookUp } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
 import { User } from "../../../../redux/userManagementSlice";
 import { getQuestionnaires } from "../../../../api/qstnr";
-import { Question } from "../../../../redux/qstnrQuestion";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
 
 export interface DeviceOption {
@@ -42,8 +42,8 @@ export const useDeviceIdentification = () => {
   const [primaryAEStakeholder, setPrimaryAEStakeholder] = useState<User[]>([]);
   const [department, setDepartment] = useState("");
   const [ipAddress, setIpAddress] = useState("");
-  const [questionnaires, setQuestionnaires] = useState<Question[]>([]);
-  const [questionnaire, setQuestionnaire] = useState<Question>();
+  const [questionnaires, setQuestionnaires] = useState<scopingQSTRNR[]>([]);
+  const [questionnaire, setQuestionnaire] = useState<scopingQSTRNR>();
 
   const loginUser = useSelector((state: RootState) => state.login.user);
 
@@ -59,7 +59,7 @@ export const useDeviceIdentification = () => {
         );
         console.log("Device added successfully", newDevice);
         const updatedProjects = await dispatch(
-          fetchProjectById({ axiosInstance, userId: loginUser?.id as string, role: loginUser?.roles as string[]})
+          fetchProjectById({ axiosInstance, userId: loginUser?.id as string, role: loginUser?.roles as string[], page: currentPage, limit:5})
         ).unwrap();
         const updatedProject = Array.isArray(updatedProjects)
           ? updatedProjects.find(
@@ -159,9 +159,9 @@ export const useDeviceIdentification = () => {
     }
   };
 
-  const questionnaireOptions = questionnaires.map((q: Question) => ({
+  const questionnaireOptions = questionnaires.map((q: scopingQSTRNR) => ({
     label: q.title,
-    value: q._id,
+    value: q.id,
   }));
 
   return {
