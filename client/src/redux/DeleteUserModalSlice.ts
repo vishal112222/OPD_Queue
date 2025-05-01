@@ -19,26 +19,31 @@ const initialState = {
   userIdToDelete: null as string | null,
 };
 
-export const deleteUser = createAsyncThunk<string, { userId: string; axiosInstance: AxiosInstance }>(
+export const deleteUser = createAsyncThunk<
+  { userId: string; message: string }, // returned on success
+  { userId: string; axiosInstance: AxiosInstance },
+  { rejectValue: string } // returned on failure
+>(
   'user/deleteUser',
-    async ({ userId, axiosInstance }, { rejectWithValue }) => {
-      try {
-        const response = await deleteUsers(axiosInstance, userId);
-        console.log("Delete User API response:", response.data);
-        if(response.data.success){
-        return userId;
-        }else{
-          return rejectWithValue(response.data.message);
-        }
-      } catch (error: unknown) {
-        if (axios.isAxiosError(error)) {
-          return rejectWithValue(error.response?.data?.message || "Failed to delete user");
-        } else {
-          return rejectWithValue("An unknown error occurred");
-        }
+  async ({ userId, axiosInstance }, { rejectWithValue }) => {
+    try {
+      const response = await deleteUsers(axiosInstance, userId);
+      console.log("Delete User API response:", response);
+      if (response.success) {
+        return { userId, message: response.message };
+      } else {
+        return rejectWithValue(response.message);
       }
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        return rejectWithValue(error.response?.data?.message || "Failed to delete user");
+      } else {
+        return rejectWithValue("An unknown error occurred");
+      }
+    }
   }
-)
+);
+
 
 const modalSlice = createSlice({
   name: 'userDeleteModal',
@@ -61,7 +66,7 @@ const modalSlice = createSlice({
           state.isDeleteModalOpen = true;
         })
         .addCase(deleteUser.fulfilled, (state, action) => {
-          state.users = state.users.filter((user) => user.id !== action.payload);
+          state.users = state.users.filter((user) => user.id !== action.payload.userId);
           state.isDeleteModalOpen = false;
           state.userIdToDelete = null;
         })
