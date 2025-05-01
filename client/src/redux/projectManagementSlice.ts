@@ -29,10 +29,14 @@ interface SelectedClient {
     websiteLink?:string;
 }
 
-interface scopingQSTRNR{
+export interface scopingQSTRNR{
     id?:string;
     title?:string;
     description?:string;
+    default?:boolean;
+    createDtTime?:string;
+    updateDtTime?:string;
+
 }
 
 export interface device{

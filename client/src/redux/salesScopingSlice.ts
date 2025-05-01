@@ -2,13 +2,14 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "./store";
 
 interface qstnr {
-  id: string;
-  name: string;
-  datePublished: string;
-  lastUpdated: string;
-  createdBy: string;
-  selected: boolean;
-  default: boolean;
+  id?: string;
+  title?: string;
+  createDtTime?: string;
+  datePublished?: string;
+  lastUpdated?: string;
+  createdBy?: string;
+  selected?: boolean;
+  default?: boolean;
   scopingQSTRNRData?: object
 }
 
@@ -30,7 +31,7 @@ const salesScopingSlice = createSlice({
   reducers: {
     toggleSelection: (state, action: PayloadAction<string[]>) => {
       state.qstnr.forEach((q) => {
-        q.selected = action.payload.includes(q.id);
+        q.selected = action.payload.includes(q.id ?? "");
       });
     },
 
