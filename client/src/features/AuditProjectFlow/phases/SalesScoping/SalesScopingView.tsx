@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import InsertCommentIcon from "@mui/icons-material/InsertComment";
 import EnhancedTable from "../../../../common/ui/EnhancedTable";
-import Pagination from "../../../../common/ui/Pagination";
 import { Tooltip, IconButton } from "@mui/material";
 import { useSalesScoping } from "./useSalesScoping";
 import SalesScopingAddEdit from "./SalesScopingAddEdit";
@@ -56,10 +55,6 @@ const columns = [
 
 const SalesScopingView: React.FC = () => {
   const {
-    currentPageSelected,
-    totalPagesSelected,
-    totalItemsSelected,
-    setCurrentPageSelected,
     handleSend,
   } = useSalesScoping(5);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
@@ -84,15 +79,8 @@ const SalesScopingView: React.FC = () => {
             onRowSelect={setSelectedRows}
             idField="id"
           />
-          <Pagination
-            currentPage={currentPageSelected}
-            totalPages={totalPagesSelected}
-            pageSize={5}
-            totalItems={totalItemsSelected}
-            onPageChange={setCurrentPageSelected}
-          />
           <div
-            style={{ color: "#DB1F42" }}
+            style={{ color: "#DB1F42", marginTop:'1rem' }}
             onClick={() => (
               dispatch(setViewMode("ADD_EDIT")),
               dispatch(setAddEditMode("ADD_EXISTING"))
