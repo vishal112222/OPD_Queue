@@ -69,6 +69,9 @@ export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
      if(userModel.password){
       dto.password = userModel.password;
      }
+     if(dto.otp){
+      userModel.otp = dto.otp;
+     }
      
      userModel.__v = dto.__v;
 
