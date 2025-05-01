@@ -44,7 +44,7 @@ export interface FormBranchingLogic {
 }
 
 export interface Question {
-  id?: string;
+  _id?: string;
   questionnaireId: string;
   title?:string;
   type: string;
@@ -223,7 +223,7 @@ const QstnrQuestionSlice = createSlice({
 
     addQuestion: (state, action: PayloadAction<Question>) => {
       // Check if question with same _id already exists
-      if (action.payload.id && state.questions.some(q => q.id === action.payload.id)) {
+      if (action.payload._id && state.questions.some(q => q._id === action.payload._id)) {
         return;
       }
       state.questions.push(action.payload);
@@ -235,7 +235,7 @@ const QstnrQuestionSlice = createSlice({
         return;
       }
 
-      const questionIndex = state.questions.findIndex((q) => q.id === action.payload._id);
+      const questionIndex = state.questions.findIndex((q) => q._id === action.payload._id);
       if (questionIndex !== -1) {
         const updatedQuestion = {
           ...state.questions[questionIndex],
@@ -246,7 +246,7 @@ const QstnrQuestionSlice = createSlice({
           formBranchingLogic: action.payload.formBranchingLogic ? [...action.payload.formBranchingLogic] : state.questions[questionIndex].formBranchingLogic,
         };
         state.questions[questionIndex] = updatedQuestion;
-        if (state.selectedQuestion?.id === action.payload._id) {
+        if (state.selectedQuestion?._id === action.payload._id) {
           state.selectedQuestion = { ...updatedQuestion };
         }
       }
@@ -256,7 +256,7 @@ const QstnrQuestionSlice = createSlice({
     },
     selectQuestion: (state, action: PayloadAction<string | null>) => {
       state.selectedQuestion = action.payload
-        ? state.questions.find((q) => q.id === action.payload) || null
+        ? state.questions.find((q) => q._id === action.payload) || null
         : null;
     },
     clearSelectedQuestion: (state) => {

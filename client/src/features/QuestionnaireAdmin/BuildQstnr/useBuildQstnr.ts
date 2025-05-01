@@ -56,7 +56,6 @@ const useBuildQstnr = () => {
     (state: RootState) => state.qstnrQuestion.selectedValues
   );
 
-
   const [additionalConditions, setAdditionalConditions] = useState<AdditionalCondition[]>([]);
   const [question, setQuestion] = useState<string>("");
   const [options, setOptions] = useState<string[]>([""]);
@@ -86,12 +85,12 @@ const useBuildQstnr = () => {
       .map((obj: Question, index: number) => ({
         ...obj,
         isSaved: true,
-        id: index,
+        id: index.toString(),
       }));
       const uniqueQuestions = new Map();
       updatedArray.forEach((obj: Question) => {
-        if (obj._id && !uniqueQuestions.has(obj._id)) {
-          uniqueQuestions.set(obj._id, obj);
+        if (obj.id && !uniqueQuestions.has(obj.id)) {
+          uniqueQuestions.set(obj.id, obj);
         }
       });
       const uniqueQuestionsArray = Array.from(uniqueQuestions.values());
@@ -220,11 +219,11 @@ const useBuildQstnr = () => {
  
   const handleAlwaysGoToChange = (event: { target: { value: string } }) => {
     const selectedQuestionId = event.target.value;
-    if (selectedQuestion && selectedQuestion._id) {
-      console.log('Setting alwaysGoTo for question:', selectedQuestion._id, 'to:', selectedQuestionId);
+    if (selectedQuestion && selectedQuestion.id) {
+      console.log('Setting alwaysGoTo for question:', selectedQuestion.id, 'to:', selectedQuestionId);
       dispatch(
         updateQuestion({
-          _id: selectedQuestion._id,
+          _id: selectedQuestion.id,
           alwaysGoTo: selectedQuestionId,
         })
       );
@@ -274,12 +273,12 @@ const useBuildQstnr = () => {
   };
  
   const handlePublish = async () => {   
-    // Get the current state from Redux store and strip _id from choices
+    // Get the current state from Redux store and strip id from choices
     const currentQuestionList = questionList.map(q => {
       // Create a copy of the question without modifying the original
       const questionCopy = { ...q };
       // If this is the selected question, use its current state from Redux
-      if (selectedQuestion && q._id === selectedQuestion._id) {
+      if (selectedQuestion && q.id === selectedQuestion.id) {
         questionCopy.branchingLogic = selectedQuestion.branchingLogic || [];
         // questionCopy.formBranchingLogic = selectedQuestion.formBranchingLogic || [];
       }
@@ -338,7 +337,7 @@ const useBuildQstnr = () => {
 
     // Get conditions from event or create a single condition
     const conditions = event?.target.value.conditions || [{
-      questionId: selectedQuestion._id,
+      questionId: selectedQuestion.id,
       operator: selectedOperator,
       value: selectedValues.map(v => ({ _id: Date.now().toString(), value: v.value }))
     }];
@@ -347,7 +346,7 @@ const useBuildQstnr = () => {
     const newRule: BranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "", 
       conditions: conditions.map(condition => ({
-        questionId: selectedQuestion._id,
+        questionId: selectedQuestion.id,
         operator: condition.operator,
         value: Array.isArray(condition.value)
           ? condition.value.map(v => typeof v === 'string' ? v : (v as { value: string }).value)
@@ -383,7 +382,7 @@ const useBuildQstnr = () => {
  
     // Update in Redux store first
     dispatch(updateQuestion({
-      _id: selectedQuestion._id,
+      _id: selectedQuestion.id,
       branchingLogic: updatedRules,
       // formBranchingLogic: updatedFormRules,
     }));
@@ -407,7 +406,7 @@ const useBuildQstnr = () => {
 
     // Get conditions from event or create a single condition
     const conditions = event?.target.value.conditions || [{
-      questionId: selectedQuestion._id,
+      questionId: selectedQuestion.id,
       operator: selectedOperator,
       value: selectedValues.map(v => ({ value: v.value }))
     }];
@@ -416,7 +415,7 @@ const useBuildQstnr = () => {
     const updatedRule: BranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
-        questionId: selectedQuestion._id,
+        questionId: selectedQuestion.id,
         operator: condition.operator,
         value: Array.isArray(condition.value)
           ? condition.value.map(v =>
@@ -434,7 +433,7 @@ const useBuildQstnr = () => {
     const updatedFormRule: FormBranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",  // Use AND when there are multiple conditions
       conditions: conditions.map(condition => ({
-        ChoiceId: selectedQuestion._id,
+        ChoiceId: selectedQuestion.id,
         operator: condition.operator,
         value: Array.isArray(condition.value)
         ? condition.value.map(v => typeof v === 'string' ? v : v.value)
@@ -454,7 +453,7 @@ const useBuildQstnr = () => {
  
     // Update in Redux store first
     dispatch(updateQuestion({
-      _id: selectedQuestion._id,
+      _id: selectedQuestion.id,
       branchingLogic: existingBranchingLogic,
       formBranchingLogic: existingFormBranchingLogic,
     })); 
@@ -487,7 +486,7 @@ const useBuildQstnr = () => {
  
     // Update Redux store with both arrays
     dispatch(updateQuestion({
-      _id: selectedQuestion._id,    
+      _id: selectedQuestion.id,    
       branchingLogic: updatedRules,
       formBranchingLogic: updatedFormRules,
     }));
@@ -534,7 +533,7 @@ const useBuildQstnr = () => {
     try {
       if (selectedQuestion && qstnrId) {
         await dispatch(deleteQstnThunk({ 
-          id: selectedQuestion._id as string,
+          id: selectedQuestion.id as string,
           qstnrId: qstnrId,
           axiosInstance: axiosInstance,})).unwrap();
         console.log("Question deleted successfully");
@@ -552,7 +551,7 @@ const useBuildQstnr = () => {
       if (selectedQuestion && qstnrId) {
         await dispatch(
           duplicateQstnThunk({
-            questionId: selectedQuestion._id as string,
+            questionId: selectedQuestion.id as string,
             questionnaireId: qstnrId,
             axiosInstance,
           })
