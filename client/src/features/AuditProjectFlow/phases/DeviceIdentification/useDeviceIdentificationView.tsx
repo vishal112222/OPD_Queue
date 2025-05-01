@@ -59,7 +59,7 @@ export const useDeviceIdentification = () => {
         );
         console.log("Device added successfully", newDevice);
         const updatedProjects = await dispatch(
-          fetchProjectById({ axiosInstance, userId: loginUser?.id as string, role: loginUser?.roles as string[]})
+          fetchProjectById({ axiosInstance, userId: loginUser?.id as string, role: loginUser?.roles as string[], page: currentPage, limit:5})
         ).unwrap();
         const updatedProject = Array.isArray(updatedProjects)
           ? updatedProjects.find(
@@ -161,7 +161,7 @@ export const useDeviceIdentification = () => {
 
   const questionnaireOptions = questionnaires.map((q: Question) => ({
     label: q.title,
-    value: q._id,
+    value: q.id,
   }));
 
   return {

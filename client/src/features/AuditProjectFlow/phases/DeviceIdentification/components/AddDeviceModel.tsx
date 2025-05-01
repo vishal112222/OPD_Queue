@@ -111,7 +111,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
               value={questionnaire?.title}
               onChange={(e) => {
                 const selectedId = e.target.value;
-                const selectedQ = questionnaires.find((q) => q._id === selectedId);
+                const selectedQ = questionnaires.find((q) => q.id === selectedId);
                 if (selectedQ) setQuestionnaire(selectedQ);
               }}
               sx={{ borderRadius: "8px" }}
