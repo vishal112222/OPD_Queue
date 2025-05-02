@@ -45,4 +45,7 @@ export class UserDTO extends BaseDTO{
   @IsBoolean()
   defaultPasswordchange?: boolean;
 
+  @IsOptional()
+  @IsString()
+  otp?: string
 }
