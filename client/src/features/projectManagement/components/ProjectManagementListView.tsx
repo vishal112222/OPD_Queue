@@ -3,7 +3,6 @@ import useProjectManagementTable from "../hooks/useProjectManagementTable";
 import {
   deleteProject,
   fetchProjects,
-  setCurrentPage,
 } from "../../../redux/projectManagementSlice";
 import { IconButton } from "@mui/material";
 import { AccountBalance, Delete, Edit } from "@mui/icons-material";
@@ -17,22 +16,25 @@ import { NavLink } from "react-router-dom";
 
 const ProjectManagementListView: React.FC = () => {
   const {
-    currentPageData,
-    totalPages,
-    currentPage,
-    rowsPerPage,
     projects,
+    currentPage,
+    totalCount,
+    totalPages,
+    rowsPerPage,
     isDeleteModalOpen,
     selectedProjectId,
     handleDeleteProject,
     dispatch,
     axiosInstance,
-    handleEditProjectFromTable
+    handleEditProjectFromTable,
+    handlePageChange
   } = useProjectManagementTable();
 
+
+
   useEffect(() => {
-    dispatch(fetchProjects(axiosInstance));
-  }, []);
+    dispatch(fetchProjects({axiosInstance, page:currentPage, limit:5}));
+  }, [currentPage]);
 
   const columns = [
     {
@@ -49,7 +51,7 @@ const ProjectManagementListView: React.FC = () => {
       key: "QSA",
       header: "QSA",
       render: (_: number, row: Project) => (
-        <div className={styles.name}>{row.QSAInfo?.name}</div>
+        <div className={styles.name}>{row.assignedTo?.find((entity) => entity.role === "QSA")?.name}</div>
       ),
     },
     {
@@ -57,8 +59,8 @@ const ProjectManagementListView: React.FC = () => {
       header: "QSA Assigned date",
       render: (_: number, row: Project) => (
         <div className={styles.name}>
-          {row.QSAInfo?.createDtTime
-            ? row.QSAInfo?.createDtTime.split("T")[0]
+          {row.createDtTime
+            ? row.createDtTime.split("T")[0]
             : ""}
         </div>
       ),
@@ -107,21 +109,26 @@ const ProjectManagementListView: React.FC = () => {
     },
   ];
 
+
+
   return (
     <div className={styles.listViewContainer}>
       <EnhancedTable
         columns={columns}
-        data={currentPageData}
+        data={projects}
         showCheckbox={false}
         idField="projectId"
       />
+      <div>
+
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
-        totalItems={projects.length}
-        onPageChange={(page) => dispatch(setCurrentPage(page))}
-      />
+        totalItems={totalCount}
+        onPageChange={handlePageChange}
+        />
+        </div>
 
       <DeleteProjectModal
         open={isDeleteModalOpen}

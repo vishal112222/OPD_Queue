@@ -144,22 +144,22 @@ export class PreferenceService extends BaseService {
     tenantId: string
   ): Promise<any> {
     // Get default from domain event registry if available
-    const eventMetadata = getNotificationEventMetadata()
-      .find(e => e.eventType === this.mapNotificationTypeToEventType(type));
+    // const eventMetadata = getNotificationEventMetadata()
+    //   .find(e => e.eventType === this.mapNotificationTypeToEventType(type));
 
-      const defaultChannels = null;
-      if(eventMetadata.defaultChannels){
-        const defaultChannels = eventMetadata.defaultChannels.filter((val): val is NotificationChannel => val in NotificationChannel).map(val => NotificationChannel[val as keyof typeof NotificationChannel]);
-    }
+    //   const defaultChannels = null;
+    //   if(eventMetadata.defaultChannels){
+    //     const defaultChannels = eventMetadata.defaultChannels.filter((val): val is NotificationChannel => val in NotificationChannel).map(val => NotificationChannel[val as keyof typeof NotificationChannel]);
+    // }
       
-    
+    console.log("userId", userId, "tenantId", tenantId, "type", type);
     return this.preferenceDAO.create({
       userId,
       tenantId,
       notificationType: type,
-      channels: defaultChannels || [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
+      channels: [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
       frequency: NotificationFrequency.IMMEDIATE,
-      enabled: eventMetadata?.enabledByDefault !== false,
+      enabled: true,
       highPriorityOverride: true,
       quietHoursEnabled: false,
       timezone: 'UTC'
@@ -178,7 +178,8 @@ export class PreferenceService extends BaseService {
       [NotificationType.TASK_COMPLETED]: 'TaskCompleted',
       [NotificationType.COMMENT_ADDED]: 'CommentAdded',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SystemAnnouncement',
-      [NotificationType.CreateProject]: 'CreateProject'
+      [NotificationType.CreateProject]: 'CreateProject',
+      [NotificationType.AEPOC_CREATED]: 'AEPOCCreated'
     };
     
     return mapping[type] || '';
@@ -196,7 +197,8 @@ export class PreferenceService extends BaseService {
       [NotificationType.TASK_COMPLETED]: 'TASK',
       [NotificationType.COMMENT_ADDED]: 'COMMENT',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
-      [NotificationType.CreateProject]: 'CreateProject'
+      [NotificationType.CreateProject]: 'CreateProject',
+      [NotificationType.AEPOC_CREATED]: 'SYSTEM'
     };
     
     return types.reduce((result, type) => {

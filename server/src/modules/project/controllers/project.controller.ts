@@ -9,7 +9,7 @@ import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
-import { device } from "../dtos/device.dto";
+import { AuditEntity } from "../dtos/auditEntity.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -42,10 +42,18 @@ export class ProjectController {
 
   @Permissions("ProjectManagement")
   @Get("all-project")
-  @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allProject(@Query() query: Partial<QueryOptions>): Promise<{projects:ProjectDTO[]}>{
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async allProject(
+    @Query() query: Partial<QueryOptions>
+  ): Promise<{
+    projects: ProjectDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
     return await this.projectService.allProject(query);
   }
+  
 
   @Permissions("ProjectManagement")
   @Delete("project-id/:id/users/:user-id")
@@ -109,14 +117,26 @@ export class ProjectController {
   }
 
   @Permissions("MyProjects")
-  @Get("my-projects/:qsaid")
-  async getQSAProjects( @Param("qsaid") qsaId: string) {
-    return await this.projectService.getQSAProjects(qsaId)
+  @Get("my-projects/:id/:rolename")
+  async getQSAProjects(
+    @Param("id") id: string,
+    @Param("rolename") roleName: string,
+    @Query() query: Partial<QueryOptions>
+  ): Promise<{
+    projects: ProjectDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
+    return await this.projectService.getProjects(id, roleName, query);
   }
-
+  
   @Permissions("MyProjects")
-  @Get("my-projects-qa/:qaid")
-  async getQAProjects( @Param("qaid") qaid: string) {
-    return await this.projectService.getQSAProjects(qaid)
+  @Post("scoping-onboard-aepoc/:projectId")
+  async scopingOnboardAE(
+    @Param("projectId") projectId: string,
+    @Body() aepocData: AuditEntity
+  ) {
+    return await this.projectService.scopingOnboardAEPOC(projectId, aepocData)
   }
 }

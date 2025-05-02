@@ -15,15 +15,17 @@ import styles from "../UserManagement.module.css";
 import {User} from "../../../redux/userManagementSlice";
 import PermissionDialog from "../../../common/ui/PermissionDialog";
 import { usePermissions } from "../hooks/usePermissions";
-
+import { closeSnackbar } from "../../../redux/userManagementSlice";
+import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
 
 const UserManagementListView = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const snackbar = useSelector((state: RootState) => state.userManagement.snackbar);
   const axiosInstance = useAxios();
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const isDeleteModalOpen = useSelector((state: RootState) => state.userDeleteModal.isDeleteModalOpen);
-  const { search, status, users } = useSelector((state: RootState) => state.userManagement);
-  const { totalPages, currentPage, rowsPerPage } = useUserManagementTable();
+  const { search, status } = useSelector((state: RootState) => state.userManagement);
+  const { totalPages, currentPage, rowsPerPage, totalCount, users } = useUserManagementTable();
   // const [selectedUserId] = useState<number | null>(null);
   // const userData = useSelector((state: RootState) => state.userManagement.users);
   const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
@@ -35,8 +37,8 @@ const UserManagementListView = () => {
   const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
 
   useEffect(() => {
-    dispatch(fetchUsers(axiosInstance));
-  }, [dispatch, axiosInstance]);
+    dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5}));
+  }, [dispatch, axiosInstance, currentPage]);
 
   const handleEditUser = (user: User) => {
     if (!canEditUser(user)) {
@@ -55,12 +57,6 @@ const UserManagementListView = () => {
     return matchesSearch && matchesStatus && canViewUser;
   });
   
-
-  // Pagination logic
-  const paginatedData = filteredUserData.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
 
   const handleDeleteUser = (userId: string, user: User) => {
     if (!canDeleteUser(user)) {
@@ -127,7 +123,7 @@ const UserManagementListView = () => {
     <div style={{ marginTop: "20px" }}>
       <EnhancedTable
         columns={columns}
-        data={paginatedData}
+        data={filteredUserData}
         showCheckbox={false}
         idField="id"
       />
@@ -135,7 +131,7 @@ const UserManagementListView = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
-        totalItems={filteredUserData.length}
+        totalItems={totalCount}
         onPageChange={(page) => dispatch(setCurrentPage(page))}
       />
       {/* Delete Modal Component */}
@@ -146,12 +142,21 @@ const UserManagementListView = () => {
         onDelete={() => {
           dispatch(closeDeleteModal())
         }} 
+        onDeleteSuccess={() => dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5}))} 
       />
       <PermissionDialog
       open={permissionDialogOpen}
       onClose={() => setPermissionDialogOpen(false)}
       message={dialogMessage}
        />
+      <FeedbackSnackbar
+          open={snackbar.open}
+          message={snackbar.message}
+          severity={snackbar.severity}
+          onClose={() => dispatch(closeSnackbar())}
+      />
+      
+      
         
     </div>
   );

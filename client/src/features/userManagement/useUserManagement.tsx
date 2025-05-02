@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../redux/store";
+import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
 import { setViewMode,fetchUsers } from "../../redux/userManagementSlice";
 import { openAddNewUserModal, closeAddNewUserModal, addUser } from "../../redux/AddNewUserSlice";
 import useAxios from "../../api/useAxios";
 import { validateEmail} from "./utils/validateEmail";
 import { validatePhone } from "./utils/validatePhone";
+import { showSnackbar } from "../../redux/userManagementSlice";
 export const useUserManagement = () => {
     const dispatch: AppDispatch = useDispatch();
     const viewMode = useSelector((state: RootState) => state.userManagement.viewMode);
@@ -24,6 +25,7 @@ export const useUserManagement = () => {
     const [emailError, setEmailError] = useState(false);
     const [phoneError, setPhoneError] = useState(false);
     const [emailErrorMessage, setEmailErrorMessage] = useState("");
+    const {currentPage} = useAppSelector((state: RootState) => state.userManagement);   
 
 
 
@@ -71,14 +73,21 @@ export const useUserManagement = () => {
         return;
         }
 
-        alert(`Failed to create user: ${error?.message || "Unknown error"}`);
+        dispatch(showSnackbar({
+          message: `Failed to create user: ${error?.message || "Unknown error"}`,
+          severity: "error",
+        }));
         return;
       }
     
-      // dispatch(closeAddNewUserModal());
+  
       handleAddNewUserClose();
       
-      dispatch(fetchUsers(axiosInstance));
+      dispatch(fetchUsers({axiosInstance, page: currentPage, limit:5}));
+      dispatch(showSnackbar({
+        message: "User added successfully.",
+        severity: "success",
+      }));
        
       };
 

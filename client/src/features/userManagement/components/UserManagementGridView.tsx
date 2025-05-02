@@ -32,11 +32,13 @@ import styles from "./UserManagementGridView.module.css";
 import {User} from "../../../redux/userManagementSlice";
 import PermissionDialog from "../../../common/ui/PermissionDialog";
 import { usePermissions } from "../hooks/usePermissions";
-
+import { closeSnackbar } from "../../../redux/userManagementSlice";
+import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
 const UserManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const snackbar = useSelector((state: RootState) => state.userManagement.snackbar);
   const axiosInstance = useAxios();
-  const { currentPage, rowsPerPage, users } = useUserManagementTable();
+  const { currentPage, users } = useUserManagementTable();
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.userDeleteModal.isDeleteModalOpen
   );
@@ -62,8 +64,8 @@ const UserManagementGridView = () => {
 
 
   useEffect(() => {
-    dispatch(fetchUsers(axiosInstance));
-  }, [dispatch, axiosInstance]);
+    dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5}));
+  }, [dispatch, axiosInstance, currentPage]);
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
@@ -71,12 +73,6 @@ const UserManagementGridView = () => {
     const canViewUser = isCurrentUserSuperAdmin || !user.roles.includes("SuperAdmin");
     return matchesSearch && matchesStatus && canViewUser;
   });
-  
-
-  const paginatedData = filteredUsers.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, user: User) => {
     setAnchorEl(event.currentTarget);
@@ -143,7 +139,7 @@ const UserManagementGridView = () => {
 
   return (
     <Grid container spacing={2} className={styles.gridContainer}>
-      {paginatedData.map((user) => (
+      {filteredUsers.map((user) => (
         <Grid item xs={12} sm={6} md={3} key={user.id}>
           <Card className={styles.gridCard}>
             <div className={styles.headerContainer}>
@@ -216,11 +212,18 @@ const UserManagementGridView = () => {
             dispatch(closeDeleteModal());
           }
         }}
+        onDeleteSuccess={() => dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5}))}
       />
       <PermissionDialog
         open={permissionDialogOpen}
         onClose={() => setPermissionDialogOpen(false)}
        message={dialogMessage}
+      />
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={() => dispatch(closeSnackbar())}
       />
 
     </Grid>

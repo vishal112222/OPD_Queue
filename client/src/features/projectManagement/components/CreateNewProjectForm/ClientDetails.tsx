@@ -38,7 +38,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
     const fetchClients = async () => {
       try {
         const clientList = await getClients(axiosInstance);
-        setClients(clientList);
+        setClients(clientList.clients);
       } catch (error) {
         console.error("Error fetching clients:", error);
       }
@@ -55,7 +55,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
     } else {
       setFilteredClients([]);
     }
-  }, [searchTerm, clients]);
+  }, [searchTerm]);
 
   const handleClientSelect = (value: Client | null) => {
     if (value) {

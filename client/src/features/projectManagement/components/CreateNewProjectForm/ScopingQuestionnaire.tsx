@@ -11,7 +11,7 @@ interface ProjectDetailsProps {
 }
 
 interface Questionnaire {
-  _id: string;
+  id: string;
   title: string;
   isDeleted: boolean;
   isPublished: boolean;
@@ -37,7 +37,7 @@ const ScopingQuestionnaire: React.FC<ProjectDetailsProps> = ({ formData, handleC
   }, [])
 
   const options = questionnaires.map(q => ({
-    value: q._id,
+    value: q.id,
     label: q.title
   }))
 

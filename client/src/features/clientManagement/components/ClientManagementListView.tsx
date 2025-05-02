@@ -14,8 +14,8 @@ import useClientManagement from "../useClientManagement";
 
 const ClientManagementListView: React.FC = () => {
   const {
-    paginatedData,
     totalPages,
+    totalCount,
     currentPage,
     rowsPerPage,
     filteredClientData,
@@ -118,7 +118,7 @@ const ClientManagementListView: React.FC = () => {
     <div className={style.listView}>
       <EnhancedTable
         columns={columns}
-        data={paginatedData}
+        data={filteredClientData}
         showCheckbox={false}
         idField="clientId"
       />
@@ -126,7 +126,7 @@ const ClientManagementListView: React.FC = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
-        totalItems={filteredClientData.length}
+        totalItems={totalCount}
         onPageChange={handlePageChange}
       />
       <DeleteClientModal

@@ -11,6 +11,12 @@ export interface auditEntity{
   assessedWebsiteLink?:string;
 }
 
+export interface assignedEntity{
+  id:string;
+  role:string;
+  name:string;
+}
+
 export interface SelectedClient{
   clientId?:string;
   clientName?:string;
@@ -26,8 +32,6 @@ export interface NewProject{
       projectName: string;
       description:string;
       currentAuditStage?: string;
-      QSA?:string;
-      QA?:string;
       client?:string;
       auditEntity?: auditEntity;
       status?: string;
@@ -35,6 +39,7 @@ export interface NewProject{
       isSameEntity?:boolean;
       message?:string;
       scopingQSTRNR?:string;
+      assignedTo?: assignedEntity[];
       __v:number;
 }
 

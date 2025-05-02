@@ -24,11 +24,12 @@ import { Project } from "../../../redux/projectManagementSlice";
 const ProjectManagementGridView = () => {
   const {
     isDeleteModalOpen,
+    projects,
+    currentPage,
     axiosInstance,
     dispatch,
     error,
     loading,
-    currentPageData,
     selectedProjectId,
     selectedProject,
     anchorEl,
@@ -37,9 +38,10 @@ const ProjectManagementGridView = () => {
     handleDeleteProject,
     handleEditProjectFromTable,
   } = useProjectManagementTable();
+
   useEffect(() => {
-    dispatch(fetchProjects(axiosInstance));
-  }, [dispatch, axiosInstance]);
+    dispatch(fetchProjects({axiosInstance, page:currentPage, limit:5}));
+  }, [currentPage]);
 
   if (loading) {
     return (
@@ -68,7 +70,7 @@ const ProjectManagementGridView = () => {
   }
   return (
     <Grid container spacing={2} sx={{ mt: 2 }} className={styles.gridContainer}>
-      {currentPageData.map((project: Project) => (
+      {projects.map((project: Project) => (
         <Grid item xs={12} sm={6} md={3} key={project._id}>
           <Card className={styles.gridCard}>
             <div className={styles.cardHeaderContainer}>
@@ -80,7 +82,7 @@ const ProjectManagementGridView = () => {
               <Divider />
               <Box className={styles.data}>
                 <Typography variant="body2">
-                  QSA: {project.QSAInfo?.name}
+                  QSA: {project.assignedTo?.find((entity) => entity.role === "QSA")?.name}
                 </Typography>
               </Box>
               <Box className={styles.data}>
@@ -113,6 +115,8 @@ const ProjectManagementGridView = () => {
           </Card>
         </Grid>
       ))}
+
+      
 
       <Menu
         anchorEl={anchorEl}
@@ -147,6 +151,7 @@ const ProjectManagementGridView = () => {
         }}
       />
     </Grid>
+    
   );
 };
 

@@ -1,6 +1,11 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
 import { getUsers } from "../api/user";
+interface SnackbarState {
+    open: boolean;
+    message: string;
+    severity: "success" | "error" | "info" | "warning";
+  }
 
 export interface User {
     id: string;
@@ -13,18 +18,28 @@ export interface User {
     __v: number;
 }
 
+interface PaginatedUserResponse{
+    users: User[];
+    currentPage: number;
+    totalPages:number;
+    totalCount:number;
+}
+
 interface UserFilter {
     search: string;
     roles: string[] ;
     status: string;
     currentPage: number;
     rowsPerPage: number;
+    totalPages:number;
+    totalCount:number;
     selectedRows: number[];
     viewMode: "list" | "grid";
     users: User[];
     editingUser: User | null; 
     loading: boolean;
     error: string | null;
+    snackbar: SnackbarState;
 }
 
 const initialState: UserFilter = {
@@ -33,20 +48,28 @@ const initialState: UserFilter = {
     status: "",
     currentPage: 1,
     rowsPerPage: 5,
+    totalPages:1,
+    totalCount:0,
     selectedRows: [],
     viewMode: "list",
     users: [],
     editingUser: null,
     loading: false,
-    error: null
+    error: null,
+    snackbar: {
+        open: false,
+        message: "",
+        severity: "info"
+    }
+
 };
 
 // Async thunk to fetch users from the API
-export const fetchUsers = createAsyncThunk<User[], AxiosInstance>(
+export const fetchUsers = createAsyncThunk<PaginatedUserResponse, {axiosInstance: AxiosInstance; page?:number; limit?:number}>(
     "userManagement/fetchUsers",
-    async (axiosInstance, { rejectWithValue }) => {
+    async ({axiosInstance, page, limit}, { rejectWithValue }) => {
         try {
-            const response = await getUsers(axiosInstance);
+            const response = await getUsers(axiosInstance, page, limit);
             return response;
         } catch (error) {
             if (error instanceof Error) {
@@ -66,14 +89,15 @@ const userManagementSlice = createSlice({
         },
         setSearchFilter: (state, action: PayloadAction<string>) => {
             state.search = action.payload;
+            state.currentPage = 1;
         },
         setRoleFilter: (state, action: PayloadAction<string[]>) => {
             state.roles= action.payload;
+            state.currentPage = 1;
         },
         setStatusFilter: (state, action: PayloadAction<string>) => {
             console.log('Setting status filter:', action.payload);
             state.status = action.payload;
-            // Reset to first page when filter changes
             state.currentPage = 1;
         },
         setCurrentPage: (state, action: PayloadAction<number>) => {
@@ -89,6 +113,7 @@ const userManagementSlice = createSlice({
             state.search = "";
             state.roles = [];
             state.status = "";
+            state.currentPage = 1;
         },
         addUser: (state, action: PayloadAction<User>) => {
             const newUser = { ...action.payload };
@@ -101,6 +126,25 @@ const userManagementSlice = createSlice({
         deleteUser: (state, action: PayloadAction<string>) => {
             state.users = state.users.filter(user => user.id !== action.payload);
         },
+        showSnackbar: (
+            state,
+            action: PayloadAction<{
+              message: string;
+              severity: "success" | "error" | "info" | "warning";
+            }>
+          ) => {
+            state.snackbar = {
+              open: true,
+              message: action.payload.message,
+              severity: action.payload.severity,
+            };
+          },
+      
+          closeSnackbar: (state) => {
+            state.snackbar.open = false;
+          },
+
+        
     },
     extraReducers: (builder) => {
         builder
@@ -109,10 +153,11 @@ const userManagementSlice = createSlice({
                 state.error = null;
             })
             .addCase(fetchUsers.fulfilled, (state, action) => {
-                console.log('Received users from API:', action.payload);
-                console.log('Sample user status:', action.payload[0]?.status);
                 state.loading = false;
-                state.users = Array.isArray(action.payload) ? action.payload : [];
+                state.users = action.payload.users;
+                state.currentPage = action.payload.currentPage;
+                state.totalPages = action.payload.totalPages;
+                state.totalCount = action.payload.totalCount;
                 state.error = null;
             })
             .addCase(fetchUsers.rejected, (state, action) => {
@@ -121,7 +166,6 @@ const userManagementSlice = createSlice({
             });
     }
 });
-
 // **🔹 Selector Function to Get Filtered Users**
 export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
     const { users, search, roles, status } = state.userManagement;
@@ -167,6 +211,8 @@ export const {
     deleteUser,
     setEditingUser,
     setSelectedRows,
+    showSnackbar,
+    closeSnackbar,
     
 } = userManagementSlice.actions;
 

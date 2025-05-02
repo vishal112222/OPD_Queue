@@ -116,6 +116,7 @@ export class AuthService extends BaseService {
 
     const getRoles: RoleDTO[] = await this.roleService.findRoleByName([UserRole.SuperAdmin])
     const roleIds: string[] = getRoles.map(role => role.id);
+    const otpValue = this.otpService.generateOtp(response.id)
 
     const userCreate: UserDTO = {
       username: response.tenantEmail,
@@ -128,12 +129,13 @@ export class AuthService extends BaseService {
       tenantId: response.id,
       status: response.status,
       createdBy: "system",
+      otp: otpValue
     };
 
     const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
 
     const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
-    await this.emailService.sendEmail(response.tenantEmail,temaplateData.subject,temaplateData.contentTemplate)
+    await this.emailService.sendEmail(response.tenantEmail,temaplateData.subject,temaplateData.contentTemplate+otpValue)
     
     const userResponse = {
       "success": true,

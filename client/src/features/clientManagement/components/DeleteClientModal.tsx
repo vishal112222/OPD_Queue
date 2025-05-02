@@ -5,7 +5,7 @@ import { Modal } from "@mui/material";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { deleteClients } from "../../../api/client";
 import useAxios from "../../../api/useAxios";
-import { useAppDispatch } from "../../../redux/store";
+import { RootState, useAppDispatch, useAppSelector } from "../../../redux/store";
 import { fetchClients } from "../../../redux/clientManagementSlice";
 import useClientManagement from "../useClientManagement";
 
@@ -26,12 +26,14 @@ function DeleteClientModal({
   const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
   const { showSnackbar } = useClientManagement();
+  const { currentPage} = useAppSelector((state: RootState) => state.clientManagement);
+  
   const handleDelete = async () => {
     console.log("This is the clientId: ", clientId);
     if (clientId !== null) {
       try {
         await deleteClients(axiosInstance, clientId); 
-        await dispatch(fetchClients(axiosInstance)); 
+        await dispatch(fetchClients({axiosInstance, page: currentPage})); 
         showSnackbar("Client deleted successfully", "success");
         onClose(); 
         

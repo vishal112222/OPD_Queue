@@ -10,7 +10,8 @@ export enum NotificationType {
   TASK_COMPLETED = 'TASK_COMPLETED',
   COMMENT_ADDED = 'COMMENT_ADDED',
   SYSTEM_ANNOUNCEMENT = 'SYSTEM_ANNOUNCEMENT',
-  CreateProject = 'CreateProject'
+  CreateProject = 'CreateProject',
+  AEPOC_CREATED = 'AEPOC_CREATED',
 }
 
 export enum NotificationPriority {

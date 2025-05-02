@@ -2,11 +2,6 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
 import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
 import { User } from "./userManagementSlice";
-import { Question } from "./qstnrQuestion";
-
-interface mongoDate{
-    $date: string;
-}
 
 export interface auditEntity{
     pocEmail?: string;
@@ -17,27 +12,12 @@ export interface auditEntity{
     assessedWebsiteLink?:string;
 }
 
-export interface QSA{
-    id?:string;
-    name?:string;
-    email?:string;
-    countryCode?:string;
-    mobileNumber?:string;
-    status?:string;
-    qsaAssignedDate?:string;
-    createDtTime?:string;
-    updateDtTime?:string;
+export interface assignedEntity{
+    id:string;
+    role:string;
+    name:string;
 }
 
-export interface QA{
-    id?:string;
-    name?:string;
-    email?:string;
-    countryCode?:string;
-    mobileNumber?:string;
-    status?:string;
-
-}
 interface SelectedClient {
     clientId?:string;
     clientName?:string;
@@ -48,16 +28,20 @@ interface SelectedClient {
     websiteLink?:string;
 }
 
-interface scopingQSTRNR{
-    _id?:string;
+export interface scopingQSTRNR{
+    id?:string;
     title?:string;
     description?:string;
+    default?:boolean;
+    createDtTime?:string;
+    updateDtTime?:string;
+
 }
 
 export interface device{
     deviceRefName?:string;
     deviceType?:string;
-    questionnaire?:Question;
+    questionnaire?:scopingQSTRNR;
     department?:string;
     primaryAEStakeholder?:string[] | User[];
     ipAddress?:string;
@@ -70,8 +54,6 @@ export interface Project {
     projectName: string;
     description?:string;
     currentAuditStage?: string;
-    QSAInfo:QSA;
-    QAInfo?:QA;
     updateDtTime: string;
     status?: string;
     tenantId?: string;
@@ -81,8 +63,15 @@ export interface Project {
     device?:device[];
     __v?:number;
     AEStakeholders?:User[];
-    createDtTime?:mongoDate;
+    assignedTo?:assignedEntity[];
+    createDtTime?:string;
+}
 
+interface PaginatedProjectResponse{
+    projects:Project[];
+    currentPage:number;
+    totalPages:number;
+    totalCount:number;
 }
 
 interface ProjectFilter {
@@ -93,6 +82,8 @@ interface ProjectFilter {
     qsa: string;
     currentPage: number;
     rowsPerPage: number;
+    totalPages: number;
+    totalCount: number;
     selectedRows: string[];
     viewMode: "list" | "grid";
     projects: Project[];
@@ -109,6 +100,8 @@ const initialState: ProjectFilter = {
     qsa: "All",
     currentPage: 1,
     rowsPerPage: 5,
+    totalPages:1,
+    totalCount:0,
     selectedRows: [],
     viewMode: "list",
     projects: [],
@@ -118,11 +111,11 @@ const initialState: ProjectFilter = {
 };
 
 // **🔹 Fetch Projects from API**
-export const fetchProjects = createAsyncThunk<Project[], AxiosInstance>(
+export const fetchProjects = createAsyncThunk<PaginatedProjectResponse, {axiosInstance: AxiosInstance; page?:number; limit?:number}>(
     "projectManagement/fetchProjects",
-    async (axiosInstance, { rejectWithValue }) => {
+    async ({axiosInstance, page, limit}, { rejectWithValue }) => {
       try {
-        const response = await getProjects(axiosInstance);
+        const response = await getProjects(axiosInstance, page, limit);
         return response;
       } catch (error) {
         if (error instanceof Error) {
@@ -132,11 +125,11 @@ export const fetchProjects = createAsyncThunk<Project[], AxiosInstance>(
       }
     }
 );
-export const fetchProjectById = createAsyncThunk<Project, { axiosInstance: AxiosInstance; userId: string }>(
+export const fetchProjectById = createAsyncThunk<PaginatedProjectResponse, { axiosInstance: AxiosInstance; userId: string; role: string[]; page?:number; limit?:number }>(
     "projectManagement/fetchProjectById",
-    async ({ axiosInstance, userId }, { rejectWithValue }) => {
+    async ({ axiosInstance, userId, role, page, limit }, { rejectWithValue }) => {
         try {
-            const response = await fetchProjectsOfLoginUser(axiosInstance, userId); 
+            const response = await fetchProjectsOfLoginUser(axiosInstance, userId, role, page, limit); 
             return response;
         } catch (error) {
             if (error instanceof Error) {
@@ -156,18 +149,23 @@ const projectManagementSlice = createSlice({
         },
         setSearchFilter: (state, action: PayloadAction<string>) => {
             state.search = action.payload;
+            state.currentPage = 1;
         },
         setProjectStatusFilter: (state, action: PayloadAction<string>) => {
             state.projectStatus = action.payload;
+            state.currentPage = 1;
         },
         setProjectStageFilter: (state, action: PayloadAction<string>) => {
             state.projectStage = action.payload;
+            state.currentPage = 1;
         },
         setOngoingProjectsFilter: (state, action: PayloadAction<string>) => {
             state.ongoingProjects = action.payload;
+            state.currentPage = 1;
         },
         setQsaFilter: (state, action: PayloadAction<string>) => {
             state.qsa = action.payload;
+            state.currentPage = 1;
         },
         setCurrentPage: (state, action: PayloadAction<number>) => {
             state.currentPage = action.payload;
@@ -187,6 +185,7 @@ const projectManagementSlice = createSlice({
             state.projectStage = "All";
             state.ongoingProjects = "";
             state.qsa = "All";
+            state.currentPage = 1;
         },
         addProject: (state, action: PayloadAction<Project>) => {
             state.projects.push(action.payload);
@@ -209,7 +208,10 @@ const projectManagementSlice = createSlice({
             })
             .addCase(fetchProjects.fulfilled, (state, action) => {
                 state.loading = false;
-                state.projects = action.payload;
+                state.projects = action.payload.projects;
+                state.currentPage = action.payload.currentPage;
+                state.totalPages = action.payload.totalPages;
+                state.totalCount = action.payload.totalCount;
                 state.error = null;
                 console.log("This is the action.payload for the All projects fetch", action.payload)
             })
@@ -220,8 +222,10 @@ const projectManagementSlice = createSlice({
             builder
             .addCase(fetchProjectById.fulfilled, (state, action) => {
                 state.loading = false;
-                console.log("This is the action.payload for the All projects fetch", action.payload)
-               state.projects =Array.isArray(action.payload) ?  action.payload : [ action.payload]; 
+               state.projects =Array.isArray(action.payload.projects) ?  action.payload.projects : [ action.payload.projects]; 
+               state.currentPage = action.payload.currentPage;
+               state.totalPages = action.payload.totalPages;
+               state.totalCount = action.payload.totalCount;
                 state.error = null;              
             })
             .addCase(fetchProjectById.rejected, (state, action) => {
@@ -231,6 +235,15 @@ const projectManagementSlice = createSlice({
     }
 });
 
+export const selectPaginationState = (state: {projectManagement: ProjectFilter}) =>{
+    return{
+        currentPage: state.projectManagement.currentPage,
+        rowsPerPage: state.projectManagement.rowsPerPage,
+        totalPages: state.projectManagement.totalPages,
+        totalCount: state.projectManagement.totalCount
+    }
+}
+
 // **🔹 Selector Function to Get Filtered Projects**
 export const selectFilteredProjects = (state: { projectManagement: ProjectFilter }) => {
     const { search, projectStatus, projectStage, ongoingProjects, qsa, projects } = state.projectManagement;
@@ -239,7 +252,7 @@ export const selectFilteredProjects = (state: { projectManagement: ProjectFilter
         const matchesSearch = project.projectName.toLowerCase().includes(search.toLowerCase());
         const matchesStatus = projectStatus ? project.status === projectStatus : true;
         const matchesStage = projectStage === "All" || project.currentAuditStage === projectStage;
-        const matchesQsa = qsa === "All" || project.QSAInfo?.id === qsa;
+        const matchesQsa = qsa === "All" || project.assignedTo?.find(entity => entity.role === 'QSA')?.id === qsa;
 
         const projectLastUpdated = new Date(project.updateDtTime).getTime();
         

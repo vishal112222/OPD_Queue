@@ -30,8 +30,10 @@ export class NotificationProcessor {
     try {
       this.logger.debug(`Processing notification for message ${messageId}, event type ${eventType}`);
       
+      
       // Get the domain event message
       const message = await this.outboxMessageDAO.findById(messageId);
+      console.log({messageId});
       if (!message) {
         throw new Error(`Message not found: ${messageId}`);
       }
@@ -58,10 +60,9 @@ export class NotificationProcessor {
           await this.processNotificationProcessor(eventType,userId,tenantId,messageId,processorType, eventData, message);
 
           });
-        
+
       });
-      
-      
+      // Map domain event type to notification type
     } catch (error) {
       this.logger.error(`Error processing notification for message ${messageId}`, error);
       
@@ -83,6 +84,7 @@ export class NotificationProcessor {
   // Set up user context from original message
   private async setupUserContext(message: any): Promise<void> {
     if (message.userContext) {
+
       // Use the original user's context if available
       await UserContext.getInstance().run(message.userContext, async () => {
         this.logger.debug(`Processing with user context: ${message.userContext.userId}`);
@@ -109,6 +111,8 @@ export class NotificationProcessor {
       'AuditMilestone': NotificationType.AUDIT_MILESTONE,
       'FindingCreated': NotificationType.FINDING_CREATED,
       'CreateProject': NotificationType.CreateProject,
+      'AssignTask': NotificationType.TASK_ASSIGNED,
+      'AEPOCCreated': NotificationType.AEPOC_CREATED,
       // Add mappings for other event types
     };
     
@@ -125,7 +129,8 @@ export class NotificationProcessor {
       [NotificationType.TASK_COMPLETED]: 'TASK',
       [NotificationType.COMMENT_ADDED]: 'COMMENT',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
-      [NotificationType.CreateProject]: 'CreateProject'
+      [NotificationType.CreateProject]: 'CreateProject',
+      [NotificationType.AEPOC_CREATED]: 'TASK',
     };
     
     return mapping[type] || 'GENERAL';
