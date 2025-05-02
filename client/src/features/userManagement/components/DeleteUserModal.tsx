@@ -22,16 +22,24 @@ function DeleteUserModal({ open, onClose, userId,onDeleteSuccess }: DeleteUserMo
   const axiosInstance = useAxios();
   const handleDelete = () => {
     if (userId !== null) {
-      dispatch(deleteUser({ userId, axiosInstance })).then(() => {
-        dispatch(
-          showSnackbar({
-            message: "User deleted successfully.",
-            severity: "success",
-          })
-        );
-
-        onClose(); 
-        if (onDeleteSuccess) onDeleteSuccess();
+      dispatch(deleteUser({ userId, axiosInstance })).then((action) => {
+        if (deleteUser.fulfilled.match(action)) {
+          dispatch(
+            showSnackbar({
+              message: action.payload.message,
+              severity: "success",
+            })
+          );
+          onClose();
+          if (onDeleteSuccess) onDeleteSuccess();
+        } else {
+          dispatch(
+            showSnackbar({
+              message: action.payload || "Reallocation of assignment is required before deletion.",
+              severity: "error",
+            })
+          );
+        }
       });
     }
   };
