@@ -24,7 +24,7 @@ const useDigitalAvatar = () => {
   
   // Effect to handle pending next question after responses are updated
   useEffect(() => {
-    if (pendingNextQuestion && currentIntent === "Good Response" && currentResponses.length > 0) {
+    if (pendingNextQuestion && currentIntent === "Good Response" && (currentResponses?.length ?? 0) > 0) {
       setTimeout(() => {
         fetchNextQuestion();
         setPendingNextQuestion(false);
@@ -129,8 +129,8 @@ const useDigitalAvatar = () => {
       questionnaireId,
       currentQuestionId: currentQuestion._id,
       responses: {
-        [currentQuestion._id]: currentResponses.length > 0 ? currentResponses : [],
-      }
+        [currentQuestion._id]: currentResponses ?? [],
+      } as Record<string, string[]>,
     };
     dispatch(evaluateQstnrThunk({ payload, axiosInstance }));
     dispatch(setResponses([]));
@@ -146,7 +146,7 @@ const useDigitalAvatar = () => {
   
   const handleMultipleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedValue = event.target.value;
-    if (currentResponses.includes(selectedValue)) {
+    if (currentResponses?.includes(selectedValue)) {
       dispatch(removeResponse(selectedValue));
     } else {
       dispatch(addResponse(selectedValue));

@@ -1,5 +1,5 @@
 import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
-import { TenantBaseModel } from "src/core/model/base-model";
+import { SharedBaseModel } from "src/core/model/base-model";
 
 export interface LookupValue {
     code: string;
@@ -7,7 +7,7 @@ export interface LookupValue {
   }
 
 @Schema()
-export class Lookup extends TenantBaseModel {
+export class Lookup extends SharedBaseModel {
     @Prop()
     lookUpId: string;
   
