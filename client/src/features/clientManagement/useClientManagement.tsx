@@ -64,6 +64,10 @@ const useClientManagement = () => {
   const [pocContactNumber, setPocContactNumber] = useState("");
   const [pocEmailId, setPocEmailId] = useState("");
   const axiosInstance = useAxios();
+  const [demographyOptions, setDemographyOptions] = useState<string[]>([]);
+  const [industryOptions, setIndustryOptions] = useState<string[]>([]);
+  const [businessEntityOptions, setBusinessEntityOptions] =  useState<string[]>([]);
+  const [entitySizeOptions, setEntitySizeOptions] = useState<string[]>([]);
   
     const { currentPage} = useAppSelector((state: RootState) => state.clientManagement);
 
@@ -215,6 +219,15 @@ const useClientManagement = () => {
     snackbar,
     handleSnackbarClose,
     showSnackbar: showSnackbarMessage,
+    demographyOptions,
+    setDemographyOptions,
+    entitySizeOptions,
+    setEntitySizeOptions,
+    businessEntityOptions, 
+    setBusinessEntityOptions,
+    industryOptions, 
+    setIndustryOptions
+    
   };
 };
 

@@ -23,6 +23,7 @@ import { useEffect, useState } from "react";
 import { getUserByRole } from "../../../api/user";
 import useAxios from "../../../api/useAxios";
 import { User } from "../../../redux/userManagementSlice";
+import { getLookup } from "../../../api/lookup";
 
 const calculateDateRanges = () => {
   const now = new Date();
@@ -42,10 +43,9 @@ const ProjectFilter = () => {
 
   const dateRanges = calculateDateRanges();
   const handleOngoingProjectsChange = (value: string) => {
-    setSelectedTimeline(value); // Update the selected timeline state
-    let dateValue = ""; // Default to empty if no selection
+    setSelectedTimeline(value); 
+    let dateValue = ""; 
 
-    // Map the selected string to the corresponding date range
     if (value === "Last week") {
       dateValue = dateRanges.lastWeek;
     } else if (value === "Last month") {
@@ -54,49 +54,72 @@ const ProjectFilter = () => {
       dateValue = dateRanges.lastSixMonths;
     }
 
-    dispatch(setOngoingProjectsFilter(dateValue)); // Dispatch the actual date value
+    dispatch(setOngoingProjectsFilter(dateValue));
   };
 
   const axiosInstance = useAxios();
   const [QSA, setQSA] = useState<string[]>([]);
+  const [projectStatusOptions, setProjectStatusOptions] = useState<string[]>([]);
+  const [projectStageOptions, setProjectStageOptions] = useState<string[]>([]);
+  const [timelineOption, setTimelineOptions] = useState<string[]>([]);
+
+  const fetchQSA = async () => {
+    try {
+      const responseOfQSA = await getUserByRole(axiosInstance, "QSA");
+
+      const QSAvalues = responseOfQSA.map((user: User) => ({
+        label: `${user.name} (${user.email})`,
+        value: user.id,
+      }));
+
+      setQSA(QSAvalues);
+    } catch (error) {
+      console.error("Error fetching QSA:", error);
+    }
+  };
+
   useEffect(() => {
-      const fetchQSA = async () => {
-        try {
-          const responseOfQSA = await getUserByRole(axiosInstance, "QSA");
-          
-          const QSAvalues = responseOfQSA.map((user: User) => ({
-            label: `${user.name} (${user.email})`,
-            value: user.id,
-          }));
-  
-          setQSA(QSAvalues);
-        } catch (error) {
-          console.error("Error fetching QSA:", error);
-        }
-      };
-      fetchQSA();
-    }, []);
+    fetchQSA();
+    async function fetchData() {
+      try {
+        const categories = ["ProjectStatus", "ProjectStage", "Date"];
+
+        const responses = await Promise.all(
+          categories.map((category) => getLookup(category, axiosInstance))
+        );
+
+        setProjectStatusOptions(responses[0]);
+        setProjectStageOptions(responses[1]);
+        setTimelineOptions(responses[2]);
+      } catch (error) {
+        console.error("Error fetching lookup data:", error);
+      }
+    }
+
+    fetchData();
+  }, [axiosInstance]);
+
   return (
     <Stack direction="row" spacing={2} className={styles.filterContainer}>
       <Stack direction="row" spacing={2} className={styles.filterOptions}>
         <SelectDropdown
           value={projectStatus}
           onChange={(e) => dispatch(setProjectStatusFilter(e.target.value))}
-          options={["Active", "Inactive", "In-Progress"]}
+          options={projectStatusOptions}
           title="Status"
         />
 
         <SelectDropdown
           value={projectStage}
           onChange={(e) => dispatch(setProjectStageFilter(e.target.value))}
-          options={["All","preScoping", "Scoping", "Assessment", "Gap and Remediation"]}
+          options={projectStageOptions}
           title="Project Stage"
         />
 
         <SelectDropdown
           value={selectedTimeline}
           onChange={(e) => handleOngoingProjectsChange(e.target.value)}
-          options={["Last week", "Last month", "Last 6 months"]}
+          options={timelineOption}
           title="Ongoing Projects"
         />
 

@@ -4,23 +4,20 @@ import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "./AddNewUser.module.css";
-import {   useAppDispatch } from "../../../redux/store";
 import useUserManagement from "../useUserManagement";
-import {  fetchRoles } from "../../../redux/AddNewUserSlice";
 import useAxios from "../../../api/useAxios";
 import TextInput from "../../../common/ui/TextInput";
 
 
 const AddNewUser = () => {
-  const dispatch = useAppDispatch();
   const axiosInstance = useAxios();
 
-  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,handleCreateUser,handleAddNewUserClose,dropDownRoles,roleError,setRoleError,emailError,setEmailError,phoneError,setPhoneError,emailErrorMessage,setEmailErrorMessage} = useUserManagement();
+  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,handleCreateUser,handleAddNewUserClose,fetchRoles,roleError,setRoleError,emailError,setEmailError,phoneError,setPhoneError,emailErrorMessage,setEmailErrorMessage, createUserRoles} = useUserManagement();
 
  
   useEffect(() => {
-    dispatch(fetchRoles(axiosInstance)); 
-  }, [dispatch]);
+    fetchRoles(axiosInstance) ;
+  }, []);
 
  
   return (
@@ -98,7 +95,7 @@ const AddNewUser = () => {
           <div>
             <SelectDropdown
               isMultiple={true}
-              options={dropDownRoles}
+              options={createUserRoles}
               title="Role"
               value={roles}
               onChange={(e) => {

@@ -10,13 +10,31 @@ import AppsIcon from "@mui/icons-material/Apps";
 import { useDispatch, useSelector } from "react-redux";
 import { setViewMode } from "../../../redux/userManagementSlice";
 import { RootState } from "../../../redux/store";
+import { AxiosInstance } from "axios";
+import { getLookup } from "../../../api/lookup";
+import { useEffect, useState } from "react";
+import useAxios from "../../../api/useAxios";
 
 const UserFilter = () => {
   const dispatch = useDispatch();
+  const axiosInstance = useAxios();
   const { status } = useSelector((state: RootState) => state.userManagement);
   const viewMode = useSelector(
     (state: RootState) => state.userManagement.viewMode
   );
+  const [statusOptions, setStatusOptions] = useState<string[]>([])
+
+      const fetchStatus = async (axiosInstance: AxiosInstance) => {
+        try {
+          const formattedOptions = await getLookup("Status", axiosInstance);
+          setStatusOptions(formattedOptions);
+        } catch (error) {
+          console.log("Error fetching CreateUserRole options", error);
+        }
+      };
+  useEffect(() => {
+    fetchStatus(axiosInstance);
+  }, []);
 
   return (
     <Stack
@@ -41,10 +59,7 @@ const UserFilter = () => {
             console.log('Selected status:', e.target.value);
             dispatch(setStatusFilter(e.target.value));
           }}
-          options={[
-            { label: "Active", value: "active" },
-            { label: "Inactive", value: "inActive" }
-          ]}
+          options={statusOptions}
           title="Status"
           isMultiple={false}
         />

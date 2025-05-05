@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
-import { addUsers, getAllRoles } from "../api/user";
+import { addUsers } from "../api/user";
 
 export interface User {
     // _id: string;
@@ -51,20 +51,6 @@ export const addUser= createAsyncThunk<AddUserResponse,{ userData: User, axiosIn
           return rejectWithValue({ message, status });
         }
     });
-    export const fetchRoles = createAsyncThunk(
-        "roles/fetchRoles",
-        async (axiosInstance: AxiosInstance, { rejectWithValue }) => {
-          try {
-            const response = await getAllRoles(axiosInstance);
-            return response.data.values
-            .filter((item: { value: string }) => item.value !== "SuperAdmin")
-            .map((item: { value: string }) => item.value);
-          } catch (error) {
-            console.error("Error fetching roles:", error);
-            return rejectWithValue(error as string || "Something went wrong");
-          }
-        }
-      );
 
 const newUserModalSlice = createSlice({
     name: "usermodal",
@@ -85,34 +71,15 @@ const newUserModalSlice = createSlice({
                 .addCase(addUser.pending, (state) => {
                     state.loading = true;
                     state.error = null;
-                    console.log("Inside the pending state");
                 })
                 .addCase(addUser.fulfilled, (state, action) => {
                     state.loading = false;
                     state.users.push(action.payload.user);
-                    console.log("Inside the fulfilled state");
                 })
                 .addCase(addUser.rejected, (state, action) => {
                     state.loading = false;
                     state.error = action.payload as { message: string; status?: number };
-                    console.error("API Call Failed with error: ******************", state.error); 
                     console.log("Error details:", action.error);
-                    console.log("Inside the rejected state");
-                });
-
-                builder
-                .addCase(fetchRoles.pending, (state) => {
-                  state.loading = true;
-                  state.error = null;
-                })
-                .addCase(fetchRoles.fulfilled, (state, action) => {
-                  state.loading = false;
-                  state.dropdownRoles = action.payload;
-                  console.log("action.payload",action.payload);
-                })
-                .addCase(fetchRoles.rejected, (state, action) => {
-                  state.loading = false;
-                  state.error = action.payload as string;
                 });
         },
 });

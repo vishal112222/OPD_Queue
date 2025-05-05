@@ -11,7 +11,10 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "../DefineQstnr/DefineQstnr.module.css";
 import TextInput from "../../../common/ui/TextInput";
 import { useDefineQstnrModal } from "./useDefineQstnrModal";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQstnrAdmin } from "../QstnrAdmin/useQstnrAdmin";
+import useAxios from "../../../api/useAxios";
+import { getLookup } from "../../../api/lookup";
 
 const DefineQstr = ({
   open,
@@ -29,8 +32,43 @@ const DefineQstr = ({
     updateFilter,
     onCreate,
   } = useDefineQstnrModal();
+
+  const {
+    questionnaireTypeOptions,
+    setQuestionnaireTypeOptions,
+    industryOptions,
+    setIndustryOptions,
+    industrySizeOptions,
+    setIndustrySizeOptions,
+    complianceOptions,
+    setComplianceOptions,
+    deviceOptions,
+    setDeviceOptions,
+  } = useQstnrAdmin()
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
+  const axiosInstance = useAxios()
+  useEffect(() => {
+      async function fetchData() {
+        try {
+          const categories = ["QuestionnaireType", "Industry", "Size ","ComplianceType", "DeviceType"];
+  
+          const responses = await Promise.all(
+            categories.map((category) => getLookup(category, axiosInstance))
+          );
+  
+          setQuestionnaireTypeOptions(responses[0]);
+          setIndustryOptions(responses[1]);
+          setIndustrySizeOptions(responses[2]);
+          setComplianceOptions(responses[3]);
+          setDeviceOptions(responses[4]);
+        } catch (error) {
+          console.error("Error fetching lookup data:", error);
+        }
+      }
+  
+      fetchData();
+    }, [axiosInstance]);
 
   return (
     <Dialog
@@ -75,32 +113,32 @@ const DefineQstr = ({
           <SelectDropdown
             value={filters.phase}
             onChange={(e) => updateFilter("phase", e.target.value)}
-            options={["Scoping", "Assessment", "Self-assessment"]}
+            options={questionnaireTypeOptions}
             title="Phase"
           />
           <SelectDropdown
             value={filters.industryType}
             onChange={(e) => updateFilter("industryType", e.target.value)}
-            options={["Finance", "E-commerce", "Transport", "Energy"]}
+            options={industryOptions}
             title="Industry Type"
           />
           <SelectDropdown
             value={filters.industrySize}
             onChange={(e) => updateFilter("industrySize", e.target.value)}
-            options={["Large", "Medium", "Small"]}
+            options={industrySizeOptions}
             title="Industry Size"
           />
           <SelectDropdown
             value={filters.complianceType}
             onChange={(e) => updateFilter("complianceType", e.target.value)}
-            options={["PCI DSS", "HIPAA", "ISO"]}
+            options={complianceOptions}
             title="Compliance"
           />
           {filters.phase === "Assessment" && (
             <SelectDropdown
               value={filters.deviceType}
               onChange={(e) => updateFilter("deviceType", e.target.value)}
-              options={["Firewall", "Router", "Switch"]}
+              options={deviceOptions}
               title="Device Type"
             />
           )}

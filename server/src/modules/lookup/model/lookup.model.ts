@@ -19,6 +19,7 @@ export class Lookup extends TenantBaseModel {
         {
           code: { type: String, required: true },
           name: { type: String, required: true },
+          value: { type: String, required: false },
         },
       ],
       default: [],
