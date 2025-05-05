@@ -7,6 +7,8 @@ import useAxios from "../../api/useAxios";
 import { validateEmail} from "./utils/validateEmail";
 import { validatePhone } from "./utils/validatePhone";
 import { showSnackbar } from "../../redux/userManagementSlice";
+import { AxiosInstance } from "axios";
+import { getLookup } from "../../api/lookup";
 export const useUserManagement = () => {
     const dispatch: AppDispatch = useDispatch();
     const viewMode = useSelector((state: RootState) => state.userManagement.viewMode);
@@ -15,7 +17,6 @@ export const useUserManagement = () => {
       const open = useSelector(
         (state: RootState) => state.usermodal.isAddUserModalOpen
       );
-      const dropDownRoles = useSelector((state: RootState) => state.usermodal.dropdownRoles);
     // const [open, setOpen] = useState(false);
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -26,7 +27,7 @@ export const useUserManagement = () => {
     const [phoneError, setPhoneError] = useState(false);
     const [emailErrorMessage, setEmailErrorMessage] = useState("");
     const {currentPage} = useAppSelector((state: RootState) => state.userManagement);   
-
+    const [createUserRoles, setCreateUserRoles ] = useState<string[]>([])
 
 
       const handleCreateUser = async () => {
@@ -117,6 +118,16 @@ export const useUserManagement = () => {
         }
     };
 
+    const fetchRoles = async (axiosInstance: AxiosInstance) => {
+      try {
+        const formattedOptions = await getLookup("CreateUserRole", axiosInstance);
+        setCreateUserRoles(formattedOptions);
+      } catch (error) {
+        console.log("Error fetching CreateUserRole options", error);
+      }
+    };
+    
+
     return {
        
         open,
@@ -133,7 +144,7 @@ export const useUserManagement = () => {
         setRole,
         mobileNumber,
         setMobileNumber,
-        dropDownRoles,
+        fetchRoles,
         handleCreateUser,
         roleError,
         setRoleError,
@@ -143,6 +154,7 @@ export const useUserManagement = () => {
         setPhoneError,
         emailErrorMessage,
         setEmailErrorMessage,
+        createUserRoles
     };
 };
 

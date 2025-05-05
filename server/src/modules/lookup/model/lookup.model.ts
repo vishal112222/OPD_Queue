@@ -19,6 +19,7 @@ export class Lookup extends SharedBaseModel {
         {
           code: { type: String, required: true },
           name: { type: String, required: true },
+          value: { type: String, required: false },
         },
       ],
       default: [],

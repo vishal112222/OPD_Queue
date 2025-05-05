@@ -13,11 +13,51 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
 import { useQstnrAdmin } from "../useQstnrAdmin";
 import dayjs from "dayjs";
-
+import { useEffect } from "react";
+import { getLookup } from "../../../../api/lookup";
+import useAxios from "../../../../api/useAxios";
 
 const QstnrFilter = () => {
-  const { filters, updateFilter, clearFilters, handleViewChange, viewMode } =
-    useQstnrAdmin();
+  const {
+    filters,
+    updateFilter,
+    clearFilters,
+    handleViewChange,
+    viewMode,
+    questionnaireTypeOptions,
+    setQuestionnaireTypeOptions,
+    industryOptions,
+    setIndustryOptions,
+    industrySizeOptions,
+    setIndustrySizeOptions,
+    complianceOptions,
+    setComplianceOptions,
+    statusOptions,
+    setStatusOptions,
+  } = useQstnrAdmin();
+  const axiosInstance = useAxios();
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const categories = ["QuestionnaireType", "Industry", "Size","ComplianceType", "QstnrStatus"];
+
+        const responses = await Promise.all(
+          categories.map((category) => getLookup(category, axiosInstance))
+        );
+
+        setQuestionnaireTypeOptions(responses[0]);
+        setIndustryOptions(responses[1]);
+        setIndustrySizeOptions(responses[2]);
+        setComplianceOptions(responses[3]);
+        setStatusOptions(responses[4]);
+      } catch (error) {
+        console.error("Error fetching lookup data:", error);
+      }
+    }
+
+    fetchData();
+  }, [axiosInstance]);
 
   return (
     <Stack
@@ -30,45 +70,55 @@ const QstnrFilter = () => {
         <SelectDropdown
           value={filters.Phase}
           onChange={(e) => updateFilter("Phase", e.target.value)}
-          options={["Scoping", "Assessment", "Pre-assessment"]}
+          options={questionnaireTypeOptions}
           title="Questionnaire Type"
         />
         <SelectDropdown
           value={filters.industry}
           onChange={(e) => updateFilter("industry", e.target.value)}
-          options={["Finance", "Healthcare", "Education"]}
+          options={industryOptions}
           title="Industry"
         />
         <SelectDropdown
           value={filters.industrySize}
           onChange={(e) => updateFilter("industrySize", e.target.value)}
-          options={["Large", "Medium", "Small"]}
+          options={industrySizeOptions}
           title="Industry Size"
         />
         <SelectDropdown
           value={filters.compliance}
           onChange={(e) => updateFilter("compliance", e.target.value)}
-          options={["PCI DSS", "HIPAA", "FERPA"]}
+          options={complianceOptions}
           title="Compliance"
         />
-      
-        <LocalizationProvider dateAdapter={AdapterDayjs} >
+
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
           <DatePicker
-          sx={{ width: "200px" ,height: "40px",bgcolor: "white" ,borderRadius: "24px"}}
+            sx={{
+              width: "200px",
+              height: "40px",
+              bgcolor: "white",
+              borderRadius: "24px",
+            }}
             label="Date Published"
             value={filters.datePublished ? dayjs(filters.datePublished) : null}
-            onChange={(newDate) => updateFilter("datePublished", newDate ? newDate.toISOString() : "")}
+            onChange={(newDate) =>
+              updateFilter(
+                "datePublished",
+                newDate ? newDate.toISOString() : ""
+              )
+            }
             slotProps={{
               textField: {
-                variant: "outlined"
-              }
+                variant: "outlined",
+              },
             }}
           />
         </LocalizationProvider>
         <SelectDropdown
           value={filters.status}
           onChange={(e) => updateFilter("status", e.target.value)}
-          options={[ "Published", "Draft"]}
+          options={statusOptions}
           title="Status"
         />
 

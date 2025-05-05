@@ -16,13 +16,31 @@ import SelectDropdown from "../../../common/ui/SelectDropdown";
 import { useDispatch } from "react-redux";
 import ListIcon from "@mui/icons-material/List";
 import AppsIcon from "@mui/icons-material/Apps";
+import { useEffect, useState } from "react";
+import useAxios from "../../../api/useAxios";
+import { AxiosInstance } from "axios";
+import { getLookup } from "../../../api/lookup";
 
 const ClientFilter = () => {
   const dispatch = useDispatch();
+  const axiosInstance = useAxios()
   const { status } = useSelector((state: RootState) => state.clientManagement);
   const viewMode = useSelector(
     (state: RootState) => state.clientManagement.viewMode
   );
+  const [statusOptions, setStatusOptions] = useState<string[]>([])
+  
+        const fetchStatus = async (axiosInstance: AxiosInstance) => {
+          try {
+            const formattedOptions = await getLookup("Status", axiosInstance);
+            setStatusOptions(formattedOptions);
+          } catch (error) {
+            console.log("Error fetching CreateUserRole options", error);
+          }
+        };
+    useEffect(() => {
+      fetchStatus(axiosInstance);
+    }, []);
 
   return (
     <Stack
@@ -35,10 +53,7 @@ const ClientFilter = () => {
         <SelectDropdown
           value={status}
           onChange={(e) => dispatch(setClientStatusFilter(e.target.value))}
-          options={[
-            { label: "Active", value: "active" },
-            { label: "Inactive", value: "inActive" }
-          ]}
+          options={statusOptions}
           title="Status"
           isMultiple={false}
         />
