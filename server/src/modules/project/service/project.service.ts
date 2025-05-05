@@ -235,9 +235,7 @@ export class ProjectService extends BaseService {
     return userDetails;
   }
 
-  async findProjectsByAssignedUserId(userId: string) {
-    return this.projectDao.find({ "assignedTo.id": userId });
-  }
+  
 
   @Transactional()
   async projectStageChange(projectId: string) {
