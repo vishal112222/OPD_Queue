@@ -86,5 +86,8 @@ export class UsersController {
     return await this.userService.updatePassword(id, password);
   }
 
-  
+  @Post("createproductadmin")
+  async createProductAdmin(@Body() userDto: UserDTO): Promise<UserDTO>{
+    return await this.userService.createProductAdmin(userDto);
+  }
 }
