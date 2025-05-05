@@ -8,39 +8,25 @@ import MultipleType from "../typeOfQuestion/MultipleType";
 import LongAndShortType from "../typeOfQuestion/LongAndShortType";
 import FileType from "../typeOfQuestion/FileType";
 import { useEffect } from "react";
-import axios from "axios";
 import { setQuestion } from "../../../redux/DigitalAvatarSlice";
+import { RootState, useAppSelector } from "../../../redux/store";
 
 const QuestionSection = () => {
   const { currentQuestion, fetchNextQuestion, dispatch, speakQuestion } =
     useDigitalAvatar();
+  
+  const selectedProject = useAppSelector((state: RootState) => state.projectView.selectedProject);
 
   useEffect(() => {
     const fetchQuestion = async () => {
       try {
-        const response = await axios.get(
-          "http://localhost:8000/api/questionnaires/all-questionnaire",
-          {
-            withCredentials: true,
-          }
-        );
+        const questions = selectedProject?.scopingQSTRNRData?.questions;
 
-        const question = response.data[0].questions[0];
-
-        dispatch(
-          setQuestion({
-            ...question,
-            questionnaireId: response.data[0]._id,
-            isEditing: false,
-            isDeleted: false,
-            currentResponses: [],
-            branchingLogic: [],
-            formBranchingLogic: [],
-            alwaysGoTo: null,
-          })
-        );
-
-        speakQuestion(question.text);
+        if (questions && questions.length > 0) {
+          const question = questions[0]; 
+          dispatch(setQuestion(question));
+          speakQuestion(question.text);
+        }
       } catch (error) {
         console.error("Error fetching question:", error);
       }
