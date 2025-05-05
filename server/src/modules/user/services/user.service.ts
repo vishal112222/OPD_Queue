@@ -12,7 +12,7 @@ import { UpdateUserDto } from "../dtos/updateUser.dto";
 import { RolesEnum } from "../customTypes";
 import { RoleService } from "src/core/service/role.service";
 import { LookupResponseDto, LookupValueDto } from "../dtos/lookup.dto";
-import { UserStatus } from "src/modules/authentication/Constant";
+import { UserRole, UserStatus } from "src/modules/authentication/Constant";
 import { RoleDTO } from "src/core/dto/Role.dto";
 import { AddUserDTO } from "../dtos/addUser.dto";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
@@ -229,5 +229,23 @@ export class UserService extends BaseService implements UserServiceInterface {
   async getUserWithouthTenant(filter: any)
   {
     return this.userDAO.findOneWithoutTenantFilter(filter)
+  }
+
+  async createProductAdmin(userData: UserDTO): Promise<UserDTO> {
+    if (userData.password) {
+      userData.password = await this.passwordHashingService.hashPassword(
+        userData.password,
+      );
+    }
+
+    if (!userData.status) {
+      userData.status = UserStatus.Active
+    }
+    userData.tenantId = "system";
+    const getRoles: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
+    const roleIds: string[] = getRoles.map(role => role.id);
+    userData.roles = roleIds
+
+    return this.userDAO.createWithoutTenantFilter(userData);
   }
 }
