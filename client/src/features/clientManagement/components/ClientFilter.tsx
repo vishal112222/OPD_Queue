@@ -35,7 +35,7 @@ const ClientFilter = () => {
             const formattedOptions = await getLookup("Status", axiosInstance);
             setStatusOptions(formattedOptions);
           } catch (error) {
-            console.log("Error fetching CreateUserRole options", error);
+            console.log("Error fetching options", error);
           }
         };
     useEffect(() => {

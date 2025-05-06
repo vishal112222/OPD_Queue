@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import axios, { AxiosInstance } from "axios";
 import { addProjects, updateProject } from "../api/project";
+import { aeInternalAssessor } from "./projectManagementSlice";
 
 export interface auditEntity{
   assessedEntityname?:string;
@@ -28,7 +29,6 @@ export interface SelectedClient{
 }
 
 export interface NewProject{
-      // _id?: string;
       projectName: string;
       description:string;
       currentAuditStage?: string;
@@ -40,6 +40,7 @@ export interface NewProject{
       message?:string;
       scopingQSTRNR?:string;
       assignedTo?: assignedEntity[];
+      aeInternalAssessors ?: aeInternalAssessor[];
       __v:number;
 }
 

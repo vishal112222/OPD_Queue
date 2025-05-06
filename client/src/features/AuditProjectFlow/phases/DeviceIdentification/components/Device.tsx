@@ -11,7 +11,6 @@ import { RootState } from "../../../../../redux/store";
 import { useDeviceIdentification } from "../useDeviceIdentificationView";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import { device } from "../../../../../redux/projectManagementSlice";
-import { User } from "../../../../../redux/userManagementSlice";
 
 const Device: React.FC = () => {
   const selectedProject = useSelector(
@@ -57,12 +56,11 @@ const Device: React.FC = () => {
     {
       key: "primaryAEStakeholder",
       header: "Client Stakeholder Name",
-      render: (stakeholders: User[] = []) => (
+      render: (stakeholders: string[] = []) => (
         <div className={styles.stakeholders}>
           {stakeholders.length ? (
             stakeholders.map((stakeholder, i) => {
-              const initials = stakeholder.name
-                .split(" ")
+              const initials = stakeholder.split(" ")
                 .map((word) => word[0])
                 .join("")
                 .toUpperCase();

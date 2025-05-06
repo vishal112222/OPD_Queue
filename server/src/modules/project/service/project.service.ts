@@ -62,6 +62,7 @@ export class ProjectService extends BaseService {
     id: string,
     projectData: UpdateProjectDto
   ): Promise<ProjectUpdateResponseDTO> {
+    const existingProject = await this.projectDao.findById(id) as ProjectDTO;
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
     }
@@ -93,17 +94,51 @@ export class ProjectService extends BaseService {
         data
       );
     }
-    // if (projectData.device && Array.isArray(projectData.device)) {
-    //   for (const device of projectData.device) {
-    //     if (Array.isArray(device.primaryAEStakeholder) && device.primaryAEStakeholder.length > 0) {
-    //       const stakeholderDetails = await Promise.all(
-    //         device.primaryAEStakeholder.map(userId => this.getUserDetails(userId))
-    //       );
-    //       device.primaryAEStakeholder = stakeholderDetails;
-    //     }
-    //   }
-    // }
-
+   
+    if (projectData.aeInternalAssessors) {
+      const existingAssessors = existingProject.aeInternalAssessors || [];
+    
+      const assessorData = projectData.aeInternalAssessors[0];
+    
+      let aeInternalAssessor = await this.userService.findUserByEmail(assessorData.email);
+    
+      if (!aeInternalAssessor) {
+        const newUser: UserDTO = new UserDTO();
+    
+        newUser.username = assessorData.email;
+        newUser.email = assessorData.email;
+        newUser.password = "Test@123";
+        newUser.name = assessorData.name;
+        newUser.roles = [UserRole.AEStakeholder];
+        newUser.countryCode = 91;
+        newUser.mobileNumber = Number(assessorData.mobileNumber);
+        newUser.status = UserStatus.Active;
+        newUser.createdBy = "system";
+        newUser.defaultPasswordchange = true;
+    
+        const result = await this.userService.createUser(newUser);
+        aeInternalAssessor = result.data;
+      }
+    
+      const aeInternalAssessorAssign = {
+        id: aeInternalAssessor.id,
+        name: aeInternalAssessor.name,
+        role: UserRole.AEStakeholder
+      };
+    
+      if (
+        !existingProject?.assignedTo.some(
+          entity => entity.id === aeInternalAssessor.id && entity.role === UserRole.AEStakeholder
+        )
+      ) {
+        existingProject.assignedTo.push(aeInternalAssessorAssign);
+        await this.projectDao.update(id, existingProject);
+      }
+    
+      projectData.aeInternalAssessors = [...existingAssessors, ...projectData.aeInternalAssessors];
+    }
+    
+  
     await this.projectDao.update(id, projectData);
     return { message: "Project details updated successfully" };
   }
