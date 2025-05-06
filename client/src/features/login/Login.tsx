@@ -1,74 +1,84 @@
-import { Alert, Snackbar, Typography } from "@mui/material";
+import { Alert, Snackbar, Typography ,TextField,IconButton, InputAdornment} from "@mui/material";
 import "react-toastify/dist/ReactToastify.css";
 import styles from "./Login.module.css";
-import logo from "../../common/assets/logo.png";
-import Signin_image from "../../common/assets/Signin-image.png";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
+import Sign_in_image from "../../common/assets/Sign_in_image.png";
 import useLogin from "./useLogin";
-import TextInput from "../../common/ui/TextInput";
-import PrimaryButton from "../../common/ui/PrimaryButton";
-
+import PrimaryButtonLogin from "../../common/ui/PrimaryButtonLogin";
 const Login = () => {
-  const { username, password, handleCredentials, handleSubmit,snackbar,setSnackbar, } = useLogin();
+  const { username, password,showPassword, handleCredentials, handleSubmit,snackbar,setSnackbar,handleTogglePassword} = useLogin();
   return (
     <div className={styles.signInContainer}>
-      <div className={styles.leftContainer}>
-        <div className={styles.loginLogo}>
-          <img src={logo} width={40} alt="Panacea Infosec" />
-          <Typography className={styles.logoText}>
-            <strong>
-              Panacea <span className={styles.infosec}>INFOSEC</span>
-            </strong>
-          </Typography>
-        </div>
-        <div className={styles.formCard}>
-          <p>
-            Don't have an account yet?{" "}
-            <a href="/Signup">
-              <strong>
-                <u>Sign up now</u>
-              </strong>
-            </a>
-          </p>
 
+      <div className={styles.leftContainer}>
+      <img src={Sign_in_image} alt="Secure login illustration" className={styles.backgroundImage} />
+      <div className={styles.overlayFormCard}>
+      <Typography variant="h3" fontWeight="600" gutterBottom>
+         Login to your PI Digital Audit account
+       </Typography>
+       <Typography variant="body2" mb={2} color="#555">
+        to continue with the audit flow
+       </Typography>
           <form className={styles.loginForm} onSubmit={handleSubmit}>
-            <TextInput
-              type="email"
-              value={username}
-              onChange={handleCredentials}
-              placeholder="Enter your email"
-              name="username"
-              id="username"
-              required
-            />
-            <TextInput
-              type="password"
+          <div className={styles.credentialsGroup}>
+          <Typography variant="subtitle2" >
+              Company Email*
+            </Typography>
+          <TextField
+            type="text"
+            value={username}
+            onChange={handleCredentials}
+            placeholder="Enter your business email here"
+            name="username"
+            id="username"
+            required
+            fullWidth
+            variant="outlined"
+
+          />
+          <Typography variant="subtitle2" >
+              Password*
+            </Typography>
+            <TextField
+              type={showPassword ? "password":"text"}
               value={password}
               onChange={handleCredentials}
-              placeholder="Enter your password"
+              placeholder="Enter your password here"
               name="password"
               id="password"
               required
+              fullWidth
+              variant="outlined"
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={handleTogglePassword} edge="end">
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
-
-            <div className={styles.formFooter}>
-              <div className={styles.rememberMeContainer}>
-                <TextInput type="checkbox" />
-                <span className={styles.rememberMeText}> Remember me</span>
-              </div>
-              <a href="#" className={styles.forgotPassword}>
-                Forgot password?
-              </a>
             </div>
-            <PrimaryButton
+            <PrimaryButtonLogin
               type="submit"
               children={"Login"}
-              className={styles.loginButton}
             />
+            <div className={styles.formFooter}>
+              <a href="/reset-password/" className={styles.forgotPassword}>
+                Forgot password?
+              </a>
+              <p>
+              Don't have an account yet?{" "}
+              <a href="/Signup">
+              <strong style={{ color: "#DB1F42" }}>
+                <u>Sign-up</u>
+              </strong>
+              </a>
+              </p>
+            </div> 
           </form>
-        </div>
-      </div>
-      <div className={styles.rightContainer}>
-        <img src={Signin_image} alt="Secure login illustration" />
+          </div>
       </div>
       <Snackbar
         open={snackbar.open}
@@ -84,7 +94,6 @@ const Login = () => {
           {snackbar.message}
         </Alert>
       </Snackbar>
-
     </div>
   );
 };

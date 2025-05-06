@@ -11,6 +11,7 @@ const useLogin = () => {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: '',
@@ -23,6 +24,11 @@ const useLogin = () => {
       name === "username" ? setUsername(value) : setPassword(value);
     console.log("action", action);
   };
+  
+
+ const handleTogglePassword = () => {
+  setShowPassword((prev) => !prev);
+};
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,10 +67,12 @@ const useLogin = () => {
   return {
     username,
     password,
+    showPassword,
     handleCredentials,
     handleSubmit,
     snackbar,
     setSnackbar,
+    handleTogglePassword,
   };
 };
 
