@@ -62,7 +62,7 @@ const MultipleType = () => {
                   <Checkbox
                  
                     className={styles.radioButton}
-                    checked={value.includes(option.value)}
+                    checked={value?.includes(option.value)}
                     value={option.value}
                     onChange={handleMultipleChange}
                   />

@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
 import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
 import { User } from "./userManagementSlice";
+import { NextQuestion } from "./DigitalAvatarSlice";
 
 export interface auditEntity{
     pocEmail?: string;
@@ -35,6 +36,9 @@ export interface scopingQSTRNR{
     default?:boolean;
     createDtTime?:string;
     updateDtTime?:string;
+    complianceType?:string;
+    status?:string;
+    questions?: NextQuestion[];
 
 }
 

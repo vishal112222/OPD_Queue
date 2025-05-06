@@ -13,6 +13,9 @@ import TextInput from "../../../common/ui/TextInput";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import styles from "./AddNewClient.module.css"; // Import the CSS module
 import useClientManagement from "../useClientManagement";
+import { useEffect } from "react";
+import useAxios from "../../../api/useAxios";
+import { getLookup } from "../../../api/lookup";
 
 const AddNewClient = () => {
   const open = useSelector(
@@ -44,7 +47,39 @@ const AddNewClient = () => {
     pocEmailId,
     setPocEmailId,
     isEditMode,
+    demographyOptions,
+    setDemographyOptions,
+    entitySizeOptions,
+    setEntitySizeOptions,
+    businessEntityOptions, 
+    setBusinessEntityOptions,
+    industryOptions, 
+    setIndustryOptions
   } = useClientManagement();
+
+  const axiosInstance = useAxios();
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const categories = ["Demography", "Size", "BusinessEntity", "Industry"];
+  
+        const responses = await Promise.all(
+          categories.map((category) => getLookup(category, axiosInstance))
+        );
+  
+        setDemographyOptions(responses[0]);
+        setEntitySizeOptions(responses[1]);
+        setBusinessEntityOptions(responses[2]);
+        setIndustryOptions(responses[3]);
+      } catch (error) {
+        console.error("Error fetching lookup data:", error);
+      }
+    }
+  
+    fetchData();
+  }, [axiosInstance]);
+  
 
   return (
     <Dialog
@@ -98,7 +133,7 @@ const AddNewClient = () => {
               Demography
             </Typography>
             <SelectDropdown
-              options={["India", "Africa", "America"]}
+              options={demographyOptions}
               title="Demography"
               value={demography}
               onChange={(e) => setDemography(e.target.value)}
@@ -111,7 +146,7 @@ const AddNewClient = () => {
               Industry
             </Typography>
             <SelectDropdown
-              options={["Banking", "Technology", "Healthcare", "Retail"]}
+              options={industryOptions}
               title="Industry"
               value={industry}
               onChange={(e) => setIndustry(e.target.value)}
@@ -124,7 +159,7 @@ const AddNewClient = () => {
               Business entity
             </Typography>
             <SelectDropdown
-              options={["Payment Gateway", "Corporation", "LLC", "Partnership"]}
+              options={businessEntityOptions}
               title="Business entity"
               value={businessEntity}
               onChange={(e) => setBusinessEntity(e.target.value)}
@@ -137,7 +172,7 @@ const AddNewClient = () => {
               Entity size
             </Typography>
             <SelectDropdown
-              options={["Big merchant", "Small", "Medium", "Enterprise"]}
+              options={entitySizeOptions}
               title="Entity size"
               value={entitySize}
               onChange={(e) => setEntitySize(e.target.value)}
