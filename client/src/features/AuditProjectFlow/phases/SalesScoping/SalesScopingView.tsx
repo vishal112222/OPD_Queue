@@ -80,7 +80,7 @@ const SalesScopingView: React.FC = () => {
             idField="id"
           />
           <div
-            style={{ color: "#DB1F42", marginTop:'1rem' }}
+            style={{ color: "#DB1F42", marginTop:'1rem', cursor:'pointer' }}
             onClick={() => (
               dispatch(setViewMode("ADD_EDIT")),
               dispatch(setAddEditMode("ADD_EXISTING"))
@@ -99,7 +99,7 @@ const SalesScopingView: React.FC = () => {
             <SalesScopingAddEdit />
           </div>
           <div
-            style={{ color: "#DB1F42"}}
+            style={{ color: "#DB1F42", cursor:'pointer'}}
             onClick={() => dispatch(setViewMode("VIEW"))}
           >
             ← Go Back
