@@ -51,14 +51,15 @@ export interface scopingQSTRNR{
 
 }
 
-export interface device{
+export interface device {
     deviceRefName?:string;
     deviceType?:string;
-    questionnaire?:scopingQSTRNR;
+    questionnaireId?:string;
     department?:string;
-    primaryAEStakeholder?:string[] | User[];
+    primaryAEStakeholder?:string;
     ipAddress?:string;
     selectedDeviceVersion?:number;
+    projectId?: string;
 }
 
 export interface Project {
