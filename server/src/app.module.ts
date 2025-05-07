@@ -7,11 +7,11 @@ import { ProjectModule } from "./modules/project/project.module";
 import { ClientModule } from "./modules/client/client.module";
 import { AuthContextMiddleware } from "./core/guards/auth-context.middleware";
 import { RequestContextMiddleware } from "./core/logger/middleware/request-context.middleware";
-import { BullQueueModule } from "./core/bull-queue.module";
 import { NotificationModule } from "./modules/notifications/notification.module";
 import { QuestionnaireModule } from "./modules/questionaire/questionnaire.module";
 import { LookupModule } from "./modules/lookup/lookup.module";
 import { SystemTemplateModule } from "./modules/systemtemplate/systemTemplate.module";
+import { AuditModule } from "./modules/auditask/audit.module";
 
 @Module({
   imports: [
@@ -26,7 +26,8 @@ import { SystemTemplateModule } from "./modules/systemtemplate/systemTemplate.mo
     NotificationModule,
     QuestionnaireModule,
     LookupModule,
-    SystemTemplateModule
+    SystemTemplateModule,
+    AuditModule
   ],
 })
 export class AppModule {

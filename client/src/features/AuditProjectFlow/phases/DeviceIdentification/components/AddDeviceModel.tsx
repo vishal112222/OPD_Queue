@@ -42,26 +42,22 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       setIpAddress("");
     }
   }, [isOpen]);
-
   if (!isOpen) return null;
 
   const handleAddDevice = () => {
     const newDeviceObj: device = {
       deviceRefName,
       deviceType,
-      questionnaire,
+      questionnaireId: questionnaire?.id,
       department,
-      primaryAEStakeholder,
+      primaryAEStakeholder: "N/A",
       ipAddress,
+  
     };
 
-    const existingDevices = selectedProject?.device ?? [];
-    const updatedDevices = [...existingDevices, newDeviceObj];
-
-    addNewDevice({
-      __v: selectedProject?.__v ?? 0,
-      device: updatedDevices,
-    });
+    addNewDevice(
+      newDeviceObj,
+    );
     
     onClose();
   };

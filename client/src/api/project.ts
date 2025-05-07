@@ -76,12 +76,11 @@ export const deleteProjects = async (
 
 export const addDevice = async (
   axiosInstance: AxiosInstance,
-  projectId: string,
-  payload: { __v: number; device: device[] }
+  payload: device
 ) => {
   try {
-    const response = await axiosInstance.patch(
-      `/api/project/updateproject/${projectId}`,
+    const response = await axiosInstance.post(
+      `/api/audit/createaudit`,
       payload,
       { withCredentials: true }
     );
@@ -140,6 +139,22 @@ export const scopingOnboardAEPOC = async (
     return response;
   } catch (error) {
     console.error("Error updating project:", error);
+    throw error;
+  }
+};
+
+export const fetchAuditDevices = async (
+  axiosInstance: AxiosInstance,
+  projectId: string| undefined,
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/audit/all-audit/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching projects:", error);
     throw error;
   }
 };

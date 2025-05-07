@@ -4,5 +4,6 @@ export const DATABASE_CONSTANTS = {
   TENANT_DAO: "ITenantDAO",
   PROJECT_DAO: "IProjectDAO",
   CLIENT_DAO: "IClientDAO",
-  LOOKUP_DAO: "ILookupDAO"
+  LOOKUP_DAO: "ILookupDAO",
+  AUDIT_DAO: "IAUDITDAO"
 };
