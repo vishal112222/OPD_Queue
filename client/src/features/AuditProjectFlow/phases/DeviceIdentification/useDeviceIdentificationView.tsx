@@ -14,7 +14,6 @@ import {
 import { RootState, useAppDispatch } from "../../../../redux/store";
 import { addDevice, deviceLookUp } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
-import { User } from "../../../../redux/userManagementSlice";
 import { getQuestionnaires } from "../../../../api/qstnr";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
 
@@ -39,7 +38,7 @@ export const useDeviceIdentification = () => {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deviceRefName, setDeviceRefName] = useState("");
   const [deviceType, setdeviceType] = useState("");
-  const [primaryAEStakeholder, setPrimaryAEStakeholder] = useState<User[]>([]);
+  const [primaryAEStakeholder, setPrimaryAEStakeholder] = useState<string[]>([]);
   const [department, setDepartment] = useState("");
   const [ipAddress, setIpAddress] = useState("");
   const [questionnaires, setQuestionnaires] = useState<scopingQSTRNR[]>([]);

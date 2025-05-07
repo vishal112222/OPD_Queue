@@ -8,18 +8,37 @@ import useUserManagement from "../useUserManagement";
 import useAxios from "../../../api/useAxios";
 import TextInput from "../../../common/ui/TextInput";
 
-
 const AddNewUser = () => {
   const axiosInstance = useAxios();
 
-  const {open, name,setEmail,email,setName,roles,setRole,mobileNumber,setMobileNumber,handleCreateUser,handleAddNewUserClose,fetchRoles,roleError,setRoleError,emailError,setEmailError,phoneError,setPhoneError,emailErrorMessage,setEmailErrorMessage, createUserRoles} = useUserManagement();
+  const {
+    open,
+    name,
+    setEmail,
+    email,
+    setName,
+    roles,
+    setRole,
+    mobileNumber,
+    setMobileNumber,
+    handleCreateUser,
+    handleAddNewUserClose,
+    fetchRoles,
+    roleError,
+    setRoleError,
+    emailError,
+    setEmailError,
+    phoneError,
+    setPhoneError,
+    emailErrorMessage,
+    setEmailErrorMessage,
+    createUserRoles,
+  } = useUserManagement();
 
- 
   useEffect(() => {
-    fetchRoles(axiosInstance) ;
+    fetchRoles(axiosInstance);
   }, []);
 
- 
   return (
     <div className={styles.mainContainer}>
       <Dialog
@@ -44,9 +63,7 @@ const AddNewUser = () => {
           </Typography>
           <TextInput value={name} onChange={(e) => setName(e.target.value)} />
 
-          <div className={styles.inputEmailAndPhoneContainer}
-            
-          >
+          <div className={styles.inputEmailAndPhoneContainer}>
             <div style={{ width: "50%" }}>
               <Typography variant="h4" sx={{ marginTop: 2 }}>
                 User Email <span style={{ color: "red" }}>*</span>
@@ -58,14 +75,11 @@ const AddNewUser = () => {
                   setEmailError(false);
                   setEmailErrorMessage("");
                 }}
-                
               />
               {emailError && (
-                <Typography
-                variant="body2"
-                className={styles.emailErrorText}
-                >
-                 {emailErrorMessage || "Please enter a valid business email address."}
+                <Typography variant="body2" className={styles.emailErrorText}>
+                  {emailErrorMessage ||
+                    "Please enter a valid business email address."}
                 </Typography>
               )}
             </div>
@@ -75,20 +89,16 @@ const AddNewUser = () => {
               </Typography>
               <TextInput
                 value={mobileNumber}
-                onChange={(e) =>{
+                onChange={(e) => {
                   setMobileNumber(e.target.value);
                   setPhoneError(false);
-                }
-                } 
+                }}
               />
               {phoneError && (
-               <Typography
-               variant="body2"
-               className={styles.phoneErrorText}
-              >
-              Please enter a valid 10-digit phone number.
-            </Typography>
-                )}
+                <Typography variant="body2" className={styles.phoneErrorText}>
+                  Please enter a valid 10-digit phone number.
+                </Typography>
+              )}
             </div>
           </div>
 
@@ -104,12 +114,11 @@ const AddNewUser = () => {
                   : [e.target.value];
 
                 setRole(selectedValues);
-                if (selectedValues.length > 0){
+                if (selectedValues.length > 0) {
                   setRoleError(false);
                 }
               }}
               className={styles.selectRoleDropdown}
-             
             />
             {roleError && (
               <Typography variant="body2" className={styles.roleErrorText}>

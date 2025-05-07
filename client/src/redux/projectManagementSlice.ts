@@ -19,6 +19,15 @@ export interface assignedEntity{
     name:string;
 }
 
+export interface aeInternalAssessor{
+    name: string;
+    email:string;
+    role:string;
+    department: string;
+    mobileNumber:string;
+    // assignedDevice: string;
+}
+
 interface SelectedClient {
     clientId?:string;
     clientName?:string;
@@ -69,6 +78,7 @@ export interface Project {
     AEStakeholders?:User[];
     assignedTo?:assignedEntity[];
     createDtTime?:string;
+    aeInternalAssessors?:aeInternalAssessor[];
 }
 
 interface PaginatedProjectResponse{

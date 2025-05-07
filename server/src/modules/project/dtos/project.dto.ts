@@ -10,6 +10,7 @@ import { AuditEntity } from "./auditEntity.dto";
 import { device } from "./device.dto";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { assignedEntity } from "./assignedEntity.dto";
+import { aeInternalAssessor } from "./aeInternalAssessor.dto";
   
   export class ProjectDTO extends BaseDTO  {
   @IsOptional()
@@ -100,6 +101,10 @@ import { assignedEntity } from "./assignedEntity.dto";
   @IsArray()
   @IsOptional()
   assignedTo?:assignedEntity[]
+
+  @IsArray()
+  @IsOptional()
+  aeInternalAssessors?:aeInternalAssessor[]
 
   }
   

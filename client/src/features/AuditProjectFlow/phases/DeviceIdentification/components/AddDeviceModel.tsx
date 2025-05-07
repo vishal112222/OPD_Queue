@@ -130,32 +130,23 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
 
         <div className={styles.formGroup}>
           <div className={styles.inputWrapper}>
-            <label>Primary AE Stakeholder</label>
+            <label>AE Internal Assessors</label>
             <SelectDropdown
-              title="AE Stakeholder"
-              isMultiple={true}
-              options={
-                selectedProject?.AEStakeholders?.map((stakeholder) => ({
-                  label: stakeholder.name,
-                  value: stakeholder.id,
-                })) ?? []
-              }
-              value={primaryAEStakeholder.map((s) => s.id)}
-              onChange={(e) => {
-                console.log(
-                  "This is the selected Value of the primaryAEStakeholder: ",
-                  e.target.value
-                );
-                const selectedIds = e.target.value;
-                const selectedStakeholders =
-                  selectedProject?.AEStakeholders?.filter((s) =>
-                    selectedIds.includes(s.id)
-                  );
-                if (selectedStakeholders) {
-                  setPrimaryAEStakeholder(selectedStakeholders);
-                }
-              }}
-            />
+            isMultiple={true}
+  title="AE Internal Assessor"
+  options={
+    selectedProject?.aeInternalAssessors?.map((stakeholder) => ({
+      label: stakeholder.name,
+      value: stakeholder.name,
+    })) ?? []
+  }
+  value={primaryAEStakeholder.map(p=>p)}
+  onChange={(e) => {
+    const selectedValues: string[] = e.target.value;
+  setPrimaryAEStakeholder((prev) => Array.from(new Set([...prev, ...selectedValues])));
+  }}
+/>
+
           </div>
           <div className={styles.inputWrapper}>
             <label>IP Address</label>
