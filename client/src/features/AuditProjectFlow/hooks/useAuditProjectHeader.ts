@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RootState, useAppSelector } from "../../../redux/store";
 import { useDispatch } from "react-redux";
-import { closeSnackbar, showSnackbar } from "../../../redux/projectViewSlice";
+import { closeSnackbar, showSnackbar } from "../../../redux/phaseSlice";
 import { useNavigate } from "react-router-dom";
 
 // You can still define the type here for convenience
@@ -32,7 +32,7 @@ const usePVHeader = () => {
   };
 
   const snackbar = useAppSelector(
-  (state:RootState) => state.projectView.snackbar
+  (state:RootState) => state.phase.snackbar
   )
 
   const handleSnackbarClose = () =>{
