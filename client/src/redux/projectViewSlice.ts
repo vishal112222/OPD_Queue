@@ -28,6 +28,7 @@ const projectViewSlice = createSlice({
   reducers: {
     setSelectedProject: (state, action: PayloadAction<Project>) => {
       state.selectedProject = action.payload;
+      console.log("After setSelectedProject, keys: ", Object.keys(state))
     },
     clearSelectedProject: (state) => {
       state.selectedProject = null;
