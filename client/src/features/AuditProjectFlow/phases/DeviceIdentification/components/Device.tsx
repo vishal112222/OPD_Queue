@@ -1,4 +1,4 @@
-
+import { useSelector } from "react-redux";
 import styles from "./Device.module.css";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -7,14 +7,15 @@ import EnhancedTable from "../../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../../common/ui/Pagination";
 import { Tooltip, IconButton } from "@mui/material";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
+import { RootState } from "../../../../../redux/store";
 import { useDeviceIdentification } from "../useDeviceIdentificationView";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import { device } from "../../../../../redux/projectManagementSlice";
 
 const Device: React.FC = () => {
-  // const selectedProject = useSelector(
-  //   (state: RootState) => state.projectView.selectedProject
-  // );
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
   const {
     handleCategoryChange,
     handleDeleteClick,
@@ -53,23 +54,26 @@ const Device: React.FC = () => {
     },
     { key: "deviceRefName", header: "Device Reference Name" },
     {
-      key: "primaryAEStakeholder",
+      key: "primaryAEStakeholderId",
       header: "Client Stakeholder Name",
-      render: (name: string) => (
-        <div className={styles.stakeholders}>
-          {name ? (
-            <span className={styles.stakeholder}>
-              {name
-                .split(" ")
-                .map((word) => word[0])
-                .join("")
-                .toUpperCase()}
-            </span>
-          ) : (
-            <span className={styles.stakeholder}>N/A</span>
-          )}
-          <PersonAddIcon className={styles.plusIcon} />
-        </div>
+      render: (stakeholders: string = "N/A") => {
+        return (
+          <div className={styles.stakeholders}>
+            { (
+              <span className={styles.stakeholder}>{stakeholders}</span>
+            )}
+            <PersonAddIcon className={styles.plusIcon} />
+          </div>
+        );
+      }
+    },
+    {
+      key: "updateDtTime",
+      header: "Date Published",
+      render: () => (
+        <>
+          <p>{selectedProject?.updateDtTime.split("T")[0]}</p>
+        </>
       ),
     },
     {
@@ -94,7 +98,6 @@ const Device: React.FC = () => {
       ),
     },
   ];
-  
 
   return (
     <div className={styles.tableContainer}>

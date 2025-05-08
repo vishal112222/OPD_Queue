@@ -5,11 +5,11 @@ import { QueryOptions } from "src/core/database/query-options.interface";
 import { AuditDTO } from "../dtos/audit.dto";
 import { AuditService } from "../service/audit.service";
 
-@Controller("audit") // This sets the base route for the controller
+@Controller("audit-task") // This sets the base route for the controller
 export class AuditController {
   constructor(private readonly auditService: AuditService) {}
 
-  @Post("createaudit")
+  @Post("create-audit-task")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async createProject(@Body() auditDTO: AuditDTO){
     return await this.auditService.createAudit(auditDTO);
@@ -24,7 +24,7 @@ export class AuditController {
     //return await this.auditService.updateProject(id, auditDTO);
   }
 
-  @Get("all-audit")
+  @Get("all-audit-task")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async allProject(
     @Query() query: Partial<QueryOptions>
@@ -32,7 +32,7 @@ export class AuditController {
     return await this.auditService.allProject(query);
   }
 
-  @Get("all-audit/:projectid")
+  @Get("all-audit-task/:projectid")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async auditById(
     @Param("projectid") projectid: string,

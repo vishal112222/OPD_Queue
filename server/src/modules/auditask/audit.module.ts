@@ -7,11 +7,13 @@ import { AuditController } from "./controllers/audittask.controller";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { AuditDAO } from "./dao/Audit.dao";
 import { QuestionnaireModule } from "../questionaire/questionnaire.module";
+import { ProjectModule } from "../project/project.module";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: Audit.name, schema: AuditSchema }]),
-    QuestionnaireModule
+    QuestionnaireModule,
+    ProjectModule
   ],
   controllers: [AuditController],
   providers: [
