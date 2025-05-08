@@ -45,25 +45,35 @@ const AddNewAEInternalAssesssors = ({
       department,
       mobileNumber,
     };
-
+  
     try {
       const existingAssessors = project?.aeInternalAssessors || [];
-      const updatedAssessors = [...existingAssessors, newAssessor];
-
+      
+      // Check for duplicate entries based on email
+      const isDuplicate = existingAssessors.some(
+        (assessor) => assessor.email === email
+      );
+      
+      if (isDuplicate) {
+        showSnackbarMessage("Duplicate stakeholder entry found. This email already exists.", "error");
+        return;
+      }
+      
       const response = await updateProject(axiosInstance, project?._id || "", {
-        aeInternalAssessors: updatedAssessors,
+        aeInternalAssessors: [newAssessor],
         __v: 0,
       });
-      dispatch(updateSelectedProjectAssessors([newAssessor]));
-
-      onClose();
-      showSnackbarMessage(String(response.data.message), "info");
+      
+      if (response.data.message) {
+        dispatch(updateSelectedProjectAssessors([newAssessor]));
+        onClose();
+        showSnackbarMessage(response.data.message || "Stakeholder added successfully", "info");
+      }
     } catch (error) {
       showSnackbarMessage("Failed to add stakeholder", "error");
-      return error
+      return error;
     }
   };
-
   useEffect(() => {
     // const formattedOptions = project?.device?.map(device => ({
     //   label: device.deviceRefName || "",
