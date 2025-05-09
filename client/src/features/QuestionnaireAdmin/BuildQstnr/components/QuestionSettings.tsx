@@ -8,11 +8,24 @@ import {
   Divider,
   Select,
   MenuItem,
+  FormControl,
 } from "@mui/material";
+import { useState, useEffect } from "react";
 import { CheckBox, Image, AutoFixHigh, ExpandMore } from "@mui/icons-material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import BranchingSection from "./BranchingSection";
 import useBuildQstnr from "../useBuildQstnr";
+import SelectDropdown from "../../../../common/ui/SelectDropdown";
+import reqConfig from "../../../AuditProjectFlow/phases/Assessment/configFiles/reqConfig";
+import { useDispatch } from "react-redux";
+import {
+  setReq,
+  setSubControl,
+  setSubReq,
+  updateQuestion,
+} from "../../../../redux/qstnrQuestion";
+import { RootState, useAppSelector } from "../../../../redux/store";
+import React from "react";
 
 const QuestionSettings = () => {
   const {
@@ -24,6 +37,140 @@ const QuestionSettings = () => {
     setIsLogicOpen,
     handleMultipleSelectionChange,
   } = useBuildQstnr();
+
+  const dispatch = useDispatch();
+  const {phase} = useAppSelector((state:RootState)=>state.defineQstnr)
+  const [selectedRequirement, setSelectedRequirement] = useState("");
+  const [selectedSubRequirement, setSelectedSubRequirement] = useState("");
+  const [selectedControl, setSelectedControl] = useState("");
+
+  const [availableSubRequirements, setAvailableSubRequirements] = useState<
+    { id: number; title: string; controls: { id: number; title: string }[] }[]
+  >([]);
+
+  const [availableControls, setAvailableControls] = useState<
+    { id: number; title: string }[]
+  >([]);
+
+  useEffect(() => {
+    if (selectedQuestion) {
+      setSelectedRequirement(selectedQuestion.requirements || "");
+      setSelectedSubRequirement(selectedQuestion.subRequirements || "");
+      setSelectedControl(selectedQuestion.subControl || "");
+    } else {
+      setSelectedRequirement("");
+      setSelectedSubRequirement("");
+      setSelectedControl("");
+    }
+  }, [selectedQuestion]);
+
+  useEffect(() => {
+    if (selectedRequirement) {
+      const requirement = reqConfig.find(
+        (req) => req.reqName === selectedRequirement
+      );
+      if (requirement) {
+        setAvailableSubRequirements(requirement.subReq);
+
+        if (
+          !requirement.subReq.some(
+            (sub) => sub.title === selectedSubRequirement
+          )
+        ) {
+          setSelectedSubRequirement("");
+          setSelectedControl("");
+          setAvailableControls([]);
+        } else {
+          const subReq = requirement.subReq.find(
+            (sub) => sub.title === selectedSubRequirement
+          );
+          if (subReq) {
+            setAvailableControls(subReq.controls);
+          }
+        }
+      }
+    } else {
+      setAvailableSubRequirements([]);
+      setSelectedSubRequirement("");
+      setSelectedControl("");
+      setAvailableControls([]);
+    }
+  }, [selectedRequirement, selectedSubRequirement]);
+
+  useEffect(() => {
+    if (selectedRequirement && selectedSubRequirement) {
+      const requirement = reqConfig.find(
+        (req) => req.reqName === selectedRequirement
+      );
+      if (requirement) {
+        const subReq = requirement.subReq.find(
+          (sub) => sub.title === selectedSubRequirement
+        );
+        if (subReq) {
+          setAvailableControls(subReq.controls);
+
+          if (
+            !subReq.controls.some(
+              (control) => control.title === selectedControl
+            )
+          ) {
+            setSelectedControl("");
+          }
+        }
+      }
+    } else {
+      setAvailableControls([]);
+      setSelectedControl("");
+    }
+  }, [selectedRequirement, selectedSubRequirement, selectedControl]);
+
+  const handleRequirementChange = (event: { target: { value: string; }; }) => {
+    const value = event.target.value;
+    setSelectedRequirement(value);
+
+    dispatch(setReq(value));
+
+    if (selectedQuestion && selectedQuestion._id) {
+      dispatch(
+        updateQuestion({
+          _id: selectedQuestion._id,
+          selectedReq: value,
+          selectedSubReq: "", 
+          selectedSubControl: "", 
+        })
+      );
+    }
+  };
+
+  const handleSubRequirementChange = (event: { target: { value: string; }; }) => {
+    const value = event.target.value;
+    setSelectedSubRequirement(value);
+    dispatch(setSubReq(value));
+
+    if (selectedQuestion && selectedQuestion._id) {
+      dispatch(
+        updateQuestion({
+          _id: selectedQuestion._id,
+          selectedSubReq: value,
+          selectedSubControl: "", 
+        })
+      );
+    }
+  };
+
+  const handleControlChange = (event: { target: { value: string; }; }) => {
+    const value = event.target.value;
+    setSelectedControl(value);
+    dispatch(setSubControl(value));
+    if (selectedQuestion && selectedQuestion._id) {
+      dispatch(
+        updateQuestion({
+          _id: selectedQuestion._id,
+          selectedSubControl: value,
+        })
+      );
+    }
+  };
 
   return (
     <>
@@ -55,6 +202,54 @@ const QuestionSettings = () => {
           >
             + Add an Image or Video
           </Button>
+
+          {(phase === "Assessment") && 
+          <React.Fragment>
+            <Divider sx={{ mb: 2 }} />
+          <Typography
+            variant="h6"
+            sx={{ mb: 2, fontWeight: "bold", color: "#333" }}
+          >
+            PCI DSS Requirements<span style={{ color: "#DB1F42" }}>*</span>
+          </Typography>
+          <FormControl fullWidth sx={{ mb: 0.5 }}>
+            <SelectDropdown
+              title="Requirement"
+              placeholder="Select Requirement"
+              value={selectedRequirement || ""}
+              onChange={handleRequirementChange}
+              options={reqConfig.map((req) => ({
+                label: req.reqName,
+                value: req.reqName,
+              }))}
+            />
+          </FormControl>
+          <FormControl fullWidth sx={{ mb: 0.5 }}>
+            <SelectDropdown
+              title="Sub-Requirement"
+              placeholder="Select Sub-Requirement"
+              disabled={!selectedRequirement}
+              value={selectedSubRequirement || ""}
+              onChange={handleSubRequirementChange}
+              options={availableSubRequirements.map((subReq) => ({
+                label: subReq.title,
+                value: subReq.title,
+              }))}
+            />
+          </FormControl>
+          <FormControl fullWidth sx={{ mb: 2 }}>
+            <SelectDropdown
+              title="Control"
+              placeholder="Select Control"
+              disabled={!selectedSubRequirement}
+              value={selectedControl || ""}
+              onChange={handleControlChange}
+              options={availableControls.map((control) => ({
+                label: control.title,
+                value: control.title,
+              }))}
+            />
+          </FormControl>
           <Divider sx={{ mb: 2 }} />
           <FormControlLabel
             control={
@@ -68,9 +263,10 @@ const QuestionSettings = () => {
             labelPlacement="start"
             sx={{ width: "100%", justifyContent: "space-between", ml: 0 }}
           />
-        </Box>
+        </React.Fragment>
+      }
+      </Box>
         <Divider sx={{ mb: 2 }} />
-
         <Box>
           <Typography
             variant="h3"
@@ -80,7 +276,6 @@ const QuestionSettings = () => {
             Logic
           </Typography>
           <Divider sx={{ mb: 2 }} />
-
           {selectedQuestion && (
             <Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>

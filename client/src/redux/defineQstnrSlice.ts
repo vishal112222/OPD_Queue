@@ -23,7 +23,6 @@ export interface FilterState {
 export interface DefineQstnrState {
   title: string;
   description: string;
-
   filters: {
     deviceType: string;
     phase: string;
@@ -36,7 +35,7 @@ export interface DefineQstnrState {
   qstnr: {
     questionnaireId: string;
   } | null;
-
+  phase:string;
   loading: boolean;
   error: string | null;
   qstnrList: [];
@@ -57,6 +56,7 @@ const initialState: DefineQstnrState = {
   },
 
   qstnr: null,
+  phase:"",
   loading: false,
   error: null,
   qstnrList: [],
@@ -163,7 +163,9 @@ const defineQstnrSlice = createSlice({
     setDescription: (state, action: PayloadAction<string>) => {
       state.description = action.payload;
     },
-
+    setQstnrPhase:(state, action:PayloadAction<string>)=>{
+          state.phase = action.payload;
+    },
     // Filters
     setFilter: (state, action: PayloadAction<{ key: keyof DefineQstnrState['filters']; value: string }>) => {
       state.filters[action.payload.key] = action.payload.value;
@@ -234,7 +236,7 @@ const defineQstnrSlice = createSlice({
 });
 
 // Export actions
-export const { setName, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr } = defineQstnrSlice.actions;
+export const { setName, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr, setQstnrPhase } = defineQstnrSlice.actions;
 
 // Export reducer
 export default defineQstnrSlice.reducer;
