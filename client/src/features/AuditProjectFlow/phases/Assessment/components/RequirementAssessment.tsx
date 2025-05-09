@@ -97,6 +97,7 @@ const RequirementAssessment = () => {
               }`}
               onClick={() => setSelectedReq(req.id)}
               style={{
+                cursor:"pointer",
                 borderRadius:
                   req.id === 1
                     ? "15px 0px 0px 0px"

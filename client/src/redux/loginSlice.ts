@@ -44,7 +44,6 @@ export const loginUser = createAsyncThunk(
   async ({ credentials, axiosInstance }: { credentials: LoginCredentials; axiosInstance: AxiosInstance }, { rejectWithValue }) => {
     try {
       const response = await login(axiosInstance, credentials);
-     
       if (response.data.success) {
                 return { 
                 response,
