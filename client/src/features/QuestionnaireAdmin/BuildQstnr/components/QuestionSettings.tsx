@@ -24,6 +24,8 @@ import {
   setSubReq,
   updateQuestion,
 } from "../../../../redux/qstnrQuestion";
+import { RootState, useAppSelector } from "../../../../redux/store";
+import React from "react";
 
 const QuestionSettings = () => {
   const {
@@ -37,7 +39,7 @@ const QuestionSettings = () => {
   } = useBuildQstnr();
 
   const dispatch = useDispatch();
-
+  const {phase} = useAppSelector((state:RootState)=>state.defineQstnr)
   const [selectedRequirement, setSelectedRequirement] = useState("");
   const [selectedSubRequirement, setSelectedSubRequirement] = useState("");
   const [selectedControl, setSelectedControl] = useState("");
@@ -200,7 +202,10 @@ const QuestionSettings = () => {
           >
             + Add an Image or Video
           </Button>
-          <Divider sx={{ mb: 2 }} />
+
+          {(phase === "Assessment") && 
+          <React.Fragment>
+            <Divider sx={{ mb: 2 }} />
           <Typography
             variant="h6"
             sx={{ mb: 2, fontWeight: "bold", color: "#333" }}
@@ -258,7 +263,9 @@ const QuestionSettings = () => {
             labelPlacement="start"
             sx={{ width: "100%", justifyContent: "space-between", ml: 0 }}
           />
-        </Box>
+        </React.Fragment>
+      }
+      </Box>
         <Divider sx={{ mb: 2 }} />
         <Box>
           <Typography

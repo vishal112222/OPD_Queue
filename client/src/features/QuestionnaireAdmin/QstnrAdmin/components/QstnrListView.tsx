@@ -7,7 +7,7 @@ import styles from "../QstnrAdmin.module.css";
 import { useState } from "react";
 import QstnrActionModal from "./QstnrActionModal";
 import { useDispatch, useSelector } from "react-redux";
-import { clearQstnr, getQstnrThunk } from "../../../../redux/defineQstnrSlice";
+import { clearQstnr, getQstnrThunk, setQstnrPhase } from "../../../../redux/defineQstnrSlice";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 const QstnrListView = () => {
@@ -132,12 +132,14 @@ const QstnrListView = () => {
     {
       key: "actions",
       header: "Actions",
-      render: (_: unknown, row: { id: string }) => (
+      render: (_: unknown, row: {id:string, phase:string}) => (
+        
         <>
           <Edit
             onClick={(e) => {
               e.stopPropagation();
               handleEdit(row.id);
+              dispatch(setQstnrPhase(row.phase));
             }}
             style={{ cursor: "pointer", marginRight: 8 }}
           />

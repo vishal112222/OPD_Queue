@@ -15,6 +15,9 @@ import { useEffect, useState } from "react";
 import { useQstnrAdmin } from "../QstnrAdmin/useQstnrAdmin";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
+import { useDispatch } from "react-redux";
+import { setQstnrPhase } from "../../../redux/defineQstnrSlice";
+import { AppDispatch } from "../../../redux/store";
 
 const DefineQstr = ({
   open,
@@ -45,6 +48,7 @@ const DefineQstr = ({
     deviceOptions,
     setDeviceOptions,
   } = useQstnrAdmin()
+  const dispatch: AppDispatch = useDispatch();
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const axiosInstance = useAxios()
@@ -160,6 +164,7 @@ const DefineQstr = ({
             } catch {
               setSnackbarMessage("Failed to create questionnaire.");
               setSnackbarOpen(true);
+              dispatch(setQstnrPhase(filters.phase));
             }
           }}
         >
