@@ -5,7 +5,7 @@ import { Permissions } from "src/core/guards/permissions.guards";
 import { S3Service } from "../service/s3.service";
 import { S3DTO } from "../dtos/s3.dto";
 
-@Controller("S3") // This sets the base route for the controller
+@Controller("S3")
 export class S3Controller {
   constructor(private readonly s3Service: S3Service) {}
 

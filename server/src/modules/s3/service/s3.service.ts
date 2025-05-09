@@ -43,7 +43,7 @@ export class S3Service extends BaseService {
       ContentType: fileType,
     });
 
-    return getSignedUrl(this.s3, command, { expiresIn: 300 }); // 5 minutes
+    return getSignedUrl(this.s3, command, { expiresIn: 300 });
   }
 
   async saveFileRecord(dto: S3DTO) {
@@ -57,6 +57,6 @@ export class S3Service extends BaseService {
       Key: key,
     });
   
-    return getSignedUrl(this.s3, command, { expiresIn: 300 }); // 5 minutes
+    return getSignedUrl(this.s3, command, { expiresIn: 300 });
   }
 }
