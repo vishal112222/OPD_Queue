@@ -91,6 +91,9 @@ interface UpdateQuestionPayload {
   selectedOperation?: string;
   selectedValue?: string;
   selectedValueId?: string;
+  selectedReq?:string;
+  selectedSubReq?:string;
+  selectedSubControl?:string;
 
 }
 
@@ -107,6 +110,9 @@ interface BuildQstnrState {
   loading: boolean;
   error: string | null;
   isPublished: boolean;
+  selectedReq?:string;
+  selectedSubReq?:string;
+  selectedSubControl?:string;
 }
 
 interface DuplicateQstnParams {
@@ -134,6 +140,9 @@ const initialState: BuildQstnrState = {
   loading: false,
   error: null,
   isPublished: false,
+  selectedReq:"",
+  selectedSubReq:"",
+  selectedSubControl:""
 };
 
 // thunk functions
@@ -244,6 +253,9 @@ const QstnrQuestionSlice = createSlice({
           alwaysGoTo: action.payload.alwaysGoTo ?? state.questions[questionIndex].alwaysGoTo,
           branchingLogic: action.payload.branchingLogic ? [...action.payload.branchingLogic] : state.questions[questionIndex].branchingLogic,
           formBranchingLogic: action.payload.formBranchingLogic ? [...action.payload.formBranchingLogic] : state.questions[questionIndex].formBranchingLogic,
+          requirements: action.payload.selectedReq ?? state.questions[questionIndex].requirements,
+          subRequirements: action.payload.selectedSubReq ?? state.questions[questionIndex].subRequirements,
+          subControl: action.payload.selectedSubControl ?? state.questions[questionIndex].subControl,
         };
         state.questions[questionIndex] = updatedQuestion;
         if (state.selectedQuestion?._id === action.payload._id) {
@@ -288,6 +300,21 @@ const QstnrQuestionSlice = createSlice({
     },
     setPublishedStatus: (state, action: PayloadAction<boolean>) => {
       state.isPublished = action.payload;
+    },
+    setReq:(state, action:PayloadAction<string>)=>{
+      if (state.selectedQuestion) {
+        state.selectedQuestion.requirements = action.payload;
+      }
+    },
+    setSubReq:(state, action:PayloadAction<string>)=>{
+      if (state.selectedQuestion) {
+        state.selectedQuestion.subRequirements = action.payload;
+      }
+    },
+    setSubControl:(state, action:PayloadAction<string>)=>{
+      if (state.selectedQuestion) {
+        state.selectedQuestion.subControl = action.payload;
+      }
     },
   },
   extraReducers: (builder) => {
@@ -338,7 +365,10 @@ export const {
   setSelectedValueAndIdOfOption,
   setSelectedValues,
   setQuestionList,
-  setPublishedStatus
+  setPublishedStatus,
+  setReq,
+  setSubReq,
+  setSubControl
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;
