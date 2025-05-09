@@ -4,7 +4,7 @@ import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { S3DAO } from "../dao/S3.DAO";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { ConfigService } from "@nestjs/config";
 import { S3DTO } from "../dtos/s3.dto";
@@ -48,5 +48,15 @@ export class S3Service extends BaseService {
 
   async saveFileRecord(dto: S3DTO) {
     return this.s3Dao.create(dto);
+  }
+
+  async getSignedDownloadUrl(fileName: string): Promise<string> {
+    const key = `${this.bucketFolder}/${fileName}`;
+    const command = new GetObjectCommand({
+      Bucket: this.bucketName,
+      Key: key,
+    });
+  
+    return getSignedUrl(this.s3, command, { expiresIn: 300 }); // 5 minutes
   }
 }
