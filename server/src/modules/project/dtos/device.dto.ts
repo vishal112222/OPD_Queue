@@ -1,7 +1,4 @@
 import { IsArray, IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator";
-import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
-import { UserDTO } from "src/modules/user/dtos/User.dto";
-
 export class device {
   @IsString()
   @IsNotEmpty()
@@ -13,7 +10,7 @@ export class device {
 
   @IsObject()
   @IsOptional()
-  questionnaire: QuestionnaireDto;
+  questionnaireId: string;
 
   @IsString()
   @IsNotEmpty()
@@ -21,9 +18,13 @@ export class device {
 
   @IsArray()
   @IsOptional()
-  primaryAEStakeholder?: string[] | UserDTO[];
+  primaryAEStakeholderId?: string;
   
   @IsString()
   @IsOptional()
   ipAddress: string;
+
+  @IsString()
+  @IsOptional()
+  id: string
 }

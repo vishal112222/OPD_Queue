@@ -28,6 +28,7 @@ interface LoginState {
   loading: boolean;
   error: string | null;
   user: loginUserResponseDetails | null;
+  message?:string;
 }
   
 const initialState: LoginState = {
@@ -35,7 +36,7 @@ const initialState: LoginState = {
   userMenu: null, 
   loading: false,
   error: null,
-  user: null
+  user: null,
 };
  
 export const loginUser = createAsyncThunk(
@@ -63,7 +64,11 @@ export const loginUser = createAsyncThunk(
 const loginSlice = createSlice({
   name: "login",
   initialState,
-  reducers: { },
+  reducers: {
+    setMessage: (state, action) => {
+      state.message = action.payload;
+    }
+   },
   extraReducers: (builder) => {
     builder
       .addCase(loginUser.pending, (state) => {
@@ -86,5 +91,5 @@ const loginSlice = createSlice({
   },
 });
  
-
+export const {setMessage} = loginSlice.actions
 export default loginSlice.reducer;
