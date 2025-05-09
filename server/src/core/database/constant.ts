@@ -6,5 +6,5 @@ export const DATABASE_CONSTANTS = {
   CLIENT_DAO: "IClientDAO",
   LOOKUP_DAO: "ILookupDAO",
   AUDIT_DAO: "IAUDITDAO",
-  S3_DAO: "IS3SAO"
+  S3_DAO: "IS3DAO"
 };
