@@ -9,13 +9,18 @@ import { RootState, useAppSelector } from "../../../redux/store";
 import { updateProject } from "../../../api/project";
 import useAxios from "../../../api/useAxios";
 import usePVHeader from "../hooks/useAuditProjectHeader";
+import { updateSelectedProjectAssessors } from "../../../redux/projectViewSlice";
+import { useDispatch } from "react-redux";
 
 interface AddNewAEInternalAssesssorsProps {
   open: boolean;
   onClose: () => void;
 }
 
-const AddNewAEInternalAssesssors = ({ open, onClose }: AddNewAEInternalAssesssorsProps) => {
+const AddNewAEInternalAssesssors = ({
+  open,
+  onClose,
+}: AddNewAEInternalAssesssorsProps) => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("");
@@ -24,34 +29,51 @@ const AddNewAEInternalAssesssors = ({ open, onClose }: AddNewAEInternalAssesssor
   const [phoneError, setPhoneError] = useState(false);
   // const [device, setDevice] = useState("");
   // const [deviceOptions, setDeviceOptions] = useState<{ label: string; value: string; }[]>([]);
-  const project = useAppSelector((state: RootState) => state.projectView.selectedProject) 
+  const project = useAppSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
   const axiosInstance = useAxios();
-  const {showSnackbarMessage} = usePVHeader();
-  
+  const dispatch = useDispatch();
+  const { showSnackbarMessage } = usePVHeader();
 
-  const handleAddStakeholder = async() => {
-    const aeInternalAssesorData = [{
-      name:fullName,
+  const handleAddStakeholder = async () => {
+    // Create an object for the new assessor
+    const newAssessor = {
+      name: fullName,
       email,
       role,
       department,
-      mobileNumber
-    }]
-    const response = await updateProject(axiosInstance, project?._id || "", {aeInternalAssessors: aeInternalAssesorData, __v:0})
-    console.log({
-      fullName,
-      email,
-      role,
-      department,
-      mobileNumber
-    });
-    console.log("This is the message", response.data.message)
-    onClose();
-    showSnackbarMessage(String(response.data.message), "info")
+      mobileNumber,
+    };
+  
+    try {
+      const existingAssessors = project?.aeInternalAssessors || [];
+      
+      // Check for duplicate entries based on email
+      const isDuplicate = existingAssessors.some(
+        (assessor) => assessor.email === email
+      );
+      
+      if (isDuplicate) {
+        showSnackbarMessage("Duplicate stakeholder entry found. This email already exists.", "error");
+        return;
+      }
+      
+      const response = await updateProject(axiosInstance, project?._id || "", {
+        aeInternalAssessors: [newAssessor],
+        __v: 0,
+      });
+      
+      if (response.data.message) {
+        dispatch(updateSelectedProjectAssessors([newAssessor]));
+        onClose();
+        showSnackbarMessage(response.data.message || "Stakeholder added successfully", "info");
+      }
+    } catch (error) {
+      showSnackbarMessage("Failed to add stakeholder", "error");
+      return error;
+    }
   };
-
-  
-
   useEffect(() => {
     // const formattedOptions = project?.device?.map(device => ({
     //   label: device.deviceRefName || "",
@@ -89,7 +111,7 @@ const AddNewAEInternalAssesssors = ({ open, onClose }: AddNewAEInternalAssesssor
           <Typography variant="h3" sx={{ marginBottom: 4, marginTop:4 }}>
             Add New AE Internal Assessor
           </Typography>
-          
+
           <div className={styles.formRow}>
             <div className={styles.formField}>
               <Typography variant="h4" sx={{ marginBottom: 1 }}>
@@ -100,7 +122,7 @@ const AddNewAEInternalAssesssors = ({ open, onClose }: AddNewAEInternalAssesssor
                 onChange={(e) => setFullName(e.target.value)}
               />
             </div>
-            
+
             <div className={styles.formField}>
               <Typography variant="h4" sx={{ marginBottom: 1 }}>
                 Email
@@ -111,7 +133,7 @@ const AddNewAEInternalAssesssors = ({ open, onClose }: AddNewAEInternalAssesssor
               />
             </div>
           </div>
-          
+
           <div className={styles.formRow}>
             <div className={styles.formField}>
               <Typography variant="h4" sx={{ marginBottom: 1 }}>
@@ -122,7 +144,7 @@ const AddNewAEInternalAssesssors = ({ open, onClose }: AddNewAEInternalAssesssor
                 onChange={(e) => setRole(e.target.value)}
               />
             </div>
-            
+
             <div className={styles.formField}>
               <Typography variant="h4" sx={{ marginBottom: 1 }}>
                 Department
@@ -133,25 +155,25 @@ const AddNewAEInternalAssesssors = ({ open, onClose }: AddNewAEInternalAssesssor
               />
             </div>
           </div>
-          
+
           <div className={styles.AEformRow}>
-          <Typography variant="h4" sx={{ marginTop: 2 }}>
-                Phone No.
+            <Typography variant="h4" sx={{ marginTop: 2 }}>
+              Phone No.
+            </Typography>
+            <TextInput
+              value={mobileNumber}
+              onChange={(e) => {
+                setMobileNumber(e.target.value);
+                setPhoneError(false);
+              }}
+            />
+            {phoneError && (
+              <Typography variant="body2" className={styles.phoneErrorText}>
+                Please enter a valid 10-digit phone number.
               </Typography>
-              <TextInput
-                value={mobileNumber}
-                onChange={(e) => {
-                  setMobileNumber(e.target.value);
-                  setPhoneError(false);
-                }}
-              />
-              {phoneError && (
-                <Typography variant="body2" className={styles.phoneErrorText}>
-                  Please enter a valid 10-digit phone number.
-                </Typography>
-              )}
+            )}
           </div>
-          
+
           <div className={styles.buttonContainer}>
             <PrimaryButton
               className={styles.addButton}
@@ -163,8 +185,6 @@ const AddNewAEInternalAssesssors = ({ open, onClose }: AddNewAEInternalAssesssor
           </div>
         </DialogContent>
       </Dialog>
-
-      
     </div>
   );
 };

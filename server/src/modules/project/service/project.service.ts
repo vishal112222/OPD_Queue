@@ -97,45 +97,48 @@ export class ProjectService extends BaseService {
    
     if (projectData.aeInternalAssessors) {
       const existingAssessors = existingProject.aeInternalAssessors || [];
-    
+      
       const assessorData = projectData.aeInternalAssessors[0];
-    
-      let aeInternalAssessor = await this.userService.findUserByEmail(assessorData.email);
-    
-      if (!aeInternalAssessor) {
-        const newUser: UserDTO = new UserDTO();
-    
-        newUser.username = assessorData.email;
-        newUser.email = assessorData.email;
-        newUser.password = "Test@123";
-        newUser.name = assessorData.name;
-        newUser.roles = [UserRole.AEStakeholder];
-        newUser.countryCode = 91;
-        newUser.mobileNumber = Number(assessorData.mobileNumber);
-        newUser.status = UserStatus.Active;
-        newUser.createdBy = "system";
-        newUser.defaultPasswordchange = true;
-    
-        const result = await this.userService.createUser(newUser);
-        aeInternalAssessor = result.data;
-      }
-    
-      const aeInternalAssessorAssign = {
-        id: aeInternalAssessor.id,
-        name: aeInternalAssessor.name,
-        role: UserRole.AEStakeholder
-      };
-    
-      if (
-        !existingProject?.assignedTo.some(
-          entity => entity.id === aeInternalAssessor.id && entity.role === UserRole.AEStakeholder
-        )
-      ) {
-        existingProject.assignedTo.push(aeInternalAssessorAssign);
+      
+      const isDuplicate = existingAssessors.some(
+        (assessor) => assessor.email === assessorData.email
+      );
+      
+      if (!isDuplicate) {
+        let aeInternalAssessor = await this.userService.findUserByEmail(assessorData.email);
+        
+        if (!aeInternalAssessor) {
+          const newUser: UserDTO = new UserDTO();
+          
+          newUser.username = assessorData.email;
+          newUser.email = assessorData.email;
+          newUser.password = "Test@123";
+          newUser.name = assessorData.name;
+          newUser.roles = [UserRole.AEStakeholder];
+          newUser.countryCode = 91;
+          newUser.mobileNumber = Number(assessorData.mobileNumber);
+          newUser.status = UserStatus.Active;
+          newUser.createdBy = "system";
+          newUser.defaultPasswordchange = true;
+          
+          const result = await this.userService.createUser(newUser);
+          aeInternalAssessor = result.data;
+        }
+        
+        if (!existingAssessors.some(assessor => assessor.email === assessorData.email)) {
+          existingProject.aeInternalAssessors = [...existingAssessors, assessorData];
+        } else {
+          existingProject.aeInternalAssessors = existingAssessors;
+        }
+        
         await this.projectDao.update(id, existingProject);
+        
+        return {
+          message: "AE Internal Assessor added successfully"
+        };
+      } else {
+          throw new Error( "Duplicate stakeholder entry found. This email already exists.");
       }
-    
-      projectData.aeInternalAssessors = [...existingAssessors, ...projectData.aeInternalAssessors];
     }
     
   

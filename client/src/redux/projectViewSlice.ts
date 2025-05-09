@@ -27,7 +27,20 @@ const projectViewSlice = createSlice({
         state.selectedProject.currentAuditStage = action.payload;
       }
     },
-   
+    updateSelectedProjectAssessors: (state, action: PayloadAction<Array<{
+      name: string;
+      email: string;
+      role: string;
+      department: string;
+      mobileNumber: string;
+    }>>) => {
+      if (state.selectedProject) {
+        state.selectedProject.aeInternalAssessors = [
+          ...(state.selectedProject.aeInternalAssessors || []),
+          ...action.payload
+        ];
+      }
+    },
   },
 });
 
@@ -35,7 +48,7 @@ export const {
   setSelectedProject,
   clearSelectedProject,
   setCurrentAuditStage,
-  
+  updateSelectedProjectAssessors
 } = projectViewSlice.actions;
 
 export const selectSelectedProject = (state: RootState) =>
