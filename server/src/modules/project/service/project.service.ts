@@ -60,7 +60,7 @@ export class ProjectService extends BaseService {
 
   async updateProject(
     id: string,
-    projectData: UpdateProjectDto
+    projectData: UpdateProjectDto | ProjectDTO
   ): Promise<ProjectUpdateResponseDTO> {
     const existingProject = await this.projectDao.findById(id) as ProjectDTO;
     if (projectData.client) {
@@ -483,5 +483,18 @@ async sendAepocCreatedEmail(qsaId: string, tenantId: string, aepocId: string, te
   }
     await this.projectStageChange(projectId);
     return `Email will be sent to AE POC regarding scoping tasks.`;
+}
+
+async getProjectById(projectId:string)
+{
+  return await this.projectDao.findById(projectId)
+}
+
+async updateProjectDevice(
+  id: string,
+  projectData: UpdateProjectDto | ProjectDTO
+): Promise<ProjectUpdateResponseDTO> {
+  await this.projectDao.update(id, projectData);
+  return { message: "Project details updated successfully" };
 }
 }

@@ -107,8 +107,8 @@ const AddNewAEInternalAssesssors = ({
         >
           <CloseIcon />
         </IconButton>
-        <DialogContent dividers sx={{ padding: 4 }}>
-          <Typography variant="h3" sx={{ marginBottom: 4, marginTop: 4 }}>
+        <DialogContent dividers sx={{ padding: 4 }} onKeyDown={(event)=> {if(event.key ==='Enter'){handleAddStakeholder()}}}>
+          <Typography variant="h3" sx={{ marginBottom: 4, marginTop:4 }}>
             Add New AE Internal Assessor
           </Typography>
 
@@ -178,6 +178,7 @@ const AddNewAEInternalAssesssors = ({
             <PrimaryButton
               className={styles.addButton}
               onClick={handleAddStakeholder}
+              type="submit"
             >
               Add
             </PrimaryButton>

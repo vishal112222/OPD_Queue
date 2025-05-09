@@ -45,14 +45,14 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   const handleAddDevice = () => {
+    console.log("primaryAEStakeholder[0]",primaryAEStakeholder[0])
     const newDeviceObj: device = {
       deviceRefName,
       deviceType,
       questionnaireId: questionnaire?.id,
       department,
-      primaryAEStakeholder: "N/A",
+      primaryAEStakeholder: primaryAEStakeholder[0],
       ipAddress,
-  
     };
 
     addNewDevice(
@@ -83,13 +83,13 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
             <label>Device Type</label>
             <SelectDropdown
               options={deviceOptions}
-              title="Device Category"
               value={deviceType}
               onChange={(e) => {
                 handleDeviceCategoryChange(e.target.value)
                 setdeviceType(e.target.value)
               }}
               className={styles.noBorderDropdown}
+              placeholder="Select an option"
             />
           </div>
         </div>
@@ -103,7 +103,6 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
                   (option): option is { label: string; value: string } =>
                     option.label !== undefined && option.value !== undefined
                 ) ?? []}
-              title="Questionnaire"
               value={questionnaire?.title}
               onChange={(e) => {
                 const selectedId = e.target.value;
@@ -111,6 +110,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
                 if (selectedQ) setQuestionnaire(selectedQ);
               }}
               sx={{ borderRadius: "8px" }}
+              placeholder="Select an option"
             />
           </div>
           <div className={styles.inputWrapper}>
@@ -129,7 +129,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
             <label>AE Internal Assessors</label>
             <SelectDropdown
             isMultiple={true}
-  title="AE Internal Assessor"
+              placeholder="Select an option"
   options={
     selectedProject?.aeInternalAssessors?.map((stakeholder) => ({
       label: stakeholder.name,

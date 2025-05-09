@@ -20,7 +20,6 @@ const usePhaseView = () => {
   
   const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
   const PhaseComponent = phaseComponents[selectedProject?.currentAuditStage ?? ""] || (() => React.createElement("div", null, "No phase selected"));
-  console.log("Selected Project:", selectedProject);
   return { PhaseComponent };
 };
 

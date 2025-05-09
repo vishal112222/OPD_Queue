@@ -82,7 +82,7 @@ export interface Project {
     aeInternalAssessors?:aeInternalAssessor[];
 }
 
-interface PaginatedProjectResponse{
+export interface PaginatedProjectResponse{
     projects:Project[];
     currentPage:number;
     totalPages:number;
