@@ -8,11 +8,13 @@ import {
   Button,
 } from "@mui/material";
 import styles from "../BuildQstnr.module.css";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Add, Remove } from "@mui/icons-material";
 import useBuildQstnr from "../useBuildQstnr";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import store, { RootState, useAppSelector } from "../../../../redux/store";
+import FeedbackSnackbar from "../../../../common/ui/FeedbackSnackbar";
+import { setErrorMessage } from "../../../../redux/qstnrQuestion";
 
 const DefineQstnForQstnr = () => {
 
@@ -32,10 +34,17 @@ const DefineQstnForQstnr = () => {
     (state: RootState) => state.qstnrQuestion.selectedQuestion
   );
 
+  const dispatch = useDispatch();
+  const {phase} = useAppSelector((state:RootState)=> state.defineQstnr);
+  const ErrorMessage = useAppSelector(
+    (state: RootState) => state.qstnrQuestion.ErrorMessage);
+  const ErrorMessage1 = store.getState().qstnrQuestion.ErrorMessage;
+  console.log("ErrorMessage", ErrorMessage1);
+
   const questionType = useSelector(
     (state: RootState) => state.qstnrQuestion.type
   );
-
+ const [open, setOpen] = useState<boolean>(true);
   useEffect(() => {
     if (selectedQuestion) {
       setQuestion(selectedQuestion.text || "");
@@ -46,6 +55,19 @@ const DefineQstnForQstnr = () => {
     }
   }, [selectedQuestion, setOptions, setQuestion]);
 
+  useEffect(() => {
+  if (ErrorMessage) {
+    setOpen(true);
+    
+    // Optional: Auto-hide after some time
+    const timer = setTimeout(() => {
+      setOpen(false);
+      dispatch(setErrorMessage("")); // Clear the error message
+    }, 5000); // 5 seconds
+    
+    return () => clearTimeout(timer);
+  }
+}, [ErrorMessage, dispatch]);
   return (
     <>
       {(questionType === "short_text" ||
@@ -220,6 +242,14 @@ const DefineQstnForQstnr = () => {
           </div>
         </Card>
       ) : null}
+      {(phase ==="Assessment" && ErrorMessage ) &&
+      <FeedbackSnackbar
+       open={open}
+       message={ErrorMessage}
+       severity={"error"}
+       onClose={()=>setOpen(false)}
+       />
+      }
     </>
   );
 };
