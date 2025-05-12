@@ -12,6 +12,7 @@ import { QuestionnaireModule } from "./modules/questionaire/questionnaire.module
 import { LookupModule } from "./modules/lookup/lookup.module";
 import { SystemTemplateModule } from "./modules/systemtemplate/systemTemplate.module";
 import { AuditModule } from "./modules/auditask/audit.module";
+import { S3Module } from "./modules/s3/s3.module";
 
 @Module({
   imports: [
@@ -27,7 +28,8 @@ import { AuditModule } from "./modules/auditask/audit.module";
     QuestionnaireModule,
     LookupModule,
     SystemTemplateModule,
-    AuditModule
+    AuditModule,
+    S3Module
   ],
 })
 export class AppModule {
