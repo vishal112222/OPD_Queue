@@ -24,7 +24,7 @@ import {
   setSubReq,
   updateQuestion,
 } from "../../../../redux/qstnrQuestion";
-import { RootState, useAppSelector } from "../../../../redux/store";
+import store, { RootState, useAppSelector } from "../../../../redux/store";
 import React from "react";
 
 const QuestionSettings = () => {
@@ -127,7 +127,6 @@ const QuestionSettings = () => {
   const handleRequirementChange = (event: { target: { value: string; }; }) => {
     const value = event.target.value;
     setSelectedRequirement(value);
-
     dispatch(setReq(value));
 
     if (selectedQuestion && selectedQuestion._id) {
@@ -135,8 +134,6 @@ const QuestionSettings = () => {
         updateQuestion({
           _id: selectedQuestion._id,
           selectedReq: value,
-          selectedSubReq: "", 
-          selectedSubControl: "", 
         })
       );
     }
@@ -152,7 +149,6 @@ const QuestionSettings = () => {
         updateQuestion({
           _id: selectedQuestion._id,
           selectedSubReq: value,
-          selectedSubControl: "", 
         })
       );
     }
@@ -216,7 +212,7 @@ const QuestionSettings = () => {
             <SelectDropdown
               title="Requirement"
               placeholder="Select Requirement"
-              value={selectedRequirement || ""}
+              value={store.getState().qstnrQuestion.selectedReq || ""}
               onChange={handleRequirementChange}
               options={reqConfig.map((req) => ({
                 label: req.reqName,
@@ -229,7 +225,7 @@ const QuestionSettings = () => {
               title="Sub-Requirement"
               placeholder="Select Sub-Requirement"
               disabled={!selectedRequirement}
-              value={selectedSubRequirement || ""}
+              value={store.getState().qstnrQuestion.selectedSubReq || ""}
               onChange={handleSubRequirementChange}
               options={availableSubRequirements.map((subReq) => ({
                 label: subReq.title,
@@ -242,7 +238,7 @@ const QuestionSettings = () => {
               title="Control"
               placeholder="Select Control"
               disabled={!selectedSubRequirement}
-              value={selectedControl || ""}
+              value={store.getState().qstnrQuestion.selectedSubControl || ""}
               onChange={handleControlChange}
               options={availableControls.map((control) => ({
                 label: control.title,

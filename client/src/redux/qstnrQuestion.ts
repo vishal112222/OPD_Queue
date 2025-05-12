@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { createQstn, deleteQstn, duplicateQstn, getQstnrQuestions, PublishQstnr } from "../api/qstnr";
 import { AxiosInstance } from "axios";
+import { RootState } from "./store";
 
 export interface Choice {
   _id?: string;
@@ -113,6 +114,7 @@ interface BuildQstnrState {
   selectedReq?:string;
   selectedSubReq?:string;
   selectedSubControl?:string;
+  ErrorMessage?:string;
 }
 
 interface DuplicateQstnParams {
@@ -140,9 +142,6 @@ const initialState: BuildQstnrState = {
   loading: false,
   error: null,
   isPublished: false,
-  selectedReq:"",
-  selectedSubReq:"",
-  selectedSubControl:""
 };
 
 // thunk functions
@@ -166,10 +165,20 @@ export const createQuestionThunk = createAsyncThunk(
       qstnrId,
       data,
       axiosInstance,
-    }: { qstnrId: string | undefined; data: object; axiosInstance: AxiosInstance },
+    }: { qstnrId: string | undefined; data: object; axiosInstance: AxiosInstance }, thunkAPI
   ) => {
     try {
-      const createdQuestion: Question = await createQstn(qstnrId, data, axiosInstance); 
+      const state  = thunkAPI.getState() as RootState;
+      const newData = {
+        ...data,
+        requirements: state.qstnrQuestion.selectedReq,
+        subRequirements: state.qstnrQuestion.selectedSubReq,
+        subControl: state.qstnrQuestion.selectedSubControl,
+      }
+      const createdQuestion: Question = await createQstn(qstnrId, newData, axiosInstance); 
+      thunkAPI.dispatch(setReq(""));
+      thunkAPI.dispatch(setSubReq(""));
+      thunkAPI.dispatch(setSubControl(""));
       return createdQuestion;
     } catch (error) {
       console.error("Failed to create question:", error);
@@ -228,8 +237,9 @@ const QstnrQuestionSlice = createSlice({
     setQuestionList: (state, action: PayloadAction<Question[]>) => {
       state.questions = action.payload;
     },
-
-
+    setErrorMessage:(state, action:PayloadAction<string>) =>{
+      state.ErrorMessage = action.payload
+    },
     addQuestion: (state, action: PayloadAction<Question>) => {
       // Check if question with same _id already exists
       if (action.payload._id && state.questions.some(q => q._id === action.payload._id)) {
@@ -305,16 +315,19 @@ const QstnrQuestionSlice = createSlice({
       if (state.selectedQuestion) {
         state.selectedQuestion.requirements = action.payload;
       }
+      state.selectedReq = action.payload;
     },
     setSubReq:(state, action:PayloadAction<string>)=>{
       if (state.selectedQuestion) {
         state.selectedQuestion.subRequirements = action.payload;
       }
+      state.selectedSubReq = action.payload;
     },
     setSubControl:(state, action:PayloadAction<string>)=>{
       if (state.selectedQuestion) {
         state.selectedQuestion.subControl = action.payload;
       }
+      state.selectedSubControl = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -368,7 +381,8 @@ export const {
   setPublishedStatus,
   setReq,
   setSubReq,
-  setSubControl
+  setSubControl,
+  setErrorMessage
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;
