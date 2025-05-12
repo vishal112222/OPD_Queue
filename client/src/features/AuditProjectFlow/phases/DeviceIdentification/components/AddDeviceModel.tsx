@@ -103,7 +103,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
                   (option): option is { label: string; value: string } =>
                     option.label !== undefined && option.value !== undefined
                 ) ?? []}
-              value={questionnaire?.title}
+              value={questionnaire?.id}
               onChange={(e) => {
                 const selectedId = e.target.value;
                 const selectedQ = questionnaires.find((q) => q.id === selectedId);
