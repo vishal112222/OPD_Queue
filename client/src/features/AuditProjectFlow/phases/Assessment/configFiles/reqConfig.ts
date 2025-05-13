@@ -247,7 +247,7 @@ const reqConfig = [
           },
           {
             id: 2,
-            title: 'Sub-req-6.1',
+            title: 'Sub-req-6.2',
             controls: [
               { id: 1, title: 'Control-6.2.1' },
               { id: 2, title: 'Control-6.2.2' },

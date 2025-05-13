@@ -15,6 +15,8 @@ export interface User {
     countryCode: number;
     mobileNumber: number;
     status: string;
+    createDtTime?: string;
+    updateDtTime?: string;
     __v: number;
 }
 
@@ -29,6 +31,7 @@ interface UserFilter {
     search: string;
     roles: string[] ;
     status: string;
+    usersOnboarded:string;
     currentPage: number;
     rowsPerPage: number;
     totalPages:number;
@@ -46,6 +49,7 @@ const initialState: UserFilter = {
     search: "",
     roles: [],
     status: "",
+    usersOnboarded: "",
     currentPage: 1,
     rowsPerPage: 5,
     totalPages:1,
@@ -96,7 +100,6 @@ const userManagementSlice = createSlice({
             state.currentPage = 1;
         },
         setStatusFilter: (state, action: PayloadAction<string>) => {
-            console.log('Setting status filter:', action.payload);
             state.status = action.payload;
             state.currentPage = 1;
         },
@@ -105,15 +108,22 @@ const userManagementSlice = createSlice({
         },
         setRowsPerPage: (state, action: PayloadAction<number>) => {
             state.rowsPerPage = action.payload;
+            state.currentPage = 1;
+        },
+        setUsersOnboarded: (state, action: PayloadAction<string>) => {
+            state.usersOnboarded = action.payload;
+            state.currentPage = 1;
         },
         setSelectedRows: (state, action: PayloadAction<number[]>) => {
             state.selectedRows = action.payload;
+            state.currentPage = 1;
         },
         resetFilters: (state) => {
             state.search = "";
             state.roles = [];
             state.status = "";
             state.currentPage = 1;
+            state.usersOnboarded = "";
         },
         addUser: (state, action: PayloadAction<User>) => {
             const newUser = { ...action.payload };
@@ -168,32 +178,37 @@ const userManagementSlice = createSlice({
 });
 // **🔹 Selector Function to Get Filtered Users**
 export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
-    const { users, search, roles, status } = state.userManagement;
-    console.log('Current filters:', { search, roles, status });
+    const { users, search, roles, status, usersOnboarded } = state.userManagement;
+    console.log('Current filters:', { search, roles, status, usersOnboarded });
     console.log('Users before filtering:', users);
-
+    
     const filteredUsers = users.filter(user => {
-        const matchesSearch = search === "" || 
-            user.name.toLowerCase().includes(search.toLowerCase()) || 
-            user.email.toLowerCase().includes(search.toLowerCase());
+        // Search filter - check if user name or email contains the search string
+        const matchesSearch = !search || 
+            user.name?.toLowerCase().includes(search.toLowerCase()) || 
+            user.email?.toLowerCase().includes(search.toLowerCase());
             
+        // Roles filter - check if any selected role matches user roles
         const matchesRoles = roles.length === 0 || 
-            roles.some(r => user.roles.includes(r));
+            (user.roles && roles.some(r => user.roles.includes(r)));
             
-        const matchesStatus = status === "" || 
-            user.status.toLowerCase() === status.toLowerCase();
-
-        console.log('Filtering user:', user.name, {
-            matchesSearch,
-            matchesRoles,
-            matchesStatus,
-            userStatus: user.status,
-            selectedStatus: status
-        });
-
-        return matchesSearch && matchesRoles && matchesStatus;
+        // Status filter - check if status matches
+        const matchesStatus = !status || user.status === status;
+        
+        // Date filter - check if user was created after the selected date
+        let matchesOnboarded = true;
+        if (usersOnboarded) {
+            const userCreatedTime = new Date(user.createDtTime || "").getTime();
+            const filterDate = new Date(usersOnboarded).getTime();
+            
+            if (!isNaN(userCreatedTime) && !isNaN(filterDate)) {
+                matchesOnboarded = userCreatedTime >= filterDate;
+            }
+        }
+        
+        return matchesSearch && matchesRoles && matchesStatus && matchesOnboarded;
     });
-
+    
     console.log('Users after filtering:', filteredUsers);
     return filteredUsers;
 };
@@ -202,12 +217,12 @@ export const {
     setSearchFilter,
     setRoleFilter,
     setStatusFilter,
+    setUsersOnboarded,
     setViewMode,
     resetFilters,
     setCurrentPage,
     setRowsPerPage,
     addUser, 
-     
     deleteUser,
     setEditingUser,
     setSelectedRows,
