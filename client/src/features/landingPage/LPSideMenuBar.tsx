@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
 import { useLPSideMenuBar } from "./hooks/useLPSideMenuBar";
 import styles from "./styles/LPSideMenuBar.module.css";
-import DashboardIcon from "@mui/icons-material/Dashboard";
-import FolderIcon from "@mui/icons-material/Folder";
-import PeopleIcon from "@mui/icons-material/People";
+import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
+import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import MicRoundedIcon from '@mui/icons-material/MicRounded';
+import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
 import { NavLink } from "react-router-dom";
 import { Tooltip, useMediaQuery } from "@mui/material";
+import QuizRoundedIcon from '@mui/icons-material/QuizRounded';
+import DisabledByDefaultRoundedIcon from '@mui/icons-material/DisabledByDefaultRounded';
+import AccountBoxRoundedIcon from '@mui/icons-material/AccountBoxRounded';
 
 const iconMap = {
-  Dashboard: DashboardIcon,
-  Projects: FolderIcon,
-  Clients: PeopleIcon,
-  DefaultIcon: PeopleIcon,
+  Dashboard: DashboardRoundedIcon,
+  Projects: FolderRoundedIcon,
+  Clients: AccountBoxRoundedIcon,
+  Users: PeopleAltRoundedIcon,
+  DigitalAvatar: MicRoundedIcon,
+  Quiz: QuizRoundedIcon,
+  DefaultIcon: DisabledByDefaultRoundedIcon,
 };
 
 const LPSideMenuBar = () => {

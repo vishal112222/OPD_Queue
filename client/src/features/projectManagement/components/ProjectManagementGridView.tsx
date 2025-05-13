@@ -101,12 +101,12 @@ const ProjectManagementGridView = () => {
             <CardActions className={styles.cardActions}>
               <div
                 className={
-                  project.status === "Active"
-                    ? styles.activeStatusGrid
-                    : styles.inactiveStatusGrid
+                  project.status === "Inactive"
+                    ? styles.inactiveStatusGrid
+                    : styles.activeStatusGrid
                 }
               >
-                {project.status === "Active" ? "Active" : "Inactive"}
+                {project.status}
               </div>
               <IconButton onClick={(event) => handleMenuOpen(event, project)}>
                 <MoreHoriz />

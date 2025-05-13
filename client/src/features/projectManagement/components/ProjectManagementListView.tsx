@@ -85,7 +85,7 @@ const ProjectManagementListView: React.FC = () => {
               : styles.activeStatus
           }
         >
-          {row.status === "Inactive" ? "Inactive" : "Active"}
+          {row.status}
         </div>
       ),
     },
