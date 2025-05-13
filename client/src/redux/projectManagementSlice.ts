@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
-import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
+import { cdeDocument, fetchProjectsOfLoginUser, getProjects } from "../api/project";
 import { User } from "./userManagementSlice";
 import { NextQuestion } from "./DigitalAvatarSlice";
 
@@ -80,6 +80,7 @@ export interface Project {
     assignedTo?:assignedEntity[];
     createDtTime?:string;
     aeInternalAssessors?:aeInternalAssessor[];
+    cdeDocs?: cdeDocument[];
 }
 
 export interface PaginatedProjectResponse{
