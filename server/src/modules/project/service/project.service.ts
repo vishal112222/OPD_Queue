@@ -29,6 +29,7 @@ import { AuditEntity } from "../dtos/auditEntity.dto";
 import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
+import { cdeDocument } from "../dtos/cdeDocx";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -494,4 +495,27 @@ async updateProjectDevice(
   await this.projectDao.update(id, projectData);
   return { message: "Project details updated successfully" };
 }
+
+async updateDceDocx(
+  id: string,
+  newDoc: cdeDocument
+): Promise<ProjectUpdateResponseDTO> {
+  const existingProject = await this.projectDao.findById(id) as ProjectDTO;
+
+  const existingDocs = existingProject.cdeDocs || [];
+
+  // Merge the new document with the existing ones
+  const updatedCdeDocs = [...existingDocs, newDoc];
+
+  // Prepare the final update payload
+  const updatePayload = {
+    cdeDocs: updatedCdeDocs,
+  };
+
+  // Perform the update
+  await this.projectDao.update(id, updatePayload);
+
+  return { message: "Project details updated successfully" };
+}
+
 }

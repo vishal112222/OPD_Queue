@@ -1,4 +1,4 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
@@ -8,6 +8,8 @@ import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { ConfigService } from "@nestjs/config";
 import { S3DTO } from "../dtos/s3.dto";
+import { UserContext } from "src/core/contexts/user.context";
+import { TenantContext } from "src/core/contexts/tenant.context";
 
 @Injectable()
 export class S3Service extends BaseService {
@@ -35,23 +37,40 @@ export class S3Service extends BaseService {
     this.bucketFolder = this.configService.get<string>("AWS_BUCKET_FOLDER");
   }
 
-  async getSignedUploadUrl(fileName: string, fileType: string): Promise<string> {
-    const key = `${this.bucketFolder}/${fileName}`;
+  async getSignedUploadUrl(fileName: string, fileType: string,projectId:string): Promise<{ signedUrl: string; fileUrl: string }> {
+    console.log("fileName",fileName)
+    console.log("fileType",fileType)
+    console.log("projectId",projectId)
+    const tenantId = TenantContext.getInstance().getTenantId();
+    const key = `${this.bucketFolder}/${tenantId}/${projectId}/cde/scope/${fileName}`;
+
+    if(!tenantId)
+    {
+        throw new NotFoundException("TenantId Not found")
+    }
     const command = new PutObjectCommand({
       Bucket: this.bucketName,
       Key: key,
       ContentType: fileType,
     });
-
-    return getSignedUrl(this.s3, command, { expiresIn: 300 });
+  
+    const signedUrl = await getSignedUrl(this.s3, command, { expiresIn: 300 });
+    const fileUrl = key;
+  
+    return {
+      signedUrl,
+      fileUrl,
+    };
   }
+  
 
   async saveFileRecord(dto: S3DTO) {
     return this.s3Dao.create(dto);
   }
 
-  async getSignedDownloadUrl(fileName: string): Promise<string> {
-    const key = `${this.bucketFolder}/${fileName}`;
+  async getSignedDownloadUrl(fileName: string,projectId: string): Promise<string> {
+    const tenantId = TenantContext.getInstance().getTenantId();
+    const key = `${this.bucketFolder}/${tenantId}/${projectId}/cde/scope/${fileName}`;
     const command = new GetObjectCommand({
       Bucket: this.bucketName,
       Key: key,
