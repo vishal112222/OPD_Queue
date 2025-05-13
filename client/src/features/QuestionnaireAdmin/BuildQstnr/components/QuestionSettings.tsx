@@ -55,8 +55,11 @@ const QuestionSettings = () => {
   useEffect(() => {
     if (selectedQuestion) {
       setSelectedRequirement(selectedQuestion.requirements || "");
+      dispatch(setReq(selectedQuestion.requirements || ""));
       setSelectedSubRequirement(selectedQuestion.subRequirements || "");
+      dispatch(setSubReq(selectedQuestion.subRequirements || ""));
       setSelectedControl(selectedQuestion.subControl || "");
+      dispatch(setSubControl(selectedQuestion.subControl || ""));
     } else {
       setSelectedRequirement("");
       setSelectedSubRequirement("");
