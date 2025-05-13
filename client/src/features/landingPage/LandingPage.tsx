@@ -36,7 +36,7 @@ const LandingPage: React.FC = () => {
               <Route path='/ProjectView/*' element={<AuditProject />} />
               <Route path='/aelist' element={<AEInternalAssessorsList />} />
               <Route path="/project-management" element={<ProjectManagement/>}/>
-              <Route path="/DefaultPath" element={<Dashboard/>}/>
+              <Route path="/dashboard" element={<Dashboard/>}/>
               <Route path="/createNewProject" element={<CreateNewProject/>} />
               <Route path="/digital-avatar" element={<DigitalAvatar/>} />
               
