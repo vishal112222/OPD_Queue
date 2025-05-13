@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { Add, Remove } from "@mui/icons-material";
 import useBuildQstnr from "../useBuildQstnr";
 import { useDispatch, useSelector } from "react-redux";
-import store, { RootState, useAppSelector } from "../../../../redux/store";
+import { RootState, useAppSelector } from "../../../../redux/store";
 import FeedbackSnackbar from "../../../../common/ui/FeedbackSnackbar";
 import { setErrorMessage } from "../../../../redux/qstnrQuestion";
 
@@ -38,8 +38,6 @@ const DefineQstnForQstnr = () => {
   const {phase} = useAppSelector((state:RootState)=> state.defineQstnr);
   const ErrorMessage = useAppSelector(
     (state: RootState) => state.qstnrQuestion.ErrorMessage);
-  const ErrorMessage1 = store.getState().qstnrQuestion.ErrorMessage;
-  console.log("ErrorMessage", ErrorMessage1);
 
   const questionType = useSelector(
     (state: RootState) => state.qstnrQuestion.type
