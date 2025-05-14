@@ -17,7 +17,7 @@ import {
 } from "../../../../redux/qstnrQuestion";
 import useAxios from "../../../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../../../redux/store";
+import store, { AppDispatch, RootState } from "../../../../redux/store";
 
 const QstnrHeader = () => {
   const { handlePublish, handleQstnDelete, handleQstnDuplicate } = useBuildQstnr();
@@ -73,7 +73,7 @@ const QstnrHeader = () => {
     <>
       <div className={styles.QstnrHeader}>
         <div className={styles.titleSection}>
-          <Typography variant="h2">Questionnaire Repository</Typography>
+          <Typography variant="h2">{store.getState().qstnrQuestion.selectedQuestionnaire}</Typography>
           <SettingsIcon className={styles.settingsIcon} />
         </div>
 

@@ -101,6 +101,7 @@ interface UpdateQuestionPayload {
 interface BuildQstnrState {
   questions: Question[];
   type?: string;
+  selectedQuestionnaire?:string;
   selectedQuestion: Question | null;
   selectedOperator?: string;
   selectedNextQuestion?: string;
@@ -133,6 +134,7 @@ interface DeleteQstnParams {
 const initialState: BuildQstnrState = {
   questions: [],
   type: "",
+  selectedQuestionnaire: "",
   selectedQuestion: null,
   selectedOperator: "", 
   selectedNextQuestion: "",
@@ -274,6 +276,9 @@ const QstnrQuestionSlice = createSlice({
     setSelectedValues: (state, action: PayloadAction<Choice[]>) => {
       state.selectedValues = action.payload;
     },
+    setSelectedQstnrName: (state, action: PayloadAction<string>) => {
+      state.selectedQuestionnaire = action.payload;
+    },
     selectQuestion: (state, action: PayloadAction<string | null>) => {
       state.selectedQuestion = action.payload
         ? state.questions.find((q) => q._id === action.payload) || null
@@ -393,7 +398,8 @@ export const {
   setSubControl,
   setErrorMessage,
   clearRequirements,
-  setNewQuestion
+  setNewQuestion,
+  setSelectedQstnrName
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;
