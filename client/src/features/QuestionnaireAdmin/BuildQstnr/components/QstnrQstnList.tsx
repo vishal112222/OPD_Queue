@@ -10,6 +10,9 @@ const QstnrNoOfQstnList = () => {
   const questions = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
   );
+  const selectedQuestionId = useSelector(
+    (state: RootState) => state.qstnrQuestion.selectedQuestion?._id
+  );
   const { selectQstn } = useBuildQstnr();
   const dispatch = useDispatch();
 
@@ -38,8 +41,13 @@ const QstnrNoOfQstnList = () => {
         {questions.map((question, index) => (
           <ListItem
             key={question._id}
-            className={styles.listItem}
+            className={styles.listItem }
             onClick={() => question._id && selectQstn(question._id)}
+            style={
+              question._id === selectedQuestionId
+                ? { backgroundColor: "#e3f2fd" } // Light blue background for selected item
+                : {}
+            }
           >
             <ListItemText primary={`${index + 1}. ${question.text}`} />
           </ListItem>
