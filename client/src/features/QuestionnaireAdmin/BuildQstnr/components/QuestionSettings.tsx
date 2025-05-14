@@ -243,7 +243,7 @@ const QuestionSettings = () => {
             <SelectDropdown
               title="Requirement"
               placeholder="Select Requirement"
-              disabled={!selectedQuestion && !(store.getState().qstnrQuestion.newQuestion)}
+              disabled={!selectedQuestion && (store.getState().qstnrQuestion.disableReq)}
               value={selectedRequirement}
               onChange={handleRequirementChange}
               options={reqConfig.map((req) => ({

@@ -13,6 +13,7 @@ import {
   Choice,
   setErrorMessage,
   setNewQuestion,
+  setDisableReq,
 } from "../../../redux/qstnrQuestion";
 import store, { AppDispatch, RootState } from "../../../redux/store";
 import {
@@ -99,7 +100,7 @@ const useBuildQstnr = () => {
   const getQuestions = useCallback(async () => {
     try {
       if (!qstnrId) return;
-      dispatch(clearQuestions());
+      // dispatch(clearQuestions());
       dispatch(fetchQstnrQuestionsThunk({ qstnrId, axiosInstance }));
       const updatedArray = questionList
         .filter((obj: Question) => obj.isDeleted === false)
@@ -269,11 +270,12 @@ const useBuildQstnr = () => {
     setAnchorEl(null);
   };
 
-  const addMenuValue = (questionType: string) => {
+  const addMenuValue =(questionType: string) => {
+    dispatch(clearSelectedQuestion());
+    console.log("This is the question",selectedQuestion)
     dispatch(questionTypeValue(questionType));
     dispatch(setNewQuestion(true));
-    dispatch(clearSelectedQuestion());
-    console.log(`Added question type: ${questionType}`);
+    dispatch(setDisableReq(false));
     setAnchorEl(null);
   };
 
@@ -331,21 +333,12 @@ const validateAndAddQuestion = async () => {
         axiosInstance,
       })
     );
-    
-    dispatch(clearQuestions());
-    dispatch(
+    await dispatch(
       fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance })
     );
-    
     return true;
   }
   return false;
-};
-
-// Reset all form fields and state
-const resetForm = () => {
-  setQuestion("");
-  setOptions([""]);
 };
 
 // Main function to add question in list
@@ -354,11 +347,14 @@ const addQuestionInList = async () => {
     const isRequirementsValid = validatePCIDSSMapping();
     if (!isRequirementsValid) return;
   }
-  const isQuestionAdded = await validateAndAddQuestion();
-  dispatch(setNewQuestion(false));
-  if (isQuestionAdded) {
-    resetForm();
+  const isAdded = await validateAndAddQuestion();
+  if (isAdded) {
+    const newQuestion = store.getState().qstnrQuestion.questions.slice(-1)[0];
+    console.log("New question added:", newQuestion);
+    dispatch(selectQuestion(newQuestion._id ?? null));
+    console.log("Selected question at the moment", store.getState().qstnrQuestion.selectedQuestion);
   }
+  dispatch(setNewQuestion(false));
 };
 
   const handlePublish = async () => {
@@ -692,6 +688,11 @@ const addQuestionInList = async () => {
   const handleQstnDelete = async () => {
     try {
       if (selectedQuestion && qstnrId) {
+        const currentQuestionIndex = questionList.findIndex(
+          (q) => q._id === selectedQuestion._id
+        );
+
+        // Delete the selected question
         await dispatch(
           deleteQstnThunk({
             id: selectedQuestion._id as string,
@@ -701,14 +702,27 @@ const addQuestionInList = async () => {
         ).unwrap();
         console.log("Question deleted successfully");
 
-        // Optional: Refresh questions
-        dispatch(clearQuestions());
-        dispatch(
+        // Determine the previous question
+        const previousQuestion =
+          currentQuestionIndex > 0
+            ? questionList[currentQuestionIndex - 1]
+            : null;
+
+        // Refresh questions
+        await dispatch(
           fetchQstnrQuestionsThunk({
             qstnrId: qstnrId as string,
             axiosInstance,
           })
         );
+
+        // Set the previous question as the selected question
+        if (previousQuestion) {
+          dispatch(selectQuestion(previousQuestion._id ?? ""));
+        } else {
+          // If no previous question exists, clear the selected question
+          dispatch(selectQuestion(null));
+        }
       }
     } catch (error) {
       console.error("Error deleting question:", error);
@@ -725,13 +739,13 @@ const addQuestionInList = async () => {
           })
         );
         console.log("Question duplicated successfully");
-        dispatch(clearQuestions());
+        // dispatch(clearQuestions());
         dispatch(
           fetchQstnrQuestionsThunk({
-            qstnrId: qstnrId as string,
-            axiosInstance,
+            qstnrId: qstnrId as string, axiosInstance,
           })
         );
+        console.log("This is the selected question", selectedQuestion);
       }
     } catch (error) {
       console.error("Error duplicating question:", error);

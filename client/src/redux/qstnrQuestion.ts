@@ -117,6 +117,7 @@ interface BuildQstnrState {
   selectedSubControl?:string;
   ErrorMessage?:string;
   newQuestion?:boolean;
+  disableReq?:boolean;
 }
 
 interface DuplicateQstnParams {
@@ -241,7 +242,6 @@ const QstnrQuestionSlice = createSlice({
       state.ErrorMessage = action.payload
     },
     addQuestion: (state, action: PayloadAction<Question>) => {
-      // Check if question with same _id already exists
       if (action.payload._id && state.questions.some(q => q._id === action.payload._id)) {
         return;
       }
@@ -286,6 +286,9 @@ const QstnrQuestionSlice = createSlice({
     },
     clearSelectedQuestion: (state) => {
       state.selectedQuestion = null;
+      state.selectedReq = "";
+      state.selectedSubReq = "";
+      state.selectedSubControl = "";
     },
     questionTypeValue: (state, action: PayloadAction<string>) => {
       state.type = action.payload;
@@ -321,6 +324,9 @@ const QstnrQuestionSlice = createSlice({
     },
     setNewQuestion: (state, action: PayloadAction<boolean>) => {
       state.newQuestion = action.payload;
+    },
+    setDisableReq: (state, action: PayloadAction<boolean>) => { 
+      state.disableReq = action.payload;
     },
     setPublishedStatus: (state, action: PayloadAction<boolean>) => {
       state.isPublished = action.payload;
@@ -399,6 +405,7 @@ export const {
   setErrorMessage,
   clearRequirements,
   setNewQuestion,
+  setDisableReq,
   setSelectedQstnrName
 } = QstnrQuestionSlice.actions;
 
