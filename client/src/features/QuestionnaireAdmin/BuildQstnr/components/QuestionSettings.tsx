@@ -24,6 +24,7 @@ import {
   setSubControl,
   updateQuestion,
   clearRequirements,
+  setDisableReq
 } from "../../../../redux/qstnrQuestion";
 import store, { RootState, useAppSelector } from "../../../../redux/store";
 import React from "react";
@@ -53,6 +54,7 @@ const QuestionSettings = () => {
   
   // Initialize and clear values
   useEffect(() => {
+    dispatch(setDisableReq(false));
     // Clear all requirements on component mount
     setSelectedRequirement("");
     setSelectedSubRequirement("");
@@ -243,7 +245,7 @@ const QuestionSettings = () => {
             <SelectDropdown
               title="Requirement"
               placeholder="Select Requirement"
-              disabled={!selectedQuestion && (store.getState().qstnrQuestion.disableReq)}
+              disabled={!selectedQuestion && !(store.getState().qstnrQuestion.disableReq)}
               value={selectedRequirement}
               onChange={handleRequirementChange}
               options={reqConfig.map((req) => ({

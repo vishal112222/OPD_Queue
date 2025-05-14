@@ -275,7 +275,7 @@ const useBuildQstnr = () => {
     console.log("This is the question",selectedQuestion)
     dispatch(questionTypeValue(questionType));
     dispatch(setNewQuestion(true));
-    dispatch(setDisableReq(false));
+    dispatch(setDisableReq(true));
     setAnchorEl(null);
   };
 
@@ -401,7 +401,6 @@ const addQuestionInList = async () => {
           axiosInstance,
         })
       );
-      dispatch(clearQuestions());
       dispatch(
         fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance })
       );
