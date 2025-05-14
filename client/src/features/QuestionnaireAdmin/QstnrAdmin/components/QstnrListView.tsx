@@ -10,6 +10,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { clearQstnr, getQstnrThunk, setQstnrPhase } from "../../../../redux/defineQstnrSlice";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
+import { setSelectedQstnrName } from "../../../../redux/qstnrQuestion";
 const QstnrListView = () => {
   const {
     qstnrList,
@@ -132,13 +133,14 @@ const QstnrListView = () => {
     {
       key: "actions",
       header: "Actions",
-      render: (_: unknown, row: {id:string, phase:string}) => (
+      render: (_: unknown, row: {id:string, phase:string, title:string}) => (
         
         <>
           <Edit
             onClick={(e) => {
               e.stopPropagation();
               handleEdit(row.id);
+              dispatch(setSelectedQstnrName(row.title));
               dispatch(setQstnrPhase(row.phase));
             }}
             style={{ cursor: "pointer", marginRight: 8 }}

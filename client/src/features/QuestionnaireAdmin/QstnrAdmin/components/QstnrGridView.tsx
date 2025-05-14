@@ -4,69 +4,16 @@ import {
   CardContent,
   Typography,
   IconButton,
-  Switch,
   CardActions,
   Box,
 } from "@mui/material";
 import { MoreVert as MoreVertIcon } from "@mui/icons-material";
 import styles from "../QstnrAdmin.module.css";
+import { useQstnrAdmin } from "../useQstnrAdmin";
+
 const QstnrGridView = () => {
-  const rows = [
-    {
-      name: "eComm Questionnaire",
-      icon: "🛒",
-      compliance: "PCI DSS V4",
-      datePublished: "10 Jan 2024",
-      lastUpdated: "10 Jan 2024",
-      status: "Draft",
-      version: "v1",
-    },
-    {
-      name: "Energy Questionnaire",
-      icon: "⚡",
-      compliance: "PCI DSS V4",
-      datePublished: "06 Oct 2024",
-      lastUpdated: "06 Oct 2024",
-      status: "Active",
-      version: "v1",
-    },
-    {
-      name: "Financial Questionnaire",
-      icon: "🏦",
-      compliance: "PCI DSS V4",
-      datePublished: "10 Jan 2024",
-      lastUpdated: "10 Jan 2024",
-      status: "Active",
-      version: "v1",
-    },
-    {
-      name: "Transport Questionnaire",
-      icon: "🚗",
-      compliance: "PCI DSS V4",
-      datePublished: "10 Jan 2024",
-      lastUpdated: "10 Jan 2024",
-      status: "Active",
-      version: "v1",
-    },
-    {
-      name: "Medical Questionnaire",
-      icon: "🏥",
-      compliance: "HIPAA",
-      datePublished: "15 Feb 2024",
-      lastUpdated: "20 Feb 2024",
-      status: "Active",
-      version: "v1",
-    },
-    {
-      name: "Education Questionnaire",
-      icon: "🎓",
-      compliance: "FERPA",
-      datePublished: "05 Mar 2024",
-      lastUpdated: "10 Mar 2024",
-      status: "Draft",
-      version: "v2",
-    },
-  ];
+  const { qstnrList }: { qstnrList: { title: string; icon: string; complianceType: string; createDtTime: string; updateDtTime: string; status: string }[] } = useQstnrAdmin();
+  const rows = qstnrList;
 
   return (
     <Grid container spacing={2} sx={{ mt: 2 }}>
@@ -80,26 +27,36 @@ const QstnrGridView = () => {
                   variant="h6"
                   sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}
                 >
-                  {row.name}
+                  {row.title}
                 </Typography>
               </Box>
-              <Typography
-                variant="body2"
-                className={styles.qstnrCardComplianceTitle}
-              >
-                {row.compliance}
+              <Box className={styles.qstnDetails}>
+              <Typography variant="body2" sx={{ mt: 2}}>
+                Compliance 
               </Typography>
-              <Typography variant="body2" sx={{ mt: 2 }}>
-                Published: {row.datePublished}
+              <Typography variant="body2" sx={{ mt: 2, color:"#008BE8" }}>
+                {row.complianceType}
+              </Typography>
+              </Box>
+              <Box className={styles.qstnDetails}>
+              <Typography variant="body2">
+                Last modified
               </Typography>
               <Typography variant="body2">
-                Last modified: {row.lastUpdated}
+                {new Date(row.updateDtTime).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
               </Typography>
+                </Box>
             </CardContent>
             <CardActions
-              sx={{ display: "flex", justifyContent: "space-between" }}
+              sx={{ display: "flex", justifyContent: "flex-end" }}
             >
-              <Switch checked={row.status === "Active"} />
+             <Box>
+              {row.status}
+             </Box>
               <IconButton>
                 <MoreVertIcon />
               </IconButton>

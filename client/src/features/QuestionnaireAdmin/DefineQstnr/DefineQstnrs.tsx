@@ -18,6 +18,7 @@ import { getLookup } from "../../../api/lookup";
 import { useDispatch } from "react-redux";
 import { setQstnrPhase } from "../../../redux/defineQstnrSlice";
 import { AppDispatch } from "../../../redux/store";
+import { setSelectedQstnrName } from "../../../redux/qstnrQuestion";
 
 const DefineQstr = ({
   open,
@@ -161,11 +162,13 @@ const DefineQstr = ({
           onClick={async () => {
             try {
               await onCreate(setSnackbarMessage, setSnackbarOpen);
+              dispatch(setQstnrPhase(filters.phase));
+            dispatch(setSelectedQstnrName(title));
+            console.log("This is the title of the questionnaire", title);   
             } catch {
               setSnackbarMessage("Failed to create questionnaire.");
               setSnackbarOpen(true);
-              dispatch(setQstnrPhase(filters.phase));
-            }
+                  }
           }}
         >
           Create

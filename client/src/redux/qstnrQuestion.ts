@@ -101,6 +101,7 @@ interface UpdateQuestionPayload {
 interface BuildQstnrState {
   questions: Question[];
   type?: string;
+  selectedQuestionnaire?:string;
   selectedQuestion: Question | null;
   selectedOperator?: string;
   selectedNextQuestion?: string;
@@ -115,6 +116,8 @@ interface BuildQstnrState {
   selectedSubReq?:string;
   selectedSubControl?:string;
   ErrorMessage?:string;
+  newQuestion?:boolean;
+  disableReq?:boolean;
 }
 
 interface DuplicateQstnParams {
@@ -132,6 +135,7 @@ interface DeleteQstnParams {
 const initialState: BuildQstnrState = {
   questions: [],
   type: "",
+  selectedQuestionnaire: "",
   selectedQuestion: null,
   selectedOperator: "", 
   selectedNextQuestion: "",
@@ -176,9 +180,6 @@ export const createQuestionThunk = createAsyncThunk(
         subControl: state.qstnrQuestion.selectedSubControl,
       }
       const createdQuestion: Question = await createQstn(qstnrId, newData, axiosInstance); 
-      thunkAPI.dispatch(setReq(""));
-      thunkAPI.dispatch(setSubReq(""));
-      thunkAPI.dispatch(setSubControl(""));
       return createdQuestion;
     } catch (error) {
       console.error("Failed to create question:", error);
@@ -241,7 +242,6 @@ const QstnrQuestionSlice = createSlice({
       state.ErrorMessage = action.payload
     },
     addQuestion: (state, action: PayloadAction<Question>) => {
-      // Check if question with same _id already exists
       if (action.payload._id && state.questions.some(q => q._id === action.payload._id)) {
         return;
       }
@@ -276,6 +276,9 @@ const QstnrQuestionSlice = createSlice({
     setSelectedValues: (state, action: PayloadAction<Choice[]>) => {
       state.selectedValues = action.payload;
     },
+    setSelectedQstnrName: (state, action: PayloadAction<string>) => {
+      state.selectedQuestionnaire = action.payload;
+    },
     selectQuestion: (state, action: PayloadAction<string | null>) => {
       state.selectedQuestion = action.payload
         ? state.questions.find((q) => q._id === action.payload) || null
@@ -283,6 +286,9 @@ const QstnrQuestionSlice = createSlice({
     },
     clearSelectedQuestion: (state) => {
       state.selectedQuestion = null;
+      state.selectedReq = "";
+      state.selectedSubReq = "";
+      state.selectedSubControl = "";
     },
     questionTypeValue: (state, action: PayloadAction<string>) => {
       state.type = action.payload;
@@ -307,6 +313,20 @@ const QstnrQuestionSlice = createSlice({
       state.questions = [];
       state.type = "";
       state.selectedQuestion = null;
+      state.selectedReq = "";
+      state.selectedSubReq = "";
+      state.selectedSubControl = "";
+    },
+    clearRequirements: (state) => {
+      state.selectedReq = "";
+      state.selectedSubReq = "";
+      state.selectedSubControl = "";
+    },
+    setNewQuestion: (state, action: PayloadAction<boolean>) => {
+      state.newQuestion = action.payload;
+    },
+    setDisableReq: (state, action: PayloadAction<boolean>) => { 
+      state.disableReq = action.payload;
     },
     setPublishedStatus: (state, action: PayloadAction<boolean>) => {
       state.isPublished = action.payload;
@@ -382,7 +402,11 @@ export const {
   setReq,
   setSubReq,
   setSubControl,
-  setErrorMessage
+  setErrorMessage,
+  clearRequirements,
+  setNewQuestion,
+  setDisableReq,
+  setSelectedQstnrName
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;
