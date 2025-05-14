@@ -20,9 +20,10 @@ import reqConfig from "../../../AuditProjectFlow/phases/Assessment/configFiles/r
 import { useDispatch } from "react-redux";
 import {
   setReq,
-  setSubControl,
   setSubReq,
+  setSubControl,
   updateQuestion,
+  clearRequirements,
 } from "../../../../redux/qstnrQuestion";
 import store, { RootState, useAppSelector } from "../../../../redux/store";
 import React from "react";
@@ -37,36 +38,61 @@ const QuestionSettings = () => {
     setIsLogicOpen,
     handleMultipleSelectionChange,
   } = useBuildQstnr();
-
+  
   const dispatch = useDispatch();
-  const {phase} = useAppSelector((state:RootState)=>state.defineQstnr)
+  const { phase } = useAppSelector((state: RootState) => state.defineQstnr);
+  const { selectedReq, selectedSubReq, selectedSubControl } = useAppSelector((state: RootState) => state.qstnrQuestion);
+  
+  // Using Redux state values instead of local state
   const [selectedRequirement, setSelectedRequirement] = useState("");
   const [selectedSubRequirement, setSelectedSubRequirement] = useState("");
   const [selectedControl, setSelectedControl] = useState("");
-
-  const [availableSubRequirements, setAvailableSubRequirements] = useState<
-    { id: number; title: string; controls: { id: number; title: string }[] }[]
-  >([]);
-
-  const [availableControls, setAvailableControls] = useState<
-    { id: number; title: string }[]
-  >([]);
-
+  
+  const [availableSubRequirements, setAvailableSubRequirements] = useState<{ id: number; title: string; controls: { id: number; title: string }[] }[]>([]);
+  const [availableControls, setAvailableControls] = useState<{ id: number; title: string }[]>([]);
+  
+  // Initialize and clear values
+  useEffect(() => {
+    // Clear all requirements on component mount
+    setSelectedRequirement("");
+    setSelectedSubRequirement("");
+    setSelectedControl("");
+    dispatch(clearRequirements());
+  }, []);
+  
+  // Sync between selected question and Redux state
   useEffect(() => {
     if (selectedQuestion) {
-      setSelectedRequirement(selectedQuestion.requirements || "");
-      dispatch(setReq(selectedQuestion.requirements || ""));
-      setSelectedSubRequirement(selectedQuestion.subRequirements || "");
-      dispatch(setSubReq(selectedQuestion.subRequirements || ""));
-      setSelectedControl(selectedQuestion.subControl || "");
-      dispatch(setSubControl(selectedQuestion.subControl || ""));
+      const reqValue = selectedQuestion.requirements || "";
+      const subReqValue = selectedQuestion.subRequirements || "";
+      const controlValue = selectedQuestion.subControl || "";
+      
+      // Update local state
+      setSelectedRequirement(reqValue);
+      setSelectedSubRequirement(subReqValue);
+      setSelectedControl(controlValue);
+      
+      // Update Redux state
+      dispatch(setReq(reqValue));
+      dispatch(setSubReq(subReqValue));
+      dispatch(setSubControl(controlValue));
     } else {
+      // Clear values when no question is selected
       setSelectedRequirement("");
       setSelectedSubRequirement("");
       setSelectedControl("");
+      dispatch(clearRequirements());
     }
-  }, [selectedQuestion]);
-
+  }, [selectedQuestion, dispatch]);
+  
+  // Sync from Redux to local state
+  useEffect(() => {
+    setSelectedRequirement(selectedReq || "");
+    setSelectedSubRequirement(selectedSubReq || "");
+    setSelectedControl(selectedSubControl || "");
+  }, [selectedReq, selectedSubReq, selectedSubControl]);
+  
+  // Update available sub-requirements when requirement changes
   useEffect(() => {
     if (selectedRequirement) {
       const requirement = reqConfig.find(
@@ -74,7 +100,6 @@ const QuestionSettings = () => {
       );
       if (requirement) {
         setAvailableSubRequirements(requirement.subReq);
-
         if (
           !requirement.subReq.some(
             (sub) => sub.title === selectedSubRequirement
@@ -82,6 +107,8 @@ const QuestionSettings = () => {
         ) {
           setSelectedSubRequirement("");
           setSelectedControl("");
+          dispatch(setSubReq(""));
+          dispatch(setSubControl(""));
           setAvailableControls([]);
         } else {
           const subReq = requirement.subReq.find(
@@ -96,10 +123,13 @@ const QuestionSettings = () => {
       setAvailableSubRequirements([]);
       setSelectedSubRequirement("");
       setSelectedControl("");
+      dispatch(setSubReq(""));
+      dispatch(setSubControl(""));
       setAvailableControls([]);
     }
-  }, [selectedRequirement, selectedSubRequirement]);
-
+  }, [selectedRequirement, selectedSubRequirement, dispatch]);
+  
+  // Update available controls when sub-requirement changes
   useEffect(() => {
     if (selectedRequirement && selectedSubRequirement) {
       const requirement = reqConfig.find(
@@ -111,27 +141,27 @@ const QuestionSettings = () => {
         );
         if (subReq) {
           setAvailableControls(subReq.controls);
-
           if (
             !subReq.controls.some(
               (control) => control.title === selectedControl
             )
           ) {
             setSelectedControl("");
+            dispatch(setSubControl(""));
           }
         }
       }
     } else {
       setAvailableControls([]);
       setSelectedControl("");
+      dispatch(setSubControl(""));
     }
-  }, [selectedRequirement, selectedSubRequirement, selectedControl]);
-
+  }, [selectedRequirement, selectedSubRequirement, selectedControl, dispatch]);
+  
   const handleRequirementChange = (event: { target: { value: string; }; }) => {
     const value = event.target.value;
     setSelectedRequirement(value);
     dispatch(setReq(value));
-
     if (selectedQuestion && selectedQuestion._id) {
       dispatch(
         updateQuestion({
@@ -141,12 +171,11 @@ const QuestionSettings = () => {
       );
     }
   };
-
+  
   const handleSubRequirementChange = (event: { target: { value: string; }; }) => {
     const value = event.target.value;
     setSelectedSubRequirement(value);
     dispatch(setSubReq(value));
-
     if (selectedQuestion && selectedQuestion._id) {
       dispatch(
         updateQuestion({
@@ -156,7 +185,7 @@ const QuestionSettings = () => {
       );
     }
   };
-
+  
   const handleControlChange = (event: { target: { value: string; }; }) => {
     const value = event.target.value;
     setSelectedControl(value);
@@ -201,7 +230,6 @@ const QuestionSettings = () => {
           >
             + Add an Image or Video
           </Button>
-
           {(phase === "Assessment") && 
           <React.Fragment>
             <Divider sx={{ mb: 2 }} />
@@ -215,7 +243,8 @@ const QuestionSettings = () => {
             <SelectDropdown
               title="Requirement"
               placeholder="Select Requirement"
-              value={store.getState().qstnrQuestion.selectedReq || ""}
+              disabled={!selectedQuestion && !(store.getState().qstnrQuestion.newQuestion)}
+              value={selectedRequirement}
               onChange={handleRequirementChange}
               options={reqConfig.map((req) => ({
                 label: req.reqName,
@@ -228,7 +257,7 @@ const QuestionSettings = () => {
               title="Sub-Requirement"
               placeholder="Select Sub-Requirement"
               disabled={!selectedRequirement}
-              value={store.getState().qstnrQuestion.selectedSubReq || ""}
+              value={selectedSubRequirement}
               onChange={handleSubRequirementChange}
               options={availableSubRequirements.map((subReq) => ({
                 label: subReq.title,
@@ -241,7 +270,7 @@ const QuestionSettings = () => {
               title="Control"
               placeholder="Select Control"
               disabled={!selectedSubRequirement}
-              value={store.getState().qstnrQuestion.selectedSubControl || ""}
+              value={selectedControl}
               onChange={handleControlChange}
               options={availableControls.map((control) => ({
                 label: control.title,

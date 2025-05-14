@@ -12,6 +12,7 @@ import {
   createQuestionThunk,
   Choice,
   setErrorMessage,
+  setNewQuestion,
 } from "../../../redux/qstnrQuestion";
 import store, { AppDispatch, RootState } from "../../../redux/store";
 import {
@@ -270,6 +271,7 @@ const useBuildQstnr = () => {
 
   const addMenuValue = (questionType: string) => {
     dispatch(questionTypeValue(questionType));
+    dispatch(setNewQuestion(true));
     dispatch(clearSelectedQuestion());
     console.log(`Added question type: ${questionType}`);
     setAnchorEl(null);
@@ -348,16 +350,12 @@ const resetForm = () => {
 
 // Main function to add question in list
 const addQuestionInList = async () => {
-  // Validate requirements only if in Assessment phase
   if (phase === "Assessment") {
     const isRequirementsValid = validatePCIDSSMapping();
     if (!isRequirementsValid) return;
   }
-  
-  // Validate and add question
   const isQuestionAdded = await validateAndAddQuestion();
-  
-  // Reset form if question was added successfully
+  dispatch(setNewQuestion(false));
   if (isQuestionAdded) {
     resetForm();
   }
@@ -727,8 +725,6 @@ const addQuestionInList = async () => {
           })
         );
         console.log("Question duplicated successfully");
-
-        // Optional: Refresh questions
         dispatch(clearQuestions());
         dispatch(
           fetchQstnrQuestionsThunk({
@@ -747,6 +743,7 @@ const addQuestionInList = async () => {
       console.error("No question selected for update.");
       return;
     }
+    dispatch(setNewQuestion(false));
 
     const newQuestion: Question = {
       ...selectedQuestion,
@@ -771,7 +768,6 @@ const addQuestionInList = async () => {
         })
       );
 
-      dispatch(clearQuestions());
       dispatch(
         fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance })
       );

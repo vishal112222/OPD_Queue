@@ -115,6 +115,7 @@ interface BuildQstnrState {
   selectedSubReq?:string;
   selectedSubControl?:string;
   ErrorMessage?:string;
+  newQuestion?:boolean;
 }
 
 interface DuplicateQstnParams {
@@ -176,9 +177,6 @@ export const createQuestionThunk = createAsyncThunk(
         subControl: state.qstnrQuestion.selectedSubControl,
       }
       const createdQuestion: Question = await createQstn(qstnrId, newData, axiosInstance); 
-      thunkAPI.dispatch(setReq(""));
-      thunkAPI.dispatch(setSubReq(""));
-      thunkAPI.dispatch(setSubControl(""));
       return createdQuestion;
     } catch (error) {
       console.error("Failed to create question:", error);
@@ -307,6 +305,17 @@ const QstnrQuestionSlice = createSlice({
       state.questions = [];
       state.type = "";
       state.selectedQuestion = null;
+      state.selectedReq = "";
+      state.selectedSubReq = "";
+      state.selectedSubControl = "";
+    },
+    clearRequirements: (state) => {
+      state.selectedReq = "";
+      state.selectedSubReq = "";
+      state.selectedSubControl = "";
+    },
+    setNewQuestion: (state, action: PayloadAction<boolean>) => {
+      state.newQuestion = action.payload;
     },
     setPublishedStatus: (state, action: PayloadAction<boolean>) => {
       state.isPublished = action.payload;
@@ -382,7 +391,9 @@ export const {
   setReq,
   setSubReq,
   setSubControl,
-  setErrorMessage
+  setErrorMessage,
+  clearRequirements,
+  setNewQuestion
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;
