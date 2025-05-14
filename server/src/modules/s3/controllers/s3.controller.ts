@@ -9,18 +9,19 @@ import { S3DTO } from "../dtos/s3.dto";
 export class S3Controller {
   constructor(private readonly s3Service: S3Service) {}
 
-  @Permissions("S3")
+  @Permissions("S3-Upload")
   @Get("upload-url")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getUploadSignedUrl(
     @Query("fileName") fileName: string,
     @Query("fileType") fileType: string,
+    @Query("projectId") projectId: string,
   ) {
-    const signedUrl = await this.s3Service.getSignedUploadUrl(fileName, fileType);
-    return { signedUrl };
+    return await this.s3Service.getSignedUploadUrl(fileName, fileType,projectId);
+    
   }
 
-  @Permissions("S3")
+  @Permissions("S3-Upload")
   @Post("complete-upload")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async saveUploadedFileMeta(@Body() body: S3DTO) {
@@ -28,12 +29,12 @@ export class S3Controller {
     return { message: "Upload metadata saved successfully" };
   }
 
-  @Permissions("S3")
+  @Permissions("S3-Upload")
   @Get("download-url")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async getDownloadSignedUrl(@Query("fileName") fileName: string) {
-  const signedUrl = await this.s3Service.getSignedDownloadUrl(fileName);
-  return { signedUrl };
+  async getDownloadSignedUrl(@Query("fileName") fileName: string,@Query("projectId") projectId: string) {
+    console.log("Hello world")
+  return  await this.s3Service.getSignedDownloadUrl(fileName,projectId);
 }
 
 }

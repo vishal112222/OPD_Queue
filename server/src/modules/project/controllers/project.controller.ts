@@ -10,6 +10,7 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 import { AuditEntity } from "../dtos/auditEntity.dto";
+import { cdeDocument } from "../dtos/cdeDocx";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -138,5 +139,13 @@ export class ProjectController {
     @Body() aepocData: AuditEntity
   ) {
     return await this.projectService.scopingOnboardAEPOC(projectId, aepocData)
+  }
+
+  @Permissions("S3-Upload")
+  @Post("dce-docs/:projectId")
+  async updateDceDocs(@Param("projectId") projectId: string,
+  @Body() dceData: cdeDocument)
+  {
+    return await this.projectService.updateDceDocx(projectId, dceData);
   }
 }
