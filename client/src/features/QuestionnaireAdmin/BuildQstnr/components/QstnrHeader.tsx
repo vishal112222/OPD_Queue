@@ -4,14 +4,13 @@ import PlayCircleFilledIcon from "@mui/icons-material/PlayCircleFilled";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import styles from "../BuildQstnr.module.css";
 import { Box, ButtonGroup } from "@mui/material";
-import { Translate, ContentCopy, Delete } from "@mui/icons-material";
+import { ContentCopy, Delete } from "@mui/icons-material";
 import DefineQstnForQstnr from "./DefineQstnForQstnr";
 import useBuildQstnr from "../useBuildQstnr";
 import { useNavigate } from "react-router-dom";
 import QstnrActionModal from "../../QstnrAdmin/components/QstnrActionModal";
 import { useState } from "react";
 import {
-  clearQuestions,
   fetchQstnrQuestionsThunk,
   setPublishedStatus,
 } from "../../../../redux/qstnrQuestion";
@@ -53,7 +52,7 @@ const QstnrHeader = () => {
       }
       setModalOpen(false);
       setSnackbarOpen(true);
-      dispatch(clearQuestions());
+      // dispatch(clearQuestions());
       dispatch(
         fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance })
       );
@@ -97,13 +96,6 @@ const QstnrHeader = () => {
 
       <Box className={styles.buttonContainer}>
         <ButtonGroup className={styles.buttonGroup}>
-          <PrimaryButton
-            className={styles.StyleButtonGroup}
-            startIcon={<Translate />}
-            onClick={() => {}}
-          >
-            Translate
-          </PrimaryButton>
           <PrimaryButton
             className={styles.StyleButtonGroup}
             startIcon={<ContentCopy />}
