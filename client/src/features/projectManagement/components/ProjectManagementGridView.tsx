@@ -93,7 +93,11 @@ const ProjectManagementGridView = () => {
               <Box className={styles.data}>
                 <Typography variant="body2">
                   Last Updated:{" "}
-                  {new Date(project.updateDtTime).toLocaleDateString()}
+                  {new Date(project.updateDtTime).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
                 </Typography>
               </Box>
             </div>
