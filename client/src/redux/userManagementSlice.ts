@@ -205,7 +205,7 @@ export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
                 matchesOnboarded = userCreatedTime >= filterDate;
             }
         }
-        
+        console.log("This is the matchesOnboarded from users", matchesOnboarded);
         return matchesSearch && matchesRoles && matchesStatus && matchesOnboarded;
     });
     
