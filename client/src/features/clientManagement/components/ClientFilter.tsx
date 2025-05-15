@@ -11,6 +11,9 @@ import {
   setClientStatusFilter,
   resetFilters,
   setViewMode,
+  setOnboardingFilter,
+  setIndustryFilter,
+  setIndustrySizeFilter,
 } from "../../../redux/clientManagementSlice";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import { useDispatch } from "react-redux";
@@ -18,28 +21,65 @@ import ListIcon from "@mui/icons-material/List";
 import AppsIcon from "@mui/icons-material/Apps";
 import { useEffect, useState } from "react";
 import useAxios from "../../../api/useAxios";
-import { AxiosInstance } from "axios";
 import { getLookup } from "../../../api/lookup";
+
+const calculateDateRanges = () => {
+  const now = new Date();
+  return {
+    lastWeek: new Date(now.setDate(now.getDate() - 7)).toISOString(),
+    lastMonth: new Date(now.setMonth(now.getMonth() - 1)).toISOString(),
+    lastSixMonths: new Date(now.setMonth(now.getMonth() - 6)).toISOString(),
+  };
+};
 
 const ClientFilter = () => {
   const dispatch = useDispatch();
   const axiosInstance = useAxios()
-  const { status } = useSelector((state: RootState) => state.clientManagement);
+  const { industry, industrySize, status } = useSelector((state: RootState) => state.clientManagement);
   const viewMode = useSelector(
     (state: RootState) => state.clientManagement.viewMode
   );
+  const [selectedTimeline, setSelectedTimeline] = useState<string>("");
+  const dateRanges = calculateDateRanges();
+
+  const handleOngoingClientsChange = (value: string) => {
+    setSelectedTimeline(value); 
+    let dateValue = ""; 
+
+    if (value === "Last week") {
+      dateValue = dateRanges.lastWeek;
+    } else if (value === "Last month") {
+      dateValue = dateRanges.lastMonth;
+    } else if (value === "Last 6 months") {
+      dateValue = dateRanges.lastSixMonths;
+    }
+
+    dispatch(setOnboardingFilter(dateValue));
+  };
+
+  const [industryOptions, setIndustryOptions] = useState<string[]>([])
+  const [industrySizeOptions, setIndustrySizeOptions] = useState<string[]>([])
   const [statusOptions, setStatusOptions] = useState<string[]>([])
-  
-        const fetchStatus = async (axiosInstance: AxiosInstance) => {
-          try {
-            const formattedOptions = await getLookup("Status", axiosInstance);
-            setStatusOptions(formattedOptions);
-          } catch (error) {
-            console.log("Error fetching options", error);
-          }
-        };
+  const [timelineOptions, setTimelineOptions] = useState<string[]>([]);
+
     useEffect(() => {
-      fetchStatus(axiosInstance);
+      async function fetchData() {
+        try {
+          const categories = ["Industry", "Size", "Date", "Status"];
+  
+          const responses = await Promise.all(
+            categories.map((category) => getLookup(category, axiosInstance))
+          );
+  
+          setIndustryOptions(responses[0]);
+          setIndustrySizeOptions(responses[1]);
+          setTimelineOptions(responses[2]);
+          setStatusOptions(responses[3]);
+        } catch (error) {
+          console.error("Error fetching lookup data:", error);
+        }
+      }
+      fetchData();
     }, []);
 
   return (
@@ -51,6 +91,27 @@ const ClientFilter = () => {
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
         {/* Status Filter */}
         <SelectDropdown
+          value={industry}
+          onChange={(e) => dispatch(setIndustryFilter(e.target.value))}
+          options={industryOptions}
+          title="Industry"
+          isMultiple={false}
+        />
+        <SelectDropdown
+          value={industrySize}
+          onChange={(e) => dispatch(setIndustrySizeFilter(e.target.value))}
+          options={industrySizeOptions}
+          title="Industry Size"
+          isMultiple={false}
+        />
+        <SelectDropdown
+          value={selectedTimeline}
+          onChange={(e) => handleOngoingClientsChange(e.target.value)}
+          options={timelineOptions}
+          title="Onboarding date"
+          isMultiple={false}
+        />
+        <SelectDropdown
           value={status}
           onChange={(e) => dispatch(setClientStatusFilter(e.target.value))}
           options={statusOptions}
@@ -58,10 +119,13 @@ const ClientFilter = () => {
           isMultiple={false}
         />
 
-        {/* Clear Filters Button */}
         <Button
           variant="outlined"
-          onClick={() => dispatch(resetFilters())}
+          onClick={() => 
+            {
+              dispatch(resetFilters());
+              setSelectedTimeline("");
+            }}
           sx={{
             border: "none",
             fontSize: "13px",

@@ -35,7 +35,10 @@ interface PaginatedClientResponse{
 
 interface ClientFilter {
   search: string;
-  status: string;
+  industry:string;
+  industrySize:string;
+  onboarding:string;
+  status: string;  
   currentPage: number;
   rowsPerPage: number;
   totalPages:number;
@@ -50,6 +53,9 @@ interface ClientFilter {
 
 const initialState: ClientFilter = {
   search: "",
+  industry:"",
+  industrySize:"",
+  onboarding:"",
   status: "",
   currentPage: 1,
   rowsPerPage: 5,
@@ -94,11 +100,22 @@ const clientManagementSlice = createSlice({
       state.search = action.payload;
       state.currentPage = 1;
     },
+    setIndustryFilter:(state, action: PayloadAction<string>) => {
+      state.industry = action.payload;
+      state.currentPage = 1;
+    },
+    setIndustrySizeFilter:(state, action: PayloadAction<string>) => {
+      state.industrySize = action.payload;
+      state.currentPage = 1;
+    },
+    setOnboardingFilter:(state, action: PayloadAction<string>) => {
+      state.onboarding = action.payload;
+      state.currentPage = 1;
+    },
     setClientStatusFilter: (state, action: PayloadAction<string>) => {
       state.status = action.payload;
       state.currentPage = 1;
     },
-
     setCurrentPage: (state, action: PayloadAction<number>) => {
       state.currentPage = action.payload;
     },
@@ -110,6 +127,9 @@ const clientManagementSlice = createSlice({
     },
     resetFilters: (state) => {
       state.search = "";
+      state.industry="";
+      state.industrySize="";
+      state.onboarding="";
       state.status = "";
       state.currentPage = 1;
     },
@@ -164,19 +184,34 @@ const clientManagementSlice = createSlice({
 export const selectFilteredClients = (state: {
   clientManagement: ClientFilter;
 }) => {
-  const { search, status, clients } = state.clientManagement;
+  const { search, industry, industrySize, onboarding, status, clients } = state.clientManagement;
 
-  return clients.filter((client) => {
-    return (
-      client.clientName.toLowerCase().includes(search.toLowerCase()) &&
-      (status ? client.status === status : true)
-    );
+  const filteredClients =  clients.filter((client) => {
+    const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = (status ? client.status === status : true);
+    const matchesIndustry = (industry ? client.industry === industry : true);
+    const matchesIndustrySize = (industrySize ? client.entitySize === industrySize : true); 
+   
+    const clientUpdated = new Date(client.createDtTime).getTime();
+    let matchesOnboard = true;
+    if (onboarding){
+      const filterDate = new Date(onboarding).getTime();
+      if(!isNaN(filterDate)){
+        matchesOnboard = clientUpdated >= filterDate;
+      }
+    }
+    return matchesSearch && matchesStatus && matchesIndustry && matchesIndustrySize && matchesOnboard
   });
+
+  return filteredClients;
 };
 
 export const {
   setViewMode,
   setSearchFilter,
+  setIndustryFilter,
+  setIndustrySizeFilter,
+  setOnboardingFilter,
   setClientStatusFilter,
   setCurrentPage,
   setRowsPerPage,

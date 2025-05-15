@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../../redux/store";
+import { AppDispatch, RootState, useAppSelector } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
-import { Client, fetchClients, setCurrentPage } from "../../../redux/clientManagementSlice";
+import { Client, fetchClients, selectFilteredClients, setCurrentPage } from "../../../redux/clientManagementSlice";
 import { openEditClientModal, setClientId } from "../../../redux/AddNewClientSlice";
 import { openDeleteModal, closeDeleteModal } from "../../../redux/DeleteClientModalSlice";
 
@@ -20,8 +20,10 @@ export const useClientManagementTable = () => {
     search, 
     status, 
     loading, 
-    error 
+    error,
   } = useSelector((state: RootState) => state.clientManagement);
+
+  const filteredClientData = useAppSelector(selectFilteredClients);
   
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
@@ -31,14 +33,6 @@ export const useClientManagementTable = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
-
-
-  // Filter clients based on search and status
-  const filteredClientData = clients.filter((client) => {
-    const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = status ? client.status === status : true;
-    return matchesSearch && matchesStatus;
-  });
 
   // Menu handlers for grid view
   const handleMenuOpen = (
