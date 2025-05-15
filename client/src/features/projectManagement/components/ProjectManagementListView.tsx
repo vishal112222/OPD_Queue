@@ -60,7 +60,11 @@ const ProjectManagementListView: React.FC = () => {
       render: (_: number, row: Project) => (
         <div className={styles.name}>
           {row.createDtTime
-            ? row.createDtTime.split("T")[0]
+            ? new Date (row.createDtTime).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
             : ""}
         </div>
       ),
@@ -70,7 +74,11 @@ const ProjectManagementListView: React.FC = () => {
       header: "Last Updated",
       render: (_: number, row: Project) => (
         <div className={styles.name}>
-          {row.updateDtTime ? row.updateDtTime.split("T")[0] : ""}
+          {row.updateDtTime ? new Date (row.updateDtTime).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                }) : ""}
         </div>
       ),
     },

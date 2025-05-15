@@ -140,7 +140,7 @@ const UserManagementGridView = () => {
   return (
     <Grid container spacing={2} className={styles.gridContainer}>
       {filteredUsers.map((user) => (
-        <Grid item xs={12} sm={6} md={3} key={user.id}>
+        <Grid item xs={12} sm={6} md={4} lg={3} key={user.id}>
           <Card className={styles.gridCard}>
             <div className={styles.headerContainer}>
               <div className={styles.contentContainer}>

@@ -53,6 +53,19 @@ const DefineQstr = ({
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const axiosInstance = useAxios()
+
+  const handleAddQstnr = async () => {
+    try {
+      await onCreate(setSnackbarMessage, setSnackbarOpen);
+      dispatch(setQstnrPhase(filters.phase));
+    dispatch(setSelectedQstnrName(title));
+    console.log("This is the title of the questionnaire", title);   
+    } catch {
+      setSnackbarMessage("Failed to create questionnaire.");
+      setSnackbarOpen(true);
+          }
+  }
+
   useEffect(() => {
       async function fetchData() {
         try {
@@ -94,7 +107,7 @@ const DefineQstr = ({
       >
         <CloseIcon />
       </IconButton>
-      <DialogContent dividers sx={{ padding: 5 }}>
+      <DialogContent dividers sx={{ padding: 5 }} onKeyDown={(event)=> {if(event.key ==='Enter'){handleAddQstnr()}}}>
         <Typography variant="subtitle1" gutterBottom>
           1. Questionnaire Name <span style={{ color: "red" }}>*</span>
         </Typography>
@@ -159,17 +172,8 @@ const DefineQstr = ({
         />
         <PrimaryButton
           className={styles.modalCreateQstnrbutton}
-          onClick={async () => {
-            try {
-              await onCreate(setSnackbarMessage, setSnackbarOpen);
-              dispatch(setQstnrPhase(filters.phase));
-            dispatch(setSelectedQstnrName(title));
-            console.log("This is the title of the questionnaire", title);   
-            } catch {
-              setSnackbarMessage("Failed to create questionnaire.");
-              setSnackbarOpen(true);
-                  }
-          }}
+          type="submit"
+          onClick={handleAddQstnr}
         >
           Create
         </PrimaryButton>
