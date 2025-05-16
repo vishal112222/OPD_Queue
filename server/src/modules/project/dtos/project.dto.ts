@@ -4,6 +4,7 @@ import {
     IsOptional,
     IsObject,
     IsArray,
+    IsEmail,
   } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { AuditEntity } from "./auditEntity.dto";
@@ -93,23 +94,32 @@ import { cdeDocument } from "./cdeDocx";
 
   @IsArray()
   @IsOptional()
-  device?:device[]
+  device?:device[];
 
   @IsArray()
   @IsOptional()
-  AEStakeholders?:UserDTO[]
+  AEStakeholders?:UserDTO[];
 
   @IsArray()
   @IsOptional()
-  assignedTo?:assignedEntity[]
+  assignedTo?:assignedEntity[];
 
   @IsArray()
   @IsOptional()
-  aeInternalAssessors?:aeInternalAssessor[]
+  aeInternalAssessors?:aeInternalAssessor[];
 
   @IsArray()
   @IsOptional()
-  cdeDocs?:cdeDocument[]
+  cdeDocs?:cdeDocument[];
+
+  @IsEmail()
+  @IsOptional()
+  createdByEmail?:string;
+
+  @IsString()
+  @IsOptional()
+  createdByName?:string;
+
 
   }
   

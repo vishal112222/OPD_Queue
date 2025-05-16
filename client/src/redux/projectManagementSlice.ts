@@ -79,6 +79,8 @@ export interface Project {
     AEStakeholders?:User[];
     assignedTo?:assignedEntity[];
     createDtTime?:string;
+    createdByName?:string;
+    createdByEmail?:string;
     aeInternalAssessors?:aeInternalAssessor[];
     cdeDocs?: cdeDocument[];
 }
