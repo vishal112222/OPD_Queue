@@ -5,10 +5,12 @@ import { Project } from "./projectManagementSlice";
 
 interface ProjectState {
   selectedProject: Project | null;
+  isDetailsOpen: boolean;
 }
 
 const initialState: ProjectState = {
   selectedProject: null,
+  isDetailsOpen:false
   
 };
 
@@ -26,6 +28,9 @@ const projectViewSlice = createSlice({
       if (state.selectedProject) {
         state.selectedProject.currentAuditStage = action.payload;
       }
+    },
+    setIsDetailsOpen:(state,action) => {
+      state.isDetailsOpen = action.payload
     },
     updateSelectedProjectAssessors: (state, action: PayloadAction<Array<{
       name: string;
@@ -48,7 +53,8 @@ export const {
   setSelectedProject,
   clearSelectedProject,
   setCurrentAuditStage,
-  updateSelectedProjectAssessors
+  updateSelectedProjectAssessors,
+  setIsDetailsOpen
 } = projectViewSlice.actions;
 
 export const selectSelectedProject = (state: RootState) =>

@@ -11,7 +11,7 @@
   .mainArea {
     max-height: 90vh;
     flex: 1; 
-    overflow-y: auto; 
+    overflow-y: hidden; 
     padding-inline: 1rem;
     padding-top: 1rem;
 }

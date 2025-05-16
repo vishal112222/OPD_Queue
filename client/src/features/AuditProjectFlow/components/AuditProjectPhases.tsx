@@ -11,7 +11,7 @@ const AuditProjectPhases: React.FC = () => {
       {phases.map((phase, index) => {
         const isSelected = selectedPhase === phase.phaseName;
         const backgroundColor = getStatusColor(phase);
-        const isCompleted = backgroundColor === "#22c55e";
+        const isCompleted = backgroundColor === "#4b5563";
    
         return (
           <React.Fragment key={index}>
@@ -26,11 +26,11 @@ const AuditProjectPhases: React.FC = () => {
                 }`}
                 style={{
                   backgroundColor,
-                  width: isSelected && !isCompleted ? "28px" : "24px",
-                  height: isSelected && !isCompleted ? "28px" : "24px",
+                  width: isSelected && !isCompleted ? "22px" : "22px",
+                  height: isSelected && !isCompleted ? "22px" : "22px",
                 }}
               >
-                {phase.id}
+                {/* {phase.id} */}
               </div>
 
               {/* Phase Title & Subtitle */}
@@ -41,9 +41,6 @@ const AuditProjectPhases: React.FC = () => {
                   }`}
                 >
                   {phase.title}
-                </div>
-                <div className={styles.subtitle}>
-                  {phase.subtitle || "subtitle"}
                 </div>
               </div>
             </div>
