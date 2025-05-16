@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
-import { cdeDocument, fetchProjectsOfLoginUser, getProjects } from "../api/project";
+import { cdeDocument, deleteProjects, fetchProjectsOfLoginUser, getProjects } from "../api/project";
 import { User } from "./userManagementSlice";
 import { NextQuestion } from "./DigitalAvatarSlice";
 
@@ -48,7 +48,6 @@ export interface scopingQSTRNR{
     complianceType?:string;
     status?:string;
     questions?: NextQuestion[];
-
 }
 
 export interface device {
@@ -106,6 +105,8 @@ interface ProjectFilter {
     editingProject: Project | null;
     loading: boolean;
     error: string | null;
+    deleteStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
+    deleteError: string | null;
 }
 
 const initialState: ProjectFilter = {
@@ -123,7 +124,9 @@ const initialState: ProjectFilter = {
     projects: [],
     editingProject: null,
     loading: false,
-    error: null
+    error: null,
+    deleteStatus: 'idle',
+    deleteError: null
 };
 
 // **🔹 Fetch Projects from API**
@@ -141,6 +144,7 @@ export const fetchProjects = createAsyncThunk<PaginatedProjectResponse, {axiosIn
       }
     }
 );
+
 export const fetchProjectById = createAsyncThunk<PaginatedProjectResponse, { axiosInstance: AxiosInstance; userId: string; role: string[]; page?:number; limit?:number }>(
     "projectManagement/fetchProjectById",
     async ({ axiosInstance, userId, role, page, limit }, { rejectWithValue }) => {
@@ -152,6 +156,35 @@ export const fetchProjectById = createAsyncThunk<PaginatedProjectResponse, { axi
                 return rejectWithValue(error.message);
             }
             return rejectWithValue('An unknown error occurred');
+        }
+    }
+);
+
+// **🔹 Delete Project Thunk**
+export const deleteProjectThunk = createAsyncThunk<
+    { message: string, projectId: string },
+    { axiosInstance: AxiosInstance; projectId: string },
+    { rejectValue: string }
+>(
+    "projectManagement/deleteProject",
+    async ({ axiosInstance, projectId }, { rejectWithValue }) => {
+        try {
+            const response = await deleteProjects(axiosInstance, projectId);
+            return { 
+                ...response, 
+                projectId // Include the projectId in the response for the reducer
+            };
+        } catch (error: any) {
+            // Handle specific error messages from the backend
+            if (error.response && error.response.data && error.response.data.message) {
+                return rejectWithValue(error.response.data.message);
+            }
+            
+            // Generic error handling
+            if (error instanceof Error) {
+                return rejectWithValue(error.message);
+            }
+            return rejectWithValue('An unknown error occurred while deleting the project');
         }
     }
 );
@@ -212,12 +245,18 @@ const projectManagementSlice = createSlice({
                 state.projects[index] = action.payload;
             }
         },
+        // This is kept for local UI updates, but async deletion is handled by the thunk
         deleteProject: (state, action: PayloadAction<string>) => {
             state.projects = state.projects.filter((project) => project._id !== action.payload);
         },
+        resetDeleteStatus: (state) => {
+            state.deleteStatus = 'idle';
+            state.deleteError = null;
+        }
     },
     extraReducers: (builder) => {
         builder
+            // Fetch projects cases
             .addCase(fetchProjects.pending, (state) => {
                 state.loading = true;
                 state.error = null;
@@ -234,42 +273,74 @@ const projectManagementSlice = createSlice({
             .addCase(fetchProjects.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload as string;
-            }); 
-            builder
+            })
+            
+            // Fetch project by ID cases
+            .addCase(fetchProjectById.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
             .addCase(fetchProjectById.fulfilled, (state, action) => {
                 state.loading = false;
-               state.projects =Array.isArray(action.payload.projects) ?  action.payload.projects : [ action.payload.projects]; 
-               state.currentPage = action.payload.currentPage;
-               state.totalPages = action.payload.totalPages;
-               state.totalCount = action.payload.totalCount;
+                state.projects = Array.isArray(action.payload.projects) ? action.payload.projects : [action.payload.projects]; 
+                state.currentPage = action.payload.currentPage;
+                state.totalPages = action.payload.totalPages;
+                state.totalCount = action.payload.totalCount;
                 state.error = null;              
             })
             .addCase(fetchProjectById.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload as string;
+            })
+            
+            // Delete project cases
+            .addCase(deleteProjectThunk.pending, (state) => {
+                state.deleteStatus = 'loading';
+                state.deleteError = null;
+            })
+            .addCase(deleteProjectThunk.fulfilled, (state, action) => {
+                state.deleteStatus = 'succeeded';
+                // Remove the deleted project from the state
+                state.projects = state.projects.filter(project => project._id !== action.payload.projectId);
+                // If the deleted project was being edited, clear the editing state
+                if (state.editingProject && state.editingProject._id === action.payload.projectId) {
+                    state.editingProject = null;
+                }
+                // Remove from selected rows as well
+                state.selectedRows = state.selectedRows.filter(id => id !== action.payload.projectId);
+            })
+            .addCase(deleteProjectThunk.rejected, (state, action) => {
+                state.deleteStatus = 'failed';
+                state.deleteError = action.payload || 'Failed to delete project';
             });
     }
 });
 
-export const selectPaginationState = (state: {projectManagement: ProjectFilter}) =>{
-    return{
+export const selectPaginationState = (state: {projectManagement: ProjectFilter}) => {
+    return {
         currentPage: state.projectManagement.currentPage,
         rowsPerPage: state.projectManagement.rowsPerPage,
         totalPages: state.projectManagement.totalPages,
         totalCount: state.projectManagement.totalCount
-    }
-}
+    };
+};
+
+// Select delete operation status
+export const selectDeleteStatus = (state: {projectManagement: ProjectFilter}) => {
+    return {
+        status: state.projectManagement.deleteStatus,
+        error: state.projectManagement.deleteError
+    };
+};
 
 // **🔹 Selector Function to Get Filtered Projects**
 export const selectFilteredProjects = (state: { projectManagement: ProjectFilter }) => {
     const { search, projectStatus, projectStage, ongoingProjects, qsa, projects } = state.projectManagement;
-
     return projects.filter((project) => {
         const matchesSearch = project.projectName.toLowerCase().includes(search.toLowerCase());
         const matchesStatus = projectStatus ? project.status === projectStatus : true;
         const matchesStage = projectStage === "All" || project.currentAuditStage === projectStage;
         const matchesQsa = qsa === "All" || project.assignedTo?.find(entity => entity.role === 'QSA')?.id === qsa;
-
         const projectLastUpdated = new Date(project.updateDtTime).getTime();
         
         let matchesOngoing = true;
@@ -279,12 +350,9 @@ export const selectFilteredProjects = (state: { projectManagement: ProjectFilter
                 matchesOngoing = projectLastUpdated >= filterDate; // Compare timestamps
             }
         }
-
         return matchesSearch && matchesStatus && matchesStage && matchesOngoing && matchesQsa;
     });
 };
-
-
 
 export const { 
     setViewMode,
@@ -300,7 +368,8 @@ export const {
     resetProjectFilters,
     addProject,
     editProject,
-    deleteProject
+    deleteProject,
+    resetDeleteStatus
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;
