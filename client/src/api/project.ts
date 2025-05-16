@@ -83,7 +83,7 @@ export const fetchProjectsOfLoginUser = async (
 
 export const deleteProjects = async (
   axiosInstance: AxiosInstance,
-  projectId: number
+  projectId: string
 ) => {
   try {
     const response = await axiosInstance.delete(

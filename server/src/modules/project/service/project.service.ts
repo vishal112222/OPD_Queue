@@ -149,15 +149,35 @@ export class ProjectService extends BaseService {
 
   @Transactional()
   async deleteProject(id: string): Promise<{ message: string }> {
+    // First, retrieve the project to check its current stage and status
+    const project = await this.projectDao.findById(id);
+    
+    // Check if project exists
+    if (!project) {
+      throw new Error("Project not found");
+    }
+    
+    // Check if project is in Pre-scoping stage and has Draft status
+    if (project.currentAuditStage !== UserStatus.PreScoping) {
+      throw new Error("Project cannot be deleted as it has moved to Scoping phase");
+    }
+    
+    if (project.status !== UserStatus.InActive) {
+      throw new Error("Only projects with Draft status can be deleted");
+    }
+    
+    // If validation passes, mark the project as inactive
     const deleted: ProjectDTO = await this.projectDao.update(id, {
       status: UserStatus.InActive,
     });
-
+    
     if (deleted) {
       return {
         message: "Project deleted successfully.",
       };
     }
+    
+    throw new Error("Failed to delete project");
   }
 
   async allProject(options: QueryOptions): Promise<{

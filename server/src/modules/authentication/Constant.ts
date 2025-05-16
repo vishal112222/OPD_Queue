@@ -9,7 +9,7 @@ export enum UserRole {
   export enum UserStatus {
     YetToStart = "yetToStart",
     Active = "active",
-    InActive = "inActive",
+    InActive = "Inactive",
     InProgress = "In-Progress",
     PreScoping = "preScoping",
     Scoping = "scoping",
