@@ -24,24 +24,52 @@ import {
   setSelectedOptions,
   setSelectedRow,
 } from "../../../../redux/assessmentSlice";
-import { AppDispatch } from "../../../../redux/store";
+import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import useAxios from "../../../../api/useAxios";
+import { fetchRocData } from "../../../../api/rocData";
 
 interface Comment {
   Date: string;
   Comment: string;
 }
 
-interface Control {
+export interface Control {
   id: number;
   title: string;
   deviceName?: string;
 }
 
+// interface ControlItem {
+//   controlNo: string;
+// }
+
+interface SidebarItem {
+  projectId: string;
+  reqNo: string;
+  subReqNo: string;
+  controlNo: string;
+  stakeholder: string;
+  deviceType: string;
+  deviceRef: string;
+  qstnrID: string;
+  qstnrName: string;
+  qstnID: string;
+  qstnDesc: string;
+  response: string;
+  evidences: string[];
+  qstnFinding: string;
+  controlFinding: string;
+}
+
+
 const useAssessment = () => {
   const dispatch = useDispatch<AppDispatch>();
-
+  const selectedProject = useSelector(  
+    (state: RootState) => state.projectView.selectedProject
+  );
+  const [header,setHeader] = useState<SidebarItem[]>([]);
   const sortBy = useSelector(selectSortBy);
   const requirementData = useSelector(selectRequirementData);
   const stakeholderData = useSelector(selectStakeholderData);
@@ -53,6 +81,43 @@ const useAssessment = () => {
   const drawerOpen = useSelector(selectDrawerOpen);
   const phaseType = useSelector(selectPhaseType);
   const [expanded, setExpanded] = useState<string | false>("panel1");
+  const axiosInstance = useAxios();
+
+  const fetchUniqueRocHeader = async () => {
+    const trueKeys = Object.keys(openSubReq)
+    .filter((key) => openSubReq[key])
+    .map(Number);
+
+    const lastTrueKey = trueKeys.length > 0 ? Math.max(...trueKeys) : 1;
+    const reqNumber = Number(selectedReq.split("-")[1]);
+    const subReq = 'Sub-req-'+reqNumber+'.'+lastTrueKey;
+    const controlTitle = selectedControl
+  ? selectedControl.title
+  : `Control-${reqNumber}.${lastTrueKey}.1`;
+      try {
+        const response = await fetchRocData(
+          axiosInstance,
+          selectedProject?._id || "",
+          selectedReq,
+          subReq,
+          controlTitle,
+          sortBy,
+          phaseType
+        );
+        const res = response.data;
+        if (res) {
+          console.log("check data",res)
+          setHeader(res);
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+
+  useEffect(()=>{
+      fetchUniqueRocHeader();
+  },[selectedControl,openSubReq,selectedReq,sortBy,phaseType])
 
   const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
     setExpanded(newExpanded ? panel : false);
@@ -95,7 +160,7 @@ const useAssessment = () => {
     deviceData,
     updateDeviceData: (data: string) => dispatch(setDeviceData(data)),
     selectedReq,
-    setSelectedReq: (id: number) => dispatch(setSelectedReq(id)),
+    setSelectedReq: (id: string) => dispatch(setSelectedReq(id)),
     selectedControl,
     openSubReq,
     handleSubReqToggle,
@@ -114,6 +179,7 @@ const useAssessment = () => {
     handleRowClick,
     expanded,
     handleChange,
+    header,
   };
 };
 

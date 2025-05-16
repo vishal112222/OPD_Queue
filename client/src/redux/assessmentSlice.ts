@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "./store";
+import { Control } from "../features/AuditProjectFlow/phases/Assessment/useAssessmentView";
 
 interface Comment {
   Date: string;
@@ -27,8 +28,8 @@ interface AssessmentState {
   selectedOptions: Record<string, boolean>;
   selectedRow: RowData | null;
   selectedDeviceName: string;
-  selectedReq: number;
-  selectedControl: any | null;
+  selectedReq: string;
+  selectedControl: Control | null;
   openSubReq: Record<string, boolean>;
   sidebarOpen: boolean;
   drawerOpen: boolean;
@@ -48,12 +49,12 @@ const initialState: AssessmentState = {
   selectedOptions: {},
   selectedRow: null,
   selectedDeviceName: "",
-  selectedReq: 1,
+  selectedReq: "Req-1",
   selectedControl: null,
   openSubReq: {},
   sidebarOpen: true,
   drawerOpen: false,
-  phaseType: "",
+  phaseType: "Router",
   expandablePanelHeight: 250,
   isExpandablePanelExpanded: false,
   selectedExpandableButton: "Details"
@@ -97,10 +98,10 @@ const assessmentSlice = createSlice({
       state.selectedRow = { id: action.payload.row, name: action.payload.deviceName };
       state.selectedDeviceName = action.payload.deviceName;
     },
-    setSelectedReq: (state, action: PayloadAction<number>) => {
+    setSelectedReq: (state, action: PayloadAction<string>) => {
       state.selectedReq = action.payload;
     },
-    setSelectedControl: (state, action: PayloadAction<any>) => {
+    setSelectedControl: (state, action: PayloadAction<Control>) => {
       state.selectedControl = action.payload;
     },
     toggleSubReq: (state, action: PayloadAction<string>) => {

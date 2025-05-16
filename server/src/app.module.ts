@@ -13,6 +13,7 @@ import { LookupModule } from "./modules/lookup/lookup.module";
 import { SystemTemplateModule } from "./modules/systemtemplate/systemTemplate.module";
 import { AuditModule } from "./modules/auditask/audit.module";
 import { S3Module } from "./modules/s3/s3.module";
+import { RocDataModule } from "./modules/rocData/rocData.module";
 
 @Module({
   imports: [
@@ -29,7 +30,8 @@ import { S3Module } from "./modules/s3/s3.module";
     LookupModule,
     SystemTemplateModule,
     AuditModule,
-    S3Module
+    S3Module,
+    RocDataModule,
   ],
 })
 export class AppModule {
