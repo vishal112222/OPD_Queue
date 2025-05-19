@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@n
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { RocDataService } from "../service/RocData.service";
-import { RocDataDTO } from "../dtos/RocData.dto";
+import { RocDataDTO } from "../dtos/rocData.dto";
 
 @Controller("roc-data")
 export class RocDataController {

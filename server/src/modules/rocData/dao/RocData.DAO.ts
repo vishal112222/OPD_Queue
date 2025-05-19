@@ -3,7 +3,7 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { TenantDAO } from "src/core/dao/base-tenant.dao"; 
 import { RocData } from "../model/RocData.model";
-import { RocDataDTO } from "../dtos/RocData.dto";
+import { RocDataDTO } from "../dtos/rocData.dto";
 
 @Injectable()
 export class RocDataDAO extends TenantDAO<RocData, RocDataDTO> implements RocDataDAO {

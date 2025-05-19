@@ -6,7 +6,7 @@ import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { ConfigService } from "@nestjs/config";
-import { RocDataDTO } from "../dtos/RocData.dto";
+import { RocDataDTO } from "../dtos/rocData.dto";
 import { TenantContext } from "src/core/contexts/tenant.context";
 import { RocDataDAO } from "../dao/RocData.DAO";
 
