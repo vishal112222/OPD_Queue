@@ -56,6 +56,10 @@ export class RocDataDTO extends BaseDTO {
   @IsNotEmpty()
   response: string;
 
+  @IsString()
+  @IsNotEmpty()
+  primaryAEStakeholder: string;
+
   @IsArray()
   @IsOptional()
   @IsString({ each: true })

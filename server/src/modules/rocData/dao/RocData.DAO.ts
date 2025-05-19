@@ -29,6 +29,7 @@ export class RocDataDAO extends TenantDAO<RocData, RocDataDTO> implements RocDat
     rocDataDTO.qstnID = model.qstnID;
     rocDataDTO.qstnDesc = model.qstnDesc;
     rocDataDTO.response = model.response;
+    rocDataDTO.primaryAEStakeholder = model.primaryAEStakeholder;
 
     if (model.evidences) {
       rocDataDTO.evidences = model.evidences;
@@ -111,6 +112,10 @@ export class RocDataDAO extends TenantDAO<RocData, RocDataDTO> implements RocDat
     
     if (dto.controlFinding) {
       s3Model.controlFinding = dto.controlFinding;
+    }
+
+    if (dto.primaryAEStakeholder) {
+      s3Model.primaryAEStakeholder = dto.primaryAEStakeholder;
     }
     
     return s3Model;

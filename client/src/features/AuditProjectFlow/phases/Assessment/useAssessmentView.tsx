@@ -82,7 +82,7 @@ const useAssessment = () => {
   const phaseType = useSelector(selectPhaseType);
   const [expanded, setExpanded] = useState<string | false>("panel1");
   const axiosInstance = useAxios();
-
+console.log("stakeholderData",requirementData)
   const fetchUniqueRocHeader = async () => {
     const trueKeys = Object.keys(openSubReq)
     .filter((key) => openSubReq[key])

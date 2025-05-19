@@ -59,6 +59,13 @@ export class RocDataService extends BaseService {
         deviceType: phaseType
       };
     }
+
+    if(sortBy === 'AE Internal Assessors')
+    {
+      filter = {
+        ...filter
+      };
+    }
   
     return this.rocDataDao.find(filter);
   }

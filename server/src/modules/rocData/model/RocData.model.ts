@@ -19,7 +19,7 @@ export class RocData extends TenantBaseModel {
   @Prop({ required: true })
   public subReqNo: string;
 
-  @Prop({ required: true })
+  @Prop({ required: true, unique:true })
   public controlNo: string;
 
   @Prop({ required: true })
@@ -51,6 +51,9 @@ export class RocData extends TenantBaseModel {
 
   @Prop({ required: false })
   public qstnFinding?: string;
+
+  @Prop({ required: true, unique:true })
+  public primaryAEStakeholder: string;
 
   @Prop({
     required: false,
