@@ -1,8 +1,3 @@
-// ===============================================
-// 8. NOTIFICATION PROCESSOR
-// ===============================================
-
-// notifications/processors/notification-processor.service.ts
 import { Processor, Process } from '@nestjs/bull';
 import { Job } from 'bull';
 import { LoggerService } from 'src/core/logger';
@@ -15,14 +10,6 @@ import { NotificationService } from '../services/notification.service';
 import { TemplateService } from '../services/template.service';
 import { PreferenceService } from '../services/preference.service';
 import { TenantContext } from 'src/core/contexts/tenant.context';
-// import { OutboxService } from '../../core/outbox/services/outbox.service';
-// import { OutboxMessageDAO } from '../../core/outbox/daos/outbox-message.dao';
-// import { ProcessorStatus } from '../../core/outbox/schemas/outbox-message.schema';
-// import { LoggerService } from '../../core/logger/services/logger.service';
-// import { NotificationService } from '../services/notification.service';
-// import { TemplateService } from '../services/template.service';
-// import { PreferenceService } from '../services/preference.service';
-// import { UserContext } from '../../core/contexts/user.context';
 
 @Processor('notification-processor')
 export class NotificationProcessor {
@@ -60,18 +47,13 @@ export class NotificationProcessor {
       const tenantId = eventData.tenantId;
       const email = eventData.recipientEmailId;
       const subject = eventData.subject;
-      const permissions = eventData.permisisons
 
-      await UserContext.getInstance().run({
-        userId: userId,
-        roles: eventData.roles || [],
-        permissions,
-        isProductAdmin: false
-      }, async () => {
+      await UserContext.getInstance().run(
+       message.userContext
+      , async () => {
         TenantContext.getInstance().run(tenantId, async () => {
           await this.notificationProcess(tenantId, eventType, userId, messageId, processorType, eventData, message, email, subject);
-
-    });
+      });
 
     });
       // Map domain event type to notification type
