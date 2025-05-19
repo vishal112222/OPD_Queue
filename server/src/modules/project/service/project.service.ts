@@ -30,6 +30,7 @@ import { AuditEntity } from "../dtos/auditEntity.dto";
 import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
+import { UserContext } from "src/core/contexts/user.context";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -51,7 +52,9 @@ export class ProjectService extends BaseService {
     projectData.status = UserStatus.YetToStart;
     projectData.currentAuditStage = UserStatus.PreScoping;
     const response = await this.projectDao.create(projectData);
-     const event = new CreateProjectEvent(response.id);
+    const userId = UserContext.getInstance().getUserId();
+    const userEmail = (await this.userService.findUserById(userId)).email;
+     const event = new CreateProjectEvent(response.id,userEmail);
      await this.outBoxService.publishDomainEvent(event);
     if(response)
     {

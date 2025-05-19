@@ -4,7 +4,7 @@ import { LoggerService } from 'src/core/logger';
 import { OutboxMessageDTO, OutboxService, ProcessorStatus } from 'src/core/outbox';
 import { OutboxMessageDAO } from 'src/core/outbox/daos/outbox-message.dao';
 import { NotificationChannel } from '../model/notification-delivery.schema';
-import { NotificationPriority, NotificationStatus, NotificationType } from '../model/notification.schema';
+import { NotificationPriority, NotificationType } from '../model/notification.schema';
 import { UserContext } from 'src/core/contexts/user.context';
 import { NotificationService } from '../services/notification.service';
 import { TemplateService } from '../services/template.service';
@@ -42,17 +42,17 @@ export class NotificationProcessor {
       //await this.setupUserContext(message);
       
       // Get recipient info from the event data
+      console.log("message payload check",message)
       const eventData = message.payload;
-      const userId = eventData.userId;
-      const tenantId = eventData.tenantId;
-      const email = eventData.recipientEmailId;
-      const subject = eventData.subject;
+      const userId = message.initiatingUserId;
+      const tenantId = message.tenantId;
+      const emailTo: string = eventData.recipientEmailId;
 
       await UserContext.getInstance().run(
        message.userContext
       , async () => {
         TenantContext.getInstance().run(tenantId, async () => {
-          await this.notificationProcess(tenantId, eventType, userId, messageId, processorType, eventData, message, email, subject);
+          await this.notificationProcess(tenantId, eventType, userId, messageId, processorType, eventData, message,emailTo);
       });
 
     });
@@ -76,7 +76,7 @@ export class NotificationProcessor {
     }
   }
   
-  private async notificationProcess(tenantId: any, eventType: string, userId: any, messageId: string, processorType: string, eventData: Record<string, any>, message: OutboxMessageDTO, email: any, subject: any) {
+  private async notificationProcess(tenantId: any, eventType: string, userId: any, messageId: string, processorType: string, eventData: Record<string, any>, message: OutboxMessageDTO,emailTo: string) {
    
       const notificationType = this.mapEventTypeToNotificationType(eventType);
 
@@ -139,8 +139,8 @@ export class NotificationProcessor {
       // Determine delivery approach (immediate or digest) based on preferences
       //await this.notificationService.processDeliveryStrategy(notification, preferences, renderedTemplates);
       await this.outboxService.addEmailMessage(
-        email,
-        subject,
+        emailTo,
+        renderedTemplates.EMAIL.subject,
         renderedTemplates.EMAIL.content,
         "",
         1,
