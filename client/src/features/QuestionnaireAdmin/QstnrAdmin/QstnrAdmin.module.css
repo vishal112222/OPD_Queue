@@ -10,6 +10,12 @@
   align-items: center;
 }
 
+.qstnDetails{
+  display: flex;
+  justify-content: space-between;
+  padding-right: 4rem;
+}
+
 .createQstnrbutton {
   display: flex !important;
   align-items: center !important;

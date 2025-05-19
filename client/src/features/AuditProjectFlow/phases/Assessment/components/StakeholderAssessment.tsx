@@ -98,9 +98,9 @@ const StakeholderAssessment = () => {
           <div
             key={req.id}
             className={`${styles.stakeholderButton} ${
-              selectedReq === req.id ? styles.selected : styles.unselected
+              selectedReq === req.reqName ? styles.selected : styles.unselected
             }`}
-            onClick={() => setSelectedReq(req.id)}
+            onClick={() => setSelectedReq(req.reqName)}
             style={{ flex: `0 0 ${buttonWidth}` }}
           >
             {req.reqName}
@@ -112,7 +112,7 @@ const StakeholderAssessment = () => {
         {/* Sidebar */}
         <div className={styles.stakeholderSidebar}>
           {stakeholderConfig
-            .find((req) => req.id === selectedReq)
+            .find((req) => req.reqName === selectedReq)
             ?.subReq?.map((subReq) => (
               <Box key={subReq.id}>
                 <ListItem

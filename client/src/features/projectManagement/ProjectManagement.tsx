@@ -9,7 +9,6 @@ import ProjectManagementGridView from './components/ProjectManagementGridView';
 const ProjectManagement = () => {
     const { viewMode } = useProjectManagement();
     return (
-        // <div className={styles.mainContainer}>
         <div className={styles.mainContainer}>
             <ProjectManagementHeader />
             <div className={styles.bodyContainer}>

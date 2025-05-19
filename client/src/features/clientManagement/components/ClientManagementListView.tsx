@@ -59,7 +59,11 @@ const ClientManagementListView: React.FC = () => {
       header: "Onboarding date",
       render: (_: number, row: Client) => (
         <div className={style.name}>
-          {new Date(row.createDtTime).toLocaleString()}
+          {new Date(row.createDtTime).toLocaleString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
         </div>
       ),
     },
@@ -69,8 +73,16 @@ const ClientManagementListView: React.FC = () => {
       render: (_: number, row: Client) => (
         <div className={style.name}>
           {row.updateDtTime
-            ? new Date(row.updateDtTime).toLocaleString()
-            : new Date(row.createDtTime).toLocaleString()}
+            ? new Date(row.updateDtTime).toLocaleString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+            : new Date(row.createDtTime).toLocaleString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })}
         </div>
       ),
     },

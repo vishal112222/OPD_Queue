@@ -42,26 +42,22 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       setIpAddress("");
     }
   }, [isOpen]);
-
   if (!isOpen) return null;
 
   const handleAddDevice = () => {
+    console.log("primaryAEStakeholder[0]",primaryAEStakeholder[0])
     const newDeviceObj: device = {
       deviceRefName,
       deviceType,
-      questionnaire,
+      questionnaireId: questionnaire?.id,
       department,
-      primaryAEStakeholder,
+      primaryAEStakeholder: primaryAEStakeholder[0],
       ipAddress,
     };
 
-    const existingDevices = selectedProject?.device ?? [];
-    const updatedDevices = [...existingDevices, newDeviceObj];
-
-    addNewDevice({
-      __v: selectedProject?.__v ?? 0,
-      device: updatedDevices,
-    });
+    addNewDevice(
+      newDeviceObj,
+    );
     
     onClose();
   };
@@ -87,13 +83,13 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
             <label>Device Type</label>
             <SelectDropdown
               options={deviceOptions}
-              title="Device Category"
               value={deviceType}
               onChange={(e) => {
                 handleDeviceCategoryChange(e.target.value)
                 setdeviceType(e.target.value)
               }}
               className={styles.noBorderDropdown}
+              placeholder="Select an option"
             />
           </div>
         </div>
@@ -107,14 +103,14 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
                   (option): option is { label: string; value: string } =>
                     option.label !== undefined && option.value !== undefined
                 ) ?? []}
-              title="Questionnaire"
-              value={questionnaire?.title}
+              value={questionnaire?.id}
               onChange={(e) => {
                 const selectedId = e.target.value;
                 const selectedQ = questionnaires.find((q) => q.id === selectedId);
                 if (selectedQ) setQuestionnaire(selectedQ);
               }}
               sx={{ borderRadius: "8px" }}
+              placeholder="Select an option"
             />
           </div>
           <div className={styles.inputWrapper}>
@@ -130,32 +126,23 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
 
         <div className={styles.formGroup}>
           <div className={styles.inputWrapper}>
-            <label>Primary AE Stakeholder</label>
+            <label>AE Internal Assessors</label>
             <SelectDropdown
-              title="AE Stakeholder"
-              isMultiple={true}
-              options={
-                selectedProject?.AEStakeholders?.map((stakeholder) => ({
-                  label: stakeholder.name,
-                  value: stakeholder.id,
-                })) ?? []
-              }
-              value={primaryAEStakeholder.map((s) => s.id)}
-              onChange={(e) => {
-                console.log(
-                  "This is the selected Value of the primaryAEStakeholder: ",
-                  e.target.value
-                );
-                const selectedIds = e.target.value;
-                const selectedStakeholders =
-                  selectedProject?.AEStakeholders?.filter((s) =>
-                    selectedIds.includes(s.id)
-                  );
-                if (selectedStakeholders) {
-                  setPrimaryAEStakeholder(selectedStakeholders);
-                }
-              }}
-            />
+            isMultiple={true}
+              placeholder="Select an option"
+  options={
+    selectedProject?.aeInternalAssessors?.map((stakeholder) => ({
+      label: stakeholder.name,
+      value: stakeholder.name,
+    })) ?? []
+  }
+  value={primaryAEStakeholder.map(p=>p)}
+  onChange={(e) => {
+    const selectedValues: string[] = e.target.value;
+  setPrimaryAEStakeholder((prev) => Array.from(new Set([...prev, ...selectedValues])));
+  }}
+/>
+
           </div>
           <div className={styles.inputWrapper}>
             <label>IP Address</label>

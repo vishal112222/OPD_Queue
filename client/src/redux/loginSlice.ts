@@ -12,6 +12,7 @@ interface loginUserResponseDetails {
   roles: string[];
   tenantId: string;
   id : string;
+  name?:string;
 }
 
 interface MenuItem {
@@ -28,6 +29,7 @@ interface LoginState {
   loading: boolean;
   error: string | null;
   user: loginUserResponseDetails | null;
+  message?:string;
 }
   
 const initialState: LoginState = {
@@ -35,7 +37,7 @@ const initialState: LoginState = {
   userMenu: null, 
   loading: false,
   error: null,
-  user: null
+  user: null,
 };
  
 export const loginUser = createAsyncThunk(
@@ -43,7 +45,6 @@ export const loginUser = createAsyncThunk(
   async ({ credentials, axiosInstance }: { credentials: LoginCredentials; axiosInstance: AxiosInstance }, { rejectWithValue }) => {
     try {
       const response = await login(axiosInstance, credentials);
-     
       if (response.data.success) {
                 return { 
                 response,
@@ -64,7 +65,11 @@ export const loginUser = createAsyncThunk(
 const loginSlice = createSlice({
   name: "login",
   initialState,
-  reducers: { },
+  reducers: {
+    setMessage: (state, action) => {
+      state.message = action.payload;
+    }
+   },
   extraReducers: (builder) => {
     builder
       .addCase(loginUser.pending, (state) => {
@@ -77,7 +82,7 @@ const loginSlice = createSlice({
         console.log(response)
         state.userMenu =response.data.authState.menuItem;
         state.user = response.data.authState.user;
-        state.username = response.data.authState.user.email;
+        state.username = response.data.authState.user.name;
         
       })
       .addCase(loginUser.rejected, (state,action) => {
@@ -87,5 +92,5 @@ const loginSlice = createSlice({
   },
 });
  
-
+export const {setMessage} = loginSlice.actions
 export default loginSlice.reducer;

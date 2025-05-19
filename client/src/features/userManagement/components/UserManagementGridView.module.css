@@ -1,6 +1,8 @@
 .gridContainer{
     margin-top: 1rem !important;
     max-width: 90%;
+    padding-bottom: 1rem;
+
 }
 
 .gridCard{

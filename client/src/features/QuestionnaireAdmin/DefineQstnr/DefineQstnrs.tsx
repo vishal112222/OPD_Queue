@@ -11,7 +11,14 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "../DefineQstnr/DefineQstnr.module.css";
 import TextInput from "../../../common/ui/TextInput";
 import { useDefineQstnrModal } from "./useDefineQstnrModal";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQstnrAdmin } from "../QstnrAdmin/useQstnrAdmin";
+import useAxios from "../../../api/useAxios";
+import { getLookup } from "../../../api/lookup";
+import { useDispatch } from "react-redux";
+import { setQstnrPhase } from "../../../redux/defineQstnrSlice";
+import { AppDispatch } from "../../../redux/store";
+import { setSelectedQstnrName } from "../../../redux/qstnrQuestion";
 
 const DefineQstr = ({
   open,
@@ -29,8 +36,57 @@ const DefineQstr = ({
     updateFilter,
     onCreate,
   } = useDefineQstnrModal();
+
+  const {
+    questionnaireTypeOptions,
+    setQuestionnaireTypeOptions,
+    industryOptions,
+    setIndustryOptions,
+    industrySizeOptions,
+    setIndustrySizeOptions,
+    complianceOptions,
+    setComplianceOptions,
+    deviceOptions,
+    setDeviceOptions,
+  } = useQstnrAdmin()
+  const dispatch: AppDispatch = useDispatch();
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
+  const axiosInstance = useAxios()
+
+  const handleAddQstnr = async () => {
+    try {
+      await onCreate(setSnackbarMessage, setSnackbarOpen);
+      dispatch(setQstnrPhase(filters.phase));
+    dispatch(setSelectedQstnrName(title));
+    console.log("This is the title of the questionnaire", title);   
+    } catch {
+      setSnackbarMessage("Failed to create questionnaire.");
+      setSnackbarOpen(true);
+          }
+  }
+
+  useEffect(() => {
+      async function fetchData() {
+        try {
+          const categories = ["QuestionnaireType", "Industry", "Size ","ComplianceType", "DeviceType"];
+  
+          const responses = await Promise.all(
+            categories.map((category) => getLookup(category, axiosInstance))
+          );
+  
+          setQuestionnaireTypeOptions(responses[0]);
+          setIndustryOptions(responses[1]);
+          setIndustrySizeOptions(responses[2]);
+          setComplianceOptions(responses[3]);
+          setDeviceOptions(responses[4]);
+        } catch (error) {
+          console.error("Error fetching lookup data:", error);
+        }
+      }
+  
+      fetchData();
+    }, [axiosInstance]);
 
   return (
     <Dialog
@@ -51,7 +107,7 @@ const DefineQstr = ({
       >
         <CloseIcon />
       </IconButton>
-      <DialogContent dividers sx={{ padding: 5 }}>
+      <DialogContent dividers sx={{ padding: 5 }} onKeyDown={(event)=> {if(event.key ==='Enter'){handleAddQstnr()}}}>
         <Typography variant="subtitle1" gutterBottom>
           1. Questionnaire Name <span style={{ color: "red" }}>*</span>
         </Typography>
@@ -75,32 +131,32 @@ const DefineQstr = ({
           <SelectDropdown
             value={filters.phase}
             onChange={(e) => updateFilter("phase", e.target.value)}
-            options={["Scoping", "Assessment", "Self-assessment"]}
+            options={questionnaireTypeOptions}
             title="Phase"
           />
           <SelectDropdown
             value={filters.industryType}
             onChange={(e) => updateFilter("industryType", e.target.value)}
-            options={["Finance", "E-commerce", "Transport", "Energy"]}
+            options={industryOptions}
             title="Industry Type"
           />
           <SelectDropdown
             value={filters.industrySize}
             onChange={(e) => updateFilter("industrySize", e.target.value)}
-            options={["Large", "Medium", "Small"]}
+            options={industrySizeOptions}
             title="Industry Size"
           />
           <SelectDropdown
             value={filters.complianceType}
             onChange={(e) => updateFilter("complianceType", e.target.value)}
-            options={["PCI DSS", "HIPAA", "ISO"]}
+            options={complianceOptions}
             title="Compliance"
           />
           {filters.phase === "Assessment" && (
             <SelectDropdown
               value={filters.deviceType}
               onChange={(e) => updateFilter("deviceType", e.target.value)}
-              options={["Firewall", "Router", "Switch"]}
+              options={deviceOptions}
               title="Device Type"
             />
           )}
@@ -116,14 +172,8 @@ const DefineQstr = ({
         />
         <PrimaryButton
           className={styles.modalCreateQstnrbutton}
-          onClick={async () => {
-            try {
-              await onCreate(setSnackbarMessage, setSnackbarOpen);
-            } catch {
-              setSnackbarMessage("Failed to create questionnaire.");
-              setSnackbarOpen(true);
-            }
-          }}
+          type="submit"
+          onClick={handleAddQstnr}
         >
           Create
         </PrimaryButton>

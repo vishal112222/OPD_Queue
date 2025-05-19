@@ -12,10 +12,19 @@ import { AuthModule } from "../authentication/AuthModule";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { OutboxMessageDAO } from "src/core/outbox/daos/outbox-message.dao";
 import { OutboxModule } from "src/core/outbox/outbox.module";
+import { ProjectDAO } from "../project/dao/Project.dao";
+import { Project, ProjectSchema } from "../project/model/project.model";
+import { forwardRef } from "@nestjs/common";
+      
+
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
-    AuthModule,
+    MongooseModule.forFeature([
+      { name: User.name, schema: UserSchema },
+      { name: Project.name, schema: ProjectSchema }, 
+
+    ]),
+    forwardRef(() => AuthModule),
     OutboxModule
   ],
   controllers: [UsersController],
@@ -29,10 +38,22 @@ import { OutboxModule } from "src/core/outbox/outbox.module";
       provide: DATABASE_CONSTANTS.ROLE_DAO,
       useClass: RoleDAO,
     },
+    {
+      provide: DATABASE_CONSTANTS.PROJECT_DAO,
+      useClass: ProjectDAO,
+    },
     PasswordHashingService,
     RoleService,
-    OutboxService
+    OutboxService,
+    
   ],
-  exports: [UserService],
+  exports: [
+    UserService,
+    {
+      provide: DATABASE_CONSTANTS.PROJECT_DAO,
+      useClass: ProjectDAO,
+    }
+
+  ],
 })
 export class UserModule {}

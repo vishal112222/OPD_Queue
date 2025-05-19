@@ -1,7 +1,8 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
-import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
+import { cdeDocument, fetchProjectsOfLoginUser, getProjects } from "../api/project";
 import { User } from "./userManagementSlice";
+import { NextQuestion } from "./DigitalAvatarSlice";
 
 export interface auditEntity{
     pocEmail?: string;
@@ -16,6 +17,15 @@ export interface assignedEntity{
     id:string;
     role:string;
     name:string;
+}
+
+export interface aeInternalAssessor{
+    name: string;
+    email:string;
+    role:string;
+    department: string;
+    mobileNumber:string;
+    // assignedDevice: string;
 }
 
 interface SelectedClient {
@@ -35,17 +45,21 @@ export interface scopingQSTRNR{
     default?:boolean;
     createDtTime?:string;
     updateDtTime?:string;
+    complianceType?:string;
+    status?:string;
+    questions?: NextQuestion[];
 
 }
 
-export interface device{
+export interface device {
     deviceRefName?:string;
     deviceType?:string;
-    questionnaire?:scopingQSTRNR;
+    questionnaireId?:string;
     department?:string;
-    primaryAEStakeholder?:string[] | User[];
+    primaryAEStakeholder?:string;
     ipAddress?:string;
     selectedDeviceVersion?:number;
+    projectId?: string;
 }
 
 export interface Project {
@@ -65,9 +79,13 @@ export interface Project {
     AEStakeholders?:User[];
     assignedTo?:assignedEntity[];
     createDtTime?:string;
+    createdByName?:string;
+    createdByEmail?:string;
+    aeInternalAssessors?:aeInternalAssessor[];
+    cdeDocs?: cdeDocument[];
 }
 
-interface PaginatedProjectResponse{
+export interface PaginatedProjectResponse{
     projects:Project[];
     currentPage:number;
     totalPages:number;

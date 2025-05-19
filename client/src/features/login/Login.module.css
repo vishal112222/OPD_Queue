@@ -3,46 +3,36 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    margin-top: 8rem;
-    padding: 1rem;
+    
 }
 
 .leftContainer {
-    width: 50%;
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+}
+.credentialsGroup {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: 2rem;
-    margin-left: 8rem;
+    gap: 0.2rem; 
 }
-
-.loginLogo {
-    display: flex;
-    align-items: center;
-    font-size: 1rem;
-    margin-bottom: 3rem;
+.backgroundImage {
+    width: 67%;
+    height: 100%;
+    object-fit: cover;
 }
-
-.logoText {
-    font-size: 1.2rem;
-}
-
-.infosec {
-    color: rgba(185, 32, 32, 0.925);
-}
-
-.formCard {
-    display: flex;
-    flex-direction: column;
-    width: 80%;
-    max-width: 400px;
-}
-
-.formCard p {
-    font-size: 0.9rem;
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-    color: #555;
+  
+.overlayFormCard {
+    position: absolute;
+    top: 50%;
+    left: 70%;
+    transform: translate(-50%, -50%);
+    width: 31.25rem; 
+    background-color: #ffffff;
+    border-radius: 1.25rem; 
+    padding: 1.875rem; 
+    box-shadow: 0 0.25rem 1.875rem rgba(0, 0, 0, 0.1); 
 }
 
 
@@ -62,18 +52,6 @@
     color: #555;
 }
 
-.rememberMeContainer {
-    display: inline-flex;
-    align-items: center;
-    font-size: 0.8rem;
-    gap: 0.5rem;
-    white-space: nowrap;
-
-}
-
-.rememberMeText {
-    margin-top: 0.3rem;
-}
 
 
 .forgotPassword {
@@ -87,21 +65,8 @@
     text-decoration: underline;
 }
 
-.rightContainer {
-    width: 50%;
-    background-color: #f9f9f9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
-}
 
-.rightContainer img {
-    width: 100%;
-    height: auto;
-    max-width: 400px;
-    object-fit: contain;
-}
+
 
 /* ============================= */
 /* === RESPONSIVE STYLES === */
@@ -111,7 +76,6 @@
 @media (max-width: 1024px) {
     .signInContainer {
         flex-direction: column;
-        text-align: center;
         justify-content: center;
     }
 
@@ -127,11 +91,7 @@
         margin: auto;
     }
 
-    .rightContainer {
-        width: 100%;
-        padding: 1rem;
-    }
-
+   
 }
 
 /* Small screens (Mobile Phones) */
@@ -145,29 +105,26 @@
 
     .leftContainer {
         width: 100%;
-        text-align: center;
-        padding: 1rem;
+        height: 100vh;
+        padding: 0;
+        position: relative;
     }
 
-    .loginLogo {
-        justify-content: center;
-        margin-bottom: 2rem;
+    .backgroundImage {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
-    .logoText {
-        font-size: 1rem;
-    }
-
-    .formCard {
+    .overlayFormCard {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
         width: 90%;
+        max-width: 25rem;
+        padding: 1.5rem;
     }
 
-    .loginButton{
-        width: 100%;
-    }
-
-    .rightContainer {
-        width: 100%;
-        padding: 1rem;
-    }
+   
 }

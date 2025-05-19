@@ -12,12 +12,13 @@ import { UpdateUserDto } from "../dtos/updateUser.dto";
 import { RolesEnum } from "../customTypes";
 import { RoleService } from "src/core/service/role.service";
 import { LookupResponseDto, LookupValueDto } from "../dtos/lookup.dto";
-import { UserStatus } from "src/modules/authentication/Constant";
+import { UserRole, UserStatus } from "src/modules/authentication/Constant";
 import { RoleDTO } from "src/core/dto/Role.dto";
 import { AddUserDTO } from "../dtos/addUser.dto";
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { CreateUserEvent } from "src/core/domain-events/createuser-events";
+import { ProjectDAO } from "src/modules/project/dao/Project.dao";
 
 
 @Injectable()
@@ -27,7 +28,9 @@ export class UserService extends BaseService implements UserServiceInterface {
     @Inject(DATABASE_CONSTANTS.USER_DAO) private readonly userDAO: IUserDAO,
     private readonly passwordHashingService: PasswordHashingService,
     private readonly roleService: RoleService,
-    private readonly outBoxService: OutboxService
+    private readonly outBoxService: OutboxService,
+    @Inject(DATABASE_CONSTANTS.PROJECT_DAO)
+    private readonly projectDao: ProjectDAO,
   ) {
     super(connection);
   }
@@ -94,15 +97,51 @@ export class UserService extends BaseService implements UserServiceInterface {
   }
 
   @Transactional()
-  async deleteUser(id: string): Promise<{ success: boolean; message: string }> {
-    const deleted: UserDTO = await this.userDAO.update(id, {status: UserStatus.InActive} )
+  async deleteUser(id: string): Promise<{ success: boolean; message: string,assignments?: any[]}> {
+    // 1. Find projects where user is assigned
+    const assignedProjects = await this.projectDao.find({
+      "assignedTo.id": id
+    });
 
-    if (deleted) {
-      return {
-        success: true,
-        message: "User deleted successfully.",
-      };
+    if (!assignedProjects || assignedProjects.length === 0) {
+      // No assignments, safe to delete
+      const deleted: UserDTO = await this.userDAO.update(id, { status: UserStatus.InActive });
+      if (deleted) {
+        return {
+          success: true,
+          message: "User deleted successfully.",
+        };
+      }
+    } 
+    else {
+      // Check project statuses
+      const inProgressAssignments = assignedProjects.filter(
+        project => project.status !== "completed"
+      );
+
+      if (inProgressAssignments.length === 0) {
+        // All assignments are completed, safe to delete
+        const deleted: UserDTO = await this.userDAO.update(id, { status: UserStatus.InActive });
+        if (deleted) {
+          return {
+            success: true,
+            message: "User deleted successfully.",
+          };
+        }
+      } else {
+        // User has in-progress assignments
+        return {
+          success: false,
+          message: "First reallocate the assignment then only deletion can be done.",
+          assignments: inProgressAssignments.map(p => ({
+            projectId: p.id,
+            projectName: p.projectName,
+            status: p.status
+          }))
+        };
+      }
     }
+    
   }
 
   async allUser(
@@ -229,5 +268,23 @@ export class UserService extends BaseService implements UserServiceInterface {
   async getUserWithouthTenant(filter: any)
   {
     return this.userDAO.findOneWithoutTenantFilter(filter)
+  }
+
+  async createProductAdmin(userData: UserDTO): Promise<UserDTO> {
+    if (userData.password) {
+      userData.password = await this.passwordHashingService.hashPassword(
+        userData.password,
+      );
+    }
+
+    if (!userData.status) {
+      userData.status = UserStatus.Active
+    }
+    userData.tenantId = "system";
+    const getRoles: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
+    const roleIds: string[] = getRoles.map(role => role.id);
+    userData.roles = roleIds
+
+    return this.userDAO.createWithoutTenantFilter(userData);
   }
 }

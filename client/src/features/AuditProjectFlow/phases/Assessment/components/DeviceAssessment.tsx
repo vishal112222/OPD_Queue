@@ -143,7 +143,7 @@ const DeviceAssessment = () => {
         {/* Sidebar */}
         <div className={styles.stakeholderSidebar}>
           {deviceConfig
-            .find((req) => req.id === selectedReq)
+            .find((req) => req.reqName === selectedReq)
             ?.subReq?.map((subReq) => (
               <Box key={subReq.id}>
                 <ListItem
@@ -182,9 +182,9 @@ const DeviceAssessment = () => {
             <div
               key={req.id}
               className={`${styles.reqButton} ${
-                selectedReq === req.id ? styles.selected : ""
+                selectedReq === req.reqName ? styles.selected : ""
               }`}
-              onClick={() => setSelectedReq(req.id)}
+              onClick={() => setSelectedReq(req.reqName)}
             >
               {req.reqName}
             </div>

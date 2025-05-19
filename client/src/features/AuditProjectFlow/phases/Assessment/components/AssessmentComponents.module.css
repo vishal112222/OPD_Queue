@@ -210,7 +210,6 @@
 
 .reqContainer {
   flex-direction: column;
-  margin: 1rem;
   overflow: "hidden";
   border-radius: 15px 15px 0px 0px;
   display: flex;
@@ -297,7 +296,6 @@
 
 .assessmentDeviceContainer {
   display: flex;
-  margin: 1rem;
 }
 
 .formControl {
@@ -403,7 +401,6 @@
 .stakeholderAssessmentContainer {
   display: flex;
   flex-direction: column;
-  margin: 1rem;
   overflow: hidden;
   border-radius: 15px 15px 0px 0px;
 }

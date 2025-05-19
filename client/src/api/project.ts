@@ -2,6 +2,29 @@ import { AxiosInstance } from "axios";
 import { auditEntity, NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
 
+export interface cdeDocument {
+  fileName: string;
+  fileType: FileType;
+  folderName: string;
+  s3Path: string;
+  status: string;
+  uploadedAt: Date;
+  uploadedBy: string;
+  cdeType?: CdeType;
+  tags?: string[];
+}
+
+export enum CdeType {
+  ASSET_INVENTORY = 'assetInventory',
+  DATA_FLOW = 'dataFlow',
+  NETWORK_DIAGRAM = 'networkDiagram',
+}
+
+export enum FileType {
+  EVIDENCE = 'evidence',
+  DOCUMENT = 'document',
+}
+
 export const getProjects = async (
   axiosInstance: AxiosInstance,
   page?: number,
@@ -76,12 +99,11 @@ export const deleteProjects = async (
 
 export const addDevice = async (
   axiosInstance: AxiosInstance,
-  projectId: string,
-  payload: { __v: number; device: device[] }
+  payload: device
 ) => {
   try {
-    const response = await axiosInstance.patch(
-      `/api/project/updateproject/${projectId}`,
+    const response = await axiosInstance.post(
+      `/api/audit-task/create-audit-task`,
       payload,
       { withCredentials: true }
     );
@@ -143,3 +165,93 @@ export const scopingOnboardAEPOC = async (
     throw error;
   }
 };
+
+export const fetchAuditDevices = async (
+  axiosInstance: AxiosInstance,
+  projectId: string| undefined,
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/audit-task/all-audit-task/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching projects:", error);
+    throw error;
+  }
+};
+
+export const getSignedUrlAPI = async (
+  axiosInstance: AxiosInstance,
+  fileName: string,
+  fileType: string,
+  projectId:string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/S3/upload-url`,
+      {
+        params: {
+          fileName,
+          fileType,
+          projectId
+        },
+        withCredentials: true,
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching signed URL", error);
+    throw error;
+  }
+};
+
+export const updateDceDocument = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  dceData: cdeDocument 
+) => {
+  try {
+    // POST request to update DCE document
+    const response = await axiosInstance.post(
+      `/api/project/dce-docs/${projectId}`,
+      dceData, 
+      {
+        withCredentials: true,
+      }
+    );
+    
+    return response;
+  } catch (error) {
+    console.error("Error updating DCE document", error);
+    throw error;
+  }
+};
+
+export const getSignedUrlAPIForRead = async (
+  axiosInstance: AxiosInstance,
+  fileName: string,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/S3/download-url`,
+      {
+        params: {
+          fileName,
+          projectId,
+        },
+        withCredentials: true,
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching signed URL", error);
+    throw error;
+  }
+
+};
+
+
+

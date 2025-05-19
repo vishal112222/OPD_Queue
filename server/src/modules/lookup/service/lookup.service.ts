@@ -2,7 +2,6 @@ import { Injectable, Inject } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
-import { Transactional } from "src/core/decorators/transaction-decorator";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { LookupDAO } from "../dao/lookup.dao";
 import { LookupDTO } from "../dtos/lookup.dto";

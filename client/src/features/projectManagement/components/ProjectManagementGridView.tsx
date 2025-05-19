@@ -93,7 +93,11 @@ const ProjectManagementGridView = () => {
               <Box className={styles.data}>
                 <Typography variant="body2">
                   Last Updated:{" "}
-                  {new Date(project.updateDtTime).toLocaleDateString()}
+                  {new Date(project.updateDtTime).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
                 </Typography>
               </Box>
             </div>
@@ -101,12 +105,12 @@ const ProjectManagementGridView = () => {
             <CardActions className={styles.cardActions}>
               <div
                 className={
-                  project.status === "Active"
-                    ? styles.activeStatusGrid
-                    : styles.inactiveStatusGrid
+                  project.status === "Inactive"
+                    ? styles.inactiveStatusGrid
+                    : styles.activeStatusGrid
                 }
               >
-                {project.status === "Active" ? "Active" : "Inactive"}
+                {project.status}
               </div>
               <IconButton onClick={(event) => handleMenuOpen(event, project)}>
                 <MoreHoriz />

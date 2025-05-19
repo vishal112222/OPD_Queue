@@ -23,8 +23,8 @@ export const getUsers = async (
 
 export const getAllRoles = async (axiosInstance: AxiosInstance, ) => {
     try {
-        const response = await axiosInstance.get('/api/users/lookup', { withCredentials: true });
-        return response.data;
+        const response = await axiosInstance.get('/api/lookup/lookupcategory/CreateUserRole', { withCredentials: true });
+        return response;
     } catch (error) {
         console.error('Error fetching roles:', error);
         throw error;

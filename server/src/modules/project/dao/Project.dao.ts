@@ -46,6 +46,10 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.device = model.device;
     projectDTO.AEStakeholders = model.AEStakeholders;
     projectDTO.assignedTo = model.assignedTo;
+    projectDTO.aeInternalAssessors = model.aeInternalAssessors;
+    projectDTO.cdeDocs = model.cdeDocs;
+    projectDTO.createdByName = model.createdByName;
+    projectDTO.createdByEmail = model.createdByEmail;
     return projectDTO;
   }
   
@@ -93,6 +97,15 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     if(dto.assignedTo !== undefined){
       projectModel.assignedTo = dto.assignedTo;
     }
+
+    if(dto.aeInternalAssessors !== undefined){
+      projectModel.aeInternalAssessors = dto.aeInternalAssessors;
+    }
+
+    if (dto.cdeDocs !== undefined) projectModel.cdeDocs = dto.cdeDocs;
+
+    if(dto.createdByName !== undefined) projectModel.createdByName = dto.createdByName;
+    if(dto.createdByEmail !== undefined) projectModel.createdByEmail = dto.createdByEmail;
 
     return projectModel;
   }

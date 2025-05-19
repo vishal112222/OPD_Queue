@@ -4,6 +4,8 @@ import { AuditEntity } from "../dtos/auditEntity.dto";
 import { device } from "../dtos/device.dto";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { assignedEntity } from "../dtos/assignedEntity.dto";
+import { aeInternalAssessor } from "../dtos/aeInternalAssessor.dto";
+import { cdeDocument } from "../dtos/cdeDocx";
 
 @Schema()
 export class Project extends TenantBaseModel {
@@ -67,6 +69,12 @@ export class Project extends TenantBaseModel {
     @Prop()
     clientEmailAddress?: string;
 
+    @Prop()
+    createdByEmail?: string;
+
+    @Prop()
+    createdByName?: string;
+
     @Prop({type:Array })
     public device?: device[];
 
@@ -76,7 +84,11 @@ export class Project extends TenantBaseModel {
     @Prop({type:Array})
     public assignedTo?: assignedEntity[];
 
+    @Prop({type:Array})
+    public aeInternalAssessors?: aeInternalAssessor[];
 
+    @Prop({type:Array})
+    public cdeDocs?: cdeDocument[]
 
 
 }

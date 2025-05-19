@@ -65,7 +65,7 @@ export class DistributedLockService {
           }
         );
         
-        return !!result.value;
+        return !!result?.value;
       }
       
       this.logger.error(`Error acquiring lock ${lockName}`, error);

@@ -87,6 +87,7 @@ export class AuthService extends BaseService {
       access_token: this.jwtService.sign(payload),
       user: {
         id: user.id,
+        name:user.name,
         email: user.email,
         roles: user.roles,
         tenantId: user.tenantId,

@@ -11,7 +11,6 @@ import { RootState } from "../../../../../redux/store";
 import { useDeviceIdentification } from "../useDeviceIdentificationView";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import { device } from "../../../../../redux/projectManagementSlice";
-import { User } from "../../../../../redux/userManagementSlice";
 
 const Device: React.FC = () => {
   const selectedProject = useSelector(
@@ -55,30 +54,18 @@ const Device: React.FC = () => {
     },
     { key: "deviceRefName", header: "Device Reference Name" },
     {
-      key: "primaryAEStakeholder",
+      key: "primaryAEStakeholderId",
       header: "Client Stakeholder Name",
-      render: (stakeholders: User[] = []) => (
-        <div className={styles.stakeholders}>
-          {stakeholders.length ? (
-            stakeholders.map((stakeholder, i) => {
-              const initials = stakeholder.name
-                .split(" ")
-                .map((word) => word[0])
-                .join("")
-                .toUpperCase();
-
-              return (
-                <span key={i} className={styles.stakeholder}>
-                  {initials}
-                </span>
-              );
-            })
-          ) : (
-            <span className={styles.stakeholder}>N/A</span>
-          )}
-          <PersonAddIcon className={styles.plusIcon} />
-        </div>
-      ),
+      render: (stakeholders: string = "N/A") => {
+        return (
+          <div className={styles.stakeholders}>
+            { (
+              <span className={styles.stakeholder}>{stakeholders}</span>
+            )}
+            <PersonAddIcon className={styles.plusIcon} />
+          </div>
+        );
+      }
     },
     {
       key: "updateDtTime",

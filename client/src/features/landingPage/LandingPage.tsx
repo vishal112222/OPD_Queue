@@ -15,6 +15,7 @@ import AuditProject from "../AuditProjectFlow/AuditProject";
 import ProjectManagement from "../projectManagement/ProjectManagement";
 import CreateNewProject from "../projectManagement/components/CreateNewProject";
 import DigitalAvatar from "../digitalAvatar/digitalAvatar";
+import AEInternalAssessorsList from "../AuditProjectFlow/components/AEInternalAssessorsList";
 
 const LandingPage: React.FC = () => {
   return (
@@ -32,9 +33,10 @@ const LandingPage: React.FC = () => {
               <Route path="/qstn-preview" element={<QstnPreview />} />
               <Route path='/clients' element={<ClientManagement />} />
               <Route path='/projects' element={<PLQSA />} />
-              <Route path='/ProjectView' element={<AuditProject />} />
+              <Route path='/ProjectView/*' element={<AuditProject />} />
+              <Route path='/aelist' element={<AEInternalAssessorsList />} />
               <Route path="/project-management" element={<ProjectManagement/>}/>
-              <Route path="/DefaultPath" element={<Dashboard/>}/>
+              <Route path="/dashboard" element={<Dashboard/>}/>
               <Route path="/createNewProject" element={<CreateNewProject/>} />
               <Route path="/digital-avatar" element={<DigitalAvatar/>} />
               

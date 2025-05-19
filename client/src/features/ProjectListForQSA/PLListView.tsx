@@ -20,7 +20,11 @@ const PLListView: React.FC = () => {
       <p>{row.createDtTime?.split('T')[0]}</p>
     ) },
     { key: "status", header: "Status" },
-    { key: "pmo", header: "PMO" },
+    { key: "createdByName", header: "PMO", render:(_:number, row:Project)=>(
+      <Tooltip title={row.createdByEmail}>
+      <p>{row.createdByName}</p>
+      </Tooltip>
+    ) },
     {
       key: "actions",
       header: "Actions",

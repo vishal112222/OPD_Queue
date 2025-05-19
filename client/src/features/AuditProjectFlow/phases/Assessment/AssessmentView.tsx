@@ -55,8 +55,8 @@ const AssessmentView = () => {
                 <MenuItem value="Device">
                   <Typography>Device</Typography>
                 </MenuItem>
-                <MenuItem value="AE Stakeholder">
-                  <Typography>AE Stakeholder</Typography>
+                <MenuItem value="AE Internal Assessors">
+                  <Typography>AE Internal Assessors</Typography>
                 </MenuItem>
                 <MenuItem value="Requirement">
                   <Typography>Requirement</Typography>
@@ -90,7 +90,7 @@ const AssessmentView = () => {
       </AppBar>
 
       {sortBy === "Device" && <DeviceAssessment />}
-      {sortBy === "AE Stakeholder" && <StakeholderAssessment />}
+      {sortBy === "AE Internal Assessors" && <StakeholderAssessment />}
       {sortBy === "Requirement" && <RequirementAssessment />}
     </div>
   );

@@ -31,6 +31,7 @@ import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
 import { UserContext } from "src/core/contexts/user.context";
+import { cdeDocument } from "../dtos/cdeDocx";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -64,8 +65,9 @@ export class ProjectService extends BaseService {
 
   async updateProject(
     id: string,
-    projectData: UpdateProjectDto
+    projectData: UpdateProjectDto | ProjectDTO
   ): Promise<ProjectUpdateResponseDTO> {
+    const existingProject = await this.projectDao.findById(id) as ProjectDTO;
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
     }
@@ -97,17 +99,54 @@ export class ProjectService extends BaseService {
         data
       );
     }
-    // if (projectData.device && Array.isArray(projectData.device)) {
-    //   for (const device of projectData.device) {
-    //     if (Array.isArray(device.primaryAEStakeholder) && device.primaryAEStakeholder.length > 0) {
-    //       const stakeholderDetails = await Promise.all(
-    //         device.primaryAEStakeholder.map(userId => this.getUserDetails(userId))
-    //       );
-    //       device.primaryAEStakeholder = stakeholderDetails;
-    //     }
-    //   }
-    // }
-
+   
+    if (projectData.aeInternalAssessors) {
+      const existingAssessors = existingProject.aeInternalAssessors || [];
+      
+      const assessorData = projectData.aeInternalAssessors[0];
+      
+      const isDuplicate = existingAssessors.some(
+        (assessor) => assessor.email === assessorData.email
+      );
+      
+      if (!isDuplicate) {
+        let aeInternalAssessor = await this.userService.findUserByEmail(assessorData.email);
+        
+        if (!aeInternalAssessor) {
+          const newUser: UserDTO = new UserDTO();
+          
+          newUser.username = assessorData.email;
+          newUser.email = assessorData.email;
+          newUser.password = "Test@123";
+          newUser.name = assessorData.name;
+          newUser.roles = [UserRole.AEStakeholder];
+          newUser.countryCode = 91;
+          newUser.mobileNumber = Number(assessorData.mobileNumber);
+          newUser.status = UserStatus.Active;
+          newUser.createdBy = "system";
+          newUser.defaultPasswordchange = true;
+          
+          const result = await this.userService.createUser(newUser);
+          aeInternalAssessor = result.data;
+        }
+        
+        if (!existingAssessors.some(assessor => assessor.email === assessorData.email)) {
+          existingProject.aeInternalAssessors = [...existingAssessors, assessorData];
+        } else {
+          existingProject.aeInternalAssessors = existingAssessors;
+        }
+        
+        await this.projectDao.update(id, existingProject);
+        
+        return {
+          message: "AE Internal Assessor added successfully"
+        };
+      } else {
+          throw new Error( "Duplicate stakeholder entry found. This email already exists.");
+      }
+    }
+    
+  
     await this.projectDao.update(id, projectData);
     return { message: "Project details updated successfully" };
   }
@@ -238,6 +277,8 @@ export class ProjectService extends BaseService {
     }
     return userDetails;
   }
+
+  
 
   @Transactional()
   async projectStageChange(projectId: string) {
@@ -448,4 +489,40 @@ async sendAepocCreatedEmail(qsaId: string, tenantId: string, aepocId: string, te
     await this.projectStageChange(projectId);
     return `Email will be sent to AE POC regarding scoping tasks.`;
 }
+
+async getProjectById(projectId:string)
+{
+  return await this.projectDao.findById(projectId)
+}
+
+async updateProjectDevice(
+  id: string,
+  projectData: UpdateProjectDto | ProjectDTO
+): Promise<ProjectUpdateResponseDTO> {
+  await this.projectDao.update(id, projectData);
+  return { message: "Project details updated successfully" };
+}
+
+async updateDceDocx(
+  id: string,
+  newDoc: cdeDocument
+): Promise<ProjectUpdateResponseDTO> {
+  const existingProject = await this.projectDao.findById(id) as ProjectDTO;
+
+  const existingDocs = existingProject.cdeDocs || [];
+
+  // Merge the new document with the existing ones
+  const updatedCdeDocs = [...existingDocs, newDoc];
+
+  // Prepare the final update payload
+  const updatePayload = {
+    cdeDocs: updatedCdeDocs,
+  };
+
+  // Perform the update
+  await this.projectDao.update(id, updatePayload);
+
+  return { message: "Project details updated successfully" };
+}
+
 }

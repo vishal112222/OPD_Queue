@@ -8,16 +8,15 @@ import {
 import {
   device,
   fetchProjectById,
-  Project,
+  PaginatedProjectResponse,
   scopingQSTRNR,
 } from "../../../../redux/projectManagementSlice";
 import { RootState, useAppDispatch } from "../../../../redux/store";
 import { addDevice, deviceLookUp } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
-import { User } from "../../../../redux/userManagementSlice";
 import { getQuestionnaires } from "../../../../api/qstnr";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
-
+import { showSnackbar } from "../../../../redux/phaseSlice";
 export interface DeviceOption {
   label: string;
   value: string;
@@ -33,13 +32,14 @@ export const useDeviceIdentification = () => {
   const selectedProject = useSelector(
     (state: RootState) => state.projectView.selectedProject
   );
-  const [devices, setDevices] = useState<device[]>(projectDevices);
+
+  const [devices, setDevices] = useState<device[]>([]);
   const [filteredCategory, setFilteredCategory] = useState<string>("");
   const [currentPage, setCurrentPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deviceRefName, setDeviceRefName] = useState("");
   const [deviceType, setdeviceType] = useState("");
-  const [primaryAEStakeholder, setPrimaryAEStakeholder] = useState<User[]>([]);
+  const [primaryAEStakeholder, setPrimaryAEStakeholder] = useState<string[]>([]);
   const [department, setDepartment] = useState("");
   const [ipAddress, setIpAddress] = useState("");
   const [questionnaires, setQuestionnaires] = useState<scopingQSTRNR[]>([]);
@@ -49,28 +49,34 @@ export const useDeviceIdentification = () => {
 
   const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
-  const addNewDevice = async (newDevice: { device: device[]; __v: number }) => {
+  const addNewDevice = async (device: device) => {
     try {
-      if (selectedProject?._id && newDevice) {
+      if (selectedProject?._id) {
+        device.projectId = selectedProject._id
         const response = await addDevice(
           axiosInstance,
-          selectedProject._id,
-          newDevice
+          device
         );
-        console.log("Device added successfully", newDevice);
-        const updatedProjects = await dispatch(
+        console.log("Device added successfully", device);
+        const updatedProjects: PaginatedProjectResponse = await dispatch(
           fetchProjectById({ axiosInstance, userId: loginUser?.id as string, role: loginUser?.roles as string[], page: currentPage, limit:5})
         ).unwrap();
-        const updatedProject = Array.isArray(updatedProjects)
-          ? updatedProjects.find(
-              (project: Project) => project._id === selectedProject._id
-            )
-          : (updatedProjects as unknown as Project)?._id === selectedProject._id
-          ? updatedProjects
-          : null;
+       
+        const updatedProject = updatedProjects.projects.find(
+          (project) => project._id === selectedProject._id
+        )!;
+
         if (updatedProject) {
-          dispatch(setSelectedProject(updatedProject));
-          setDevices(updatedProject.device);
+          const updatedSelectedProject = {
+            ...selectedProject,
+            device: updatedProject.device
+          };
+        
+          console.log("updatedProjects", updatedSelectedProject);
+        
+          dispatch(setSelectedProject(updatedSelectedProject));
+          dispatch(showSnackbar({ message: "Device added successfully!", severity: "success" }));
+          setDevices(updatedProject.device || []);
         }
         return response;
       }
@@ -90,12 +96,13 @@ export const useDeviceIdentification = () => {
     setDevices((prev) => prev.filter((d) => d.deviceRefName !== deviceRefName));
   };
 
-  const [filteredDevices, setFilteredDevices] = useState<device[]>(devices);
+  const [filteredDevices, setFilteredDevices] = useState<device[]>(selectedProject?.device || []);
 
   useEffect(() => {
     const updatedFilteredDevices = filteredCategory
       ? devices.filter((d) => d.deviceType === filteredCategory)
       : devices;
+      
     setFilteredDevices(updatedFilteredDevices);
   }, [devices, filteredCategory]);
 
@@ -132,15 +139,11 @@ export const useDeviceIdentification = () => {
     }
   };
 
-  useEffect(() => {
-    fetchDeviceOptions();
-  }, []);
 
   useEffect(() => {
-    if (projectDevices && projectDevices.length > 0) {
-      setDevices(projectDevices);
-    }
-  }, [projectDevices]);
+    fetchDeviceOptions();
+    setFilteredDevices(selectedProject?.device || []);
+  }, [selectedProject?.device]);
 
   const handleDeviceCategoryChange = (selected: string) => {
     fetchQuestionnaires(selected);
