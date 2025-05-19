@@ -137,16 +137,16 @@ export class NotificationProcessor {
       });
 
       // Determine delivery approach (immediate or digest) based on preferences
-      //await this.notificationService.processDeliveryStrategy(notification, preferences, renderedTemplates);
-      await this.outboxService.addEmailMessage(
-        emailTo,
-        renderedTemplates.EMAIL.subject,
-        renderedTemplates.EMAIL.content,
-        "",
-        1,
-        message.correlationId,
-        tenantId
-      );
+      await this.notificationService.processDeliveryStrategy(notification, preferences, renderedTemplates);
+      // await this.outboxService.addEmailMessage(
+      //   emailTo,
+      //   renderedTemplates.EMAIL.subject,
+      //   renderedTemplates.EMAIL.content,
+      //   "",
+      //   1,
+      //   message.correlationId,
+      //   tenantId
+      // );
 
       // Mark processor as completed
       await this.outboxService.updateProcessorStatus(
