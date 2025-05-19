@@ -17,7 +17,10 @@ const RequirementAssessment = () => {
     handleControlClick,
     setDrawerOpen,
     reqConfig,
+    header
   } = useAssessment();
+
+  console.log("req data check",header)
 
   const data = [
     {
@@ -86,22 +89,21 @@ const RequirementAssessment = () => {
 
   return (
     <Box className={style.reqContainer}>
-      {/* Header */}
       <Box position="relative">
         <div className={style.reqHeader}>
           {reqConfig.map((req) => (
             <div
-              key={req.id}
+              key={req.reqName}
               className={`${style.reqButton} ${
-                selectedReq === req.id ? style.selected : ""
+                selectedReq === req.reqName ? style.selected : ""
               }`}
-              onClick={() => setSelectedReq(req.id)}
+              onClick={() => setSelectedReq(req.reqName)}
               style={{
                 cursor:"pointer",
                 borderRadius:
-                  req.id === 1
+                  req.reqName === "Req-1"
                     ? "15px 0px 0px 0px"
-                    : req.id === 12
+                    : req.reqName === "Req-12"
                     ? "0px 15px 0px 0px"
                     : "0px 0px 0px 0px",
               }}
@@ -116,7 +118,7 @@ const RequirementAssessment = () => {
         {/* Sidebar */}
         <div className={style.stakeholderSidebar}>
           {reqConfig
-            .find((req) => req.id === selectedReq)
+            .find((req) => req.reqName === selectedReq)
             ?.subReq?.map((subReq) => (
               <Box key={subReq.id}>
                 <ListItem
