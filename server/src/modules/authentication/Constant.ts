@@ -3,7 +3,8 @@ export enum UserRole {
     AEPOC= "AEPoC",
     TENANT_ADMIN = "TENANT_ADMIN",
     PRODUCT_ADMIN = "PRODUCT_ADMIN",
-    AEStakeholder = "AEStakeholder"
+    AEStakeholder = "AEStakeholder",
+    Admin = "Admin",
   }
 
   export enum UserStatus {
