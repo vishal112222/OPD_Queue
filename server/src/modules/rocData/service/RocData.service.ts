@@ -1,19 +1,13 @@
-import { Injectable, Inject, NotFoundException } from "@nestjs/common";
+import { Injectable, Inject } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { ConfigService } from "@nestjs/config";
 import { RocDataDTO } from "../dtos/rocData.dto";
-import { TenantContext } from "src/core/contexts/tenant.context";
 import { RocDataDAO } from "../dao/RocData.DAO";
 
 @Injectable()
 export class RocDataService extends BaseService {
-
-
   constructor(
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.ROCDATA_DAO)
@@ -168,10 +162,9 @@ export class RocDataService extends BaseService {
   }
 
   async getAEDataControl(projectId: string) {
-    // Step 1: Get all documents for the projectId sorted by insertion (_id)
     const docs = await this.rocDataDao.aggregate([
       { $match: { projectId } },
-      { $sort: { _id: 1 } }, // Ensure insertion order
+      { $sort: { _id: 1 } },
       {
         $project: {
           primaryAEStakeholder: 1,
@@ -194,8 +187,6 @@ export class RocDataService extends BaseService {
         firstData: null,
       };
     }
-  
-    // Step 2: Extract unique primaryAEStakeholder values in order of appearance
     const uniqueStakeholders: string[] = [];
     const seen = new Set<string>();
     let firstData: any = null;
@@ -205,8 +196,7 @@ export class RocDataService extends BaseService {
       if (stakeholder && !seen.has(stakeholder)) {
         seen.add(stakeholder);
         uniqueStakeholders.push(stakeholder);
-  
-        // First matching doc becomes firstData
+
         if (!firstData) {
           firstData = doc;
         }
