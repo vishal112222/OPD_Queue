@@ -8,32 +8,11 @@ import {
   setSelectedRow,
   addComment,
 } from "../../../../../redux/assessmentSlice";
-import useAssessment from "../useAssessmentView";
+import useAssessment, { SidebarItem } from "../useAssessmentView";
 import { RootState } from "../../../../../redux/store";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
 
-interface DeviceReference {
-  DeviceName: string;
-  AssessmentQuestion: string;
-  ClientResponse: string;
-  QuestionFinding: string;
-  ResponseReason: string;
-}
-
-interface Comment {
-  Date: string;
-  Comment: string;
-}
-
-interface AssessmentData {
-  DeviceType: string;
-  Questionnaire: string;
-  Stakeholder: string;
-  DeviceReference: DeviceReference[];
-  Comments: Comment[];
-}
-
-const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
+const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
   const { openModal, handleOptionChange, handleRowClick, closeModal } =
     useAssessment();
   const dispatch = useDispatch();
@@ -42,11 +21,11 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
   );
 
   useEffect(() => {
-    if (data.length > 0 && data[0].DeviceReference.length > 0) {
+    if (data.length > 0) {
       dispatch(
         setSelectedRow({
-          row: "0-0",
-          deviceName: data[0].DeviceReference[0].DeviceName,
+          row: "0",
+          deviceName: data[0].deviceRef,
         })
       );
     }
@@ -56,63 +35,27 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
     return <div>No data available</div>;
   }
 
-  const tableData = data.flatMap((item, rowIndex) => {
-    const groupId = `group-${rowIndex}`;
-    return item.DeviceReference.map((ref, refIndex) => ({
-      id: `${rowIndex}-${refIndex}`,
-      groupId,
-      deviceType: item.DeviceType,
-      questionnaire: item.Questionnaire,
-      stakeholder: item.Stakeholder,
-      deviceName: ref.DeviceName,
-      assessmentQuestion: ref.AssessmentQuestion,
-      clientResponse: ref.ClientResponse,
-      questionFinding: ref.QuestionFinding,
-      responseReason: ref.ResponseReason,
-      rowData: { rowIndex, refIndex, itemComments: item.Comments },
-      isFirstInGroup: refIndex === 0,
-      groupLength: item.DeviceReference.length,
-    }));
-  });
-
-  const processTableData = (data:any) => {
-    const processedGroups = new Set();
-    return data.map((row: any) => {
-      if (!row.isFirstInGroup || processedGroups.has(row.groupId)) {
-        return {
-          ...row,
-          _deviceType: "", 
-          _questionnaire: "",
-          _stakeholder: "",
-          _addComment: false,
-        };
-      }
-      processedGroups.add(row.groupId);
-      return {
-        ...row,
-        _deviceType: row.deviceType,
-        _questionnaire: row.questionnaire,
-        _stakeholder: row.stakeholder,
-        _addComment: true,
-      };
-    });
-  };
-
-  const processedData = processTableData(tableData);
+  const processedData = data.map((item, index) => ({
+    id: `${index}`,
+    deviceType: item.deviceType,
+    stakeholder: item.stakeholder,
+    questionnaire: item.qstnrName,
+    deviceName: item.deviceRef,
+    assessmentQuestion: item.qstnDesc,
+    clientResponse: item.response,
+    questionFinding: item.qstnFinding || "",
+    rowData: { rowIndex: index, itemComments: [] },
+    isFirstInGroup: true,
+    groupId: `group-${index}`,
+  }));
 
   const renderRadioButtons = (rowData: any) => {
     const {
-      rowData: { rowIndex, refIndex },
+      rowData: { rowIndex },
       questionFinding,
     } = rowData;
-    const options = [
-      "In Place",
-      "Not in Place",
-      "Not tested",
-      "Not Applicable",
-    ];
-    const selectedOption =
-      selectedOptions[`${rowIndex}-${refIndex}`] || questionFinding;
+    const options = ["In Place", "Not in Place", "Not tested", "Not Applicable"];
+    const selectedOption = selectedOptions[`${rowIndex}`] || questionFinding;
 
     return (
       <Box className={style.radioButtonsContainer}>
@@ -121,23 +64,16 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
             <label key={option} className={style.radioOptionLabel}>
               <input
                 type="radio"
-                name={`questionFinding-${rowIndex}-${refIndex}`}
+                name={`questionFinding-${rowIndex}`}
                 checked={option === selectedOption}
-                onChange={() =>
-                  handleOptionChange(String(rowIndex), String(refIndex), option)
-                }
+                onChange={() => handleOptionChange(String(rowIndex), null, option)}
                 onClick={(e) => e.stopPropagation()}
               />
-              <p className={style.radioOptionText}>
-                {option}
-              </p>
+              <p className={style.radioOptionText}>{option}</p>
             </label>
           ))}
         </Box>
-        <Box
-          className={style.reasonInputContainer}
-          onClick={(e) => e.stopPropagation()}
-        >
+        <Box className={style.reasonInputContainer} onClick={(e) => e.stopPropagation()}>
           <SubjectIcon className={style.reasonInputIcon} />
           <Input
             placeholder="Write reason for your finding here..."
@@ -148,58 +84,45 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
     );
   };
 
-  interface TableColumn {
-    key: string;
-    header: string;
-    render?: (value: any, row: any) => JSX.Element | null;
-  }
-
-  const columns: TableColumn[] = [
+  const columns = [
     {
-      key: "_deviceType", 
+      key: "deviceType",
       header: "Device Type",
     },
     {
-      key: "_questionnaire", 
+      key: "questionnaire",
       header: "Questionnaire & Stakeholder",
-      render: (value, row) => {
-        console.log(value);
-        if (!row._addComment) return null;
-        return (
-          <div>
-            <Typography
-              variant="body1"
-              component="strong"
-              className={style.questionnaireTitle}
-            >
-              {row.questionnaire}
-            </Typography>
-            <br />
-            <Typography
-              variant="body2"
-              component="em"
-              className={style.stakeholderText}
-            >
-              {row.stakeholder}
-            </Typography>
-            <br />
-            <Typography
-              variant="body2"
-              component="span"
-              className={style.addCommentText}
-              onClick={(e) => {
-                e.stopPropagation();
-                openModal(
-                  row.rowData.itemComments,
-                  String(row.rowData.rowIndex)
-                );
-              }}
-            >
-              Add Comment 📝
-            </Typography>
-          </div>
-        );
-      },
+      render: (_: any, row) => (
+        <div>
+          <Typography
+            variant="body1"
+            component="strong"
+            className={style.questionnaireTitle}
+          >
+            {row.questionnaire}
+          </Typography>
+          <br />
+          <Typography
+            variant="body2"
+            component="em"
+            className={style.stakeholderText}
+          >
+            {row.stakeholder}
+          </Typography>
+          <br />
+          <Typography
+            variant="body2"
+            component="span"
+            className={style.addCommentText}
+            onClick={(e) => {
+              e.stopPropagation();
+              openModal(row.rowData.itemComments, String(row.rowData.rowIndex));
+            }}
+          >
+            Add Comment 📝
+          </Typography>
+        </div>
+      ),
     },
     {
       key: "deviceName",
@@ -220,23 +143,12 @@ const AssessmentTable = ({ data = [] as AssessmentData[] }) => {
     },
   ];
 
-  const getRowStyle = (row:any) => {
+  const getRowStyle = (row: any) => {
     const isSelected = selectedRow?.id === row.id;
-    const isSelectedGroup =
-      selectedRow?.id.split("-")[0] === row.id.split("-")[0];
-
-    const style: React.CSSProperties = {
-      backgroundColor: isSelected
-        ? "#f0f8ff"
-        : isSelectedGroup
-        ? "#f9fafb"
-        : undefined,
+    return {
+      backgroundColor: isSelected ? "#f0f8ff" : undefined,
+      borderTop: "4px solid #eaeaea",
     };
-
-    if (row.isFirstInGroup) {
-      style.borderTop = "4px solid #eaeaea";
-    }
-    return style;
   };
 
   return (

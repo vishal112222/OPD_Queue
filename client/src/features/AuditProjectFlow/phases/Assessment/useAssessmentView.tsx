@@ -36,16 +36,10 @@ interface Comment {
 }
 
 export interface Control {
-  id: number;
   title: string;
-  deviceName?: string;
 }
 
-// interface ControlItem {
-//   controlNo: string;
-// }
-
-interface SidebarItem {
+export interface SidebarItem {
   projectId: string;
   reqNo: string;
   subReqNo: string;
@@ -82,18 +76,9 @@ const useAssessment = () => {
   const phaseType = useSelector(selectPhaseType);
   const [expanded, setExpanded] = useState<string | false>("panel1");
   const axiosInstance = useAxios();
-console.log("stakeholderData",requirementData)
-  const fetchUniqueRocHeader = async () => {
-    const trueKeys = Object.keys(openSubReq)
-    .filter((key) => openSubReq[key])
-    .map(Number);
 
-    const lastTrueKey = trueKeys.length > 0 ? Math.max(...trueKeys) : 1;
-    const reqNumber = Number(selectedReq.split("-")[1]);
-    const subReq = 'Sub-req-'+reqNumber+'.'+lastTrueKey;
-    const controlTitle = selectedControl
-  ? selectedControl.title
-  : `Control-${reqNumber}.${lastTrueKey}.1`;
+  const fetchUniqueRocHeader = async (subReq: string,controlTitle : string) => {
+    
       try {
         const response = await fetchRocData(
           axiosInstance,
@@ -101,13 +86,12 @@ console.log("stakeholderData",requirementData)
           selectedReq,
           subReq,
           controlTitle,
-          sortBy,
-          phaseType
         );
         const res = response.data;
         if (res) {
           console.log("check data",res)
           setHeader(res);
+          dispatch(setSelectedControl({"title": res[0].controlNo}))
         }
       } catch (err) {
         console.error("Failed to get signed URL for viewing", err);
@@ -116,8 +100,14 @@ console.log("stakeholderData",requirementData)
 
 
   useEffect(()=>{
-      fetchUniqueRocHeader();
-  },[selectedControl,openSubReq,selectedReq,sortBy,phaseType])
+    if(sortBy === "Requirement") {
+      
+    const reqNumber = Number(selectedReq.split("-")[1]);
+    const subReq = 'Sub-req-'+reqNumber+'.1';
+    const controlTitle = `Control-${reqNumber}.1.1`;
+      fetchUniqueRocHeader(subReq,controlTitle);
+    }
+  },[sortBy,selectedReq])
 
   const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
     setExpanded(newExpanded ? panel : false);
@@ -128,6 +118,8 @@ console.log("stakeholderData",requirementData)
 
   const handleControlClick = (control: Control) => {
     dispatch(setSelectedControl(control));
+    const subReq = 'Sub-req-' + (control.title.split('-')[1]?.split('.').slice(0, -1).join('.') || '');
+    fetchUniqueRocHeader(subReq,control.title);
   };
 
   const toggleDrawer = (isOpen: boolean) => {
@@ -160,7 +152,7 @@ console.log("stakeholderData",requirementData)
     deviceData,
     updateDeviceData: (data: string) => dispatch(setDeviceData(data)),
     selectedReq,
-    setSelectedReq: (id: string) => dispatch(setSelectedReq(id)),
+    setSelectedReq: (id: string) => {dispatch(setSelectedReq(id));},
     selectedControl,
     openSubReq,
     handleSubReqToggle,
