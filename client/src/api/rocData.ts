@@ -47,6 +47,45 @@ export const fetchRocData = async (
     }
   };
 
+  export const fetchAEData = async (
+    axiosInstance: AxiosInstance,
+    projectId: string
+  ) => {
+    try {
+      const response = await axiosInstance.get(
+        `/api/roc-data/ae-data/${projectId}`,
+        {
+          withCredentials: true,
+        }
+      );
+  
+      return response;
+    } catch (error) {
+      console.error("Error fetching roc data", error);
+      throw error;
+    }
+  };
+
+  export const fetchAEDataControl = async (
+    axiosInstance: AxiosInstance,
+    projectId: string,
+    nameStakeHolder: string
+  ) => {
+    try {
+      const response = await axiosInstance.get(
+        `/api/roc-data/ae-data/${projectId}/${nameStakeHolder}`,
+        {
+          withCredentials: true,
+        }
+      );
+  
+      return response;
+    } catch (error) {
+      console.error("Error fetching roc data", error);
+      throw error;
+    }
+  };
+
 export const fetchRocSideBarData = async (
     axiosInstance: AxiosInstance,
     projectId: string,

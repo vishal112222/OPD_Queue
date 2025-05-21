@@ -2,12 +2,12 @@ import { List, ListItem, Box, Typography, Collapse } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
 import stakeholderConfig from "../configFiles/stakeholderConfig";
-import AssessmentTable from "./AssessmentTable";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
+import AssessmentTable from "./AssessmentTable";
 const StakeholderAssessment = () => {
   const {
     selectedReq,
@@ -17,93 +17,29 @@ const StakeholderAssessment = () => {
     handleSubReqToggle,
     handleControlClick,
     setDrawerOpen,
+    aeStakeHolder,
+    aeIntial,
+    fetchcontrolAE
   } = useAssessment();
 
-  const data = [
-    {
-      DeviceType: "Firewall",
-      Questionnaire: "Firewall 00_Questionnaire",
-      Stakeholder: "AR Stakeholder - John Doe",
-      DeviceReference: [
-        {
-          DeviceName: "Perimeter Firewall",
-          AssessmentQuestion: "Question Description",
-          ClientResponse: "Client Response",
-          QuestionFinding: "In Place",
-          ResponseReason: "This will be the reason for client's response",
-        },
-        {
-          DeviceName: "Core Router",
-          AssessmentQuestion: "Router Assessment Question",
-          ClientResponse: "Router Client Response",
-          QuestionFinding: "In Place",
-          ResponseReason: "This will be the reason for router's response",
-        },
-      ],
-      Comments: [
-        {
-          Date: "12 Dec 2024",
-          Comment: "This is comment data",
-        },
-        {
-          Date: "14 Dec 2024",
-          Comment: "This is second comment's data",
-        },
-      ],
-    },
-    {
-      DeviceType: "Router",
-      Questionnaire: "Router 01_Questionnaire",
-      Stakeholder: "Network Stakeholder - Jane Smith",
-      DeviceReference: [
-        {
-          DeviceName: "Branch Router",
-          AssessmentQuestion: "Branch Router Assessment Question",
-          ClientResponse: "Branch Router Client Response",
-          QuestionFinding: "Not in Place",
-          ResponseReason: "Reason for Branch Router response",
-        },
-        {
-          DeviceName: "Data Center Router",
-          AssessmentQuestion: "Data Center Router Assessment Question",
-          ClientResponse: "Data Center Router Client Response",
-          QuestionFinding: "Not Applicable",
-          ResponseReason: "Reason for Data Center Router response",
-        },
-      ],
-      Comments: [
-        {
-          Date: "10 Jan 2025",
-          Comment: "Router-specific comment",
-        },
-        {
-          Date: "12 Jan 2025",
-          Comment: "Additional Router comment",
-        },
-      ],
-    },
-  ];
-
   const buttonWidth =
-    stakeholderConfig.length > 7
+  aeStakeHolder.length > 7
       ? "calc(100% / 7)"
-      : `calc(100% / ${stakeholderConfig.length})`;
+      : `calc(100% / ${aeStakeHolder.length})`;
 
   return (
     <Box className={styles.stakeholderAssessmentContainer}>
-      {/* Header */}
-
       <Box className={styles.stakeholderHeader}>
-        {stakeholderConfig.map((req) => (
+        {aeStakeHolder.map((req) => (
           <div
-            key={req.id}
+            key={req}
             className={`${styles.stakeholderButton} ${
-              selectedReq === req.reqName ? styles.selected : styles.unselected
+              selectedReq === req ? styles.selected : styles.unselected
             }`}
-            onClick={() => setSelectedReq(req.reqName)}
+            onClick={() => {console.log("checkit");setSelectedReq(req);fetchcontrolAE(req)}}
             style={{ flex: `0 0 ${buttonWidth}` }}
           >
-            {req.reqName}
+            {req}
           </div>
         ))}
       </Box>
@@ -186,9 +122,7 @@ const StakeholderAssessment = () => {
                   onClick={() => {}}
                 />
             </Box>
-            <AssessmentTable data={data} />
-
-            {/* Right Panel - Expandable Panel */}
+            {aeIntial &&  <AssessmentTable data={[aeIntial]} />}
             <Box className={styles.expandablePanelContainer}>
               <ExpandablePanel />
             </Box>

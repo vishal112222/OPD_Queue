@@ -28,7 +28,7 @@ import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
 import { useEffect, useState } from "react";
 import useAxios from "../../../../api/useAxios";
-import { fetchRocData } from "../../../../api/rocData";
+import { fetchAEData, fetchAEDataControl, fetchRocData } from "../../../../api/rocData";
 
 interface Comment {
   Date: string;
@@ -64,6 +64,8 @@ const useAssessment = () => {
     (state: RootState) => state.projectView.selectedProject
   );
   const [header,setHeader] = useState<SidebarItem[]>([]);
+  const [aeIntial,setAeIntial] = useState<SidebarItem>();
+  const [aeStakeHolder,setAeStakeHolderl] = useState<string[]>([]);
   const sortBy = useSelector(selectSortBy);
   const requirementData = useSelector(selectRequirementData);
   const stakeholderData = useSelector(selectStakeholderData);
@@ -78,7 +80,6 @@ const useAssessment = () => {
   const axiosInstance = useAxios();
 
   const fetchUniqueRocHeader = async (subReq: string,controlTitle : string) => {
-    
       try {
         const response = await fetchRocData(
           axiosInstance,
@@ -98,16 +99,63 @@ const useAssessment = () => {
       }
     };
 
+    const fetchUniqueAE = async () => {
+      try {
+        const response = await fetchAEData(
+          axiosInstance,
+          selectedProject?._id || ""
+        );
+        const res = response.data;
+        if (res) {
+          console.log("check data",res)
+          setAeIntial(res.firstData);
+          setAeStakeHolderl(res.primaryAEStakeholder)
+          dispatch(setSelectedControl({"title": res.firstData.controlNo}))
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+    const fetchcontrolAE = async (name:string) => {
+      console.log("name",name)
+      try {
+        const response = await fetchAEDataControl(
+          axiosInstance,
+          selectedProject?._id || "",
+          name
+        );
+        const res = response.data;
+        if (res) {
+           setAeIntial(res[0]);
+          // setAeStakeHolderl(res.primaryAEStakeholder)
+          console.log("res control check",res)
+           dispatch(setSelectedControl({"title": res[0].controlNo}))
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
 
   useEffect(()=>{
+    console.log("sortByValueChecked",sortBy)
     if(sortBy === "Requirement") {
-      
     const reqNumber = Number(selectedReq.split("-")[1]);
     const subReq = 'Sub-req-'+reqNumber+'.1';
     const controlTitle = `Control-${reqNumber}.1.1`;
       fetchUniqueRocHeader(subReq,controlTitle);
     }
   },[sortBy,selectedReq])
+
+  useEffect(()=>{
+   
+     if(sortBy === "AE Internal Assessors") {
+      fetchUniqueAE();
+    }
+  },[sortBy])
+
+  
 
   const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
     setExpanded(newExpanded ? panel : false);
@@ -172,6 +220,9 @@ const useAssessment = () => {
     expanded,
     handleChange,
     header,
+    aeStakeHolder,
+    aeIntial,
+    fetchcontrolAE
   };
 };
 
