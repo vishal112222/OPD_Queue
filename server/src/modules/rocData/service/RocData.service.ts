@@ -122,14 +122,37 @@ export class RocDataService extends BaseService {
     };
   }
 
-  async getDeviceDataRef(projectId: string,deviceType:string,deviceRef:string){
-  const filter = {
-    projectId,
-    deviceType,
-    deviceRef
-  }
-  const response = await this.rocDataDao.find(filter);
-  return response;
+  async getDeviceDataRef(projectId: string, deviceType: string, deviceRef: string) {
+    const pipeline = [
+      {
+        $match: {
+          projectId,
+          deviceType,
+          deviceRef
+        }
+      },
+      {
+        $group: {
+          _id: "$subReqNo",
+          controls: { $push: "$controlNo" }
+        }
+      },
+      {
+        $project: {
+          _id: 0,
+          subReq: "$_id",
+          controls: 1
+        }
+      },
+      {
+        $sort: {
+          subReq: 1
+        }
+      }
+    ];
+  
+    const result = await this.rocDataDao.aggregate(pipeline);
+    return result;
   }
 
   async getDeviceDataControl(projectId: string,deviceType:string,deviceRef:string,subReqNo: string,controlNo: string){
