@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect } from "react";
 import { Typography, Input, Box, Button, List, ListItem } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
@@ -92,7 +93,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     {
       key: "questionnaire",
       header: "Questionnaire & Stakeholder",
-      render: (_: any, row) => (
+      render: (_: any, row: any) => (
         <div>
           <Typography
             variant="body1"
@@ -139,7 +140,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     {
       key: "questionFinding",
       header: "Question Finding",
-      render: (_, row) => renderRadioButtons(row),
+      render: (_: any, row: any) => renderRadioButtons(row),
     },
   ];
 
