@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { Typography, Input, Box, Button, List, ListItem } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
 import SubjectIcon from "@mui/icons-material/Subject";
@@ -66,7 +66,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
                 type="radio"
                 name={`questionFinding-${rowIndex}`}
                 checked={option === selectedOption}
-                onChange={() => handleOptionChange(String(rowIndex), null, option)}
+                onChange={() => handleOptionChange(String(rowIndex), "", option)}
                 onClick={(e) => e.stopPropagation()}
               />
               <p className={style.radioOptionText}>{option}</p>
