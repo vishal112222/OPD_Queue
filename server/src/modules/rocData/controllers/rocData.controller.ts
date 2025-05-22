@@ -75,6 +75,15 @@ export class RocDataController {
     return await this.rocDataService.getAEDataControlData(projectId,AEInternalAssesor);
   }
 
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Get('ae-data/:projectId/:AEInternalAssesor/:subReq/:controlNo')
+  async getAEInternalAssesorControlData(@Param('projectId') projectId: string,
+  @Param('AEInternalAssesor') AEInternalAssesor: string,
+  @Param('subReq') subReq: string,
+  @Param('controlNo') controlNo: string) {
+    return await this.rocDataService.getAEDataSubControlData(projectId,AEInternalAssesor,subReq,controlNo);
+  }
+
   // @UseGuards(JwtAuthGuard, PermissionsGuard)
   // @Get('data/:projectId/:reqNo')
   // async getDataByProjectAndReqNo(
