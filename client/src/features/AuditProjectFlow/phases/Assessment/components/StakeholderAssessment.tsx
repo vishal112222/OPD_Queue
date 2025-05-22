@@ -2,12 +2,12 @@ import { List, ListItem, Box, Typography, Collapse } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
 import stakeholderConfig from "../configFiles/stakeholderConfig";
-import AssessmentTable from "./AssessmentTable";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
+import DeviceAssessmentTable from "./DeviceAssessmentTable";
 const StakeholderAssessment = () => {
   const {
     selectedReq,
@@ -186,7 +186,7 @@ const StakeholderAssessment = () => {
                   onClick={() => {}}
                 />
             </Box>
-            <AssessmentTable data={data} />
+            <DeviceAssessmentTable data={data} />
 
             {/* Right Panel - Expandable Panel */}
             <Box className={styles.expandablePanelContainer}>

@@ -31,12 +31,10 @@ export const fetchRocData = async (
     reqNo: string,
     subReqNo: string,
     controlNo: string,
-    sortBy: string,
-    phaseType:string
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/roc-data/req-data/${projectId}/${reqNo}/${subReqNo}/${controlNo}/${sortBy}/${phaseType}`,
+        `/api/roc-data/req-data/${projectId}/${reqNo}/${subReqNo}/${controlNo}`,
         {
           withCredentials: true,
         }
