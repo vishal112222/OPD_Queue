@@ -86,6 +86,28 @@ export const fetchRocData = async (
     }
   };
 
+  export const fetchAEDataSubControl = async (
+    axiosInstance: AxiosInstance,
+    projectId: string,
+    nameStakeHolder: string,
+    subReqNo:string,
+    controlNo: string
+  ) => {
+    try {
+      const response = await axiosInstance.get(
+        `/api/roc-data/ae-data/${projectId}/${nameStakeHolder}/${subReqNo}/${controlNo}`,
+        {
+          withCredentials: true,
+        }
+      );
+  
+      return response;
+    } catch (error) {
+      console.error("Error fetching roc data", error);
+      throw error;
+    }
+  };
+
 export const fetchRocSideBarData = async (
     axiosInstance: AxiosInstance,
     projectId: string,

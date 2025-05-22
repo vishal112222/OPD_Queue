@@ -211,7 +211,36 @@ export class RocDataService extends BaseService {
 
   async getAEDataControlData(projectId: string, primaryAEStakeholder: string) {
     const filter = { projectId, primaryAEStakeholder };
-    return await this.rocDataDao.find(filter); 
+    const flatData = await this.rocDataDao.find(filter);
+  
+    const groupedData = flatData.reduce((acc, item) => {
+      const subReq = acc.find(sub => sub.title === item.subReqNo);
+  
+      if (subReq) {
+        if (!subReq.controls.some(ctrl => ctrl.title === item.controlNo)) {
+          subReq.controls.push({ title: item.controlNo });
+        }
+      } else {
+        acc.push({
+          title: item.subReqNo,
+          controls: [{ title: item.controlNo }]
+        });
+      }
+  
+      return acc;
+    }, [] as { title: string; controls: { title: string }[] }[]);
+  
+    return {
+      flatData,
+      groupedData
+    };
   }
+
+  async getAEDataSubControlData(projectId: string, primaryAEStakeholder: string,subReqNo: string,controlNo: string) {
+    const filter = { projectId, primaryAEStakeholder,subReqNo,controlNo };
+    return await this.rocDataDao.find(filter)
+    
+  }
+  
 
 }

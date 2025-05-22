@@ -1,7 +1,6 @@
 import { List, ListItem, Box, Typography, Collapse } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
-import stakeholderConfig from "../configFiles/stakeholderConfig";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
@@ -19,7 +18,8 @@ const StakeholderAssessment = () => {
     setDrawerOpen,
     aeStakeHolder,
     aeIntial,
-    fetchcontrolAE
+    fetchcontrolAE,
+    aeSidebar
   } = useAssessment();
 
   const buttonWidth =
@@ -47,38 +47,35 @@ const StakeholderAssessment = () => {
       <Box className={styles.stakeholderSidebarContainer}>
         {/* Sidebar */}
         <div className={styles.stakeholderSidebar}>
-          {stakeholderConfig
-            .find((req) => req.reqName === selectedReq)
-            ?.subReq?.map((subReq) => (
-              <Box key={subReq.id}>
-                <ListItem
-                  component="button"
-                  onClick={() => handleSubReqToggle(String(subReq.id))}
-                >
-                  <Typography variant="body2">{subReq.title}</Typography>
+        {aeSidebar.map((subReq, index) => (
+  <Box key={index}>
+    <ListItem
+      component="button"
+      onClick={() => handleSubReqToggle(subReq.title)}
+    >
+      <Typography variant="body2">{subReq.title}</Typography>
+      {openSubReq[subReq.title] ? <ExpandLess /> : <ExpandMore />}
+    </ListItem>
 
-                  {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
-                </ListItem>
-
-                <Collapse
-                  in={openSubReq[subReq.id]}
-                  timeout="auto"
-                  unmountOnExit
-                >
-                  <List component="div" disablePadding>
-                    {subReq.controls.map((control) => (
-                      <ListItem
-                        component="button"
-                        key={control.id}
-                        onClick={() => handleControlClick(control)}
-                      >
-                        <Typography variant="body2">{control.title}</Typography>
-                      </ListItem>
-                    ))}
-                  </List>
-                </Collapse>
-              </Box>
-            ))}
+    <Collapse
+      in={openSubReq[subReq.title]}
+      timeout="auto"
+      unmountOnExit
+    >
+      <List component="div" disablePadding>
+        {subReq.controls.map((control, idx) => (
+          <ListItem
+            component="button"
+            key={idx}
+            onClick={() => handleControlClick(control)}
+          >
+            <Typography variant="body2">{control.title}</Typography>
+          </ListItem>
+        ))}
+      </List>
+    </Collapse>
+  </Box>
+))}
         </div>
         <div className={styles.stakeholderBody}>
           <Box className={styles.stakeholderResizeableLayout}>
