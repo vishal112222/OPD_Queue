@@ -49,8 +49,8 @@ const QuestionSettings = () => {
   const [selectedSubRequirement, setSelectedSubRequirement] = useState("");
   const [selectedControl, setSelectedControl] = useState("");
   
-  const [availableSubRequirements, setAvailableSubRequirements] = useState<{ id: number; title: string; controls: { id: number; title: string }[] }[]>([]);
-  const [availableControls, setAvailableControls] = useState<{ id: number; title: string }[]>([]);
+  const [availableSubRequirements, setAvailableSubRequirements] = useState<{ id: number; title: string; controls: { title: string }[] }[]>([]);
+  const [availableControls, setAvailableControls] = useState<{ title: string }[]>([]);
   
   // Initialize and clear values
   useEffect(() => {

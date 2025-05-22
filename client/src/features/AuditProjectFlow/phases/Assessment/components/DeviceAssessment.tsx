@@ -14,12 +14,12 @@ import {
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
 import deviceConfig from "../configFiles/deviceConfig";
-import AssessmentTable from "./AssessmentTable";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
+import DeviceAssessmentTable from "./DeviceAssessmentTable";
 
 const DeviceAssessment = () => {
   const {
@@ -238,7 +238,7 @@ const DeviceAssessment = () => {
                 />
               </Box>
 
-              <AssessmentTable data={data} />
+              <DeviceAssessmentTable data={data} />
             </Box>
             <Box className={styles.expandablePanelContainer}>
               <ExpandablePanel />
