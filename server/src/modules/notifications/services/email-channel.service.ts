@@ -27,10 +27,12 @@ export class EmailChannelService implements NotificationChannelService {
         this.logger.warn(`No email found for user ${notification.userId}`);
         return null;
       }
+
+      const recipientEmail = notification.data?.recipientEmailId || user.email;
       
       // Use the outbox service to queue an email
       const outboxMsg = await this.outboxService.addEmailMessage(
-        user.email,
+        recipientEmail,
         content.subject || notification.title,
         content.content,
         {

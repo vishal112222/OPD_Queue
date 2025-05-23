@@ -159,14 +159,13 @@ export class TemplateService extends BaseService {
     
     // If no tenant template, fall back to system template
     if (!template) {
-      template = await this.templateDAO.findOne({
+      template = await this.templateDAO.findOneWithoutTenantFilter({
         type,
         channel,
-        tenantId: null, // System-wide template
         active: true
       });
     }
-    
+
     // Still no template, create default for critical channels
     if (!template && (channel === NotificationChannel.EMAIL || channel === NotificationChannel.IN_APP)) {
       template = await this.createDefaultTemplate(type, channel, tenantId);

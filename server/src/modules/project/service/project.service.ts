@@ -25,10 +25,12 @@ import { ClientDTO } from "src/modules/client/dto/client.dto";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 import { UpdateClientDTO } from "src/modules/client/dto/updateClient.dto";
+import { CreateProjectEvent } from "src/core/domain-events/createproject-events";
 import { AuditEntity } from "../dtos/auditEntity.dto";
 import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
+import { UserContext } from "src/core/contexts/user.context";
 import { cdeDocument } from "../dtos/cdeDocx";
 
 @Injectable()
@@ -40,8 +42,8 @@ export class ProjectService extends BaseService {
     private readonly clientService: ClientService,
     private readonly userService: UserService,
     private readonly questionaireService: QuestionnaireService,
-    private readonly passwordHashingService: PasswordHashingService,
     private readonly outBoxService: OutboxService,
+    private readonly passwordHashingService: PasswordHashingService,
   ) {
     super(connection);
   }
@@ -51,11 +53,13 @@ export class ProjectService extends BaseService {
     projectData.status = UserStatus.YetToStart;
     projectData.currentAuditStage = UserStatus.PreScoping;
     const response = await this.projectDao.create(projectData);
-    if (response) {
-      return {
-        message: "Project onboarded successfully",
-        projectId: response.id,
-      };
+    const userId = UserContext.getInstance().getUserId();
+    const userEmail = (await this.userService.findUserById(userId)).email;
+     const event = new CreateProjectEvent(response.id,userEmail);
+     await this.outBoxService.publishDomainEvent(event);
+    if(response)
+    {
+      return { message: "Project onboarded successfully", projectId: response.id}
     }
   }
 

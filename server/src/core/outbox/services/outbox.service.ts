@@ -91,55 +91,6 @@ export class OutboxService extends BaseService {
        fullyProcessed: processors.length === 0 // If no processors, mark as fully processed
      });
    }
-
-   @Transactional()
-   async publishDomainEventWithOutTenant<T extends DomainEvent>(
-     event: T,
-     options?: { 
-       priority?: number,
-       tags?: string[],
-       processorTypes?: string[] // Optional explicit processors
-     }
-   ): Promise<OutboxMessageDTO> {
-     // Capture the current user context
-     const {userId,tenantId} = event as any;
-     
-     const eventType = event.getType();
-     const eventData = event.toJSON();
-     
-     this.logger.debug(`Publishing domain event: ${eventType}`, { 
-       correlationId: event.correlationId,
-       userId
-     });
-     
-     // Determine processor types from registry or explicit options
-     const processorTypes = options?.processorTypes || getProcessorsForEvent(eventType);
-     
-     // Initialize processors
-     const processors = processorTypes.map(type => ({
-       processorType: type,
-       status: ProcessorStatus.PENDING,
-       attempts: 0,
-       locked: false
-     }));
-     
-     // Create the outbox message for this domain event
-     return await this.outboxMessageDAO.createWithoutTenantFilter({
-       type: OutboxMessageType.DOMAIN_EVENT,
-       eventType,
-       eventTags: options?.tags || [],
-       payload: eventData,
-       status: OutboxMessageStatus.PENDING,
-       priority: options?.priority || 0,
-       correlationId: event.correlationId,
-       nextAttemptAt: new Date(), // Ready for immediate processing
-       attempts: 0,
-       initiatingUserId: userId,
-       tenantId,
-       processors,
-       fullyProcessed: processors.length === 0 // If no processors, mark as fully processed
-     });
-   }
   
   // Add email message to outbox (within transaction)
   async addEmailMessage(
@@ -171,37 +122,6 @@ export class OutboxService extends BaseService {
       attempts: 0,
       initiatingUserId: userId,
       userContext,
-      tenantId
-    });
-  }
-
-  async addEmailMessageWithoutTenant(
-    to: string | string[], 
-    subject: string, 
-    body: string, 
-    options?: any,
-    priority: number = 0,
-    correlationId?: string,
-    tenantId?: string,
-    userId?: string
-  ): Promise<OutboxMessageDTO> {
-    // Capture the current user context
-
-    // Create the outbox message with user context (no Bull queue yet!)
-    return await this.outboxMessageDAO.create({
-      type: OutboxMessageType.EMAIL,
-      payload: {
-        to,
-        subject,
-        body,
-        options
-      },
-      status: OutboxMessageStatus.PENDING,
-      priority,
-      correlationId: correlationId || uuidv4(),
-      nextAttemptAt: new Date(), // Ready for immediate processing
-      attempts: 0,
-      initiatingUserId: userId,
       tenantId
     });
   }

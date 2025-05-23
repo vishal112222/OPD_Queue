@@ -19,6 +19,8 @@ import { CreateUserEvent } from "src/core/domain-events/createuser-events";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { EmailService } from "src/modules/email/mail.service";
 import { SystemTemplate } from "src/modules/systemtemplate/systemTemplate.service";
+import { TenantContext } from "src/core/contexts/tenant.context";
+import { UserContext } from "src/core/contexts/user.context";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -134,8 +136,8 @@ export class AuthService extends BaseService {
 
     const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
 
-    const temaplateData = await this.systemTemplate.getTemplates("OTP Verify");
-    await this.emailService.sendEmail(response.tenantEmail,temaplateData[0].subject,temaplateData[0].contentTemplate+otpValue)
+    const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
+    await this.emailService.sendEmail(response.tenantEmail,temaplateData.subject,temaplateData.contentTemplate+otpValue)
     
     const userResponse = {
       "success": true,
@@ -159,6 +161,10 @@ export class AuthService extends BaseService {
     }
     const roleID: RoleDTO[] = await this.roleService.findRoleByName([UserRole.SuperAdmin]);
     const roleIds = roleID.map(role => role.id);
+    const uniquePermissions: string[] = Array.from(
+      new Set(roleID.flatMap(r => r.permissions))
+    );
+    
   
     const filter = {
       roles: { $in: roleIds },
@@ -170,6 +176,23 @@ export class AuthService extends BaseService {
     superadminData.roles = [UserRole.SuperAdmin];
 
     await this.userService.updateUser(superadminData.id,superadminData);
+
+    const temaplateData = await this.systemTemplate.getTemplate("Register Tenant");
+    await UserContext.getInstance().run({
+      userId: superadminData.id,
+      roles: [UserRole.SuperAdmin],
+      permissions: uniquePermissions,
+      isProductAdmin: false
+    }, async () => {
+        await TenantContext.getInstance().run(tenantId, async () => {
+          
+        await this.outBoxService.addEmailMessage(superadminData.email,
+          temaplateData.subject,
+          temaplateData.contentTemplate,
+          "",
+          1);
+        });
+    });
     
     if(responseOtp)
     {
