@@ -53,7 +53,7 @@ export class RocDataService extends BaseService {
       {
         $group: {
           _id: '$deviceType',
-          deviceRefs: { $push: '$deviceRef' },
+          deviceRefs: { $addToSet: '$deviceRef' }, // <-- ensures uniqueness
         },
       },
       {
@@ -95,19 +95,6 @@ export class RocDataService extends BaseService {
         },
       },
       { $limit: 1 },
-      {
-        $project: {
-          req: '$reqNo',
-          subReq: '$subReqNo',
-          controlNumb: '$controlNo',
-          category: '$deviceType',
-          deviceRef: '$deviceRef',
-          controlData: {
-            QstnrName: '$qstnrName',
-            Stakeholder: '$stakeholder',
-          },
-        },
-      },
     ]);
   
     return {
