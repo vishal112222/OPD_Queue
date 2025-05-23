@@ -28,7 +28,7 @@ import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
 import { useEffect, useState } from "react";
 import useAxios from "../../../../api/useAxios";
-import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl, fetchRocData } from "../../../../api/rocData";
+import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl, fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData, fetchRocData } from "../../../../api/rocData";
 
 interface Comment {
   Date: string;
@@ -43,6 +43,18 @@ interface SubReq {
   title: string;
   controls: Control[];
 }
+
+interface DeviceCategory  {
+  category: string;
+  deviceRef: string[];
+};
+
+interface DeviceSideBar  {
+  subReq: string;
+  controls: string[];
+};
+
+
 
 export interface SidebarItem {
   projectId: string;
@@ -72,6 +84,8 @@ const useAssessment = () => {
   const [aeIntial,setAeIntial] = useState<SidebarItem>();
   const [aeSidebar,seteSideBar] =  useState<SubReq[]>([])
   const [aeStakeHolder,setAeStakeHolderl] = useState<string[]>([]);
+  const [deviceDropDown,setDeviceDropDown] = useState<DeviceCategory[]>([]);
+  const [deviceSideBar,setDeviceSideBar] = useState<DeviceSideBar[]>([]);
   const sortBy = useSelector(selectSortBy);
   const requirementData = useSelector(selectRequirementData);
   const stakeholderData = useSelector(selectStakeholderData);
@@ -123,6 +137,26 @@ const useAssessment = () => {
       }
     };
 
+    const fetchDeviceHeader = async () => {
+      try {
+        const response = await fetchDeviceHeaderApi(
+          axiosInstance,
+          selectedProject?._id || ""
+        );
+        const res = response.data;
+        if (res) {
+          console.log("res.defaultControl",res)
+           setAeIntial(res.defaultControl);
+           setDeviceDropDown(res.deviceInfo);
+           dispatch(setPhaseType(res.defaultControl.deviceType))
+           dispatch(setSelectedControl({"title": res.defaultControl.controlNo}))
+           //dispatch(setPhaseType(res.defaultControl.))
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
     const fetchcontrolAE = async (name:string) => {
       try {
         const response = await fetchAEDataControl(
@@ -135,7 +169,7 @@ const useAssessment = () => {
           console.log("res check",res)
            setAeIntial(res.flatData[0]);
            seteSideBar(res.groupedData)
-          // setAeStakeHolderl(res.primaryAEStakeholder)
+           
            dispatch(setSelectedControl({"title": res.flatData[0].controlNo}))
         }
       } catch (err) {
@@ -144,7 +178,6 @@ const useAssessment = () => {
     };
 
     const fetchSubcontrolAE = async (subReq:string,controlNo:string) => {
-
       try {
         const response = await fetchAEDataSubControl(
           axiosInstance,
@@ -162,9 +195,44 @@ const useAssessment = () => {
       }
     };
 
+    const fetchDeviceSideBar = async (ref:string) => {
+      try {
+        const response = await fetchDeviceSideBarData(
+          axiosInstance,
+          selectedProject?._id || "",
+          phaseType,
+          ref
+        );
+        const res = response.data;
+        if (res) {
+          setDeviceSideBar(res)
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+    const fetchDeviceControl = async (subReq:string,control:string) => {
+      try {
+        const response = await fetchDeviceControlData(
+          axiosInstance,
+          selectedProject?._id || "",
+          phaseType,
+          selectedReq,
+          subReq,
+          control
+        );
+        const res = response.data;
+        if (res) {
+          setAeIntial(res)
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
 
   useEffect(()=>{
-    
     if(sortBy === "Requirement") {
     const reqNumber = Number(selectedReq.split("-")[1]);
     const subReq = 'Sub-req-'+reqNumber+'.1';
@@ -174,9 +242,11 @@ const useAssessment = () => {
   },[sortBy,selectedReq])
 
   useEffect(()=>{
-    console.log("sortByValueChecked",sortBy)
      if(sortBy === "AE Internal Assessors") {
       fetchUniqueAE();
+    }
+    if(sortBy === "Device"){
+      fetchDeviceHeader()
     }
   },[sortBy])
 
@@ -189,18 +259,26 @@ const useAssessment = () => {
     dispatch(toggleSubReq(subReqId));
   };
 
-  const handleControlClick = (control: Control) => {
-    dispatch(setSelectedControl(control));
-    if(sortBy === "Requirement") {
-      const subReq = 'Sub-req-' + (control.title.split('-')[1]?.split('.').slice(0, -1).join('.') || '');
-      fetchUniqueRocHeader(subReq,control.title);
+  const handleControlClick = (control: Control | string) => {
+    if (typeof control != 'string')
+    {
+        dispatch(setSelectedControl(control));
+      if(sortBy === "Requirement") {
+        const subReq = 'Sub-req-' + (control.title.split('-')[1]?.split('.').slice(0, -1).join('.') || '');
+        fetchUniqueRocHeader(subReq,control.title);
+      }
+      if(sortBy === "AE Internal Assessors") {
+        const subReq = 'Sub-req-' + (control.title.split('-')[1]?.split('.').slice(0, -1).join('.') || '');
+        fetchSubcontrolAE(subReq,control.title)
+      }
     }
-    if(sortBy === "AE Internal Assessors") {
-      const subReq = 'Sub-req-' + (control.title.split('-')[1]?.split('.').slice(0, -1).join('.') || '');
-      fetchSubcontrolAE(subReq,control.title)
-    }
-    
-    
+    if (typeof control === 'string')
+      {
+        if(sortBy === "Device") {
+          const subReq = 'Sub-req-' + (control.split('-')[1]?.split('.').slice(0, -1).join('.') || '');
+          fetchDeviceControl(subReq,control)
+        }
+      }
   };
 
   const toggleDrawer = (isOpen: boolean) => {
@@ -256,7 +334,11 @@ const useAssessment = () => {
     aeStakeHolder,
     aeIntial,
     fetchcontrolAE,
-    aeSidebar
+    aeSidebar,
+    deviceDropDown,
+    fetchDeviceSideBar,
+    deviceSideBar,
+    fetchDeviceControl
   };
 };
 
