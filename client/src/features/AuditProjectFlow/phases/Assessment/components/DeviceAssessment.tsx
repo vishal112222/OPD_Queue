@@ -42,7 +42,12 @@ const DeviceAssessment = () => {
 
   const handleChange =
     (setter: (value: string) => void) => (event: SelectChangeEvent<string>) => {
+      const f1 = deviceDropDown
+      .find((item) => item.category === event.target.value);
       setter(event.target.value);
+      if(f1?.deviceRef[0]) {
+        setSelectedReq(f1?.deviceRef[0])
+      }
     };
   return (
     <Box className={styles.assessmentDeviceContainer}>

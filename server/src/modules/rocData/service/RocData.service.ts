@@ -104,36 +104,21 @@ export class RocDataService extends BaseService {
   }
 
   async getDeviceDataRef(projectId: string, deviceType: string, deviceRef: string) {
-    const pipeline = [
-      {
-        $match: {
-          projectId,
-          deviceType,
-          deviceRef
-        }
-      },
-      {
-        $group: {
-          _id: "$subReqNo",
-          controls: { $push: "$controlNo" }
-        }
-      },
-      {
-        $project: {
-          _id: 0,
-          subReq: "$_id",
-          controls: 1
-        }
-      },
-      {
-        $sort: {
-          subReq: 1
-        }
-      }
-    ];
-  
-    const result = await this.rocDataDao.aggregate(pipeline);
-    return result;
+    const groupedControls = await this.rocDataDao.aggregate([
+      { $match: { projectId, deviceType, deviceRef } },
+      { $group: { _id: "$subReqNo", controls: { $push: "$controlNo" } } },
+      { $project: { _id: 0, subReq: "$_id", controls: 1 } },
+      { $sort: { subReq: 1 } }
+    ]);
+    
+    const firstControlDoc = groupedControls?.[0]?.controls?.[0]
+      ? await this.rocDataDao.findOne({
+          controlNo: groupedControls[0].controls[0],
+          projectId, deviceType, deviceRef
+        })
+      : null;
+    
+    return { groupedControls, firstControlDoc };
   }
 
   async getDeviceDataControl(projectId: string,deviceType:string,deviceRef:string,subReqNo: string,controlNo: string){
