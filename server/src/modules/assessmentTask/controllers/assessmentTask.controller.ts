@@ -2,24 +2,24 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } f
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { QueryOptions } from "src/core/database/query-options.interface";
-import { AuditDTO } from "../dtos/audit.dto";
-import { AuditService } from "../service/audit.service";
+import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
+import { AssessmentTaskService } from "../service/assessmentTask.service";
 
-@Controller("assesment-task") // This sets the base route for the controller
+@Controller("audit-task") // This sets the base route for the controller
 export class AssessmentTaskController {
-  constructor(private readonly assesmentService: AssessmentTaskService) {}
+  constructor(private readonly auditService: AssessmentTaskService) {}
 
   @Post("create-assesment-task")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createProject(@Body() assesmentDTO: AssessmentTaskDTO){
-    return await this.assesmentService.createAssesment(assesmentDTO);
+  async createProject(@Body() auditDTO: AssessmentTaskDTO){
+    return await this.auditService.createAudit(auditDTO);
   }
 
   @Patch("updateassesment/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateProject(
     @Param("id") id: string, 
-    @Body() assesmentDTO: AssessmentTaskDTO
+    @Body() auditDTO: AssessmentTaskDTO
   ) {
     //return await this.assesmentService.updateProject(id, assesmentDTO);
   }
