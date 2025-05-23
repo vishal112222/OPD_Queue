@@ -146,7 +146,6 @@ export class NotificationService extends BaseService {
         
         // Get channel service
         const channelService = await this.channelServices.get(channel);
-      console.log('channelService', channelService)
         
         if (!channelService) {
           this.logger.error(`No service found for channel ${channel}`);

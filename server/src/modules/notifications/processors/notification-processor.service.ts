@@ -33,7 +33,6 @@ export class NotificationProcessor {
       
       // Get the domain event message
       const message = await this.outboxMessageDAO.findById(messageId);
-      console.log({messageId});
       if (!message) {
         throw new Error(`Message not found: ${messageId}`);
       }
@@ -42,7 +41,6 @@ export class NotificationProcessor {
       //await this.setupUserContext(message);
       
       // Get recipient info from the event data
-      console.log("message payload check",message)
       const eventData = message.payload;
       const userId = message.initiatingUserId;
       const tenantId = message.tenantId;
@@ -82,14 +80,12 @@ export class NotificationProcessor {
 
       // Get category for this notification type
       const categoryCode = this.getCategoryForNotificationType(notificationType);
-      console.log({ userId });
       // Get user's preferences for this notification type
       const preferences = await this.preferenceService.getUserPreferenceForType(
         userId,
         notificationType,
         tenantId
       );
-      console.log({ preferences });
       // If notifications are disabled, don't send
       if (!preferences.enabled) {
         this.logger.debug(`Notifications disabled for user ${userId} and type ${notificationType}`);

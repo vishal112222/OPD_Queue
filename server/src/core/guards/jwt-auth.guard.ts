@@ -6,7 +6,6 @@ import { UserContext } from '../contexts/user.context';
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    console.log("UserContext.getInstance().getUserId()",UserContext.getInstance().getUserId())
     // Check if user context is set
     if (!UserContext.getInstance().getUserId()) {
       throw new UnauthorizedException('Authentication required');

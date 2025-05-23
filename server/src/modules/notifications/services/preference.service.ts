@@ -151,8 +151,6 @@ export class PreferenceService extends BaseService {
     //   if(eventMetadata.defaultChannels){
     //     const defaultChannels = eventMetadata.defaultChannels.filter((val): val is NotificationChannel => val in NotificationChannel).map(val => NotificationChannel[val as keyof typeof NotificationChannel]);
     // }
-      
-    console.log("userId", userId, "tenantId", tenantId, "type", type);
     return this.preferenceDAO.create({
       userId,
       tenantId,
