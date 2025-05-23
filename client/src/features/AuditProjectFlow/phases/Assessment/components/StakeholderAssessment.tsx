@@ -36,7 +36,7 @@ const StakeholderAssessment = () => {
             className={`${styles.stakeholderButton} ${
               selectedReq === req ? styles.selected : styles.unselected
             }`}
-            onClick={() => {console.log("checkit");setSelectedReq(req);fetchcontrolAE(req)}}
+            onClick={() => {setSelectedReq(req);fetchcontrolAE(req)}}
             style={{ flex: `0 0 ${buttonWidth}` }}
           >
             {req}

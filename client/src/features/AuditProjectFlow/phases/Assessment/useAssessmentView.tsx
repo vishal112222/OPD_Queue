@@ -34,16 +34,13 @@ interface Comment {
   Date: string;
   Comment: string;
 }
-
 export interface Control {
   title: string;
 }
-
 interface SubReq {
   title: string;
   controls: Control[];
 }
-
 interface DeviceCategory  {
   category: string;
   deviceRef: string[];
@@ -53,9 +50,6 @@ interface DeviceSideBar  {
   subReq: string;
   controls: string[];
 };
-
-
-
 export interface SidebarItem {
   projectId: string;
   reqNo: string;
@@ -127,7 +121,8 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          console.log("check data",res)
+          dispatch(setSelectedReq(res.firstData.primaryAEStakeholder));
+           fetchcontrolAE(res.firstData.primaryAEStakeholder)
           setAeIntial(res.firstData);
           setAeStakeHolderl(res.primaryAEStakeholder)
           dispatch(setSelectedControl({"title": res.firstData.controlNo}))
@@ -146,10 +141,12 @@ const useAssessment = () => {
         const res = response.data;
         if (res) {
           console.log("res.defaultControl",res)
+            dispatch(setPhaseType(res.defaultControl.deviceType))
            setAeIntial(res.defaultControl);
            setDeviceDropDown(res.deviceInfo);
-           dispatch(setPhaseType(res.defaultControl.deviceType))
            dispatch(setSelectedControl({"title": res.defaultControl.controlNo}))
+           dispatch(setSelectedReq(res.defaultControl.deviceRef))
+          
            //dispatch(setPhaseType(res.defaultControl.))
         }
       } catch (err) {
@@ -205,7 +202,9 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          setDeviceSideBar(res)
+          setDeviceSideBar(res.groupedControls)
+          dispatch(setSelectedControl({"title": res.firstControlDoc.controlNo}))
+          setAeIntial(res.firstControlDoc)
         }
       } catch (err) {
         console.error("Failed to get signed URL for viewing", err);
@@ -224,6 +223,8 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
+          
+          dispatch(setSelectedControl({"title":res[0].controlNo}))
           setAeIntial(res)
         }
       } catch (err) {
@@ -232,14 +233,20 @@ const useAssessment = () => {
     };
 
 
-  useEffect(()=>{
-    if(sortBy === "Requirement") {
-    const reqNumber = Number(selectedReq.split("-")[1]);
-    const subReq = 'Sub-req-'+reqNumber+'.1';
-    const controlTitle = `Control-${reqNumber}.1.1`;
-      fetchUniqueRocHeader(subReq,controlTitle);
-    }
-  },[sortBy,selectedReq])
+    useEffect(() => {
+      if (sortBy === "Requirement") {
+        let reqNumber = Number(selectedReq?.split("-")[1]);
+    
+        if (!reqNumber) {
+          reqNumber = 1;
+          dispatch(setSelectedReq("Req-1"));
+        }
+    
+        const subReq = `Sub-req-${reqNumber}.1`;
+        const controlTitle = `Control-${reqNumber}.1.1`;
+        fetchUniqueRocHeader(subReq, controlTitle);
+      }
+    }, [sortBy, selectedReq]);
 
   useEffect(()=>{
      if(sortBy === "AE Internal Assessors") {
@@ -249,6 +256,19 @@ const useAssessment = () => {
       fetchDeviceHeader()
     }
   },[sortBy])
+
+  useEffect(()=>{
+    if(sortBy === "Device") {
+    fetchDeviceSideBar(selectedReq)
+    }
+  },[selectedReq,phaseType])
+
+  useEffect(()=>{
+    if(sortBy === "Device") {
+    console.log("checked value",deviceDropDown)
+    console.log("check device",phaseType)
+    }
+  },[deviceDropDown])
 
   
 

@@ -20,10 +20,6 @@ const RequirementAssessment = () => {
     header
   } = useAssessment();
 
-  console.log("req data check",selectedControl)
-
-  
-
   return (
     <Box className={style.reqContainer}>
       <Box position="relative">
