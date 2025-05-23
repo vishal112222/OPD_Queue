@@ -8,17 +8,17 @@ import {
   DEFAULT_QUERY_OPTIONS,
   QueryOptions,
 } from "src/core/database/query-options.interface";
-import { AuditDAO } from "../dao/Audit.dao";
-import { AuditDTO } from "../dtos/audit.dto";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { ProjectService } from "src/modules/project/service/project.service";
+import { AssessmentTaskDAO } from "../dao/assessmentTask.dao";
+import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
 
 @Injectable()
-export class AuditService extends BaseService {
+export class AssessmentTaskService extends BaseService {
   constructor(
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.AUDIT_DAO)
-    private readonly auditDao: AuditDAO,
+    private readonly auditDao: AssessmentTaskDAO,
     private readonly questionairService: QuestionnaireService,
     private readonly projectService: ProjectService
   ) {
@@ -26,7 +26,7 @@ export class AuditService extends BaseService {
   }
 
   @Transactional()
-  async createAudit(auditData: AuditDTO) {
+  async createAudit(auditData: AssessmentTaskDTO) {
     const questionair = await this.questionairService.getQuestionnaireById(auditData.questionnaireId);
     if(questionair)
     {
@@ -55,7 +55,7 @@ export class AuditService extends BaseService {
   }
 
   async allProject(options: QueryOptions): Promise<{
-    projects: AuditDTO[];
+    projects: AssessmentTaskDTO[];
   }> {
     const isPaginated = options.limit !== undefined || options.page !== undefined;
   
@@ -91,7 +91,7 @@ export class AuditService extends BaseService {
     };
   }
 
-  async allAudit(id: string): Promise<AuditDTO[]>
+  async allAudit(id: string): Promise<AssessmentTaskDTO[]>
   {
     const filter = {
       projectId: id
