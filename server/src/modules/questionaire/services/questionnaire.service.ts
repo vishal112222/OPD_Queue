@@ -135,6 +135,7 @@ if (Array.isArray(incoming.branchingLogic)) {
           requirements: incoming.requirements ?? null,
           subRequirements: incoming.subRequirements ?? null,
           subControl: incoming.subControl ?? null,
+          userResponse: incoming.userResponse ?? "",
           alwaysGoTo: incoming.alwaysGoTo && Types.ObjectId.isValid(incoming.alwaysGoTo)
             ? incoming.alwaysGoTo.toString()
             : undefined,

@@ -4,6 +4,7 @@ import { addResponse, chatgptResponse, evaluateQstnrThunk, removeResponse, setRe
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useMediaQuery } from "@mui/material";
+import { storeUserResponse } from "../../api/project";
 
 const useDigitalAvatar = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -125,6 +126,28 @@ const useDigitalAvatar = () => {
   };
 
   const fetchNextQuestion = async () => {
+    if(currentQuestion.type === 'single_choice') {
+    const userRespnseToStore = {
+       questionId: currentQuestion._id,
+        choiceValue: chatGptResponse ? [chatGptResponse] : [],
+      }
+      await storeUserResponse(axiosInstance,userRespnseToStore);
+  
+    }
+
+  if (currentQuestion.type === 'multiple_choice') {
+  const choiceValue = chatGptResponse
+    ? chatGptResponse.split(',').map(option => option.trim())
+    : [];
+
+  const userRespnseToStore = {
+    questionId: currentQuestion._id,
+    choiceValue,
+  };
+
+  await storeUserResponse(axiosInstance, userRespnseToStore);
+}
+
     const payload = {
       questionnaireId,
       currentQuestionId: currentQuestion._id,
@@ -206,7 +229,7 @@ const useDigitalAvatar = () => {
   };
 
 
-   // Handle play/pause button click
+  // Handle play/pause button click
  const handlePlayPauseClick = () => {
   const newPlayingState = !isPlayingIcon;
   setIsPlayingIcon(newPlayingState);

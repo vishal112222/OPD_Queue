@@ -7,7 +7,7 @@ import { ProjectDTO } from "../dtos/project.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { ProjectDAO } from "../dao/Project.dao";
 import { UserRole, UserStatus } from "src/modules/authentication/Constant";
-import { UpdateProjectDto } from "../dtos/updateProject.dto";
+import { UpdateProjectDto, userResponseDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { ClientService } from "src/modules/client/services/client.service";
 import { UserService } from "src/modules/user/services/user.service";
@@ -337,6 +337,58 @@ export class ProjectService extends BaseService {
     await this.updateProject(projectId, projectUpdateDetails);
     return { success: true, message: "Successfully Questionair Added." };
   }
+
+
+  async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
+    const { questionId, choiceValue } = updateDto;
+    const project = await this.projectDao.findOne({ 'scopingQSTRNR.questions._id': questionId });
+
+    if (!project) {
+      throw new Error('Project not found');
+    }
+  
+    const currentScopingQSTRNR = (project.scopingQSTRNRData || {}) as QuestionnaireDto;
+    const questions = currentScopingQSTRNR.questions || [];
+  
+   const updatedQuestions = questions.map(question => {
+  if (question._id === questionId) {
+    const isArray = Array.isArray(choiceValue);
+
+    switch (question.type) {
+      case 'short_text':
+      case 'long_text':
+        return {
+          ...question,
+          userResponse: isArray ? choiceValue[0] : choiceValue, 
+        };
+
+      case 'single_choice':
+        return {
+          ...question,
+          userResponse: isArray ? choiceValue[0] : choiceValue, 
+        };
+
+      case 'multiple_choice':
+        return {
+          ...question,
+          userResponse: isArray ? choiceValue : [choiceValue], 
+        };
+
+      default:
+        return question;
+    }
+  }
+  return question;
+});
+
+      return await this.projectDao.update(project.id, {
+        scopingQSTRNRData: {
+          ...currentScopingQSTRNR,
+          questions: updatedQuestions
+        }
+      });
+  }
+  
 
   async getProjects(
     id: string,

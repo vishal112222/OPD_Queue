@@ -34,7 +34,7 @@ import { persistReducer, persistStore } from "redux-persist";
 const persistConfig = {
   key: "root",
   storage,
-  whitelist: ["login","projectView"], 
+  whitelist: ["login","projectView","projectManagement"], 
 };
 
 
