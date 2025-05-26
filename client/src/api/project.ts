@@ -14,6 +14,12 @@ export interface cdeDocument {
   tags?: string[];
 }
 
+export interface userResponseDto {
+  choiceValue: string[];
+  questionId: string;
+  
+}
+
 export enum CdeType {
   ASSET_INVENTORY = 'assetInventory',
   DATA_FLOW = 'dataFlow',
@@ -254,4 +260,20 @@ export const getSignedUrlAPIForRead = async (
 };
 
 
-
+export const storeUserResponse = async (
+  axiosInstance: AxiosInstance,
+  userRespnseToStore: userResponseDto
+) => {
+  try {
+    const response = await axiosInstance.patch(
+      `/api/project/userresponse`,
+      userRespnseToStore,
+      { withCredentials: true }
+    );
+    console.log("response", response);
+    return response.data;
+  } catch (error) {
+    console.error("Error storing user response:", error);
+    throw error;
+  }
+}

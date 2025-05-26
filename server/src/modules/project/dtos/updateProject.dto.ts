@@ -111,5 +111,18 @@ export class UpdateProjectDto {
   @IsOptional()
   aeInternalAssessors?: aeInternalAssessor[];
 
+  
+}
+
+export class userResponseDto {
+  @IsString()
+  @IsNotEmpty()
+  questionId: string;
+
+  @IsArray()
+  @IsOptional()
+  choiceValue?: string[];  
 
 }
+
+

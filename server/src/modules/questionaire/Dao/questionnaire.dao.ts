@@ -54,6 +54,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
           requirements: q?.requirements || null,
           subRequirements: q?.subRequirements || null,
           subControl: q?.subControl || null,
+             userResponse: q?.userResponse || "",
           alwaysGoTo: q?.alwaysGoTo?.toString() || "", // Ensure alwaysGoTo exists
           setting: q?.setting || {},
           branchingLogic: q?.branchingLogic || null,
@@ -109,6 +110,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
           isDeleted: q.isDeleted ?? false,
           requirements: q.requirements ?? null,
           subRequirements: q.subRequirements ?? null,
+          userResponse: q.userResponse ?? "",
           subControl: q.subControl ?? null,
           alwaysGoTo: q.alwaysGoTo && Types.ObjectId.isValid(q.alwaysGoTo)
             ? new Types.ObjectId(q.alwaysGoTo.toString())
