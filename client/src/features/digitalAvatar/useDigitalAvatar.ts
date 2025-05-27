@@ -25,7 +25,7 @@ const useDigitalAvatar = () => {
   
   // Effect to handle pending next question after responses are updated
   useEffect(() => {
-    if (pendingNextQuestion && currentIntent === "Good Response" && (currentResponses?.length ?? 0) > 0) {
+    if (pendingNextQuestion && currentIntent === "Good Response" ) {
       setTimeout(() => {
         fetchNextQuestion();
         setPendingNextQuestion(false);
@@ -66,7 +66,7 @@ const useDigitalAvatar = () => {
         const data = await classifyIntent(requestdata);
         const chatgptContent = data.response[1].content;
         const intent = data.response[0].intent;
-    
+    console.log("Intent:", intent);
         dispatch(chatgptResponse(chatgptContent));
 
         if (chatgptContent){
@@ -134,6 +134,14 @@ const useDigitalAvatar = () => {
       await storeUserResponse(axiosInstance,userRespnseToStore);
   
     }
+    if(currentQuestion.type === 'short_text' || currentQuestion.type === 'long_text') {
+  const userRespnseToStore = {
+    questionId: currentQuestion._id,
+    choiceValue: chatGptResponse ? [chatGptResponse] : [],
+  };
+
+  await storeUserResponse(axiosInstance, userRespnseToStore);
+}
 
   if (currentQuestion.type === 'multiple_choice') {
   const choiceValue = chatGptResponse
@@ -152,7 +160,7 @@ const useDigitalAvatar = () => {
       questionnaireId,
       currentQuestionId: currentQuestion._id,
       responses: {
-        [currentQuestion._id]: currentResponses ?? [],
+        [currentQuestion._id]: (currentResponses && currentResponses?.length > 0) ? currentResponses : "",
       } as Record<string, string[]>,
     };
     dispatch(evaluateQstnrThunk({ payload, axiosInstance }));
