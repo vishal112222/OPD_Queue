@@ -136,6 +136,14 @@ const Device: React.FC = () => {
           </div>
         </div>
       )}
+
+      <PrimaryButton
+        children="Send"
+        onClick={() => {
+          // Logic to add a new device
+        }}
+        className={styles.addDeviceButton}
+      />
     </div>
   );
 };
