@@ -11,7 +11,7 @@ export enum NotificationType {
   COMMENT_ADDED = 'COMMENT_ADDED',
   SYSTEM_ANNOUNCEMENT = 'SYSTEM_ANNOUNCEMENT',
   CreateProject = 'CreateProject',
-  AEPOC_CREATED = 'AEPOC_CREATED',
+  AEPOCCreated = 'AEPOCCreated',
 }
 
 export enum NotificationPriority {

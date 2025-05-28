@@ -5,39 +5,31 @@ import { QueryOptions } from "src/core/database/query-options.interface";
 import { AuditDTO } from "../dtos/audit.dto";
 import { AuditService } from "../service/audit.service";
 
-@Controller("audit-task") // This sets the base route for the controller
-export class AuditController {
-  constructor(private readonly auditService: AuditService) {}
+@Controller("assesment-task") // This sets the base route for the controller
+export class AssessmentTaskController {
+  constructor(private readonly assesmentService: AssessmentTaskService) {}
 
-  @Post("create-audit-task")
+  @Post("create-assesment-task")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createProject(@Body() auditDTO: AuditDTO){
-    return await this.auditService.createAudit(auditDTO);
+  async createProject(@Body() assesmentDTO: AssessmentTaskDTO){
+    return await this.assesmentService.createAssesment(assesmentDTO);
   }
 
-  @Patch("updateaudit/:id")
+  @Patch("updateassesment/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateProject(
     @Param("id") id: string, 
-    @Body() auditDTO: AuditDTO
+    @Body() assesmentDTO: AssessmentTaskDTO
   ) {
-    //return await this.auditService.updateProject(id, auditDTO);
+    //return await this.assesmentService.updateProject(id, assesmentDTO);
   }
 
-  @Get("all-audit-task")
+  @Get("all-assesment-task/:projectid")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async allProject(
-    @Query() query: Partial<QueryOptions>
-  ) {
-    return await this.auditService.allProject(query);
-  }
-
-  @Get("all-audit-task/:projectid")
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async auditById(
+  async assesmentById(
     @Param("projectid") projectid: string,
   ) {
-    return await this.auditService.allAudit(projectid);
+    return await this.assesmentService.allAssesment(projectid);
   }
 
 }

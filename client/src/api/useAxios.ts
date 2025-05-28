@@ -6,8 +6,8 @@ import { useDispatch } from 'react-redux';
 import { setMessage } from '../redux/loginSlice';
 
 
-const API_BASE_URL = 'http://13.126.133.4/api';
- // const API_BASE_URL = 'http://localhost:8000';
+//const API_BASE_URL = 'http://13.126.133.4/api';
+  const API_BASE_URL = 'http://localhost:8000';
 
 
 interface ErrorResponse {

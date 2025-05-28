@@ -108,6 +108,12 @@ export class NotificationProcessor {
         tenantId
       );
 
+      if(notificationType == NotificationType.AEPOCCreated) {
+        console.log(" checking eventDataeventData",eventData);
+        console.log("checking notificationType",userId)
+        const resetUrl = `${process.env.FRONTEND_URL_LOCAL}/update-password?userId=${userId}`;
+      }
+
       // Use in-app template for fallback title/content if not provided
       const inAppTemplate = renderedTemplates[NotificationChannel.IN_APP];
 
@@ -186,7 +192,7 @@ export class NotificationProcessor {
       'AuditMilestone': NotificationType.AUDIT_MILESTONE,
       'FindingCreated': NotificationType.FINDING_CREATED,
       'AssignTask': NotificationType.TASK_ASSIGNED,
-      'AEPOCCreated': NotificationType.AEPOC_CREATED,
+      'AEPOCCreated': NotificationType.AEPOCCreated,
       'CreateProject': NotificationType.CreateProject
       // Add mappings for other event types
     };
@@ -204,7 +210,7 @@ export class NotificationProcessor {
       [NotificationType.TASK_COMPLETED]: 'TASK',
       [NotificationType.COMMENT_ADDED]: 'COMMENT',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
-      [NotificationType.AEPOC_CREATED]: 'TASK',
+      [NotificationType.AEPOCCreated]: 'TASK',
       
     };
     

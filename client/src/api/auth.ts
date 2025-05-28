@@ -39,4 +39,13 @@ export const register = async (axiosInstance: AxiosInstance, userData: RegisterD
     }
 };
  
- 
+
+export const resetPassowrd = async (axiosInstance: AxiosInstance, userId: string,password:string) => {
+    try {
+        const response = await axiosInstance.post(`/api/auth/reset-password/${userId}`, {password}, { withCredentials: true });
+        return response;
+    } catch (error) {
+        console.error('Error during Update password:', error);
+        throw error;
+    }
+};

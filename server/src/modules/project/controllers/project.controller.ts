@@ -99,6 +99,7 @@ export class ProjectController {
 
   @Permissions("ProjectManagement")
   @Post("project-stage-change/:id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
   async projectStageChange(@Param("id") projectId: string) {
    const response = await this.projectService.projectStageChange(projectId)
    return { success: true, messgae: "Send To AEPOC Succesfully" };
@@ -119,6 +120,7 @@ export class ProjectController {
 
   @Permissions("MyProjects")
   @Get("my-projects/:id/:rolename")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getQSAProjects(
     @Param("id") id: string,
     @Param("rolename") roleName: string,
@@ -133,6 +135,7 @@ export class ProjectController {
   }
   
   @Permissions("MyProjects")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Post("scoping-onboard-aepoc/:projectId")
   async scopingOnboardAE(
     @Param("projectId") projectId: string,
@@ -143,6 +146,7 @@ export class ProjectController {
 
   @Permissions("S3-Upload")
   @Post("dce-docs/:projectId")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateDceDocs(@Param("projectId") projectId: string,
   @Body() dceData: cdeDocument)
   {

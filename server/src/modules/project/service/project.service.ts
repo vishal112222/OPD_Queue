@@ -446,37 +446,24 @@ export class ProjectService extends BaseService {
   
 
 
-  async sendTaskEmailToAEPOC(qsaId: string, tenantId: string, aepocId: string, templateId:string, subjectLine:string) {
-    const emailTemplateId = templateId;
-    const recipientEmailId = aepocId; 
-    const userId = qsaId; 
-    const subject = subjectLine; 
+  async sendTaskEmailToAEPOC(userId: string, recipientEmailId: string) {
 
-    // Create the AssignTaskEvent
     const event = new AssignTaskEvent(
-        emailTemplateId,   
-        recipientEmailId,  
-        userId,         
-        subject,           
-        tenantId         
+      recipientEmailId,   
+      userId,       
     );
 
     await this.outBoxService.publishDomainEvent(event);
 }
 
-async sendAepocCreatedEmail(qsaId: string, tenantId: string, aepocId: string, templateId:string, subjectLine:string) {
-  const emailTemplateId = templateId;
+async sendAepocCreatedEmail(qsaId: string, aepocId: string) {
   const recipientEmailId = aepocId; 
   const userId = qsaId; 
-  const subject = subjectLine; 
 
   // Create the AssignTaskEvent
   const event = new AepocCreated(
-      emailTemplateId,   
-      recipientEmailId,  
-      userId,         
-      subject,           
-      tenantId         
+      recipientEmailId,
+      userId,      
   );
 
   await this.outBoxService.publishDomainEvent(event);
@@ -520,24 +507,17 @@ async sendAepocCreatedEmail(qsaId: string, tenantId: string, aepocId: string, te
     await this.projectDao.update(projectId, projectDetails);
   }
 
-  if (!isNewUser){
-    await this.sendTaskEmailToAEPOC(
-     projectDetails.assignedTo?.find(entity => entity.role === 'QSA')?.id, 
-     projectDetails.tenantId,
-     aepocData.pocEmail, 
-     "680b4a8420849b0ab53db906",
-     "Task Assigned"
-   );
-  }
-  else{
+  if (isNewUser){
     await this.sendAepocCreatedEmail(
-      projectDetails.assignedTo?.find(entity => entity.role === 'QSA')?.id, 
-      projectDetails.tenantId,
-      aepocData.pocEmail, 
-      "680b6dcd1f8625ac49b9e05b",
-      "New User Created - Task Assigned"
+      aepocUser.id, 
+      aepocData.pocEmail,
     );
+    
   }
+  await this.sendTaskEmailToAEPOC(
+    aepocUser.id, 
+    aepocData.pocEmail
+  );
     await this.projectStageChange(projectId);
     return `Email will be sent to AE POC regarding scoping tasks.`;
 }

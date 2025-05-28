@@ -7,6 +7,7 @@ import {
   Res,
   Get,
   UnauthorizedException,
+  Param,
 } from "@nestjs/common";
 import { Response as ExpressResponse} from 'express'
 import { AuthService } from "../services/auth.service";
@@ -103,6 +104,15 @@ export class AuthController {
   async forgotPassword(@Body("userEmail") userEmail:string)
   {
     const response = this.authService.forgotPassword(userEmail)
+    return response;
+  }
+
+  @Post('reset-password/:userId')
+  async resetPassword(
+    @Param('userId') userId: string,
+    @Body('password') password: string,
+  ) {
+    const response = await this.authService.resetPassword(userId, password);
     return response;
   }
 }

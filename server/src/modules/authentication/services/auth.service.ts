@@ -246,4 +246,23 @@ export class AuthService extends BaseService {
       }
     }
   }
+
+  async resetPassword(userId: string,password:string )
+  {
+    const userData = await this.userService.findUserById(userId);
+    if(!userData)
+    {
+      throw new NotFoundException("User not found");
+    }
+    else {
+      console.log("userId checking data",userData)
+       await this.userService.updatePassword(userData.id,password);
+      return {
+        "success": true,
+        "message": "Password Updated Succesfully.",
+        "__v": userData.__v,
+        "nextStep": "LOGIN"
+      }
+    }
+  }
 }
