@@ -5,21 +5,21 @@ import { QueryOptions } from "src/core/database/query-options.interface";
 import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
 import { AssessmentTaskService } from "../service/assessmentTask.service";
 
-@Controller("audit-task") // This sets the base route for the controller
+@Controller("assesment-task") // This sets the base route for the controller
 export class AssessmentTaskController {
-  constructor(private readonly auditService: AssessmentTaskService) {}
+  constructor(private readonly assesmentService: AssessmentTaskService) {}
 
   @Post("create-assesment-task")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createProject(@Body() auditDTO: AssessmentTaskDTO){
-    return await this.auditService.createAudit(auditDTO);
+  async createProject(@Body() assesmentDTO: AssessmentTaskDTO){
+    return await this.assesmentService.createAssesment(assesmentDTO);
   }
 
   @Patch("updateassesment/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateProject(
     @Param("id") id: string, 
-    @Body() auditDTO: AssessmentTaskDTO
+    @Body() assesmentDTO: AssessmentTaskDTO
   ) {
     //return await this.assesmentService.updateProject(id, assesmentDTO);
   }
