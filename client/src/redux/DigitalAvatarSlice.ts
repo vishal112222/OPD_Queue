@@ -33,7 +33,7 @@ interface FormBranchingLogic {
   next: string;
 }
 
-interface NextQuestion {
+export interface NextQuestion {
   _id: string;
   questionnaireId: string;
   type: string;
@@ -47,8 +47,9 @@ interface NextQuestion {
   branchingLogic?: BranchingLogic[];
   formBranchingLogic?: FormBranchingLogic[];
   alwaysGoTo: null | string;
-  currentResponses: string[];
+  currentResponses?: string[];
   chatgptResponse?: string;
+  userResponse?: string;
 }
 
 // Payload type for our thunk
@@ -97,12 +98,15 @@ const DigitalAvatarSlice = createSlice({
         state.currentResponses = action.payload;
       },
       addResponse: (state, action: PayloadAction<string>) => {
-        if (!state.currentResponses.includes(action.payload)) {
+        if (state.currentResponses && !state.currentResponses.includes(action.payload)) {
+          if (!state.currentResponses) {
+            state.currentResponses = [];
+          }
           state.currentResponses.push(action.payload);
         }
       },
       removeResponse: (state, action: PayloadAction<string>) => {
-        state.currentResponses = state.currentResponses.filter(
+        state.currentResponses = (state.currentResponses ?? []).filter(
           response => response !== action.payload
         );
       },

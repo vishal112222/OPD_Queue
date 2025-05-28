@@ -16,7 +16,6 @@ export class ClientController {
   @Post("createclient")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async createClient(@Body() clientDTO: ClientDTO): Promise<{message: string,client: ClientDTO}> {
-    console.log("clientDTO",clientDTO)
     return await this.clientService.createClient(clientDTO);
       
   }
@@ -44,7 +43,12 @@ export class ClientController {
   @Permissions("ClientManagement")
   @Get("all-client")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allClient(@Query() query: Partial<QueryOptions>): Promise<{clients: ClientDTO[]}>{
+  async allClient(@Query() query: Partial<QueryOptions>): Promise<{
+    clients: ClientDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }>{
     return await this.clientService.allClient(query);
   }
 

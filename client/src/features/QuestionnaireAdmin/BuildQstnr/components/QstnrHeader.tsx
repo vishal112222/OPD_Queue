@@ -4,20 +4,19 @@ import PlayCircleFilledIcon from "@mui/icons-material/PlayCircleFilled";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import styles from "../BuildQstnr.module.css";
 import { Box, ButtonGroup } from "@mui/material";
-import { Translate, ContentCopy, Delete } from "@mui/icons-material";
+import { ContentCopy, Delete } from "@mui/icons-material";
 import DefineQstnForQstnr from "./DefineQstnForQstnr";
 import useBuildQstnr from "../useBuildQstnr";
 import { useNavigate } from "react-router-dom";
 import QstnrActionModal from "../../QstnrAdmin/components/QstnrActionModal";
 import { useState } from "react";
 import {
-  clearQuestions,
   fetchQstnrQuestionsThunk,
   setPublishedStatus,
 } from "../../../../redux/qstnrQuestion";
 import useAxios from "../../../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../../../redux/store";
+import store, { AppDispatch, RootState } from "../../../../redux/store";
 
 const QstnrHeader = () => {
   const { handlePublish, handleQstnDelete, handleQstnDuplicate } = useBuildQstnr();
@@ -53,7 +52,7 @@ const QstnrHeader = () => {
       }
       setModalOpen(false);
       setSnackbarOpen(true);
-      dispatch(clearQuestions());
+      // dispatch(clearQuestions());
       dispatch(
         fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance })
       );
@@ -73,7 +72,7 @@ const QstnrHeader = () => {
     <>
       <div className={styles.QstnrHeader}>
         <div className={styles.titleSection}>
-          <Typography variant="h2">Questionnaire Repository</Typography>
+          <Typography variant="h2">{store.getState().qstnrQuestion.selectedQuestionnaire}</Typography>
           <SettingsIcon className={styles.settingsIcon} />
         </div>
 
@@ -97,13 +96,6 @@ const QstnrHeader = () => {
 
       <Box className={styles.buttonContainer}>
         <ButtonGroup className={styles.buttonGroup}>
-          <PrimaryButton
-            className={styles.StyleButtonGroup}
-            startIcon={<Translate />}
-            onClick={() => {}}
-          >
-            Translate
-          </PrimaryButton>
           <PrimaryButton
             className={styles.StyleButtonGroup}
             startIcon={<ContentCopy />}

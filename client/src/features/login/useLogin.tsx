@@ -1,9 +1,9 @@
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "../../redux/loginSlice";
-import { AppDispatch } from "../../redux/store";
+import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
 import useAxios from "../../api/useAxios";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const useLogin = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -11,18 +11,24 @@ const useLogin = () => {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(true);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: '',
     severity: 'success' as 'success' | 'error',
   });
-
+  const logoutMessage =  useAppSelector((state:RootState) => state.login.message);
   const handleCredentials = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const action =
       name === "username" ? setUsername(value) : setPassword(value);
     console.log("action", action);
   };
+  
+
+ const handleTogglePassword = () => {
+  setShowPassword((prev) => !prev);
+};
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,13 +64,27 @@ const useLogin = () => {
       });
     }
   };
+
+ useEffect((()=>{
+  if(logoutMessage){
+    setSnackbar({
+      open:true,
+      message: logoutMessage || "" ,
+      severity:"error",
+    })
+  }
+ }
+ ), [logoutMessage])
+
   return {
     username,
     password,
+    showPassword,
     handleCredentials,
     handleSubmit,
     snackbar,
     setSnackbar,
+    handleTogglePassword,
   };
 };
 

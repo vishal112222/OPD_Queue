@@ -37,7 +37,7 @@ export class NotificationService extends BaseService {
     @InjectConnection() connection: Connection,
     private readonly notificationDAO: NotificationDAO,
     private readonly notificationDeliveryDAO: NotificationDeliveryDAO,
-    // private readonly emailChannelService: EmailChannelService,
+     private readonly emailChannelService: EmailChannelService,
     // private readonly inAppChannelService: InAppChannelService,
     // private readonly whatsAppChannelService: InAppChannelService,
     // private readonly digestService: DigestService
@@ -45,7 +45,7 @@ export class NotificationService extends BaseService {
     super(connection);
     
     // Register channel services
-    // this.channelServices.set(NotificationChannel.EMAIL, this.emailChannelService);
+     this.channelServices.set(NotificationChannel.EMAIL, this.emailChannelService);
     // this.channelServices.set(NotificationChannel.IN_APP, this.inAppChannelService);
     // this.channelServices.set(NotificationChannel.WHATSAPP, this.whatsAppChannelService);
   }
@@ -92,7 +92,7 @@ export class NotificationService extends BaseService {
     renderedTemplates: Record<NotificationChannel, { subject?: string, title?: string, content: string }>
   ): Promise<void> {
     const isPrioritized = notification.priority === NotificationPriority.HIGH && preferences.highPriorityOverride;
-    
+
     // Check if notification should be delivered immediately
     if (preferences.frequency === 'IMMEDIATE' || isPrioritized) {
       // Check if in quiet hours
@@ -135,7 +135,6 @@ export class NotificationService extends BaseService {
       status: NotificationStatus.DELIVERED,
       deliveredAt: new Date()
     });
-
     // Deliver to each channel
     for (const channel of channels) {
       try {
@@ -147,7 +146,6 @@ export class NotificationService extends BaseService {
         
         // Get channel service
         const channelService = await this.channelServices.get(channel);
-      console.log('channelService', channelService)
         
         if (!channelService) {
           this.logger.error(`No service found for channel ${channel}`);
@@ -169,7 +167,7 @@ export class NotificationService extends BaseService {
           renderedTemplates[channel],
           delivery.id
         );
-        
+
         // Update delivery record with outbox message ID
         if (outboxMessageId) {
           await this.notificationDeliveryDAO.update(delivery.id, {

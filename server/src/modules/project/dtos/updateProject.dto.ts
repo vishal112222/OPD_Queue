@@ -12,6 +12,7 @@ import { AuditEntity } from "./auditEntity.dto";
 import { device } from "./device.dto";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { assignedEntity } from "./assignedEntity.dto";
+import { aeInternalAssessor } from "./aeInternalAssessor.dto";
 
 export class UpdateProjectDto {
   @IsString()
@@ -102,9 +103,26 @@ export class UpdateProjectDto {
   @IsOptional()
   AEStakeholders?: UserDTO[];
 
-  
-    @IsArray()
-    @IsOptional()
-    assignedTo?:assignedEntity[]
+  @IsArray()
+  @IsOptional()
+  assignedTo?: assignedEntity[];
+
+  @IsArray()
+  @IsOptional()
+  aeInternalAssessors?: aeInternalAssessor[];
+
   
 }
+
+export class userResponseDto {
+  @IsString()
+  @IsNotEmpty()
+  questionId: string;
+
+  @IsArray()
+  @IsOptional()
+  choiceValue?: string[];  
+
+}
+
+

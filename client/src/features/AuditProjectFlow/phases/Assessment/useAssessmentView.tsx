@@ -24,24 +24,62 @@ import {
   setSelectedOptions,
   setSelectedRow,
 } from "../../../../redux/assessmentSlice";
-import { AppDispatch } from "../../../../redux/store";
+import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import useAxios from "../../../../api/useAxios";
+import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl, fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData, fetchRocData } from "../../../../api/rocData";
 
 interface Comment {
   Date: string;
   Comment: string;
 }
-
-interface Control {
-  id: number;
+export interface Control {
   title: string;
-  deviceName?: string;
 }
+interface SubReq {
+  title: string;
+  controls: Control[];
+}
+interface DeviceCategory  {
+  category: string;
+  deviceRef: string[];
+};
+
+interface DeviceSideBar  {
+  subReq: string;
+  controls: string[];
+};
+export interface SidebarItem {
+  projectId: string;
+  reqNo: string;
+  subReqNo: string;
+  controlNo: string;
+  stakeholder: string;
+  deviceType: string;
+  deviceRef: string;
+  qstnrID: string;
+  qstnrName: string;
+  qstnID: string;
+  qstnDesc: string;
+  response: string;
+  evidences: string[];
+  qstnFinding: string;
+  controlFinding: string;
+}
+
 
 const useAssessment = () => {
   const dispatch = useDispatch<AppDispatch>();
-
+  const selectedProject = useSelector(  
+    (state: RootState) => state.projectView.selectedProject
+  );
+  const [header,setHeader] = useState<SidebarItem[]>([]);
+  const [aeIntial,setAeIntial] = useState<SidebarItem>();
+  const [aeSidebar,seteSideBar] =  useState<SubReq[]>([])
+  const [aeStakeHolder,setAeStakeHolderl] = useState<string[]>([]);
+  const [deviceDropDown,setDeviceDropDown] = useState<DeviceCategory[]>([]);
+  const [deviceSideBar,setDeviceSideBar] = useState<DeviceSideBar[]>([]);
   const sortBy = useSelector(selectSortBy);
   const requirementData = useSelector(selectRequirementData);
   const stakeholderData = useSelector(selectStakeholderData);
@@ -53,6 +91,186 @@ const useAssessment = () => {
   const drawerOpen = useSelector(selectDrawerOpen);
   const phaseType = useSelector(selectPhaseType);
   const [expanded, setExpanded] = useState<string | false>("panel1");
+  const axiosInstance = useAxios();
+
+  const fetchUniqueRocHeader = async (subReq: string,controlTitle : string) => {
+      try {
+        const response = await fetchRocData(
+          axiosInstance,
+          selectedProject?._id || "",
+          selectedReq,
+          subReq,
+          controlTitle,
+        );
+        const res = response.data;
+        if (res) {
+          console.log("check data",res)
+          setHeader(res);
+          dispatch(setSelectedControl({"title": res[0].controlNo}))
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+    const fetchUniqueAE = async () => {
+      try {
+        const response = await fetchAEData(
+          axiosInstance,
+          selectedProject?._id || ""
+        );
+        const res = response.data;
+        if (res) {
+          dispatch(setSelectedReq(res.firstData.primaryAEStakeholder));
+           fetchcontrolAE(res.firstData.primaryAEStakeholder)
+          setAeIntial(res.firstData);
+          setAeStakeHolderl(res.primaryAEStakeholder)
+          dispatch(setSelectedControl({"title": res.firstData.controlNo}))
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+    const fetchDeviceHeader = async () => {
+      try {
+        const response = await fetchDeviceHeaderApi(
+          axiosInstance,
+          selectedProject?._id || ""
+        );
+        const res = response.data;
+        if (res) {
+          console.log("res.defaultControl",res)
+            dispatch(setPhaseType(res.defaultControl.deviceType))
+           setAeIntial(res.defaultControl);
+           setDeviceDropDown(res.deviceInfo);
+           dispatch(setSelectedControl({"title": res.defaultControl.controlNo}))
+           dispatch(setSelectedReq(res.defaultControl.deviceRef))
+          
+           //dispatch(setPhaseType(res.defaultControl.))
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+    const fetchcontrolAE = async (name:string) => {
+      try {
+        const response = await fetchAEDataControl(
+          axiosInstance,
+          selectedProject?._id || "",
+          name
+        );
+        const res = response.data;
+        if (res) {
+          console.log("res check",res)
+           setAeIntial(res.flatData[0]);
+           seteSideBar(res.groupedData)
+           
+           dispatch(setSelectedControl({"title": res.flatData[0].controlNo}))
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+    const fetchSubcontrolAE = async (subReq:string,controlNo:string) => {
+      try {
+        const response = await fetchAEDataSubControl(
+          axiosInstance,
+          selectedProject?._id || "",
+          selectedReq,
+          subReq,
+          controlNo
+        );
+        const res = response.data;
+        if (res) {
+            setAeIntial(res[0]);
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+    const fetchDeviceSideBar = async (ref:string) => {
+      try {
+        const response = await fetchDeviceSideBarData(
+          axiosInstance,
+          selectedProject?._id || "",
+          phaseType,
+          ref
+        );
+        const res = response.data;
+        if (res) {
+          setDeviceSideBar(res.groupedControls)
+          dispatch(setSelectedControl({"title": res.firstControlDoc.controlNo}))
+          setAeIntial(res.firstControlDoc)
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+    const fetchDeviceControl = async (subReq:string,control:string) => {
+      try {
+        const response = await fetchDeviceControlData(
+          axiosInstance,
+          selectedProject?._id || "",
+          phaseType,
+          selectedReq,
+          subReq,
+          control
+        );
+        const res = response.data;
+        if (res) {
+          
+          dispatch(setSelectedControl({"title":res[0].controlNo}))
+          setAeIntial(res)
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+
+    useEffect(() => {
+      if (sortBy === "Requirement") {
+        let reqNumber = Number(selectedReq?.split("-")[1]);
+    
+        if (!reqNumber) {
+          reqNumber = 1;
+          dispatch(setSelectedReq("Req-1"));
+        }
+    
+        const subReq = `Sub-req-${reqNumber}.1`;
+        const controlTitle = `Control-${reqNumber}.1.1`;
+        fetchUniqueRocHeader(subReq, controlTitle);
+      }
+    }, [sortBy, selectedReq]);
+
+  useEffect(()=>{
+     if(sortBy === "AE Internal Assessors") {
+      fetchUniqueAE();
+    }
+    if(sortBy === "Device"){
+      fetchDeviceHeader()
+    }
+  },[sortBy])
+
+  useEffect(()=>{
+    if(sortBy === "Device") {
+    fetchDeviceSideBar(selectedReq)
+    }
+  },[selectedReq,phaseType])
+
+  useEffect(()=>{
+    if(sortBy === "Device") {
+    console.log("checked value",deviceDropDown)
+    console.log("check device",phaseType)
+    }
+  },[deviceDropDown])
+
+  
 
   const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
     setExpanded(newExpanded ? panel : false);
@@ -61,8 +279,26 @@ const useAssessment = () => {
     dispatch(toggleSubReq(subReqId));
   };
 
-  const handleControlClick = (control: Control) => {
-    dispatch(setSelectedControl(control));
+  const handleControlClick = (control: Control | string) => {
+    if (typeof control != 'string')
+    {
+        dispatch(setSelectedControl(control));
+      if(sortBy === "Requirement") {
+        const subReq = 'Sub-req-' + (control.title.split('-')[1]?.split('.').slice(0, -1).join('.') || '');
+        fetchUniqueRocHeader(subReq,control.title);
+      }
+      if(sortBy === "AE Internal Assessors") {
+        const subReq = 'Sub-req-' + (control.title.split('-')[1]?.split('.').slice(0, -1).join('.') || '');
+        fetchSubcontrolAE(subReq,control.title)
+      }
+    }
+    if (typeof control === 'string')
+      {
+        if(sortBy === "Device") {
+          const subReq = 'Sub-req-' + (control.split('-')[1]?.split('.').slice(0, -1).join('.') || '');
+          fetchDeviceControl(subReq,control)
+        }
+      }
   };
 
   const toggleDrawer = (isOpen: boolean) => {
@@ -95,7 +331,7 @@ const useAssessment = () => {
     deviceData,
     updateDeviceData: (data: string) => dispatch(setDeviceData(data)),
     selectedReq,
-    setSelectedReq: (id: number) => dispatch(setSelectedReq(id)),
+    setSelectedReq: (id: string) => {dispatch(setSelectedReq(id));},
     selectedControl,
     openSubReq,
     handleSubReqToggle,
@@ -114,6 +350,15 @@ const useAssessment = () => {
     handleRowClick,
     expanded,
     handleChange,
+    header,
+    aeStakeHolder,
+    aeIntial,
+    fetchcontrolAE,
+    aeSidebar,
+    deviceDropDown,
+    fetchDeviceSideBar,
+    deviceSideBar,
+    fetchDeviceControl
   };
 };
 

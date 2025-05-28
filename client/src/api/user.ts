@@ -1,10 +1,20 @@
 import { AxiosInstance } from 'axios';
 import { User } from '../redux/AddNewUserSlice';
 
-export const getUsers = async (axiosInstance: AxiosInstance) => {
+export const getUsers = async (
+    axiosInstance: AxiosInstance,
+    page?:number,
+    limit?:number
+) => {
     try {
-        const response = await axiosInstance.get('/api/users/search', { withCredentials: true }); 
-        return response.data.users;
+        const response = await axiosInstance.get('/api/users/search', { 
+            withCredentials: true,
+            params:{
+                page,
+                limit
+            }
+         }); 
+        return response.data;
     } catch (error) {
         console.error('Error fetching users:', error);
         throw error;
@@ -13,8 +23,8 @@ export const getUsers = async (axiosInstance: AxiosInstance) => {
 
 export const getAllRoles = async (axiosInstance: AxiosInstance, ) => {
     try {
-        const response = await axiosInstance.get('/api/users/lookup', { withCredentials: true });
-        return response.data;
+        const response = await axiosInstance.get('/api/lookup/lookupcategory/CreateUserRole', { withCredentials: true });
+        return response;
     } catch (error) {
         console.error('Error fetching roles:', error);
         throw error;

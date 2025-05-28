@@ -1,0 +1,68 @@
+import { Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { TenantDAO } from "src/core/dao/base-tenant.dao";
+import { IAssessmentTaskDAO } from "./assessmentTask-dao.interface";
+import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
+import { AssessmentTask } from "../model/assessmentTask.model";
+
+@Injectable()
+export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskDTO> implements IAssessmentTaskDAO {
+  constructor(
+    @InjectModel(AssessmentTask.name) private readonly AuditModel: Model<AssessmentTask>
+  ) {
+    super(AuditModel, AssessmentTaskDTO);
+  }
+
+  protected modelToDTO(model: AssessmentTask | null): AssessmentTaskDTO | null {
+    if (!model) return null;
+  
+    const auditDTO = new AssessmentTaskDTO();
+    auditDTO.department = model.department;
+    auditDTO.deviceRefName = model.deviceRefName;
+    auditDTO.deviceType = model.deviceType;
+    auditDTO.id = model._id.toString();
+    auditDTO.ipAddress = model.ipAddress
+    auditDTO.createdBy = model.createdBy;
+    auditDTO.primaryAEStakeholder = model.primaryAEStakeholder;
+    auditDTO.questionair = model.questionnaire;
+    auditDTO.__v = model.__v;
+    auditDTO.projectId = model.projectId
+    return auditDTO;
+  }
+  
+  protected modelToDTOArray(models: AssessmentTask[]): AssessmentTaskDTO[] {
+    return models.map(model => this.modelToDTO(model)!);
+  }
+  
+  protected dtoToModel(dto: Partial<AssessmentTaskDTO>): Partial<AssessmentTask> {
+    if (!dto) return {};
+  
+    const auditModel: Partial<AssessmentTask> = {};
+  
+    if (dto.department !== undefined) auditModel.department = dto.department;
+    if (dto.deviceRefName !== undefined) auditModel.deviceRefName = dto.deviceRefName;
+    if (dto.deviceType !== undefined) auditModel.deviceType = dto.deviceType;
+    if (dto.questionair !== undefined) auditModel.questionnaire = dto.questionair;
+    if (dto.primaryAEStakeholder !== undefined) {
+      auditModel.primaryAEStakeholder = dto.primaryAEStakeholder;
+    }
+    if (dto.ipAddress !== undefined) auditModel.ipAddress = dto.ipAddress;
+    if (dto.projectId !== undefined) auditModel.projectId = dto.projectId;
+    return auditModel;
+  }
+
+  protected isTenantEntity(): boolean {
+    return true;
+  }
+  
+  protected isSharedEntity(): boolean{
+    return false;
+  }
+  
+  protected isSystemEntity(): boolean {
+    return false;
+  }
+
+}
+

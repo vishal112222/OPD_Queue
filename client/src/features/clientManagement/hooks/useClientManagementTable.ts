@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../../redux/store";
+import { AppDispatch, RootState, useAppSelector } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
-import { Client, fetchClients, setCurrentPage } from "../../../redux/clientManagementSlice";
+import { Client, fetchClients, selectFilteredClients, setCurrentPage } from "../../../redux/clientManagementSlice";
 import { openEditClientModal, setClientId } from "../../../redux/AddNewClientSlice";
 import { openDeleteModal, closeDeleteModal } from "../../../redux/DeleteClientModalSlice";
 
@@ -14,12 +14,16 @@ export const useClientManagementTable = () => {
   const { 
     clients, 
     currentPage, 
-    rowsPerPage, 
+    rowsPerPage,
+    totalPages,
+    totalCount, 
     search, 
     status, 
     loading, 
-    error 
+    error,
   } = useSelector((state: RootState) => state.clientManagement);
+
+  const filteredClientData = useAppSelector(selectFilteredClients);
   
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
@@ -29,21 +33,6 @@ export const useClientManagementTable = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
-
-
-  // Filter clients based on search and status
-  const filteredClientData = clients.filter((client) => {
-    const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = status ? client.status === status : true;
-    return matchesSearch && matchesStatus;
-  });
-
-  // Pagination calculations
-  const totalPages = Math.ceil(filteredClientData.length / rowsPerPage);
-  const paginatedData = filteredClientData.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
 
   // Menu handlers for grid view
   const handleMenuOpen = (
@@ -80,19 +69,21 @@ export const useClientManagementTable = () => {
 
   // Page change handler
   const handlePageChange = (page: number) => {
-    dispatch(setCurrentPage(page));
+    const validPage = Math.max(1, Math.min(page, totalPages));
+    if(validPage !== currentPage){
+      dispatch(setCurrentPage(validPage));
+    }
   };
 
   // Load clients on component mount
   const loadClients = () => {
-    dispatch(fetchClients(axiosInstance));
+    dispatch(fetchClients({axiosInstance, page: currentPage, limit:5}));
   };
 
   return {
     // Data
     clients,
     filteredClientData,
-    paginatedData,
     totalPages,
     currentPage,
     rowsPerPage,
@@ -113,6 +104,8 @@ export const useClientManagementTable = () => {
     status,
     dispatch,
     axiosInstance,
+    totalCount,
+    
     
     // Actions
     handleEditClient,

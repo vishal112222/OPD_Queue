@@ -9,35 +9,46 @@ import { UserStatus } from "src/modules/authentication/Constant";
 import { ClientDAO } from "../dao/Client.dao";
 import { UpdateClientDTO } from "../dto/updateClient.dto";
 import { ClientServiceInterface } from "./client.interface";
-import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
+import {
+  DEFAULT_QUERY_OPTIONS,
+  QueryOptions,
+} from "src/core/database/query-options.interface";
 @Injectable()
-export class ClientService extends BaseService implements ClientServiceInterface {
+export class ClientService
+  extends BaseService
+  implements ClientServiceInterface
+{
   constructor(
     @InjectConnection() connection: Connection,
-    @Inject(DATABASE_CONSTANTS.CLIENT_DAO) private readonly clientDao: ClientDAO,
+    @Inject(DATABASE_CONSTANTS.CLIENT_DAO) private readonly clientDao: ClientDAO
   ) {
     super(connection);
   }
 
   @Transactional()
-  async createClient(clientData: ClientDTO): Promise<{message: string,client: ClientDTO}> {
-  if(!clientData.status)
-  {
-    clientData.status = UserStatus.Active;
-  }
-  const response =  await this.clientDao.create(clientData);
+  async createClient(
+    clientData: ClientDTO
+  ): Promise<{ message: string; client: ClientDTO }> {
+    if (!clientData.status) {
+      clientData.status = UserStatus.Active;
+    }
+    const response = await this.clientDao.create(clientData);
 
-  return {message: "Client Created Succesfully", client: response}
+    return { message: "Client Created Succesfully", client: response };
   }
 
-  async updateClient(id: string,clientData: UpdateClientDTO) {
-    const response =   await this.clientDao.update(id, clientData);
-    return {message: "Client Updated successfully", client: response}
+  async updateClient(id: string, clientData: UpdateClientDTO) {
+    const response = await this.clientDao.update(id, clientData);
+    return { message: "Client Updated successfully", client: response };
   }
 
   @Transactional()
-  async deleteClient(id: string): Promise<{ success: boolean; message: string }> {
-    const deleted: ClientDTO = await this.clientDao.update(id, {status: UserStatus.InActive} )
+  async deleteClient(
+    id: string
+  ): Promise<{ success: boolean; message: string }> {
+    const deleted: ClientDTO = await this.clientDao.update(id, {
+      status: UserStatus.InActive,
+    });
 
     if (deleted) {
       return {
@@ -47,24 +58,55 @@ export class ClientService extends BaseService implements ClientServiceInterface
     }
   }
 
-  async allClient(options: QueryOptions): Promise<{clients: ClientDTO[]}>
-  {
+  async allClient(options: QueryOptions): Promise<{
+    clients: ClientDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
+    const isPaginated = options.limit !== undefined || options.page !== undefined;
+  
+    const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+    const page = options.page ?? 1;
+    const skip = options.skip ?? ((page - 1) * limit);
+  
     const mergedOptions: QueryOptions = {
-          ...DEFAULT_QUERY_OPTIONS,
-          ...options,
-          skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
-        };
-    return {clients:await this.clientDao.findAll(mergedOptions)}
+      ...DEFAULT_QUERY_OPTIONS,
+      ...options,
+      limit: isPaginated ? limit : undefined,
+      skip: isPaginated ? skip : undefined,
+    };
+  
+    const [clients, totalCount] = await Promise.all([
+      this.clientDao.findAll(mergedOptions),
+      this.clientDao.count({
+        ...options,
+        limit: undefined,
+        skip: undefined,
+        page: undefined,
+      }),
+    ]);
+  
+    if (!isPaginated) {
+      return { clients };
+    }
+  
+    const totalPages = Math.ceil(totalCount / limit);
+  
+    return {
+      clients,
+      currentPage: page,
+      totalPages,
+      totalCount,
+    };
   }
+  
 
-  async getClientById(id:string): Promise<ClientDTO>
-  {
+  async getClientById(id: string): Promise<ClientDTO> {
     return await this.clientDao.findById(id);
   }
 
-  async getAssessedEntity(id:string)
-  {
+  async getAssessedEntity(id: string) {
     return await this.clientDao.findById(id);
   }
-
 }

@@ -16,6 +16,12 @@ export const useQstnrAdmin = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [open, setOpen] = useState(false); 
   const { qstnrList} = useSelector((state: RootState) => state.defineQstnr);
+  const [questionnaireTypeOptions, setQuestionnaireTypeOptions] = useState<string[]>([]);
+  const [industryOptions, setIndustryOptions] = useState<string[]>([]);
+  const [industrySizeOptions, setIndustrySizeOptions] = useState<string[]>([]);
+  const [complianceOptions, setComplianceOptions] = useState<string[]>([]);
+  const [statusOptions, setStatusOptions]= useState<string[]>([]);
+  const [deviceOptions, setDeviceOptions]= useState<string[]>([]);
 
   const handleNewQuestionnaire = () => {
     setOpen(true);
@@ -100,5 +106,18 @@ const handleDuplicate = async(id:string) =>{
     setSelectedRows,
     currentPage,
     qstnrList,
+    questionnaireTypeOptions, 
+    setQuestionnaireTypeOptions,
+    industryOptions, 
+    setIndustryOptions,
+    industrySizeOptions, 
+    setIndustrySizeOptions,
+    complianceOptions, 
+    setComplianceOptions,
+    statusOptions, 
+    setStatusOptions,
+    deviceOptions,
+    setDeviceOptions
+
   };
 };

@@ -1,0 +1,30 @@
+import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
+import { TenantBaseModel } from "src/core/model/base-model";
+
+@Schema()
+export class AssessmentTask extends TenantBaseModel {
+  @Prop({ required: true })
+  public deviceRefName: string;
+
+  @Prop({ required: true })
+  public deviceType: string;
+
+  @Prop({type:Object })
+  public questionnaire?: Object;
+
+  @Prop({ required: true })
+  public department: string;
+
+  @Prop({required: false })
+  public primaryAEStakeholder?: string;
+
+  @Prop({ required: true })
+  public ipAddress: string;
+
+  @Prop({ required: true })
+  public projectId: string;
+
+}
+
+export type AssessmentTaskDocument = AssessmentTask & Document;
+export const AssessmentTaskSchema = SchemaFactory.createForClass(AssessmentTask);

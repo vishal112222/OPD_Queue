@@ -19,6 +19,8 @@ import { UserContextService } from "src/core/service/user-context.service";
 import { OutboxModule } from "src/core/outbox/outbox.module";
 import { EmailService } from "../email/mail.service";
 import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
+import { UserModule } from "../user/user.module";
+import { forwardRef } from "@nestjs/common";
 
 @Module({
   imports: [
@@ -30,7 +32,9 @@ import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
     DatabaseModule,
     PasswordHashingModule,
     OutboxModule,
-    SystemTemplateModule
+    SystemTemplateModule,
+    forwardRef(() => UserModule),
+    
   ],
   controllers: [AuthController],
   providers: [

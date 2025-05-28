@@ -43,7 +43,28 @@ export class NotificationPreferenceController {
       throw this.errorService.mapError(error);
     }
   }
-  
+
+  @Post('bulk')
+  async bulkUpdatePreferences(@Body() preferences: Array<{
+    notificationType: NotificationType;
+    channels: NotificationChannel[];
+    frequency: NotificationFrequency;
+    enabled: boolean;
+    highPriorityOverride?: boolean;
+  }>) {
+    try {
+      const userId = UserContext.getInstance().getUserId();
+      const tenantId = TenantContext.getInstance().getTenantId();
+      
+      await this.preferenceService.bulkUpdatePreferences(userId, preferences, tenantId);
+      
+      return { success: true };
+    } catch (error) {
+      this.logger.error('Failed to bulk update preferences', error);
+      throw this.errorService.mapError(error);
+    }
+  }
+
   /**
    * Update a preference
    */
@@ -73,24 +94,5 @@ export class NotificationPreferenceController {
   /**
    * Bulk update preferences
    */
-  @Post('bulk')
-  async bulkUpdatePreferences(@Body() preferences: Array<{
-    notificationType: NotificationType;
-    channels: NotificationChannel[];
-    frequency: NotificationFrequency;
-    enabled: boolean;
-    highPriorityOverride?: boolean;
-  }>) {
-    try {
-      const userId = UserContext.getInstance().getUserId();
-      const tenantId = TenantContext.getInstance().getTenantId();
-      
-      await this.preferenceService.bulkUpdatePreferences(userId, preferences, tenantId);
-      
-      return { success: true };
-    } catch (error) {
-      this.logger.error('Failed to bulk update preferences', error);
-      throw this.errorService.mapError(error);
-    }
-  }
+  
 }

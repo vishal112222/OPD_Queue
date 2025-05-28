@@ -1,6 +1,7 @@
 import { useSelector, useDispatch } from "react-redux";
 import { setSelectedPhase, selectSelectedPhase } from "../../../redux/phaseSlice";
 import { setCurrentAuditStage } from "../../../redux/projectViewSlice";
+import { useNavigate } from "react-router-dom";
 
 const phases = [
   {id:1, phaseName: "preScoping", title: "Pre Scoping", subtitle: "32 questions", status: "Completed" },
@@ -16,21 +17,23 @@ const getStatusColor = (phase: { id: number; status: string }) => {
     ...phases.filter((p) => p.status === "Completed").map((p) => p.id),
   );
 
-  if (phase.status === "Completed") return "#22c55e";
-  if (phase.status === "Initiated") return "#fbbf24";
-  if (phase.id > lastCompletedPhase) return "#6b7280";
+  if (phase.status === "Completed") return "#AFAFAF";
+  if (phase.status === "Initiated") return "#AFAFAF";
+  if (phase.id > lastCompletedPhase) return "#AFAFAF";
 
-  return "#6b7280";
+  return "#AFAFAF";
 };
 
 const usePhaseBreadcrumbs = () => {
   const dispatch = useDispatch();
   const selectedPhase = useSelector(selectSelectedPhase);
+  const navigate = useNavigate()
 
   const handlePhaseClick = (phaseName: string) => {
     dispatch(setSelectedPhase(phaseName));
     dispatch(setCurrentAuditStage(phaseName));
     console.log("Selected Phase:", phaseName);
+    navigate("/landing/ProjectView")
   };
 
   return {

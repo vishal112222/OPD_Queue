@@ -46,6 +46,15 @@ export interface DomainEventRegistryEntry {
       enabledByDefault: true,
     },
     {
+      eventType: 'CreateProject',
+      category: 'Project',
+      description: 'A new Project was created',
+      processorTypes: ['notification'],
+      allowedChannels: ['EMAIL'],
+      defaultChannels: ['EMAIL'],
+      enabledByDefault: true,
+    },
+    {
       eventType: 'AssignTask', 
       category: 'Tasks',
       description: 'A task was assigned to a user',
@@ -53,6 +62,15 @@ export interface DomainEventRegistryEntry {
       allowedChannels: ['EMAIL'], 
       defaultChannels: ['EMAIL'],  
       enabledByDefault: true,  
+    },
+    {
+      eventType: 'AEPOCCreated', 
+      category: 'Tasks',
+      description: 'User created and Task assigned',
+      processorTypes: ['notification'],  
+      allowedChannels: ['EMAIL'], 
+      defaultChannels: ['EMAIL'],  
+      enabledByDefault: true,
     }
     // Add more events as needed
   ];

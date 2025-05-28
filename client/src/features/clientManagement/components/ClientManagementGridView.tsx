@@ -81,8 +81,16 @@ const ClientManagementGridView = () => {
               <Box className={style.data}>
                 <Typography variant="body1">
                   Last Update {client.updateDtTime 
-                    ? new Date(client.updateDtTime).toLocaleString() 
-                    : new Date(client.createDtTime).toLocaleString()}
+                    ? new Date(client.updateDtTime).toLocaleString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })
+                    : new Date(client.createDtTime).toLocaleString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
                 </Typography>
               </Box>
             </div>

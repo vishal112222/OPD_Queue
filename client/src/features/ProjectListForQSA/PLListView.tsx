@@ -3,21 +3,28 @@ import { IconButton, Tooltip } from "@mui/material";
 import CommentIcon from "@mui/icons-material/Comment";
 import EnhancedTable from "../../common/ui/EnhancedTable";
 import Pagination from "../../common/ui/Pagination";
-import { usePLView } from "./hooks/usePLView";
 import useAxios from "../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
-import { fetchProjectById } from "../../redux/projectManagementSlice";
+import { fetchProjectById, Project, selectPaginationState } from "../../redux/projectManagementSlice";
 import { setSelectedProject } from "../../redux/projectViewSlice";
+import { setCurrentPage } from "../../redux/userManagementSlice";
 
 const PLListView: React.FC = () => {
   const columns = [
     { key: "projectName", header: "Project Name" },
-    { key: "company", header: "Company" },
-    { key: "assignedDate", header: "Assigned Date" },
-    { key: "priority", header: "Priority" },
+    { key: "company", header: "Company", render:(_:number, row:Project)=>(
+      <p>{row.clientInfo?.clientName}</p>
+    ) },
+    { key: "assignedDate", header: "Assigned Date", render:(_: number, row:Project)=>(
+      <p>{row.createDtTime?.split('T')[0]}</p>
+    ) },
     { key: "status", header: "Status" },
-    { key: "pmo", header: "PMO" },
+    { key: "createdByName", header: "PMO", render:(_:number, row:Project)=>(
+      <Tooltip title={row.createdByEmail}>
+      <p>{row.createdByName}</p>
+      </Tooltip>
+    ) },
     {
       key: "actions",
       header: "Actions",
@@ -32,25 +39,34 @@ const PLListView: React.FC = () => {
   ];
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
-  const { currentPage, totalPages, totalItems, setCurrentPage } = usePLView(10);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const loginUser = useSelector((state: RootState) => state.login.user);
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
   );
+
+  const {currentPage, totalPages, totalCount} = useSelector(selectPaginationState)
   console.log("projects:", projects);
   useEffect(() => {
     dispatch(
-      fetchProjectById({ axiosInstance, userId: loginUser?.id as string,  role: loginUser?.roles as string[]})
+      fetchProjectById({ axiosInstance, userId: loginUser?.id as string,  role: loginUser?.roles as string[], page: currentPage as number, limit:5})
     );
-  }, [dispatch]);
+  }, [dispatch, axiosInstance, currentPage, loginUser?.id, loginUser?.roles]);
+
+  const handlePageChange = (newPage: number) => {
+    const validPage = Math.max(1, Math.min(newPage, totalPages));
+    if (validPage !== currentPage) {
+      dispatch(setCurrentPage(validPage));
+    }
+  };
+
 
   return (
     <div style={{ marginTop: "2rem" }}>
       <EnhancedTable
         columns={columns}
         data={projects}
-        showCheckbox={true}
+        showCheckbox={false}
         selectedRows={selectedRows}
         onRowSelect={setSelectedRows}
         idField="id"
@@ -63,9 +79,9 @@ const PLListView: React.FC = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={10}
-        totalItems={totalItems}
-        onPageChange={setCurrentPage}
-      />
+        totalItems={totalCount}
+        onPageChange={handlePageChange}
+        />
     </div>
   );
 };

@@ -106,7 +106,7 @@ export class OutboxMessageDTO extends BaseDTO {
   userContext?: {
     userId: string;
     roles: string[];
-    permissions?: string[];
+    permissions: string[];
     isProductAdmin: boolean;
   };
   

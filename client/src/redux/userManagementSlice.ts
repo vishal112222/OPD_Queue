@@ -15,15 +15,27 @@ export interface User {
     countryCode: number;
     mobileNumber: number;
     status: string;
+    createDtTime?: string;
+    updateDtTime?: string;
     __v: number;
+}
+
+interface PaginatedUserResponse{
+    users: User[];
+    currentPage: number;
+    totalPages:number;
+    totalCount:number;
 }
 
 interface UserFilter {
     search: string;
     roles: string[] ;
     status: string;
+    usersOnboarded:string;
     currentPage: number;
     rowsPerPage: number;
+    totalPages:number;
+    totalCount:number;
     selectedRows: number[];
     viewMode: "list" | "grid";
     users: User[];
@@ -37,8 +49,11 @@ const initialState: UserFilter = {
     search: "",
     roles: [],
     status: "",
+    usersOnboarded: "",
     currentPage: 1,
     rowsPerPage: 5,
+    totalPages:1,
+    totalCount:0,
     selectedRows: [],
     viewMode: "list",
     users: [],
@@ -54,11 +69,11 @@ const initialState: UserFilter = {
 };
 
 // Async thunk to fetch users from the API
-export const fetchUsers = createAsyncThunk<User[], AxiosInstance>(
+export const fetchUsers = createAsyncThunk<PaginatedUserResponse, {axiosInstance: AxiosInstance; page?:number; limit?:number}>(
     "userManagement/fetchUsers",
-    async (axiosInstance, { rejectWithValue }) => {
+    async ({axiosInstance, page, limit}, { rejectWithValue }) => {
         try {
-            const response = await getUsers(axiosInstance);
+            const response = await getUsers(axiosInstance, page, limit);
             return response;
         } catch (error) {
             if (error instanceof Error) {
@@ -78,14 +93,14 @@ const userManagementSlice = createSlice({
         },
         setSearchFilter: (state, action: PayloadAction<string>) => {
             state.search = action.payload;
+            state.currentPage = 1;
         },
         setRoleFilter: (state, action: PayloadAction<string[]>) => {
             state.roles= action.payload;
+            state.currentPage = 1;
         },
         setStatusFilter: (state, action: PayloadAction<string>) => {
-            console.log('Setting status filter:', action.payload);
             state.status = action.payload;
-            // Reset to first page when filter changes
             state.currentPage = 1;
         },
         setCurrentPage: (state, action: PayloadAction<number>) => {
@@ -93,14 +108,22 @@ const userManagementSlice = createSlice({
         },
         setRowsPerPage: (state, action: PayloadAction<number>) => {
             state.rowsPerPage = action.payload;
+            state.currentPage = 1;
+        },
+        setUsersOnboarded: (state, action: PayloadAction<string>) => {
+            state.usersOnboarded = action.payload;
+            state.currentPage = 1;
         },
         setSelectedRows: (state, action: PayloadAction<number[]>) => {
             state.selectedRows = action.payload;
+            state.currentPage = 1;
         },
         resetFilters: (state) => {
             state.search = "";
             state.roles = [];
             state.status = "";
+            state.currentPage = 1;
+            state.usersOnboarded = "";
         },
         addUser: (state, action: PayloadAction<User>) => {
             const newUser = { ...action.payload };
@@ -140,10 +163,11 @@ const userManagementSlice = createSlice({
                 state.error = null;
             })
             .addCase(fetchUsers.fulfilled, (state, action) => {
-                console.log('Received users from API:', action.payload);
-                console.log('Sample user status:', action.payload[0]?.status);
                 state.loading = false;
-                state.users = Array.isArray(action.payload) ? action.payload : [];
+                state.users = action.payload.users;
+                state.currentPage = action.payload.currentPage;
+                state.totalPages = action.payload.totalPages;
+                state.totalCount = action.payload.totalCount;
                 state.error = null;
             })
             .addCase(fetchUsers.rejected, (state, action) => {
@@ -152,35 +176,39 @@ const userManagementSlice = createSlice({
             });
     }
 });
-
 // **🔹 Selector Function to Get Filtered Users**
 export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
-    const { users, search, roles, status } = state.userManagement;
-    console.log('Current filters:', { search, roles, status });
+    const { users, search, roles, status, usersOnboarded } = state.userManagement;
+    console.log('Current filters:', { search, roles, status, usersOnboarded });
     console.log('Users before filtering:', users);
-
+    
     const filteredUsers = users.filter(user => {
-        const matchesSearch = search === "" || 
-            user.name.toLowerCase().includes(search.toLowerCase()) || 
-            user.email.toLowerCase().includes(search.toLowerCase());
+        // Search filter - check if user name or email contains the search string
+        const matchesSearch = !search || 
+            user.name?.toLowerCase().includes(search.toLowerCase()) || 
+            user.email?.toLowerCase().includes(search.toLowerCase());
             
+        // Roles filter - check if any selected role matches user roles
         const matchesRoles = roles.length === 0 || 
-            roles.some(r => user.roles.includes(r));
+            (user.roles && roles.some(r => user.roles.includes(r)));
             
-        const matchesStatus = status === "" || 
-            user.status.toLowerCase() === status.toLowerCase();
-
-        console.log('Filtering user:', user.name, {
-            matchesSearch,
-            matchesRoles,
-            matchesStatus,
-            userStatus: user.status,
-            selectedStatus: status
-        });
-
-        return matchesSearch && matchesRoles && matchesStatus;
+        // Status filter - check if status matches
+        const matchesStatus = !status || user.status === status;
+        
+        // Date filter - check if user was created after the selected date
+        let matchesOnboarded = true;
+        if (usersOnboarded) {
+            const userCreatedTime = new Date(user.createDtTime || "").getTime();
+            const filterDate = new Date(usersOnboarded).getTime();
+            
+            if (!isNaN(userCreatedTime) && !isNaN(filterDate)) {
+                matchesOnboarded = userCreatedTime >= filterDate;
+            }
+        }
+        console.log("This is the matchesOnboarded from users", matchesOnboarded);
+        return matchesSearch && matchesRoles && matchesStatus && matchesOnboarded;
     });
-
+    
     console.log('Users after filtering:', filteredUsers);
     return filteredUsers;
 };
@@ -189,12 +217,12 @@ export const {
     setSearchFilter,
     setRoleFilter,
     setStatusFilter,
+    setUsersOnboarded,
     setViewMode,
     resetFilters,
     setCurrentPage,
     setRowsPerPage,
     addUser, 
-     
     deleteUser,
     setEditingUser,
     setSelectedRows,

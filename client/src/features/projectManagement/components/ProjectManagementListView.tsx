@@ -3,7 +3,6 @@ import useProjectManagementTable from "../hooks/useProjectManagementTable";
 import {
   deleteProject,
   fetchProjects,
-  setCurrentPage,
 } from "../../../redux/projectManagementSlice";
 import { IconButton } from "@mui/material";
 import { AccountBalance, Delete, Edit } from "@mui/icons-material";
@@ -17,22 +16,25 @@ import { NavLink } from "react-router-dom";
 
 const ProjectManagementListView: React.FC = () => {
   const {
-    currentPageData,
-    totalPages,
-    currentPage,
-    rowsPerPage,
     projects,
+    currentPage,
+    totalCount,
+    totalPages,
+    rowsPerPage,
     isDeleteModalOpen,
     selectedProjectId,
     handleDeleteProject,
     dispatch,
     axiosInstance,
-    handleEditProjectFromTable
+    handleEditProjectFromTable,
+    handlePageChange
   } = useProjectManagementTable();
 
+
+
   useEffect(() => {
-    dispatch(fetchProjects(axiosInstance));
-  }, []);
+    dispatch(fetchProjects({axiosInstance, page:currentPage, limit:5}));
+  }, [currentPage]);
 
   const columns = [
     {
@@ -58,7 +60,11 @@ const ProjectManagementListView: React.FC = () => {
       render: (_: number, row: Project) => (
         <div className={styles.name}>
           {row.createDtTime
-            ? row.createDtTime.split("T")[0]
+            ? new Date (row.createDtTime).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
             : ""}
         </div>
       ),
@@ -68,7 +74,11 @@ const ProjectManagementListView: React.FC = () => {
       header: "Last Updated",
       render: (_: number, row: Project) => (
         <div className={styles.name}>
-          {row.updateDtTime ? row.updateDtTime.split("T")[0] : ""}
+          {row.updateDtTime ? new Date (row.updateDtTime).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                }) : ""}
         </div>
       ),
     },
@@ -83,7 +93,7 @@ const ProjectManagementListView: React.FC = () => {
               : styles.activeStatus
           }
         >
-          {row.status === "Inactive" ? "Inactive" : "Active"}
+          {row.status}
         </div>
       ),
     },
@@ -107,21 +117,26 @@ const ProjectManagementListView: React.FC = () => {
     },
   ];
 
+
+
   return (
     <div className={styles.listViewContainer}>
       <EnhancedTable
         columns={columns}
-        data={currentPageData}
+        data={projects}
         showCheckbox={false}
         idField="projectId"
       />
+      <div>
+
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
-        totalItems={projects.length}
-        onPageChange={(page) => dispatch(setCurrentPage(page))}
-      />
+        totalItems={totalCount}
+        onPageChange={handlePageChange}
+        />
+        </div>
 
       <DeleteProjectModal
         open={isDeleteModalOpen}

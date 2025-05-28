@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../redux/store";
+import { RootState, useAppSelector } from "../../redux/store";
 import {
   closeAddNewClientModal,
   openAddNewClientModal,
@@ -64,6 +64,12 @@ const useClientManagement = () => {
   const [pocContactNumber, setPocContactNumber] = useState("");
   const [pocEmailId, setPocEmailId] = useState("");
   const axiosInstance = useAxios();
+  const [demographyOptions, setDemographyOptions] = useState<string[]>([]);
+  const [industryOptions, setIndustryOptions] = useState<string[]>([]);
+  const [businessEntityOptions, setBusinessEntityOptions] =  useState<string[]>([]);
+  const [entitySizeOptions, setEntitySizeOptions] = useState<string[]>([]);
+  
+    const { currentPage} = useAppSelector((state: RootState) => state.clientManagement);
 
   const handleNewClient = () => {
     setOpen(true);
@@ -82,7 +88,7 @@ const useClientManagement = () => {
     setPocContactNumber("");
     setPocEmailId("");
     dispatch(closeAddNewClientModal());
-    dispatch(fetchClients(axiosInstance));
+    dispatch(fetchClients({axiosInstance, page:currentPage, limit:5}));
   };
 
   const handleAddNewClientClick = () => {
@@ -132,7 +138,7 @@ const useClientManagement = () => {
         showSnackbarMessage("New Client Added Successfully", "success");
       }
 
-      dispatch(fetchClients(axiosInstance));
+      dispatch(fetchClients({axiosInstance, page:currentPage, limit:5}));
 
       setClientName("");
       setBusinessName("");
@@ -213,6 +219,15 @@ const useClientManagement = () => {
     snackbar,
     handleSnackbarClose,
     showSnackbar: showSnackbarMessage,
+    demographyOptions,
+    setDemographyOptions,
+    entitySizeOptions,
+    setEntitySizeOptions,
+    businessEntityOptions, 
+    setBusinessEntityOptions,
+    industryOptions, 
+    setIndustryOptions
+    
   };
 };
 

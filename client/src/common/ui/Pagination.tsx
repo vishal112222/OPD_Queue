@@ -1,5 +1,5 @@
 import React from 'react';
-import { styled } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -27,7 +27,7 @@ const PaginationInfo = styled('div')({
 });
 
 const PageButton = styled('button')<{ active?: boolean }>(({ active }) => ({
-  minWidth: '32px',
+  minWidth: '32px' ,
   height: '32px',
   padding: '0 6px',
   border: 'none',
@@ -78,10 +78,12 @@ export const Pagination: React.FC<PaginationProps> = ({
   totalItems,
   onPageChange,
 }) => {
+
+  currentPage = Number(currentPage);
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
     
-    if (totalPages <= 7) {
+    if (totalPages <= 4) {
       return Array.from({ length: totalPages }, (_, i) => i + 1);
     }
 
@@ -161,125 +163,3 @@ export const Pagination: React.FC<PaginationProps> = ({
 };
 
 export default Pagination;
-
-
-
-// ------------------------Example Implementation for PAGINATION WITH TAB:E:
-// import React, { useState, useEffect } from "react";
-// import Pagination from "../ui/Pagination";
-// import EnhancedTable from "../ui/EnhancedTable";
-// import { Edit, PlayArrow, Download, Delete } from "@mui/icons-material";
-// import styles from "./LPHeader.module.css";
-
-// interface TableData {
-//   id: number;
-//   name: string;
-//   email: string;
-//   status: string;
-// }
-
-// const Dashboard = () => {
-//   const pageSize = 10;
-//   const [allData, setAllData] = useState<TableData[]>([]);
-//   const [selectedRows, setSelectedRows] = useState<string[]>([]);
-//   const [isLoading, setIsLoading] = useState(false);
-//   const [currentPage, setCurrentPage] = useState(1);
-
-//   const currentPageData = allData.slice(
-//     (currentPage - 1) * pageSize,
-//     currentPage * pageSize
-//   );
-
-//   const columns = [
-//     { key: "name", header: "Name" },
-//     { key: "email", header: "Email" },
-//     {
-//       key: "status",
-//       header: "Status",
-//       render: (value: string) => (
-//         <span style={{ color: value === "active" ? "green" : "red" }}>
-//           {value}
-//         </span>
-//       ),
-//     },
-//     {
-//       key: "actions",
-//       header: "Actions",
-//       icons: [
-//         {
-//           icon: <Edit sx={{ fontSize: 20, color: "#6b7280" }} />,
-//           onClick: () => console.log("Edit clicked"),
-//           tooltip: "Edit",
-//         },
-//         {
-//           icon: <PlayArrow sx={{ fontSize: 20, color: "#6b7280" }} />,
-//           onClick: () => console.log("Play clicked"),
-//           tooltip: "Run",
-//         },
-//         {
-//           icon: <Download sx={{ fontSize: 20, color: "#6b7280" }} />,
-//           onClick: () => console.log("Download clicked"),
-//           tooltip: "Download",
-//         },
-//         {
-//           icon: <Delete sx={{ fontSize: 20, color: "#6b7280" }} />,
-//           onClick: () => console.log("Delete clicked"),
-//           tooltip: "Delete",
-//         },
-//       ],
-//     },
-//   ];
-
-//   const fetchData = async () => {
-//     setIsLoading(true);
-//     try {
-//       // Simulating API call
-//       const mockData = Array.from({ length: 12 }, (_, index) => ({
-//         id: index + 1,
-//         name: `User ${index + 1}`,
-//         email: `user${index + 1}@example.com`,
-//         status: index % 2 === 0 ? "active" : "inactive",
-//       }));
-
-//       setAllData(mockData);
-//     } catch (error) {
-//       console.error("Error fetching data:", error);
-//     } finally {
-//       setIsLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchData();
-//   }, []);
-
-//   return (
-//     <div className={styles.container}>
-//       <h1>Dashboard</h1>
-
-//       <div className={styles.tableContainer}>
-//         <EnhancedTable
-//           columns={columns}
-//           data={currentPageData}
-//           showCheckbox={true}
-//           selectedRows={selectedRows}
-//           onRowSelect={setSelectedRows}
-//           idField="id"
-//           isLoading={isLoading}
-//         />
-//       </div>
-
-//       <div className={styles.paginationContainer}>
-//         <Pagination
-//           currentPage={currentPage}
-//           totalPages={Math.ceil(allData.length / pageSize)}
-//           onPageChange={setCurrentPage}
-//           pageSize={pageSize}
-//           totalItems={allData.length}
-//         />
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Dashboard;

@@ -2,7 +2,9 @@ export enum UserRole {
     SuperAdmin = "SuperAdmin",
     AEPOC= "AEPoC",
     TENANT_ADMIN = "TENANT_ADMIN",
-    PRODUCT_ADMIN = "PRODUCT_ADMIN"
+    PRODUCT_ADMIN = "PRODUCT_ADMIN",
+    AEStakeholder = "AEStakeholder",
+    Admin = "Admin",
   }
 
   export enum UserStatus {

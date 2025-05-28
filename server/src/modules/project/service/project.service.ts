@@ -7,7 +7,7 @@ import { ProjectDTO } from "../dtos/project.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { ProjectDAO } from "../dao/Project.dao";
 import { UserRole, UserStatus } from "src/modules/authentication/Constant";
-import { UpdateProjectDto } from "../dtos/updateProject.dto";
+import { UpdateProjectDto, userResponseDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { ClientService } from "src/modules/client/services/client.service";
 import { UserService } from "src/modules/user/services/user.service";
@@ -25,9 +25,13 @@ import { ClientDTO } from "src/modules/client/dto/client.dto";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 import { UpdateClientDTO } from "src/modules/client/dto/updateClient.dto";
+import { CreateProjectEvent } from "src/core/domain-events/createproject-events";
 import { AuditEntity } from "../dtos/auditEntity.dto";
 import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
+import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
+import { UserContext } from "src/core/contexts/user.context";
+import { cdeDocument } from "../dtos/cdeDocx";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -38,8 +42,8 @@ export class ProjectService extends BaseService {
     private readonly clientService: ClientService,
     private readonly userService: UserService,
     private readonly questionaireService: QuestionnaireService,
-    private readonly passwordHashingService: PasswordHashingService,
     private readonly outBoxService: OutboxService,
+    private readonly passwordHashingService: PasswordHashingService,
   ) {
     super(connection);
   }
@@ -49,18 +53,21 @@ export class ProjectService extends BaseService {
     projectData.status = UserStatus.YetToStart;
     projectData.currentAuditStage = UserStatus.PreScoping;
     const response = await this.projectDao.create(projectData);
-    if (response) {
-      return {
-        message: "Project onboarded successfully",
-        projectId: response.id,
-      };
+    const userId = UserContext.getInstance().getUserId();
+    const userEmail = (await this.userService.findUserById(userId)).email;
+     const event = new CreateProjectEvent(response.id,userEmail);
+     await this.outBoxService.publishDomainEvent(event);
+    if(response)
+    {
+      return { message: "Project onboarded successfully", projectId: response.id}
     }
   }
 
   async updateProject(
     id: string,
-    projectData: UpdateProjectDto
+    projectData: UpdateProjectDto | ProjectDTO
   ): Promise<ProjectUpdateResponseDTO> {
+    const existingProject = await this.projectDao.findById(id) as ProjectDTO;
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
     }
@@ -92,17 +99,54 @@ export class ProjectService extends BaseService {
         data
       );
     }
-    // if (projectData.device && Array.isArray(projectData.device)) {
-    //   for (const device of projectData.device) {
-    //     if (Array.isArray(device.primaryAEStakeholder) && device.primaryAEStakeholder.length > 0) {
-    //       const stakeholderDetails = await Promise.all(
-    //         device.primaryAEStakeholder.map(userId => this.getUserDetails(userId))
-    //       );
-    //       device.primaryAEStakeholder = stakeholderDetails;
-    //     }
-    //   }
-    // }
-
+   
+    if (projectData.aeInternalAssessors) {
+      const existingAssessors = existingProject.aeInternalAssessors || [];
+      
+      const assessorData = projectData.aeInternalAssessors[0];
+      
+      const isDuplicate = existingAssessors.some(
+        (assessor) => assessor.email === assessorData.email
+      );
+      
+      if (!isDuplicate) {
+        let aeInternalAssessor = await this.userService.findUserByEmail(assessorData.email);
+        
+        if (!aeInternalAssessor) {
+          const newUser: UserDTO = new UserDTO();
+          
+          newUser.username = assessorData.email;
+          newUser.email = assessorData.email;
+          newUser.password = "Test@123";
+          newUser.name = assessorData.name;
+          newUser.roles = [UserRole.AEStakeholder];
+          newUser.countryCode = 91;
+          newUser.mobileNumber = Number(assessorData.mobileNumber);
+          newUser.status = UserStatus.Active;
+          newUser.createdBy = "system";
+          newUser.defaultPasswordchange = true;
+          
+          const result = await this.userService.createUser(newUser);
+          aeInternalAssessor = result.data;
+        }
+        
+        if (!existingAssessors.some(assessor => assessor.email === assessorData.email)) {
+          existingProject.aeInternalAssessors = [...existingAssessors, assessorData];
+        } else {
+          existingProject.aeInternalAssessors = existingAssessors;
+        }
+        
+        await this.projectDao.update(id, existingProject);
+        
+        return {
+          message: "AE Internal Assessor added successfully"
+        };
+      } else {
+          throw new Error( "Duplicate stakeholder entry found. This email already exists.");
+      }
+    }
+    
+  
     await this.projectDao.update(id, projectData);
     return { message: "Project details updated successfully" };
   }
@@ -120,19 +164,49 @@ export class ProjectService extends BaseService {
     }
   }
 
-  async allProject(options: QueryOptions): Promise<{ projects: ProjectDTO[] }> {
+  async allProject(options: QueryOptions): Promise<{
+    projects: ProjectDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
+    const isPaginated = options.limit !== undefined || options.page !== undefined;
+  
+    const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+    const page = options.page ?? 1;
+    const skip = options.skip ?? ((page - 1) * limit);
+  
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
-      skip:
-        options.skip ??
-        (options.page ? options.page - 1 : 0) *
-          (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!),
+      limit: isPaginated ? limit : undefined,
+      skip: isPaginated ? skip : undefined,
     };
-
-    const response = await this.projectDao.findAll(mergedOptions);
-    return { projects: response };
+  
+    const [projects, totalCount] = await Promise.all([
+      this.projectDao.findAll(mergedOptions),
+      this.projectDao.count({
+        ...options,
+        limit: undefined,
+        skip: undefined,
+        page: undefined,
+      }),
+    ]);
+  
+    if (!isPaginated) {
+      return { projects };
+    }
+  
+    const totalPages = Math.ceil(totalCount / limit);
+  
+    return {
+      projects,
+      currentPage: page,
+      totalPages,
+      totalCount,
+    };
   }
+  
 
   async deleteUserFromProject(
     projectId: string,
@@ -204,6 +278,8 @@ export class ProjectService extends BaseService {
     return userDetails;
   }
 
+  
+
   @Transactional()
   async projectStageChange(projectId: string) {
     const projectDetails = await this.projectDao.findById(projectId);
@@ -262,7 +338,74 @@ export class ProjectService extends BaseService {
     return { success: true, message: "Successfully Questionair Added." };
   }
 
-  async getProjects(id: string, roleName: string) {
+
+  async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
+    const { questionId, choiceValue } = updateDto;
+    const project = await this.projectDao.findOne({ 'scopingQSTRNR.questions._id': questionId });
+
+    if (!project) {
+      throw new Error('Project not found');
+    }
+  
+    const currentScopingQSTRNR = (project.scopingQSTRNRData || {}) as QuestionnaireDto;
+    const questions = currentScopingQSTRNR.questions || [];
+  
+   const updatedQuestions = questions.map(question => {
+  if (question._id === questionId) {
+    const isArray = Array.isArray(choiceValue);
+
+    switch (question.type) {
+      case 'short_text':
+      case 'long_text':
+        return {
+          ...question,
+          userResponse: isArray ? choiceValue[0] : choiceValue, 
+        };
+
+      case 'single_choice':
+        return {
+          ...question,
+          userResponse: isArray ? choiceValue[0] : choiceValue, 
+        };
+
+      case 'multiple_choice':
+        return {
+          ...question,
+          userResponse: isArray ? choiceValue : [choiceValue], 
+        };
+
+      default:
+        return question;
+    }
+  }
+  return question;
+});
+
+      return await this.projectDao.update(project.id, {
+        scopingQSTRNRData: {
+          ...currentScopingQSTRNR,
+          questions: updatedQuestions
+        }
+      });
+  }
+  
+
+  async getProjects(
+    id: string,
+    roleName: string,
+    options?: QueryOptions
+  ): Promise<{
+    projects: ProjectDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
+    const isPaginated = options?.limit !== undefined || options?.page !== undefined;
+  
+    const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+    const page = options?.page ?? 1;
+    const skip = options?.skip ?? ((page - 1) * limit);
+  
     const filter = {
       assignedTo: {
         $elemMatch: {
@@ -273,19 +416,34 @@ export class ProjectService extends BaseService {
       status: { $in: [UserStatus.Completed, UserStatus.InProgress] },
     };
   
-    const projects = await this.projectDao.find(filter);
+    const [projects, totalCount] = await Promise.all([
+      this.projectDao.find({
+        ...filter,
+      }, isPaginated ? { limit, skip } : undefined),
+      this.projectDao.count(filter),
+    ]);
+  
     const sorted = projects.sort((a, b) => {
-      // Give priority to InProgress over Completed
       if (a.status === b.status) {
-        return (
-          new Date(b.updateDtTime?.getTime()).getTime() -
-          new Date(a.updateDtTime?.getTime()).getTime()
-        ); // Descending updatedAt
+        return new Date(b.updateDtTime!).getTime() - new Date(a.updateDtTime!).getTime();
       }
       return a.status === UserStatus.InProgress ? -1 : 1;
     });
-    return sorted;
+  
+    if (!isPaginated) {
+      return { projects: sorted };
+    }
+  
+    const totalPages = Math.ceil(totalCount / limit);
+  
+    return {
+      projects: sorted,
+      currentPage: page,
+      totalPages,
+      totalCount,
+    };
   }
+  
 
 
   async sendTaskEmailToAEPOC(qsaId: string, tenantId: string, aepocId: string, templateId:string, subjectLine:string) {
@@ -303,8 +461,25 @@ export class ProjectService extends BaseService {
         tenantId         
     );
 
-    // Publish the event to the OutBox service
     await this.outBoxService.publishDomainEvent(event);
+}
+
+async sendAepocCreatedEmail(qsaId: string, tenantId: string, aepocId: string, templateId:string, subjectLine:string) {
+  const emailTemplateId = templateId;
+  const recipientEmailId = aepocId; 
+  const userId = qsaId; 
+  const subject = subjectLine; 
+
+  // Create the AssignTaskEvent
+  const event = new AepocCreated(
+      emailTemplateId,   
+      recipientEmailId,  
+      userId,         
+      subject,           
+      tenantId         
+  );
+
+  await this.outBoxService.publishDomainEvent(event);
 }
 
 
@@ -333,10 +508,6 @@ export class ProjectService extends BaseService {
       aepocUser = result.data;
     }
 
-    const templateId = "680b4a8420849b0ab53db906";
-  const subjectLine = isNewUser ? "New User Created - Task Assigned" : "Task Assigned";
-
-  // Add the AEPOC user to the assignedTo array
   const aepocAssignment = {
     id: aepocUser.id, 
     name: aepocUser.name,  
@@ -349,15 +520,61 @@ export class ProjectService extends BaseService {
     await this.projectDao.update(projectId, projectDetails);
   }
 
-   // Send email to AEPOC
-   await this.sendTaskEmailToAEPOC(
-    projectDetails.assignedTo?.find(entity => entity.role === 'QSA')?.id, 
-    projectDetails.tenantId,
-    aepocData.pocEmail, 
-    templateId,
-    subjectLine
-  );
+  if (!isNewUser){
+    await this.sendTaskEmailToAEPOC(
+     projectDetails.assignedTo?.find(entity => entity.role === 'QSA')?.id, 
+     projectDetails.tenantId,
+     aepocData.pocEmail, 
+     "680b4a8420849b0ab53db906",
+     "Task Assigned"
+   );
+  }
+  else{
+    await this.sendAepocCreatedEmail(
+      projectDetails.assignedTo?.find(entity => entity.role === 'QSA')?.id, 
+      projectDetails.tenantId,
+      aepocData.pocEmail, 
+      "680b6dcd1f8625ac49b9e05b",
+      "New User Created - Task Assigned"
+    );
+  }
     await this.projectStageChange(projectId);
     return `Email will be sent to AE POC regarding scoping tasks.`;
 }
+
+async getProjectById(projectId:string)
+{
+  return await this.projectDao.findById(projectId)
+}
+
+async updateProjectDevice(
+  id: string,
+  projectData: UpdateProjectDto | ProjectDTO
+): Promise<ProjectUpdateResponseDTO> {
+  await this.projectDao.update(id, projectData);
+  return { message: "Project details updated successfully" };
+}
+
+async updateDceDocx(
+  id: string,
+  newDoc: cdeDocument
+): Promise<ProjectUpdateResponseDTO> {
+  const existingProject = await this.projectDao.findById(id) as ProjectDTO;
+
+  const existingDocs = existingProject.cdeDocs || [];
+
+  // Merge the new document with the existing ones
+  const updatedCdeDocs = [...existingDocs, newDoc];
+
+  // Prepare the final update payload
+  const updatePayload = {
+    cdeDocs: updatedCdeDocs,
+  };
+
+  // Perform the update
+  await this.projectDao.update(id, updatePayload);
+
+  return { message: "Project details updated successfully" };
+}
+
 }

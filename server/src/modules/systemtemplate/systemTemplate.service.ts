@@ -18,8 +18,8 @@ export class SystemTemplate extends BaseService {
     super(connection)
     }
 
-    async getTemplates(name: string): Promise<any> {
-    const templates = await this.systemTemplate.find();
+    async getTemplate(name: string): Promise<any> {
+    const templates = await this.systemTemplate.findOne({type:name});
     
     return templates;
     }

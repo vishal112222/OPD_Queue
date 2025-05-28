@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../../redux/store";
-import { Project, selectFilteredProjects, setEditingProject } from "../../../redux/projectManagementSlice";
+import { AppDispatch, RootState, useAppSelector } from "../../../redux/store";
+import { Project, selectFilteredProjects, selectPaginationState, setCurrentPage, setEditingProject } from "../../../redux/projectManagementSlice";
 import { useState } from "react";
 import { openDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import useAxios from "../../../api/useAxios";
@@ -10,7 +10,6 @@ export const useProjectManagementTable = () => {
     const axiosInstance = useAxios();
     const dispatch = useDispatch<AppDispatch>();
     const filteredProjects = useSelector(selectFilteredProjects);
-    const currentPage = useSelector((state: RootState) => state.projectManagement.currentPage);
     const rowsPerPage = useSelector((state: RootState) => state.projectManagement.rowsPerPage);
     const [selectedProject, setSelectedProject] = useState<Project>();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -24,12 +23,9 @@ export const useProjectManagementTable = () => {
         (state: RootState) => state.projectManagement.error
     );
     const [selectedProjectId, setSelectedProjectId] = useState<string>("");
-    const totalPages = Math.ceil(filteredProjects.length / rowsPerPage);
 
-    const currentPageData = filteredProjects.slice(
-        (currentPage - 1) * rowsPerPage,
-        currentPage * rowsPerPage
-    );
+      const {currentPage, totalPages, totalCount} = useAppSelector(selectPaginationState)
+   
 
     const handleMenuOpen = (
         event: React.MouseEvent<HTMLElement>,
@@ -106,6 +102,13 @@ export const useProjectManagementTable = () => {
         dispatch(openDeleteModal(true));
     };
 
+      const handlePageChange = (newPage: number) => {
+          const validPage = Math.max(1, Math.min(newPage, totalPages));
+          if (validPage !== currentPage) {
+            dispatch(setCurrentPage(validPage));
+          }
+        };
+
     return {
         projects: filteredProjects,
         loading,
@@ -117,15 +120,16 @@ export const useProjectManagementTable = () => {
         setSelectedProject,
         dispatch,
         axiosInstance,
-        currentPageData,
         totalPages,
         currentPage,
+        totalCount,
         rowsPerPage,
         isDeleteModalOpen,
         handleDeleteProject,
         selectedProjectId,
         setSelectedProjectId,
-        handleEditProjectFromTable, // Exposing the edit functionality
+        handleEditProjectFromTable,
+        handlePageChange
     };
 };
 

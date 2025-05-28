@@ -21,7 +21,7 @@ import { OutboxModule } from "src/core/outbox";
     ClientModule,
     UserModule,
     QuestionnaireModule,
-    OutboxModule,
+    OutboxModule
   ],
   controllers: [ProjectController],
   providers: [

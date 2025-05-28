@@ -3,10 +3,10 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { Lookup } from "../model/lookup.model";
 import { LookupDTO } from "../dtos/lookup.dto";
-import { TenantDAO } from "src/core/dao/base-tenant.dao";
+import { SharedDAO } from "src/core/dao/base-shared.dao";
 
 @Injectable()
-export class LookupDAO extends TenantDAO<Lookup, LookupDTO> {
+export class LookupDAO extends SharedDAO<Lookup, LookupDTO> {
   constructor(
     @InjectModel(Lookup.name) private readonly LookupModel: Model<Lookup>
   ) {
@@ -51,11 +51,11 @@ export class LookupDAO extends TenantDAO<Lookup, LookupDTO> {
   }
 
   protected isTenantEntity(): boolean {
-    return true;
+    return false;
   }
   
   protected isSharedEntity(): boolean{
-    return false;
+    return true;
   }
   
   protected isSystemEntity(): boolean {

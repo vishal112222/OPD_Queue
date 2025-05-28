@@ -109,7 +109,7 @@ export class OutboxMessage extends TenantBaseModel {
   userContext?: {
     userId: string;
     roles: string[];
-    permissions?: string[];
+    permissions: string[];
     isProductAdmin: boolean;
   };
 

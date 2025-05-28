@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import InsertCommentIcon from "@mui/icons-material/InsertComment";
 import EnhancedTable from "../../../../common/ui/EnhancedTable";
-import Pagination from "../../../../common/ui/Pagination";
 import { Tooltip, IconButton } from "@mui/material";
 import { useSalesScoping } from "./useSalesScoping";
 import SalesScopingAddEdit from "./SalesScopingAddEdit";
@@ -14,30 +13,24 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
 
-interface RowData {
-  scopingQSTRNRData: {
-    title?: string;
-    createDtTime?: string;
-  };
-}
 const columns = [
   {
-    key: "name",
+    key: "title",
     header: "Name (Scoping Questionnaire)",
-    render: (_: number, row: RowData) => row.scopingQSTRNRData?.title,
   },
   {
-    key: "datePublished",
+    key: "createDtTime",
     header: "Date Published",
-    render: (_: number, row: RowData) =>
-      row.scopingQSTRNRData?.createDtTime?.split("T")[0] ?? "",
+    render: (_: number, row: scopingQSTRNR) =>
+      row.createDtTime?.split("T")[0] ?? "",
   },
   {
     key: "lastUpdated",
     header: "Last Updated",
-    render: (_: number, row: RowData) =>
-      row.scopingQSTRNRData?.createDtTime?.split("T")[0] ?? "",
+    render: (_: number, row: scopingQSTRNR) =>
+      row.createDtTime?.split("T")[0] ?? "",
   },
   { key: "createdBy", header: "Created By" },
   {
@@ -62,10 +55,6 @@ const columns = [
 
 const SalesScopingView: React.FC = () => {
   const {
-    currentPageSelected,
-    totalPagesSelected,
-    totalItemsSelected,
-    setCurrentPageSelected,
     handleSend,
   } = useSalesScoping(5);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
@@ -81,8 +70,8 @@ const SalesScopingView: React.FC = () => {
           <EnhancedTable
             columns={columns}
             data={
-              Array.isArray(project?.scopingQSTRNRData)
-                ? project.scopingQSTRNRData
+              project?.scopingQSTRNRData
+                ? [project.scopingQSTRNRData]
                 : []
             }
             showCheckbox={false}
@@ -90,15 +79,8 @@ const SalesScopingView: React.FC = () => {
             onRowSelect={setSelectedRows}
             idField="id"
           />
-          <Pagination
-            currentPage={currentPageSelected}
-            totalPages={totalPagesSelected}
-            pageSize={5}
-            totalItems={totalItemsSelected}
-            onPageChange={setCurrentPageSelected}
-          />
           <div
-            style={{ color: "#DB1F42" }}
+            style={{ color: "#DB1F42", marginTop:'1rem', cursor:'pointer' }}
             onClick={() => (
               dispatch(setViewMode("ADD_EDIT")),
               dispatch(setAddEditMode("ADD_EXISTING"))
@@ -117,7 +99,7 @@ const SalesScopingView: React.FC = () => {
             <SalesScopingAddEdit />
           </div>
           <div
-            style={{ color: "#DB1F42"}}
+            style={{ color: "#DB1F42", cursor:'pointer'}}
             onClick={() => dispatch(setViewMode("VIEW"))}
           >
             ← Go Back

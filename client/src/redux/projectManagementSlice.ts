@@ -1,8 +1,8 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
-import { fetchProjectsOfLoginUser, getProjects } from "../api/project";
+import { cdeDocument, fetchProjectsOfLoginUser, getProjects } from "../api/project";
 import { User } from "./userManagementSlice";
-import { Question } from "./qstnrQuestion";
+import { NextQuestion } from "./DigitalAvatarSlice";
 
 export interface auditEntity{
     pocEmail?: string;
@@ -19,6 +19,15 @@ export interface assignedEntity{
     name:string;
 }
 
+export interface aeInternalAssessor{
+    name: string;
+    email:string;
+    role:string;
+    department: string;
+    mobileNumber:string;
+    // assignedDevice: string;
+}
+
 interface SelectedClient {
     clientId?:string;
     clientName?:string;
@@ -29,20 +38,28 @@ interface SelectedClient {
     websiteLink?:string;
 }
 
-interface scopingQSTRNR{
+export interface scopingQSTRNR{
     id?:string;
     title?:string;
     description?:string;
+    default?:boolean;
+    createDtTime?:string;
+    updateDtTime?:string;
+    complianceType?:string;
+    status?:string;
+    questions?: NextQuestion[];
+
 }
 
-export interface device{
+export interface device {
     deviceRefName?:string;
     deviceType?:string;
-    questionnaire?:Question;
+    questionnaireId?:string;
     department?:string;
-    primaryAEStakeholder?:string[] | User[];
+    primaryAEStakeholder?:string;
     ipAddress?:string;
     selectedDeviceVersion?:number;
+    projectId?: string;
 }
 
 export interface Project {
@@ -62,7 +79,17 @@ export interface Project {
     AEStakeholders?:User[];
     assignedTo?:assignedEntity[];
     createDtTime?:string;
+    createdByName?:string;
+    createdByEmail?:string;
+    aeInternalAssessors?:aeInternalAssessor[];
+    cdeDocs?: cdeDocument[];
+}
 
+export interface PaginatedProjectResponse{
+    projects:Project[];
+    currentPage:number;
+    totalPages:number;
+    totalCount:number;
 }
 
 interface ProjectFilter {
@@ -73,6 +100,8 @@ interface ProjectFilter {
     qsa: string;
     currentPage: number;
     rowsPerPage: number;
+    totalPages: number;
+    totalCount: number;
     selectedRows: string[];
     viewMode: "list" | "grid";
     projects: Project[];
@@ -89,6 +118,8 @@ const initialState: ProjectFilter = {
     qsa: "All",
     currentPage: 1,
     rowsPerPage: 5,
+    totalPages:1,
+    totalCount:0,
     selectedRows: [],
     viewMode: "list",
     projects: [],
@@ -98,11 +129,11 @@ const initialState: ProjectFilter = {
 };
 
 // **🔹 Fetch Projects from API**
-export const fetchProjects = createAsyncThunk<Project[], AxiosInstance>(
+export const fetchProjects = createAsyncThunk<PaginatedProjectResponse, {axiosInstance: AxiosInstance; page?:number; limit?:number}>(
     "projectManagement/fetchProjects",
-    async (axiosInstance, { rejectWithValue }) => {
+    async ({axiosInstance, page, limit}, { rejectWithValue }) => {
       try {
-        const response = await getProjects(axiosInstance);
+        const response = await getProjects(axiosInstance, page, limit);
         return response;
       } catch (error) {
         if (error instanceof Error) {
@@ -112,11 +143,11 @@ export const fetchProjects = createAsyncThunk<Project[], AxiosInstance>(
       }
     }
 );
-export const fetchProjectById = createAsyncThunk<Project, { axiosInstance: AxiosInstance; userId: string; role: string[] }>(
+export const fetchProjectById = createAsyncThunk<PaginatedProjectResponse, { axiosInstance: AxiosInstance; userId: string; role: string[]; page?:number; limit?:number }>(
     "projectManagement/fetchProjectById",
-    async ({ axiosInstance, userId, role }, { rejectWithValue }) => {
+    async ({ axiosInstance, userId, role, page, limit }, { rejectWithValue }) => {
         try {
-            const response = await fetchProjectsOfLoginUser(axiosInstance, userId, role); 
+            const response = await fetchProjectsOfLoginUser(axiosInstance, userId, role, page, limit); 
             return response;
         } catch (error) {
             if (error instanceof Error) {
@@ -136,18 +167,23 @@ const projectManagementSlice = createSlice({
         },
         setSearchFilter: (state, action: PayloadAction<string>) => {
             state.search = action.payload;
+            state.currentPage = 1;
         },
         setProjectStatusFilter: (state, action: PayloadAction<string>) => {
             state.projectStatus = action.payload;
+            state.currentPage = 1;
         },
         setProjectStageFilter: (state, action: PayloadAction<string>) => {
             state.projectStage = action.payload;
+            state.currentPage = 1;
         },
         setOngoingProjectsFilter: (state, action: PayloadAction<string>) => {
             state.ongoingProjects = action.payload;
+            state.currentPage = 1;
         },
         setQsaFilter: (state, action: PayloadAction<string>) => {
             state.qsa = action.payload;
+            state.currentPage = 1;
         },
         setCurrentPage: (state, action: PayloadAction<number>) => {
             state.currentPage = action.payload;
@@ -167,6 +203,7 @@ const projectManagementSlice = createSlice({
             state.projectStage = "All";
             state.ongoingProjects = "";
             state.qsa = "All";
+            state.currentPage = 1;
         },
         addProject: (state, action: PayloadAction<Project>) => {
             state.projects.push(action.payload);
@@ -189,7 +226,10 @@ const projectManagementSlice = createSlice({
             })
             .addCase(fetchProjects.fulfilled, (state, action) => {
                 state.loading = false;
-                state.projects = action.payload;
+                state.projects = action.payload.projects;
+                state.currentPage = action.payload.currentPage;
+                state.totalPages = action.payload.totalPages;
+                state.totalCount = action.payload.totalCount;
                 state.error = null;
                 console.log("This is the action.payload for the All projects fetch", action.payload)
             })
@@ -200,8 +240,10 @@ const projectManagementSlice = createSlice({
             builder
             .addCase(fetchProjectById.fulfilled, (state, action) => {
                 state.loading = false;
-                console.log("This is the action.payload for the All projects fetch", action.payload)
-               state.projects =Array.isArray(action.payload) ?  action.payload : [ action.payload]; 
+               state.projects =Array.isArray(action.payload.projects) ?  action.payload.projects : [ action.payload.projects]; 
+               state.currentPage = action.payload.currentPage;
+               state.totalPages = action.payload.totalPages;
+               state.totalCount = action.payload.totalCount;
                 state.error = null;              
             })
             .addCase(fetchProjectById.rejected, (state, action) => {
@@ -210,6 +252,15 @@ const projectManagementSlice = createSlice({
             });
     }
 });
+
+export const selectPaginationState = (state: {projectManagement: ProjectFilter}) =>{
+    return{
+        currentPage: state.projectManagement.currentPage,
+        rowsPerPage: state.projectManagement.rowsPerPage,
+        totalPages: state.projectManagement.totalPages,
+        totalCount: state.projectManagement.totalCount
+    }
+}
 
 // **🔹 Selector Function to Get Filtered Projects**
 export const selectFilteredProjects = (state: { projectManagement: ProjectFilter }) => {

@@ -1,6 +1,8 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import axios, { AxiosInstance } from "axios";
 import { addProjects, updateProject } from "../api/project";
+import { aeInternalAssessor } from "./projectManagementSlice";
+import store from "./store";
 
 export interface auditEntity{
   assessedEntityname?:string;
@@ -28,11 +30,12 @@ export interface SelectedClient{
 }
 
 export interface NewProject{
-      // _id?: string;
       projectName: string;
       description:string;
       currentAuditStage?: string;
       client?:string;
+      createdByName?:string;
+      createdByEmail?:string;
       auditEntity?: auditEntity;
       status?: string;
       tenantId?: string;
@@ -40,6 +43,7 @@ export interface NewProject{
       message?:string;
       scopingQSTRNR?:string;
       assignedTo?: assignedEntity[];
+      aeInternalAssessors ?: aeInternalAssessor[];
       __v:number;
 }
 
@@ -87,8 +91,14 @@ export const submitProject = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      console.log("This is the Project", Project);
-      const response = await addProjects(axiosInstance, Project);
+      const ProjectData = {
+        ...Project,
+        createdByName: store.getState().login.username,
+        createdByEmail: store.getState().login.user?.email
+        
+      }
+      console.log("This is the Project", ProjectData);
+      const response = await addProjects(axiosInstance, ProjectData);
       return response.data;
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {

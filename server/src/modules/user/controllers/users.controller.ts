@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Param, Body, UseGuards, Patch, Delete, Query } from "@nestjs/common";
+import { Controller, Post, Get, Param, Body, UseGuards, Patch, Delete, Query, Req } from "@nestjs/common";
 import { UserService } from "../services/user.service";
 import { UserDTO } from "../dtos/User.dto";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
@@ -52,14 +52,20 @@ export class UsersController {
 
   @Permissions("UserManagement")
   @Get("search")
-  @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async allUser(@Query() query: Partial<QueryOptions> ): Promise<{users: UserDTO[]}> {
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async allUser(
+    @Query() query: Partial<QueryOptions>,
+    @Req() req: any
+  ): Promise<{
+    users: UserDTO[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
     const { options, filter } = separateQueryOptions(query);
-    
-    const response = await this.userService.allUser(filter, options);
-
-    return {users: response}
+    return await this.userService.allUser(filter, options, req.user);
   }
+  
 
   @Permissions("UserManagement")
   @Get("lookup")
@@ -81,5 +87,8 @@ export class UsersController {
     return await this.userService.updatePassword(id, password);
   }
 
-  
+  @Post("createproductadmin")
+  async createProductAdmin(@Body() userDto: UserDTO): Promise<UserDTO>{
+    return await this.userService.createProductAdmin(userDto);
+  }
 }

@@ -24,11 +24,12 @@ import { Project } from "../../../redux/projectManagementSlice";
 const ProjectManagementGridView = () => {
   const {
     isDeleteModalOpen,
+    projects,
+    currentPage,
     axiosInstance,
     dispatch,
     error,
     loading,
-    currentPageData,
     selectedProjectId,
     selectedProject,
     anchorEl,
@@ -37,9 +38,10 @@ const ProjectManagementGridView = () => {
     handleDeleteProject,
     handleEditProjectFromTable,
   } = useProjectManagementTable();
+
   useEffect(() => {
-    dispatch(fetchProjects(axiosInstance));
-  }, [dispatch, axiosInstance]);
+    dispatch(fetchProjects({axiosInstance, page:currentPage, limit:5}));
+  }, [currentPage]);
 
   if (loading) {
     return (
@@ -68,7 +70,7 @@ const ProjectManagementGridView = () => {
   }
   return (
     <Grid container spacing={2} sx={{ mt: 2 }} className={styles.gridContainer}>
-      {currentPageData.map((project: Project) => (
+      {projects.map((project: Project) => (
         <Grid item xs={12} sm={6} md={3} key={project._id}>
           <Card className={styles.gridCard}>
             <div className={styles.cardHeaderContainer}>
@@ -91,7 +93,11 @@ const ProjectManagementGridView = () => {
               <Box className={styles.data}>
                 <Typography variant="body2">
                   Last Updated:{" "}
-                  {new Date(project.updateDtTime).toLocaleDateString()}
+                  {new Date(project.updateDtTime).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
                 </Typography>
               </Box>
             </div>
@@ -99,12 +105,12 @@ const ProjectManagementGridView = () => {
             <CardActions className={styles.cardActions}>
               <div
                 className={
-                  project.status === "Active"
-                    ? styles.activeStatusGrid
-                    : styles.inactiveStatusGrid
+                  project.status === "Inactive"
+                    ? styles.inactiveStatusGrid
+                    : styles.activeStatusGrid
                 }
               >
-                {project.status === "Active" ? "Active" : "Inactive"}
+                {project.status}
               </div>
               <IconButton onClick={(event) => handleMenuOpen(event, project)}>
                 <MoreHoriz />
@@ -113,6 +119,8 @@ const ProjectManagementGridView = () => {
           </Card>
         </Grid>
       ))}
+
+      
 
       <Menu
         anchorEl={anchorEl}
@@ -147,6 +155,7 @@ const ProjectManagementGridView = () => {
         }}
       />
     </Grid>
+    
   );
 };
 
