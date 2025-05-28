@@ -2,7 +2,7 @@ import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
 import { TenantBaseModel } from "src/core/model/base-model";
 
 @Schema()
-export class Audit extends TenantBaseModel {
+export class AssessmentTask extends TenantBaseModel {
   @Prop({ required: true })
   public deviceRefName: string;
 
@@ -26,5 +26,5 @@ export class Audit extends TenantBaseModel {
 
 }
 
-export type AuditDocument = Audit & Document;
-export const AuditSchema = SchemaFactory.createForClass(Audit);
+export type AssessmentTaskDocument = AssessmentTask & Document;
+export const AssessmentTaskSchema = SchemaFactory.createForClass(AssessmentTask);

@@ -2,16 +2,16 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } f
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { QueryOptions } from "src/core/database/query-options.interface";
-import { AuditDTO } from "../dtos/audit.dto";
-import { AuditService } from "../service/audit.service";
+import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
+import { AssessmentTaskService } from "../service/assessmentTask.service";
 
 @Controller("audit-task") // This sets the base route for the controller
-export class AuditController {
-  constructor(private readonly auditService: AuditService) {}
+export class AssessmentTaskController {
+  constructor(private readonly auditService: AssessmentTaskService) {}
 
   @Post("create-audit-task")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createProject(@Body() auditDTO: AuditDTO){
+  async createProject(@Body() auditDTO: AssessmentTaskDTO){
     return await this.auditService.createAudit(auditDTO);
   }
 
@@ -19,7 +19,7 @@ export class AuditController {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateProject(
     @Param("id") id: string, 
-    @Body() auditDTO: AuditDTO
+    @Body() auditDTO: AssessmentTaskDTO
   ) {
     //return await this.auditService.updateProject(id, auditDTO);
   }
