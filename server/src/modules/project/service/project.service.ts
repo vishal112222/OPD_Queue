@@ -32,6 +32,7 @@ import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
 import { UserContext } from "src/core/contexts/user.context";
 import { cdeDocument } from "../dtos/cdeDocx";
+import { aestakeholder } from "../dtos/aestakeholder.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -555,6 +556,66 @@ async updateDceDocx(
   await this.projectDao.update(id, updatePayload);
 
   return { message: "Project details updated successfully" };
+}
+
+async scopingOnboardAEStakeHolder(projectId: string, aeStakeHolderData: string[]) {
+  const projectDetails = await this.projectDao.findById(projectId);
+  if (!projectDetails) {
+    throw new Error(`Project with ID ${projectId} not found`);
+  }
+
+  for (const email of aeStakeHolderData) {
+   
+    const assessorDetails = projectDetails.aeInternalAssessors.find(
+      (assessor: any) => assessor.email === email
+    );
+    let aeStakeHolder = await this.userService.findUserByEmail(email);
+    let isNewUser = false;
+
+    if (!aeStakeHolder) {
+      isNewUser = true;
+
+      const newUser: UserDTO = new UserDTO();
+      newUser.username = assessorDetails.email;
+      newUser.email = assessorDetails.email;
+      newUser.password = "Test@123";
+      newUser.name = assessorDetails.name;
+      newUser.roles = [UserRole.AEStakeholder];
+      newUser.countryCode = 91;
+      newUser.mobileNumber = Number(assessorDetails.mobileNumber);
+      newUser.status = UserStatus.Active;
+      newUser.createdBy = "system";
+      newUser.defaultPasswordchange = true;
+
+      const result = await this.userService.createUser(newUser);
+      aeStakeHolder = result.data;
+    }
+
+    const aeStakeHolderAssignment = {
+      id: aeStakeHolder.id,
+      name: aeStakeHolder.name,
+      role: UserRole.AEStakeholder,
+    };
+
+    const alreadyAssigned = projectDetails.assignedTo.some(
+      (entity) => entity.id === aeStakeHolder.id && entity.role === UserRole.AEStakeholder
+    );
+
+    if (!alreadyAssigned) {
+      projectDetails.assignedTo.push(aeStakeHolderAssignment);
+    }
+
+    if (isNewUser) {
+      await this.sendAepocCreatedEmail(aeStakeHolder.id, assessorDetails.email);
+    }
+
+    await this.sendTaskEmailToAEPOC(aeStakeHolder.id, assessorDetails.email);
+  }
+
+  await this.projectDao.update(projectId, projectDetails);
+  await this.projectStageChange(projectId);
+
+  return `Emails have been sent to AE Stakeholders regarding scoping tasks.`;
 }
 
 }

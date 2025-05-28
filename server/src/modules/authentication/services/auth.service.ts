@@ -255,7 +255,6 @@ export class AuthService extends BaseService {
       throw new NotFoundException("User not found");
     }
     else {
-      console.log("userId checking data",userData)
        await this.userService.updatePassword(userData.id,password);
       return {
         "success": true,

@@ -108,11 +108,7 @@ export class NotificationProcessor {
         tenantId
       );
 
-      if(notificationType == NotificationType.AEPOCCreated) {
-        console.log(" checking eventDataeventData",eventData);
-        console.log("checking notificationType",userId)
-        const resetUrl = `${process.env.FRONTEND_URL_LOCAL}/update-password?userId=${userId}`;
-      }
+      this.checkAndAddUrl(notificationType, eventData, renderedTemplates);
 
       // Use in-app template for fallback title/content if not provided
       const inAppTemplate = renderedTemplates[NotificationChannel.IN_APP];
@@ -160,6 +156,13 @@ export class NotificationProcessor {
 
       return { success: true, notificationId: notification.id };
    
+  }
+
+  private checkAndAddUrl(notificationType: NotificationType, eventData: Record<string, any>, renderedTemplates: Record<NotificationChannel, { subject?: string; title?: string; content: string; }>) {
+    if (notificationType == NotificationType.AEPOCCreated) {
+      const resetUrl = `${process.env.FRONTEND_URL_LOCAL}/update-password?userId=${eventData.userId}`;
+      renderedTemplates.EMAIL.content += resetUrl;
+    }
   }
 
   // Set up user context from original message

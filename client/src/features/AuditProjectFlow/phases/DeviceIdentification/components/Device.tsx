@@ -5,7 +5,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import EnhancedTable from "../../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../../common/ui/Pagination";
-import { Tooltip, IconButton } from "@mui/material";
+import { Tooltip, IconButton, Snackbar, Alert } from "@mui/material";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { RootState } from "../../../../../redux/store";
 import { useDeviceIdentification } from "../useDeviceIdentificationView";
@@ -27,6 +27,9 @@ const Device: React.FC = () => {
     filteredDevices,
     deviceOptions,
     filteredCategory,
+    handleSendClick,
+    snackbar,
+    setSnackbar,
   } = useDeviceIdentification();
 
   const pageSize = 4;
@@ -140,10 +143,24 @@ const Device: React.FC = () => {
       <PrimaryButton
         children="Send"
         onClick={() => {
-          // Logic to add a new device
+          handleSendClick()
         }}
         className={styles.addDeviceButton}
       />
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+            >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };

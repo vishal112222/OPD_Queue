@@ -11,6 +11,7 @@ import { QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 import { AuditEntity } from "../dtos/auditEntity.dto";
 import { cdeDocument } from "../dtos/cdeDocx";
+import { aestakeholder } from "../dtos/aestakeholder.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -160,6 +161,16 @@ export class ProjectController {
     @Body() updateDto: userResponseDto
   ): Promise<ProjectDTO> {
     return await this.projectService.userResponse(updateDto);
+  }
+
+  @Permissions("MyProjects")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Post("scoping-onboard-aestakeholder/:projectId")
+  async scopingOnboardAEStake(
+    @Param("projectId") projectId: string,
+    @Body() aepocData: string[]
+  ) {
+    return await this.projectService.scopingOnboardAEStakeHolder(projectId, aepocData)
   }
 
 }

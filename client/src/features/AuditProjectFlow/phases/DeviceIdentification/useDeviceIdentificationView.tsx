@@ -14,7 +14,7 @@ import {
 import { RootState, useAppDispatch } from "../../../../redux/store";
 import { addDevice, deviceLookUp } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
-import { getQuestionnaires } from "../../../../api/qstnr";
+import { createAEStakeHolder, getQuestionnaires } from "../../../../api/qstnr";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
 import { showSnackbar } from "../../../../redux/phaseSlice";
 export interface DeviceOption {
@@ -44,6 +44,11 @@ export const useDeviceIdentification = () => {
   const [ipAddress, setIpAddress] = useState("");
   const [questionnaires, setQuestionnaires] = useState<scopingQSTRNR[]>([]);
   const [questionnaire, setQuestionnaire] = useState<scopingQSTRNR>();
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'success' as 'success' | 'error',
+  });
 
   const loginUser = useSelector((state: RootState) => state.login.user);
 
@@ -167,6 +172,42 @@ export const useDeviceIdentification = () => {
     value: q.id,
   }));
 
+  const handleSendClick = async ()=>{
+    try {
+     const uniqueStakeholders: string[] = Array.isArray(filteredDevices)
+        ? [...new Set(
+            filteredDevices
+              .map(device => device.primaryAEStakeholderId)
+              .filter((id): id is string => typeof id === 'string' && id.trim() !== '')
+          )]
+        : [];
+      if(selectedProject?._id) {
+       
+        const response = await createAEStakeHolder(axiosInstance,uniqueStakeholders,selectedProject?._id);
+        if(response)
+        {
+          setSnackbar({
+            open: true,
+            message: "Send Succesfully",
+            severity: "success",
+          });
+        }
+        else {
+          setSnackbar({
+            open: true,
+            message: "Please fill out all fields",
+            severity: "error",
+          });
+        }
+       
+      }
+     
+    } catch (error) {
+      console.error("Failed to fetch questionnaires", error);
+    }
+
+  }
+
   return {
     activeTab,
     searchTerm,
@@ -203,5 +244,8 @@ export const useDeviceIdentification = () => {
     handleDeviceCategoryChange,
     questionnaireOptions,
     questionnaires,
+    handleSendClick,
+    snackbar, 
+    setSnackbar
   };
 };

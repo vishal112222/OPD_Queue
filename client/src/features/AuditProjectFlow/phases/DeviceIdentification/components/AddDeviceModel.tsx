@@ -130,18 +130,18 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
             <SelectDropdown
             isMultiple={true}
               placeholder="Select an option"
-  options={
-    selectedProject?.aeInternalAssessors?.map((stakeholder) => ({
-      label: stakeholder.name,
-      value: stakeholder.name,
-    })) ?? []
-  }
-  value={primaryAEStakeholder.map(p=>p)}
-  onChange={(e) => {
-    const selectedValues: string[] = e.target.value;
-  setPrimaryAEStakeholder((prev) => Array.from(new Set([...prev, ...selectedValues])));
-  }}
-/>
+              options={
+                selectedProject?.aeInternalAssessors?.map((stakeholder) => ({
+                  label: stakeholder.name,
+                  value: stakeholder.email,
+                })) ?? []
+              }
+              value={primaryAEStakeholder.map(p=>p)}
+              onChange={(e) => {
+                const selectedValues: string[] = e.target.value;
+              setPrimaryAEStakeholder((prev) => Array.from(new Set([...prev, ...selectedValues])));
+              }}
+            />
 
           </div>
           <div className={styles.inputWrapper}>
