@@ -109,7 +109,7 @@ export const addDevice = async (
 ) => {
   try {
     const response = await axiosInstance.post(
-      `/api/audit-task/create-audit-task`,
+      `/api/assesment-task/create-assesment-task`,
       payload,
       { withCredentials: true }
     );
@@ -178,7 +178,7 @@ export const fetchAuditDevices = async (
 ) => {
   try {
     const response = await axiosInstance.get(
-      `/api/audit-task/all-audit-task/${projectId}`,
+      `/api/assesment-task/all-assesment-task/${projectId}`,
       { withCredentials: true }
     );
     return response.data;

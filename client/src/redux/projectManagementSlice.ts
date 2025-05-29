@@ -56,7 +56,7 @@ export interface device {
     deviceType?:string;
     questionnaireId?:string;
     department?:string;
-    primaryAEStakeholder?:string;
+    primaryAEStakeholderId?:string;
     ipAddress?:string;
     selectedDeviceVersion?:number;
     projectId?: string;

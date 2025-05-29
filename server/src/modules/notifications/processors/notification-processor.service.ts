@@ -108,6 +108,8 @@ export class NotificationProcessor {
         tenantId
       );
 
+      this.checkAndAddUrl(notificationType, eventData, renderedTemplates);
+
       // Use in-app template for fallback title/content if not provided
       const inAppTemplate = renderedTemplates[NotificationChannel.IN_APP];
 
@@ -156,6 +158,13 @@ export class NotificationProcessor {
    
   }
 
+  private checkAndAddUrl(notificationType: NotificationType, eventData: Record<string, any>, renderedTemplates: Record<NotificationChannel, { subject?: string; title?: string; content: string; }>) {
+    if (notificationType == NotificationType.AEPOCCreated) {
+      const resetUrl = `${process.env.FRONTEND_URL_LOCAL}/update-password?userId=${eventData.userId}`;
+      renderedTemplates.EMAIL.content += resetUrl;
+    }
+  }
+
   // Set up user context from original message
   private async setupUserContext(message: any): Promise<void> {
     if (message.userContext) {
@@ -186,7 +195,7 @@ export class NotificationProcessor {
       'AuditMilestone': NotificationType.AUDIT_MILESTONE,
       'FindingCreated': NotificationType.FINDING_CREATED,
       'AssignTask': NotificationType.TASK_ASSIGNED,
-      'AEPOCCreated': NotificationType.AEPOC_CREATED,
+      'AEPOCCreated': NotificationType.AEPOCCreated,
       'CreateProject': NotificationType.CreateProject
       // Add mappings for other event types
     };
@@ -204,7 +213,7 @@ export class NotificationProcessor {
       [NotificationType.TASK_COMPLETED]: 'TASK',
       [NotificationType.COMMENT_ADDED]: 'COMMENT',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
-      [NotificationType.AEPOC_CREATED]: 'TASK',
+      [NotificationType.AEPOCCreated]: 'TASK',
       
     };
     

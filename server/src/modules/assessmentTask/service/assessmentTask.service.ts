@@ -26,7 +26,7 @@ export class AssessmentTaskService extends BaseService {
   }
 
   @Transactional()
-  async createAudit(auditData: AssessmentTaskDTO) {
+  async createAssesment(auditData: AssessmentTaskDTO) {
     const questionair = await this.questionairService.getQuestionnaireById(auditData.questionnaireId);
     if(questionair)
     {
@@ -54,44 +54,7 @@ export class AssessmentTaskService extends BaseService {
     }
   }
 
-  async allProject(options: QueryOptions): Promise<{
-    projects: AssessmentTaskDTO[];
-  }> {
-    const isPaginated = options.limit !== undefined || options.page !== undefined;
-  
-    const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
-    const page = options.page ?? 1;
-    const skip = options.skip ?? ((page - 1) * limit);
-  
-    const mergedOptions: QueryOptions = {
-      ...DEFAULT_QUERY_OPTIONS,
-      ...options,
-      limit: isPaginated ? limit : undefined,
-      skip: isPaginated ? skip : undefined,
-    };
-  
-    const [projects, totalCount] = await Promise.all([
-      this.auditDao.findAll(mergedOptions),
-      this.auditDao.count({
-        ...options,
-        limit: undefined,
-        skip: undefined,
-        page: undefined,
-      }),
-    ]);
-  
-    if (!isPaginated) {
-      return { projects };
-    }
-  
-    const totalPages = Math.ceil(totalCount / limit);
-  
-    return {
-      projects
-    };
-  }
-
-  async allAudit(id: string): Promise<AssessmentTaskDTO[]>
+  async allAssesment(id: string): Promise<AssessmentTaskDTO[]>
   {
     const filter = {
       projectId: id

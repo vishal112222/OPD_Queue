@@ -5,6 +5,7 @@ export enum UserRole {
     PRODUCT_ADMIN = "PRODUCT_ADMIN",
     AEStakeholder = "AEStakeholder",
     Admin = "Admin",
+    QSA = "QSA"
   }
 
   export enum UserStatus {

@@ -177,7 +177,7 @@ export class PreferenceService extends BaseService {
       [NotificationType.COMMENT_ADDED]: 'CommentAdded',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SystemAnnouncement',
       [NotificationType.CreateProject]: 'CreateProject',
-      [NotificationType.AEPOC_CREATED]: 'AEPOCCreated'
+      [NotificationType.AEPOCCreated]: 'AEPOCCreated'
     };
     
     return mapping[type] || '';
@@ -196,7 +196,7 @@ export class PreferenceService extends BaseService {
       [NotificationType.COMMENT_ADDED]: 'COMMENT',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
       [NotificationType.CreateProject]: 'CreateProject',
-      [NotificationType.AEPOC_CREATED]: 'SYSTEM'
+      [NotificationType.AEPOCCreated]: 'SYSTEM'
     };
     
     return types.reduce((result, type) => {
