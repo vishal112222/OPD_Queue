@@ -32,4 +32,13 @@ export class AssessmentTaskController {
     return await this.assesmentService.allAssesment(projectid);
   }
 
+  @Get("assesment-task-AEStakeholder/:projectid/:primaryAEStakeholder")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async assesmentByAEStakeholderId(
+    @Param("projectid") projectid: string,
+    @Param("primaryAEStakeholder") AEStakeholder: string,
+  ) {
+    return await this.assesmentService.allAssesmentbyAEStakeholder(projectid,AEStakeholder);
+  }
+
 }
