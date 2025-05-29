@@ -51,7 +51,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       deviceType,
       questionnaireId: questionnaire?.id,
       department,
-      primaryAEStakeholder: primaryAEStakeholder[0],
+      primaryAEStakeholderId: primaryAEStakeholder[0],
       ipAddress,
     };
 
