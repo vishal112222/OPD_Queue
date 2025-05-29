@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
-import { QueryOptions } from "src/core/database/query-options.interface";
 import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
 import { AssessmentTaskService } from "../service/assessmentTask.service";
+import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
 
 @Controller("assesment-task") // This sets the base route for the controller
 export class AssessmentTaskController {
@@ -39,6 +39,14 @@ export class AssessmentTaskController {
     @Param("primaryAEStakeholder") AEStakeholder: string,
   ) {
     return await this.assesmentService.allAssesmentbyAEStakeholder(projectid,AEStakeholder);
+  }
+
+  @Patch("userresponse")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async updateChoiceSelection(
+    @Body() updateDto: userResponseDto
+  ): Promise<AssessmentTaskDTO> {
+    return await this.assesmentService.userResponse(updateDto);
   }
 
 }
