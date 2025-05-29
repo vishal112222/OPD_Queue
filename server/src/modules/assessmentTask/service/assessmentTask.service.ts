@@ -61,4 +61,12 @@ export class AssessmentTaskService extends BaseService {
     }
     return await this.auditDao.find(filter)
   }
+
+  async allAssesmentbyAEStakeholder(projectId:string,primaryAEStakeholder:string){
+    const filter = {
+      projectId,
+      primaryAEStakeholder
+    }
+    return await this.auditDao.find(filter)
+  }
 }
