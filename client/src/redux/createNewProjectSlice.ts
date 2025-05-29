@@ -41,7 +41,7 @@ export interface NewProject{
       tenantId?: string;
       isSameEntity?:boolean;
       message?:string;
-      scopingQSTRNR?:string;
+      scopingQSTRNR?:string[];
       assignedTo?: assignedEntity[];
       aeInternalAssessors ?: aeInternalAssessor[];
       __v:number;

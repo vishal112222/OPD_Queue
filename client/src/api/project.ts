@@ -277,3 +277,23 @@ export const storeUserResponse = async (
     throw error;
   }
 }
+
+
+export const fetchAudittask = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  primaryAEStakeholderId: string
+) => {
+  try {
+  console.log("Fetching audit tasks for projectId:", projectId, "and primaryAEStakeholderId:", primaryAEStakeholderId);
+    const response = await axiosInstance.get(
+      `/api/assesment-task/assesment-task-AEStakeholder/${projectId}/${primaryAEStakeholderId}`,
+      { withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
+}

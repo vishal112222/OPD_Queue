@@ -24,6 +24,8 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     auditDTO.id = model._id.toString();
     auditDTO.ipAddress = model.ipAddress
     auditDTO.createdBy = model.createdBy;
+    auditDTO.createDtTime = model.createDtTime;
+    auditDTO.primaryAEStakeholderId = model.primaryAEStakeholderId;
     auditDTO.primaryAEStakeholder = model.primaryAEStakeholder;
     auditDTO.questionair = model.questionnaire;
     auditDTO.__v = model.__v;
@@ -44,9 +46,14 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     if (dto.deviceRefName !== undefined) auditModel.deviceRefName = dto.deviceRefName;
     if (dto.deviceType !== undefined) auditModel.deviceType = dto.deviceType;
     if (dto.questionair !== undefined) auditModel.questionnaire = dto.questionair;
+   
+    if (dto.primaryAEStakeholderId !== undefined) {
+      auditModel.primaryAEStakeholderId = dto.primaryAEStakeholderId;
+    }
     if (dto.primaryAEStakeholder !== undefined) {
       auditModel.primaryAEStakeholder = dto.primaryAEStakeholder;
     }
+    if(dto.createDtTime !== undefined) auditModel.createDtTime = dto.createDtTime;
     if (dto.ipAddress !== undefined) auditModel.ipAddress = dto.ipAddress;
     if (dto.projectId !== undefined) auditModel.projectId = dto.projectId;
     return auditModel;

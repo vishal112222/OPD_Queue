@@ -15,6 +15,7 @@ import { RootState } from "../../../../redux/store";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
 
+
 const columns = [
   {
     key: "title",
@@ -71,7 +72,7 @@ const SalesScopingView: React.FC = () => {
             columns={columns}
             data={
               project?.scopingQSTRNRData
-                ? [project.scopingQSTRNRData]
+                ? project.scopingQSTRNRData
                 : []
             }
             showCheckbox={false}

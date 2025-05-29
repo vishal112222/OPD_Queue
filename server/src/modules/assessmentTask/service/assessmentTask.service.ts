@@ -40,7 +40,7 @@ export class AssessmentTaskService extends BaseService {
       deviceType:response.deviceType,
       questionnaireId: auditData.questionnaireId,
       department:response.department,
-      primaryAEStakeholderId: auditData.primaryAEStakeholder,
+      primaryAEStakeholderId: auditData.primaryAEStakeholderId,
       ipAddress: response.ipAddress,
       id: response.id
     }
@@ -62,10 +62,10 @@ export class AssessmentTaskService extends BaseService {
     return await this.auditDao.find(filter)
   }
 
-  async allAssesmentbyAEStakeholder(projectId:string,primaryAEStakeholder:string){
+  async allAssesmentbyAEStakeholder(projectId:string,primaryAEStakeholderId:string){
     const filter = {
       projectId,
-      primaryAEStakeholder
+      primaryAEStakeholderId
     }
     return await this.auditDao.find(filter)
   }

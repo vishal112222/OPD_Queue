@@ -73,11 +73,13 @@ export class ProjectService extends BaseService {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
     }
 
-    if (projectData.scopingQSTRNR) {
-      projectData.scopingQSTRNRData = await this.getQuestionaireData(
-        projectData.scopingQSTRNR
-      );
-    }
+if (projectData.scopingQSTRNR) {
+  if (Array.isArray(projectData.scopingQSTRNR)) {
+    projectData.scopingQSTRNRData = await Promise.all(
+      projectData.scopingQSTRNR.map((id: string) => this.getQuestionaireData(id))
+    );
+  }
+}
 
     if (projectData.auditEntity) {
       const projectDataClient = await this.projectDao.findById(id);
@@ -316,23 +318,23 @@ export class ProjectService extends BaseService {
     // Need to check questionairId is valid or not once questionair module is made using dummy data right now
     let projectUpdateDetails: UpdateProjectDto = { __v: projectDetails.__v };
 
-    projectUpdateDetails.scopingQSTRNRData = {
-      title: "Dummy Questionnaire",
-      questions: [
-        {
-          id: "1",
-          question: "What is your favorite color?",
-          options: ["Red", "Blue", "Green", "Yellow"],
-          answer: null,
-        },
-        {
-          id: "2",
-          question: "Do you like programming?",
-          options: ["Yes", "No"],
-          answer: null,
-        },
-      ],
-    };
+    // projectUpdateDetails.scopingQSTRNRData = {
+    //   title: "Dummy Questionnaire",
+    //   questions: [
+    //     {
+    //       id: "1",
+    //       question: "What is your favorite color?",
+    //       options: ["Red", "Blue", "Green", "Yellow"],
+    //       answer: null,
+    //     },
+    //     {
+    //       id: "2",
+    //       question: "Do you like programming?",
+    //       options: ["Yes", "No"],
+    //       answer: null,
+    //     },
+    //   ],
+    // };
 
     // Update the project with new data
     await this.updateProject(projectId, projectUpdateDetails);
@@ -383,10 +385,12 @@ export class ProjectService extends BaseService {
 });
 
       return await this.projectDao.update(project.id, {
-        scopingQSTRNRData: {
-          ...currentScopingQSTRNR,
-          questions: updatedQuestions
-        }
+        scopingQSTRNRData: [
+          {
+            ...currentScopingQSTRNR,
+            questions: updatedQuestions
+          }
+        ]
       });
   }
   
