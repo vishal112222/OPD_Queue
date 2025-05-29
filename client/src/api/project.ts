@@ -113,10 +113,6 @@ export const addDevice = async (
       payload,
       { withCredentials: true }
     );
-    console.log(
-      "This is the response from API after adding device:",
-      response.data
-    );
     return response.data;
   } catch (error) {
     console.error("Error adding device: ", error);

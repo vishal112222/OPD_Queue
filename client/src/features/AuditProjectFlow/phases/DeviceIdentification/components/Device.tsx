@@ -46,7 +46,7 @@ const Device: React.FC = () => {
       header: (
         <div className={styles.inlineDropdown}>
           <SelectDropdown
-            options={deviceOptions}
+            options={[{ label: "All", value: "All" }, ...deviceOptions]}
             title="Device Category"
             value={filteredCategory}
             onChange={(e) => handleCategoryChange(e.target.value)}

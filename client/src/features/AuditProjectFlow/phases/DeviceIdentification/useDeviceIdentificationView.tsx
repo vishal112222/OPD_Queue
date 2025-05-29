@@ -33,8 +33,8 @@ export const useDeviceIdentification = () => {
     (state: RootState) => state.projectView.selectedProject
   );
 
-  const [devices, setDevices] = useState<device[]>([]);
-  const [filteredCategory, setFilteredCategory] = useState<string>("");
+  const [devices, setDevices] = useState<device[]>(selectedProject?.device || []);
+  const [filteredCategory, setFilteredCategory] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deviceRefName, setDeviceRefName] = useState("");
@@ -62,7 +62,6 @@ export const useDeviceIdentification = () => {
           axiosInstance,
           device
         );
-        console.log("Device added successfully", device);
         const updatedProjects: PaginatedProjectResponse = await dispatch(
           fetchProjectById({ axiosInstance, userId: loginUser?.id as string, role: loginUser?.roles as string[], page: currentPage, limit:5})
         ).unwrap();
@@ -76,12 +75,10 @@ export const useDeviceIdentification = () => {
             ...selectedProject,
             device: updatedProject.device
           };
-        
-          console.log("updatedProjects", updatedSelectedProject);
-        
           dispatch(setSelectedProject(updatedSelectedProject));
-          dispatch(showSnackbar({ message: "Device added successfully!", severity: "success" }));
+          dispatch(showSnackbar({ message: response.message, severity: "success" }));
           setDevices(updatedProject.device || []);
+          setFilteredDevices(updatedProject.device || []);
         }
         return response;
       }
@@ -103,13 +100,14 @@ export const useDeviceIdentification = () => {
 
   const [filteredDevices, setFilteredDevices] = useState<device[]>(selectedProject?.device || []);
 
-  useEffect(() => {
-    const updatedFilteredDevices = filteredCategory
-      ? devices.filter((d) => d.deviceType === filteredCategory)
-      : devices;
-      
-    setFilteredDevices(updatedFilteredDevices);
-  }, [devices, filteredCategory]);
+ useEffect(() => {
+  if (filteredCategory === "All") {
+    setFilteredDevices(devices);
+  } else {
+    setFilteredDevices(devices.filter((d) => d.deviceType === filteredCategory));
+  }
+  console.log("These are the devices and filtered category", filteredCategory, devices)
+}, [devices, filteredCategory]);
 
   const handleCategoryChange = (value: string) => {
     setFilteredCategory(value);
@@ -138,16 +136,16 @@ export const useDeviceIdentification = () => {
         value: item.name,
       }));
 
-      setDeviceOptions(formattedOptions);
-    } catch (err) {
-      console.error("Error loading device options", err);
-    }
-  };
-
+    setDeviceOptions(formattedOptions);
+  } catch (err) {
+    console.error("Error loading device options", err);
+  }
+};
 
   useEffect(() => {
     fetchDeviceOptions();
     setFilteredDevices(selectedProject?.device || []);
+    setDevices(selectedProject?.device || [])
   }, [selectedProject?.device]);
 
   const handleDeviceCategoryChange = (selected: string) => {
