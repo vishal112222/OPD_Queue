@@ -1,0 +1,218 @@
+import { Injectable, Inject } from "@nestjs/common";
+import { BaseService } from "src/core/service/base.service";
+import { InjectConnection } from "@nestjs/mongoose";
+import { Connection } from "mongoose";
+import { DATABASE_CONSTANTS } from "src/core/database/constant";
+import { RocDTO } from "../dtos/roc.dto";
+import { RocDAO } from "../dao/Roc.DAO";
+
+@Injectable()
+export class RocService extends BaseService {
+  constructor(
+    @InjectConnection() connection: Connection,
+    @Inject(DATABASE_CONSTANTS.ROC_DAO)
+    private readonly rocDao: RocDAO,
+  ) {
+    super(connection);
+
+  }
+
+  async create(data: RocDTO): Promise<RocDTO> {
+    return await this.rocDao.create(data);
+
+  }
+
+  async update(id: string, data: Partial<RocDTO>): Promise<RocDTO> {
+    return await this.rocDao.update(id, data);
+  }
+
+  async delete(id: string): Promise<{ success: boolean; message: string }> {
+     await this.rocDao.delete(id);
+    return { success: true, message: 'RocData entry deleted successfully' };
+  }
+
+  async getData(
+    projectId: string,
+    reqNo: string,
+    subReqNo: string,
+    controlNo: string,
+  ): Promise<RocDTO[]> {
+    
+    let filter: any = {
+      projectId,
+      reqNo,
+      subReqNo,
+      controlNo
+    };
+    return this.rocDao.find(filter);
+  }
+
+  async getDeviceData(projectId: string) {
+    const deviceInfo = await this.rocDao.aggregate([
+      { $match: { projectId } },
+      {
+        $group: {
+          _id: '$deviceType',
+          deviceRefs: { $addToSet: '$deviceRef' }, // <-- ensures uniqueness
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          category: '$_id',
+          deviceRef: {
+            $sortArray: {
+              input: '$deviceRefs',
+              sortBy: 1,
+            },
+          },
+        },
+      },
+    ]);
+  
+    if (!deviceInfo || deviceInfo.length === 0) {
+      return {
+        deviceInfo: [],
+        defaultControl: null,
+      };
+    }
+    const firstCategory = deviceInfo[0];
+    const firstDeviceRef = firstCategory.deviceRef?.[0];
+  
+    if (!firstDeviceRef) {
+      return {
+        deviceInfo,
+        defaultControl: null,
+      };
+    }
+  
+    const [defaultDoc] = await this.rocDao.aggregate([
+      {
+        $match: {
+          projectId,
+          deviceType: firstCategory.category,
+          deviceRef: firstDeviceRef,
+        },
+      },
+      { $limit: 1 },
+    ]);
+  
+    return {
+      deviceInfo,
+      defaultControl: defaultDoc || null,
+    };
+  }
+
+  async getDeviceDataRef(projectId: string, deviceType: string, deviceRef: string) {
+    const groupedControls = await this.rocDao.aggregate([
+      { $match: { projectId, deviceType, deviceRef } },
+      { $group: { _id: "$subReqNo", controls: { $push: "$controlNo" } } },
+      { $project: { _id: 0, subReq: "$_id", controls: 1 } },
+      { $sort: { subReq: 1 } }
+    ]);
+    
+    const firstControlDoc = groupedControls?.[0]?.controls?.[0]
+      ? await this.rocDao.findOne({
+          controlNo: groupedControls[0].controls[0],
+          projectId, deviceType, deviceRef
+        })
+      : null;
+    
+    return { groupedControls, firstControlDoc };
+  }
+
+  async getDeviceDataControl(projectId: string,deviceType:string,deviceRef:string,subReqNo: string,controlNo: string){
+    const filter = {
+      projectId,
+      deviceType,
+      deviceRef,
+      subReqNo,
+      controlNo
+    }
+    const response = await this.rocDao.find(filter);
+    return response;
+  }
+
+  async getAEDataControl(projectId: string) {
+    const docs = await this.rocDao.aggregate([
+      { $match: { projectId } },
+      { $sort: { _id: 1 } },
+      {
+        $project: {
+          primaryAEStakeholder: 1,
+          reqNo: 1,
+          subReqNo: 1,
+          controlNo: 1,
+          qstnrName: 1,
+          stakeholder: 1,
+          deviceType: 1,
+          deviceRef: 1,
+          qstnDesc: 1,
+          response: 1
+        },
+      },
+    ]);
+  
+    if (!docs.length) {
+      return {
+        primaryAEStakeholder: [],
+        firstData: null,
+      };
+    }
+    const uniqueStakeholders: string[] = [];
+    const seen = new Set<string>();
+    let firstData: any = null;
+  
+    for (const doc of docs) {
+      const stakeholder = doc.primaryAEStakeholder;
+      if (stakeholder && !seen.has(stakeholder)) {
+        seen.add(stakeholder);
+        uniqueStakeholders.push(stakeholder);
+
+        if (!firstData) {
+          firstData = doc;
+        }
+      }
+    }
+  
+    return {
+      primaryAEStakeholder: uniqueStakeholders,
+      firstData,
+    };
+  }
+
+  async getAEDataControlData(projectId: string, primaryAEStakeholder: string) {
+    const filter = { projectId, primaryAEStakeholder };
+    const flatData = await this.rocDao.find(filter);
+  
+    const groupedData = flatData.reduce((acc, item) => {
+      const subReq = acc.find(sub => sub.title === item.subReqNo);
+  
+      if (subReq) {
+        if (!subReq.controls.some(ctrl => ctrl.title === item.controlNo)) {
+          subReq.controls.push({ title: item.controlNo });
+        }
+      } else {
+        acc.push({
+          title: item.subReqNo,
+          controls: [{ title: item.controlNo }]
+        });
+      }
+  
+      return acc;
+    }, [] as { title: string; controls: { title: string }[] }[]);
+  
+    return {
+      flatData,
+      groupedData
+    };
+  }
+
+  async getAEDataSubControlData(projectId: string, primaryAEStakeholder: string,subReqNo: string,controlNo: string) {
+    const filter = { projectId, primaryAEStakeholder,subReqNo,controlNo };
+    return await this.rocDao.find(filter)
+    
+  }
+  
+
+}
