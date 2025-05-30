@@ -2,6 +2,7 @@ import { AxiosInstance } from "axios";
 import { auditEntity, NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
 
+
 export interface cdeDocument {
   fileName: string;
   fileType: FileType;
@@ -261,17 +262,30 @@ export const getSignedUrlAPIForRead = async (
 
 
 export const storeUserResponse = async (
+  Role: string,
   axiosInstance: AxiosInstance,
   userRespnseToStore: userResponseDto
 ) => {
   try {
-    const response = await axiosInstance.patch(
+
+    if(Role ==="AEStakeholder"){
+      const response = await axiosInstance.patch(
+        `/api/assesment-task/userresponse`,
+        userRespnseToStore,
+        { withCredentials: true }
+      );
+      console.log("response", response);
+      return response.data;
+    }else{
+ const response = await axiosInstance.patch(
       `/api/project/userresponse`,
       userRespnseToStore,
       { withCredentials: true }
     );
     console.log("response", response);
     return response.data;
+    }
+   
   } catch (error) {
     console.error("Error storing user response:", error);
     throw error;

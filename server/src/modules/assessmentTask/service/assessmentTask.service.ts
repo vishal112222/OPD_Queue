@@ -74,7 +74,7 @@ export class AssessmentTaskService extends BaseService {
 
   async userResponse(updateDto: userResponseDto): Promise<AssessmentTaskDTO> {
       const { questionId, choiceValue } = updateDto;
-      const project = await this.AssessmentTaskDAO.findOne({ 'scopingQSTRNR.questions._id': questionId });
+      const project = await this.AssessmentTaskDAO.findOne({ 'questionnaire.questions._id': questionId });
   
       if (!project) {
         throw new Error('Project not found');
