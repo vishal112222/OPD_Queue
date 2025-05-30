@@ -42,8 +42,8 @@ export class Project extends TenantBaseModel {
     @Prop({required: true})
     public status: string;
 
-    @Prop({type:Object })
-    public scopingQSTRNR?: Object;
+    @Prop({type:Array })
+    public scopingQSTRNR?: Object[];
 
     @Prop()
     public fileName?: string;

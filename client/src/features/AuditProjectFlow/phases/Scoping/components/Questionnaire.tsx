@@ -23,20 +23,33 @@ const Questionnaire = () => {
   const project = useSelector(
     (state: RootState) => state.projectManagement.projects
   );
-  const currentProject = project[0]?.scopingQSTRNRData ?? {};
+  const scopingDataArray = project[0]?.scopingQSTRNRData ?? [];
   const [selectedAnswer, setSelectedAnswer] = useState("");
-  const [financeExpanded, setFinanceExpanded] = useState(true);
+  const [selectedScopingIndex, setSelectedScopingIndex] = useState(0);
   const [selectedQuestionIndex, setSelectedQuestionIndex] = useState(0);
+  const [expandedAccordions, setExpandedAccordions] = useState<{[key: number]: boolean}>({
+    0: true // Keep first accordion expanded by default
+  });
+
+  const currentScopingData = scopingDataArray[selectedScopingIndex] ?? {};
 
   const handleAnswerChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setSelectedAnswer(event.target.value);
   };
 
-  const handleQuestionSelect = (index: number) => {
-    setSelectedQuestionIndex(index);
+  const handleAccordionToggle = (index: number) => {
+    setExpandedAccordions(prev => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  };
+
+  const handleQuestionSelect = (scopingIndex: number, questionIndex: number) => {
+    setSelectedScopingIndex(scopingIndex);
+    setSelectedQuestionIndex(questionIndex);
     
     // Set the selected answer based on userResponse
-    const question = currentProject?.questions?.[index];
+    const question = scopingDataArray[scopingIndex]?.questions?.[questionIndex];
     if (question?.userResponse) {
       if (Array.isArray(question.userResponse)) {
         // For multiple choice, take the first response or empty string
@@ -50,7 +63,7 @@ const Questionnaire = () => {
     }
   };
 
-  const selectedQuestion = currentProject?.questions?.[selectedQuestionIndex];
+  const selectedQuestion = currentScopingData?.questions?.[selectedQuestionIndex];
 
   // Initialize selected answer when component mounts or when selectedQuestion changes
   React.useEffect(() => {
@@ -70,43 +83,48 @@ const Questionnaire = () => {
   return (
     <div className={styles.container}>
       <div className={styles.sidebar}>
-        <Accordion
-          expanded={financeExpanded}
-          onChange={() => setFinanceExpanded(!financeExpanded)}
-          className={styles.accordion}
-        >
-          <AccordionSummary
-            expandIcon={<ExpandMoreIcon />}
-            className={styles.accordionSummary}
+        {scopingDataArray.map((scopingData, scopingIndex) => (
+          <Accordion
+            key={scopingIndex}
+            expanded={expandedAccordions[scopingIndex] || false}
+            onChange={() => handleAccordionToggle(scopingIndex)}
+            className={styles.accordion}
           >
-            <Tooltip title={currentProject?.title ?? ""} arrow>
-              <Typography className={styles.sectionTitle}>
-                {currentProject?.title ?? ""}
-              </Typography>
-            </Tooltip>
-          </AccordionSummary>
-          <AccordionDetails className={styles.accordionDetails}>
-            <List className={styles.questionList}>
-              {currentProject?.questions?.map((question, index) => (
-                <ListItem
-                  key={question._id}
-                  className={`${styles.listItem} ${
-                    index === selectedQuestionIndex ? styles.activeItem : ""
-                  }`}
-                  onClick={() => handleQuestionSelect(index)}
-                >
-                  <Typography className={styles.questionNumber}>
-                    {index + 1}.
-                  </Typography>
-                  <ListItemText
-                    primary={question.text}
-                    className={styles.questionText}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </AccordionDetails>
-        </Accordion>
+            <AccordionSummary
+              expandIcon={<ExpandMoreIcon />}
+              className={styles.accordionSummary}
+            >
+              <Tooltip title={scopingData?.title ?? `Scoping Data ${scopingIndex + 1}`} arrow>
+                <Typography className={styles.sectionTitle}>
+                  {scopingData?.title ?? `Scoping Data ${scopingIndex + 1}`}
+                </Typography>
+              </Tooltip>
+            </AccordionSummary>
+            <AccordionDetails className={styles.accordionDetails}>
+              <List className={styles.questionList}>
+                {scopingData?.questions?.map((question, questionIndex) => (
+                  <ListItem
+                    key={question._id}
+                    className={`${styles.listItem} ${
+                      scopingIndex === selectedScopingIndex && questionIndex === selectedQuestionIndex 
+                        ? styles.activeItem 
+                        : ""
+                    }`}
+                    onClick={() => handleQuestionSelect(scopingIndex, questionIndex)}
+                  >
+                    <Typography className={styles.questionNumber}>
+                      {questionIndex + 1}.
+                    </Typography>
+                    <ListItemText
+                      primary={question.text}
+                      className={styles.questionText}
+                    />
+                  </ListItem>
+                ))}
+              </List>
+            </AccordionDetails>
+          </Accordion>
+        ))}
       </div>
 
       <div className={styles.mainContent}>

@@ -45,7 +45,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   const handleAddDevice = () => {
-    console.log("primaryAEStakeholder[0]",primaryAEStakeholder[0])
+    console.log("primaryAEStakeholder[0]",primaryAEStakeholder)
     const newDeviceObj: device = {
       deviceRefName,
       deviceType,

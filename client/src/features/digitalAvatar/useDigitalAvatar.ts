@@ -17,7 +17,8 @@ const useDigitalAvatar = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
  // Reference to the UserRecorder instance
  const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
-
+const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
+console.log("userLogin", userLogin);
   const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
   const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
   const questionnaireId = useSelector((state: RootState) => state.digitalAvatar.questionnaireId);
@@ -131,8 +132,11 @@ const useDigitalAvatar = () => {
        questionId: currentQuestion._id,
         choiceValue: chatGptResponse ? [chatGptResponse] : [],
       }
-      await storeUserResponse(axiosInstance,userRespnseToStore);
-  
+     if (userLogin) {
+        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
+      } else {
+        console.error("User login is undefined");
+      }
     }
     if(currentQuestion.type === 'short_text' || currentQuestion.type === 'long_text') {
   const userRespnseToStore = {
@@ -140,7 +144,11 @@ const useDigitalAvatar = () => {
     choiceValue: chatGptResponse ? [chatGptResponse] : [],
   };
 
-  await storeUserResponse(axiosInstance, userRespnseToStore);
+  if (userLogin) {
+        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
+      } else {
+        console.error("User login is undefined");
+      }
 }
 
   if (currentQuestion.type === 'multiple_choice') {
@@ -153,7 +161,11 @@ const useDigitalAvatar = () => {
     choiceValue,
   };
 
-  await storeUserResponse(axiosInstance, userRespnseToStore);
+ if (userLogin) {
+        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
+      } else {
+        console.error("User login is undefined");
+      }
 }
 
     const payload = {

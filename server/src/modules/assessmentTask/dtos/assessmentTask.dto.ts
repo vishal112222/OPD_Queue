@@ -21,6 +21,11 @@ export class AssessmentTaskDTO extends BaseDTO{
   @IsOptional()
   primaryAEStakeholder?: string;
   
+
+  @IsString()
+  @IsOptional()
+  primaryAEStakeholderId?: string;
+  
   @IsString()
   ipAddress: string;
 

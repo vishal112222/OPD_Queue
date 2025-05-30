@@ -2,6 +2,7 @@ import { AxiosInstance } from "axios";
 import { auditEntity, NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
 
+
 export interface cdeDocument {
   fileName: string;
   fileType: FileType;
@@ -261,19 +262,52 @@ export const getSignedUrlAPIForRead = async (
 
 
 export const storeUserResponse = async (
+  Role: string,
   axiosInstance: AxiosInstance,
   userRespnseToStore: userResponseDto
 ) => {
   try {
-    const response = await axiosInstance.patch(
+
+    if(Role ==="AEStakeholder"){
+      const response = await axiosInstance.patch(
+        `/api/assesment-task/userresponse`,
+        userRespnseToStore,
+        { withCredentials: true }
+      );
+      console.log("response", response);
+      return response.data;
+    }else{
+ const response = await axiosInstance.patch(
       `/api/project/userresponse`,
       userRespnseToStore,
       { withCredentials: true }
     );
     console.log("response", response);
     return response.data;
+    }
+   
   } catch (error) {
     console.error("Error storing user response:", error);
     throw error;
   }
+}
+
+
+export const fetchAudittask = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  primaryAEStakeholderId: string
+) => {
+  try {
+  console.log("Fetching audit tasks for projectId:", projectId, "and primaryAEStakeholderId:", primaryAEStakeholderId);
+    const response = await axiosInstance.get(
+      `/api/assesment-task/assesment-task-AEStakeholder/${projectId}/${primaryAEStakeholderId}`,
+      { withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
 }

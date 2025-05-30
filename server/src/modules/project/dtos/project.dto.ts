@@ -61,16 +61,16 @@ import { cdeDocument } from "./cdeDocx";
   @IsOptional()
   endDate?: Date;
 
-  @IsString()
+  @IsArray()
   @IsOptional()
-  scopingQSTRNR?: string;
+  scopingQSTRNR?: string[];
 
   @IsOptional()
   clientInfo: object;
 
-  @IsObject()
+  @IsArray()
   @IsOptional()
-  scopingQSTRNRData?: object;
+  scopingQSTRNRData?: object[];
 
   @IsOptional()
   @IsString()

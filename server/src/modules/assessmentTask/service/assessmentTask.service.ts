@@ -42,7 +42,7 @@ export class AssessmentTaskService extends BaseService {
       deviceType:response.deviceType,
       questionnaireId: auditData.questionnaireId,
       department:response.department,
-      primaryAEStakeholderId: auditData.primaryAEStakeholder,
+      primaryAEStakeholderId: auditData.primaryAEStakeholderId,
       ipAddress: response.ipAddress,
       id: response.id
     }
@@ -64,17 +64,17 @@ export class AssessmentTaskService extends BaseService {
     return await this.AssessmentTaskDAO.find(filter)
   }
 
-  async allAssesmentbyAEStakeholder(projectId:string,primaryAEStakeholder:string){
+  async allAssesmentbyAEStakeholder(projectId:string,primaryAEStakeholderId:string){
     const filter = {
       projectId,
-      primaryAEStakeholder
+      primaryAEStakeholderId
     }
     return await this.AssessmentTaskDAO.find(filter)
   }
 
   async userResponse(updateDto: userResponseDto): Promise<AssessmentTaskDTO> {
       const { questionId, choiceValue } = updateDto;
-      const project = await this.AssessmentTaskDAO.findOne({ 'scopingQSTRNR.questions._id': questionId });
+      const project = await this.AssessmentTaskDAO.findOne({ 'questionnaire.questions._id': questionId });
   
       if (!project) {
         throw new Error('Project not found');
