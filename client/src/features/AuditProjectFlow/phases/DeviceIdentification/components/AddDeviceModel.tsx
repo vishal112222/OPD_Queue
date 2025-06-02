@@ -62,8 +62,6 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       return;
     }
 
-   
-
     const newDeviceObj: device = {
       deviceRefName,
       deviceType,

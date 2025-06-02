@@ -60,6 +60,8 @@ export interface device {
     ipAddress?:string;
     selectedDeviceVersion?:number;
     projectId?: string;
+    questionair?: scopingQSTRNR;
+    createDtTime?:string;
 }
 
 export interface Project {
@@ -73,7 +75,7 @@ export interface Project {
     tenantId?: string;
     auditEntity?: auditEntity;
     client?:string;
-    scopingQSTRNRData?:scopingQSTRNR;
+    scopingQSTRNRData?:scopingQSTRNR[];
     device?:device[];
     __v?:number;
     AEStakeholders?:User[];
@@ -108,6 +110,8 @@ interface ProjectFilter {
     editingProject: Project | null;
     loading: boolean;
     error: string | null;
+    selectedQstnr?: scopingQSTRNR | null;
+    
 }
 
 const initialState: ProjectFilter = {
@@ -125,7 +129,8 @@ const initialState: ProjectFilter = {
     projects: [],
     editingProject: null,
     loading: false,
-    error: null
+    error: null,
+    selectedQstnr: null
 };
 
 // **🔹 Fetch Projects from API**
@@ -168,6 +173,12 @@ const projectManagementSlice = createSlice({
         setSearchFilter: (state, action: PayloadAction<string>) => {
             state.search = action.payload;
             state.currentPage = 1;
+        },
+        setSelectedQSTNR: (state, action: PayloadAction<scopingQSTRNR | null>) => {
+            state.selectedQstnr = action.payload;
+        },
+        clearSelectedQSTNR: (state) => {
+            state.selectedQstnr = null;
         },
         setProjectStatusFilter: (state, action: PayloadAction<string>) => {
             state.projectStatus = action.payload;
@@ -302,7 +313,9 @@ export const {
     resetProjectFilters,
     addProject,
     editProject,
-    deleteProject
+    deleteProject,
+    setSelectedQSTNR,
+    clearSelectedQSTNR,
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;

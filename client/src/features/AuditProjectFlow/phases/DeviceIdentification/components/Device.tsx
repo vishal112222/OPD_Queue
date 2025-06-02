@@ -56,20 +56,39 @@ const Device: React.FC = () => {
       ),
     },
     { key: "deviceRefName", header: "Device Reference Name" },
-    {
-      key: "primaryAEStakeholderId",
-      header: "Client Stakeholder Name",
-      render: (stakeholders: string = "N/A") => {
-        return (
-          <div className={styles.stakeholders}>
-            { (
-              <span className={styles.stakeholder}>{stakeholders}</span>
-            )}
-            <PersonAddIcon className={styles.plusIcon} />
-          </div>
-        );
-      }
-    },
+   {
+  key: "primaryAEStakeholderId",
+  header: "Client Stakeholder Name",
+  render: (stakeholders: string | null | undefined = "N/A") => {
+    const getInitials = (name: string) => {
+      const parts = name.trim().split(" ");
+      console.log("parts", parts);
+      return parts.length > 1
+        ? parts[0][0].toUpperCase() + parts[1][0].toUpperCase()
+        : parts[0][0].toUpperCase();
+    };
+
+    const stakeholderList =
+      typeof stakeholders === "string" && stakeholders.trim() !== ""
+        ? stakeholders.split(",").map((s) => s.trim())
+        : [];
+
+    return (
+      <div className={styles.stakeholders}>
+        {stakeholderList.length > 0 ? (
+          stakeholderList.map((name, index) => (
+            <span key={index} className={styles.stakeholder}>
+              {getInitials(name)}
+            </span>
+          ))
+        ) : (
+          <span className={styles.stakeholder}>N/A</span>
+        )}
+        <PersonAddIcon className={styles.plusIcon} />
+      </div>
+    );
+  },
+},
     {
       key: "updateDtTime",
       header: "Date Published",

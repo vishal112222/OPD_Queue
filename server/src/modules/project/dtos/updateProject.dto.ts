@@ -49,12 +49,12 @@ export class UpdateProjectDto {
   __v: number;
 
   @IsOptional()
-  @IsString()
-  scopingQSTRNR?: string;
+  @IsArray()
+  scopingQSTRNR?: string[];
 
   @IsOptional()
-  @IsObject()
-  scopingQSTRNRData?: object;
+  @IsArray()
+  scopingQSTRNRData?: object[];
 
   @IsOptional()
   @IsString()
