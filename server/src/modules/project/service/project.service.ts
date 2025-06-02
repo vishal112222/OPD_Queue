@@ -210,7 +210,6 @@ if (projectData.scopingQSTRNR) {
     };
   }
   
-
   async deleteUserFromProject(
     projectId: string,
     userId: string
@@ -273,18 +272,15 @@ if (projectData.scopingQSTRNR) {
     return questionaireData;
   }
 
-  async getClientDetails(userId: string): Promise<ClientDTO> {
+async getClientDetails(userId: string): Promise<ClientDTO> {
     const userDetails = await this.clientService.getClientById(userId);
     if (!userDetails) {
       throw new Error(`Client with ID ${userId} not found`);
     }
     return userDetails;
   }
-
-  
-
   @Transactional()
-  async projectStageChange(projectId: string) {
+async projectStageChange(projectId: string) {
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
@@ -308,9 +304,8 @@ if (projectData.scopingQSTRNR) {
     projectUpdateDetails.currentAuditStage = UserStatus.Scoping;
     await this.updateProject(projectId, projectUpdateDetails);
   }
-
   @Transactional()
-  async addNewQuestionnaire(projectId: string, questionairId: string) {
+async addNewQuestionnaire(projectId: string, questionairId: string) {
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
@@ -340,9 +335,7 @@ if (projectData.scopingQSTRNR) {
     await this.updateProject(projectId, projectUpdateDetails);
     return { success: true, message: "Successfully Questionair Added." };
   }
-
-
-  async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
+async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
     const { questionId, choiceValue } = updateDto;
     const project = await this.projectDao.findOne({ 'scopingQSTRNR.questions._id': questionId });
 
@@ -393,9 +386,7 @@ if (projectData.scopingQSTRNR) {
         ]
       });
   }
-  
-
-  async getProjects(
+async getProjects(
     id: string,
     roleName: string,
     options?: QueryOptions
@@ -448,10 +439,7 @@ if (projectData.scopingQSTRNR) {
       totalCount,
     };
   }
-  
-
-
-  async sendTaskEmailToAEPOC(userId: string, recipientEmailId: string) {
+async sendTaskEmailToAEPOC(userId: string, recipientEmailId: string) {
 
     const event = new AssignTaskEvent(
       recipientEmailId,   
@@ -460,7 +448,6 @@ if (projectData.scopingQSTRNR) {
 
     await this.outBoxService.publishDomainEvent(event);
 }
-
 async sendAepocCreatedEmail(qsaId: string, aepocId: string) {
   const recipientEmailId = aepocId; 
   const userId = qsaId; 
@@ -473,9 +460,7 @@ async sendAepocCreatedEmail(qsaId: string, aepocId: string) {
 
   await this.outBoxService.publishDomainEvent(event);
 }
-
-
-  async scopingOnboardAEPOC(projectId: string, aepocData: AuditEntity) {
+async scopingOnboardAEPOC(projectId: string, aepocData: AuditEntity) {
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
@@ -526,12 +511,10 @@ async sendAepocCreatedEmail(qsaId: string, aepocId: string) {
     await this.projectStageChange(projectId);
     return `Email will be sent to AE POC regarding scoping tasks.`;
 }
-
 async getProjectById(projectId:string)
 {
   return await this.projectDao.findById(projectId)
 }
-
 async updateProjectDevice(
   id: string,
   projectData: UpdateProjectDto | ProjectDTO
@@ -543,7 +526,6 @@ async updateProjectDevice(
     throw new Error("Error updating project device");
   }
 }
-
 async updateDceDocx(
   id: string,
   newDoc: cdeDocument
@@ -565,7 +547,6 @@ async updateDceDocx(
 
   return { message: "Project details updated successfully" };
 }
-
 async scopingOnboardAEStakeHolder(projectId: string, aeStakeHolderData: string[]) {
   const projectDetails = await this.projectDao.findById(projectId);
   if (!projectDetails) {
