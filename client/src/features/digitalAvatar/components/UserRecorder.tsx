@@ -1,5 +1,11 @@
 import axios from "axios";
-import { useState, useEffect, useRef,forwardRef, useImperativeHandle  } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 
 interface UserRecorderProps {
   onTextCaptured?: (text: string) => void;
@@ -7,7 +13,8 @@ interface UserRecorderProps {
 
 const UserRecorder = forwardRef<
   { startRecording: () => Promise<void>; stopRecording: () => void },
-  UserRecorderProps>(({ onTextCaptured = () => {} }, ref) => {
+  UserRecorderProps
+>(({ onTextCaptured = () => {} }, ref) => {
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -22,7 +29,7 @@ const UserRecorder = forwardRef<
 
   useImperativeHandle(ref, () => ({
     startRecording,
-    stopRecording
+    stopRecording,
   }));
   const validateAudioBuffer = async (audioBlob: Blob): Promise<boolean> => {
     const audioContext = new (window.AudioContext ??
@@ -151,19 +158,23 @@ const UserRecorder = forwardRef<
             }
 
             const formData = new FormData();
-            formData.append("audio", audioBlob, "recording.wav");
-
+            formData.append("file", audioBlob, "recording.wav");
+           
             console.log("Sending audio to API");
             const response = await axios.post(
-              "http://localhost:8080/speech-to-text",
+              "http://127.0.0.1:8000/speech-to-text", // ✅ no query param here
               formData,
-              { headers: { "Content-Type": "multipart/form-data" } }
+              {
+                headers: {
+                  "Content-Type": "multipart/form-data",
+                },
+              }
             );
 
             console.log("API response:", response.data);
             audioChunksRef.current = [];
-            if (response.data.transcribedText) {
-              onTextCaptured(response.data.transcribedText);
+            if (response.data) {
+              onTextCaptured(response.data);
             }
           } catch (error) {
             console.error("Error uploading audio:", error);
