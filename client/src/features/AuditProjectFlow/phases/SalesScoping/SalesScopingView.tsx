@@ -95,17 +95,9 @@ const SalesScopingView: React.FC = () => {
         </div>
       )}
       {viewMode === "ADD_EDIT" && (
-        <>
           <div>
             <SalesScopingAddEdit />
           </div>
-          <div
-            style={{ color: "#DB1F42", cursor:'pointer'}}
-            onClick={() => dispatch(setViewMode("VIEW"))}
-          >
-            ← Go Back
-          </div>
-        </>
       )}
     </div>
   );

@@ -6,30 +6,35 @@ import {
   selectAddEditMode,
   toggleSelection,
   toggleDefaultStatus,
+  setViewMode,
 } from "../../../../redux/salesScopingSlice";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import InsertCommentIcon from "@mui/icons-material/InsertComment";
 import EnhancedTable from "../../../../common/ui/EnhancedTable";
-import Pagination from "../../../../common/ui/Pagination";
 import { Tooltip, IconButton, Switch, Snackbar, Alert } from "@mui/material";
-import { useSalesScoping } from "./useSalesScoping";
 import { styled } from "@mui/material/styles";
 import SSCreateNew from "./SSCreateNew";
-import { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
+import { fetchProjects, PaginatedProjectResponse, scopingQSTRNR } from "../../../../redux/projectManagementSlice";
 import useAxios from "../../../../api/useAxios";
 import { getScopingQstnr } from "../../../../api/qstnr";
+import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import store, { RootState, AppDispatch } from "../../../../redux/store";
+import { updateProject } from "../../../../api/project";
+import { setSelectedProject } from "../../../../redux/projectViewSlice";
 
 const IOSSwitch = styled(Switch)(() => ({
   marginLeft: 2,
-  width: 42,
-  height: 26,
+  width: 34,
+  height: 20,
   padding: 0,
   "& .MuiSwitch-switchBase": {
     padding: 0,
-    margin: 1,
+    margin: -0.5,
     transitionDuration: "300ms",
     "&.Mui-checked": {
       transform: "translateX(16px)",
+    marginY:0.5,
+    marginLeft:-2,
       color: "#fff",
       "& + .MuiSwitch-track": {
         backgroundColor: "#65C466",
@@ -38,8 +43,8 @@ const IOSSwitch = styled(Switch)(() => ({
     },
   },
   "& .MuiSwitch-thumb": {
-    width: 18,
-    height: 18,
+    width: 14,
+    height: 14,
     margin: "3px",
   },
   "& .MuiSwitch-track": {
@@ -50,23 +55,42 @@ const IOSSwitch = styled(Switch)(() => ({
 }));
 
 const SalesScopingAddEdit: React.FC = () => {
-  const dispatch = useDispatch();
+  const dispatch: AppDispatch = useDispatch();
   const axiosInstance = useAxios();
 
   const [allQstnr, setAllQstnr] = useState<scopingQSTRNR[]>([]);
-
+  
   React.useEffect(() => {
     const fetchQuestionnaires = async () => {
       const data = await getScopingQstnr(axiosInstance);
       setAllQstnr(data);
     };
+    console.log(allQstnr)
     fetchQuestionnaires();
   }, [axiosInstance]);
+
+  
 
   const [selectedRows, setSelectedRows] = useState<string[]>(allQstnr.filter((q) => q.id !== undefined).map((q) => q.id as string));
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">("success"); // NEW
+  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">("success");
+  const project = useSelector(
+      (state: RootState) => state.projectView.selectedProject
+    );
+  const selectedQuestionnaireIds = project?.scopingQSTRNRData?.map(q => q.id);
+
+  const allQuestionnaires = allQstnr.map(q => ({
+  ...q,
+  isSelected: selectedQuestionnaireIds?.includes(q.id),
+}));
+
+React.useEffect(() => {
+  const initialSelected = allQuestionnaires
+    .filter((q) => q.id !== undefined && q.isSelected)
+    .map((q) => q.id as string);
+  setSelectedRows(initialSelected);
+}, [allQstnr]);
 
   const handleRowSelect = (selectedIds: string[]) => {
     const addedRows = selectedIds.filter((id) => !selectedRows.includes(id));
@@ -87,6 +111,39 @@ const SalesScopingAddEdit: React.FC = () => {
     setTimeout(() => setOpenSnackbar(false), 1000); // Hide after 1 sec
   };
 
+const handleSaveChanges = async () => {
+  if (!project?._id) return;
+  try {
+    await updateProject(axiosInstance, project._id, {
+      scopingQSTRNR: selectedRows,
+      __v: project.__v
+    });
+    const updatedProjects:PaginatedProjectResponse = await dispatch(
+      fetchProjects({ axiosInstance })
+    ).unwrap();
+
+    const updatedProject = updatedProjects.projects.find(
+      (p) => p._id === project._id
+    )
+
+    if (updatedProject) {
+      const updatedSelectedProject = {
+        ...project,
+        scopingQSTRNRData: updatedProject.scopingQSTRNRData
+      }
+      dispatch(setSelectedProject(updatedSelectedProject));
+    };
+    setSnackbarMessage("Project updated successfully");
+    setSnackbarSeverity("success");
+  } catch (error) {
+    setSnackbarMessage("Failed to update project");
+    setSnackbarSeverity("error");
+    throw Error(error instanceof Error ? error.message : String(error));
+  }
+  console.log("This is the updated Project", store.getState().projectView.selectedProject);
+  setOpenSnackbar(true);
+  setTimeout(() => setOpenSnackbar(false), 1500);
+};
 
 
 
@@ -116,9 +173,11 @@ const SalesScopingAddEdit: React.FC = () => {
               sx={{
                 bgcolor: "#EAFFF3",
                 borderRadius: "25px",
-                paddingY: "6px",
+                paddingY: "8px",
+                paddingX: "8px",
                 color: "#207D48",
-                marginLeft: "12px",
+                marginLeft: "16px",
+                fontSize: "12px"
               }}
             >
               Default{" "}
@@ -138,8 +197,6 @@ const SalesScopingAddEdit: React.FC = () => {
     dispatch(setAddEditMode(tab));
   };
   
-  const { currentPageAll, totalPagesAll, totalItemsAll, setCurrentPageAll } =
-    useSalesScoping(5);
 
   return (
     <>
@@ -172,14 +229,16 @@ const SalesScopingAddEdit: React.FC = () => {
           onRowSelect={handleRowSelect}
           idField="id"
         />
-        <Pagination
-          currentPage={currentPageAll}
-          totalPages={totalPagesAll}
-          pageSize={5}
-          totalItems={totalItemsAll}
-          onPageChange={setCurrentPageAll}
-        />
       </div>
+      <div style={{display:'flex', justifyContent:'space-between', marginTop:'1rem'}}>
+       <div
+            style={{ color: "#DB1F42", cursor:'pointer'}}
+            onClick={() => dispatch(setViewMode("VIEW"))}
+            >
+            ← Go Back
+          </div>
+      <PrimaryButton children={"Save Changes"} onClick={handleSaveChanges} />
+            </div>
 
       <Snackbar open={openSnackbar} autoHideDuration={1500} onClose={() => setOpenSnackbar(false)} sx={{ml:'50px'}}>
         <Alert onClose={() => setOpenSnackbar(false)} severity={snackbarSeverity} sx={{
