@@ -14,8 +14,8 @@ export class AssessmentTaskDTO extends BaseDTO{
   questionnaireId: string;
 
   @IsString()
-  @IsNotEmpty()
-  department: string;
+  @IsOptional()
+  department?: string;
 
   @IsString()
   @IsOptional()
@@ -27,7 +27,8 @@ export class AssessmentTaskDTO extends BaseDTO{
   primaryAEStakeholderId?: string;
   
   @IsString()
-  ipAddress: string;
+  @IsOptional()
+  ipAddress?: string;
 
   @IsObject()
   @IsOptional()

@@ -536,8 +536,12 @@ async updateProjectDevice(
   id: string,
   projectData: UpdateProjectDto | ProjectDTO
 ): Promise<ProjectUpdateResponseDTO> {
-  await this.projectDao.update(id, projectData);
-  return { message: "Project details updated successfully" };
+  try {
+    await this.projectDao.update(id, projectData);
+    return { message: "Project details updated successfully" };
+  } catch (error) {
+    throw new Error("Error updating project device");
+  }
 }
 
 async updateDceDocx(
