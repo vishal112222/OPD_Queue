@@ -80,6 +80,7 @@ const SalesScopingView: React.FC = () => {
             onRowSelect={setSelectedRows}
             idField="id"
           />
+          <div style={{display: "flex", gap: "1rem", justifyContent:"space-between", marginTop:'1rem'}}>
           <div
             style={{ color: "#DB1F42", marginTop:'1rem', cursor:'pointer' }}
             onClick={() => (
@@ -89,7 +90,6 @@ const SalesScopingView: React.FC = () => {
           >
             + Add/Edit
           </div>
-          <div style={{ position: "fixed", bottom: "4rem",}}>
             <PrimaryButton onClick={handleSend} children="Send" />
           </div>
         </div>
