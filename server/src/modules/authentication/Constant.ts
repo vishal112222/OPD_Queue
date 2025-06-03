@@ -9,15 +9,25 @@ export enum UserRole {
   }
 
   export enum UserStatus {
-    YetToStart = "yetToStart",
     Active = "active",
     InActive = "inActive",
     InProgress = "In-Progress",
-    PreScoping = "preScoping",
-    Scoping = "scoping",
-    Completed = "completed",
-    DeviceIdentification = "deviceIdentification",
-    Assessment = "assessment",
-    GapAndRemediation = "gapAndRemediation",
-    ComplianceReport = "complianceReport",
   }
+
+  export enum ProjectStatus {
+    DRAFT = 'Draft',
+    InProgress = 'In-Progress',
+    COMPLETED = 'Completed',
+    WITHDRAWN = 'Withdrawn',
+    YetToStart = "yetToStart",
+  }
+
+  export enum ProjectAuditStage {
+    PRE_SCOPING = 'preScoping',
+    SCOPING = 'scoping',
+    DEVICE_IDENTIFICATION = 'deviceIdentification',
+    ASSESSMENT = 'assessment',
+    GAP_AND_REMEDIATION = 'gapAndRemediation',
+    COMPLIANCE_REPORT = 'complianceReport',
+  }
+  

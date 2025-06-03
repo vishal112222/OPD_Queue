@@ -6,7 +6,7 @@ import { Transactional } from "src/core/decorators/transaction-decorator";
 import { ProjectDTO } from "../dtos/project.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { ProjectDAO } from "../dao/Project.dao";
-import { UserRole, UserStatus } from "src/modules/authentication/Constant";
+import { ProjectAuditStage, ProjectStatus, UserRole, UserStatus } from "src/modules/authentication/Constant";
 import { UpdateProjectDto, userResponseDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { ClientService } from "src/modules/client/services/client.service";
@@ -51,8 +51,8 @@ export class ProjectService extends BaseService {
 
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
-    projectData.status = UserStatus.YetToStart;
-    projectData.currentAuditStage = UserStatus.PreScoping;
+    projectData.status = ProjectStatus.YetToStart;
+    projectData.currentAuditStage = ProjectAuditStage.PRE_SCOPING;
     const response = await this.projectDao.create(projectData);
     const userId = UserContext.getInstance().getUserId();
     const userEmail = (await this.userService.findUserById(userId)).email;
@@ -301,7 +301,7 @@ async projectStageChange(projectId: string) {
     //  const response = await this.userService.createUser(userCreate);
 
     let projectUpdateDetails: UpdateProjectDto = { __v: projectDetails.__v };
-    projectUpdateDetails.currentAuditStage = UserStatus.Scoping;
+    projectUpdateDetails.currentAuditStage = ProjectAuditStage.SCOPING;
     await this.updateProject(projectId, projectUpdateDetails);
   }
   @Transactional()
@@ -409,7 +409,7 @@ async getProjects(
           role: roleName,
         },
       },
-      status: { $in: [UserStatus.Completed, UserStatus.InProgress] },
+      status: { $in: [ProjectStatus.COMPLETED, ProjectStatus.InProgress] },
     };
   
     const [projects, totalCount] = await Promise.all([
