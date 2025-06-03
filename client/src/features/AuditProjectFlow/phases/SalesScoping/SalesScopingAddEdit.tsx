@@ -26,6 +26,7 @@ import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import store, { RootState, AppDispatch } from "../../../../redux/store";
 import { updateProject } from "../../../../api/project";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
+import { getUserById } from "../../../../api/user";
 
 // const IOSSwitch = styled(Switch)(() => ({
 //   marginLeft: 2,
@@ -77,6 +78,7 @@ const SalesScopingAddEdit: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<string[]>(
     allQstnr.filter((q) => q.id !== undefined).map((q) => q.id as string)
   );
+  const [userMap, setUserMap] = useState<Record<string, string>>({});
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">(
@@ -98,6 +100,41 @@ const SalesScopingAddEdit: React.FC = () => {
       .map((q) => q.id as string);
     setSelectedRows(initialSelected);
   }, [allQstnr]);
+
+  React.useEffect(() => {
+  const fetchQuestionnairesAndUsers = async () => {
+    const data = await getScopingQstnr(axiosInstance);
+    setAllQstnr(data);
+
+    // Get unique user IDs from the questionnaires
+    const userIds = Array.from(new Set(data.map((q: scopingQSTRNR) => q.createdBy))).filter(
+      (id): id is string => typeof id === "string"
+    );
+
+    // Fetch users in parallel
+    const userPromises = userIds.map(async (id: string) => {
+      try {
+        const user = await getUserById(axiosInstance, id);
+        return { id, name: user.name || "Unknown" };
+      } catch {
+        return { id, name: "Unknown" };
+      }
+    });
+
+    const users = await Promise.all(userPromises);
+
+    // Build a userId -> name map
+    const userMap: Record<string, string> = {};
+    users.forEach(({ id, name }) => {
+      userMap[String(id)] = name;
+    });
+
+    setUserMap(userMap);
+  };
+
+  fetchQuestionnairesAndUsers();
+}, [axiosInstance]);
+
 
   const handleRowSelect = (selectedIds: string[]) => {
     const addedRows = selectedIds.filter((id) => !selectedRows.includes(id));
@@ -173,7 +210,12 @@ const SalesScopingAddEdit: React.FC = () => {
       render: (_: number, row: scopingQSTRNR) =>
         row.updateDtTime?.split("T")[0],
     },
-    { key: "createdBy", header: "Created By" },
+    {
+  key: "createdBy",
+  header: "Created By",
+  render: (_: number, row: scopingQSTRNR) =>
+    row.createdBy ? userMap[row.createdBy] || "Loading..." : "Unknown",
+},
     {
       key: "actions",
       header: "Actions",

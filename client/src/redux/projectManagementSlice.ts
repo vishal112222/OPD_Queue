@@ -44,6 +44,7 @@ export interface scopingQSTRNR{
     description?:string;
     default?:boolean;
     createDtTime?:string;
+    createdBy?:string;
     updateDtTime?:string;
     complianceType?:string;
     status?:string;
