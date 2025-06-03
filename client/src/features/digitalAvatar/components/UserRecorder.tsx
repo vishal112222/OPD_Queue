@@ -162,7 +162,7 @@ const UserRecorder = forwardRef<
            
             console.log("Sending audio to API");
             const response = await axios.post(
-              "http://127.0.0.1:8000/speech-to-text", // ✅ no query param here
+              "http://13.126.133.4:8001/speech-to-text", // ✅ no query param here
               formData,
               {
                 headers: {
