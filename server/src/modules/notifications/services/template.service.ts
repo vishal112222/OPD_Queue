@@ -277,8 +277,8 @@ export class TemplateService extends BaseService {
         return 'Comment Added';
       case NotificationType.SYSTEM_ANNOUNCEMENT:
         return 'System Announcement';
-      case NotificationType.AEPOC_CREATED:
-        return 'Task Assigned and User Created';
+      case NotificationType.AEPOCCreated:
+        return 'User Created';
       default:
         return 'Notification';
     }

@@ -11,6 +11,7 @@ import { QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 import { AuditEntity } from "../dtos/auditEntity.dto";
 import { cdeDocument } from "../dtos/cdeDocx";
+import { aestakeholder } from "../dtos/aestakeholder.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -99,6 +100,7 @@ export class ProjectController {
 
   @Permissions("ProjectManagement")
   @Post("project-stage-change/:id")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
   async projectStageChange(@Param("id") projectId: string) {
    const response = await this.projectService.projectStageChange(projectId)
    return { success: true, messgae: "Send To AEPOC Succesfully" };
@@ -119,6 +121,7 @@ export class ProjectController {
 
   @Permissions("MyProjects")
   @Get("my-projects/:id/:rolename")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getQSAProjects(
     @Param("id") id: string,
     @Param("rolename") roleName: string,
@@ -133,6 +136,7 @@ export class ProjectController {
   }
   
   @Permissions("MyProjects")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Post("scoping-onboard-aepoc/:projectId")
   async scopingOnboardAE(
     @Param("projectId") projectId: string,
@@ -143,6 +147,7 @@ export class ProjectController {
 
   @Permissions("S3-Upload")
   @Post("dce-docs/:projectId")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateDceDocs(@Param("projectId") projectId: string,
   @Body() dceData: cdeDocument)
   {
@@ -156,6 +161,16 @@ export class ProjectController {
     @Body() updateDto: userResponseDto
   ): Promise<ProjectDTO> {
     return await this.projectService.userResponse(updateDto);
+  }
+
+  @Permissions("MyProjects")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Post("scoping-onboard-aestakeholder/:projectId")
+  async scopingOnboardAEStake(
+    @Param("projectId") projectId: string,
+    @Body() aepocData: string[]
+  ) {
+    return await this.projectService.scopingOnboardAEStakeHolder(projectId, aepocData)
   }
 
 }

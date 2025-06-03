@@ -9,7 +9,6 @@ const Login = () => {
   const { username, password,showPassword, handleCredentials, handleSubmit,snackbar,setSnackbar,handleTogglePassword} = useLogin();
   return (
     <div className={styles.signInContainer}>
-
       <div className={styles.leftContainer}>
       <img src={Sign_in_image} alt="Secure login illustration" className={styles.backgroundImage} />
       <div className={styles.overlayFormCard}>

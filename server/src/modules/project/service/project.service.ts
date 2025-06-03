@@ -6,7 +6,7 @@ import { Transactional } from "src/core/decorators/transaction-decorator";
 import { ProjectDTO } from "../dtos/project.dto";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { ProjectDAO } from "../dao/Project.dao";
-import { UserRole, UserStatus } from "src/modules/authentication/Constant";
+import { ProjectAuditStage, ProjectStatus, UserRole, UserStatus } from "src/modules/authentication/Constant";
 import { UpdateProjectDto, userResponseDto } from "../dtos/updateProject.dto";
 import { UploadDocumentDTO } from "../dtos/uploadDocuments.dto";
 import { ClientService } from "src/modules/client/services/client.service";
@@ -32,6 +32,7 @@ import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
 import { UserContext } from "src/core/contexts/user.context";
 import { cdeDocument } from "../dtos/cdeDocx";
+import { aestakeholder } from "../dtos/aestakeholder.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -50,8 +51,8 @@ export class ProjectService extends BaseService {
 
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
-    projectData.status = UserStatus.YetToStart;
-    projectData.currentAuditStage = UserStatus.PreScoping;
+    projectData.status = ProjectStatus.YetToStart;
+    projectData.currentAuditStage = ProjectAuditStage.PRE_SCOPING;
     const response = await this.projectDao.create(projectData);
     const userId = UserContext.getInstance().getUserId();
     const userEmail = (await this.userService.findUserById(userId)).email;
@@ -72,11 +73,13 @@ export class ProjectService extends BaseService {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
     }
 
-    if (projectData.scopingQSTRNR) {
-      projectData.scopingQSTRNRData = await this.getQuestionaireData(
-        projectData.scopingQSTRNR
-      );
-    }
+if (projectData.scopingQSTRNR) {
+  if (Array.isArray(projectData.scopingQSTRNR)) {
+    projectData.scopingQSTRNRData = await Promise.all(
+      projectData.scopingQSTRNR.map((id: string) => this.getQuestionaireData(id))
+    );
+  }
+}
 
     if (projectData.auditEntity) {
       const projectDataClient = await this.projectDao.findById(id);
@@ -207,7 +210,6 @@ export class ProjectService extends BaseService {
     };
   }
   
-
   async deleteUserFromProject(
     projectId: string,
     userId: string
@@ -270,18 +272,15 @@ export class ProjectService extends BaseService {
     return questionaireData;
   }
 
-  async getClientDetails(userId: string): Promise<ClientDTO> {
+async getClientDetails(userId: string): Promise<ClientDTO> {
     const userDetails = await this.clientService.getClientById(userId);
     if (!userDetails) {
       throw new Error(`Client with ID ${userId} not found`);
     }
     return userDetails;
   }
-
-  
-
   @Transactional()
-  async projectStageChange(projectId: string) {
+async projectStageChange(projectId: string) {
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
@@ -302,12 +301,11 @@ export class ProjectService extends BaseService {
     //  const response = await this.userService.createUser(userCreate);
 
     let projectUpdateDetails: UpdateProjectDto = { __v: projectDetails.__v };
-    projectUpdateDetails.currentAuditStage = UserStatus.Scoping;
+    projectUpdateDetails.currentAuditStage = ProjectAuditStage.SCOPING;
     await this.updateProject(projectId, projectUpdateDetails);
   }
-
   @Transactional()
-  async addNewQuestionnaire(projectId: string, questionairId: string) {
+async addNewQuestionnaire(projectId: string, questionairId: string) {
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
@@ -315,31 +313,29 @@ export class ProjectService extends BaseService {
     // Need to check questionairId is valid or not once questionair module is made using dummy data right now
     let projectUpdateDetails: UpdateProjectDto = { __v: projectDetails.__v };
 
-    projectUpdateDetails.scopingQSTRNRData = {
-      title: "Dummy Questionnaire",
-      questions: [
-        {
-          id: "1",
-          question: "What is your favorite color?",
-          options: ["Red", "Blue", "Green", "Yellow"],
-          answer: null,
-        },
-        {
-          id: "2",
-          question: "Do you like programming?",
-          options: ["Yes", "No"],
-          answer: null,
-        },
-      ],
-    };
+    // projectUpdateDetails.scopingQSTRNRData = {
+    //   title: "Dummy Questionnaire",
+    //   questions: [
+    //     {
+    //       id: "1",
+    //       question: "What is your favorite color?",
+    //       options: ["Red", "Blue", "Green", "Yellow"],
+    //       answer: null,
+    //     },
+    //     {
+    //       id: "2",
+    //       question: "Do you like programming?",
+    //       options: ["Yes", "No"],
+    //       answer: null,
+    //     },
+    //   ],
+    // };
 
     // Update the project with new data
     await this.updateProject(projectId, projectUpdateDetails);
     return { success: true, message: "Successfully Questionair Added." };
   }
-
-
-  async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
+async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
     const { questionId, choiceValue } = updateDto;
     const project = await this.projectDao.findOne({ 'scopingQSTRNR.questions._id': questionId });
 
@@ -382,15 +378,15 @@ export class ProjectService extends BaseService {
 });
 
       return await this.projectDao.update(project.id, {
-        scopingQSTRNRData: {
-          ...currentScopingQSTRNR,
-          questions: updatedQuestions
-        }
+        scopingQSTRNRData: [
+          {
+            ...currentScopingQSTRNR,
+            questions: updatedQuestions
+          }
+        ]
       });
   }
-  
-
-  async getProjects(
+async getProjects(
     id: string,
     roleName: string,
     options?: QueryOptions
@@ -413,7 +409,7 @@ export class ProjectService extends BaseService {
           role: roleName,
         },
       },
-      status: { $in: [UserStatus.Completed, UserStatus.InProgress] },
+      status: { $in: [ProjectStatus.COMPLETED, ProjectStatus.InProgress] },
     };
   
     const [projects, totalCount] = await Promise.all([
@@ -443,47 +439,28 @@ export class ProjectService extends BaseService {
       totalCount,
     };
   }
-  
+async sendTaskEmailToAEPOC(userId: string, recipientEmailId: string) {
 
-
-  async sendTaskEmailToAEPOC(qsaId: string, tenantId: string, aepocId: string, templateId:string, subjectLine:string) {
-    const emailTemplateId = templateId;
-    const recipientEmailId = aepocId; 
-    const userId = qsaId; 
-    const subject = subjectLine; 
-
-    // Create the AssignTaskEvent
     const event = new AssignTaskEvent(
-        emailTemplateId,   
-        recipientEmailId,  
-        userId,         
-        subject,           
-        tenantId         
+      recipientEmailId,   
+      userId,       
     );
 
     await this.outBoxService.publishDomainEvent(event);
 }
-
-async sendAepocCreatedEmail(qsaId: string, tenantId: string, aepocId: string, templateId:string, subjectLine:string) {
-  const emailTemplateId = templateId;
+async sendAepocCreatedEmail(qsaId: string, aepocId: string) {
   const recipientEmailId = aepocId; 
   const userId = qsaId; 
-  const subject = subjectLine; 
 
   // Create the AssignTaskEvent
   const event = new AepocCreated(
-      emailTemplateId,   
-      recipientEmailId,  
-      userId,         
-      subject,           
-      tenantId         
+      recipientEmailId,
+      userId,      
   );
 
   await this.outBoxService.publishDomainEvent(event);
 }
-
-
-  async scopingOnboardAEPOC(projectId: string, aepocData: AuditEntity) {
+async scopingOnboardAEPOC(projectId: string, aepocData: AuditEntity) {
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
@@ -520,41 +497,35 @@ async sendAepocCreatedEmail(qsaId: string, tenantId: string, aepocId: string, te
     await this.projectDao.update(projectId, projectDetails);
   }
 
-  if (!isNewUser){
-    await this.sendTaskEmailToAEPOC(
-     projectDetails.assignedTo?.find(entity => entity.role === 'QSA')?.id, 
-     projectDetails.tenantId,
-     aepocData.pocEmail, 
-     "680b4a8420849b0ab53db906",
-     "Task Assigned"
-   );
-  }
-  else{
+  if (isNewUser){
     await this.sendAepocCreatedEmail(
-      projectDetails.assignedTo?.find(entity => entity.role === 'QSA')?.id, 
-      projectDetails.tenantId,
-      aepocData.pocEmail, 
-      "680b6dcd1f8625ac49b9e05b",
-      "New User Created - Task Assigned"
+      aepocUser.id, 
+      aepocData.pocEmail,
     );
+    
   }
+  await this.sendTaskEmailToAEPOC(
+    aepocUser.id, 
+    aepocData.pocEmail
+  );
     await this.projectStageChange(projectId);
     return `Email will be sent to AE POC regarding scoping tasks.`;
 }
-
 async getProjectById(projectId:string)
 {
   return await this.projectDao.findById(projectId)
 }
-
 async updateProjectDevice(
   id: string,
   projectData: UpdateProjectDto | ProjectDTO
 ): Promise<ProjectUpdateResponseDTO> {
-  await this.projectDao.update(id, projectData);
-  return { message: "Project details updated successfully" };
+  try {
+    await this.projectDao.update(id, projectData);
+    return { message: "Project details updated successfully" };
+  } catch (error) {
+    throw new Error("Error updating project device");
+  }
 }
-
 async updateDceDocx(
   id: string,
   newDoc: cdeDocument
@@ -575,6 +546,65 @@ async updateDceDocx(
   await this.projectDao.update(id, updatePayload);
 
   return { message: "Project details updated successfully" };
+}
+async scopingOnboardAEStakeHolder(projectId: string, aeStakeHolderData: string[]) {
+  const projectDetails = await this.projectDao.findById(projectId);
+  if (!projectDetails) {
+    throw new Error(`Project with ID ${projectId} not found`);
+  }
+
+  for (const email of aeStakeHolderData) {
+   
+    const assessorDetails = projectDetails.aeInternalAssessors.find(
+      (assessor: any) => assessor.email === email
+    );
+    let aeStakeHolder = await this.userService.findUserByEmail(email);
+    let isNewUser = false;
+
+    if (!aeStakeHolder) {
+      isNewUser = true;
+
+      const newUser: UserDTO = new UserDTO();
+      newUser.username = assessorDetails.email;
+      newUser.email = assessorDetails.email;
+      newUser.password = "Test@123";
+      newUser.name = assessorDetails.name;
+      newUser.roles = [UserRole.AEStakeholder];
+      newUser.countryCode = 91;
+      newUser.mobileNumber = Number(assessorDetails.mobileNumber);
+      newUser.status = UserStatus.Active;
+      newUser.createdBy = "system";
+      newUser.defaultPasswordchange = true;
+
+      const result = await this.userService.createUser(newUser);
+      aeStakeHolder = result.data;
+    }
+
+    const aeStakeHolderAssignment = {
+      id: aeStakeHolder.id,
+      name: aeStakeHolder.name,
+      role: UserRole.AEStakeholder,
+    };
+
+    const alreadyAssigned = projectDetails.assignedTo.some(
+      (entity) => entity.id === aeStakeHolder.id && entity.role === UserRole.AEStakeholder
+    );
+
+    if (!alreadyAssigned) {
+      projectDetails.assignedTo.push(aeStakeHolderAssignment);
+    }
+
+    if (isNewUser) {
+      await this.sendAepocCreatedEmail(aeStakeHolder.id, assessorDetails.email);
+    }
+
+    await this.sendTaskEmailToAEPOC(aeStakeHolder.id, assessorDetails.email);
+  }
+
+  await this.projectDao.update(projectId, projectDetails);
+  await this.projectStageChange(projectId);
+
+  return `Emails have been sent to AE Stakeholders regarding scoping tasks.`;
 }
 
 }

@@ -14,7 +14,7 @@ import {
 import { RootState, useAppDispatch } from "../../../../redux/store";
 import { addDevice, deviceLookUp } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
-import { getQuestionnaires } from "../../../../api/qstnr";
+import { createAEStakeHolder, getQuestionnaires } from "../../../../api/qstnr";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
 import { showSnackbar } from "../../../../redux/phaseSlice";
 export interface DeviceOption {
@@ -33,8 +33,8 @@ export const useDeviceIdentification = () => {
     (state: RootState) => state.projectView.selectedProject
   );
 
-  const [devices, setDevices] = useState<device[]>([]);
-  const [filteredCategory, setFilteredCategory] = useState<string>("");
+  const [devices, setDevices] = useState<device[]>(selectedProject?.device || []);
+  const [filteredCategory, setFilteredCategory] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deviceRefName, setDeviceRefName] = useState("");
@@ -44,6 +44,11 @@ export const useDeviceIdentification = () => {
   const [ipAddress, setIpAddress] = useState("");
   const [questionnaires, setQuestionnaires] = useState<scopingQSTRNR[]>([]);
   const [questionnaire, setQuestionnaire] = useState<scopingQSTRNR>();
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'success' as 'success' | 'error',
+  });
 
   const loginUser = useSelector((state: RootState) => state.login.user);
 
@@ -57,7 +62,6 @@ export const useDeviceIdentification = () => {
           axiosInstance,
           device
         );
-        console.log("Device added successfully", device);
         const updatedProjects: PaginatedProjectResponse = await dispatch(
           fetchProjectById({ axiosInstance, userId: loginUser?.id as string, role: loginUser?.roles as string[], page: currentPage, limit:5})
         ).unwrap();
@@ -71,12 +75,10 @@ export const useDeviceIdentification = () => {
             ...selectedProject,
             device: updatedProject.device
           };
-        
-          console.log("updatedProjects", updatedSelectedProject);
-        
           dispatch(setSelectedProject(updatedSelectedProject));
-          dispatch(showSnackbar({ message: "Device added successfully!", severity: "success" }));
+          dispatch(showSnackbar({ message: response.message, severity: "success" }));
           setDevices(updatedProject.device || []);
+          setFilteredDevices(updatedProject.device || []);
         }
         return response;
       }
@@ -98,13 +100,14 @@ export const useDeviceIdentification = () => {
 
   const [filteredDevices, setFilteredDevices] = useState<device[]>(selectedProject?.device || []);
 
-  useEffect(() => {
-    const updatedFilteredDevices = filteredCategory
-      ? devices.filter((d) => d.deviceType === filteredCategory)
-      : devices;
-      
-    setFilteredDevices(updatedFilteredDevices);
-  }, [devices, filteredCategory]);
+ useEffect(() => {
+  if (filteredCategory === "All") {
+    setFilteredDevices(devices);
+  } else {
+    setFilteredDevices(devices.filter((d) => d.deviceType === filteredCategory));
+  }
+  console.log("These are the devices and filtered category", filteredCategory, devices)
+}, [devices, filteredCategory]);
 
   const handleCategoryChange = (value: string) => {
     setFilteredCategory(value);
@@ -133,16 +136,16 @@ export const useDeviceIdentification = () => {
         value: item.name,
       }));
 
-      setDeviceOptions(formattedOptions);
-    } catch (err) {
-      console.error("Error loading device options", err);
-    }
-  };
-
+    setDeviceOptions(formattedOptions);
+  } catch (err) {
+    console.error("Error loading device options", err);
+  }
+};
 
   useEffect(() => {
     fetchDeviceOptions();
     setFilteredDevices(selectedProject?.device || []);
+    setDevices(selectedProject?.device || [])
   }, [selectedProject?.device]);
 
   const handleDeviceCategoryChange = (selected: string) => {
@@ -166,6 +169,42 @@ export const useDeviceIdentification = () => {
     label: q.title,
     value: q.id,
   }));
+
+  const handleSendClick = async ()=>{
+    try {
+     const uniqueStakeholders: string[] = Array.isArray(filteredDevices)
+        ? [...new Set(
+            filteredDevices
+              .map(device => device.primaryAEStakeholderId)
+              .filter((id): id is string => typeof id === 'string' && id.trim() !== '')
+          )]
+        : [];
+      if(selectedProject?._id) {
+       
+        const response = await createAEStakeHolder(axiosInstance,uniqueStakeholders,selectedProject?._id);
+        if(response)
+        {
+          setSnackbar({
+            open: true,
+            message: "Send Succesfully",
+            severity: "success",
+          });
+        }
+        else {
+          setSnackbar({
+            open: true,
+            message: "Please fill out all fields",
+            severity: "error",
+          });
+        }
+       
+      }
+     
+    } catch (error) {
+      console.error("Failed to fetch questionnaires", error);
+    }
+
+  }
 
   return {
     activeTab,
@@ -203,5 +242,8 @@ export const useDeviceIdentification = () => {
     handleDeviceCategoryChange,
     questionnaireOptions,
     questionnaires,
+    handleSendClick,
+    snackbar, 
+    setSnackbar
   };
 };

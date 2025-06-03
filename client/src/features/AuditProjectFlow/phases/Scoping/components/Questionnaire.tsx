@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import {
   Accordion,
   AccordionSummary,
@@ -16,97 +15,69 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import styles from "./Questionnaire.module.css";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../../redux/store";
+import { useScopeDocument } from "../hooks/useScopeDocuments";
 
 const Questionnaire = () => {
-  const project = useSelector(
-    (state: RootState) => state.projectManagement.projects
-  );
-  const currentProject = project[0]?.scopingQSTRNRData ?? {};
-  const [selectedAnswer, setSelectedAnswer] = useState("");
-  const [financeExpanded, setFinanceExpanded] = useState(true);
-  const [selectedQuestionIndex, setSelectedQuestionIndex] = useState(0);
-
-  const handleAnswerChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setSelectedAnswer(event.target.value);
-  };
-
-  const handleQuestionSelect = (index: number) => {
-    setSelectedQuestionIndex(index);
-    
-    // Set the selected answer based on userResponse
-    const question = currentProject?.questions?.[index];
-    if (question?.userResponse) {
-      if (Array.isArray(question.userResponse)) {
-        // For multiple choice, take the first response or empty string
-        setSelectedAnswer(question.userResponse[0] || "");
-      } else {
-        // For single response (string) - used for single_choice, long_text, short_text
-        setSelectedAnswer(question.userResponse);
-      }
-    } else {
-      setSelectedAnswer(""); // Reset if no userResponse
-    }
-  };
-
-  const selectedQuestion = currentProject?.questions?.[selectedQuestionIndex];
-
-  // Initialize selected answer when component mounts or when selectedQuestion changes
-  React.useEffect(() => {
-    if (selectedQuestion?.userResponse) {
-      if (Array.isArray(selectedQuestion.userResponse)) {
-        // For multiple choice, take the first response or empty string
-        setSelectedAnswer(selectedQuestion.userResponse[0] || "");
-      } else {
-        // For single response (string) - used for single_choice, long_text, short_text
-        setSelectedAnswer(selectedQuestion.userResponse);
-      }
-    } else {
-      setSelectedAnswer("");
-    }
-  }, [selectedQuestion]);
+  const {
+    selectedAnswer,
+    selectedScopingIndex,
+    selectedQuestionIndex,
+    expandedAccordions,
+    scopingDataArray,
+    selectedQuestion,
+    handleAnswerChange,
+    handleAccordionToggle,
+    handleQuestionSelect
+  } = useScopeDocument();
 
   return (
     <div className={styles.container}>
       <div className={styles.sidebar}>
-        <Accordion
-          expanded={financeExpanded}
-          onChange={() => setFinanceExpanded(!financeExpanded)}
-          className={styles.accordion}
-        >
-          <AccordionSummary
-            expandIcon={<ExpandMoreIcon />}
-            className={styles.accordionSummary}
-          >
-            <Tooltip title={currentProject?.title ?? ""} arrow>
-              <Typography className={styles.sectionTitle}>
-                {currentProject?.title ?? ""}
-              </Typography>
-            </Tooltip>
-          </AccordionSummary>
-          <AccordionDetails className={styles.accordionDetails}>
-            <List className={styles.questionList}>
-              {currentProject?.questions?.map((question, index) => (
-                <ListItem
-                  key={question._id}
-                  className={`${styles.listItem} ${
-                    index === selectedQuestionIndex ? styles.activeItem : ""
-                  }`}
-                  onClick={() => handleQuestionSelect(index)}
-                >
-                  <Typography className={styles.questionNumber}>
-                    {index + 1}.
+        <div className={styles.accordionContainer}>
+          {scopingDataArray.map((scopingData, scopingIndex) => (
+            <Accordion
+              key={scopingIndex}
+              expanded={expandedAccordions[scopingIndex] || false}
+              onChange={() => handleAccordionToggle(scopingIndex)}
+              className={styles.accordion}
+              TransitionProps={{ unmountOnExit: true }}
+            >
+              <AccordionSummary
+                expandIcon={<ExpandMoreIcon />}
+                className={styles.accordionSummary}
+              >
+                <Tooltip title={scopingData?.title ?? `Scoping Data ${scopingIndex + 1}`} arrow>
+                  <Typography className={styles.sectionTitle}>
+                    {scopingData?.title ?? `Scoping Data ${scopingIndex + 1}`}
                   </Typography>
-                  <ListItemText
-                    primary={question.text}
-                    className={styles.questionText}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </AccordionDetails>
-        </Accordion>
+                </Tooltip>
+              </AccordionSummary>
+              <AccordionDetails className={styles.accordionDetails}>
+                <List className={styles.questionList}>
+                  {scopingData?.questions?.map((question, questionIndex) => (
+                    <ListItem
+                      key={question._id}
+                      className={`${styles.listItem} ${
+                        scopingIndex === selectedScopingIndex && questionIndex === selectedQuestionIndex 
+                          ? styles.activeItem 
+                          : ""
+                      }`}
+                      onClick={() => handleQuestionSelect(scopingIndex, questionIndex)}
+                    >
+                      <Typography className={styles.questionNumber}>
+                        {questionIndex + 1}.
+                      </Typography>
+                      <ListItemText
+                        primary={question.text}
+                        className={styles.questionText}
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+              </AccordionDetails>
+            </Accordion>
+          ))}
+        </div>
       </div>
 
       <div className={styles.mainContent}>

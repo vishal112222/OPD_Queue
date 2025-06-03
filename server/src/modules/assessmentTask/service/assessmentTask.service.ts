@@ -12,13 +12,15 @@ import { QuestionnaireService } from "src/modules/questionaire/services/question
 import { ProjectService } from "src/modules/project/service/project.service";
 import { AssessmentTaskDAO } from "../dao/assessmentTask.dao";
 import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
+import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
+import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 
 @Injectable()
 export class AssessmentTaskService extends BaseService {
   constructor(
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.AUDIT_DAO)
-    private readonly auditDao: AssessmentTaskDAO,
+    private readonly AssessmentTaskDAO: AssessmentTaskDAO,
     private readonly questionairService: QuestionnaireService,
     private readonly projectService: ProjectService
   ) {
@@ -26,21 +28,21 @@ export class AssessmentTaskService extends BaseService {
   }
 
   @Transactional()
-  async createAudit(auditData: AssessmentTaskDTO) {
+  async createAssesment(auditData: AssessmentTaskDTO) {
     const questionair = await this.questionairService.getQuestionnaireById(auditData.questionnaireId);
     if(questionair)
     {
       auditData.questionair = questionair;
     }
 
-    const response = await this.auditDao.create(auditData);
+    const response = await this.AssessmentTaskDAO.create(auditData);
     const  projectDetails = await this.projectService.getProjectById(auditData.projectId);
     const deviceObj = {
       deviceRefName: response.deviceRefName,
       deviceType:response.deviceType,
       questionnaireId: auditData.questionnaireId,
       department:response.department,
-      primaryAEStakeholderId: auditData.primaryAEStakeholder,
+      primaryAEStakeholderId: auditData.primaryAEStakeholderId,
       ipAddress: response.ipAddress,
       id: response.id
     }
@@ -54,48 +56,69 @@ export class AssessmentTaskService extends BaseService {
     }
   }
 
-  async allProject(options: QueryOptions): Promise<{
-    projects: AssessmentTaskDTO[];
-  }> {
-    const isPaginated = options.limit !== undefined || options.page !== undefined;
-  
-    const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
-    const page = options.page ?? 1;
-    const skip = options.skip ?? ((page - 1) * limit);
-  
-    const mergedOptions: QueryOptions = {
-      ...DEFAULT_QUERY_OPTIONS,
-      ...options,
-      limit: isPaginated ? limit : undefined,
-      skip: isPaginated ? skip : undefined,
-    };
-  
-    const [projects, totalCount] = await Promise.all([
-      this.auditDao.findAll(mergedOptions),
-      this.auditDao.count({
-        ...options,
-        limit: undefined,
-        skip: undefined,
-        page: undefined,
-      }),
-    ]);
-  
-    if (!isPaginated) {
-      return { projects };
-    }
-  
-    const totalPages = Math.ceil(totalCount / limit);
-  
-    return {
-      projects
-    };
-  }
-
-  async allAudit(id: string): Promise<AssessmentTaskDTO[]>
+  async allAssesment(id: string): Promise<AssessmentTaskDTO[]>
   {
     const filter = {
       projectId: id
     }
-    return await this.auditDao.find(filter)
+    return await this.AssessmentTaskDAO.find(filter)
   }
+
+  async allAssesmentbyAEStakeholder(projectId:string,primaryAEStakeholderId:string){
+    const filter = {
+      projectId,
+      primaryAEStakeholderId
+    }
+    return await this.AssessmentTaskDAO.find(filter)
+  }
+
+  async userResponse(updateDto: userResponseDto): Promise<AssessmentTaskDTO> {
+      const { questionId, choiceValue } = updateDto;
+      const project = await this.AssessmentTaskDAO.findOne({ 'questionnaire.questions._id': questionId });
+  
+      if (!project) {
+        throw new Error('Project not found');
+      }
+    
+      const currentScopingQSTRNR = (project.questionair || {}) as QuestionnaireDto;
+      const questions = currentScopingQSTRNR.questions || [];
+    
+     const updatedQuestions = questions.map(question => {
+    if (question._id === questionId) {
+      const isArray = Array.isArray(choiceValue);
+  
+      switch (question.type) {
+        case 'short_text':
+        case 'long_text':
+          return {
+            ...question,
+            userResponse: isArray ? choiceValue[0] : choiceValue, 
+          };
+  
+        case 'single_choice':
+          return {
+            ...question,
+            userResponse: isArray ? choiceValue[0] : choiceValue, 
+          };
+  
+        case 'multiple_choice':
+          return {
+            ...question,
+            userResponse: isArray ? choiceValue : [choiceValue], 
+          };
+  
+        default:
+          return question;
+      }
+    }
+    return question;
+  });
+  
+  return await this.AssessmentTaskDAO.update(project.id, {
+    questionair: {
+      ...currentScopingQSTRNR,
+      questions: updatedQuestions
+    }
+  });
+    }
 }

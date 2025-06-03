@@ -1,43 +1,52 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
-import { QueryOptions } from "src/core/database/query-options.interface";
 import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
 import { AssessmentTaskService } from "../service/assessmentTask.service";
+import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
 
-@Controller("audit-task") // This sets the base route for the controller
+@Controller("assesment-task") // This sets the base route for the controller
 export class AssessmentTaskController {
-  constructor(private readonly auditService: AssessmentTaskService) {}
+  constructor(private readonly assesmentService: AssessmentTaskService) {}
 
-  @Post("create-audit-task")
+  @Post("create-assesment-task")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createProject(@Body() auditDTO: AssessmentTaskDTO){
-    return await this.auditService.createAudit(auditDTO);
+  async createProject(@Body() assesmentDTO: AssessmentTaskDTO){
+    return await this.assesmentService.createAssesment(assesmentDTO);
   }
 
-  @Patch("updateaudit/:id")
+  @Patch("updateassesment/:id")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async updateProject(
     @Param("id") id: string, 
-    @Body() auditDTO: AssessmentTaskDTO
+    @Body() assesmentDTO: AssessmentTaskDTO
   ) {
-    //return await this.auditService.updateProject(id, auditDTO);
+    //return await this.assesmentService.updateProject(id, assesmentDTO);
   }
 
-  @Get("all-audit-task")
+  @Get("all-assesment-task/:projectid")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async allProject(
-    @Query() query: Partial<QueryOptions>
-  ) {
-    return await this.auditService.allProject(query);
-  }
-
-  @Get("all-audit-task/:projectid")
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async auditById(
+  async assesmentById(
     @Param("projectid") projectid: string,
   ) {
-    return await this.auditService.allAudit(projectid);
+    return await this.assesmentService.allAssesment(projectid);
+  }
+
+  @Get("assesment-task-AEStakeholder/:projectid/:primaryAEStakeholder")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async assesmentByAEStakeholderId(
+    @Param("projectid") projectid: string,
+    @Param("primaryAEStakeholder") AEStakeholder: string,
+  ) {
+    return await this.assesmentService.allAssesmentbyAEStakeholder(projectid,AEStakeholder);
+  }
+
+  @Patch("userresponse")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async updateChoiceSelection(
+    @Body() updateDto: userResponseDto
+  ): Promise<AssessmentTaskDTO> {
+    return await this.assesmentService.userResponse(updateDto);
   }
 
 }

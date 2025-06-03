@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useMediaQuery } from "@mui/material";
 import { storeUserResponse } from "../../api/project";
+import axios from "axios";
 
 const useDigitalAvatar = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -17,7 +18,8 @@ const useDigitalAvatar = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
  // Reference to the UserRecorder instance
  const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
-
+const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
+console.log("userLogin", userLogin);
   const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
   const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
   const questionnaireId = useSelector((state: RootState) => state.digitalAvatar.questionnaireId);
@@ -131,8 +133,11 @@ const useDigitalAvatar = () => {
        questionId: currentQuestion._id,
         choiceValue: chatGptResponse ? [chatGptResponse] : [],
       }
-      await storeUserResponse(axiosInstance,userRespnseToStore);
-  
+     if (userLogin) {
+        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
+      } else {
+        console.error("User login is undefined");
+      }
     }
     if(currentQuestion.type === 'short_text' || currentQuestion.type === 'long_text') {
   const userRespnseToStore = {
@@ -140,7 +145,11 @@ const useDigitalAvatar = () => {
     choiceValue: chatGptResponse ? [chatGptResponse] : [],
   };
 
-  await storeUserResponse(axiosInstance, userRespnseToStore);
+  if (userLogin) {
+        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
+      } else {
+        console.error("User login is undefined");
+      }
 }
 
   if (currentQuestion.type === 'multiple_choice') {
@@ -153,7 +162,11 @@ const useDigitalAvatar = () => {
     choiceValue,
   };
 
-  await storeUserResponse(axiosInstance, userRespnseToStore);
+ if (userLogin) {
+        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
+      } else {
+        console.error("User login is undefined");
+      }
 }
 
     const payload = {
@@ -198,29 +211,15 @@ const useDigitalAvatar = () => {
         audioRef.current = null;
       }
   
-      const elevenLabsAPIKey = "sk_bceaef33addb51e53b04586f53584ac81ac571209543c7fc"; 
-      // const voiceCharlie = "IKne3meq5aSn9XLyUdCD";
-      const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/{voiceCharlie}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "xi-api-key": elevenLabsAPIKey,
-        },
-        body: JSON.stringify({
-          text,
-          model_id: "eleven_multilingual_v2",
-          voice_settings: {
-            stability: 0.5,
-            similarity_boost: 0.8,
-          },
-        }),
+      const response = await axios.post(`http://13.126.133.4:8001/text-to-speech`, { text: text }, {
+        responseType: 'blob' // Specify that we expect a blob response
       });
       
-      if (!response.ok) {
+      if (response.status !== 200) {
         throw new Error("Failed to generate TTS audio");
       }
       
-      const audioBlob = await response.blob();
+      const audioBlob = response.data; // Axios automatically handles the blob conversion
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
       
@@ -230,7 +229,7 @@ const useDigitalAvatar = () => {
       });
       
       audioRef.current = audio;
-      audio.play();
+      await audio.play();
     } catch (error) {
       console.error("TTS error:", error);
     }
