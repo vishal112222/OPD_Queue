@@ -24,7 +24,7 @@ async function bootstrap() {
   app.enableCors({
     // origin: "http://localhost:5173", // Allow requests from React frontend
     // origin: "https://df37-13-126-133-4.ngrok-free.app",
-    origin: ['http://localhost:5173','https://df37-13-126-133-4.ngrok-free.app'];
+    origin: ['http://localhost:5173','https://df37-13-126-133-4.ngrok-free.app',];
     credentials: true, // Allow cookies (important for authentication)
     methods: ["GET", "POST", "PUT", "DELETE","PATCH"], // Allowed HTTP methods
     allowedHeaders: ["Content-Type", "Authorization"], // Allow necessary headers
