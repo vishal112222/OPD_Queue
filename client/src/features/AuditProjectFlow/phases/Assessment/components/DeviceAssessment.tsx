@@ -10,16 +10,16 @@ import {
   InputAdornment,
   FormControl,
   MenuItem,
+  Tooltip,
 } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
-import deviceConfig from "../configFiles/deviceConfig";
-import AssessmentTable from "./AssessmentTable";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
+import AssessmentTable from "./AssessmentTable";
 
 const DeviceAssessment = () => {
   const {
@@ -33,76 +33,21 @@ const DeviceAssessment = () => {
     setDrawerOpen,
     phaseType,
     setPhaseType,
+    aeIntial,
+    deviceDropDown,
+    fetchDeviceSideBar,
+    deviceSideBar
   } = useAssessment();
 
-  const data = [
-    {
-      DeviceType: "Firewall",
-      Questionnaire: "Firewall 00_Questionnaire",
-      Stakeholder: "AR Stakeholder - John Doe",
-      DeviceReference: [
-        {
-          DeviceName: "Perimeter Firewall",
-          AssessmentQuestion: "Question Description",
-          ClientResponse: "Client Response",
-          QuestionFinding: "In Place",
-          ResponseReason: "This will be the reason for client's response",
-        },
-        {
-          DeviceName: "Core Router",
-          AssessmentQuestion: "Router Assessment Question",
-          ClientResponse: "Router Client Response",
-          QuestionFinding: "In Place",
-          ResponseReason: "This will be the reason for router's response",
-        },
-      ],
-      Comments: [
-        {
-          Date: "12 Dec 2024",
-          Comment: "This is comment data",
-        },
-        {
-          Date: "14 Dec 2024",
-          Comment: "This is second comment's data",
-        },
-      ],
-    },
-    {
-      DeviceType: "Router",
-      Questionnaire: "Router 01_Questionnaire",
-      Stakeholder: "Network Stakeholder - Jane Smith",
-      DeviceReference: [
-        {
-          DeviceName: "Branch Router",
-          AssessmentQuestion: "Branch Router Assessment Question",
-          ClientResponse: "Branch Router Client Response",
-          QuestionFinding: "Not in Place",
-          ResponseReason: "Reason for Branch Router response",
-        },
-        {
-          DeviceName: "Data Center Router",
-          AssessmentQuestion: "Data Center Router Assessment Question",
-          ClientResponse: "Data Center Router Client Response",
-          QuestionFinding: "Not Applicable",
-          ResponseReason: "Reason for Data Center Router response",
-        },
-      ],
-      Comments: [
-        {
-          Date: "10 Jan 2025",
-          Comment: "Router-specific comment",
-        },
-        {
-          Date: "12 Jan 2025",
-          Comment: "Additional Router comment",
-        },
-      ],
-    },
-  ];
 
   const handleChange =
     (setter: (value: string) => void) => (event: SelectChangeEvent<string>) => {
+      const f1 = deviceDropDown
+      .find((item) => item.category === event.target.value);
       setter(event.target.value);
+      if(f1?.deviceRef[0]) {
+        setSelectedReq(f1?.deviceRef[0])
+      }
     };
   return (
     <Box className={styles.assessmentDeviceContainer}>
@@ -126,48 +71,52 @@ const DeviceAssessment = () => {
               height: "45px",
             }}
           >
-            <MenuItem value="Router">
-              <Typography>Router</Typography>
+          {deviceDropDown.map((dev) => (
+            <MenuItem key={dev.category} value={dev.category}>
+              <Tooltip title={dev.category}>
+                <Typography
+                  noWrap
+                  sx={{
+                    maxWidth: "200px", // adjust width to control truncation length
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {dev.category}
+                </Typography>
+              </Tooltip>
             </MenuItem>
-            <MenuItem value="Switches">
-              <Typography>Switches</Typography>
-            </MenuItem>
-            <MenuItem value="Database">
-              <Typography>Database</Typography>
-            </MenuItem>
-            <MenuItem value="Firewall">
-              <Typography>Firewall</Typography>
-            </MenuItem>
+          ))}
+
           </Select>
         </FormControl>
         {/* Sidebar */}
         <div className={styles.stakeholderSidebar}>
-          {deviceConfig
-            .find((req) => req.id === selectedReq)
-            ?.subReq?.map((subReq) => (
-              <Box key={subReq.id}>
+          {deviceSideBar.map((data) => (
+              <Box key={data.subReq}>
                 <ListItem
                   component="button"
-                  onClick={() => handleSubReqToggle(String(subReq.id))}
+                  onClick={() => handleSubReqToggle(String(data.subReq))}
                 >
-                  <Typography variant="body2">{subReq.title}</Typography>
+                  <Typography variant="body2">{data.subReq}</Typography>
 
-                  {openSubReq[subReq.id] ? <ExpandLess /> : <ExpandMore />}
+                  {openSubReq[data.subReq] ? <ExpandLess /> : <ExpandMore />}
                 </ListItem>
 
                 <Collapse
-                  in={openSubReq[subReq.id]}
+                  in={openSubReq[data.subReq]}
                   timeout="auto"
                   unmountOnExit
                 >
                   <List component="div" disablePadding>
-                    {subReq.controls.map((control) => (
+                    {data.controls.map((control) => (
                       <ListItem
                         component="button"
-                        key={control.id}
+                        key={control}
                         onClick={() => handleControlClick(control)}
                       >
-                        <Typography variant="body2">{control.title}</Typography>
+                        <Typography variant="body2">{control}</Typography>
                       </ListItem>
                     ))}
                   </List>
@@ -178,17 +127,19 @@ const DeviceAssessment = () => {
       </div>
       <div className={styles.controlDataContainer}>
         <div className={styles.controlHeaderContainer}>
-          {deviceConfig.map((req) => (
+        {deviceDropDown
+          .find((item) => item.category === phaseType)
+          ?.deviceRef.map((ref,index) => (
             <div
-              key={req.id}
+              key={index}
               className={`${styles.reqButton} ${
-                selectedReq === req.id ? styles.selected : ""
+                selectedReq === ref ? styles.selected : ""
               }`}
-              onClick={() => setSelectedReq(req.id)}
+              onClick={() => {setSelectedReq(ref);fetchDeviceSideBar(ref)}}
             >
-              {req.reqName}
+              {ref}
             </div>
-          ))}
+        ))}
         </div>
         <div
           className={`${styles.controlBodyContainer} ${
@@ -237,8 +188,9 @@ const DeviceAssessment = () => {
                   onClick={() => {}}
                 />
               </Box>
-
-              <AssessmentTable data={data} />
+              {aeIntial && (
+                <AssessmentTable data={Array.isArray(aeIntial) ? aeIntial : [aeIntial]} />
+              )}
             </Box>
             <Box className={styles.expandablePanelContainer}>
               <ExpandablePanel />

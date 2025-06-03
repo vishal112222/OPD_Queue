@@ -3,6 +3,7 @@ import { RootState, useAppSelector } from "../../../redux/store";
 import { useDispatch } from "react-redux";
 import { closeSnackbar, showSnackbar } from "../../../redux/phaseSlice";
 import { useNavigate } from "react-router-dom";
+import { setIsDetailsOpen } from "../../../redux/projectViewSlice";
 
 // You can still define the type here for convenience
 type SnackbarSeverity = "success" | "error" | "info" | "warning";
@@ -10,7 +11,7 @@ type SnackbarSeverity = "success" | "error" | "info" | "warning";
 const usePVHeader = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const [isDetailsVisible, setIsDetailsVisible] = useState(false);
+  const isDetailsVisible = useAppSelector((state:RootState)=> state.projectView.isDetailsOpen);
   const [showAEInternalAssesssorsModal, setShowAEInternalAssesssorsModal] =
     useState(false);
 
@@ -28,7 +29,7 @@ const usePVHeader = () => {
     (state: RootState) => state.projectView.selectedProject
   );
   const toggleDetails = () => {
-    setIsDetailsVisible(!isDetailsVisible);
+    dispatch(setIsDetailsOpen(!isDetailsVisible));
   };
 
   const snackbar = useAppSelector(

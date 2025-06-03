@@ -4,6 +4,8 @@ import { addResponse, chatgptResponse, evaluateQstnrThunk, removeResponse, setRe
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useMediaQuery } from "@mui/material";
+import { storeUserResponse } from "../../api/project";
+import axios from "axios";
 
 const useDigitalAvatar = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -16,7 +18,8 @@ const useDigitalAvatar = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
  // Reference to the UserRecorder instance
  const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
-
+const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
+console.log("userLogin", userLogin);
   const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
   const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
   const questionnaireId = useSelector((state: RootState) => state.digitalAvatar.questionnaireId);
@@ -24,7 +27,7 @@ const useDigitalAvatar = () => {
   
   // Effect to handle pending next question after responses are updated
   useEffect(() => {
-    if (pendingNextQuestion && currentIntent === "Good Response" && (currentResponses?.length ?? 0) > 0) {
+    if (pendingNextQuestion && currentIntent === "Good Response" ) {
       setTimeout(() => {
         fetchNextQuestion();
         setPendingNextQuestion(false);
@@ -65,7 +68,7 @@ const useDigitalAvatar = () => {
         const data = await classifyIntent(requestdata);
         const chatgptContent = data.response[1].content;
         const intent = data.response[0].intent;
-    
+    console.log("Intent:", intent);
         dispatch(chatgptResponse(chatgptContent));
 
         if (chatgptContent){
@@ -125,11 +128,52 @@ const useDigitalAvatar = () => {
   };
 
   const fetchNextQuestion = async () => {
+    if(currentQuestion.type === 'single_choice') {
+    const userRespnseToStore = {
+       questionId: currentQuestion._id,
+        choiceValue: chatGptResponse ? [chatGptResponse] : [],
+      }
+     if (userLogin) {
+        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
+      } else {
+        console.error("User login is undefined");
+      }
+    }
+    if(currentQuestion.type === 'short_text' || currentQuestion.type === 'long_text') {
+  const userRespnseToStore = {
+    questionId: currentQuestion._id,
+    choiceValue: chatGptResponse ? [chatGptResponse] : [],
+  };
+
+  if (userLogin) {
+        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
+      } else {
+        console.error("User login is undefined");
+      }
+}
+
+  if (currentQuestion.type === 'multiple_choice') {
+  const choiceValue = chatGptResponse
+    ? chatGptResponse.split(',').map(option => option.trim())
+    : [];
+
+  const userRespnseToStore = {
+    questionId: currentQuestion._id,
+    choiceValue,
+  };
+
+ if (userLogin) {
+        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
+      } else {
+        console.error("User login is undefined");
+      }
+}
+
     const payload = {
       questionnaireId,
       currentQuestionId: currentQuestion._id,
       responses: {
-        [currentQuestion._id]: currentResponses ?? [],
+        [currentQuestion._id]: (currentResponses && currentResponses?.length > 0) ? currentResponses : "",
       } as Record<string, string[]>,
     };
     dispatch(evaluateQstnrThunk({ payload, axiosInstance }));
@@ -167,29 +211,15 @@ const useDigitalAvatar = () => {
         audioRef.current = null;
       }
   
-      const elevenLabsAPIKey = "sk_bceaef33addb51e53b04586f53584ac81ac571209543c7fc"; 
-      // const voiceCharlie = "IKne3meq5aSn9XLyUdCD";
-      const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/{voiceCharlie}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "xi-api-key": elevenLabsAPIKey,
-        },
-        body: JSON.stringify({
-          text,
-          model_id: "eleven_multilingual_v2",
-          voice_settings: {
-            stability: 0.5,
-            similarity_boost: 0.8,
-          },
-        }),
+      const response = await axios.post(`http://127.0.0.1:800/text-to-speech`, { text: text }, {
+        responseType: 'blob' // Specify that we expect a blob response
       });
       
-      if (!response.ok) {
+      if (response.status !== 200) {
         throw new Error("Failed to generate TTS audio");
       }
       
-      const audioBlob = await response.blob();
+      const audioBlob = response.data; // Axios automatically handles the blob conversion
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
       
@@ -199,14 +229,14 @@ const useDigitalAvatar = () => {
       });
       
       audioRef.current = audio;
-      audio.play();
+      await audio.play();
     } catch (error) {
       console.error("TTS error:", error);
     }
   };
 
 
-   // Handle play/pause button click
+  // Handle play/pause button click
  const handlePlayPauseClick = () => {
   const newPlayingState = !isPlayingIcon;
   setIsPlayingIcon(newPlayingState);

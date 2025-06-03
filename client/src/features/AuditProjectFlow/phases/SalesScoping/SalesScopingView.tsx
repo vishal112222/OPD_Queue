@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import InsertCommentIcon from "@mui/icons-material/InsertComment";
 import EnhancedTable from "../../../../common/ui/EnhancedTable";
@@ -14,97 +14,128 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
-
-const columns = [
-  {
-    key: "title",
-    header: "Name (Scoping Questionnaire)",
-  },
-  {
-    key: "createDtTime",
-    header: "Date Published",
-    render: (_: number, row: scopingQSTRNR) =>
-      row.createDtTime?.split("T")[0] ?? "",
-  },
-  {
-    key: "lastUpdated",
-    header: "Last Updated",
-    render: (_: number, row: scopingQSTRNR) =>
-      row.createDtTime?.split("T")[0] ?? "",
-  },
-  { key: "createdBy", header: "Created By" },
-  {
-    key: "actions",
-    header: "Actions",
-    render: () => (
-      <>
-        <Tooltip title="Play">
-          <IconButton size="small">
-            <PlayArrowIcon />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="Comment">
-          <IconButton size="small">
-            <InsertCommentIcon />
-          </IconButton>
-        </Tooltip>
-      </>
-    ),
-  },
-];
+import useAxios from "../../../../api/useAxios";
+import { getUserById } from "../../../../api/user";
 
 const SalesScopingView: React.FC = () => {
-  const {
-    handleSend,
-  } = useSalesScoping(5);
+  const { handleSend } = useSalesScoping(5);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
+  const [userMap, setUserMap] = useState<Record<string, string>>({});
   const viewMode = useSelector(selectViewMode);
   const dispatch = useDispatch();
   const project = useSelector(
     (state: RootState) => state.projectView.selectedProject
   );
+  const axiosInstance = useAxios();
+
+  // Fetch user names for createdBy
+  useEffect(() => {
+    const fetchUsers = async () => {
+      const data = project?.scopingQSTRNRData || [];
+      const uniqueUserIds = Array.from(new Set(data.map((q) => q.createdBy)));
+
+      const userPromises = uniqueUserIds.map(async (id) => {
+        try {
+          const user = await getUserById(axiosInstance, id);
+          return { id, name: user.name || "Unknown" };
+        } catch {
+          return { id, name: "Unknown" };
+        }
+      });
+
+      const users = await Promise.all(userPromises);
+      const map: Record<string, string> = {};
+      users.forEach(({ id, name }) => {
+        if (id !== undefined) {
+          map[id] = name;
+        }
+      });
+      setUserMap(map);
+    };
+
+    fetchUsers();
+  }, [project?.scopingQSTRNRData, axiosInstance]);
+
+  const columns = [
+    {
+      key: "title",
+      header: "Name (Scoping Questionnaire)",
+    },
+    {
+      key: "createDtTime",
+      header: "Date Published",
+      render: (_: number, row: scopingQSTRNR) =>
+        row.createDtTime?.split("T")[0] ?? "",
+    },
+    {
+      key: "lastUpdated",
+      header: "Last Updated",
+      render: (_: number, row: scopingQSTRNR) =>
+        row.createDtTime?.split("T")[0] ?? "",
+    },
+    {
+      key: "createdBy",
+      header: "Created By",
+      render: (_: number, row: scopingQSTRNR) =>
+        row.createdBy ? userMap[row.createdBy] || "Loading..." : "Unknown",
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      render: () => (
+        <>
+          <Tooltip title="Play">
+            <IconButton size="small">
+              <PlayArrowIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Comment">
+            <IconButton size="small">
+              <InsertCommentIcon />
+            </IconButton>
+          </Tooltip>
+        </>
+      ),
+    },
+  ];
+
   return (
     <div style={{ marginTop: "1rem" }}>
       {viewMode === "VIEW" && (
         <div>
           <EnhancedTable
             columns={columns}
-            data={
-              project?.scopingQSTRNRData
-                ? [project.scopingQSTRNRData]
-                : []
-            }
+            data={project?.scopingQSTRNRData || []}
             showCheckbox={false}
             selectedRows={selectedRows}
             onRowSelect={setSelectedRows}
             idField="id"
           />
           <div
-            style={{ color: "#DB1F42", marginTop:'1rem', cursor:'pointer' }}
-            onClick={() => (
-              dispatch(setViewMode("ADD_EDIT")),
-              dispatch(setAddEditMode("ADD_EXISTING"))
-            )}
+            style={{
+              display: "flex",
+              gap: "1rem",
+              justifyContent: "space-between",
+              marginTop: "1rem",
+            }}
           >
-            + Add/Edit
-          </div>
-          <div style={{ position: "fixed", bottom: "4rem",}}>
+            <div
+              style={{ color: "#DB1F42", marginTop: "1rem", cursor: "pointer" }}
+              onClick={() => {
+                dispatch(setViewMode("ADD_EDIT"));
+                dispatch(setAddEditMode("ADD_EXISTING"));
+              }}
+            >
+              + Add/Edit
+            </div>
             <PrimaryButton onClick={handleSend} children="Send" />
           </div>
         </div>
       )}
       {viewMode === "ADD_EDIT" && (
-        <>
-          <div>
-            <SalesScopingAddEdit />
-          </div>
-          <div
-            style={{ color: "#DB1F42", cursor:'pointer'}}
-            onClick={() => dispatch(setViewMode("VIEW"))}
-          >
-            ← Go Back
-          </div>
-        </>
+        <div>
+          <SalesScopingAddEdit />
+        </div>
       )}
     </div>
   );

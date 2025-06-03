@@ -33,7 +33,6 @@ export class S3Controller {
   @Get("download-url")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getDownloadSignedUrl(@Query("fileName") fileName: string,@Query("projectId") projectId: string) {
-    console.log("Hello world")
   return  await this.s3Service.getSignedDownloadUrl(fileName,projectId);
 }
 

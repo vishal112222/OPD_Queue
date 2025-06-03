@@ -12,6 +12,7 @@ interface loginUserResponseDetails {
   roles: string[];
   tenantId: string;
   id : string;
+  name?:string;
 }
 
 interface MenuItem {
@@ -81,7 +82,7 @@ const loginSlice = createSlice({
         console.log(response)
         state.userMenu =response.data.authState.menuItem;
         state.user = response.data.authState.user;
-        state.username = response.data.authState.user.email;
+        state.username = response.data.authState.user.name;
         
       })
       .addCase(loginUser.rejected, (state,action) => {

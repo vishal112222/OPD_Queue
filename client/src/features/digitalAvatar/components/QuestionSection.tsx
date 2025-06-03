@@ -15,12 +15,12 @@ const QuestionSection = () => {
   const { currentQuestion, fetchNextQuestion, dispatch, speakQuestion } =
     useDigitalAvatar();
   
-  const selectedProject = useAppSelector((state: RootState) => state.projectView.selectedProject);
-
+  // const selectedProject = useAppSelector((state: RootState) => state.projectView.selectedProject);
+const selectedQSTNR = useAppSelector((state: RootState) => state.projectManagement.selectedQstnr);
   useEffect(() => {
     const fetchQuestion = async () => {
       try {
-        const questions = selectedProject?.scopingQSTRNRData?.questions;
+        const questions = selectedQSTNR?.questions;
 
         if (questions && questions.length > 0) {
           const question = questions[0]; 

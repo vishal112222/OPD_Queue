@@ -26,6 +26,9 @@ export class QuestionDto {
     @IsString()
     text!: string;
   
+    @IsString()
+    userResponse!: string;
+  
     @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ChoiceDto)

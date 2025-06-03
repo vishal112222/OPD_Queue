@@ -42,8 +42,8 @@ export class Project extends TenantBaseModel {
     @Prop({required: true})
     public status: string;
 
-    @Prop({type:Object })
-    public scopingQSTRNR?: Object;
+    @Prop({type:Array })
+    public scopingQSTRNR?: Object[];
 
     @Prop()
     public fileName?: string;
@@ -69,6 +69,12 @@ export class Project extends TenantBaseModel {
     @Prop()
     clientEmailAddress?: string;
 
+    @Prop()
+    createdByEmail?: string;
+
+    @Prop()
+    createdByName?: string;
+
     @Prop({type:Array })
     public device?: device[];
 
@@ -83,6 +89,7 @@ export class Project extends TenantBaseModel {
 
     @Prop({type:Array})
     public cdeDocs?: cdeDocument[]
+
 
 }
 

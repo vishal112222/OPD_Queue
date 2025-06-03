@@ -151,8 +151,6 @@ export class PreferenceService extends BaseService {
     //   if(eventMetadata.defaultChannels){
     //     const defaultChannels = eventMetadata.defaultChannels.filter((val): val is NotificationChannel => val in NotificationChannel).map(val => NotificationChannel[val as keyof typeof NotificationChannel]);
     // }
-      
-    console.log("userId", userId, "tenantId", tenantId, "type", type);
     return this.preferenceDAO.create({
       userId,
       tenantId,
@@ -178,7 +176,8 @@ export class PreferenceService extends BaseService {
       [NotificationType.TASK_COMPLETED]: 'TaskCompleted',
       [NotificationType.COMMENT_ADDED]: 'CommentAdded',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SystemAnnouncement',
-      [NotificationType.AEPOC_CREATED]: 'AEPOCCreated'
+      [NotificationType.CreateProject]: 'CreateProject',
+      [NotificationType.AEPOCCreated]: 'AEPOCCreated'
     };
     
     return mapping[type] || '';
@@ -196,7 +195,8 @@ export class PreferenceService extends BaseService {
       [NotificationType.TASK_COMPLETED]: 'TASK',
       [NotificationType.COMMENT_ADDED]: 'COMMENT',
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
-      [NotificationType.AEPOC_CREATED]: 'SYSTEM'
+      [NotificationType.CreateProject]: 'CreateProject',
+      [NotificationType.AEPOCCreated]: 'SYSTEM'
     };
     
     return types.reduce((result, type) => {

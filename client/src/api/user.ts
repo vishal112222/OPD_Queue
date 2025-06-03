@@ -77,3 +77,15 @@ export const deleteUsers = async (axiosInstance: AxiosInstance, userId: string) 
         throw error;
     }
 };
+
+
+export const getUserById = async (axiosInstance: AxiosInstance, userId: string | undefined) => {
+    try {
+        const response = await axiosInstance.get(`/api/users/by-id/${userId}`, 
+            { withCredentials: true }); 
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching user:', error);
+        throw error;
+    }
+}

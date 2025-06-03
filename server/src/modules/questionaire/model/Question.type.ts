@@ -20,6 +20,9 @@ export class Question {
 
   @Prop({ type: String, required: true })
   text: string;
+  
+  @Prop({ type: String })
+  userResponse: string;
 
   @Prop({ type: [{ value: { type: String, required: true } }], default: [] })
   choices: Array<{ value: string }>;

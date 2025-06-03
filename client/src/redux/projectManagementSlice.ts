@@ -44,6 +44,7 @@ export interface scopingQSTRNR{
     description?:string;
     default?:boolean;
     createDtTime?:string;
+    createdBy?:string;
     updateDtTime?:string;
     complianceType?:string;
     status?:string;
@@ -55,10 +56,12 @@ export interface device {
     deviceType?:string;
     questionnaireId?:string;
     department?:string;
-    primaryAEStakeholder?:string;
+    primaryAEStakeholderId?:string;
     ipAddress?:string;
     selectedDeviceVersion?:number;
     projectId?: string;
+    questionair?: scopingQSTRNR;
+    createDtTime?:string;
 }
 
 export interface Project {
@@ -72,12 +75,14 @@ export interface Project {
     tenantId?: string;
     auditEntity?: auditEntity;
     client?:string;
-    scopingQSTRNRData?:scopingQSTRNR;
+    scopingQSTRNRData?:scopingQSTRNR[];
     device?:device[];
     __v?:number;
     AEStakeholders?:User[];
     assignedTo?:assignedEntity[];
     createDtTime?:string;
+    createdByName?:string;
+    createdByEmail?:string;
     aeInternalAssessors?:aeInternalAssessor[];
     cdeDocs?: cdeDocument[];
 }
@@ -107,6 +112,8 @@ interface ProjectFilter {
     error: string | null;
     deleteStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
     deleteError: string | null;
+    selectedQstnr?: scopingQSTRNR | null;
+    
 }
 
 const initialState: ProjectFilter = {
@@ -125,6 +132,7 @@ const initialState: ProjectFilter = {
     editingProject: null,
     loading: false,
     error: null,
+    selectedQstnr: null,
     deleteStatus: 'idle',
     deleteError: null
 };
@@ -174,10 +182,17 @@ export const deleteProjectThunk = createAsyncThunk<
                 ...response, 
                 projectId // Include the projectId in the response for the reducer
             };
-        } catch (error: any) {
+        } catch (error) {
             // Handle specific error messages from the backend
-            if (error.response && error.response.data && error.response.data.message) {
-                return rejectWithValue(error.response.data.message);
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "response" in error &&
+                (error as { response?: { data?: { message?: string } } }).response?.data?.message
+            ) {
+                return rejectWithValue(
+                    (error as { response: { data: { message: string } } }).response.data.message
+                );
             }
             
             // Generic error handling
@@ -199,6 +214,12 @@ const projectManagementSlice = createSlice({
         setSearchFilter: (state, action: PayloadAction<string>) => {
             state.search = action.payload;
             state.currentPage = 1;
+        },
+        setSelectedQSTNR: (state, action: PayloadAction<scopingQSTRNR | null>) => {
+            state.selectedQstnr = action.payload;
+        },
+        clearSelectedQSTNR: (state) => {
+            state.selectedQstnr = null;
         },
         setProjectStatusFilter: (state, action: PayloadAction<string>) => {
             state.projectStatus = action.payload;
@@ -369,6 +390,8 @@ export const {
     addProject,
     editProject,
     deleteProject,
+    setSelectedQSTNR,
+    clearSelectedQSTNR,
     resetDeleteStatus
 } = projectManagementSlice.actions;
 

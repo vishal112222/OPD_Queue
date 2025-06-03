@@ -16,7 +16,6 @@ export class ClientController {
   @Post("createclient")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async createClient(@Body() clientDTO: ClientDTO): Promise<{message: string,client: ClientDTO}> {
-    console.log("clientDTO",clientDTO)
     return await this.clientService.createClient(clientDTO);
       
   }

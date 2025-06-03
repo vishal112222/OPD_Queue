@@ -321,7 +321,6 @@ export class OutboxQueueService implements OnModuleInit {
 
         // Find pending messages
         const messages = await this.outboxMessageDAO.findPendingMessages(50);
-        console.log("mesages checked",messages)
         if (messages.length === 0) {
           return 0;
         }
@@ -339,7 +338,6 @@ export class OutboxQueueService implements OnModuleInit {
             ) {
               // Domain event with processors
               const queuedForMessage = await this.processDomainEvent(message);
-              console.log("Entered herere check the flow")
               queuedCount += queuedForMessage;
             } else {
               // Regular outbox message (original logic)

@@ -16,6 +16,10 @@ import ProjectManagement from "../projectManagement/ProjectManagement";
 import CreateNewProject from "../projectManagement/components/CreateNewProject";
 import DigitalAvatar from "../digitalAvatar/digitalAvatar";
 import AEInternalAssessorsList from "../AuditProjectFlow/components/AEInternalAssessorsList";
+import ProjectListForAEPoc from "../ProjectListForAEPoc/ProjectListForAEPoc";
+import AEPocQstnr from "../ProjectListForAEPoc/components/AEPocQstnr";
+import ProjectListForAssessor from "../ProjectLIstForAssessor/ProjectListForAssessor";
+import AssessorQstnr from "../ProjectLIstForAssessor/components/AssessorQstnr";
 
 const LandingPage: React.FC = () => {
   return (
@@ -39,7 +43,10 @@ const LandingPage: React.FC = () => {
               <Route path="/dashboard" element={<Dashboard/>}/>
               <Route path="/createNewProject" element={<CreateNewProject/>} />
               <Route path="/digital-avatar" element={<DigitalAvatar/>} />
-              
+              <Route path="/project-aepoc" element={<ProjectListForAEPoc/>} />
+              <Route path= "/aepoc-qstnr" element={<AEPocQstnr/>} />
+              <Route path= "/assessor-qstnr" element={<AssessorQstnr/>} />
+              <Route path="/project-assessor" element={<ProjectListForAssessor />} />
           </Routes>
         </div>
       </div>

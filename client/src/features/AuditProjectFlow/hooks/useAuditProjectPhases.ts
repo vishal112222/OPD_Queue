@@ -17,11 +17,11 @@ const getStatusColor = (phase: { id: number; status: string }) => {
     ...phases.filter((p) => p.status === "Completed").map((p) => p.id),
   );
 
-  if (phase.status === "Completed") return "#22c55e";
-  if (phase.status === "Initiated") return "#fbbf24";
-  if (phase.id > lastCompletedPhase) return "#6b7280";
+  if (phase.status === "Completed") return "#AFAFAF";
+  if (phase.status === "Initiated") return "#AFAFAF";
+  if (phase.id > lastCompletedPhase) return "#AFAFAF";
 
-  return "#6b7280";
+  return "#AFAFAF";
 };
 
 const usePhaseBreadcrumbs = () => {

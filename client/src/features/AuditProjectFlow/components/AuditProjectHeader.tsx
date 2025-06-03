@@ -7,6 +7,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import AuditProjectPhases from "./AuditProjectPhases";
 import AddNewAEInternalAssesssors from "./AddNewAEInternalAssesssors";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
+import store from "../../../redux/store";
 
 const AuditProjectHeader: React.FC = () => {
   const {
@@ -59,7 +60,7 @@ const AuditProjectHeader: React.FC = () => {
         />
       )}
       </div>
-      {isDetailsVisible && <AuditProjectPhases />}
+      {store.getState().projectView.isDetailsOpen && <AuditProjectPhases />}
 
       <FeedbackSnackbar
               open={snackbar.open}

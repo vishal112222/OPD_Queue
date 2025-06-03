@@ -2,28 +2,30 @@ import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { TenantDAO } from "src/core/dao/base-tenant.dao";
-import { Audit } from "../model/audit.model";
-import { AuditDTO } from "../dtos/audit.dto";
-import { IAuditDAO } from "./audit-dao.interface";
+import { IAssessmentTaskDAO } from "./assessmentTask-dao.interface";
+import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
+import { AssessmentTask } from "../model/assessmentTask.model";
 
 @Injectable()
-export class AuditDAO extends TenantDAO<Audit, AuditDTO> implements IAuditDAO {
+export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskDTO> implements IAssessmentTaskDAO {
   constructor(
-    @InjectModel(Audit.name) private readonly AuditModel: Model<Audit>
+    @InjectModel(AssessmentTask.name) private readonly AuditModel: Model<AssessmentTask>
   ) {
-    super(AuditModel, AuditDTO);
+    super(AuditModel, AssessmentTaskDTO);
   }
 
-  protected modelToDTO(model: Audit | null): AuditDTO | null {
+  protected modelToDTO(model: AssessmentTask | null): AssessmentTaskDTO | null {
     if (!model) return null;
   
-    const auditDTO = new AuditDTO();
+    const auditDTO = new AssessmentTaskDTO();
     auditDTO.department = model.department;
     auditDTO.deviceRefName = model.deviceRefName;
     auditDTO.deviceType = model.deviceType;
     auditDTO.id = model._id.toString();
     auditDTO.ipAddress = model.ipAddress
     auditDTO.createdBy = model.createdBy;
+    auditDTO.createDtTime = model.createDtTime;
+    auditDTO.primaryAEStakeholderId = model.primaryAEStakeholderId;
     auditDTO.primaryAEStakeholder = model.primaryAEStakeholder;
     auditDTO.questionair = model.questionnaire;
     auditDTO.__v = model.__v;
@@ -31,22 +33,27 @@ export class AuditDAO extends TenantDAO<Audit, AuditDTO> implements IAuditDAO {
     return auditDTO;
   }
   
-  protected modelToDTOArray(models: Audit[]): AuditDTO[] {
+  protected modelToDTOArray(models: AssessmentTask[]): AssessmentTaskDTO[] {
     return models.map(model => this.modelToDTO(model)!);
   }
   
-  protected dtoToModel(dto: Partial<AuditDTO>): Partial<Audit> {
+  protected dtoToModel(dto: Partial<AssessmentTaskDTO>): Partial<AssessmentTask> {
     if (!dto) return {};
   
-    const auditModel: Partial<Audit> = {};
+    const auditModel: Partial<AssessmentTask> = {};
   
     if (dto.department !== undefined) auditModel.department = dto.department;
     if (dto.deviceRefName !== undefined) auditModel.deviceRefName = dto.deviceRefName;
     if (dto.deviceType !== undefined) auditModel.deviceType = dto.deviceType;
     if (dto.questionair !== undefined) auditModel.questionnaire = dto.questionair;
+   
+    if (dto.primaryAEStakeholderId !== undefined) {
+      auditModel.primaryAEStakeholderId = dto.primaryAEStakeholderId;
+    }
     if (dto.primaryAEStakeholder !== undefined) {
       auditModel.primaryAEStakeholder = dto.primaryAEStakeholder;
     }
+    if(dto.createDtTime !== undefined) auditModel.createDtTime = dto.createDtTime;
     if (dto.ipAddress !== undefined) auditModel.ipAddress = dto.ipAddress;
     if (dto.projectId !== undefined) auditModel.projectId = dto.projectId;
     return auditModel;

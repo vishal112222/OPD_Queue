@@ -21,6 +21,7 @@ import { CreateUserEvent } from "src/core/domain-events/createuser-events";
 import { ProjectDAO } from "src/modules/project/dao/Project.dao";
 
 
+
 @Injectable()
 export class UserService extends BaseService implements UserServiceInterface {
   constructor(
@@ -143,56 +144,76 @@ export class UserService extends BaseService implements UserServiceInterface {
     }
     
   }
+  
 
-  async allUser(
-    filter: Record<string, any>,
-    options: QueryOptions
-  ): Promise<{
-    users: UserDTO[];
-    currentPage?: number;
-    totalPages?: number;
-    totalCount?: number;
-  }> {
-    const isPaginated = options?.limit !== undefined || options?.page !== undefined;
-    const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
-    const page = options?.page ?? 1;
-    const skip = options?.skip ?? ((page - 1) * limit);
+private hasRole(user: any, roleName: string): boolean {
+  if (!user || !user.roles) return false;
+  return user.roles.includes(roleName);
+}
+
+async allUser(
+  filter: Record<string, any>,
+  options: QueryOptions,
+  currentUser?: any // Add currentUser parameter
+): Promise<{
+  users: UserDTO[];
+  currentPage?: number;
+  totalPages?: number;
+  totalCount?: number;
+}> {
+  const isPaginated = options?.limit !== undefined || options?.page !== undefined;
+  const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+  const page = options?.page ?? 1;
+  const skip = options?.skip ?? ((page - 1) * limit);
+  const mergedOptions: QueryOptions = {
+    ...DEFAULT_QUERY_OPTIONS,
+    ...options,
+    skip,
+    limit,
+  };
   
-    const mergedOptions: QueryOptions = {
-      ...DEFAULT_QUERY_OPTIONS,
-      ...options,
-      skip,
-      limit,
-    };
-  
-    const [users, totalCount] = await Promise.all([
-      this.userDAO.find(filter, mergedOptions),
-      this.userDAO.count(filter),
+  let enhancedFilter = { ...filter };
+if (currentUser && !this.hasRole(currentUser, UserRole.SuperAdmin)) {
+    // Get role IDs for both superadmin and admin roles
+    const restrictedRoles = await this.roleService.findRoleByName([
+      UserRole.SuperAdmin, 
+      UserRole.Admin
     ]);
-  
-    for (const user of users) {
-      if (user.roles && user.roles.length > 0) {
-        const roleNames = await this.roleService.findRoleNameById(user.roles);
-        user.roles = roleNames.map((role) => role.name);
-      }
-    }
-  
-    if (users.length > 0) {
-      await this.bgProcess(users[0].id, users[0].tenantId);
-    }
-  
-    if (!isPaginated) {
-      return { users };
-    }
-  
-    return {
-      users,
-      currentPage: page,
-      totalPages: Math.ceil(totalCount / limit),
-      totalCount,
+    
+    const restrictedRoleIds = restrictedRoles.map(role => role.id);
+    enhancedFilter = {
+      ...enhancedFilter,
+      roles: { $nin: restrictedRoleIds }
     };
   }
-  
+
+  const [users, totalCount] = await Promise.all([
+    this.userDAO.find(enhancedFilter, mergedOptions),
+    this.userDAO.count(enhancedFilter),
+  ]);
+
+  for (const user of users) {
+    if (user.roles && user.roles.length > 0) {
+      const roleNames = await this.roleService.findRoleNameById(user.roles);
+      user.roles = roleNames.map((role) => role.name);
+    }
+  }
+
+  if (users.length > 0) {
+    await this.bgProcess(users[0].id, users[0].tenantId);
+  }
+
+  if (!isPaginated) {
+    return { users };
+  }
+
+  return {
+    users,
+    currentPage: page,
+    totalPages: Math.ceil(totalCount / limit),
+    totalCount,
+  };
+}
 
   async lookUp(): Promise<LookupResponseDto>
   {

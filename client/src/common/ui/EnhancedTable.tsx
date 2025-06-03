@@ -189,6 +189,15 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
                   icon={<RadioButtonUncheckedIcon />}
                   checkedIcon={<CheckCircleIcon />}
                   indeterminateIcon={<RemoveCircleOutlineIcon />}
+                  sx={{
+                    color: "#DB1F42",
+                    "&.Mui-checked": {
+                      color: "#DB1F42",
+                    },
+                    "&.MuiCheckbox-indeterminate": {
+                      color: "#DB1F42",
+                    },
+                  }}
                 />
               </StyledTableHeaderCell>
             )}
@@ -207,7 +216,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
               onClick={() => {
                 const path = getRowLink?.(row);
                 if (path) {
-                  navigate(path); 
+                  navigate(path);
                   return;
                 }
                 onRowClick?.(row);
@@ -230,6 +239,15 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
                     icon={<RadioButtonUncheckedIcon />}
                     checkedIcon={<CheckCircleIcon />}
                     indeterminateIcon={<RemoveCircleOutlineIcon />}
+                    sx={{
+                      color: "#DB1F42",
+                      "&.Mui-checked": {
+                        color: "#DB1F42",
+                      },
+                      "&.MuiCheckbox-indeterminate": {
+                        color: "#DB1F42",
+                      },
+                    }}
                   />
                 </StyledTableCell>
               )}
