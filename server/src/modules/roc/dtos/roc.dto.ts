@@ -1,10 +1,41 @@
 import {
   IsString,
   IsNotEmpty,
-  IsOptional,
-  IsArray,
+  IsEnum,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { BaseDTO } from 'src/core/dto/base-dto';
+import { ControlAssessmentFinding, CustomizedEnum, ModeEnum } from '../model/Roc.model';
+
+export class ValidationMethodDTO {
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsEnum(CustomizedEnum)
+  customized: typeof CustomizedEnum[number];
+
+  @IsString()
+  @IsNotEmpty()
+  customised_approach: string;
+
+  @IsEnum(CustomizedEnum)
+  define: typeof CustomizedEnum[number];
+
+  @IsString()
+  @IsNotEmpty()
+  define_approach: string;
+}
+
+export class ModeOfAssessmentDTO {
+  @IsEnum(ModeEnum)
+  mode: typeof ModeEnum[number];
+
+  @IsString()
+  @IsNotEmpty()
+  compensation: string;
+}
 
 export class RocDTO extends BaseDTO {
   @IsString()
@@ -25,9 +56,20 @@ export class RocDTO extends BaseDTO {
 
   @IsString()
   @IsNotEmpty()
-  stakeholder: string;
+  primaryAEStakeholder: string;
+
+  @IsEnum(ControlAssessmentFinding)
+  controlAssessmentFinding: ControlAssessmentFinding;
 
   @IsString()
   @IsNotEmpty()
-  primaryAEStakeholder: string;
+  detailed_finding: string;
+
+  @ValidateNested()
+  @Type(() => ValidationMethodDTO)
+  validationMethod: ValidationMethodDTO;
+
+  @ValidateNested()
+  @Type(() => ModeOfAssessmentDTO)
+  modeOfAssessment: ModeOfAssessmentDTO;
 }
