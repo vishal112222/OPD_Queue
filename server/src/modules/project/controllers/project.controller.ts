@@ -39,6 +39,7 @@ export class ProjectController {
   async deleteProject(
     @Param("id") id: string
   ): Promise<{ message: string }> {
+    // return {message: "hello"};
     return await this.projectService.deleteProject(id);
   }
 

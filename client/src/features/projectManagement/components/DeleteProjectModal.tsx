@@ -3,19 +3,21 @@ import { useEffect, useState } from 'react';
 import styles from './DeleteProjectModal.module.css';
 import CloseIcon from '@mui/icons-material/Close';
 import PrimaryButton from '../../../common/ui/PrimaryButton';
-import axios from 'axios';
 import { useAppDispatch, useAppSelector } from '../../../redux/store';
-import {deleteProjectThunk, resetDeleteStatus, selectDeleteStatus } from '../../../redux/projectManagementSlice';
+import {deleteProjectThunk, fetchProjects, resetDeleteStatus, selectDeleteStatus, selectPaginationState } from '../../../redux/projectManagementSlice';
+import useAxios from '../../../api/useAxios';
+import { useSelector } from 'react-redux';
 
 interface DeleteProjectModalProps {
     open: boolean;
     onClose: () => void;
     projectId: string;
     onDelete?: (projectId: string) => void;
+    showSnackbar?: (msg: string, severity?: 'success' | 'error') => void;
 }
 
-const DeleteProjectModal = ({ open, onClose, projectId, onDelete }: DeleteProjectModalProps) => {
-    const dispatch = useAppDispatch();
+const DeleteProjectModal = ({ open, onClose, projectId, onDelete, showSnackbar }: DeleteProjectModalProps) => {
+     const dispatch = useAppDispatch();
     const { status, error } = useAppSelector(selectDeleteStatus);
     const [showError, setShowError] = useState(false);
 
@@ -38,18 +40,26 @@ const DeleteProjectModal = ({ open, onClose, projectId, onDelete }: DeleteProjec
         }
     }, [status, open, onClose, onDelete, projectId]);
 
-    const handleDelete = async () => {
+    const axiosInstance = useAxios();
+    const { currentPage, rowsPerPage } = useSelector(selectPaginationState);
+
+       const handleDelete = async () => {
         if (projectId) {
             try {
-                const axiosInstance = axios.create();
-                await dispatch(deleteProjectThunk({ axiosInstance, projectId }));
-                // Error handling is managed through the status effect above
-                if (status === 'failed') {
+                const resultAction = await dispatch(deleteProjectThunk({ axiosInstance, projectId }));
+                console.log(resultAction.payload);
+                if (deleteProjectThunk.fulfilled.match(resultAction)) {
+                    dispatch(fetchProjects({ axiosInstance, page: currentPage, limit: rowsPerPage }));
+                    if (showSnackbar) showSnackbar('Project deleted successfully', 'success');
+                } else if (deleteProjectThunk.rejected.match(resultAction)) {
                     setShowError(true);
+                    if (showSnackbar) showSnackbar(String(resultAction.payload), 'error');
+                    onClose();
                 }
             } catch (err) {
                 console.error('Failed to delete project:', err);
                 setShowError(true);
+                if (showSnackbar) showSnackbar('Failed to delete project', 'error');
             }
         }
     };

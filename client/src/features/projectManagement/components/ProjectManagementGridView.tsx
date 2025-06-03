@@ -21,8 +21,9 @@ import { Edit, Delete, AccountBalance, MoreHoriz } from "@mui/icons-material";
 import styles from "./ProjectManagementGridView.module.css";
 import useProjectManagementTable from "../hooks/useProjectManagementTable";
 import { Project } from "../../../redux/projectManagementSlice";
-const ProjectManagementGridView = () => {
-  const {
+import { AlertColor } from '@mui/material/Alert';
+const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity?: AlertColor) => void }> = ({ showSnackbar }) => {
+   const {
     isDeleteModalOpen,
     projects,
     currentPage,
@@ -147,6 +148,7 @@ const ProjectManagementGridView = () => {
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
         projectId={selectedProjectId}
+        showSnackbar={showSnackbar}
         onDelete={() => {
           if (selectedProjectId) {
             dispatch(deleteProject(selectedProjectId));
