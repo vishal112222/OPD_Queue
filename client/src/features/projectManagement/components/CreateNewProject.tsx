@@ -56,19 +56,26 @@ const CreateNewProject: React.FC = () => {
       setShowDraftModal(true);
       setNextLocation(() => tx.retry);
     } else {
-      // Allow navigation if submitting
+      
       tx.retry();
     }
   }, formType === "add");
 
-  const handleModalClose = () => {
-    setShowDraftModal(false);
-    dispatch(resetDraftStatus());
-    if (nextLocation) {
-      nextLocation();
-      setNextLocation(null);
-    }
-  };
+const handleModalClose = () => {
+  setShowDraftModal(false);
+  dispatch(resetDraftStatus());
+  setNextLocation(null); 
+};
+
+const handleModalOk = () => {
+  setShowDraftModal(false);
+  dispatch(resetDraftStatus());
+  if (nextLocation) {
+    nextLocation(); 
+    setNextLocation(null);
+  }
+};
+
   const draftStatus = useAppSelector(
     (state: RootState) => state.projectManagement.draftStatus
   );
@@ -144,10 +151,11 @@ const CreateNewProject: React.FC = () => {
         {error && <Typography color="error">{error}</Typography>}
       </div>
       <DraftWarningModal
-        open={showDraftModal}
-        onClose={handleModalClose}
-        message={getDraftMessage()}
-      />
+  open={showDraftModal}
+  onClose={handleModalClose} 
+  onOk={handleModalOk}       
+  message={getDraftMessage()}
+/>
     </div>
   );
 };
