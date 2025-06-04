@@ -20,9 +20,7 @@ const useAxios = (): AxiosInstance => {
     const axiosInstance: AxiosInstance = useMemo(() => {
         const instance = axios.create({
             baseURL: API_BASE_URL,
-            headers: { 'Content-Type': 'application/json',
-                        'ngrok-skip-browser-warning': 'true',
-                     },
+            headers: { 'Content-Type': 'application/json',},
         });
 
         instance.interceptors.response.use(
