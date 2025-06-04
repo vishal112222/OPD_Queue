@@ -44,6 +44,7 @@ const ScopingQuestionnaire: React.FC<ProjectDetailsProps> = ({ formData, handleC
   return (
     <div className={styles.teamDetails}>
       <SelectDropdown
+      isMultiple={true}
         options={options}
         value={formData.scopingQSTRNR}
         title="Scoping Questionnaire"

@@ -5,7 +5,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import EnhancedTable from "../../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../../common/ui/Pagination";
-import { Tooltip, IconButton } from "@mui/material";
+import { Tooltip, IconButton, Snackbar, Alert } from "@mui/material";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { RootState } from "../../../../../redux/store";
 import { useDeviceIdentification } from "../useDeviceIdentificationView";
@@ -27,6 +27,9 @@ const Device: React.FC = () => {
     filteredDevices,
     deviceOptions,
     filteredCategory,
+    handleSendClick,
+    snackbar,
+    setSnackbar,
   } = useDeviceIdentification();
 
   const pageSize = 4;
@@ -43,7 +46,7 @@ const Device: React.FC = () => {
       header: (
         <div className={styles.inlineDropdown}>
           <SelectDropdown
-            options={deviceOptions}
+            options={[{ label: "All", value: "All" }, ...deviceOptions]}
             title="Device Category"
             value={filteredCategory}
             onChange={(e) => handleCategoryChange(e.target.value)}
@@ -53,20 +56,39 @@ const Device: React.FC = () => {
       ),
     },
     { key: "deviceRefName", header: "Device Reference Name" },
-    {
-      key: "primaryAEStakeholderId",
-      header: "Client Stakeholder Name",
-      render: (stakeholders: string = "N/A") => {
-        return (
-          <div className={styles.stakeholders}>
-            { (
-              <span className={styles.stakeholder}>{stakeholders}</span>
-            )}
-            <PersonAddIcon className={styles.plusIcon} />
-          </div>
-        );
-      }
-    },
+   {
+  key: "primaryAEStakeholderId",
+  header: "Client Stakeholder Name",
+  render: (stakeholders: string | null | undefined = "N/A") => {
+    const getInitials = (name: string) => {
+      const parts = name.trim().split(" ");
+      console.log("parts", parts);
+      return parts.length > 1
+        ? parts[0][0].toUpperCase() + parts[1][0].toUpperCase()
+        : parts[0][0].toUpperCase();
+    };
+
+    const stakeholderList =
+      typeof stakeholders === "string" && stakeholders.trim() !== ""
+        ? stakeholders.split(",").map((s) => s.trim())
+        : [];
+
+    return (
+      <div className={styles.stakeholders}>
+        {stakeholderList.length > 0 ? (
+          stakeholderList.map((name, index) => (
+            <span key={index} className={styles.stakeholder}>
+              {getInitials(name)}
+            </span>
+          ))
+        ) : (
+          <span className={styles.stakeholder}>N/A</span>
+        )}
+        <PersonAddIcon className={styles.plusIcon} />
+      </div>
+    );
+  },
+},
     {
       key: "updateDtTime",
       header: "Date Published",
@@ -136,6 +158,28 @@ const Device: React.FC = () => {
           </div>
         </div>
       )}
+
+      <PrimaryButton
+        children="Send"
+        onClick={() => {
+          handleSendClick()
+        }}
+        className={styles.addDeviceButton}
+      />
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+            >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };

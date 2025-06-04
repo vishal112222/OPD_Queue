@@ -1,16 +1,16 @@
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import * as nodemailer from "nodemailer";
-
+import { ConfigService } from "@nestjs/config";
 @Injectable()
 export class EmailService  {
   private transporter: { sendMail: (arg0: { from: string; to: string; subject: string; text: string; }) => any; };
 
-  constructor() {
+  constructor(private readonly configService: ConfigService,) {
     this.transporter = nodemailer.createTransport({
-      service: "gmail", // Use your email provider
+      service: this.configService.get<string>("EMAIL_TYPE"), // Use your email provider "gmail"
       auth: {
-        user: "kartik.bhargava@bigsteptech.com", // Your email address
-        pass: "hgkg rmww ddnt nbjc", // Your email password
+        user: this.configService.get<string>("EMAIL_USER"), // Your email address  "kartik.bhargava@bigsteptech.com"
+        pass: this.configService.get<string>("EMAIL_PASS"), // Your email password  "hgkg rmww ddnt nbjc"
       },
     });
   }
@@ -61,7 +61,6 @@ export class EmailService  {
     body: Record<string, any>,
     options: Record<string, any>
   ): Promise<{ success: boolean; message: string }> {
-    console.log("Sending template email:", { template, to, body, options });
     return { success: true, message: "Template email sent successfully" };
   }
 
@@ -73,7 +72,7 @@ export class EmailService  {
   ): Promise<{ success: boolean; message: string }> {
     try {
       const mailOptions = {
-        from: "kartik.bhargava@bigsteptech.com",
+        from: process.env.EMAIL_USER,
         to,
         subject,
         text: body,

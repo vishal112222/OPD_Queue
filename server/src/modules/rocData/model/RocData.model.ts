@@ -52,7 +52,7 @@ export class RocData extends TenantBaseModel {
   @Prop({ required: false })
   public qstnFinding?: string;
 
-  @Prop({ required: true, unique:true })
+  @Prop({ required: true, unique: false })
   public primaryAEStakeholder: string;
 
   @Prop({

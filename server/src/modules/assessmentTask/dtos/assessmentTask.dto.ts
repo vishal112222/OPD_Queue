@@ -1,9 +1,7 @@
-import { IsArray, IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator";
+import { IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
-import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
-import { UserDTO } from "src/modules/user/dtos/User.dto";
 
-export class AuditDTO extends BaseDTO{
+export class AssessmentTaskDTO extends BaseDTO{
   @IsString()
   @IsNotEmpty()
   deviceRefName: string;
@@ -16,15 +14,21 @@ export class AuditDTO extends BaseDTO{
   questionnaireId: string;
 
   @IsString()
-  @IsNotEmpty()
-  department: string;
+  @IsOptional()
+  department?: string;
 
   @IsString()
   @IsOptional()
   primaryAEStakeholder?: string;
   
+
   @IsString()
-  ipAddress: string;
+  @IsOptional()
+  primaryAEStakeholderId?: string;
+  
+  @IsString()
+  @IsOptional()
+  ipAddress?: string;
 
   @IsObject()
   @IsOptional()

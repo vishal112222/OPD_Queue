@@ -2,6 +2,7 @@ import { AxiosInstance } from "axios";
 import { auditEntity, NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
 
+
 export interface cdeDocument {
   fileName: string;
   fileType: FileType;
@@ -12,6 +13,12 @@ export interface cdeDocument {
   uploadedBy: string;
   cdeType?: CdeType;
   tags?: string[];
+}
+
+export interface userResponseDto {
+  choiceValue: string[];
+  questionId: string;
+  
 }
 
 export enum CdeType {
@@ -83,7 +90,7 @@ export const fetchProjectsOfLoginUser = async (
 
 export const deleteProjects = async (
   axiosInstance: AxiosInstance,
-  projectId: number
+  projectId: string
 ) => {
   try {
     const response = await axiosInstance.delete(
@@ -103,13 +110,9 @@ export const addDevice = async (
 ) => {
   try {
     const response = await axiosInstance.post(
-      `/api/audit-task/create-audit-task`,
+      `/api/assesment-task/create-assesment-task`,
       payload,
       { withCredentials: true }
-    );
-    console.log(
-      "This is the response from API after adding device:",
-      response.data
     );
     return response.data;
   } catch (error) {
@@ -172,7 +175,7 @@ export const fetchAuditDevices = async (
 ) => {
   try {
     const response = await axiosInstance.get(
-      `/api/audit-task/all-audit-task/${projectId}`,
+      `/api/assesment-task/all-assesment-task/${projectId}`,
       { withCredentials: true }
     );
     return response.data;
@@ -254,4 +257,53 @@ export const getSignedUrlAPIForRead = async (
 };
 
 
+export const storeUserResponse = async (
+  Role: string,
+  axiosInstance: AxiosInstance,
+  userRespnseToStore: userResponseDto
+) => {
+  try {
 
+    if(Role ==="AEStakeholder"){
+      const response = await axiosInstance.patch(
+        `/api/assesment-task/userresponse`,
+        userRespnseToStore,
+        { withCredentials: true }
+      );
+      console.log("response", response);
+      return response.data;
+    }else{
+ const response = await axiosInstance.patch(
+      `/api/project/userresponse`,
+      userRespnseToStore,
+      { withCredentials: true }
+    );
+    console.log("response", response);
+    return response.data;
+    }
+   
+  } catch (error) {
+    console.error("Error storing user response:", error);
+    throw error;
+  }
+}
+
+
+export const fetchAudittask = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  primaryAEStakeholderId: string
+) => {
+  try {
+  console.log("Fetching audit tasks for projectId:", projectId, "and primaryAEStakeholderId:", primaryAEStakeholderId);
+    const response = await axiosInstance.get(
+      `/api/assesment-task/assesment-task-AEStakeholder/${projectId}/${primaryAEStakeholderId}`,
+      { withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
+}

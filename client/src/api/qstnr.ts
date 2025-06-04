@@ -137,3 +137,14 @@ export const PublishQstnr = async (qstnrId: string | undefined, data: object, ax
     throw error;
   }
 };
+
+export const createAEStakeHolder = async (axiosInstance: AxiosInstance,aeStackHolder:string[],projectId:string) => {
+  try {
+    
+    const response = await axiosInstance.post(`/api/project/scoping-onboard-aestakeholder/${projectId}`, aeStackHolder, {withCredentials: true});
+    return response.data;
+  } catch (error) {
+    console.error("Error creating questionnaire:", error);
+    throw error;
+  }
+}

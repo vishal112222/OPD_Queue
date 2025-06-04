@@ -49,12 +49,12 @@ export class UpdateProjectDto {
   __v: number;
 
   @IsOptional()
-  @IsString()
-  scopingQSTRNR?: string;
+  @IsArray()
+  scopingQSTRNR?: string[];
 
   @IsOptional()
-  @IsObject()
-  scopingQSTRNRData?: object;
+  @IsArray()
+  scopingQSTRNRData?: object[];
 
   @IsOptional()
   @IsString()
@@ -111,5 +111,18 @@ export class UpdateProjectDto {
   @IsOptional()
   aeInternalAssessors?: aeInternalAssessor[];
 
+  
+}
+
+export class userResponseDto {
+  @IsString()
+  @IsNotEmpty()
+  questionId: string;
+
+  @IsArray()
+  @IsOptional()
+  choiceValue?: string[];  
 
 }
+
+

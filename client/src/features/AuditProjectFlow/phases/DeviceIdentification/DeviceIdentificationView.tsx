@@ -1,11 +1,11 @@
 import { useDispatch } from "react-redux";
 import { setActiveTab, setModalOpen, setSearchTerm } from "../../../../redux/deviceIdentificationSlice";
 import styles from "./DeviceIdentificationView.module.css";
-import CDEDocuments from "./components/CDEDocuments";
 import Device from "./components/Device";
 import SearchBar from "../../../../common/ui/SearchBar";
 import AddDeviceModal from "./components/AddDeviceModel";
 import { useDeviceIdentification } from "./useDeviceIdentificationView";
+import CDEDocuments from "../Scoping/components/CDEDocuments";
 
 const DeviceIdentificationView = () => {
   const dispatch = useDispatch();

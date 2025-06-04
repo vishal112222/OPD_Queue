@@ -46,6 +46,15 @@ export interface DomainEventRegistryEntry {
       enabledByDefault: true,
     },
     {
+      eventType: 'CreateProject',
+      category: 'Project',
+      description: 'A new Project was created',
+      processorTypes: ['notification'],
+      allowedChannels: ['EMAIL'],
+      defaultChannels: ['EMAIL'],
+      enabledByDefault: true,
+    },
+    {
       eventType: 'AssignTask', 
       category: 'Tasks',
       description: 'A task was assigned to a user',
@@ -61,7 +70,7 @@ export interface DomainEventRegistryEntry {
       processorTypes: ['notification'],  
       allowedChannels: ['EMAIL'], 
       defaultChannels: ['EMAIL'],  
-      enabledByDefault: true,  
+      enabledByDefault: true,
     }
     // Add more events as needed
   ];

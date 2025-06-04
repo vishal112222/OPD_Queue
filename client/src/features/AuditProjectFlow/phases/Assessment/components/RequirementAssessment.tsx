@@ -20,73 +20,6 @@ const RequirementAssessment = () => {
     header
   } = useAssessment();
 
-  console.log("req data check",header)
-
-  const data = [
-    {
-      DeviceType: "Firewall",
-      Questionnaire: "Firewall 00_Questionnaire",
-      Stakeholder: "AR Stakeholder - John Doe",
-      DeviceReference: [
-        {
-          DeviceName: "Perimeter Firewall",
-          AssessmentQuestion: "Question Description",
-          ClientResponse: "Client Response",
-          QuestionFinding: "In Place",
-          ResponseReason: "This will be the reason for client's response",
-        },
-        {
-          DeviceName: "Core Router",
-          AssessmentQuestion: "Router Assessment Question",
-          ClientResponse: "Router Client Response",
-          QuestionFinding: "In Place",
-          ResponseReason: "This will be the reason for router's response",
-        },
-      ],
-      Comments: [
-        {
-          Date: "12 Dec 2024",
-          Comment: "This is comment data",
-        },
-        {
-          Date: "14 Dec 2024",
-          Comment: "This is second comment's data",
-        },
-      ],
-    },
-    {
-      DeviceType: "Router",
-      Questionnaire: "Router 01_Questionnaire",
-      Stakeholder: "Network Stakeholder - Jane Smith",
-      DeviceReference: [
-        {
-          DeviceName: "Branch Router",
-          AssessmentQuestion: "Branch Router Assessment Question",
-          ClientResponse: "Branch Router Client Response",
-          QuestionFinding: "Not in Place",
-          ResponseReason: "Reason for Branch Router response",
-        },
-        {
-          DeviceName: "Data Center Router",
-          AssessmentQuestion: "Data Center Router Assessment Question",
-          ClientResponse: "Data Center Router Client Response",
-          QuestionFinding: "Not Applicable",
-          ResponseReason: "Reason for Data Center Router response",
-        },
-      ],
-      Comments: [
-        {
-          Date: "10 Jan 2025",
-          Comment: "Router-specific comment",
-        },
-        {
-          Date: "12 Jan 2025",
-          Comment: "Additional Router comment",
-        },
-      ],
-    },
-  ];
-
   return (
     <Box className={style.reqContainer}>
       <Box position="relative">
@@ -139,7 +72,7 @@ const RequirementAssessment = () => {
                     {subReq.controls.map((control) => (
                       <ListItem
                         component="button"
-                        key={control.id}
+                        key={control.title}
                         sx={{ pl: 4 }}
                         onClick={() => handleControlClick(control)}
                       >
@@ -195,7 +128,7 @@ const RequirementAssessment = () => {
                   onClick={() => {}}
                 />
               </Box>
-              <AssessmentTable data={data} />
+              <AssessmentTable data={header} />
             </Box>
 
             {/* Right Panel - Expandable Panel */}

@@ -38,9 +38,6 @@ export class S3Service extends BaseService {
   }
 
   async getSignedUploadUrl(fileName: string, fileType: string,projectId:string): Promise<{ signedUrl: string; fileUrl: string }> {
-    console.log("fileName",fileName)
-    console.log("fileType",fileType)
-    console.log("projectId",projectId)
     const tenantId = TenantContext.getInstance().getTenantId();
     const key = `${this.bucketFolder}/${tenantId}/${projectId}/cde/scope/${fileName}`;
 

@@ -49,6 +49,7 @@ export interface NextQuestion {
   alwaysGoTo: null | string;
   currentResponses?: string[];
   chatgptResponse?: string;
+  userResponse?: string;
 }
 
 // Payload type for our thunk

@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Param, Body, UseGuards, Patch, Delete, Query } from "@nestjs/common";
+import { Controller, Post, Get, Param, Body, UseGuards, Patch, Delete, Query, Req } from "@nestjs/common";
 import { UserService } from "../services/user.service";
 import { UserDTO } from "../dtos/User.dto";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
@@ -54,7 +54,8 @@ export class UsersController {
   @Get("search")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async allUser(
-    @Query() query: Partial<QueryOptions>
+    @Query() query: Partial<QueryOptions>,
+    @Req() req: any
   ): Promise<{
     users: UserDTO[];
     currentPage?: number;
@@ -62,7 +63,7 @@ export class UsersController {
     totalCount?: number;
   }> {
     const { options, filter } = separateQueryOptions(query);
-    return await this.userService.allUser(filter, options);
+    return await this.userService.allUser(filter, options, req.user);
   }
   
 
