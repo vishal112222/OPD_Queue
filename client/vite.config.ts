@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
-// const API_BASE_URL = "http://13.126.133.4/api";
-const API_BASE_URL = "https://8614-13-126-133-4.ngrok-free.app/api";
+const API_BASE_URL = "http://13.126.133.4/api";
+// const API_BASE_URL = "https://8614-13-126-133-4.ngrok-free.app/api";
 export default defineConfig({
   plugins: [
     react(),

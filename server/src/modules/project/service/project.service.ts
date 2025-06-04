@@ -1,4 +1,4 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { Injectable, Inject, ForbiddenException, BadRequestException } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
@@ -51,7 +51,7 @@ export class ProjectService extends BaseService {
 
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
-    projectData.status = ProjectStatus.YetToStart;
+    projectData.status = ProjectStatus.DRAFT;
     projectData.currentAuditStage = ProjectAuditStage.PRE_SCOPING;
     const response = await this.projectDao.create(projectData);
     const userId = UserContext.getInstance().getUserId();
@@ -78,6 +78,7 @@ if (projectData.scopingQSTRNR) {
     projectData.scopingQSTRNRData = await Promise.all(
       projectData.scopingQSTRNR.map((id: string) => this.getQuestionaireData(id))
     );
+    projectData.status = ProjectStatus.InProgress;
   }
 }
 
@@ -156,15 +157,32 @@ if (projectData.scopingQSTRNR) {
 
   @Transactional()
   async deleteProject(id: string): Promise<{ message: string }> {
-    const deleted: ProjectDTO = await this.projectDao.update(id, {
-      status: UserStatus.InActive,
-    });
-
+    // First, retrieve the project to check its current stage and status
+    const project = await this.projectDao.findById(id);
+    
+    // Check if project exists
+    if (!project) {
+      throw new Error("Project not found");
+    }
+    
+    // Check if project is in Pre-scoping stage and has Draft status
+    if (project.currentAuditStage !== ProjectAuditStage.PRE_SCOPING) {
+      throw new ForbiddenException("Project cannot be deleted as it has moved to Scoping phase");
+    }
+    
+    if (project.status !== ProjectStatus.DRAFT) {
+      throw new BadRequestException("Only projects with Draft status can be deleted");
+    }
+    
+    const deleted: boolean = await this.projectDao.delete(id);
+    
     if (deleted) {
       return {
         message: "Project deleted successfully.",
       };
     }
+    
+    throw new BadRequestException("Failed to delete project");
   }
 
   async allProject(options: QueryOptions): Promise<{
