@@ -18,6 +18,7 @@ const CDEDocuments = () => {
     <div className={styles.container}>
       <div className={styles.sidebar}>
         {uploadedDocs.map((data, idx) => (
+          <>
           <div
             key={idx}
             className={`${styles.sidebarItem} ${
@@ -26,7 +27,10 @@ const CDEDocuments = () => {
             onClick={() => handleTabClick(data)}
           >
             {data.fileName}
+            
           </div>
+          {/* <button onClick={()=>{removeFile(data.s3Path)}}>Delete</button> */}
+          </>
         ))}
         <div style={{ marginTop: "16px" }}>
           <input

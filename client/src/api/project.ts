@@ -256,6 +256,29 @@ export const getSignedUrlAPIForRead = async (
 
 };
 
+export const deleteFile = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  s3PathToRemove: string,
+) => {
+  try {
+    const response = await axiosInstance.delete(
+      `/api/project/dce-docs/${projectId}`,
+      {
+        withCredentials: true,
+        data: {
+          s3Path: s3PathToRemove,
+        },
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error deleting file", error);
+    throw error;
+  }
+};
+
+
 
 export const storeUserResponse = async (
   Role: string,

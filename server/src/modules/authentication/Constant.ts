@@ -17,7 +17,7 @@ export enum UserRole {
   export enum ProjectStatus {
     DRAFT = 'Draft',
     InProgress = 'In-Progress',
-    COMPLETED = 'Completed',
+    COMPLETED = 'completed',
     WITHDRAWN = 'Withdrawn',
     YetToStart = "yetToStart",
   }
