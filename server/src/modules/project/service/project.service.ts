@@ -32,7 +32,7 @@ import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
 import { UserContext } from "src/core/contexts/user.context";
 import { cdeDocument } from "../dtos/cdeDocx";
-import { aestakeholder } from "../dtos/aestakeholder.dto";
+import { S3Service } from "src/modules/s3/service/s3.service";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -44,7 +44,7 @@ export class ProjectService extends BaseService {
     private readonly userService: UserService,
     private readonly questionaireService: QuestionnaireService,
     private readonly outBoxService: OutboxService,
-    private readonly passwordHashingService: PasswordHashingService,
+    private readonly s3Service: S3Service,
   ) {
     super(connection);
   }
@@ -68,6 +68,7 @@ export class ProjectService extends BaseService {
     id: string,
     projectData: UpdateProjectDto | ProjectDTO
   ): Promise<ProjectUpdateResponseDTO> {
+   
     const existingProject = await this.projectDao.findById(id) as ProjectDTO;
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
@@ -82,73 +83,86 @@ if (projectData.scopingQSTRNR) {
   }
 }
 
-    if (projectData.auditEntity) {
-      const projectDataClient = await this.projectDao.findById(id);
+if (!projectData?.scopingQSTRNR) {
+  const sentEmails = new Set<string>();
+  const qaUsers = projectData?.assignedTo?.filter(a => a.role === 'QSA' || a.role === 'QA') || [];
 
-      const data: UpdateClientDTO = {
-        auditEntity: {
-          pocEmail: projectData.auditEntity.pocEmail,
-          pocName: projectData.auditEntity.pocName,
-          pocPhoneNumber: projectData.auditEntity.pocPhoneNumber,
-          assessedEntityname: projectData.auditEntity.assessedEntityname,
-          assessedDba: projectData.auditEntity.assessedDba,
-          assessedWebsiteLink: projectData.auditEntity.assessedWebsiteLink,
-        },
-
-        __v: 0,
-      };
-
-      await this.clientService.updateClient(
-        (projectDataClient.clientInfo as any)?.clientId,
-        data
-      );
+  for (const { id } of qaUsers) {
+    const user = await this.userService.findUserById(id);
+    if (user?.email && !sentEmails.has(user.email)) {
+      await this.sendTaskEmailToAEPOC(id, user.email);
+      sentEmails.add(user.email);
     }
+  }
+}
+
+  if (projectData.auditEntity) {
+    const projectDataClient = await this.projectDao.findById(id);
+
+    const data: UpdateClientDTO = {
+      auditEntity: {
+        pocEmail: projectData.auditEntity.pocEmail,
+        pocName: projectData.auditEntity.pocName,
+        pocPhoneNumber: projectData.auditEntity.pocPhoneNumber,
+        assessedEntityname: projectData.auditEntity.assessedEntityname,
+        assessedDba: projectData.auditEntity.assessedDba,
+        assessedWebsiteLink: projectData.auditEntity.assessedWebsiteLink,
+      },
+
+      __v: 0,
+    };
+
+    await this.clientService.updateClient(
+      (projectDataClient.clientInfo as any)?.clientId,
+      data
+    );
+  }
    
-    if (projectData.aeInternalAssessors) {
-      const existingAssessors = existingProject.aeInternalAssessors || [];
+  if (projectData.aeInternalAssessors) {
+    const existingAssessors = existingProject.aeInternalAssessors || [];
+    
+    const assessorData = projectData.aeInternalAssessors[0];
+    
+    const isDuplicate = existingAssessors.some(
+      (assessor) => assessor.email === assessorData.email
+    );
+    
+    if (!isDuplicate) {
+      let aeInternalAssessor = await this.userService.findUserByEmail(assessorData.email);
       
-      const assessorData = projectData.aeInternalAssessors[0];
-      
-      const isDuplicate = existingAssessors.some(
-        (assessor) => assessor.email === assessorData.email
-      );
-      
-      if (!isDuplicate) {
-        let aeInternalAssessor = await this.userService.findUserByEmail(assessorData.email);
+      if (!aeInternalAssessor) {
+        const newUser: UserDTO = new UserDTO();
         
-        if (!aeInternalAssessor) {
-          const newUser: UserDTO = new UserDTO();
-          
-          newUser.username = assessorData.email;
-          newUser.email = assessorData.email;
-          newUser.password = "Test@123";
-          newUser.name = assessorData.name;
-          newUser.roles = [UserRole.AEStakeholder];
-          newUser.countryCode = 91;
-          newUser.mobileNumber = Number(assessorData.mobileNumber);
-          newUser.status = UserStatus.Active;
-          newUser.createdBy = "system";
-          newUser.defaultPasswordchange = true;
-          
-          const result = await this.userService.createUser(newUser);
-          aeInternalAssessor = result.data;
-        }
+        newUser.username = assessorData.email;
+        newUser.email = assessorData.email;
+        newUser.password = "Test@123";
+        newUser.name = assessorData.name;
+        newUser.roles = [UserRole.AEStakeholder];
+        newUser.countryCode = 91;
+        newUser.mobileNumber = Number(assessorData.mobileNumber);
+        newUser.status = UserStatus.Active;
+        newUser.createdBy = "system";
+        newUser.defaultPasswordchange = true;
         
-        if (!existingAssessors.some(assessor => assessor.email === assessorData.email)) {
-          existingProject.aeInternalAssessors = [...existingAssessors, assessorData];
-        } else {
-          existingProject.aeInternalAssessors = existingAssessors;
-        }
-        
-        await this.projectDao.update(id, existingProject);
-        
-        return {
-          message: "AE Internal Assessor added successfully"
-        };
-      } else {
-          throw new Error( "Duplicate stakeholder entry found. This email already exists.");
+        const result = await this.userService.createUser(newUser);
+        aeInternalAssessor = result.data;
       }
+      
+      if (!existingAssessors.some(assessor => assessor.email === assessorData.email)) {
+        existingProject.aeInternalAssessors = [...existingAssessors, assessorData];
+      } else {
+        existingProject.aeInternalAssessors = existingAssessors;
+      }
+      
+      await this.projectDao.update(id, existingProject);
+      
+      return {
+        message: "AE Internal Assessor added successfully"
+      };
+    } else {
+        throw new Error( "Duplicate stakeholder entry found. This email already exists.");
     }
+  }
     
   
     await this.projectDao.update(id, projectData);
@@ -419,6 +433,9 @@ async getProjects(
     const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
     const page = options?.page ?? 1;
     const skip = options?.skip ?? ((page - 1) * limit);
+
+    console.log("id checking",id)
+    console.log("id roleName",roleName)
   
     const filter = {
       assignedTo: {
@@ -429,7 +446,7 @@ async getProjects(
       },
       status: { $in: [ProjectStatus.COMPLETED, ProjectStatus.InProgress] },
     };
-  
+
     const [projects, totalCount] = await Promise.all([
       this.projectDao.find({
         ...filter,
@@ -624,5 +641,38 @@ async scopingOnboardAEStakeHolder(projectId: string, aeStakeHolderData: string[]
 
   return `Emails have been sent to AE Stakeholders regarding scoping tasks.`;
 }
+
+async deleteDceDocx(
+  projectId: string,
+  s3PathToRemove: string
+): Promise<ProjectUpdateResponseDTO> {
+  const existingProject = await this.projectDao.findById(projectId) as ProjectDTO;
+  if (!existingProject) {
+    throw new Error("Project not found");
+  }
+  const existingDocs = existingProject.cdeDocs || [];
+
+  const docToRemove = existingDocs.find(doc => doc.s3Path === s3PathToRemove);
+
+  if (!docToRemove) {
+    throw new Error("Document with the specified s3Path not found in the project");
+  }
+
+  const updatedCdeDocs = existingDocs.filter(doc => doc.s3Path !== s3PathToRemove);
+  const updatePayload = {
+    cdeDocs: updatedCdeDocs,
+  };
+
+  await this.projectDao.update(projectId, updatePayload);
+  await this.s3Service.deleteFile(docToRemove.fileName, projectId);
+
+  return {
+    message: `Document '${docToRemove.fileName}' deleted from project successfully`,
+  };
+}
+
+
+
+
 
 }

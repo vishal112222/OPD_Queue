@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import useAxios from "../../../../api/useAxios";
 import {
   cdeDocument,
+  deleteFile,
   FileType,
   getSignedUrlAPI,
   getSignedUrlAPIForRead,
@@ -42,6 +43,28 @@ export const useDecDocuments = () => {
       const url = response.data;
       if (url) {
         setImage(url);
+      }
+    } catch (err) {
+      console.error("Failed to get signed URL for viewing", err);
+    }
+  };
+
+  const removeFile = async (
+    s3Path: string
+  ) => {
+    try {
+      const response = await deleteFile(
+        axiosInstance,
+        selectedProject?._id || "",
+        s3Path
+      );
+      if(response){
+        dispatch(
+          showSnackbar({
+            message: "Document Deleted successfully!",
+            severity: "success",
+          })
+        );
       }
     } catch (err) {
       console.error("Failed to get signed URL for viewing", err);
@@ -143,5 +166,6 @@ export const useDecDocuments = () => {
     fetchAndSetSignedUrl,
     selectedImageUrl,
     handleTabClick,
+    removeFile
   };
 };

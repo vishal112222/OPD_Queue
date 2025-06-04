@@ -8,7 +8,7 @@ import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { ConfigService } from "@nestjs/config";
 import { S3DTO } from "../dtos/s3.dto";
-import { UserContext } from "src/core/contexts/user.context";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { TenantContext } from "src/core/contexts/tenant.context";
 
 @Injectable()
@@ -74,5 +74,21 @@ export class S3Service extends BaseService {
     });
   
     return getSignedUrl(this.s3, command, { expiresIn: 300 });
+  }
+
+  async deleteFile(fileName: string, projectId: string): Promise<void> {
+    const tenantId = TenantContext.getInstance().getTenantId();
+    if (!tenantId) {
+      throw new NotFoundException("TenantId not found");
+    }
+  
+    const key = `${this.bucketFolder}/${tenantId}/${projectId}/cde/scope/${fileName}`;
+  
+    const command = new DeleteObjectCommand({
+      Bucket: this.bucketName,
+      Key: key,
+    });
+  
+    await this.s3.send(command);
   }
 }

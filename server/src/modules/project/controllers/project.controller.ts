@@ -174,4 +174,13 @@ export class ProjectController {
     return await this.projectService.scopingOnboardAEStakeHolder(projectId, aepocData)
   }
 
+  @Delete("dce-docs/:projectId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async deleteDceDocs(
+    @Param("projectId") projectId: string,
+    @Body("s3Path") s3PathToRemove: string
+  ) {
+    return await this.projectService.deleteDceDocx(projectId, s3PathToRemove);
+  }
+
 }
