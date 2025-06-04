@@ -10,7 +10,7 @@ export enum UserRole {
 
   export enum UserStatus {
     Active = "active",
-    InActive = "inActive",
+    InActive = "Inactive",
     InProgress = "In-Progress",
   }
 

@@ -13,9 +13,10 @@ import DeleteProjectModal from "./DeleteProjectModal";
 import styles from "../ProjectManagement.module.css";
 import { Project } from "../../../redux/projectManagementSlice";
 import { NavLink } from "react-router-dom";
+import { AlertColor } from '@mui/material/Alert';
 
-const ProjectManagementListView: React.FC = () => {
-  const {
+const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity?: AlertColor) => void }> = ({ showSnackbar }) => {
+   const {
     projects,
     currentPage,
     totalCount,
@@ -142,6 +143,7 @@ const ProjectManagementListView: React.FC = () => {
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
         projectId={selectedProjectId ?? ""}
+        showSnackbar={showSnackbar}
         onDelete={() => {
           if (selectedProjectId) {
             dispatch(deleteProject(selectedProjectId));

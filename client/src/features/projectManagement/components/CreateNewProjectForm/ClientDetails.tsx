@@ -8,7 +8,7 @@ import { getClients } from "../../../../api/client";
 import useAxios from "../../../../api/useAxios";
 import { useAppDispatch } from "../../../../redux/store";
 import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store"; // Adjust import based on your store's file structure
+import { RootState } from "../../../../redux/store"; 
 
 interface Client {
   clientName: string;
@@ -77,31 +77,45 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
         <div className={styles.formRow}>
           <div>
             <Typography variant="body2">Client Name</Typography>
-            <Autocomplete
-              options={filteredClients}
-              getOptionLabel={(option) => option.clientName}
-              onInputChange={(_event, newInputValue) =>
-                setSearchTerm(newInputValue)
-              }
-              onChange={(_event, value) => handleClientSelect(value)}
-              renderInput={(params) => (
-                <div ref={params.InputProps.ref}>
-                    <div className={styles.customInputWrapper}>
-                      <input
-                        {...params.inputProps}
-                        placeholder="Write client name"
-                        className={styles.customInput}
-                        value={selectedClientData?.clientName}
-                      />
-                      <div className={styles.searchIconWrapper}>
-                        <SearchIcon className={styles.searchIcon} />
-                      </div>
-                    </div>
-                    {/* Preserve the hidden input for Autocomplete functionality */}
-                    <input type="hidden" {...params.inputProps} />
-                  </div>
-              )}
-            />
+           <Autocomplete
+  options={filteredClients}
+  getOptionLabel={(option) => option.clientName}
+  inputValue={searchTerm}
+  onInputChange={(_event, newInputValue, reason) => {
+    setSearchTerm(newInputValue);
+    // If input is cleared, also clear the selected client in Redux
+    if (reason === "clear" || newInputValue === "") {
+      dispatch(updateSelectedClient({}));
+      handleChange("client", "");
+    }
+  }}
+  onChange={(_event, value) => {
+    if (value) {
+      setSearchTerm(value.clientName);
+      handleClientSelect(value);
+    } else {
+      setSearchTerm("");
+      dispatch(updateSelectedClient({}));
+      handleChange("client", "");
+    }
+  }}
+  renderInput={(params) => (
+    <div ref={params.InputProps.ref}>
+      <div className={styles.customInputWrapper}>
+        <input
+          {...params.inputProps}
+          placeholder="Write client name"
+          className={styles.customInput}
+        />
+        <div className={styles.searchIconWrapper}>
+          <SearchIcon className={styles.searchIcon} />
+        </div>
+      </div>
+      {/* Preserve the hidden input for Autocomplete functionality */}
+      <input type="hidden" {...params.inputProps} />
+    </div>
+  )}
+/>
           </div>
           <div>
             <Typography variant="body2">Doing business as (DBA)</Typography>
