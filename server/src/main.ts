@@ -23,9 +23,9 @@ async function bootstrap() {
   app.use(compression());  // Response compression
   // app.enableCors();
   app.enableCors({
-    // origin: "http://localhost:5173", // Allow requests from React frontend
+    origin: "http://localhost:5173", // Allow requests from React frontend
     // origin: "https://df37-13-126-133-4.ngrok-free.app",
-    origin: ['http://localhost:5173','https://df37-13-126-133-4.ngrok-free.app','https://8614-13-126-133-4.ngrok-free.app','http://13.126.133.4','http://13.126.133.4:8000'],
+    // origin: ['http://localhost:5173','https://df37-13-126-133-4.ngrok-free.app','https://8614-13-126-133-4.ngrok-free.app','http://13.126.133.4','http://13.126.133.4:8000'],
     credentials: true, // Allow cookies (important for authentication)
     methods: ["GET", "POST", "PUT", "DELETE","PATCH"], // Allowed HTTP methods
     allowedHeaders: ["Content-Type", "Authorization"], // Allow necessary headers
