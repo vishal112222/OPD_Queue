@@ -7,12 +7,16 @@ import { AssessmentTask, AssessmentTaskSchema } from "./model/assessmentTask.mod
 import { AssessmentTaskController } from "./controllers/assessmentTask.controller";
 import { AssessmentTaskDAO } from "./dao/assessmentTask.dao";
 import { AssessmentTaskService } from "./service/assessmentTask.service";
+import { RocAssetControlModule } from "../rocAssetControl/rocAssetControl.module";
+import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetControlQstn.module";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: AssessmentTask.name, schema: AssessmentTaskSchema }]),
     QuestionnaireModule,
-    ProjectModule
+    ProjectModule,
+    RocAssetControlModule,
+    RocAssetControlQstnModule
   ],
   controllers: [AssessmentTaskController],
   providers: [
