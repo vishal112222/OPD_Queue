@@ -9,7 +9,7 @@ export class RocDataController {
   constructor(private readonly rocDataService: RocDataService) {}
 
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  @Post("assessment")
+  @Post("roc-assessment")
   async createRocData(@Body() dto: RocDataDTO): Promise<RocDataDTO> {
     return await this.rocDataService.create(dto);
   }

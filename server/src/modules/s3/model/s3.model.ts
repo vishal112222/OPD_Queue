@@ -10,7 +10,7 @@ export class S3 extends TenantBaseModel {
   @Prop({ required: true, enum: ['evidence', 'document'] })
   public fileType: 'evidence' | 'document';
 
-  @Prop({ required: true })
+  @Prop({ required: true,unique: true })
   public fileName: string;
 
   @Prop({ required: true })

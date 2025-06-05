@@ -5,6 +5,8 @@ import Landing from "./features/landingPage/LandingPage";
 import Verifyotp from "./features/signUp/components/ConfirmPhone";
 import ResetPassword from "./features/login/components/ResetPassword";
 import UpdatePassword from "./features/login/components/UpdatePassword";
+import AEPocLogin from "./features/login/aepocLogin/AepocLogin";
+import OtpVerification from "./features/login/aepocLogin/OtpVerification";
 function App() {
   return (
     <>
@@ -13,9 +15,11 @@ function App() {
           <Route path="/" element={<Login />} />
           <Route path="/Signup" element={<Signup />} />
           <Route path="/verify-otp" element={<Verifyotp />} />
-          <Route path="/landing/*" element={<Landing />} /> 
+          <Route path="/landing/*" element={<Landing />} />
           <Route path="/reset-password/" element={<ResetPassword />} />
           <Route path="/update-password/" element={<UpdatePassword />} />
+          <Route path="/aepoc-login" element={<AEPocLogin />} />
+          <Route path="/aepoc-otp" element={<OtpVerification />} />
 
         </Routes>
       </BrowserRouter>

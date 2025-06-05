@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { Permissions } from "src/core/guards/permissions.guards";
@@ -34,6 +34,17 @@ export class S3Controller {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getDownloadSignedUrl(@Query("fileName") fileName: string,@Query("projectId") projectId: string) {
   return  await this.s3Service.getSignedDownloadUrl(fileName,projectId);
+}
+
+@Permissions("S3-Upload")
+@Delete("delete-file")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async deleteFile(
+  @Query("fileName") fileName: string,
+  @Query("projectId") projectId: string,
+) {
+  await this.s3Service.deleteFile(fileName, projectId);
+  return { message: "File deleted successfully" };
 }
 
 }
