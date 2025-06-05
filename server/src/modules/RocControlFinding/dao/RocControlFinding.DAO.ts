@@ -19,6 +19,11 @@ export class RocControlFindingDAO extends TenantDAO<RocControlFinding, RocContro
     const rocControlFindingDTO = new RocControlFindingDTO();
     rocControlFindingDTO.projectId = model.projectId;
     rocControlFindingDTO.controlNo = model.controlNo;
+    rocControlFindingDTO.controlAssessmentFinding = model.controlAssessmentFinding;
+    rocControlFindingDTO.detailed_finding = model.detailed_finding;
+    rocControlFindingDTO.validationMethod = model.validationMethod;
+    rocControlFindingDTO.modeOfAssessment = model.modeOfAssessment;
+    rocControlFindingDTO.assessmentId = model.assessmentId;
     return rocControlFindingDTO;
   }
   
@@ -34,10 +39,29 @@ export class RocControlFindingDAO extends TenantDAO<RocControlFinding, RocContro
     if (dto.projectId) {
       RocControlFinding.projectId = dto.projectId;
     }
-    
-   
+
     if (dto.controlNo) {
       RocControlFinding.controlNo = dto.controlNo;
+    }
+
+    if (dto.controlAssessmentFinding) {
+      RocControlFinding.controlAssessmentFinding = dto.controlAssessmentFinding;
+    }
+
+    if (dto.detailed_finding) {
+      RocControlFinding.detailed_finding = dto.detailed_finding;
+    }
+
+    if (dto.validationMethod) {
+      RocControlFinding.validationMethod = dto.validationMethod;
+    }
+
+    if (dto.modeOfAssessment) {
+      RocControlFinding.modeOfAssessment = dto.modeOfAssessment;
+    }
+
+    if (dto.assessmentId) {
+      RocControlFinding.assessmentId = dto.assessmentId;
     }
 
     return RocControlFinding;

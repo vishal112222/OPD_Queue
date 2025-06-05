@@ -21,7 +21,7 @@ export class RocAssetControl extends TenantBaseModel {
   @Prop({ required: true })
   subReqNo: string;
 
-  @Prop({ required: true, unique: true })
+  @Prop({ required: true })
   controlNo: string;
 
   @Prop({ required: true })
@@ -39,17 +39,17 @@ export class RocAssetControl extends TenantBaseModel {
   @Prop({ required: true })
   qstnrName: string;
 
-  @Prop({ required: true })
+  @Prop({ required: false })
   qstnrDesc: string;
 
-  @Prop({ required: true })
+  @Prop({ required: false })
   deviceRefFinding: string;
 
-  @Prop({ required: true })
+  @Prop({ required: false })
   AIResponseSummary: string;
 
   @Prop({ required: false })
-  qstnFinding?: string;
+  assessmentId?: string;
 
   @Prop({ type: [{ gapDesc: String, status: String }], required: false })
   identifiedGaps?: IdentifiedGap[];

@@ -67,13 +67,13 @@ export class RocAssetControlDTO extends BaseDTO {
   @IsNotEmpty()
   AIResponseSummary: string;
 
-  @IsString()
-  @IsOptional()
-  qstnFinding?: string;
-
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => IdentifiedGapDTO)
   @IsOptional()
   identifiedGaps?: IdentifiedGapDTO[];
+
+  @IsString()
+  @IsOptional()
+  assessmentId?: string;
 }

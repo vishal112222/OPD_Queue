@@ -20,4 +20,4 @@ import { RocAssetControlQstnController } from "./controllers/rocAssetControlQstn
   ],
   exports: [RocAssetControlQstnService],
 })
-export class RocAssetControlModule {}
+export class RocAssetControlQstnModule {}

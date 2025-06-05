@@ -21,13 +21,16 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
     rocAssetControlDTO.reqNo = model.reqNo;
     rocAssetControlDTO.subReqNo = model.subReqNo;
     rocAssetControlDTO.controlNo = model.controlNo;
+    rocAssetControlDTO.AEInternalAssessor = model.AEInternalAssessor;
     rocAssetControlDTO.deviceType = model.deviceType;
     rocAssetControlDTO.deviceRef = model.deviceRef;
     rocAssetControlDTO.qstnrID = model.qstnrID;
     rocAssetControlDTO.qstnrName = model.qstnrName;
+    rocAssetControlDTO.qstnrDesc = model.qstnrDesc;
+    rocAssetControlDTO.assessmentId = model.assessmentId;
 
-    if (model.qstnFinding) {
-      rocAssetControlDTO.qstnFinding = model.qstnFinding;
+    if (model.deviceRefFinding) {
+      rocAssetControlDTO.deviceRefFinding = model.deviceRefFinding;
     }
     return rocAssetControlDTO;
   }
@@ -56,6 +59,10 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
     if (dto.controlNo) {
       rocAssetControl.controlNo = dto.controlNo;
     }
+
+    if (dto.AEInternalAssessor) {
+      rocAssetControl.AEInternalAssessor = dto.AEInternalAssessor;
+    }
     
     if (dto.deviceType) {
       rocAssetControl.deviceType = dto.deviceType;
@@ -72,9 +79,24 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
     if (dto.qstnrName) {
       rocAssetControl.qstnrName = dto.qstnrName;
     }
+    if (dto.qstnrDesc) {
+      rocAssetControl.qstnrDesc = dto.qstnrDesc;
+    }
     
-    if (dto.qstnFinding) {
-      rocAssetControl.qstnFinding = dto.qstnFinding;
+    if (dto.deviceRefFinding) {
+      rocAssetControl.deviceRefFinding = dto.deviceRefFinding;
+    }
+
+    if (dto.AIResponseSummary) {
+      rocAssetControl.AIResponseSummary = dto.AIResponseSummary;
+    }
+
+    if (dto.identifiedGaps) {
+      rocAssetControl.identifiedGaps = dto.identifiedGaps;
+    }
+
+    if (dto.assessmentId) {
+      rocAssetControl.assessmentId = dto.assessmentId;
     }
     
     return rocAssetControl;

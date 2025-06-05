@@ -20,4 +20,4 @@ import { RocControlFindingService } from "./service/rocControlFinding.service";
   ],
   exports: [RocControlFindingService],
 })
-export class RocControlFindingDataModule {}
+export class RocControlFindingModule {}

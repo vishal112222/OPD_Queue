@@ -30,9 +30,9 @@ export class QuestionDto {
     userResponse!: string;
   
     @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ChoiceDto)
-  choices!: ChoiceDto[]; // Allow simple strings as choices instead of objects
+    @ValidateNested({ each: true })
+    @Type(() => ChoiceDto)
+    choices!: ChoiceDto[]; // Allow simple strings as choices instead of objects
   
     @IsBoolean()
     @IsOptional()
@@ -43,19 +43,19 @@ export class QuestionDto {
     isDeleted?: boolean;
 
     @IsOptional()
-    requirements?: Record<string, unknown> | null;
+    requirements?: string;
   
     @IsOptional()
-    subRequirements?: Record<string, unknown> | null;
+    subRequirements?: string;
   
     @IsOptional()
-    subControl?: Record<string, unknown> | null;
+    subControl?: string;
   
     @IsOptional()
-    alwaysGoTo?: string | null;
+    alwaysGoTo?: string;
   
     @IsOptional()
-    setting?: Record<string, unknown>;
+    setting?: string;
   
     @IsOptional()
     branchingLogic?: BranchingLogic;

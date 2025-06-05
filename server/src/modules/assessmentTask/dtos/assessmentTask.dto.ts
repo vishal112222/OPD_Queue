@@ -1,5 +1,6 @@
 import { IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
+import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 
 export class AssessmentTaskDTO extends BaseDTO{
   @IsString()
@@ -32,7 +33,7 @@ export class AssessmentTaskDTO extends BaseDTO{
 
   @IsObject()
   @IsOptional()
-  questionair?: object;
+  questionnaire?: QuestionnaireDto;
 
   @IsString()
   @IsNotEmpty()

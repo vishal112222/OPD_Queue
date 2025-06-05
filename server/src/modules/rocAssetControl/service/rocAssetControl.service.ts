@@ -11,23 +11,23 @@ export class RocAssetControlService extends BaseService {
   constructor(
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.RocAssetControl_DAO)
-    private readonly rocDataDao: RocAssetControlDAO,
+    private readonly RocAssetControlDao: RocAssetControlDAO,
   ) {
     super(connection);
 
   }
 
   async create(data: RocAssetControlDTO): Promise<RocAssetControlDTO> {
-    return await this.rocDataDao.create(data);
+    return await this.RocAssetControlDao.create(data);
 
   }
 
   async update(id: string, data: Partial<RocAssetControlDTO>): Promise<RocAssetControlDTO> {
-    return await this.rocDataDao.update(id, data);
+    return await this.RocAssetControlDao.update(id, data);
   }
 
   async delete(id: string): Promise<{ success: boolean; message: string }> {
-     await this.rocDataDao.delete(id);
+     await this.RocAssetControlDao.delete(id);
     return { success: true, message: 'RocData entry deleted successfully' };
   }
 
@@ -44,11 +44,11 @@ export class RocAssetControlService extends BaseService {
       subReqNo,
       controlNo
     };
-    return this.rocDataDao.find(filter);
+    return this.RocAssetControlDao.find(filter);
   }
 
   async getDeviceData(projectId: string) {
-    const deviceInfo = await this.rocDataDao.aggregate([
+    const deviceInfo = await this.RocAssetControlDao.aggregate([
       { $match: { projectId } },
       {
         $group: {
@@ -86,7 +86,7 @@ export class RocAssetControlService extends BaseService {
       };
     }
   
-    const [defaultDoc] = await this.rocDataDao.aggregate([
+    const [defaultDoc] = await this.RocAssetControlDao.aggregate([
       {
         $match: {
           projectId,
@@ -104,7 +104,7 @@ export class RocAssetControlService extends BaseService {
   }
 
   async getDeviceDataRef(projectId: string, deviceType: string, deviceRef: string) {
-    const groupedControls = await this.rocDataDao.aggregate([
+    const groupedControls = await this.RocAssetControlDao.aggregate([
       { $match: { projectId, deviceType, deviceRef } },
       { $group: { _id: "$subReqNo", controls: { $push: "$controlNo" } } },
       { $project: { _id: 0, subReq: "$_id", controls: 1 } },
@@ -112,7 +112,7 @@ export class RocAssetControlService extends BaseService {
     ]);
     
     const firstControlDoc = groupedControls?.[0]?.controls?.[0]
-      ? await this.rocDataDao.findOne({
+      ? await this.RocAssetControlDao.findOne({
           controlNo: groupedControls[0].controls[0],
           projectId, deviceType, deviceRef
         })
@@ -129,12 +129,12 @@ export class RocAssetControlService extends BaseService {
       subReqNo,
       controlNo
     }
-    const response = await this.rocDataDao.find(filter);
+    const response = await this.RocAssetControlDao.find(filter);
     return response;
   }
 
   async getAEDataControl(projectId: string) {
-    const docs = await this.rocDataDao.aggregate([
+    const docs = await this.RocAssetControlDao.aggregate([
       { $match: { projectId } },
       { $sort: { _id: 1 } },
       {
@@ -183,7 +183,7 @@ export class RocAssetControlService extends BaseService {
 
   async getAEDataControlData(projectId: string, primaryAEStakeholder: string) {
     const filter = { projectId, primaryAEStakeholder };
-    const flatData = await this.rocDataDao.find(filter);
+    const flatData = await this.RocAssetControlDao.find(filter);
   
     const groupedData = flatData.reduce((acc, item) => {
       const subReq = acc.find(sub => sub.title === item.subReqNo);
@@ -210,8 +210,12 @@ export class RocAssetControlService extends BaseService {
 
   async getAEDataSubControlData(projectId: string, primaryAEStakeholder: string,subReqNo: string,controlNo: string) {
     const filter = { projectId, primaryAEStakeholder,subReqNo,controlNo };
-    return await this.rocDataDao.find(filter)
-    
+    return await this.RocAssetControlDao.find(filter)
+  }
+
+  async getFilterData(filter)
+  {
+    return await this.RocAssetControlDao.find(filter)
   }
   
 

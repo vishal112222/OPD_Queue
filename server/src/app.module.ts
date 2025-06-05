@@ -14,6 +14,8 @@ import { SystemTemplateModule } from "./modules/systemtemplate/systemTemplate.mo
 import { S3Module } from "./modules/s3/s3.module";
 import { AssessmentTaskModule } from "./modules/assessmentTask/assessmentTask.module";
 import { RocAssetControlModule } from "./modules/rocAssetControl/rocAssetControl.module";
+import { RocControlFindingModule } from "./modules/RocControlFinding/rocControlFinding.module";
+import { RocAssetControlQstnModule } from "./modules/rocAssetControlQstn/rocAssetControlQstn.module";
 
 @Module({
   imports: [
@@ -32,6 +34,8 @@ import { RocAssetControlModule } from "./modules/rocAssetControl/rocAssetControl
     AssessmentTaskModule,
     S3Module,
     RocAssetControlModule,
+    RocControlFindingModule,
+    RocAssetControlQstnModule
   ],
 })
 export class AppModule {

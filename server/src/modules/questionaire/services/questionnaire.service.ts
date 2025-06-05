@@ -139,7 +139,7 @@ if (Array.isArray(incoming.branchingLogic)) {
           alwaysGoTo: incoming.alwaysGoTo && Types.ObjectId.isValid(incoming.alwaysGoTo)
             ? incoming.alwaysGoTo.toString()
             : undefined,
-          setting: incoming.setting ?? {},
+          setting: incoming.setting ?? "",
           branchingLogic: incoming.branchingLogic ?? null,
           formBranchingLogic,
         });

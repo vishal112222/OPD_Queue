@@ -44,10 +44,14 @@ export class RocControlFindingDTO extends BaseDTO {
 
   @IsString()
   @IsNotEmpty()
+  assessmentId: string;
+
+  @IsString()
+  @IsNotEmpty()
   controlNo: string;
 
   @IsEnum(ControlFinding)
-  controlFinding: ControlFinding;
+  controlAssessmentFinding: ControlFinding;
 
   @IsString()
   @IsNotEmpty()

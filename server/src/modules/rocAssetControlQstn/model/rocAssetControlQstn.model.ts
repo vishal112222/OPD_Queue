@@ -7,7 +7,7 @@ export class RocAssetControlQstn extends TenantBaseModel {
   @Prop({ required: true })
   projectId: string;
 
-  @Prop({ required: true, unique: true })
+  @Prop({ required: true })
   controlNo: string;
 
   @Prop({ required: true })

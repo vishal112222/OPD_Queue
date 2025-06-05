@@ -40,7 +40,6 @@ export class RocAssetControlQstnDAO extends TenantDAO<RocAssetControlQstn, RocAs
     if (dto.projectId) {
       rocAssetControl.projectId = dto.projectId;
     }
-  
     
     if (dto.controlNo) {
       rocAssetControl.controlNo = dto.controlNo;

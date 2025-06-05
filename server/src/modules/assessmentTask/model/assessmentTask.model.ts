@@ -1,5 +1,6 @@
 import { Schema, SchemaFactory, Prop } from "@nestjs/mongoose";
 import { TenantBaseModel } from "src/core/model/base-model";
+import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 
 @Schema()
 export class AssessmentTask extends TenantBaseModel {
@@ -9,8 +10,8 @@ export class AssessmentTask extends TenantBaseModel {
   @Prop({ required: true })
   public deviceType: string;
 
-  @Prop({type:Object })
-  public questionnaire?: Object;
+  @Prop()
+  public questionnaire?: QuestionnaireDto;
 
   @Prop({ required: false })
   public department?: string;
