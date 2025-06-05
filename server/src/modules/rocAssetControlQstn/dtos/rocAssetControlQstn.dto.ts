@@ -4,7 +4,6 @@ import {
   IsArray,
 } from 'class-validator';
 import { BaseDTO } from 'src/core/dto/base-dto';
-import { Type } from 'class-transformer';
 
 export class RocAssetControlQstnDTO extends BaseDTO {
   @IsString()
