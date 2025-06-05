@@ -83,7 +83,7 @@ console.log("userLogin", userLogin);
 
   const classifyIntent = async (requestData :object) => {
     try {
-      const response = await fetch(`/pyhton-model/response`, {
+      const response = await fetch(`/python-model/response`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
