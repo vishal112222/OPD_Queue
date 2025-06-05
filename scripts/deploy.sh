@@ -24,9 +24,9 @@ time npm install --verbose || exit 1
 
 echo "🫸🫸Moving Nginx file🫷🫷"
 cd
-mv nginx.conf default
-sudo chown -R ubuntu:ubuntu /etc/nginx/sites-enabled/
-mv -f default /etc/nginx/sites-enabled/default
+# mv nginx.conf default
+# sudo chown -R ubuntu:ubuntu /etc/nginx/sites-enabled/
+# mv -f default /etc/nginx/sites-enabled/default
 
 echo " 🛠️🛠️Changing Client Permission for execution🛠️🛠️"
 sudo chmod +x /home/ubuntu/client
