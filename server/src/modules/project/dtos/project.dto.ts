@@ -72,6 +72,10 @@ import { cdeDocument } from "./cdeDocx";
   @IsOptional()
   scopingQSTRNRData?: object[];
 
+ 
+  @IsOptional()
+  ScopeDocument?: object;
+
   @IsOptional()
   @IsString()
   clientDBA?: string;

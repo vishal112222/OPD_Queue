@@ -31,8 +31,12 @@ import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
 import { UserContext } from "src/core/contexts/user.context";
-import { cdeDocument } from "../dtos/cdeDocx";
+import { cdeDocument, cdeDocx } from "../dtos/cdeDocx";
 import { S3Service } from "src/modules/s3/service/s3.service";
+import { HttpService } from '@nestjs/axios';
+import { Controller, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
+import FormData from 'form-data';
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -45,6 +49,7 @@ export class ProjectService extends BaseService {
     private readonly questionaireService: QuestionnaireService,
     private readonly outBoxService: OutboxService,
     private readonly s3Service: S3Service,
+    private readonly httpService: HttpService,
   ) {
     super(connection);
   }
@@ -582,6 +587,98 @@ async updateDceDocx(
 
   return { message: "Project details updated successfully" };
 }
+async generateReportx(
+  cdeDocument: cdeDocx 
+): Promise<ProjectUpdateResponseDTO> {
+  const { projectId, fileNames } = cdeDocument;
+  const existingProject = await this.projectDao.findById(projectId) as ProjectDTO;
+  
+  try {
+    // Create FormData to send files to Python service
+    const form = new FormData();
+    
+    // Fetch each file from S3 and add to FormData
+    for (const fileName of fileNames) {
+      try {
+        // Get signed URL for download
+        const signedUrl = await this.s3Service.getSignedDownloadUrl(fileName, projectId);
+        console.log(`Fetching file from S3: ${fileName}`);
+      
+        const fileResponse = await fetch(signedUrl);
+        if (!fileResponse.ok) {
+          throw new Error(`Failed to fetch file ${fileName}: ${fileResponse.statusText}`);
+        }
+        
+        // Get file buffer
+        const fileBuffer = await fileResponse.arrayBuffer();
+        const buffer = Buffer.from(fileBuffer);
+        
+        // Add file to FormData
+        form.append('files', buffer, fileName);
+        console.log(`Added file to form: ${fileName}`);
+        
+      } catch (error) {
+        console.error(`Error processing file ${fileName}:`, error);
+        // Continue with other files
+      }
+    }
+    
+    const response = await this.httpService.axiosRef.post(
+      'http://127.0.0.1:8000/upload_files',
+      form,
+      { 
+        headers: {
+          ...form.getHeaders(),
+          'Connection': 'keep-alive',
+        },
+        timeout: 300000,
+        maxContentLength: Infinity,
+        maxBodyLength: Infinity,
+        
+        validateStatus: (status) => status < 500, 
+      }
+    );
+
+    if (!response.data || !response.data.content_hash) {
+      throw new Error('File upload failed - no content hash received');
+    }
+    
+
+    const finalReport = await this.httpService.axiosRef.post(
+      'http://127.0.0.1:8000/generate_full_report',
+      {
+        "content_hash": response.data.content_hash,
+        "project_name": existingProject.projectName || "",
+        "qsa_name": "", // You might want to get this from somewhere
+        "date": new Date().toISOString().split('T')[0] // Current date in YYYY-MM-DD format
+      },
+      {
+        timeout: 600000, // 10 minutes for report generation
+        headers: {
+          'Content-Type': 'application/json',
+          'Connection': 'keep-alive',
+        },
+        validateStatus: (status) => status < 500,
+      }
+    );
+    const report = finalReport.data;
+
+     if (!existingProject.ScopeDocument) {
+    existingProject.ScopeDocument = {};
+  }
+    existingProject.ScopeDocument = report;
+   await this.projectDao.update(existingProject.id, existingProject);
+ 
+    return {
+      ...finalReport.data,
+    } as ProjectUpdateResponseDTO;
+    
+  } catch (error) {
+    console.error('Error in generateReportx:', error);
+  
+  }
+}
+
 async scopingOnboardAEStakeHolder(projectId: string, aeStakeHolderData: string[]) {
   const projectDetails = await this.projectDao.findById(projectId);
   if (!projectDetails) {
@@ -670,9 +767,6 @@ async deleteDceDocx(
     message: `Document '${docToRemove.fileName}' deleted from project successfully`,
   };
 }
-
-
-
 
 
 }

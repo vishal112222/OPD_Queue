@@ -14,6 +14,7 @@ import { PasswordHashingService } from "../authentication/services/password-hasi
 import { QuestionnaireModule } from "../questionaire/questionnaire.module";
 import { OutboxModule } from "src/core/outbox";
 import { S3Module } from "../s3/s3.module";
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import { S3Module } from "../s3/s3.module";
     UserModule,
     QuestionnaireModule,
     OutboxModule,
-    S3Module
+    S3Module,
+    HttpModule
   ],
   controllers: [ProjectController],
   providers: [

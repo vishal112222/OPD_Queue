@@ -24,6 +24,7 @@ const projectViewSlice = createSlice({
     clearSelectedProject: (state) => {
       state.selectedProject = null;
     },
+    
     setCurrentAuditStage: (state, action) => {
       if (state.selectedProject) {
         state.selectedProject.currentAuditStage = action.payload;

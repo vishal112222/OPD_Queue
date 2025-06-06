@@ -10,7 +10,7 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { QueryOptions } from "src/core/database/query-options.interface";
 import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCreateResponse.dto";
 import { AuditEntity } from "../dtos/auditEntity.dto";
-import { cdeDocument } from "../dtos/cdeDocx";
+import { cdeDocument, cdeDocx } from "../dtos/cdeDocx";
 import { aestakeholder } from "../dtos/aestakeholder.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
@@ -155,7 +155,19 @@ export class ProjectController {
     return await this.projectService.updateDceDocx(projectId, dceData);
   }
 
-    @Permissions("ProjectManagement")
+
+
+  @Permissions("S3-Upload")
+  @Post("gen-report")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+         async generateReport( 
+          @Body() cdeDocument: cdeDocx)
+          {
+            console.log("cdeDocument-------------------------->>>",cdeDocument)
+         return await this.projectService.generateReportx(cdeDocument);
+         }
+
+  @Permissions("ProjectManagement")
   @Patch("userresponse")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async updateChoiceSelection(

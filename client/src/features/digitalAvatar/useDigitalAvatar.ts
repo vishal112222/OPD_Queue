@@ -211,7 +211,7 @@ console.log("userLogin", userLogin);
         audioRef.current = null;
       }
   
-      const response = await axios.post(`http://13.126.133.4:8001/text-to-speech`, { text: text }, {
+      const response = await axios.post(`http://127.0.0.1:8000/text-to-speech`, { text: text }, {
         responseType: 'blob' // Specify that we expect a blob response
       });
       

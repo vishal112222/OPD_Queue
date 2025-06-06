@@ -26,6 +26,8 @@ export class Project extends TenantBaseModel {
 
     @Prop({type:Object })
     public QSA: Object;
+    @Prop({type:Object })
+    public ScopeDocument: Object;
 
     @Prop({type:Object })
     public QA: Object;

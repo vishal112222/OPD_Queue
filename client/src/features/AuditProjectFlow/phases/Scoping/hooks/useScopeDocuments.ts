@@ -6,9 +6,9 @@ import { useState, useEffect } from "react";
 const headingToIdMap: Record<string, string> = {
     "Objective": "objective",
     "Business Overview": "businessOverview",
-    "CDE": "cde",
+    "Cardholder Data Environment": "Cardholder Data Environment",
     "Connected Systems": "connectedSystems",
-    "Third-Party Services": "thirdPartyServices",
+    "Third Parties": "Third Parties",
     "Out-of-Scope Systems": "outOfScope",
     "Data Flows": "dataFlow",
     "Risk Assessment": "riskAssessment"
@@ -18,7 +18,7 @@ export const useScopeDocument = () => {
     const dispatch = useDispatch();
     const headings = Object.keys(headingToIdMap);
     const activeTab = useSelector((state: RootState) => state.scopeDocument.activeTab);
-    
+    const scopingdata = useSelector((state: RootState) => state.projectView.selectedProject?.ScopeDocument);
     // States from Questionnaire
     const [selectedAnswer, setSelectedAnswer] = useState("");
     const [selectedScopingIndex, setSelectedScopingIndex] = useState(0);
@@ -97,6 +97,7 @@ export const useScopeDocument = () => {
         selectedQuestion,
         handleAnswerChange,
         handleAccordionToggle,
-        handleQuestionSelect
+        handleQuestionSelect,
+        scopingdata
     };
 };

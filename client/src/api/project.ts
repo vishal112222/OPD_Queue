@@ -20,7 +20,11 @@ export interface userResponseDto {
   questionId: string;
   
 }
-
+interface GenerateDocumentPayload {
+  projectId: string;
+  fileNames: string[];
+  // Add other expected payload properties
+}
 export enum CdeType {
   ASSET_INVENTORY = 'assetInventory',
   DATA_FLOW = 'dataFlow',
@@ -330,3 +334,23 @@ export const fetchAudittask = async (
    return error;
   } 
 }
+
+export const generateDocument = async (
+  axiosInstance: AxiosInstance, 
+  payload: GenerateDocumentPayload
+) => {
+  try {
+    const response = await axiosInstance.post(
+      `/api/project/gen-report`,
+      payload,
+      { 
+        withCredentials: true,
+        timeout: 300000, // 5 minutes timeout for long operations
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error generating document:", error);
+    throw error;
+  }
+};
