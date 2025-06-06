@@ -624,7 +624,7 @@ async generateReportx(
     }
     
     const response = await this.httpService.axiosRef.post(
-      'http://127.0.0.1:8000/upload_files',
+      'https://pi-audit-app.radpretation.ai/python-model/upload_files',
       form,
       { 
         headers: {
@@ -639,13 +639,15 @@ async generateReportx(
       }
     );
 
+    console.log('File upload response:', response.data);
+
     if (!response.data || !response.data.content_hash) {
       throw new Error('File upload failed - no content hash received');
     }
     
 
     const finalReport = await this.httpService.axiosRef.post(
-      'http://127.0.0.1:8000/generate_full_report',
+      'https://pi-audit-app.radpretation.ai/python-model/generate_full_report',
       {
         "content_hash": response.data.content_hash,
         "project_name": existingProject.projectName || "",
