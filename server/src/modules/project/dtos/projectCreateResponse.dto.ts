@@ -1,4 +1,4 @@
-import { IsString } from "class-validator";
+import { IsString, IsOptional } from "class-validator";
 
 export class ProjectResponseDTO {
   @IsString()
@@ -11,4 +11,7 @@ export class ProjectResponseDTO {
 export class ProjectUpdateResponseDTO {
   @IsString()
   message: string;
+
+  @IsOptional()
+  data?: any;
 }

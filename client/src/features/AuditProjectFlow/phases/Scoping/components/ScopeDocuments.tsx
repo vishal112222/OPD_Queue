@@ -1,243 +1,31 @@
 import React from "react";
 import styles from "./ScopeDocuments.module.css";
-import { useScopeDocument  } from "../hooks/useScopeDocuments";
- 
-const htmlContent=`
-    
-        <blockquote contenteditable="true">
-        <h3 id="objective">  <strong>Objective </strong></h3>
-        <p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p>
-        <p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p>
-        <h3 id="businessOverview"  >2. Business Overview</h3>
-        <ul>
-        <li><strong>Business Type:</strong> [e.g., E-commerce, Retail, Financial Services]</li>
-        <li><strong>Payment Channels:</strong> [List of channels, e.g., Online Payments, POS]</li>
-        <li><strong>Compliance Requirements:</strong> PCI DSS [version], applicable to [specific goals].</li>
-        </ul>
-        <h3>3. In-Scope Systems and Assets</h3>
-      <h4>3.1 Cardholder Data Environment (<em>CDE</em>)</h4><div className={styles.content}>
-        <h2>{activeTab}</h2>
-        <h3>1. Objective</h3>
-        <p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p>
-       
-        <ul>
-        <p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p><p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p>
-        <li><strong>Business Type:</strong> [e.g., E-commerce, Retail, Financial Services]</li>
-        <li><strong>Payment Channels:</strong> [List of channels, e.g., Online Payments, POS]</li>
-        <li><strong>Compliance Requirements:</strong> PCI DSS [version], applicable to [specific goals].</li>
-        </ul>
-        <h3> <strong>3. In-Scope Systems and Assets </strong></h3>
-      <h4 id="cde">3.1 Cardholder Data Environment (<em>CDE</em>)</h4><div className={styles.content}>
-        <h2>{activeTab}</h2>
-        <h3>1. Objective</h3>
-        <p>
-        To define the scope of the PCI DSS assessment for <strong>[Client Company Name]</strong>,
-        identifying all assets, processes, and systems that store, process, or transmit
-        cardholder data (CHD) and sensitive authentication data (SAD).
-        </p>
-        </blockquote >
-        
+import { useScopeDocument } from "../hooks/useScopeDocuments";
 
-`
 const ScopeDocuments: React.FC = () => {
-  const { activeTab, handleTabClick , headings } = useScopeDocument();
- 
+  const { activeTab, handleTabClick, headings ,scopingdata} = useScopeDocument();
+  const object = (scopingdata as { scope_document?: Record<string, string> })?.scope_document  ||{};
+
+  // Function to convert markdown-like text to HTML
+  const formatContent = (content: string) => {
+    return content
+      .replace(/### (.*?)(?=\n|$)/g, '<h3>$1</h3>')
+      .replace(/## (.*?)(?=\n|$)/g, '<h2>$1</h2>')
+      .replace(/# (.*?)(?=\n|$)/g, '<h1>$1</h1>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/- (.*?)(?=\n|$)/g, '<li>$1</li>')
+      .replace(/(\n|^)(\s*<li>.*?<\/li>)(?=\n|$)/g, '<ul>$2</ul>')
+      .replace(/\n\n/g, '</p><p>')
+      .replace(/^\s*/, '<p>')
+      .replace(/\s*$/, '</p>');
+  };
+
+  // Get the content for the active tab
+  const getActiveContent = () => {
+    const content = object[activeTab as keyof typeof object];
+    return content ? formatContent(content) : '<p>No content available for this section.</p>';
+  };
+
   return (
     <div className={styles.container}>
       {/* Sidebar */}
@@ -255,18 +43,16 @@ const ScopeDocuments: React.FC = () => {
  
       {/* Main Content */}
       <div className={styles.content}>
-      <div className={styles.subContent}>
-        <div
-          className="document-content"
-          dangerouslySetInnerHTML={{ __html: htmlContent }}
-        />
+        <div className={styles.subContent}>
+          <div
+            className="document-content"
+            dangerouslySetInnerHTML={{ __html: getActiveContent() }}
+          />
+        </div>
+        <button className={styles.sendForApproval}>Send for approval</button>
       </div>
-      <button className={styles.sendForApproval}>Send for approval</button>
-    </div>
     </div>
   );
 };
  
 export default ScopeDocuments;
- 
- 

@@ -90,6 +90,7 @@ export interface Project {
   createdByEmail?: string;
   aeInternalAssessors?: aeInternalAssessor[];
   cdeDocs?: cdeDocument[];
+  ScopeDocument?: object;
 }
 
 export interface PaginatedProjectResponse {
@@ -119,8 +120,9 @@ interface ProjectFilter {
   deleteError: string | null;
   selectedQstnr?: scopingQSTRNR | null;
   draftStatus?: "" | "started" | "inprogress";
+  ScopeDocument?: object; // <-- Added this line
+  
 }
-
 const initialState: ProjectFilter = {
   search: "",
   projectStatus: "",
@@ -141,7 +143,9 @@ const initialState: ProjectFilter = {
   deleteStatus: "idle",
   deleteError: null,
   draftStatus: "",
+  ScopeDocument: {}, // <-- Added this line
 };
+
 
 // **🔹 Fetch Projects from API**
 export const fetchProjects = createAsyncThunk<
@@ -239,6 +243,10 @@ const projectManagementSlice = createSlice({
     setProjectStatusFilter: (state, action: PayloadAction<string>) => {
       state.projectStatus = action.payload;
       state.currentPage = 1;
+    },
+    setScope_document: (state, action: PayloadAction<object>) => {
+      state.ScopeDocument = action.payload;
+
     },
     setProjectStageFilter: (state, action: PayloadAction<string>) => {
       state.projectStage = action.payload;
@@ -463,7 +471,8 @@ export const {
   clearSelectedQSTNR,
   resetDeleteStatus,
   setDraftStatus, 
-  resetDraftStatus
+  resetDraftStatus,
+  setScope_document,
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;

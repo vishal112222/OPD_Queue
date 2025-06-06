@@ -40,5 +40,26 @@ export class cdeDocument extends BaseDTO {
    @IsOptional()
    @IsString({ each: true })
    tags?: string[];
+
+   @IsArray()
+   @IsOptional()
+   @IsString({ each: true })
+   fileNames?: string[];
+   
+@IsString()
+@IsNotEmpty()
+projectId: string
   
+}
+
+export class cdeDocx extends BaseDTO {
+ @IsArray()
+   @IsOptional()
+   @IsString({ each: true })
+   fileNames?: string[];
+   
+@IsString()
+@IsNotEmpty()
+projectId: string
+
 }

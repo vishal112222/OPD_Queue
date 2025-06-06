@@ -50,6 +50,7 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     projectDTO.cdeDocs = model.cdeDocs;
     projectDTO.createdByName = model.createdByName;
     projectDTO.createdByEmail = model.createdByEmail;
+    projectDTO.ScopeDocument = model.ScopeDocument;
     return projectDTO;
   }
   
@@ -85,7 +86,7 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     if (dto.clientPocName !== undefined) projectModel.clientPocName = dto.clientPocName;
     if (dto.clientContactNumber !== undefined) projectModel.clientContactNumber = dto.clientContactNumber;
     if (dto.clientEmailAddress !== undefined) projectModel.clientEmailAddress = dto.clientEmailAddress;
-  
+  if(dto.ScopeDocument !== undefined) projectModel.ScopeDocument = dto.ScopeDocument;
     if (dto.device !== undefined) {
       projectModel.device = dto.device;
     }
