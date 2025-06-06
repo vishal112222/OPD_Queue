@@ -1,0 +1,32 @@
+import { Injectable, Inject } from "@nestjs/common";
+import { BaseService } from "src/core/service/base.service";
+import { InjectConnection } from "@nestjs/mongoose";
+import { Connection } from "mongoose";
+import { DATABASE_CONSTANTS } from "src/core/database/constant";
+import { RocControlFindingDAO } from "../dao/RocControlFinding.DAO";
+import { RocControlFindingDTO } from "../dtos/RocControlFinding.dto";
+
+@Injectable()
+export class RocControlFindingService extends BaseService {
+  constructor(
+    @InjectConnection() connection: Connection,
+    @Inject(DATABASE_CONSTANTS.ROCControlFinding_DAO)
+    private readonly rocControlFindingDao: RocControlFindingDAO,
+  ) {
+    super(connection);
+  }
+
+  async create(data: RocControlFindingDTO): Promise<RocControlFindingDTO> {
+    return await this.rocControlFindingDao.create(data);
+
+  }
+
+  async update(id: string, data: Partial<RocControlFindingDTO>): Promise<RocControlFindingDTO> {
+    return await this.rocControlFindingDao.update(id, data);
+  }
+
+  async delete(id: string): Promise<{ success: boolean; message: string }> {
+     await this.rocControlFindingDao.delete(id);
+    return { success: true, message: 'RocData entry deleted successfully' };
+  }
+}

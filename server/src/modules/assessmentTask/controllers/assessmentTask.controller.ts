@@ -49,4 +49,14 @@ export class AssessmentTaskController {
     return await this.assesmentService.userResponse(updateDto);
   }
 
+  @Post("Submit-response/:projectid/:assessmentid")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async update(
+    @Param("projectid") projectId: string,
+    @Param("assessmentid") assesmentId: string
+  ): Promise<{status:boolean,message:string}> {
+    return await this.assesmentService.submitResponseRoc(projectId,assesmentId);
+  }
+
+
 }

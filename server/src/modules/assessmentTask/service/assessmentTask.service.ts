@@ -4,16 +4,14 @@ import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
-import {
-  DEFAULT_QUERY_OPTIONS,
-  QueryOptions,
-} from "src/core/database/query-options.interface";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { ProjectService } from "src/modules/project/service/project.service";
 import { AssessmentTaskDAO } from "../dao/assessmentTask.dao";
 import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
 import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
-import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
+import { QuestionDto, QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
+import { RocAssetControlService } from "src/modules/rocAssetControl/service/rocAssetControl.service";
+import { RocAssetControlQstnService } from "src/modules/rocAssetControlQstn/service/rocAssetControlQstn.service";
 
 @Injectable()
 export class AssessmentTaskService extends BaseService {
@@ -22,7 +20,9 @@ export class AssessmentTaskService extends BaseService {
     @Inject(DATABASE_CONSTANTS.AUDIT_DAO)
     private readonly AssessmentTaskDAO: AssessmentTaskDAO,
     private readonly questionairService: QuestionnaireService,
-    private readonly projectService: ProjectService
+    private readonly projectService: ProjectService,
+    private readonly rocAssetControl: RocAssetControlService,
+    private readonly rocAssetControlQstn: RocAssetControlQstnService
   ) {
     super(connection);
   }
@@ -32,7 +32,7 @@ export class AssessmentTaskService extends BaseService {
     const questionair = await this.questionairService.getQuestionnaireById(auditData.questionnaireId);
     if(questionair)
     {
-      auditData.questionair = questionair;
+      auditData.questionnaire = questionair;
     }
 
     const response = await this.AssessmentTaskDAO.create(auditData);
@@ -73,52 +73,92 @@ export class AssessmentTaskService extends BaseService {
   }
 
   async userResponse(updateDto: userResponseDto): Promise<AssessmentTaskDTO> {
-      const { questionId, choiceValue } = updateDto;
-      const project = await this.AssessmentTaskDAO.findOne({ 'questionnaire.questions._id': questionId });
+    const { questionId, choiceValue } = updateDto;
   
-      if (!project) {
-        throw new Error('Project not found');
+    const project = await this.AssessmentTaskDAO.findOne({ 'questionnaire.questions._id': questionId });
+    if (!project) throw new Error('Project not found');
+  
+    const currentScopingQSTRNR = (project.questionnaire || {}) as QuestionnaireDto;
+    const questions = currentScopingQSTRNR.questions || [];
+  
+    const updatedQuestions: QuestionDto[] = questions.map(question => {
+      if (question._id === questionId) {
+        let response: string;
+  
+        if (Array.isArray(choiceValue)) {
+          response = question.type === 'multiple_choice'
+            ? choiceValue.join(', ')
+            : choiceValue[0];
+        } else {
+          response = choiceValue;
+        }
+  
+        return {
+          ...question,
+          userResponse: response
+        };
       }
-    
-      const currentScopingQSTRNR = (project.questionair || {}) as QuestionnaireDto;
-      const questions = currentScopingQSTRNR.questions || [];
-    
-     const updatedQuestions = questions.map(question => {
-    if (question._id === questionId) {
-      const isArray = Array.isArray(choiceValue);
+      return question;
+    });
   
-      switch (question.type) {
-        case 'short_text':
-        case 'long_text':
-          return {
-            ...question,
-            userResponse: isArray ? choiceValue[0] : choiceValue, 
-          };
-  
-        case 'single_choice':
-          return {
-            ...question,
-            userResponse: isArray ? choiceValue[0] : choiceValue, 
-          };
-  
-        case 'multiple_choice':
-          return {
-            ...question,
-            userResponse: isArray ? choiceValue : [choiceValue], 
-          };
-  
-        default:
-          return question;
-      }
-    }
-    return question;
-  });
-  
-  return await this.AssessmentTaskDAO.update(project.id, {
-    questionair: {
+    const updatedQuestionnaire: QuestionnaireDto = {
       ...currentScopingQSTRNR,
       questions: updatedQuestions
+    };
+  
+    return await this.AssessmentTaskDAO.update(project.id, {
+      questionnaire: updatedQuestionnaire
+    });
+  }
+  
+
+  async submitResponseRoc(projectId: string, assessmentId: string) {
+    const data: AssessmentTaskDTO = await this.AssessmentTaskDAO.findById(assessmentId);
+    console.log("checking data of data ",data)
+    const { questionnaire, deviceRefName, deviceType, primaryAEStakeholderId } = data;
+  console.log("questionair",questionnaire)
+    for (const q of questionnaire.questions || []) {
+      const isExisting = await this.rocAssetControl.getFilterData({
+        projectId,
+        reqNo: q.requirements,
+        subReqNo: q.subRequirements,
+        controlNo: q.subControl,
+        AEInternalAssessor: primaryAEStakeholderId,
+        deviceType,
+        deviceRef: deviceRefName,
+        qstnrID: questionnaire.id,
+      });
+  
+      if ((isExisting?.length || 0) === 0) {
+        await this.rocAssetControl.create({
+          assessmentId,
+          projectId,
+          reqNo: q.requirements,
+          subReqNo: q.subRequirements,
+          controlNo: q.subControl,
+          AEInternalAssessor: primaryAEStakeholderId,
+          deviceType,
+          deviceRef: deviceRefName,
+          qstnrID: questionnaire.id,
+          qstnrName: questionnaire.title,
+          qstnrDesc: questionnaire.description,
+          deviceRefFinding: "",
+          AIResponseSummary: "",
+          identifiedGaps: [],
+        });
+      }
+  
+      await this.rocAssetControlQstn.create({
+        projectId,
+        deviceRef: deviceRefName,
+        controlNo: q.subControl,
+        qstnID: q._id,
+        qstnDesc: q.text,
+        response: q.userResponse || "NA",
+        evidences: [],
+      });
     }
-  });
-    }
+  
+    return { status: true, message: "Response Submitted Successfully" };
+  }
 }

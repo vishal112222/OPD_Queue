@@ -83,7 +83,7 @@ console.log("userLogin", userLogin);
 
   const classifyIntent = async (requestData :object) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/response`, {
+      const response = await fetch(`/python-model/response`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -211,7 +211,7 @@ console.log("userLogin", userLogin);
         audioRef.current = null;
       }
   
-      const response = await axios.post(`http://127.0.0.1:8000/text-to-speech`, { text: text }, {
+      const response = await axios.post(`/python-model/text-to-speech`, { text: text }, {
         responseType: 'blob' // Specify that we expect a blob response
       });
       

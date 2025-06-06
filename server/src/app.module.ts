@@ -12,8 +12,10 @@ import { QuestionnaireModule } from "./modules/questionaire/questionnaire.module
 import { LookupModule } from "./modules/lookup/lookup.module";
 import { SystemTemplateModule } from "./modules/systemtemplate/systemTemplate.module";
 import { S3Module } from "./modules/s3/s3.module";
-import { RocDataModule } from "./modules/rocData/rocData.module";
 import { AssessmentTaskModule } from "./modules/assessmentTask/assessmentTask.module";
+import { RocAssetControlModule } from "./modules/rocAssetControl/rocAssetControl.module";
+import { RocControlFindingModule } from "./modules/RocControlFinding/rocControlFinding.module";
+import { RocAssetControlQstnModule } from "./modules/rocAssetControlQstn/rocAssetControlQstn.module";
 
 @Module({
   imports: [
@@ -31,7 +33,9 @@ import { AssessmentTaskModule } from "./modules/assessmentTask/assessmentTask.mo
     SystemTemplateModule,
     AssessmentTaskModule,
     S3Module,
-    RocDataModule,
+    RocAssetControlModule,
+    RocControlFindingModule,
+    RocAssetControlQstnModule
   ],
 })
 export class AppModule {
