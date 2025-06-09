@@ -14,4 +14,11 @@ export class RocAssetControlQstnController {
     return await this.rocAssetControlService.create(dto);
   }
 
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("rocAssetControlget/:projectId/:controlNo")
+  async getRocQuestions( @Param('projectId') projectId: string,
+  @Param('controlNo') controlNo: string, ): Promise<RocAssetControlQstnDTO[]> {
+    return await this.rocAssetControlService.getQuestions(projectId,controlNo);
+  }
+
 }

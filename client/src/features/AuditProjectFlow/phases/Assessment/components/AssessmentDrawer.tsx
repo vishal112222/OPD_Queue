@@ -15,19 +15,26 @@ import {
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import styles from "./AssessmentComponents.module.css";
 import {
+  selectAssessmentId,
   selectControlFinding,
   selectDrawerOpen,
   selectSelectedControl,
   setDrawerOpen,
 } from "../../../../../redux/assessmentSlice";
 import useAssessment from "../useAssessmentView";
+import { CustomizedEnumType, ModeEnumType, RocControlFindingDTO } from "../../../../../api/rocData";
+import { RootState } from "../../../../../redux/store";
 
 const AssessmentDrawer = () => {
   const dispatch = useDispatch();
   const open = useSelector(selectDrawerOpen);
   const selectedControl = useSelector(selectSelectedControl);
   const findingData = useSelector(selectControlFinding);
-  const { expanded, handleChange } = useAssessment();
+  const assessmentId = useSelector(selectAssessmentId);
+   const selectedProject = useSelector(  
+      (state: RootState) => state.projectView.selectedProject
+    );
+  const { expanded, handleChange, submitControlFinding,  } = useAssessment();
 
   const [controlFinding, setControlFinding] = useState("");
   const [detailedFinding, setDetailedFinding] = useState("");
@@ -63,6 +70,31 @@ const AssessmentDrawer = () => {
     setCompensationText("");
   };
 
+  const handleSubmit = () => {
+    const data: RocControlFindingDTO = {
+      projectId: selectedProject?._id || "",
+      assessmentId: assessmentId,
+      controlNo: selectedControl?.title || "",
+      controlAssessmentFinding: controlFinding as 'In Place' | 'Not in Place' | 'Not Tested' | 'Not Applicable',
+      detailed_finding: detailedFinding,
+      validationMethod: {
+        name: "Validation Name",
+        customized: validationCustomized as CustomizedEnumType,
+        customised_approach: customisedApproach,
+        define: validationDefined as CustomizedEnumType,
+        define_approach: defineApproach,
+      },
+      modeOfAssessment: {
+        mode: assessmentMode as ModeEnumType,
+        compensation: compensationText,
+      },
+    };
+  
+    submitControlFinding(data);
+  };
+  
+
+  
   return (
     <Drawer anchor="right" open={open} onClose={handleClose}>
       <Box className={styles.drawerContainer}>
@@ -211,7 +243,7 @@ const AssessmentDrawer = () => {
           </AccordionDetails>
         </Accordion>
       </Box>
-      <button>Submit</button>
+      <button onClick={handleSubmit}>Submit</button>
     </Drawer>
   );
 };
