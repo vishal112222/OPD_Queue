@@ -112,7 +112,7 @@ jobs:
       - name: Send Notification
         uses: cinotify/github-action@main
         with:
-          to: 'nitin.trainee@panaceainfosec.com, ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
+          to: 'shivramdutt.trainee@panaceainfosec.com, ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
           # to: 'nitin.trainee@panaceainfosec.com'
           subject: ${{ needs.build.result == 'success' && '✅ Deployement Successful - Main Branch' || '❌ Deployment Failed - Main Branch' }} PI Audit Management System
           body: |
