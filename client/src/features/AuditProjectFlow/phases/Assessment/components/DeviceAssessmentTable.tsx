@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect } from "react";
 import { Typography, Input, Box, Button, List, ListItem } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
@@ -28,7 +29,7 @@ interface Comment {
 interface AssessmentData {
   DeviceType: string;
   Questionnaire: string;
-  Stakeholder: string;
+  AEInternalAssessor: string;
   DeviceReference: DeviceReference[];
   Comments: Comment[];
 }
@@ -63,7 +64,7 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
       groupId,
       deviceType: item.DeviceType,
       questionnaire: item.Questionnaire,
-      stakeholder: item.Stakeholder,
+      stakeholder: item.AEInternalAssessor,
       deviceName: ref.DeviceName,
       assessmentQuestion: ref.AssessmentQuestion,
       clientResponse: ref.ClientResponse,

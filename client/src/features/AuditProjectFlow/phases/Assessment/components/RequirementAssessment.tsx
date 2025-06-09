@@ -15,9 +15,9 @@ const RequirementAssessment = () => {
     openSubReq,
     handleSubReqToggle,
     handleControlClick,
-    setDrawerOpen,
+    toggleDrawer,
     reqConfig,
-    header
+    header,
   } = useAssessment();
 
   return (
@@ -139,7 +139,7 @@ const RequirementAssessment = () => {
           <div className={style.reqRightSidebar}>
             <ArrowLeftIcon
               className={style.arrowLeftIcon}
-              onClick={() => setDrawerOpen(true)}
+              onClick={() => {toggleDrawer(true)}}
             />
             <AssessmentDrawer />
           </div>

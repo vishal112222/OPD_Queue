@@ -35,11 +35,10 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
   if (!Array.isArray(data) || data.length === 0) {
     return <div>No data available</div>;
   }
-
   const processedData = data.map((item, index) => ({
     id: `${index}`,
     deviceType: item.deviceType,
-    stakeholder: item.stakeholder,
+    stakeholder: item.AEInternalAssessor,
     questionnaire: item.qstnrName,
     deviceName: item.deviceRef,
     assessmentQuestion: item.qstnDesc,

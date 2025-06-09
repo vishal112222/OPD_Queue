@@ -1,5 +1,27 @@
 import { AxiosInstance } from "axios";
 
+export type CustomizedEnumType = 'yes' | 'no';
+export type ModeEnumType = 'Remote' | 'In Person' | 'Hybrid';
+
+export interface RocControlFindingDTO {
+  projectId: string;
+  assessmentId: string;
+  controlNo: string;
+  controlAssessmentFinding: 'In Place' | 'Not in Place' | 'Not Tested' | 'Not Applicable';
+  detailed_finding: string;
+  validationMethod: {
+    name: string;
+    customized: CustomizedEnumType;
+    customised_approach: string;
+    define: CustomizedEnumType;
+    define_approach: string;
+  };
+  modeOfAssessment: {
+    mode: ModeEnumType;
+    compensation: string;
+  };
+}
+
 export const getSignedUrlAPI = async (
   axiosInstance: AxiosInstance,
   fileName: string,
@@ -34,7 +56,7 @@ export const fetchRocData = async (
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/roc-data/req-data/${projectId}/${reqNo}/${subReqNo}/${controlNo}`,
+        `/api/RocAssetControl/req-data/${projectId}/${reqNo}/${subReqNo}/${controlNo}`,
         {
           withCredentials: true,
         }
@@ -53,7 +75,7 @@ export const fetchRocData = async (
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/roc-data/ae-data/${projectId}`,
+        `/api/RocAssetControl/ae-data/${projectId}`,
         {
           withCredentials: true,
         }
@@ -72,7 +94,7 @@ export const fetchRocData = async (
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/roc-data/device-data/${projectId}`,
+        `/api/RocAssetControl/device-data/${projectId}`,
         {
           withCredentials: true,
         }
@@ -92,7 +114,7 @@ export const fetchRocData = async (
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/roc-data/ae-data/${projectId}/${nameStakeHolder}`,
+        `/api/RocAssetControl/ae-data/${projectId}/${nameStakeHolder}`,
         {
           withCredentials: true,
         }
@@ -114,7 +136,7 @@ export const fetchRocData = async (
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/roc-data/ae-data/${projectId}/${nameStakeHolder}/${subReqNo}/${controlNo}`,
+        `/api/RocAssetControl/ae-data/${projectId}/${nameStakeHolder}/${subReqNo}/${controlNo}`,
         {
           withCredentials: true,
         }
@@ -135,7 +157,7 @@ export const fetchRocData = async (
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/roc-data/device-data/${projectId}/${deviceType}/${deviceRef}`,
+        `/api/RocAssetControl/device-data/${projectId}/${deviceType}/${deviceRef}`,
         {
           withCredentials: true,
         }
@@ -158,7 +180,7 @@ export const fetchRocData = async (
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/roc-data/device-data/${projectId}/${deviceType}/${deviceRef}/${subReqNo}/${controlNo}`,
+        `/api/RocAssetControl/device-data/${projectId}/${deviceType}/${deviceRef}/${subReqNo}/${controlNo}`,
         {
           withCredentials: true,
         }
@@ -178,7 +200,7 @@ export const fetchRocSideBarData = async (
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/roc-data/unique-req-no/${projectId}/${rocNo}`,
+        `/api/RocAssetControl/unique-req-no/${projectId}/${rocNo}`,
         {
           withCredentials: true,
         }
@@ -191,5 +213,43 @@ export const fetchRocSideBarData = async (
     }
   };
 
+  export const submitControlAssessment = async (
+    axiosInstance: AxiosInstance,
+    data: RocControlFindingDTO
+  ) => {
+    try {
+      const response = await axiosInstance.post(
+        `/api/rocControlFinding/create-roc`, data,
+        {
+          withCredentials: true,
+        }
+      );
+  
+      return response;
+    } catch (error) {
+      console.error("Error fetching roc data", error);
+      throw error;
+    }
+  };
+
+  export const fetchControlAssessment = async (
+    axiosInstance: AxiosInstance,
+    controlNo: string,
+    assessmentId: string,
+  ) => {
+    try {
+      const response = await axiosInstance.get(
+        `/api/rocControlFinding/getroc/${controlNo}/${assessmentId}`,
+        {
+          withCredentials: true,
+        }
+      );
+  
+      return response;
+    } catch (error) {
+      console.error("Error fetching roc data", error);
+      throw error;
+    }
+  };
 
 

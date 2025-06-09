@@ -24,7 +24,7 @@ export class RocControlFinding extends TenantBaseModel {
   public assessmentId: string;
 
 
-  @Prop({ required: true})
+  @Prop({ required: true, unique:true})
   public controlNo: string;
 
   @Prop({

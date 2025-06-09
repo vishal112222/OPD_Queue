@@ -23,12 +23,15 @@ import {
   selectPhaseType,
   setSelectedOptions,
   setSelectedRow,
+  setSelectedAssesmentId,
+  selectAssessmentId,
+  setSelectedControlFinding,
 } from "../../../../redux/assessmentSlice";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
 import { useEffect, useState } from "react";
 import useAxios from "../../../../api/useAxios";
-import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl, fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData, fetchRocData } from "../../../../api/rocData";
+import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl, fetchControlAssessment, fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData, fetchRocData, RocControlFindingDTO, submitControlAssessment } from "../../../../api/rocData";
 
 interface Comment {
   Date: string;
@@ -55,7 +58,7 @@ export interface SidebarItem {
   reqNo: string;
   subReqNo: string;
   controlNo: string;
-  stakeholder: string;
+  AEInternalAssessor: string;
   deviceType: string;
   deviceRef: string;
   qstnrID: string;
@@ -92,6 +95,7 @@ const useAssessment = () => {
   const phaseType = useSelector(selectPhaseType);
   const [expanded, setExpanded] = useState<string | false>("panel1");
   const axiosInstance = useAxios();
+  const assessmentId = useSelector(selectAssessmentId);
 
   const fetchUniqueRocHeader = async (subReq: string,controlTitle : string) => {
       try {
@@ -104,9 +108,9 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          console.log("check data",res)
           setHeader(res);
           dispatch(setSelectedControl({"title": res[0].controlNo}))
+          dispatch(setSelectedAssesmentId(res[0].assessmentId))
         }
       } catch (err) {
         console.error("Failed to get signed URL for viewing", err);
@@ -232,6 +236,39 @@ const useAssessment = () => {
       }
     };
 
+    const fetchControlFinding = async () => {
+      try {
+        const response = await fetchControlAssessment(
+          axiosInstance,
+          selectedControl?.title || "",
+          assessmentId
+        );
+        const res = response.data;
+        if (res) {
+          console.log("res",res)
+          dispatch(setSelectedControlFinding(res))
+
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
+
+    const submitControlFinding = async (data: RocControlFindingDTO) => {
+      try {
+        
+        const response = await submitControlAssessment(
+          axiosInstance,
+          data
+        );
+        const res = response.data;
+        if (res) {
+          dispatch(setSelectedControlFinding(res))
+        }
+      } catch (err) {
+        console.error("Failed to get signed URL for viewing", err);
+      }
+    };
 
     useEffect(() => {
       if (sortBy === "Requirement") {
@@ -273,6 +310,7 @@ const useAssessment = () => {
   
 
   const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
+    console.log("hello world")
     setExpanded(newExpanded ? panel : false);
   };
   const handleSubReqToggle = (subReqId: string) => {
@@ -302,7 +340,12 @@ const useAssessment = () => {
   };
 
   const toggleDrawer = (isOpen: boolean) => {
+
     dispatch(setDrawerOpen(isOpen));
+    if(isOpen){
+      fetchControlFinding()
+    }
+    
   };
 
   const openModal = (comments: Comment[], rowIndex: string) => {
@@ -358,7 +401,9 @@ const useAssessment = () => {
     deviceDropDown,
     fetchDeviceSideBar,
     deviceSideBar,
-    fetchDeviceControl
+    fetchDeviceControl,
+    fetchControlFinding,
+    submitControlFinding
   };
 };
 

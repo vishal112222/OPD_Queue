@@ -4,7 +4,7 @@ import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { RocControlFindingService } from "../service/rocControlFinding.service";
 import { RocControlFindingDTO } from "../dtos/RocControlFinding.dto";
 
-@Controller("roc-control-finding")
+@Controller("rocControlFinding")
 export class RocControlFindingController {
   constructor(private readonly rocService: RocControlFindingService) {}
 
@@ -21,5 +21,11 @@ export class RocControlFindingController {
     @Body() dto: Partial<RocControlFindingDTO>
   ): Promise<RocControlFindingDTO> {
     return await this.rocService.update(id, dto);
+  }
+
+  @Get("getroc/:controlNo/:assessmentId")
+  async getRoc(@Param('controlNo') controlNo: string,
+  @Param('assessmentId') assessmentId: string): Promise<RocControlFindingDTO> {
+    return await this.rocService.getRoc(controlNo,assessmentId);
   }
 }

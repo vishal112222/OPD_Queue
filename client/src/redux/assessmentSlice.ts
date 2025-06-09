@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "./store";
 import { Control } from "../features/AuditProjectFlow/phases/Assessment/useAssessmentView";
+import { RocControlFindingDTO } from "../api/rocData";
 
 interface Comment {
   Date: string;
@@ -37,6 +38,8 @@ interface AssessmentState {
   expandablePanelHeight: number;
   isExpandablePanelExpanded: boolean;
   selectedExpandableButton: string;
+  assessmentId:string;
+  ControlFinding: RocControlFindingDTO
 }
 
 const initialState: AssessmentState = {
@@ -57,7 +60,26 @@ const initialState: AssessmentState = {
   phaseType: "Router",
   expandablePanelHeight: 250,
   isExpandablePanelExpanded: false,
-  selectedExpandableButton: "Details"
+  selectedExpandableButton: "Details",
+  assessmentId: "",
+  ControlFinding:{
+    projectId: "",
+    assessmentId: "",
+    controlNo: "",
+    controlAssessmentFinding: "In Place",
+    detailed_finding: "",
+    validationMethod: {
+      name: "",
+      customized: "yes",
+      customised_approach: "",
+      define: "yes",
+      define_approach: ""
+    },
+    modeOfAssessment: {
+      mode: "Remote",
+      compensation: ""
+    }
+  }
 };
 
 const assessmentSlice = createSlice({
@@ -122,6 +144,12 @@ const assessmentSlice = createSlice({
     },
     setSelectedExpandableButton: (state, action: PayloadAction<string>) => {
       state.selectedExpandableButton = action.payload;
+    },
+    setSelectedAssesmentId: (state, action: PayloadAction<string>) => {
+      state.assessmentId = action.payload;
+    },
+    setSelectedControlFinding: (state, action: PayloadAction<RocControlFindingDTO>) => {
+      state.ControlFinding = action.payload;
     }
   },
 });
@@ -143,7 +171,9 @@ export const {
   setDrawerOpen,
   setPhaseType,
   toggleExpandablePanel,
-  setSelectedExpandableButton
+  setSelectedExpandableButton,
+  setSelectedAssesmentId,
+  setSelectedControlFinding
 } = assessmentSlice.actions;
 
 export const selectSortBy = (state: RootState) => state.assessment.sortBy;
@@ -157,6 +187,8 @@ export const selectOpenSubReq = (state: RootState) => state.assessment.openSubRe
 export const selectSidebarOpen = (state: RootState) => state.assessment.sidebarOpen;
 export const selectDrawerOpen = (state: RootState) => state.assessment.drawerOpen;
 export const selectPhaseType = (state: RootState) => state.assessment.phaseType;
+export const selectAssessmentId = (state: RootState) => state.assessment.assessmentId;
+export const selectControlFinding = (state: RootState) => state.assessment.ControlFinding;
 export const selectExpandablePanelState = (state: RootState) => ({
   height: state.assessment.expandablePanelHeight,
   isExpanded: state.assessment.isExpandablePanelExpanded,
