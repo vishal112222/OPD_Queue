@@ -41,28 +41,7 @@ const ExpandablePanel = () => {
             <Evidence />
           </Box>
         );
-      case "QSA Comment":
-        return (
-          <Box>
-            <Typography variant="h6" className={style.heading}>
-              QSA Comments
-            </Typography>
-            <Typography variant="body2" className={style.subText}>
-              Comments by QSA will be displayed here.
-            </Typography>
-          </Box>
-        );
-      case "Message History":
-        return (
-          <Box>
-            <Typography variant="h6" className={style.heading}>
-              Message History
-            </Typography>
-            <Typography variant="body2" className={style.subText}>
-              The message history will be shown here.
-            </Typography>
-          </Box>
-        );
+      
       case "All assessment Questions":
         return (
           <Box>
@@ -87,6 +66,17 @@ const ExpandablePanel = () => {
           )}
         </Box>
         );
+        case "Identified gaps":
+        return (
+          <Box>
+            <Typography variant="h6" className={style.heading}>
+            Identified Comments
+            </Typography>
+            <Typography variant="body2" className={style.subText}>
+            Identified by QSA will be displayed here.
+            </Typography>
+          </Box>
+        );
       default:
         return null;
     }
@@ -108,20 +98,13 @@ const ExpandablePanel = () => {
         </Button>
         <Button
           className={`${style.button} ${
-            selectedButton === "QSA Comment" ? style.active : ""
+            selectedButton === "Identified gaps" ? style.active : ""
           }`}
-          onClick={() => handleButtonSelect("QSA Comment")}
+          onClick={() => handleButtonSelect("Identified gaps")}
         >
-          QSA Comment
+          Identified gaps
         </Button>
-        <Button
-          className={`${style.button} ${
-            selectedButton === "Message History" ? style.active : ""
-          }`}
-          onClick={() => handleButtonSelect("Message History")}
-        >
-          Message History
-        </Button>
+       
         <Button
           className={`${style.button} ${
             selectedButton === "All assessment Questions" ? style.active : ""

@@ -1,12 +1,11 @@
 import style from "./AssessmentComponents.module.css";
 import { List, ListItem, Box, Typography, Collapse } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
-import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
 import AssessmentTable from "./AssessmentTable";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
-import PrimaryButton from "../../../../../common/ui/PrimaryButton";
+
 const RequirementAssessment = () => {
   const {
     selectedReq,
@@ -15,7 +14,6 @@ const RequirementAssessment = () => {
     openSubReq,
     handleSubReqToggle,
     handleControlClick,
-    toggleDrawer,
     reqConfig,
     header,
   } = useAssessment();
@@ -86,7 +84,7 @@ const RequirementAssessment = () => {
         </div>
         <div className={style.reqControlDataContainer}>
           <div className={style.reqResizeableLayout}>
-            <Box>
+            <div className={style.leftBar}>
               <Box className={style.reqBodyTopSection}>
                 <Box>
                   {selectedControl ? (
@@ -110,7 +108,10 @@ const RequirementAssessment = () => {
                       >
                         {selectedControl.title}
                       </Typography>
-                      <Typography variant="body2">
+                      <Typography variant="body2"  sx={{
+                          wordBreak: "break-word",
+                          whiteSpace: "normal",
+                        }}>
                         Ensure that firewall and router configuration standards
                         are established and applied for devices with the
                         Cardholder Data Environment
@@ -121,31 +122,21 @@ const RequirementAssessment = () => {
                       Select a control to view its details.
                     </Typography>
                   )}
-                </Box>
-
-                <PrimaryButton
-                  children={"Send Gap Report"}
-                  onClick={() => {}}
-                />
+                </Box>   
               </Box>
               <AssessmentTable data={header} />
-            </Box>
-
-            {/* Right Panel - Expandable Panel */}
-            <Box className={style.expandablePanelContainer}>
-              <ExpandablePanel />
-            </Box>
-          </div>
-          <div className={style.reqRightSidebar}>
-            <ArrowLeftIcon
-              className={style.arrowLeftIcon}
-              onClick={() => {toggleDrawer(true)}}
-            />
+              <Box className={style.expandablePanelContainer}>
+                <ExpandablePanel />
+              </Box>
+            </div>
             <AssessmentDrawer />
           </div>
+          
         </div>
       </Box>
+      
     </Box>
+
   );
 };
 

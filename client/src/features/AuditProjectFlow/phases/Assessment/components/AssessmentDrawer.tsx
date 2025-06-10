@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import {  useSelector } from "react-redux";
 import {
-  Drawer,
   Box,
   Typography,
   RadioGroup,
@@ -17,17 +16,15 @@ import styles from "./AssessmentComponents.module.css";
 import {
   selectAssessmentId,
   selectControlFinding,
-  selectDrawerOpen,
   selectSelectedControl,
-  setDrawerOpen,
 } from "../../../../../redux/assessmentSlice";
 import useAssessment from "../useAssessmentView";
 import { CustomizedEnumType, ModeEnumType, RocControlFindingDTO } from "../../../../../api/rocData";
 import { RootState } from "../../../../../redux/store";
+import style from "./AssessmentComponents.module.css";
+import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 
 const AssessmentDrawer = () => {
-  const dispatch = useDispatch();
-  const open = useSelector(selectDrawerOpen);
   const selectedControl = useSelector(selectSelectedControl);
   const findingData = useSelector(selectControlFinding);
   const assessmentId = useSelector(selectAssessmentId);
@@ -58,18 +55,6 @@ const AssessmentDrawer = () => {
     }
   }, [findingData]);
 
-  const handleClose = () => {
-    dispatch(setDrawerOpen(false));
-    setControlFinding("");
-    setDetailedFinding("");
-    setValidationCustomized("");
-    setCustomisedApproach("");
-    setValidationDefined("");
-    setDefineApproach("");
-    setAssessmentMode("");
-    setCompensationText("");
-  };
-
   const handleSubmit = () => {
     const data: RocControlFindingDTO = {
       projectId: selectedProject?._id || "",
@@ -96,12 +81,20 @@ const AssessmentDrawer = () => {
 
   
   return (
-    <Drawer anchor="right" open={open} onClose={handleClose}>
+    <div className={style.rightDrawer}>
+        <Box display="flex" justifyContent="flex-end">
+            <pre>
+                <PrimaryButton
+                  children={"Submit"}
+                  onClick={handleSubmit}
+                />
+            </pre>
+        </Box>
       <Box className={styles.drawerContainer}>
         <Typography variant="h2" sx={{ color: "black" }}>
           Control assessment findings
         </Typography>
-        <Typography variant="subtitle2">
+        <Typography variant="body2">
           {selectedControl ? JSON.stringify(selectedControl, null, 2) : "No control selected"}
         </Typography>
 
@@ -243,8 +236,8 @@ const AssessmentDrawer = () => {
           </AccordionDetails>
         </Accordion>
       </Box>
-      <button onClick={handleSubmit}>Submit</button>
-    </Drawer>
+    </div>
+
   );
 };
 

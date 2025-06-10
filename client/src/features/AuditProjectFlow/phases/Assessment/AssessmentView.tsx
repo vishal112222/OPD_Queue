@@ -14,6 +14,7 @@ import RequirementAssessment from "./components/RequirementAssessment";
 import StakeholderAssessment from "./components/StakeholderAssessment";
 import DeviceAssessment from "./components/DeviceAssessment";
 import useAssessmentView from "./useAssessmentView";
+import PrimaryButton from "../../../../common/ui/PrimaryButton";
 
 const AssessmentView = () => {
   const { sortBy, changeSortBy } = useAssessmentView();
@@ -85,6 +86,10 @@ const AssessmentView = () => {
                 ),
               }}
             />
+            <PrimaryButton
+                  children={"Send Gap Report"}
+                  onClick={() => {}}
+                />
           </div>
         </Toolbar>
       </AppBar>
