@@ -129,10 +129,6 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
       header: "Device Reference",
     },
     {
-      key: "assessmentQuestion",
-      header: "Assessment Question",
-    },
-    {
       key: "clientResponse",
       header: "Client Response",
     },

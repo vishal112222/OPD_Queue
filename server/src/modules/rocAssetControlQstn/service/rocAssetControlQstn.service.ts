@@ -30,4 +30,14 @@ export class RocAssetControlQstnService extends BaseService {
      await this.rocDataDao.delete(id);
     return { success: true, message: 'RocData entry deleted successfully' };
   }
+
+  async getQuestions(projectId,controlNo): Promise<RocAssetControlQstnDTO[]> {
+    const filter ={
+      projectId,
+      controlNo
+    }
+    console.log(projectId,"projectid")
+    console.log(controlNo,"controlNo")
+    return await this.rocDataDao.find(filter);
+  }
 }

@@ -252,4 +252,24 @@ export const fetchRocSideBarData = async (
     }
   };
 
+  export const fetchControlQuestions = async (
+    axiosInstance: AxiosInstance,
+    controlNo: string,
+    projectId: string,
+  ) => {
+    try {
+      const response = await axiosInstance.get(
+        `/api/rocAssetControlQstn/rocAssetControlget/${projectId}/${controlNo}`,
+        {
+          withCredentials: true,
+        }
+      );
+  
+      return response;
+    } catch (error) {
+      console.error("Error fetching roc data", error);
+      throw error;
+    }
+  };
+
 

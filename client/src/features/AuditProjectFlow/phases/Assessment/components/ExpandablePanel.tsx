@@ -8,6 +8,7 @@ import {
   setSelectedExpandableButton,
   selectExpandablePanelState,
 } from "../../../../../redux/assessmentSlice";
+import useAssessment from "../useAssessmentView";
 
 const ExpandablePanel = () => {
   const dispatch = useDispatch();
@@ -20,8 +21,11 @@ const ExpandablePanel = () => {
   };
 
   const handleButtonSelect = (buttonName: string) => {
+    fetchControlFindingQuestions()
     dispatch(setSelectedExpandableButton(buttonName));
   };
+
+  const { assessmentQuestions,fetchControlFindingQuestions } = useAssessment();
 
   const renderContent = () => {
     switch (selectedButton) {
@@ -37,36 +41,39 @@ const ExpandablePanel = () => {
             <Evidence />
           </Box>
         );
-      case "QSA Comment":
-        return (
-          <Box>
-            <Typography variant="h6" className={style.heading}>
-              QSA Comments
-            </Typography>
-            <Typography variant="body2" className={style.subText}>
-              Comments by QSA will be displayed here.
-            </Typography>
-          </Box>
-        );
-      case "Message History":
-        return (
-          <Box>
-            <Typography variant="h6" className={style.heading}>
-              Message History
-            </Typography>
-            <Typography variant="body2" className={style.subText}>
-              The message history will be shown here.
-            </Typography>
-          </Box>
-        );
+      
       case "All assessment Questions":
         return (
           <Box>
+          <Typography variant="h6" className={style.heading}>
+            All Assessment Questions
+          </Typography>
+          {assessmentQuestions?.length > 0 ? (
+            assessmentQuestions.map((question, index) => (
+              <Box key={index} sx={{ mt: 2, p: 2, border: "1px solid #ccc", borderRadius: "8px" }}>
+                <Typography variant="subtitle1" fontWeight="bold">
+                  Q{index + 1}. {question.qstnDesc}
+                </Typography>
+                <Typography variant="body2" sx={{ mt: 1 }}>
+                  <strong>Answer:</strong> {question.response || "No response provided."}
+                </Typography>
+              </Box>
+            ))
+          ) : (
+            <Typography variant="body2" sx={{ mt: 2 }}>
+              No questions available.
+            </Typography>
+          )}
+        </Box>
+        );
+        case "Identified gaps":
+        return (
+          <Box>
             <Typography variant="h6" className={style.heading}>
-              All assessment Questions
+            Identified Comments
             </Typography>
             <Typography variant="body2" className={style.subText}>
-              The respective all assessment questions will be displayed here.
+            Identified by QSA will be displayed here.
             </Typography>
           </Box>
         );
@@ -91,20 +98,13 @@ const ExpandablePanel = () => {
         </Button>
         <Button
           className={`${style.button} ${
-            selectedButton === "QSA Comment" ? style.active : ""
+            selectedButton === "Identified gaps" ? style.active : ""
           }`}
-          onClick={() => handleButtonSelect("QSA Comment")}
+          onClick={() => handleButtonSelect("Identified gaps")}
         >
-          QSA Comment
+          Identified gaps
         </Button>
-        <Button
-          className={`${style.button} ${
-            selectedButton === "Message History" ? style.active : ""
-          }`}
-          onClick={() => handleButtonSelect("Message History")}
-        >
-          Message History
-        </Button>
+       
         <Button
           className={`${style.button} ${
             selectedButton === "All assessment Questions" ? style.active : ""

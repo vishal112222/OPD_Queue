@@ -31,7 +31,7 @@ import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
 import { useEffect, useState } from "react";
 import useAxios from "../../../../api/useAxios";
-import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl, fetchControlAssessment, fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData, fetchRocData, RocControlFindingDTO, submitControlAssessment } from "../../../../api/rocData";
+import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl, fetchControlAssessment, fetchControlQuestions, fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData, fetchRocData, RocControlFindingDTO, submitControlAssessment } from "../../../../api/rocData";
 
 interface Comment {
   Date: string;
@@ -71,6 +71,16 @@ export interface SidebarItem {
   controlFinding: string;
 }
 
+interface AssessmentQuestion {
+  projectId: string;
+  controlNo: string;
+  deviceRef: string;
+  qstnID: string;
+  qstnDesc: string;
+  response: string;
+  evidences: string[];
+}
+
 
 const useAssessment = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -83,6 +93,7 @@ const useAssessment = () => {
   const [aeStakeHolder,setAeStakeHolderl] = useState<string[]>([]);
   const [deviceDropDown,setDeviceDropDown] = useState<DeviceCategory[]>([]);
   const [deviceSideBar,setDeviceSideBar] = useState<DeviceSideBar[]>([]);
+  const [assessmentQuestions,setAssessmentQuestions] = useState<AssessmentQuestion[]>([]);
   const sortBy = useSelector(selectSortBy);
   const requirementData = useSelector(selectRequirementData);
   const stakeholderData = useSelector(selectStakeholderData);
@@ -270,6 +281,24 @@ const useAssessment = () => {
       }
     };
 
+    const fetchControlFindingQuestions = async () => {
+      try {
+        const response = await fetchControlQuestions(
+          axiosInstance,
+          selectedControl?.title || "",
+          selectedProject?._id || "",
+        );
+        const res = response.data;
+        if (res) {
+          console.log("res",res)
+          setAssessmentQuestions(res)
+
+        }
+      } catch (err) {
+        console.error( err);
+      }
+    };
+
     useEffect(() => {
       if (sortBy === "Requirement") {
         let reqNumber = Number(selectedReq?.split("-")[1]);
@@ -306,8 +335,6 @@ const useAssessment = () => {
     console.log("check device",phaseType)
     }
   },[deviceDropDown])
-
-  
 
   const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
     console.log("hello world")
@@ -403,7 +430,9 @@ const useAssessment = () => {
     deviceSideBar,
     fetchDeviceControl,
     fetchControlFinding,
-    submitControlFinding
+    submitControlFinding,
+    fetchControlFindingQuestions,
+    assessmentQuestions
   };
 };
 
