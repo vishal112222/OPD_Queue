@@ -78,17 +78,13 @@ const AssessmentDrawer = () => {
     submitControlFinding(data);
   };
   
-
-  
   return (
     <div className={style.rightDrawer}>
         <Box display="flex" justifyContent="flex-end">
-            <pre>
-                <PrimaryButton
-                  children={"Submit"}
-                  onClick={handleSubmit}
-                />
-            </pre>
+          <PrimaryButton
+            children={"Save"}
+            onClick={handleSubmit}
+          />
         </Box>
       <Box className={styles.drawerContainer}>
         <Typography variant="h2" sx={{ color: "black" }}>

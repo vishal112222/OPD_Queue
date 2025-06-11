@@ -1,11 +1,9 @@
 import { List, ListItem, Box, Typography, Collapse } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
-import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
-import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import AssessmentTable from "./AssessmentTable";
 const StakeholderAssessment = () => {
   const {
@@ -15,7 +13,6 @@ const StakeholderAssessment = () => {
     openSubReq,
     handleSubReqToggle,
     handleControlClick,
-    setDrawerOpen,
     aeStakeHolder,
     aeIntial,
     fetchcontrolAE,
@@ -77,9 +74,10 @@ const StakeholderAssessment = () => {
   </Box>
 ))}
         </div>
-        <div className={styles.stakeholderBody}>
-          <Box className={styles.stakeholderResizeableLayout}>
-            <Box className={styles.stakeholderBodyHeader}>
+        <div className={styles.reqControlDataContainer}>
+          <div className={styles.reqResizeableLayout}>
+          <div className={styles.leftBar}>
+            <Box className={styles.reqBodyTopSection}>
               <Box>
                 {selectedControl ? (
                   <pre
@@ -114,23 +112,15 @@ const StakeholderAssessment = () => {
                   </Typography>
                 )}
               </Box>
-              <PrimaryButton
-                  children={"Send Gap Report"}
-                  onClick={() => {}}
-                />
             </Box>
             {aeIntial &&  <AssessmentTable data={[aeIntial]} />}
             <Box className={styles.expandablePanelContainer}>
               <ExpandablePanel />
             </Box>
-          </Box>
-          <div className={styles.stakeholderRightSidebar}>
-            <ArrowLeftIcon
-              className={styles.arrowLeftIcon}
-              onClick={() => setDrawerOpen(true)}
-            />
-            <AssessmentDrawer />
           </div>
+         
+            <AssessmentDrawer />
+        </div>
         </div>
       </Box>
     </Box>

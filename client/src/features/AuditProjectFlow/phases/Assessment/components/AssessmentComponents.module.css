@@ -83,6 +83,7 @@
 
 .drawerContainer {
   width: 100%;
+  margin-top: 40px;
   padding: 20px 20px 80px 20px;
   background-color: #FBFBFB;
   color: #fff;
@@ -92,15 +93,30 @@
 
 .radioGroup {
   display: flex;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 1%;
+  margin-top: 5px;
   color: black;
 }
 
-.radioContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.customTypographyButton {
+  font-family: Inter !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+  line-height: 20px !important;
+  letter-spacing: 0% !important;
+  background-color: #E6F5FF;
+  color: #008BE8;
+  padding: 8px;
+  text-align: center;
+  border-radius: 25%;
+}
+
+.customTypography {
+  font-family: Inter !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+  line-height: 20px !important;
+  letter-spacing: 0% !important;
 }
 
 .customRadio {
@@ -447,6 +463,30 @@
   padding: 0.5rem;
 }
 
+.stakeholderSidebarSort {
+  width: 100%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: relative;
+  border: 0px;
+  z-index: 998;
+  background-color: white;
+  overflow: hidden;
+  padding: 0.5rem;
+}
+
+.stakeholderSidebarSort button {
+  width: 100%;
+  text-align: left;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .stakeholderSidebar button {
   width: 100%;
   text-align: left;
@@ -650,5 +690,5 @@
 }
 
 .leftBar {
-width:67%
+width:71%
 }

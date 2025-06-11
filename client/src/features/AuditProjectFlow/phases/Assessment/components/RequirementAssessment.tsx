@@ -97,28 +97,18 @@ const RequirementAssessment = () => {
                       }}
                     >
                       <Typography
-                        variant="body2"
-                        sx={{
-                          bgcolor: "#E6F5FF",
-                          color: "#008BE8",
-                          p: 1,
-                          textAlign: "center",
-                          borderRadius: "25%",
-                        }}
+                        className={style.customTypographyButton}
                       >
-                        {selectedControl.title}
+                        {selectedControl.title.replace(/Control-/g, "")}
                       </Typography>
-                      <Typography variant="body2"  sx={{
-                          wordBreak: "break-word",
-                          whiteSpace: "normal",
-                        }}>
+                      <Typography className={style.customTypography}  >
                         Ensure that firewall and router configuration standards
                         are established and applied for devices with the
                         Cardholder Data Environment
                       </Typography>
                     </pre>
                   ) : (
-                    <Typography variant="body2">
+                    <Typography className={style.customTypography}>
                       Select a control to view its details.
                     </Typography>
                   )}
