@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect } from "react";
-import { Typography, Input, Box, Button, List, ListItem } from "@mui/material";
+import { Typography, Input, Box, Button, List, ListItem, FormControl, MenuItem, Select } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
-import SubjectIcon from "@mui/icons-material/Subject";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setNewComment,
@@ -35,10 +34,10 @@ interface AssessmentData {
 }
 
 const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
-  const { openModal, handleOptionChange, handleRowClick, closeModal } =
+  const { openModal,  handleRowClick, closeModal } =
     useAssessment();
   const dispatch = useDispatch();
-  const { modalData, newComment, selectedOptions, selectedRow } = useSelector(
+  const { modalData, newComment, selectedRow } = useSelector(
     (state: RootState) => state.assessment
   );
 
@@ -52,6 +51,37 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
       );
     }
   }, [data, dispatch]);
+
+  const renderRadioButtons = () => {
+    const options = ["In Place", "Not in Place", "Not tested", "Not Applicable"];
+    let selectedOption = options[0];
+
+    return (
+      <Box className={style.radioButtonsContainer}>
+        <FormControl variant="outlined" sx={{ minWidth: 100 }}>
+            <Select
+               value={selectedOption}
+               onChange={(e) => selectedOption = e.target.value}
+              labelId="sort-select-label"
+              id="sort-select"
+              className={style.customSelect}
+              >
+              {options.map((data, index) => (
+                <MenuItem key={index} value={data}>
+                  <Typography>{data}</Typography>
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        <Box className={style.reasonInputContainer} onClick={(e) => e.stopPropagation()}>
+          <Input
+            placeholder="Write reason for your finding here..."
+            className={style.reasonInput}
+          />
+        </Box>
+      </Box>
+    );
+  };
 
   if (!Array.isArray(data) || data.length === 0) {
     return <div>No data available</div>;
@@ -100,54 +130,6 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
   };
 
   const processedData = processTableData(tableData);
-
-  const renderRadioButtons = (rowData: any) => {
-    const {
-      rowData: { rowIndex, refIndex },
-      questionFinding,
-    } = rowData;
-    const options = [
-      "In Place",
-      "Not in Place",
-      "Not tested",
-      "Not Applicable",
-    ];
-    const selectedOption =
-      selectedOptions[`${rowIndex}-${refIndex}`] || questionFinding;
-
-    return (
-      <Box className={style.radioButtonsContainer}>
-        <Box className={style.radioOptionsContainer}>
-          {options.map((option) => (
-            <label key={option} className={style.radioOptionLabel}>
-              <input
-                type="radio"
-                name={`questionFinding-${rowIndex}-${refIndex}`}
-                checked={option === selectedOption}
-                onChange={() =>
-                  handleOptionChange(String(rowIndex), String(refIndex), option)
-                }
-                onClick={(e) => e.stopPropagation()}
-              />
-              <p className={style.radioOptionText}>
-                {option}
-              </p>
-            </label>
-          ))}
-        </Box>
-        <Box
-          className={style.reasonInputContainer}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <SubjectIcon className={style.reasonInputIcon} />
-          <Input
-            placeholder="Write reason for your finding here..."
-            className={style.reasonInput}
-          />
-        </Box>
-      </Box>
-    );
-  };
 
   interface TableColumn {
     key: string;
@@ -217,7 +199,7 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
     {
       key: "Devicereffinding",
       header: "Device ref. finding",
-      render: (_: any, row: any) => renderRadioButtons(row),
+      render: () => renderRadioButtons(),
     },
   ];
 

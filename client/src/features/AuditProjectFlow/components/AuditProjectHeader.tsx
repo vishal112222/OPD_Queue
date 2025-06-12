@@ -71,11 +71,12 @@ const AuditProjectHeader: React.FC = () => {
               >
               {phases.map((data, index) => (
                 <MenuItem key={index} value={data.phaseName}>
-                  <Typography>{data.phaseName}</Typography>
+                  <Typography>{data.title}</Typography>
                 </MenuItem>
               ))}
             </Select>
           </FormControl>
+          {project?.currentAuditStage === "assessment" && <>
           <FormControl variant="outlined" sx={{ minWidth: 100 }}>
             <Select
               value={sortBy}
@@ -97,15 +98,16 @@ const AuditProjectHeader: React.FC = () => {
                 </MenuItem>
               ))}
             </Select>
-          </FormControl>
-            <PrimaryButton
-          children={"AE Internal Assessors"}
-          onClick={AEListView}
-          className={styles.button}
-        />
+          </FormControl> 
           <PrimaryButton
             children={"Send Gap Report"}
             onClick={() => {}}
+          /></>}
+          
+          <PrimaryButton
+          children={"AE Internal Assessors"}
+          onClick={AEListView}
+          className={styles.button}
           />
         </div>
         

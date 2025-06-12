@@ -58,8 +58,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     groupId: `group-${index}`,
   }));
 
-  const renderRadioButtons = () => {
-
+ const renderRadioButtons = () => {
     const options = ["In Place", "Not in Place", "Not tested", "Not Applicable"];
     let selectedOption = options[0];
 
