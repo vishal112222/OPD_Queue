@@ -13,24 +13,20 @@ import {
   Tooltip,
 } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
-import ArrowLeftIcon from "@mui/icons-material/ArrowLeft";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
-import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
 import AssessmentTable from "./AssessmentTable";
 
 const DeviceAssessment = () => {
   const {
-    sidebarOpen,
     selectedReq,
     selectedControl,
     setSelectedReq,
     openSubReq,
     handleSubReqToggle,
     handleControlClick,
-    setDrawerOpen,
     phaseType,
     setPhaseType,
     aeIntial,
@@ -92,7 +88,7 @@ const DeviceAssessment = () => {
           </Select>
         </FormControl>
         {/* Sidebar */}
-        <div className={styles.stakeholderSidebar}>
+        <div className={styles.stakeholderSidebarSort}>
           {deviceSideBar.map((data) => (
               <Box key={data.subReq}>
                 <ListItem
@@ -141,66 +137,56 @@ const DeviceAssessment = () => {
             </div>
         ))}
         </div>
-        <div
-          className={`${styles.controlBodyContainer} ${
-            sidebarOpen ? "" : styles.sidebarOpen
-          }`}
-        >
-          <Box className={styles.resizableLayout}>
-            <Box>
-              <Box className={styles.topSection}>
-                <Box>
-                  {selectedControl ? (
-                    <pre
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        gap: "12px",
-                      }}
-                    >
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          bgcolor: "#E6F5FF",
-                          color: "#008BE8",
-                          p: 1,
-                          textAlign: "center",
-                          borderRadius: "25%",
+        <div  className={`${styles.reqControlDataContainer}`}>
+          <div className={styles.reqResizeableLayout}>
+            <div className={styles.leftBar}>
+                <Box className={styles.reqBodyTopSection}>
+                  <Box>
+                    {selectedControl ? (
+                      <pre
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          gap: "12px",
                         }}
                       >
-                        {selectedControl.title}
-                      </Typography>
-                      <Typography variant="body2">
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            bgcolor: "#E6F5FF",
+                            color: "#008BE8",
+                            p: 1,
+                            textAlign: "center",
+                            borderRadius: "25%",
+                          }}
+                        >
+                          {selectedControl.title}
+                        </Typography>
+                        <Typography variant="body2"  sx={{
+                          wordBreak: "break-word",
+                          whiteSpace: "normal",
+                        }}>
                         Ensure that firewall and router configuration standards
                         are established and applied for devices with the
                         Cardholder Data Environment
                       </Typography>
-                    </pre>
-                  ) : (
-                    <Typography variant="body2">
-                      Select a control to view its details.
-                    </Typography>
-                  )}
+                      </pre>
+                    ) : (
+                      <Typography variant="body2">
+                        Select a control to view its details.
+                      </Typography>
+                    )}
+                  </Box>     
                 </Box>
-                <PrimaryButton
-                  children={"Send Gap Report"}
-                  onClick={() => {}}
-                />
+                {aeIntial && (
+                  <AssessmentTable data={Array.isArray(aeIntial) ? aeIntial : [aeIntial]} />
+                )}
+              
+              <Box className={styles.expandablePanelContainer}>
+                <ExpandablePanel />
               </Box>
-              {aeIntial && (
-                <AssessmentTable data={Array.isArray(aeIntial) ? aeIntial : [aeIntial]} />
-              )}
-            </Box>
-            <Box className={styles.expandablePanelContainer}>
-              <ExpandablePanel />
-            </Box>
-          </Box>
-          <div className={styles.rightDrawer}>
-            <ArrowLeftIcon
-              className={styles.arrowLeftIcon}
-              onClick={() => setDrawerOpen(true)}
-            />
+            </div>
             <AssessmentDrawer />
           </div>
         </div>

@@ -85,45 +85,31 @@ const RequirementAssessment = () => {
         <div className={style.reqControlDataContainer}>
           <div className={style.reqResizeableLayout}>
             <div className={style.leftBar}>
-              <Box className={style.reqBodyTopSection}>
-                <Box>
+             
                   {selectedControl ? (
                     <pre
                       style={{
                         display: "flex",
-                        justifyContent: "center",
                         alignItems: "center",
-                        gap: "12px",
+                        gap: "4px",
                       }}
                     >
                       <Typography
-                        variant="body2"
-                        sx={{
-                          bgcolor: "#E6F5FF",
-                          color: "#008BE8",
-                          p: 1,
-                          textAlign: "center",
-                          borderRadius: "25%",
-                        }}
+                        className={style.customTypographyButton}
                       >
-                        {selectedControl.title}
+                        {selectedControl.title.replace(/Control-/g, "")}
                       </Typography>
-                      <Typography variant="body2"  sx={{
-                          wordBreak: "break-word",
-                          whiteSpace: "normal",
-                        }}>
+                      <Typography className={style.customTypography}  >
                         Ensure that firewall and router configuration standards
                         are established and applied for devices with the
                         Cardholder Data Environment
                       </Typography>
                     </pre>
                   ) : (
-                    <Typography variant="body2">
+                    <Typography className={style.customTypography}>
                       Select a control to view its details.
                     </Typography>
-                  )}
-                </Box>   
-              </Box>
+                  )} 
               <AssessmentTable data={header} />
               <Box className={style.expandablePanelContainer}>
                 <ExpandablePanel />
