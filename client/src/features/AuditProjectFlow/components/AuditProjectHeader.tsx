@@ -8,6 +8,15 @@ import AuditProjectPhases from "./AuditProjectPhases";
 import AddNewAEInternalAssesssors from "./AddNewAEInternalAssesssors";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
 import store from "../../../redux/store";
+import {  InputAdornment,
+  OutlinedInput,
+  FormControl,
+  Typography,
+  Select,
+  MenuItem,
+} from "@mui/material";
+import useAssessmentView from "../phases/Assessment/useAssessmentView";
+import usePhaseBreadcrumbs from "../hooks/useAuditProjectPhases";
 
 const AuditProjectHeader: React.FC = () => {
   const {
@@ -20,13 +29,15 @@ const AuditProjectHeader: React.FC = () => {
     handleSnackbarClose,
     AEListView
   } = usePVHeader();
-  
+
+  const { sortBy, changeSortBy } = useAssessmentView();
+  const { phases, selectedPhase, handlePhaseClick } =
+    usePhaseBreadcrumbs();
+  const menuOptions = ["Device", "AE Internal Assessors", "Requirement"];
 
   if (!project) {
     return <div>No project selected</div>;
   }
-
-  console.log("This is the snackbar", snackbar)
 
   return (
     <>
@@ -34,13 +45,7 @@ const AuditProjectHeader: React.FC = () => {
         <div>
           <div className={styles.headingContainer} onClick={toggleDetails}>
             <h1 className={styles.heading}>{project.projectName}</h1>
-            <div>
-              <p className={styles.details}>
-                Project Start Date: {project.updateDtTime.split("T")[0]} | AE
-                POC: {project.auditEntity?.assessedEntityname} | PMO:{" "}
-                {project.clientInfo?.pocName}
-              </p>
-            </div>
+            
             {isDetailsVisible ? (
               <KeyboardArrowUpIcon className="w-5 h-5" />
             ) : (
@@ -48,11 +53,62 @@ const AuditProjectHeader: React.FC = () => {
             )}
           </div>
         </div>
-        <PrimaryButton
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <FormControl variant="outlined" sx={{ minWidth: 100 }}>
+            <Select
+              value={selectedPhase}
+              onChange={(e) => handlePhaseClick(e.target.value)}
+              labelId="sort-select-label"
+              id="sort-select"
+              className={styles.customSelect}
+              input={
+                <OutlinedInput
+                  startAdornment={
+                    <InputAdornment position="start">Phase:</InputAdornment>
+                  }
+                />
+              }
+              >
+              {phases.map((data, index) => (
+                <MenuItem key={index} value={data.phaseName}>
+                  <Typography>{data.phaseName}</Typography>
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl variant="outlined" sx={{ minWidth: 100 }}>
+            <Select
+              value={sortBy}
+              onChange={(e) => changeSortBy(e.target.value)}
+              labelId="sort-select-label"
+              id="sort-select"
+              className={styles.customSelect}
+              input={
+                <OutlinedInput
+                  startAdornment={
+                    <InputAdornment position="start">Sort by:</InputAdornment>
+                  }
+                />
+              }
+              >
+              {menuOptions.map((option, index) => (
+                <MenuItem key={index} value={option}>
+                  <Typography>{option}</Typography>
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+            <PrimaryButton
           children={"AE Internal Assessors"}
           onClick={AEListView}
           className={styles.button}
         />
+          <PrimaryButton
+            children={"Send Gap Report"}
+            onClick={() => {}}
+          />
+        </div>
+        
         {showAEInternalAssesssorsModal && (
         <AddNewAEInternalAssesssors 
           open={showAEInternalAssesssorsModal} 
@@ -61,13 +117,13 @@ const AuditProjectHeader: React.FC = () => {
       )}
       </div>
       {store.getState().projectView.isDetailsOpen && <AuditProjectPhases />}
-
+      
       <FeedbackSnackbar
-              open={snackbar.open}
-              message={snackbar.message}
-              severity={snackbar.severity}
-              onClose={handleSnackbarClose}
-            />
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleSnackbarClose}
+      />
       
     </>
   );

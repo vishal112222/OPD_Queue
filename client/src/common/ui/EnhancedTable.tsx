@@ -255,7 +255,6 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
                 <StyledTableCell
                   key={cellIndex}
                   style={{
-                    backgroundColor: getRowStyle?.(row)?.backgroundColor,
                     borderTop: getRowStyle?.(row)?.borderTop,
                   }}
                 >

@@ -1,13 +1,27 @@
 import React from "react";
 import usePhaseBreadcrumbs from "../hooks/useAuditProjectPhases";
 import styles from "../styles/AuditProjectPhases.module.css";
+import usePVHeader from "../hooks/useAuditProjectHeader";
 
 const AuditProjectPhases: React.FC = () => {
   const { phases, selectedPhase, getStatusColor, handlePhaseClick } =
     usePhaseBreadcrumbs();
 
+    const {
+      project
+    } = usePVHeader();
+
   return (
+    <>
+    <div>
+        <p className={styles.details}>
+          Project Start Date: {project?.updateDtTime.split("T")[0]} | AE
+          POC: {project?.auditEntity?.assessedEntityname} | PMO:{" "}
+          {project?.clientInfo?.pocName}
+        </p>
+      </div>
     <div className={styles.container}>
+      
       {phases.map((phase, index) => {
         const isSelected = selectedPhase === phase.phaseName;
         const backgroundColor = getStatusColor(phase);
@@ -57,6 +71,7 @@ const AuditProjectPhases: React.FC = () => {
         );
       })}
     </div>
+    </>
   );
 };
 

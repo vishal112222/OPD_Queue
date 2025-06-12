@@ -2,8 +2,8 @@
 import { useEffect } from "react";
 import { Typography, Input, Box, Button, List, ListItem } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
-import SubjectIcon from "@mui/icons-material/Subject";
 import { useDispatch, useSelector } from "react-redux";
+import styles from "../../../styles/PV360.module.css";
 import {
   setNewComment,
   setSelectedRow,
@@ -12,12 +12,21 @@ import {
 import useAssessment, { SidebarItem } from "../useAssessmentView";
 import { RootState } from "../../../../../redux/store";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
+import {  
+  FormControl,
+  Select,
+  MenuItem,
+} from "@mui/material";
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import CheckToggle from "../../../../../common/component/CheckToggle";
+import IconLabel from "../../../../../common/component/IconLable";
 
 const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
-  const { openModal, handleOptionChange, handleRowClick, closeModal } =
+  const { openModal, handleRowClick, closeModal } =
     useAssessment();
   const dispatch = useDispatch();
-  const { modalData, newComment, selectedOptions, selectedRow } = useSelector(
+  const { modalData, newComment,  selectedRow } = useSelector(
     (state: RootState) => state.assessment
   );
 
@@ -49,32 +58,29 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     groupId: `group-${index}`,
   }));
 
-  const renderRadioButtons = (rowData: any) => {
-    const {
-      rowData: { rowIndex },
-      questionFinding,
-    } = rowData;
+  const renderRadioButtons = () => {
+
     const options = ["In Place", "Not in Place", "Not tested", "Not Applicable"];
-    const selectedOption = selectedOptions[`${rowIndex}`] || questionFinding;
+    let selectedOption = options[0];
 
     return (
       <Box className={style.radioButtonsContainer}>
-        <Box className={style.radioOptionsContainer}>
-          {options.map((option) => (
-            <label key={option} className={style.radioOptionLabel}>
-              <input
-                type="radio"
-                name={`questionFinding-${rowIndex}`}
-                checked={option === selectedOption}
-                onChange={() => handleOptionChange(String(rowIndex), "", option)}
-                onClick={(e) => e.stopPropagation()}
-              />
-              <p className={style.radioOptionText}>{option}</p>
-            </label>
-          ))}
-        </Box>
+        <FormControl variant="outlined" sx={{ minWidth: 100 }}>
+            <Select
+               value={selectedOption}
+               onChange={(e) => selectedOption = e.target.value}
+              labelId="sort-select-label"
+              id="sort-select"
+              className={styles.customSelect}
+              >
+              {options.map((data, index) => (
+                <MenuItem key={index} value={data}>
+                  <Typography>{data}</Typography>
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         <Box className={style.reasonInputContainer} onClick={(e) => e.stopPropagation()}>
-          <SubjectIcon className={style.reasonInputIcon} />
           <Input
             placeholder="Write reason for your finding here..."
             className={style.reasonInput}
@@ -127,15 +133,38 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     {
       key: "deviceName",
       header: "Device Reference",
+      render: (_: any, row: any) => (
+        <CheckToggle
+        label={row.deviceName}
+        onToggle={(val) => console.log('Checked:', val)}
+        className={style.questionnaireTitle}
+      />
+      ),
     },
     {
       key: "clientResponse",
       header: "Client Response",
+      render: (_: any, row: any) => (
+        <IconLabel
+          items={[
+            {
+              icon: <VisibilityIcon fontSize="small" />,
+              label: 'See client response',
+              onClick: () => console.log('View clicked', row),
+            },
+            {
+              icon: <AutoAwesomeIcon fontSize="small" />,
+              label: 'Generate AI response',
+              onClick: () => console.log('Generate clicked', row),
+            },
+          ]}
+        />
+      ),
     },
     {
-      key: "questionFinding",
-      header: "Question Finding",
-      render: (_: any, row: any) => renderRadioButtons(row),
+      key: "Devicereffinding",
+      header: "Device ref. finding",
+      render: () => renderRadioButtons(),
     },
   ];
 

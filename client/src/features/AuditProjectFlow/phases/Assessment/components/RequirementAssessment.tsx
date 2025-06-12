@@ -85,15 +85,13 @@ const RequirementAssessment = () => {
         <div className={style.reqControlDataContainer}>
           <div className={style.reqResizeableLayout}>
             <div className={style.leftBar}>
-              <Box className={style.reqBodyTopSection}>
-                <Box>
+             
                   {selectedControl ? (
                     <pre
                       style={{
                         display: "flex",
-                        justifyContent: "center",
                         alignItems: "center",
-                        gap: "12px",
+                        gap: "4px",
                       }}
                     >
                       <Typography
@@ -111,9 +109,7 @@ const RequirementAssessment = () => {
                     <Typography className={style.customTypography}>
                       Select a control to view its details.
                     </Typography>
-                  )}
-                </Box>   
-              </Box>
+                  )} 
               <AssessmentTable data={header} />
               <Box className={style.expandablePanelContainer}>
                 <ExpandablePanel />

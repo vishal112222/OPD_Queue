@@ -87,14 +87,13 @@
   padding: 20px 20px 80px 20px;
   background-color: #FBFBFB;
   color: #fff;
-  height: 100vh;
   overflow-y: auto;
+  flex: 1; 
+  min-height: 0;
 }
 
 .radioGroup {
   display: flex;
-  gap: 1%;
-  margin-top: 5px;
   color: black;
 }
 
@@ -118,12 +117,6 @@
   line-height: 20px !important;
   letter-spacing: 0% !important;
 }
-
-.customRadio {
-  color: black !important;
-}
-
-
 
 .radioLabelContainer {
   margin: 0;
@@ -202,7 +195,6 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 999;
 }
@@ -255,7 +247,6 @@
   padding: 1rem;
   display: flex;
   gap: 1%;
-  height: 100%;
 }
 
 .reqBodyHeader {
@@ -273,16 +264,11 @@
 .reqBodyTopSection {
   display: flex;
   flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 4px;
 }
 
 .reqRightSidebar {
   background-color: #f1f1f1;
   width: 5%;
-  height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -300,7 +286,6 @@
 .reqControlDataContainer {
   width: 100%;
   overflow-y: scroll;
-  height: 60vh;
 }
 
 /* DeviceAssessment.module.css */
@@ -394,10 +379,12 @@
 }
 
 .rightDrawer {
+  display: flex;
+  flex-direction: column;
+  height: 75vh;
+  overflow: hidden; 
   background-color: #f4f4f4;
-  width: 35%;
-  height: 100vh;
-  
+  width: 25%;
 }
 
 .arrowLeftIcon {
@@ -452,7 +439,7 @@
 }
 
 .stakeholderSidebar {
-  width: 12%;
+  width: 10%;
   flex-shrink: 0;
   box-sizing: border-box;
   position: relative;
@@ -490,7 +477,6 @@
 .stakeholderSidebar button {
   width: 100%;
   text-align: left;
-  padding: 8px 16px;
   border: none;
   background: none;
   cursor: pointer;
@@ -552,7 +538,6 @@
 .stakeholderRightSidebar {
   background-color: #f1f1f1;
   width: 5%;
-  height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -582,6 +567,7 @@
   align-items: flex-start;
   width: 100%;
   flex: 1;
+  gap: 16px;
 }
 
 .radioOptionsContainer {
@@ -608,10 +594,6 @@
 .reasonInputContainer {
   display: flex;
   align-items: center;
-  width: 100%;
-  border: 1px solid #4c4c4c;
-  height: 25px;
-  background-color: #e7e7e7;
 }
 
 .reasonInputIcon {
@@ -690,5 +672,8 @@
 }
 
 .leftBar {
-width:71%
+width:83%;
+display:flex;
+flex-direction: column;
+gap:10px;
 }

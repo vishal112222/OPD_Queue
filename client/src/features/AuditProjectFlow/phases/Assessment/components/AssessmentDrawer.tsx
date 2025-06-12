@@ -10,6 +10,8 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  Tooltip,
+  IconButton,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import styles from "./AssessmentComponents.module.css";
@@ -23,6 +25,8 @@ import { CustomizedEnumType, ModeEnumType, RocControlFindingDTO } from "../../..
 import { RootState } from "../../../../../redux/store";
 import style from "./AssessmentComponents.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import { CustomRadioGroup } from "../../../../../common/component/CustomRadioGroup";
 
 const AssessmentDrawer = () => {
   const selectedControl = useSelector(selectSelectedControl);
@@ -32,6 +36,23 @@ const AssessmentDrawer = () => {
       (state: RootState) => state.projectView.selectedProject
     );
   const { expanded, handleChange, submitControlFinding,  } = useAssessment();
+  const options = [
+    { label: "In\nPlace", value: "In Place", color: "green" },
+    { label: "Not in\nPlace", value: "Not in Place", color: "red" },
+    { label: "Not\nTested", value: "Not Tested", color: "orange" },
+    { label: "Not\nApplicable", value: "Not Applicable", color: "black" },
+  ];
+
+  const modeOfAssessmentOptions = [
+    { label: "Remote", value: "Remote", color: "red" },
+    { label: "In\nPlace", value: "In Place", color: "green" },
+    { label: "Hybrid", value: "hybrid", color: "orange" }
+  ];
+
+  const radioButtonOptions = [
+    { label: "Yes", value: "yes", color: "green" },
+    { label: "No", value: "No", color: "red" },
+  ]
 
   const [controlFinding, setControlFinding] = useState("");
   const [detailedFinding, setDetailedFinding] = useState("");
@@ -87,26 +108,15 @@ const AssessmentDrawer = () => {
           />
         </Box>
       <Box className={styles.drawerContainer}>
-        <Typography variant="h2" sx={{ color: "black" }}>
+        <Typography variant="body1" sx={{ color: "black" }}>
           Control assessment findings
+        <Tooltip title="These are findings observed during control assessments.">
+          <IconButton size="small" sx={{ p: 0.5 }}>
+            <InfoOutlinedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
         </Typography>
-        <Typography variant="body2">
-          {selectedControl ? JSON.stringify(selectedControl, null, 2) : "No control selected"}
-        </Typography>
-
-        <RadioGroup
-          row
-          className={styles.radioGroup}
-          value={controlFinding}
-          onChange={(e) => setControlFinding(e.target.value)}
-        >
-          {["In Place", "Not in Place", "Not Tested", "Not Applicable"].map((value) => (
-            <Box key={value} className={styles.radioContainer}>
-              <Radio value={value} className={styles.customRadio} />
-              <Typography className={styles.radioLabel}>{value}</Typography>
-            </Box>
-          ))}
-        </RadioGroup>
+        <CustomRadioGroup options={options} />
 
         <Divider className={styles.dashedDivider} sx={{ my: 2 }} />
 
@@ -143,19 +153,7 @@ const AssessmentDrawer = () => {
               <Typography variant="body2" sx={{ mr: 2 }}>
                 Customised
               </Typography>
-              <RadioGroup
-                row
-                className={styles.radioGroup}
-                value={validationCustomized}
-                onChange={(e) => setValidationCustomized(e.target.value)}
-              >
-                {["yes", "no"].map((val) => (
-                  <Box key={val} sx={{ display: "flex", alignItems: "center" }}>
-                    <Radio value={val} className={styles.customRadio} />
-                    <Typography className={styles.radioLabel}>{val.toUpperCase()}</Typography>
-                  </Box>
-                ))}
-              </RadioGroup>
+              <CustomRadioGroup options={radioButtonOptions} />
             </Box>
             <TextField
               fullWidth
@@ -172,19 +170,7 @@ const AssessmentDrawer = () => {
               <Typography variant="body2" sx={{ mr: 2 }}>
                 Defined
               </Typography>
-              <RadioGroup
-                row
-                className={styles.radioGroup}
-                value={validationDefined}
-                onChange={(e) => setValidationDefined(e.target.value)}
-              >
-                {["yes", "no"].map((val) => (
-                  <Box key={val} sx={{ display: "flex", alignItems: "center" }}>
-                    <Radio value={val} className={styles.customRadio} />
-                    <Typography className={styles.radioLabel}>{val.toUpperCase()}</Typography>
-                  </Box>
-                ))}
-              </RadioGroup>
+              <CustomRadioGroup options={radioButtonOptions} />
             </Box>
             <TextField
               fullWidth
@@ -207,19 +193,7 @@ const AssessmentDrawer = () => {
             </Typography>
           </AccordionSummary>
           <AccordionDetails>
-            <RadioGroup
-              row
-              className={styles.radioGroup}
-              value={assessmentMode}
-              onChange={(e) => setAssessmentMode(e.target.value)}
-            >
-              {["Remote", "In Person", "Hybrid"].map((val) => (
-                <Box key={val} className={styles.radioContainer}>
-                  <Radio value={val} className={styles.customRadio} />
-                  <Typography className={styles.radioLabel}>{val}</Typography>
-                </Box>
-              ))}
-            </RadioGroup>
+          <CustomRadioGroup options={modeOfAssessmentOptions} />
             <TextField
               fullWidth
               placeholder="Compensating control was used when..."
