@@ -162,7 +162,8 @@ export class TemplateService extends BaseService {
       template = await this.templateDAO.findOneWithoutTenantFilter({
         type,
         channel,
-        active: true
+        active: true,
+        tenantId: "global"
       });
     }
 

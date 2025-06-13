@@ -2,13 +2,12 @@ import { DomainEvent } from "./domain-event.base";
 
 
 export class CreateUserEvent extends DomainEvent {
-    constructor(
-      public readonly userId: string,
-      public readonly tenantId: string,
-      correlationId?: string
-    ) {
-      super(correlationId);
-    }
+  constructor(
+    notifiedUserId: string[],
+    correlationId?: string
+  ) {
+    super(notifiedUserId,correlationId);
+  }
     
     getType(): string {
       return 'CreateUser';

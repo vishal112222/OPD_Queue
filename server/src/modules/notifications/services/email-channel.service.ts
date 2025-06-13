@@ -28,7 +28,7 @@ export class EmailChannelService implements NotificationChannelService {
         return null;
       }
 
-      const recipientEmail = notification.data?.recipientEmailId || user.email;
+      const recipientEmail = user.email;
       
       // Use the outbox service to queue an email
       const outboxMsg = await this.outboxService.addEmailMessage(

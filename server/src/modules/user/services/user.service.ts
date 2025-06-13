@@ -200,7 +200,7 @@ if (currentUser && !this.hasRole(currentUser, UserRole.SuperAdmin)) {
   }
 
   if (users.length > 0) {
-    await this.bgProcess(users[0].id, users[0].tenantId);
+    await this.bgProcess(users[0].id);
   }
 
   if (!isPaginated) {
@@ -245,8 +245,8 @@ if (currentUser && !this.hasRole(currentUser, UserRole.SuperAdmin)) {
   }
 
 
-  async bgProcess(userId: string, tenantId: string) {
-    const event = new CreateUserEvent(userId, tenantId);
+  async bgProcess(userId: string) {
+    const event = new CreateUserEvent([userId]);
     await this.outBoxService.publishDomainEvent(event);
   //   const dummyEmailData = {
   //     to: ["test@example.com", "user@example.com"],
