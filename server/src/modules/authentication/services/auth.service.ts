@@ -15,12 +15,12 @@ import { ITenantDAO } from "../dao/tenant.dao.interface";
 import { UserRole, UserStatus } from "../Constant";
 import { TenantDTO } from "../dto/Tenant.dto";
 import { RoleDTO } from "src/core/dto/Role.dto";
-import { CreateUserEvent } from "src/core/domain-events/createuser-events";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { EmailService } from "src/modules/email/mail.service";
 import { SystemTemplate } from "src/modules/systemtemplate/systemTemplate.service";
 import { TenantContext } from "src/core/contexts/tenant.context";
 import { UserContext } from "src/core/contexts/user.context";
+import { RegisterTenant } from "src/core/domain-events/registerTenant-events";
 
 @Injectable()
 export class AuthService extends BaseService {
@@ -177,7 +177,6 @@ export class AuthService extends BaseService {
 
     await this.userService.updateUser(superadminData.id,superadminData);
 
-    const temaplateData = await this.systemTemplate.getTemplate("Register Tenant");
     await UserContext.getInstance().run({
       userId: superadminData.id,
       roles: [UserRole.SuperAdmin],
@@ -186,11 +185,8 @@ export class AuthService extends BaseService {
     }, async () => {
         await TenantContext.getInstance().run(tenantId, async () => {
           
-        await this.outBoxService.addEmailMessage(superadminData.email,
-          temaplateData.subject,
-          temaplateData.contentTemplate,
-          "",
-          1);
+          const event = new RegisterTenant([superadminData.id]);
+          await this.outBoxService.publishDomainEvent(event)
         });
     });
     

@@ -205,7 +205,8 @@ export class NotificationProcessor {
       'FindingCreated': NotificationType.FINDING_CREATED,
       'AssignTask': NotificationType.TASK_ASSIGNED,
       'AEPOCCreated': NotificationType.AEPOCCreated,
-      'CreateProject': NotificationType.CreateProject
+      'CreateProject': NotificationType.CreateProject,
+      'RegisterTenant': NotificationType.RegisterTenant
       // Add mappings for other event types
     };
     
