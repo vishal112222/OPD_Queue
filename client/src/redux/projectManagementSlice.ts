@@ -65,7 +65,7 @@ export interface device {
   ipAddress?: string;
   selectedDeviceVersion?: number;
   projectId?: string;
-  questionair?: scopingQSTRNR;
+  questionnaire?: scopingQSTRNR;
   createDtTime?: string;
 }
 
