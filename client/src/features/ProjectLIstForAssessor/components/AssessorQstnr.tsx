@@ -44,7 +44,7 @@ const AssessorQstnr = () => {
   useEffect(() => {
     console.log("test -------> 1");
     auditTask();
-    console.log("test -------> 2");
+    console.log("",auditTasks)
   }, []);
 
   return (
@@ -120,7 +120,7 @@ const AssessorQstnr = () => {
 
                   <PrimaryButton
                     children="Begin"
-                    onClick={() => handleViewQSTNR(qstnr.questionair as scopingQSTRNR)}
+                    onClick={() => handleViewQSTNR(qstnr.questionnaire as scopingQSTRNR)}
                   />
                 </Box>
               </div>
