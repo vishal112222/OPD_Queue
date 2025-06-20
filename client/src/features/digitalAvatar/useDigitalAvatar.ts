@@ -128,57 +128,57 @@ console.log("userLogin", userLogin);
   };
 
   const fetchNextQuestion = async () => {
-    if(currentQuestion.type === 'single_choice') {
-    const userRespnseToStore = {
-       questionId: currentQuestion._id,
-        choiceValue: chatGptResponse ? [chatGptResponse] : [],
-      }
-     if (userLogin) {
-        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
-      } else {
-        console.error("User login is undefined");
-      }
+    if (!userLogin) {
+      console.error("User login is undefined");
+      return;
     }
-    if(currentQuestion.type === 'short_text' || currentQuestion.type === 'long_text') {
-  const userRespnseToStore = {
-    questionId: currentQuestion._id,
-    choiceValue: chatGptResponse ? [chatGptResponse] : [],
-  };
+  
+    // Normalize choiceValue based on question type
+    let choiceValue: string[] = [];
 
-  if (userLogin) {
-        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
-      } else {
-        console.error("User login is undefined");
-      }
+if (currentQuestion.type === 'multiple_choice') {
+  if (chatGptResponse) {
+    choiceValue = chatGptResponse.split(',').map(option => option.trim());
+  } else if (currentResponses) {
+    choiceValue = currentResponses;
+  }
+} else if (
+  currentQuestion.type === 'single_choice' ||
+  currentQuestion.type === 'short_text' ||
+  currentQuestion.type === 'long_text'
+) {
+  if (chatGptResponse) {
+    choiceValue = [chatGptResponse];
+  } else if (currentResponses) {
+    choiceValue = currentResponses;
+  }
 }
 
-  if (currentQuestion.type === 'multiple_choice') {
-  const choiceValue = chatGptResponse
-    ? chatGptResponse.split(',').map(option => option.trim())
-    : [];
-
-  const userRespnseToStore = {
-    questionId: currentQuestion._id,
-    choiceValue,
-  };
-
- if (userLogin) {
-        await storeUserResponse(userLogin, axiosInstance, userRespnseToStore);
-      } else {
-        console.error("User login is undefined");
-      }
-}
-
+  
+    // Store response only for supported types
+    const supportedTypes = ['single_choice', 'short_text', 'long_text', 'multiple_choice'];
+    if (supportedTypes.includes(currentQuestion.type)) {
+      const userResponseToStore = {
+        questionId: currentQuestion._id,
+        choiceValue,
+      };
+  
+      await storeUserResponse(userLogin, axiosInstance, userResponseToStore);
+    }
+  
+    // Prepare and dispatch evaluation
     const payload = {
       questionnaireId,
       currentQuestionId: currentQuestion._id,
       responses: {
-        [currentQuestion._id]: (currentResponses && currentResponses?.length > 0) ? currentResponses : "",
+        [currentQuestion._id]: (currentResponses ?? []),
       } as Record<string, string[]>,
     };
+  
     dispatch(evaluateQstnrThunk({ payload, axiosInstance }));
     dispatch(setResponses([]));
   };
+  
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;

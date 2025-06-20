@@ -276,7 +276,17 @@ if (Array.isArray(incoming.branchingLogic)) {
       next: null,
     });
 
-    if (!nextQuestionId) return null;
+    if (!nextQuestionId) {
+      if (question.alwaysGoTo) {
+        const fallbackQuestion = questionnaire.questions.find(q => q._id.toString() === question.alwaysGoTo);
+        if (!fallbackQuestion) {
+          throw new NotFoundException(`AlwaysGoTo question with ID "${question.alwaysGoTo}" not found`);
+        }
+        return fallbackQuestion;
+      }
+    
+      return null;
+    }
 
     const nextQuestion = questionnaire.questions.find(q => q._id.toString() === nextQuestionId);
     if (!nextQuestion) {
