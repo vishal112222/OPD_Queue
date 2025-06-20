@@ -38,21 +38,49 @@ export class QuestionnaireService extends BaseService {
     throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
   }
 
-  async allQuestionnaires(options: QueryOptions): Promise<QuestionnaireDto[]> {
+  async allQuestionnaires(options: QueryOptions): Promise<{
+    questionnaires: QuestionnaireDto[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
+    const isPaginated = options.limit !== undefined || options.page !== undefined;
+
+    const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+    const page = options.page ?? 1;
+    const skip = options.skip ?? ((page - 1) * limit);
+
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
-      skip: options.skip ?? ((options.page ? options.page - 1 : 0) * (options.limit ?? DEFAULT_QUERY_OPTIONS.limit!)),
+      limit: isPaginated ? limit : undefined,
+      skip: isPaginated ? skip : undefined,
     };
-  
+
     const filter = buildQuestionnaireFilters(options);
 
-    return await this.questionnaireDao.find(filter, mergedOptions);
+    const [questionnaires, totalCount] = await Promise.all([
+      this.questionnaireDao.find(filter, mergedOptions),
+      this.questionnaireDao.count(filter),
+    ]);
+
+    if (!isPaginated) {
+      return { questionnaires };
     }
 
-    async getScopingQuestionnaires(): Promise<QuestionnaireDto[]> {
-      return this.questionnaireDao.find({ phase: 'Scoping', isDeleted:false });
-    }
+    const totalPages = Math.ceil(totalCount / limit);
+console.log("questionnaires", questionnaires, "totalCount", totalCount, "totalPages", totalPages, "page", page);
+    return {
+      questionnaires,
+      currentPage: page,
+      totalPages,
+      totalCount,
+    };
+  }
+
+  async getScopingQuestionnaires(): Promise<QuestionnaireDto[]> {
+    return this.questionnaireDao.find({ phase: 'Scoping', isDeleted:false });
+  }
 
   async getQuestionnaireById(id: string): Promise<QuestionnaireDto> {
     const dto = await this.questionnaireDao.findById(id);

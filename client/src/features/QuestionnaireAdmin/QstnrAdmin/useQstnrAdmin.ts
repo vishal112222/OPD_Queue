@@ -4,7 +4,7 @@ import { setFilter, resetFilters ,setViewMode} from "../../../redux/qstnrFilterS
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAxios from "../../../api/useAxios";
-import { clearQstnr, deleteQstnrThunk, duplicateQstnrThunk, getQstnrThunk } from "../../../redux/defineQstnrSlice";
+import { clearQstnr, deleteQstnrThunk, duplicateQstnrThunk, getQstnrThunk,setCurrentPage } from "../../../redux/defineQstnrSlice";
 
 export const useQstnrAdmin = () => {
   const axiosInstance = useAxios();
@@ -13,9 +13,9 @@ export const useQstnrAdmin = () => {
   const dispatch = useDispatch<AppDispatch>();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
+  // const [currentPage, setCurrentPage] = useState(1);
   const [open, setOpen] = useState(false); 
-  const { qstnrList} = useSelector((state: RootState) => state.defineQstnr);
+  const { qstnrList, currentPage, totalPages, totalCount } = useSelector((state: RootState) => state.defineQstnr);
   const [questionnaireTypeOptions, setQuestionnaireTypeOptions] = useState<string[]>([]);
   const [industryOptions, setIndustryOptions] = useState<string[]>([]);
   const [industrySizeOptions, setIndustrySizeOptions] = useState<string[]>([]);
@@ -40,12 +40,16 @@ export const useQstnrAdmin = () => {
   };
 
   const handlePageChange = (page: number) => {
+    const validPage = Math.max(1, Math.min(page, totalPages));
+        if(validPage !== currentPage){
+          dispatch(setCurrentPage(validPage));
+        }
     setCurrentPage(page);
   };
   useEffect(() => {
     const fetchData = async () => {
       try {
-        dispatch(getQstnrThunk({ filters: filtersState, axiosInstance }));
+        dispatch(getQstnrThunk({ filters: filtersState, axiosInstance ,currentPage,limit:5}));
         // const result = await getQuestionnaires(filtersState, axiosInstance);
 
       } catch (error) {
@@ -54,7 +58,7 @@ export const useQstnrAdmin = () => {
     };
 
     fetchData();
-  }, [filtersState, currentPage]);
+  }, [filtersState,currentPage]);
 
   const handleViewChange = (
     event: React.MouseEvent<HTMLElement>,
@@ -104,7 +108,6 @@ const handleDuplicate = async(id:string) =>{
     handlePageChange,
     selectedRows,
     setSelectedRows,
-    currentPage,
     qstnrList,
     questionnaireTypeOptions, 
     setQuestionnaireTypeOptions,
@@ -117,7 +120,9 @@ const handleDuplicate = async(id:string) =>{
     statusOptions, 
     setStatusOptions,
     deviceOptions,
-    setDeviceOptions
-
+    setDeviceOptions,
+    currentPage,
+    totalPages,
+    totalCount
   };
 };

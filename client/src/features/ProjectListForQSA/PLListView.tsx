@@ -45,8 +45,9 @@ const PLListView: React.FC = () => {
     (state: RootState) => state.projectManagement.projects
   );
 
-  const {currentPage, totalPages, totalCount} = useSelector(selectPaginationState)
-  console.log("projects:", projects);
+  const { totalPages, totalCount,rowsPerPage} = useSelector(selectPaginationState)
+  const currentPage = useSelector((state: RootState) => state.userManagement.currentPage);
+  console.log("projects:", currentPage);
   useEffect(() => {
     dispatch(
       fetchProjectById({ axiosInstance, userId: loginUser?.id as string,  role: loginUser?.roles as string[], page: currentPage as number, limit:5})
@@ -55,6 +56,7 @@ const PLListView: React.FC = () => {
 
   const handlePageChange = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, totalPages));
+    console.log("validPage", validPage);
     if (validPage !== currentPage) {
       dispatch(setCurrentPage(validPage));
     }
@@ -78,7 +80,7 @@ const PLListView: React.FC = () => {
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
-        pageSize={10}
+        pageSize={rowsPerPage}
         totalItems={totalCount}
         onPageChange={handlePageChange}
         />

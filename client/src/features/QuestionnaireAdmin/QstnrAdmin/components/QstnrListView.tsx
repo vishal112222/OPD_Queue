@@ -21,9 +21,11 @@ const QstnrListView = () => {
     setSelectedRows,
     handleDelete,
     handleDuplicate,
+    totalPages,
+    totalCount,
   } = useQstnrAdmin();
-  const rowsPerPage = 5;
-  const totalPages = Math.ceil(qstnrList?.length / rowsPerPage);
+  // const rowsPerPage = 5;
+  // const totalPages = Math.ceil(qstnrList?.length / rowsPerPage);
   const [modalOpen, setModalOpen] = useState(false);
   const [actionType, setActionType] = useState<"delete" | "duplicate">(
     "delete"
@@ -35,10 +37,7 @@ const QstnrListView = () => {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
 
-  const currentPageData = qstnrList?.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
+
 
   const openModal = (type: "delete" | "duplicate", id: string) => {
     setSelectedQstnrId(id);
@@ -178,7 +177,7 @@ const QstnrListView = () => {
     <div className={styles.qstnrListViewContainer}>
       <EnhancedTable
         columns={columns}
-        data={currentPageData}
+        data={qstnrList}
         selectedRows={selectedRows}
         onRowSelect={setSelectedRows}
         idField="id"
@@ -186,8 +185,8 @@ const QstnrListView = () => {
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
-        pageSize={rowsPerPage}
-        totalItems={qstnrList?.length}
+        pageSize={5}
+        totalItems={totalCount}
         onPageChange={handlePageChange}
       />
       <QstnrActionModal
