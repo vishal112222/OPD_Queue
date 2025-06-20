@@ -29,6 +29,7 @@ export interface DefineQstnrState {
     industryType: string;
     industrySize: string;
     complianceType: string;
+  
   };
 
   // Questionnaire ID state
@@ -40,6 +41,9 @@ export interface DefineQstnrState {
   error: string | null;
   qstnrList: [];
   nextQuestionData: Record<string, unknown>;
+  totalPages: number;
+  totalCount: number;
+  currentPage: number
 }
 
 // Initial state
@@ -60,7 +64,10 @@ const initialState: DefineQstnrState = {
   loading: false,
   error: null,
   qstnrList: [],
-  nextQuestionData:{}
+  nextQuestionData:{},
+  totalPages: 1,      // <-- add this
+  totalCount: 0, 
+  currentPage: 1,
 };
 interface CreateQstnrThunkPayload {
   data: object;
@@ -69,6 +76,8 @@ interface CreateQstnrThunkPayload {
 interface GetQstnrThunkPayload {
   filters: QstnrFilters;
   axiosInstance: AxiosInstance;
+   currentPage?: number; // add this line
+  limit?: number; 
 }
 
 interface EvaluateQstnrPayload {
@@ -104,9 +113,9 @@ export const createQstnrThunk = createAsyncThunk(
 );
 export const getQstnrThunk = createAsyncThunk(
   "defineQstnr/getQstnrThunk",
-  async ({ filters, axiosInstance }: GetQstnrThunkPayload) => {
+  async ({ filters, axiosInstance ,currentPage,limit}: GetQstnrThunkPayload) => {
     try {
-      const data = await getQuestionnaires(filters, axiosInstance);
+      const data = await getQuestionnaires(filters, axiosInstance, currentPage,limit);
       return data;
     } catch (error) {
       console.error("Error in createQstnrThunk:", error);
@@ -166,6 +175,9 @@ const defineQstnrSlice = createSlice({
     setQstnrPhase:(state, action:PayloadAction<string>)=>{
           state.phase = action.payload;
     },
+     setCurrentPage: (state, action: PayloadAction<number>) => {
+          state.currentPage = action.payload;
+        },
     // Filters
     setFilter: (state, action: PayloadAction<{ key: keyof DefineQstnrState['filters']; value: string }>) => {
       state.filters[action.payload.key] = action.payload.value;
@@ -210,9 +222,10 @@ const defineQstnrSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(getQstnrThunk.fulfilled, (state, action: PayloadAction<[]>) => {
-        state.loading = false;
-        state.qstnrList = action.payload;
+      .addCase(getQstnrThunk.fulfilled, (state, action) => {
+        state.qstnrList = action.payload.data;
+        state.totalPages = action.payload.totalPages;
+        state.totalCount = action.payload.totalCount;
       })
       .addCase(getQstnrThunk.rejected, (state, action) => {
         state.loading = false;
@@ -236,7 +249,7 @@ const defineQstnrSlice = createSlice({
 });
 
 // Export actions
-export const { setName, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr, setQstnrPhase } = defineQstnrSlice.actions;
+export const { setName,setCurrentPage, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr, setQstnrPhase } = defineQstnrSlice.actions;
 
 // Export reducer
 export default defineQstnrSlice.reducer;

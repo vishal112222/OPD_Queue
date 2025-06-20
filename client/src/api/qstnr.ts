@@ -12,17 +12,16 @@ export const createQstn = async (qstnrId: string | undefined, data: object, axio
     throw error;
   }
 }
-export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: AxiosInstance) => {
+export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: AxiosInstance, currentPage?: number, limit?: number) => {
   try {
     const queryParams = new URLSearchParams();
 
-    queryParams.append("page", filters.page || "1");
+    // queryParams.append("page", filters.page || "2");
     queryParams.append("search", filters.name || "");
     if (filters.industry) queryParams.append("industryType", filters.industry);
     if (filters.industrySize) queryParams.append("industrySize", filters.industrySize);
     if (filters.compliance) queryParams.append("complianceType", filters.compliance);
     if (filters.Phase) queryParams.append("phase", filters.Phase);
-
     if (filters.status) queryParams.append("status", filters.status);
     if (filters.datePublished) {
       queryParams.append("createdStartDate", dayjs(filters.datePublished).startOf("day").toISOString());
@@ -30,8 +29,13 @@ export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: Ax
     }
     if (filters.deviceType) queryParams.append("deviceType", filters.deviceType);
 
-    const response = await axiosInstance.get(`/api/questionnaires/all-questionnaire`,{withCredentials: true, params:queryParams});
-    return response.data;
+    const response = await axiosInstance.get(`/api/questionnaires/all-questionnaire`,{withCredentials: true, params:{page:currentPage,limit,...Object.fromEntries(queryParams)}});
+    return {
+      data: response.data.questionnaires,
+      totalPages: response.data.totalPages,
+      totalCount: response.data.totalCount,
+      currentPage: response.data.currentPage,
+    };
   } catch (error) {
     console.error("Error fetching questionnaires:", error);
     throw error;

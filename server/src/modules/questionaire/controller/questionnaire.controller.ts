@@ -50,7 +50,12 @@ export class QuestionnaireController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async allQuestionnaire(
     @Query() query: Partial<QstnrQueryOptions>
-  ): Promise<QuestionnaireDto[]> {
+  ): Promise<{
+    questionnaires: QuestionnaireDto[];
+    currentPage?: number;
+    totalPages?: number;
+    totalCount?: number;
+  }> {
     return await this.questionnaireService.allQuestionnaires(query);
   }
 

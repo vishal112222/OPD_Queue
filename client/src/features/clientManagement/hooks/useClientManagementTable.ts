@@ -70,6 +70,7 @@ export const useClientManagementTable = () => {
   // Page change handler
   const handlePageChange = (page: number) => {
     const validPage = Math.max(1, Math.min(page, totalPages));
+    console.log("validPage", validPage);
     if(validPage !== currentPage){
       dispatch(setCurrentPage(validPage));
     }

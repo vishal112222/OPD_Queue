@@ -159,12 +159,13 @@ export const useDeviceIdentification = () => {
         deviceType: deviceType,
       };
       const response = await getQuestionnaires(filters, axiosInstance);
-      setQuestionnaires(response || []);
+      setQuestionnaires(response.data || []);
     } catch (error) {
       console.error("Failed to fetch questionnaires", error);
     }
   };
 
+  console.log("These are the questionnaires", questionnaires)
   const questionnaireOptions = questionnaires.map((q: scopingQSTRNR) => ({
     label: q.title,
     value: q.id,
