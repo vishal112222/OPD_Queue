@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
-import { useEffect, useState } from "react";
 import ApiResponseSection from "./components/ApiResponseSection";
 import QuestionSection from "./components/QuestionSection";
 import styles from "./DigitalAvatar.module.css";
 import useDigitalAvatar from "./useDigitalAvatar";
-import ThankYouPage from "../../common/component/ThankYouPage";
-
 import ThankYouPage from "../../common/component/ThankYouPage";
 
 const DigitalAvatar = () => {
