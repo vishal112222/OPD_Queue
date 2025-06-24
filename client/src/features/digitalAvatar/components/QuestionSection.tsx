@@ -31,6 +31,7 @@ const QuestionSection = ({ onSubmit }: { onSubmit: () => void }) => {
 
     fetchQuestion();
   }, []);
+
   return (
     <div>
       {currentQuestion?.type === "single_choice" && <SingleType />}
