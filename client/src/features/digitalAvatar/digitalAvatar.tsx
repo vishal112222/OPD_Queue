@@ -20,7 +20,6 @@ const DigitalAvatar = () => {
       {!mobileView && (
         <div className={styles.questionSection}>
           <QuestionSection onSubmit={() => setIsSubmitted(true)} />
-          <QuestionSection onSubmit={() => setIsSubmitted(true)} />
         </div>
       )}
       <div className={styles.apiResponseSection}>

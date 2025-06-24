@@ -15,7 +15,7 @@ const ThankYouPage = () => {
         Your contribution is vital in identifying and addressing compliance gaps.
         We appreciate your effort!
       </p>
-      <PrimaryButton className={styles.button} onClick={() => navigate('/dashboard')}>
+      <PrimaryButton className={styles.button} onClick={() => navigate('/landing/project-assessor')}>
         Go to Dashboard
       </PrimaryButton>
     </div>
