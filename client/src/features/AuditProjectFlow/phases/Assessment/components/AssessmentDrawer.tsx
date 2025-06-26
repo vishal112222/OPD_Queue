@@ -34,6 +34,7 @@ const AssessmentDrawer = () => {
       (state: RootState) => state.projectView.selectedProject
     );
   const { expanded, handleChange, submitControlFinding,  } = useAssessment();
+
   const options = [
     { label: "In\nPlace", value: "In Place", color: "green" },
     { label: "Not in\nPlace", value: "Not in Place", color: "red" },
@@ -49,7 +50,7 @@ const AssessmentDrawer = () => {
 
   const radioButtonOptions = [
     { label: "Yes", value: "yes", color: "green" },
-    { label: "No", value: "No", color: "red" },
+    { label: "No", value: "no", color: "red" },
   ]
 
   const [controlFinding, setControlFinding] = useState("");
@@ -114,7 +115,12 @@ const AssessmentDrawer = () => {
           </IconButton>
         </Tooltip>
         </Typography>
-        <CustomRadioGroup options={options} />
+        <CustomRadioGroup
+          options={options}
+          value={controlFinding}
+          onChange={(val) => setControlFinding(val)}
+        />
+
 
         <Divider className={styles.dashedDivider} sx={{ my: 2 }} />
 
@@ -151,7 +157,11 @@ const AssessmentDrawer = () => {
               <Typography variant="body2" sx={{ mr: 2 }}>
                 Customised
               </Typography>
-              <CustomRadioGroup options={radioButtonOptions} />
+              <CustomRadioGroup
+                options={radioButtonOptions}
+                value={validationCustomized}
+                onChange={(val) => setValidationCustomized(val)}
+              />
             </Box>
             <TextField
               fullWidth
@@ -168,7 +178,11 @@ const AssessmentDrawer = () => {
               <Typography variant="body2" sx={{ mr: 2 }}>
                 Defined
               </Typography>
-              <CustomRadioGroup options={radioButtonOptions} />
+              <CustomRadioGroup
+                options={radioButtonOptions}
+                value={validationDefined}
+                onChange={(val) => setValidationDefined(val)}
+              />
             </Box>
             <TextField
               fullWidth
@@ -191,7 +205,11 @@ const AssessmentDrawer = () => {
             </Typography>
           </AccordionSummary>
           <AccordionDetails>
-          <CustomRadioGroup options={modeOfAssessmentOptions} />
+          <CustomRadioGroup
+            options={modeOfAssessmentOptions}
+            value={assessmentMode}
+            onChange={(val) => setAssessmentMode(val)}
+          />
             <TextField
               fullWidth
               placeholder="Compensating control was used when..."

@@ -137,8 +137,8 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          dispatch(setSelectedReq(res.firstData.primaryAEStakeholder));
-           fetchcontrolAE(res.firstData.primaryAEStakeholder)
+          dispatch(setSelectedReq(res.firstData.AEInternalAssessor));
+           fetchcontrolAE(res.firstData.AEInternalAssessor)
           setAeIntial(res.firstData);
           setAeStakeHolderl(res.primaryAEStakeholder)
           dispatch(setSelectedControl({"title": res.firstData.controlNo}))
@@ -291,9 +291,7 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          console.log("res",res)
           setAssessmentQuestions(res)
-
         }
       } catch (err) {
         console.error( err);
@@ -313,6 +311,7 @@ const useAssessment = () => {
         const controlTitle = `Control-${reqNumber}.1.1`;
         fetchUniqueRocHeader(subReq, controlTitle);
       }
+      setAssessmentQuestions([])
     }, [sortBy, selectedReq]);
 
   useEffect(()=>{
@@ -331,14 +330,12 @@ const useAssessment = () => {
   },[selectedReq,phaseType])
 
   useEffect(()=>{
-    if(sortBy === "Device") {
-    console.log("checked value",deviceDropDown)
-    console.log("check device",phaseType)
-    }
-  },[deviceDropDown])
+    setAssessmentQuestions([])
+    fetchControlFinding()
+  },[selectedControl])
 
   const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
-    console.log("hello world")
+
     setExpanded(newExpanded ? panel : false);
   };
   const handleSubReqToggle = (subReqId: string) => {
@@ -365,15 +362,6 @@ const useAssessment = () => {
           fetchDeviceControl(subReq,control)
         }
       }
-  };
-
-  const toggleDrawer = (isOpen: boolean) => {
-
-    dispatch(setDrawerOpen(isOpen));
-    if(isOpen){
-      fetchControlFinding()
-    }
-    
   };
 
   const openModal = (comments: Comment[], rowIndex: string) => {
@@ -410,7 +398,6 @@ const useAssessment = () => {
     sidebarOpen,
     setSidebarOpen: (open: boolean) => dispatch(setSidebarOpen(open)),
     drawerOpen,
-    toggleDrawer,
     setDrawerOpen: (open: boolean) => dispatch(setDrawerOpen(open)),
     reqConfig,
     phaseType,
