@@ -1,4 +1,4 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
@@ -12,6 +12,10 @@ import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
 import { QuestionDto, QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 import { RocAssetControlService } from "src/modules/rocAssetControl/service/rocAssetControl.service";
 import { RocAssetControlQstnService } from "src/modules/rocAssetControlQstn/service/rocAssetControlQstn.service";
+import { BranchingLogic } from "src/modules/questionaire/model/branching-logic.interface";
+import { EvaluateDto } from "src/modules/questionaire/dto/EvaluateDto.dto";
+import { BranchEvaluator } from "src/modules/questionaire/classes/branch-evaluator";
+import { UserContext } from "src/core/contexts/user.context";
 
 @Injectable()
 export class AssessmentTaskService extends BaseService {
@@ -161,4 +165,64 @@ export class AssessmentTaskService extends BaseService {
   
     return { status: true, message: "Response Submitted Successfully" };
   }
+
+  async evaluateLogicTree({ questionnaireId, responses, currentQuestionId, assesmentId, projectId }: EvaluateDto) {
+    const roles = UserContext.getInstance().getRoles();
+    let assessment;
+    let questionnaire;
+  
+    if (roles.includes('AEStakeholder')) {
+      assessment = (await this.AssessmentTaskDAO.findById(assesmentId)).questionnaire;
+      questionnaire = assessment;
+    } else if (roles.includes('AEPoC')) {
+      assessment = (await this.projectService.getProjectById(projectId)).scopingQSTRNR;
+      questionnaire = assessment.find(q => q.id === questionnaireId);
+    }
+  
+    if (!questionnaire) {
+      throw new NotFoundException(`Questionnaire with question ${currentQuestionId} not found`);
+    }
+  
+    const question = questionnaire.questions.find(q => q._id.toString() === currentQuestionId);
+    if (!question?.formBranchingLogic) {
+      return false;
+    }
+  
+    const fixMissingOperations = (logic: BranchingLogic): BranchingLogic => {
+      if ('conditions' in logic && Array.isArray(logic.conditions)) {
+        return {
+          ...logic,
+          operation: logic.operation || 'AND', // default to AND
+          conditions: logic.conditions.map(fixMissingOperations),
+        };
+      }
+      return logic;
+    };
+  
+    const evaluator = new BranchEvaluator(responses);
+    const nextQuestionId = evaluator.evaluate({
+      operation: 'OR',
+      conditions: question.formBranchingLogic as BranchingLogic[],
+      next: null,
+    });
+  
+    if (!nextQuestionId) {
+      if (question.alwaysGoTo) {
+        const fallbackQuestion = questionnaire.questions.find(q => q._id.toString() === question.alwaysGoTo);
+        if (!fallbackQuestion) {
+          throw new NotFoundException(`AlwaysGoTo question with ID "${question.alwaysGoTo}" not found`);
+        }
+        return fallbackQuestion;
+      }
+      return null;
+    }
+  
+    const nextQuestion = questionnaire.questions.find(q => q._id.toString() === nextQuestionId);
+    if (!nextQuestion) {
+      throw new NotFoundException(`Next question with ID "${nextQuestionId}" not found`);
+    }
+  
+    return nextQuestion;
+  }
+  
 }

@@ -4,8 +4,9 @@ import { addResponse, chatgptResponse, evaluateQstnrThunk, removeResponse, setRe
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useMediaQuery } from "@mui/material";
-import { storeUserResponse } from "../../api/project";
+import { storeUserResponse} from "../../api/project";
 import axios from "axios";
+import { selectAssessmentId } from "../../redux/assessmentSlice";
 
 const useDigitalAvatar = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -24,7 +25,10 @@ console.log("userLogin", userLogin);
   const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
   const questionnaireId = useSelector((state: RootState) => state.digitalAvatar.questionnaireId);
   const chatGptResponse = useSelector((state: RootState) => state.digitalAvatar.chatgptResponse);
-  
+  const assessmentId = useSelector(selectAssessmentId);
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
   // Effect to handle pending next question after responses are updated
   useEffect(() => {
     if (pendingNextQuestion && currentIntent === "Good Response" ) {
@@ -51,6 +55,8 @@ console.log("userLogin", userLogin);
       }
     };
   }, []);
+
+
   
   const OpenAiResponse = async () => {
     try {
@@ -173,6 +179,8 @@ if (currentQuestion.type === 'multiple_choice') {
       responses: {
         [currentQuestion._id]: (currentResponses ?? []),
       } as Record<string, string[]>,
+      assesmentId: assessmentId,
+      projectId: selectedProject?._id || ""
     };
   
     dispatch(evaluateQstnrThunk({ payload, axiosInstance }));

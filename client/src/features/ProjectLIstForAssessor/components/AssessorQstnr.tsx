@@ -10,7 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
-import { device, scopingQSTRNR } from "../../../redux/projectManagementSlice";
+import { device } from "../../../redux/projectManagementSlice";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useEffect, useState } from "react";
 import { fetchAudittask } from "../../../api/project";
@@ -32,7 +32,7 @@ const AssessorQstnr = () => {
   const loginUser = useSelector((state: RootState) => state.login.user);
   const [auditTasks, setAuditTasks] = useState([])
   const auditTask = async () => {
-    console.log("Audit Task before response ------->");
+
     const response = await fetchAudittask(
       axiosInstance,
       project?.id as string,
@@ -42,9 +42,7 @@ const AssessorQstnr = () => {
     console.log("Audit Task Response:", response);
   };
   useEffect(() => {
-    console.log("test -------> 1");
     auditTask();
-    console.log("",auditTasks)
   }, []);
 
   return (
@@ -120,7 +118,7 @@ const AssessorQstnr = () => {
 
                   <PrimaryButton
                     children="Begin"
-                    onClick={() => handleViewQSTNR(qstnr.questionnaire as scopingQSTRNR)}
+                    onClick={() => handleViewQSTNR(qstnr)}
                   />
                 </Box>
               </div>
