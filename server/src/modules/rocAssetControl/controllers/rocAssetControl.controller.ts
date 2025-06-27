@@ -84,15 +84,4 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.getAEDataSubControlData(projectId,AEInternalAssesor,subReq,controlNo);
   }
 
-  // @UseGuards(JwtAuthGuard, PermissionsGuard)
-  // @Get('data/:projectId/:reqNo')
-  // async getDataByProjectAndReqNo(
-  //   @Param('projectId') projectId: string,
-  //   @Param('reqNo') reqNo: string,
-  // ) {
-  //   return await this.rocAssetControlService.getDataByProjectAndReqNo(projectId, reqNo);
-  // }
-
-
-
 }

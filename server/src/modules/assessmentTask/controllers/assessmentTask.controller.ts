@@ -4,6 +4,7 @@ import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
 import { AssessmentTaskService } from "../service/assessmentTask.service";
 import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
+import { EvaluateDto } from "src/modules/questionaire/dto/EvaluateDto.dto";
 
 @Controller("assesment-task") // This sets the base route for the controller
 export class AssessmentTaskController {
@@ -56,6 +57,13 @@ export class AssessmentTaskController {
     @Param("assessmentid") assesmentId: string
   ): Promise<{status:boolean,message:string}> {
     return await this.assesmentService.submitResponseRoc(projectId,assesmentId);
+  }
+
+  @Post('evaluate')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+    async evaluate(@Body() evaluateDto: EvaluateDto) {
+      const nextQuestion = await this.assesmentService.evaluateLogicTree(evaluateDto);
+      return { data: nextQuestion };
   }
 
 

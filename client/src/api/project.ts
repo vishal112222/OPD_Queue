@@ -354,3 +354,20 @@ export const generateDocument = async (
     throw error;
   }
 };
+
+export const submitAssessmentResponse = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  assessmentId: string
+) => {
+  try {
+    const response = await axiosInstance.post(
+      `/api/assesment-task/Submit-response/${projectId}/${assessmentId}`,{},
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error adding device: ", error);
+    throw error;
+  }
+};

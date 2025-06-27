@@ -6,16 +6,15 @@ import { Connection, Types } from 'mongoose';
 import { InjectConnection } from '@nestjs/mongoose';
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from 'src/core/database/query-options.interface';
 import { buildQuestionnaireFilters } from '../Query Interface/QstnrQuery.interface';
-import { EvaluateDto } from '../controller/questionnaire.controller';
-import { BranchEvaluator } from '../classes/branch-evaluator';
 import { BranchingLogic } from '../model/branching-logic.interface';
 import { LogicBuilder } from '../classes/logic-builder';
+import { AssessmentTaskService } from 'src/modules/assessmentTask/service/assessmentTask.service';
 
 @Injectable()
 export class QuestionnaireService extends BaseService {
   constructor(
     @InjectConnection() connection: Connection,
-    private readonly questionnaireDao: QuestionnaireDao,
+    private readonly questionnaireDao: QuestionnaireDao
   ) {
     super(connection);
   }
@@ -246,53 +245,5 @@ if (Array.isArray(incoming.branchingLogic)) {
     });
   }
 
-  async evaluateLogicTree({ questionnaireId, responses, currentQuestionId }: EvaluateDto) {
-    const questionnaire = await this.questionnaireDao.findOne({
-      _id: new Types.ObjectId(questionnaireId),
-    });
-  
-    if (!questionnaire) {
-      throw new NotFoundException(`Questionnaire with question ${currentQuestionId} not found`);
-    }
-  
-    const question = questionnaire.questions.find(q => q._id.toString() === currentQuestionId);
-    if (!question?.formBranchingLogic) {
-      return false;
-    }
-    const fixMissingOperations = (logic: BranchingLogic): BranchingLogic => {
-      if ('conditions' in logic && Array.isArray(logic.conditions)) {
-        return {
-          ...logic,
-          operation: logic.operation || 'AND', // Default to AND if empty
-          conditions: logic.conditions.map(fixMissingOperations),
-        };
-      }
-      return logic;
-    };
-    const evaluator = new BranchEvaluator(responses);
-    const nextQuestionId = evaluator.evaluate({
-      operation: 'OR',
-      conditions: question.formBranchingLogic as BranchingLogic[],
-      next: null,
-    });
 
-    if (!nextQuestionId) {
-      if (question.alwaysGoTo) {
-        const fallbackQuestion = questionnaire.questions.find(q => q._id.toString() === question.alwaysGoTo);
-        if (!fallbackQuestion) {
-          throw new NotFoundException(`AlwaysGoTo question with ID "${question.alwaysGoTo}" not found`);
-        }
-        return fallbackQuestion;
-      }
-    
-      return null;
-    }
-
-    const nextQuestion = questionnaire.questions.find(q => q._id.toString() === nextQuestionId);
-    if (!nextQuestion) {
-      throw new NotFoundException(`Next question with ID "${nextQuestionId}" not found`);
-    }
-
-    return nextQuestion;
-  }
 }

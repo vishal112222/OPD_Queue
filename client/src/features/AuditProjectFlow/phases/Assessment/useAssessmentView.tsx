@@ -29,7 +29,7 @@ import {
 } from "../../../../redux/assessmentSlice";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import useAxios from "../../../../api/useAxios";
 import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl, fetchControlAssessment, fetchControlQuestions, fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData, fetchRocData, RocControlFindingDTO, submitControlAssessment } from "../../../../api/rocData";
 
@@ -137,8 +137,8 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          dispatch(setSelectedReq(res.firstData.primaryAEStakeholder));
-           fetchcontrolAE(res.firstData.primaryAEStakeholder)
+          dispatch(setSelectedReq(res.firstData.AEInternalAssessor));
+           fetchcontrolAE(res.firstData.AEInternalAssessor)
           setAeIntial(res.firstData);
           setAeStakeHolderl(res.primaryAEStakeholder)
           dispatch(setSelectedControl({"title": res.firstData.controlNo}))
@@ -179,7 +179,6 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          console.log("res check",res)
            setAeIntial(res.flatData[0]);
            seteSideBar(res.groupedData)
            
@@ -248,7 +247,8 @@ const useAssessment = () => {
       }
     };
 
-    const fetchControlFinding = async () => {
+    const fetchControlFinding = useCallback(async () => {
+      if (!selectedControl?.title || !assessmentId) return;
       try {
         const response = await fetchControlAssessment(
           axiosInstance,
@@ -257,14 +257,12 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          console.log("res",res)
-          dispatch(setSelectedControlFinding(res))
-
+          dispatch(setSelectedControlFinding(res));
         }
       } catch (err) {
         console.error("Failed to get signed URL for viewing", err);
       }
-    };
+    }, [selectedControl?.title, assessmentId]);
 
     const submitControlFinding = async (data: RocControlFindingDTO) => {
       try {
@@ -291,9 +289,7 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          console.log("res",res)
           setAssessmentQuestions(res)
-
         }
       } catch (err) {
         console.error( err);
@@ -313,6 +309,7 @@ const useAssessment = () => {
         const controlTitle = `Control-${reqNumber}.1.1`;
         fetchUniqueRocHeader(subReq, controlTitle);
       }
+      setAssessmentQuestions([])
     }, [sortBy, selectedReq]);
 
   useEffect(()=>{
@@ -331,14 +328,12 @@ const useAssessment = () => {
   },[selectedReq,phaseType])
 
   useEffect(()=>{
-    if(sortBy === "Device") {
-    console.log("checked value",deviceDropDown)
-    console.log("check device",phaseType)
-    }
-  },[deviceDropDown])
+    setAssessmentQuestions([])
+    fetchControlFinding()
+  },[selectedControl])
 
   const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
-    console.log("hello world")
+
     setExpanded(newExpanded ? panel : false);
   };
   const handleSubReqToggle = (subReqId: string) => {
@@ -365,15 +360,6 @@ const useAssessment = () => {
           fetchDeviceControl(subReq,control)
         }
       }
-  };
-
-  const toggleDrawer = (isOpen: boolean) => {
-
-    dispatch(setDrawerOpen(isOpen));
-    if(isOpen){
-      fetchControlFinding()
-    }
-    
   };
 
   const openModal = (comments: Comment[], rowIndex: string) => {
@@ -410,7 +396,6 @@ const useAssessment = () => {
     sidebarOpen,
     setSidebarOpen: (open: boolean) => dispatch(setSidebarOpen(open)),
     drawerOpen,
-    toggleDrawer,
     setDrawerOpen: (open: boolean) => dispatch(setDrawerOpen(open)),
     reqConfig,
     phaseType,

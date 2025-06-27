@@ -9,13 +9,7 @@ import { EvaluateDto } from "../dto/EvaluateDto.dto";
 @Controller("questionnaires")
 export class QuestionnaireController {
   constructor(private readonly questionnaireService: QuestionnaireService) {}
-  @Permissions("Questionnaire")
-  @Post('evaluate')
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
-    async evaluate(@Body() evaluateDto: EvaluateDto) {
-      const nextQuestion = await this.questionnaireService.evaluateLogicTree(evaluateDto);
-      return { data: nextQuestion };
-  }
+  
 
   @Permissions("Questionnaire")
   @Post("createquestionnaire")

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Radio, RadioGroup, Typography, Box, RadioProps } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -11,6 +11,8 @@ interface Option {
 
 interface CustomRadioGroupProps {
   options: Option[];
+  value?: string; // controlled value from parent
+  onChange?: (value: string) => void; // callback to update parent
 }
 
 interface CustomRadioProps extends RadioProps {
@@ -27,14 +29,27 @@ const StyledRadio = styled((props: CustomRadioProps) => {
   },
 }));
 
-export const CustomRadioGroup = ({ options }: CustomRadioGroupProps) => {
-  const [controlFinding, setControlFinding] = useState("");
+export const CustomRadioGroup = ({
+  options,
+  value = "",
+  onChange,
+}: CustomRadioGroupProps) => {
+  const [internalValue, setInternalValue] = useState(value);
+
+  useEffect(() => {
+    setInternalValue(value);
+  }, [value]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInternalValue(e.target.value);
+    onChange?.(e.target.value);
+  };
 
   return (
     <RadioGroup
       row
-      value={controlFinding}
-      onChange={(e) => setControlFinding(e.target.value)}
+      value={internalValue}
+      onChange={handleChange}
       sx={{ gap: 2 }}
     >
       {options.map(({ label, value, color }) => (
@@ -48,7 +63,7 @@ export const CustomRadioGroup = ({ options }: CustomRadioGroupProps) => {
             value={value}
             checkedcolor={color}
             size="small"
-            checked={controlFinding === value}
+            checked={internalValue === value}
             sx={{ p: 0, mb: 0.5 }}
           />
           <Typography

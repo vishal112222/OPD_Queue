@@ -24,6 +24,8 @@ export class RocControlFindingDAO extends TenantDAO<RocControlFinding, RocContro
     rocControlFindingDTO.validationMethod = model.validationMethod;
     rocControlFindingDTO.modeOfAssessment = model.modeOfAssessment;
     rocControlFindingDTO.assessmentId = model.assessmentId;
+    rocControlFindingDTO.id = model._id.toString();
+    
     return rocControlFindingDTO;
   }
   

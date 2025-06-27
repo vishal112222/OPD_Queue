@@ -35,17 +35,33 @@ export class RocAssetControlService extends BaseService {
     projectId: string,
     reqNo: string,
     subReqNo: string,
-    controlNo: string,
-  ): Promise<RocAssetControlDTO[]> {
-    
-    let filter: any = {
-      projectId,
-      reqNo,
-      subReqNo,
-      controlNo
-    };
-    return this.RocAssetControlDao.find(filter);
+    controlNo: string
+  ): Promise<any[]> {
+    const filter = { projectId, reqNo, subReqNo, controlNo };
+    const rawData = await this.RocAssetControlDao.find(filter);
+  
+    const grouped = new Map<string, any>();
+  
+    for (const item of rawData) {
+      const { deviceType, deviceRef, ...rest } = item;
+  
+      if (!grouped.has(deviceType)) {
+        grouped.set(deviceType, {
+          deviceType,
+          deviceRef: [deviceRef],
+          ...rest,
+        });
+      } else {
+        const group = grouped.get(deviceType);
+        if (!group.deviceRef.includes(deviceRef)) {
+          group.deviceRef.push(deviceRef);
+        }
+      }
+    }
+  
+    return Array.from(grouped.values());
   }
+  
 
   async getDeviceData(projectId: string) {
     const deviceInfo = await this.RocAssetControlDao.aggregate([
@@ -135,11 +151,10 @@ export class RocAssetControlService extends BaseService {
 
   async getAEDataControl(projectId: string) {
     const docs = await this.RocAssetControlDao.aggregate([
-      { $match: { projectId } },
-      { $sort: { _id: 1 } },
+      { $match: { projectId: projectId } },
       {
         $project: {
-          primaryAEStakeholder: 1,
+          AEInternalAssessor: 1,
           reqNo: 1,
           subReqNo: 1,
           controlNo: 1,
@@ -148,7 +163,7 @@ export class RocAssetControlService extends BaseService {
           deviceType: 1,
           deviceRef: 1,
           qstnDesc: 1,
-          response: 1
+          response: 1,
         },
       },
     ]);
@@ -159,12 +174,14 @@ export class RocAssetControlService extends BaseService {
         firstData: null,
       };
     }
+  
     const uniqueStakeholders: string[] = [];
     const seen = new Set<string>();
     let firstData: any = null;
   
     for (const doc of docs) {
-      const stakeholder = doc.primaryAEStakeholder;
+      const stakeholder = doc.AEInternalAssessor;
+  
       if (stakeholder && !seen.has(stakeholder)) {
         seen.add(stakeholder);
         uniqueStakeholders.push(stakeholder);
@@ -180,36 +197,38 @@ export class RocAssetControlService extends BaseService {
       firstData,
     };
   }
-
-  async getAEDataControlData(projectId: string, primaryAEStakeholder: string) {
-    const filter = { projectId, primaryAEStakeholder };
+  
+  async getAEDataControlData(projectId: string, AEInternalAssessor: string) {
+    const filter = { projectId, AEInternalAssessor };
     const flatData = await this.RocAssetControlDao.find(filter);
   
-    const groupedData = flatData.reduce((acc, item) => {
-      const subReq = acc.find(sub => sub.title === item.subReqNo);
+    const map = new Map<string, { title: string; controls: { title: string }[] }>();
   
-      if (subReq) {
-        if (!subReq.controls.some(ctrl => ctrl.title === item.controlNo)) {
-          subReq.controls.push({ title: item.controlNo });
-        }
-      } else {
-        acc.push({
-          title: item.subReqNo,
-          controls: [{ title: item.controlNo }]
-        });
+    for (const item of flatData) {
+      if (!map.has(item.subReqNo)) {
+        map.set(item.subReqNo, { title: item.subReqNo, controls: [] });
       }
   
-      return acc;
-    }, [] as { title: string; controls: { title: string }[] }[]);
+      const group = map.get(item.subReqNo)!;
+  
+      if (!group.controls.some(ctrl => ctrl.title === item.controlNo)) {
+        group.controls.push({ title: item.controlNo });
+      }
+    }
+  
+    const groupedData = Array.from(map.values()).sort((a, b) =>
+      a.title.localeCompare(b.title, undefined, { numeric: true })
+    );
   
     return {
       flatData,
-      groupedData
+      groupedData,
     };
   }
+  
 
-  async getAEDataSubControlData(projectId: string, primaryAEStakeholder: string,subReqNo: string,controlNo: string) {
-    const filter = { projectId, primaryAEStakeholder,subReqNo,controlNo };
+  async getAEDataSubControlData(projectId: string, AEInternalAssessor: string,subReqNo: string,controlNo: string) {
+    const filter = { projectId, AEInternalAssessor,subReqNo,controlNo };
     return await this.RocAssetControlDao.find(filter)
   }
 

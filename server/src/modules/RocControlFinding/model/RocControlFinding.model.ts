@@ -11,7 +11,7 @@ export enum ControlFinding {
 export const CustomizedEnum = ['yes', 'no'] as const;
 type CustomizedEnumType = (typeof CustomizedEnum)[number];
 
-export const ModeEnum = ['Remote', 'In Person', 'Hybrid'] as const;
+export const ModeEnum = ['Remote', 'In Place', 'Hybrid'] as const;
 export type ModeEnumType = (typeof ModeEnum)[number];
 
 @Schema()

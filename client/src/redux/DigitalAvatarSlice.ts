@@ -57,6 +57,8 @@ interface EvaluateQstnPayload {
   questionnaireId: string;
   currentQuestionId: string;
   responses: Record<string, string[]>;
+  assesmentId: string;
+  projectId: string;
 }
 
 const initialState: NextQuestion = {
