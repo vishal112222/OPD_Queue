@@ -71,7 +71,16 @@ export interface DomainEventRegistryEntry {
       allowedChannels: ['EMAIL'], 
       defaultChannels: ['EMAIL'],  
       enabledByDefault: true,
-    }
+    },
+    {
+      eventType: '',
+      category: 'RegisterTenant',
+      description: 'A new Tenant was created',
+      processorTypes: ['notification'],
+      allowedChannels: ['EMAIL'],
+      defaultChannels: ['EMAIL'],
+      enabledByDefault: true,
+    },
     // Add more events as needed
   ];
   

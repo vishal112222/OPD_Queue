@@ -60,8 +60,8 @@ export class ProjectService extends BaseService {
     projectData.currentAuditStage = ProjectAuditStage.PRE_SCOPING;
     const response = await this.projectDao.create(projectData);
     const userId = UserContext.getInstance().getUserId();
-    const userEmail = (await this.userService.findUserById(userId)).email;
-     const event = new CreateProjectEvent(response.id,userEmail);
+    console.log("userId checking bro",userId)
+     const event = new CreateProjectEvent([userId]);
      await this.outBoxService.publishDomainEvent(event);
     if(response)
     {
@@ -482,8 +482,7 @@ async getProjects(
 async sendTaskEmailToAEPOC(userId: string, recipientEmailId: string) {
 
     const event = new AssignTaskEvent(
-      recipientEmailId,   
-      userId,       
+      [userId]    
     );
 
     await this.outBoxService.publishDomainEvent(event);
@@ -494,8 +493,7 @@ async sendAepocCreatedEmail(qsaId: string, aepocId: string) {
 
   // Create the AssignTaskEvent
   const event = new AepocCreated(
-      recipientEmailId,
-      userId,      
+      [userId]     
   );
 
   await this.outBoxService.publishDomainEvent(event);

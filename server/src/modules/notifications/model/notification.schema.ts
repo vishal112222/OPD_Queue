@@ -11,6 +11,7 @@ export enum NotificationType {
   COMMENT_ADDED = 'COMMENT_ADDED',
   SYSTEM_ANNOUNCEMENT = 'SYSTEM_ANNOUNCEMENT',
   CreateProject = 'CreateProject',
+  RegisterTenant='RegisterTenant',
   AEPOCCreated = 'AEPOCCreated',
 }
 

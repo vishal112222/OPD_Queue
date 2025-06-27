@@ -42,15 +42,24 @@ export class NotificationProcessor {
       
       // Get recipient info from the event data
       const eventData = message.payload;
-      const userId = message.initiatingUserId;
+      const initiatingUserIds = eventData.notifiedUserId;
       const tenantId = message.tenantId;
-      const emailTo: string = eventData.recipientEmailId;
-
+      
       await UserContext.getInstance().run(
        message.userContext
       , async () => {
         TenantContext.getInstance().run(tenantId, async () => {
-          await this.notificationProcess(tenantId, eventType, userId, messageId, processorType, eventData, message,emailTo);
+          for (const initiatingUserId of initiatingUserIds) {
+            await this.notificationProcess(
+              tenantId,
+              eventType,
+              initiatingUserId,
+              messageId,
+              processorType,
+              eventData,
+              message
+            );
+          }
       });
 
     });
@@ -74,7 +83,7 @@ export class NotificationProcessor {
     }
   }
   
-  private async notificationProcess(tenantId: any, eventType: string, userId: any, messageId: string, processorType: string, eventData: Record<string, any>, message: OutboxMessageDTO,emailTo: string) {
+  private async notificationProcess(tenantId: any, eventType: string, userId: string, messageId: string, processorType: string, eventData: Record<string, any>, message: OutboxMessageDTO) {
    
       const notificationType = this.mapEventTypeToNotificationType(eventType);
 
@@ -196,7 +205,8 @@ export class NotificationProcessor {
       'FindingCreated': NotificationType.FINDING_CREATED,
       'AssignTask': NotificationType.TASK_ASSIGNED,
       'AEPOCCreated': NotificationType.AEPOCCreated,
-      'CreateProject': NotificationType.CreateProject
+      'CreateProject': NotificationType.CreateProject,
+      'RegisterTenant': NotificationType.RegisterTenant
       // Add mappings for other event types
     };
     

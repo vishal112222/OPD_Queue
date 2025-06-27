@@ -2,8 +2,7 @@ import { DomainEvent } from "./domain-event.base";
 
 
 export class DocumentUploadedEvent extends DomainEvent {
-    constructor(
-      public readonly userId: string,        // Recipient
+    constructor(      // Recipient
       public readonly tenantId: string,
       public readonly documentId: string,
       public readonly documentName: string,
@@ -14,9 +13,11 @@ export class DocumentUploadedEvent extends DomainEvent {
       public readonly uploadedAt: Date,
       public readonly fileSize: number,
       public readonly fileType: string,
-      correlationId?: string
+      public readonly userId: string[],
+      correlationId?: string,
+      
     ) {
-      super(correlationId);
+      super(userId,correlationId);
     }
     
     getType(): string {
