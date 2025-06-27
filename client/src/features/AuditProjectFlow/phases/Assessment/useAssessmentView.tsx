@@ -29,7 +29,7 @@ import {
 } from "../../../../redux/assessmentSlice";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import useAxios from "../../../../api/useAxios";
 import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl, fetchControlAssessment, fetchControlQuestions, fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData, fetchRocData, RocControlFindingDTO, submitControlAssessment } from "../../../../api/rocData";
 
@@ -179,7 +179,6 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          console.log("res check",res)
            setAeIntial(res.flatData[0]);
            seteSideBar(res.groupedData)
            
@@ -248,7 +247,8 @@ const useAssessment = () => {
       }
     };
 
-    const fetchControlFinding = async () => {
+    const fetchControlFinding = useCallback(async () => {
+      if (!selectedControl?.title || !assessmentId) return;
       try {
         const response = await fetchControlAssessment(
           axiosInstance,
@@ -257,14 +257,12 @@ const useAssessment = () => {
         );
         const res = response.data;
         if (res) {
-          console.log("res",res)
-          dispatch(setSelectedControlFinding(res))
-
+          dispatch(setSelectedControlFinding(res));
         }
       } catch (err) {
         console.error("Failed to get signed URL for viewing", err);
       }
-    };
+    }, [selectedControl?.title, assessmentId]);
 
     const submitControlFinding = async (data: RocControlFindingDTO) => {
       try {

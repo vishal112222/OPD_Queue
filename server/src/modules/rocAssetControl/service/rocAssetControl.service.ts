@@ -35,17 +35,33 @@ export class RocAssetControlService extends BaseService {
     projectId: string,
     reqNo: string,
     subReqNo: string,
-    controlNo: string,
-  ): Promise<RocAssetControlDTO[]> {
-    
-    let filter: any = {
-      projectId,
-      reqNo,
-      subReqNo,
-      controlNo
-    };
-    return this.RocAssetControlDao.find(filter);
+    controlNo: string
+  ): Promise<any[]> {
+    const filter = { projectId, reqNo, subReqNo, controlNo };
+    const rawData = await this.RocAssetControlDao.find(filter);
+  
+    const grouped = new Map<string, any>();
+  
+    for (const item of rawData) {
+      const { deviceType, deviceRef, ...rest } = item;
+  
+      if (!grouped.has(deviceType)) {
+        grouped.set(deviceType, {
+          deviceType,
+          deviceRef: [deviceRef],
+          ...rest,
+        });
+      } else {
+        const group = grouped.get(deviceType);
+        if (!group.deviceRef.includes(deviceRef)) {
+          group.deviceRef.push(deviceRef);
+        }
+      }
+    }
+  
+    return Array.from(grouped.values());
   }
+  
 
   async getDeviceData(projectId: string) {
     const deviceInfo = await this.RocAssetControlDao.aggregate([

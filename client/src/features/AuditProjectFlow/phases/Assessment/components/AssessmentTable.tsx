@@ -35,7 +35,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
       dispatch(
         setSelectedRow({
           row: "0",
-          deviceName: data[0].deviceRef,
+          deviceName: data[0].deviceRef[0],
         })
       );
     }
@@ -49,7 +49,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     deviceType: item.deviceType,
     stakeholder: item.AEInternalAssessor,
     questionnaire: item.qstnrName,
-    deviceName: item.deviceRef,
+    deviceName: Array.isArray(item.deviceRef) ? item.deviceRef : [item.deviceRef],
     assessmentQuestion: item.qstnDesc,
     clientResponse: item.response,
     questionFinding: item.qstnFinding || "",
@@ -133,37 +133,93 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
       key: "deviceName",
       header: "Device Reference",
       render: (_: any, row: any) => (
-        <CheckToggle
-        label={row.deviceName}
-        onToggle={(val) => console.log('Checked:', val)}
-        className={style.questionnaireTitle}
-      />
-      ),
+        <Box display="flex" flexDirection="column" width="100%">
+          { row.deviceName?.map((name: string, index: number) => (
+            <Box key={name}>
+              <Box
+                display="flex"
+                alignItems="center"
+                paddingY={1.5}
+                paddingX={0.5}
+                width="100%"
+              >
+               <CheckToggle
+                  label={name}
+                  onToggle={(val) => console.log("Toggled:", name, val)}
+                  className={style.questionnaireTitle}
+                />
+              </Box>
+              {index !== row.deviceName.length - 1 && (
+                <Box
+                  sx={{
+                    height: '1px',
+                    backgroundColor: '#f0f0f0',
+                    width: '100%',
+                  }}
+                />
+              )}
+            </Box>
+          ))}
+        </Box>
+      )
     },
     {
       key: "clientResponse",
       header: "Client Response",
       render: (_: any, row: any) => (
-        <IconLabel
-          items={[
-            {
-              icon: <VisibilityIcon fontSize="small" />,
-              label: 'See client response',
-              onClick: () => console.log('View clicked', row),
-            },
-            {
-              icon: <AutoAwesomeIcon fontSize="small" />,
-              label: 'Generate AI response',
-              onClick: () => console.log('Generate clicked', row),
-            },
-          ]}
-        />
+        <Box display="flex" flexDirection="column" width="100%">
+          { row.deviceName?.map((name: string, index: number) => (
+            <Box key={name}>
+              <IconLabel
+                items={[
+                  {
+                    icon: <VisibilityIcon fontSize="small" />,
+                    label: 'See client response',
+                    onClick: () => console.log('View clicked', row),
+                  },
+                  {
+                    icon: <AutoAwesomeIcon fontSize="small" />,
+                    label: 'Generate AI response',
+                    onClick: () => console.log('Generate clicked', row),
+                  },
+                ]}
+              />
+              {index !== row.deviceName.length - 1 && (
+                <Box
+                  sx={{
+                    height: '1px',
+                    width: '100%',
+                    backgroundColor: '#eee',
+                    my: 1,
+                  }}
+                />
+              )}
+            </Box>
+          ))}
+        </Box>
       ),
-    },
+    },    
     {
       key: "Devicereffinding",
       header: "Device ref. finding",
-      render: () => renderRadioButtons(),
+      render: (_: any, row: any) => 
+      <Box display="flex" flexDirection="column" width="100%">
+      { row.deviceName?.map((name: string, index: number) => (
+        <Box key={name}>
+          {renderRadioButtons()} 
+          {index !== row.deviceName.length - 1 && (
+            <Box
+              sx={{
+                height: '1px',
+                width: '100%',
+                backgroundColor: '#eee',
+                my: 1,
+              }}
+            />
+          )}
+        </Box>
+      ))}
+    </Box>,
     },
   ];
 
