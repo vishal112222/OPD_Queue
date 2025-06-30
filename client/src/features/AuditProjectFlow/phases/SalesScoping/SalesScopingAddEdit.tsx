@@ -214,7 +214,7 @@ const SalesScopingAddEdit: React.FC = () => {
   key: "createdBy",
   header: "Created By",
   render: (_: number, row: scopingQSTRNR) =>
-    row.createdBy ? userMap[row.createdBy] || "Loading..." : "Unknown",
+    row.createdBy ? userMap[row.createdBy] || "Loading..." : row.createdByName,
 },
     {
       key: "actions",

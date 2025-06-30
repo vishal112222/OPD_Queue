@@ -54,6 +54,7 @@ export interface scopingQSTRNR {
   complianceType?: string;
   status?: string;
   questions?: NextQuestion[];
+  createdByName?: string;
 }
 
 export interface device {
