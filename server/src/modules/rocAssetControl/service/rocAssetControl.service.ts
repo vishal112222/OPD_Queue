@@ -151,7 +151,32 @@ export class RocAssetControlService extends BaseService {
 
   async getAEDataControl(projectId: string) {
     const docs = await this.RocAssetControlDao.aggregate([
-      { $match: { projectId: projectId } },
+      { $match: { projectId } },
+      {
+        $addFields: {
+          reqSort: {
+            $toInt: {
+              $arrayElemAt: [{ $split: ["$reqNo", "-"] }, 1]  // "Req-1" → 1
+            }
+          },
+          subReqParts: {
+            $split: [{ $arrayElemAt: [{ $split: ["$subReqNo", "-"] }, 2] }, "."]
+          },
+          controlParts: {
+            $split: [{ $arrayElemAt: [{ $split: ["$controlNo", "-"] }, 1] }, "."]
+          }
+        }
+      },
+      {
+        $addFields: {
+          subReqMainSort: { $toInt: { $arrayElemAt: ["$subReqParts", 0] } },
+          subReqSubSort: { $toInt: { $arrayElemAt: ["$subReqParts", 1] } },
+    
+          controlMainSort: { $toInt: { $arrayElemAt: ["$controlParts", 0] } },
+          controlSubSort: { $toInt: { $arrayElemAt: ["$controlParts", 1] } },
+          controlSubSubSort: { $toInt: { $arrayElemAt: ["$controlParts", 2] } }
+        }
+      },
       {
         $project: {
           AEInternalAssessor: 1,
@@ -164,10 +189,23 @@ export class RocAssetControlService extends BaseService {
           deviceRef: 1,
           qstnDesc: 1,
           response: 1,
-        },
+          reqSort: 1,
+          
+        }
       },
-    ]);
-  
+      {
+        $sort: {
+          reqSort: 1,
+          subReqMainSort: 1,
+          subReqSubSort: 1,
+          controlMainSort: 1,
+          controlSubSort: 1,
+          controlSubSubSort: 1
+        }
+      }
+    ]);    
+    
+  console.log("docs",docs);
     if (!docs.length) {
       return {
         primaryAEStakeholder: [],

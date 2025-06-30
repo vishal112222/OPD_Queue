@@ -433,14 +433,12 @@ async getProjects(
     totalPages?: number;
     totalCount?: number;
   }> {
+    console.log("Triggered here brother")
     const isPaginated = options?.limit !== undefined || options?.page !== undefined;
-  
+
     const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
     const page = options?.page ?? 1;
     const skip = options?.skip ?? ((page - 1) * limit);
-
-    console.log("id checking",id)
-    console.log("id roleName",roleName)
   
     const filter = {
       assignedTo: {
@@ -451,14 +449,17 @@ async getProjects(
       },
       status: { $in: [ProjectStatus.COMPLETED, ProjectStatus.InProgress] },
     };
-
+    
     const [projects, totalCount] = await Promise.all([
       this.projectDao.find({
         ...filter,
-      }, isPaginated ? { limit, skip } : undefined),
+      }, {
+        ...(isPaginated ? { limit, skip } : {}),
+        select: ['projectName', 'description', 'status','client','assignedTo','createdByName','createDtTime','currentAuditStage','updateDtTime'],
+      }),
       this.projectDao.count(filter),
     ]);
-  
+    console.log("projects checking",projects)
     const sorted = projects.sort((a, b) => {
       if (a.status === b.status) {
         return new Date(b.updateDtTime!).getTime() - new Date(a.updateDtTime!).getTime();

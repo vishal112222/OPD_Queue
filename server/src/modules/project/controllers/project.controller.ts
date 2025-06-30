@@ -133,6 +133,7 @@ export class ProjectController {
     totalPages?: number;
     totalCount?: number;
   }> {
+    console.log("projects checking")
     return await this.projectService.getProjects(id, roleName, query);
   }
   

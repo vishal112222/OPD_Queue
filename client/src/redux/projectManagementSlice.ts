@@ -67,7 +67,8 @@ export interface device {
   projectId?: string;
   questionnaire?: scopingQSTRNR;
   createDtTime?: string;
-  id?: string
+  id?: string;
+  _id:string;
 }
 
 export interface Project {
