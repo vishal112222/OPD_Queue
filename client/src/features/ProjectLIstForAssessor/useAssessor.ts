@@ -29,7 +29,7 @@ const useAssessor = () => {
   };
   const handleViewQSTNR = (qstnr: device) => {
     dispatch(setSelectedQSTNR(qstnr.questionnaire as scopingQSTRNR));
-    dispatch(setSelectedAssesmentId(qstnr._id ?? qstnr.id));
+    dispatch(setSelectedAssesmentId(qstnr._id ?? qstnr.id ?? ""));
     navigate("/landing/digital-avatar");
   };
 
