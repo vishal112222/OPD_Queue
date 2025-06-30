@@ -11,11 +11,11 @@ import {
   setAddEditMode,
 } from "../../../../redux/salesScopingSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
 import useAxios from "../../../../api/useAxios";
 import { getUserById } from "../../../../api/user";
+import { useScopeDocument } from "../Scoping/hooks/useScopeDocuments";
 
 const SalesScopingView: React.FC = () => {
   const { handleSend } = useSalesScoping(5);
@@ -23,15 +23,14 @@ const SalesScopingView: React.FC = () => {
   const [userMap, setUserMap] = useState<Record<string, string>>({});
   const viewMode = useSelector(selectViewMode);
   const dispatch = useDispatch();
-  const project = useSelector(
-    (state: RootState) => state.projectView.selectedProject
-  );
   const axiosInstance = useAxios();
+
+  const {scopingDataArray} = useScopeDocument();
 
   // Fetch user names for createdBy
   useEffect(() => {
     const fetchUsers = async () => {
-      const data = project?.scopingQSTRNRData || [];
+      const data = scopingDataArray || [];
       const uniqueUserIds = Array.from(new Set(data.map((q) => q.createdBy)));
 
       const userPromises = uniqueUserIds.map(async (id) => {
@@ -54,7 +53,7 @@ const SalesScopingView: React.FC = () => {
     };
 
     fetchUsers();
-  }, [project?.scopingQSTRNRData, axiosInstance]);
+  }, [scopingDataArray, axiosInstance]);
 
   const columns = [
     {
@@ -105,7 +104,7 @@ const SalesScopingView: React.FC = () => {
         <div>
           <EnhancedTable
             columns={columns}
-            data={project?.scopingQSTRNRData || []}
+            data={scopingDataArray || []}
             showCheckbox={false}
             selectedRows={selectedRows}
             onRowSelect={setSelectedRows}

@@ -44,18 +44,12 @@ export const useSalesScoping = (pageSize: number) => {
 
     const handleSend = async () => {
       if (
-        selectedProject?._id &&
-        selectedProject?.auditEntity?.pocEmail &&
-        selectedProject?.auditEntity?.pocName &&
-        selectedProject?.auditEntity?.pocPhoneNumber
+        selectedProject?._id
       ) {
-        const pocData = selectedProject?.auditEntity;
-    
         try {
           const response = await scopingOnboardAEPOC(
             axiosInstance,
-            selectedProject._id,
-            pocData
+            selectedProject._id
           );
           console.log("Scoping Onboard AE POC Response:", response.data);
         } catch (error) {

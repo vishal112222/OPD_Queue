@@ -73,7 +73,7 @@ export class ProjectService extends BaseService {
     id: string,
     projectData: UpdateProjectDto | ProjectDTO
   ): Promise<ProjectUpdateResponseDTO> {
-   
+   console.log("projectData",projectData);
     const existingProject = await this.projectDao.findById(id) as ProjectDTO;
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
@@ -121,6 +121,8 @@ if (!projectData?.scopingQSTRNR) {
       (projectDataClient.clientInfo as any)?.clientId,
       data
     );
+
+    console.log("(projectDataClient.clientInfo as any)?.clientId",projectDataClient)
   }
    
   if (projectData.aeInternalAssessors) {
@@ -499,11 +501,12 @@ async sendAepocCreatedEmail(qsaId: string, aepocId: string) {
 
   await this.outBoxService.publishDomainEvent(event);
 }
-async scopingOnboardAEPOC(projectId: string, aepocData: AuditEntity) {
+async scopingOnboardAEPOC(projectId: string) {
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
     }
+    const aepocData = projectDetails.auditEntity;
     let aepocUser = await this.userService.findUserByEmail(aepocData.pocEmail);
     let isNewUser = false;
 
@@ -769,5 +772,11 @@ async deleteDceDocx(
   };
 }
 
+async getProjectQuestionaire(projectId:string)
+{ 
+  const projects = await this.projectDao.findById(projectId);
+  console.log("checked projects",projects)
+  return  projects.scopingQSTRNRData ?? []
+}
 
 }

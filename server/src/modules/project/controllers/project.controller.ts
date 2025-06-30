@@ -133,18 +133,25 @@ export class ProjectController {
     totalPages?: number;
     totalCount?: number;
   }> {
-    console.log("projects checking")
     return await this.projectService.getProjects(id, roleName, query);
+  }
+
+  @Permissions("MyProjects")
+  @Get("projectQuestionaire/:projectId")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getProjectQuestionaire(
+    @Param("projectId") projectId: string,
+  ) {
+    return await this.projectService.getProjectQuestionaire(projectId);
   }
   
   @Permissions("MyProjects")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Post("scoping-onboard-aepoc/:projectId")
   async scopingOnboardAE(
-    @Param("projectId") projectId: string,
-    @Body() aepocData: AuditEntity
+    @Param("projectId") projectId: string
   ) {
-    return await this.projectService.scopingOnboardAEPOC(projectId, aepocData)
+    return await this.projectService.scopingOnboardAEPOC(projectId)
   }
 
   @Permissions("S3-Upload")
