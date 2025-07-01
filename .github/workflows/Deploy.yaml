@@ -77,8 +77,13 @@ jobs:
               ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "mkdir -p /home/ubuntu/server /home/ubuntu/client"
           
               ###### Copy server files
-              echo "🛩️🛩️copying /server/dist"
+              # echo "🛩️🛩️copying /server/dist"
+              # scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@13.126.133.4:/home/ubuntu/server
+
+              
+              echo "🛩️ Start copying /server/dist @ $(date +%T)"
               scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@13.126.133.4:/home/ubuntu/server
+              echo "✅ Finished copying /server/dist @ $(date +%T)"
 
               echo "🛩️🛩️copying /server/dist"
 
