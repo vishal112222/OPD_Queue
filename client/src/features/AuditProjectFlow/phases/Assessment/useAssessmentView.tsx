@@ -297,7 +297,7 @@ const useAssessment = () => {
     };
 
     useEffect(() => {
-      if (sortBy === "Requirement") {
+      if (sortBy === "Requirement" && selectedProject?.currentAuditStage == "assessment") {
         let reqNumber = Number(selectedReq?.split("-")[1]);
     
         if (!reqNumber) {

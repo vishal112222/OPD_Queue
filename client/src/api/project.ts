@@ -1,5 +1,5 @@
 import { AxiosInstance } from "axios";
-import { auditEntity, NewProject } from "../redux/createNewProjectSlice";
+import { NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
 
 
@@ -157,13 +157,12 @@ export const updateProject = async (
 
 export const scopingOnboardAEPOC = async (
   axiosInstance: AxiosInstance,
-  projectId: string,
-  aepocData: Partial<auditEntity>
+  projectId: string
 ) => {
   try {
     const response = await axiosInstance.post(
       `/api/project/scoping-onboard-aepoc/${projectId}`,
-      aepocData,
+      {},
       { withCredentials: true }
     );
     return response;
@@ -371,3 +370,20 @@ export const submitAssessmentResponse = async (
     throw error;
   }
 };
+
+export const fetchProjectQuestionaire = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/projectQuestionaire/${projectId}`,
+      { withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
+}

@@ -15,7 +15,7 @@ const AuditProjectPhases: React.FC = () => {
     <>
     <div>
         <p className={styles.details}>
-          Project Start Date: {project?.updateDtTime.split("T")[0]} | AE
+          Project Start Date: {project?.createDtTime!.split("T")[0]} | AE
           POC: {project?.auditEntity?.assessedEntityname} | PMO:{" "}
           {project?.clientInfo?.pocName}
         </p>

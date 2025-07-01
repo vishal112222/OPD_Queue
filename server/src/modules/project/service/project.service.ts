@@ -73,7 +73,7 @@ export class ProjectService extends BaseService {
     id: string,
     projectData: UpdateProjectDto | ProjectDTO
   ): Promise<ProjectUpdateResponseDTO> {
-   
+   console.log("projectData",projectData);
     const existingProject = await this.projectDao.findById(id) as ProjectDTO;
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
@@ -121,6 +121,8 @@ if (!projectData?.scopingQSTRNR) {
       (projectDataClient.clientInfo as any)?.clientId,
       data
     );
+
+    console.log("(projectDataClient.clientInfo as any)?.clientId",projectDataClient)
   }
    
   if (projectData.aeInternalAssessors) {
@@ -433,14 +435,12 @@ async getProjects(
     totalPages?: number;
     totalCount?: number;
   }> {
+    console.log("Triggered here brother")
     const isPaginated = options?.limit !== undefined || options?.page !== undefined;
-  
+
     const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
     const page = options?.page ?? 1;
     const skip = options?.skip ?? ((page - 1) * limit);
-
-    console.log("id checking",id)
-    console.log("id roleName",roleName)
   
     const filter = {
       assignedTo: {
@@ -451,14 +451,17 @@ async getProjects(
       },
       status: { $in: [ProjectStatus.COMPLETED, ProjectStatus.InProgress] },
     };
-
+    
     const [projects, totalCount] = await Promise.all([
       this.projectDao.find({
         ...filter,
-      }, isPaginated ? { limit, skip } : undefined),
+      }, {
+        ...(isPaginated ? { limit, skip } : {}),
+        select: ['projectName', 'description', 'status','client','assignedTo','createdByName','createDtTime','currentAuditStage','updateDtTime'],
+      }),
       this.projectDao.count(filter),
     ]);
-  
+    console.log("projects checking",projects)
     const sorted = projects.sort((a, b) => {
       if (a.status === b.status) {
         return new Date(b.updateDtTime!).getTime() - new Date(a.updateDtTime!).getTime();
@@ -498,11 +501,12 @@ async sendAepocCreatedEmail(qsaId: string, aepocId: string) {
 
   await this.outBoxService.publishDomainEvent(event);
 }
-async scopingOnboardAEPOC(projectId: string, aepocData: AuditEntity) {
+async scopingOnboardAEPOC(projectId: string) {
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
     }
+    const aepocData = projectDetails.auditEntity;
     let aepocUser = await this.userService.findUserByEmail(aepocData.pocEmail);
     let isNewUser = false;
 
@@ -768,5 +772,11 @@ async deleteDceDocx(
   };
 }
 
+async getProjectQuestionaire(projectId:string)
+{ 
+  const projects = await this.projectDao.findById(projectId);
+  console.log("checked projects",projects)
+  return  projects.scopingQSTRNRData ?? []
+}
 
 }

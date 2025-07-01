@@ -2,6 +2,9 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../../../../redux/store";
 import { setActiveTab } from "../../../../../redux/scopeDocumentSlice";
 import { useState, useEffect } from "react";
+import { fetchProjectQuestionaire } from "../../../../../api/project";
+import useAxios from "../../../../../api/useAxios";
+import { scopingQSTRNR } from "../../../../../redux/projectManagementSlice";
 
 const headingToIdMap: Record<string, string> = {
     "Objective": "objective",
@@ -15,6 +18,7 @@ const headingToIdMap: Record<string, string> = {
 };
 
 export const useScopeDocument = () => {
+    const axiosInstance = useAxios();
     const dispatch = useDispatch();
     const headings = Object.keys(headingToIdMap);
     const activeTab = useSelector((state: RootState) => state.scopeDocument.activeTab);
@@ -23,18 +27,32 @@ export const useScopeDocument = () => {
     const [selectedAnswer, setSelectedAnswer] = useState("");
     const [selectedScopingIndex, setSelectedScopingIndex] = useState(0);
     const [selectedQuestionIndex, setSelectedQuestionIndex] = useState(0);
+    const [scopingDataArray, setScopingDataArray] = useState<scopingQSTRNR[]>([]);
     const [expandedAccordions, setExpandedAccordions] = useState<{[key: number]: boolean}>({
         0: false // Keep first accordion expanded by default
     });
 
-    const project = useSelector((state: RootState) => state.projectManagement.projects);
-    const scopingDataArray = project[0]?.scopingQSTRNRData ?? [];
+    const selectedProject = useSelector(  
+        (state: RootState) => state.projectView.selectedProject
+      );
+
     const currentScopingData = scopingDataArray[selectedScopingIndex] ?? {};
     const selectedQuestion = currentScopingData?.questions?.[selectedQuestionIndex];
 
     const handleAnswerChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setSelectedAnswer(event.target.value);
     };
+
+    useEffect(() => {
+        const fetchData = async () => {
+          if (selectedProject?._id) {
+            const data = await fetchProjectQuestionaire(axiosInstance, selectedProject._id);
+            setScopingDataArray(data);
+          }
+        };
+      
+        fetchData();
+      }, [selectedProject]);
 
     const handleAccordionToggle = (index: number) => {
         setExpandedAccordions(prev => ({
@@ -82,6 +100,9 @@ export const useScopeDocument = () => {
             }
         }
     };
+
+   
+
 
     return {
         activeTab,

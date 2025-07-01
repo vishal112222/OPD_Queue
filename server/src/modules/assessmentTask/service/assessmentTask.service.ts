@@ -69,11 +69,27 @@ export class AssessmentTaskService extends BaseService {
   }
 
   async allAssesmentbyAEStakeholder(projectId:string,primaryAEStakeholderId:string){
-    const filter = {
-      projectId,
-      primaryAEStakeholderId
-    }
-    return await this.AssessmentTaskDAO.find(filter)
+    const data = await this.AssessmentTaskDAO.aggregate([
+      {
+        $match: {
+          projectId,
+          primaryAEStakeholderId,
+        },
+      },
+      {
+        $project: {
+          id: '$_id',
+          projectId:1,
+          department: 1,
+          deviceRefName: 1,
+          primaryAEStakeholderId: 1,
+          
+          createDtTime: 1,
+          'questionnaire.questions': { $slice: ['$questionnaire.questions', 1] },
+        },
+      },
+    ]);
+    return data;
   }
 
   async userResponse(updateDto: userResponseDto): Promise<AssessmentTaskDTO> {

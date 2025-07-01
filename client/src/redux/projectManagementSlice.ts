@@ -54,6 +54,7 @@ export interface scopingQSTRNR {
   complianceType?: string;
   status?: string;
   questions?: NextQuestion[];
+  createdByName?: string;
 }
 
 export interface device {
@@ -67,7 +68,8 @@ export interface device {
   projectId?: string;
   questionnaire?: scopingQSTRNR;
   createDtTime?: string;
-  id?: string
+  id?: string;
+  _id?:string;
 }
 
 export interface Project {
