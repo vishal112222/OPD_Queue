@@ -18,7 +18,7 @@ import {
   selectControlFinding,
   selectSelectedControl,
 } from "../../../../../redux/assessmentSlice";
-import useAssessment from "../useAssessmentView";
+import useAssessmentDrawer from "../useAssessmentDrawer";
 import { CustomizedEnumType, ModeEnumType, RocControlFindingDTO } from "../../../../../api/rocData";
 import { RootState } from "../../../../../redux/store";
 import style from "./AssessmentComponents.module.css";
@@ -33,7 +33,7 @@ const AssessmentDrawer = () => {
    const selectedProject = useSelector(  
       (state: RootState) => state.projectView.selectedProject
     );
-  const { expanded, handleChange, submitControlFinding,  } = useAssessment();
+  const { expanded, handleChange, submitControlFinding,  } = useAssessmentDrawer();
 
   const options = [
     { label: "In\nPlace", value: "In Place", color: "green" },
