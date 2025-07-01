@@ -18,7 +18,7 @@ jobs:
     outputs:
       commit_id: ${{ steps.commit_info.outputs.commit_id }}
       author: ${{ steps.commit_info.outputs.author }}
-      
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
@@ -30,6 +30,7 @@ jobs:
           echo author=$(git log -1 --pretty=format:'%an')
           echo "commit_id=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "author=$(git log -1 --pretty=format:'%an')" >> "$GITHUB_OUTPUT"
+    
 
       - name: Deploy .env file from GitHub Secrets
         run: | 
@@ -49,18 +50,28 @@ jobs:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
           
 
-      - name: Copying Artifact to Server 
+      - name: Copying Artifact to Server  
         run: | 
               set -e
+              SECONDS=0
+
               echo "😶‍🌫️😶‍🌫️ Removing Existing Files😶‍🌫️😶‍🌫️"
               ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 'find /home/ubuntu -mindepth 1 -maxdepth 1 ! -name pi-ai-asmt-conv-agent ! -name ".*" -exec rm -rf {} +'
               
+              echo "✅ Done in ${SECONDS} seconds"
+              step1_time=$SECONDS
+              SECONDS=0
+
               ###### Copy deploy script and Nginx config
               echo "🛩️🛩️copying deploy.sh"
               scp -o StrictHostKeyChecking=no ./scripts/deploy.sh ubuntu@13.126.133.4:deploy.sh
               echo "🛩️🛩️copying nginx.conf"
               scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
-              
+
+              echo "✅ Done in ${SECONDS} seconds"
+              step2_time=$SECONDS
+              SECONDS=0
+
               ###### Create required directories on the server
               echo " 🌨️🌨️Creating server and client directory"
               ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "mkdir -p /home/ubuntu/server /home/ubuntu/client"
@@ -68,6 +79,12 @@ jobs:
               ###### Copy server files
               echo "🛩️🛩️copying /server/dist"
               scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@13.126.133.4:/home/ubuntu/server
+
+              echo "🛩️🛩️copying /server/src"
+              echo "✅ Done in ${SECONDS} seconds"
+              step3_time=$SECONDS
+              SECONDS=0
+
 
               echo "🛩️🛩️copying /server/.env"
               scp -o StrictHostKeyChecking=no -r ./server/.env ubuntu@13.126.133.4:/home/ubuntu/server/.env
@@ -82,6 +99,10 @@ jobs:
               echo "🛩️🛩️copying /server/pm2.config.js"
               scp -o StrictHostKeyChecking=no ./server/pm2.config.js ubuntu@13.126.133.4:/home/ubuntu/server/pm2.config.js
 
+              echo "🛩️🛩️copy complete server files"
+              echo "✅ Done in ${SECONDS} seconds"
+              step4_time=$SECONDS
+              SECONDS=0
 
               cd client
               ls
@@ -90,6 +111,11 @@ jobs:
               ##### Copy client files
               echo "🛩️🛩️copying /client/dist"
               scp -o StrictHostKeyChecking=no -r ./client/dist ubuntu@13.126.133.4:/home/ubuntu/client
+
+              echo "🛩️🛩️copying /client/src"
+              echo "✅ Done in ${SECONDS} seconds"
+              step5_time=$SECONDS
+              SECONDS=0
 
               echo "🛩️🛩️copying /client/package.json"
               scp -o StrictHostKeyChecking=no -r ./client/package.json ubuntu@13.126.133.4:/home/ubuntu/client/package.json
@@ -101,6 +127,20 @@ jobs:
           
               echo "Connected to the server!"
 
+
+              echo "✅ Done in ${SECONDS} seconds"
+              step6_time=$SECONDS
+              SECONDS=0
+
+
+              echo "Total time taken for deployment: $((step2_time + step3_time + step4_time + step5_time + step6_time)) seconds"
+              echo "📝 Timing Summary:"
+              echo "➡️ step1_time: ${step1_time}s"
+              echo "➡️ step2_time: ${step2_time}s"
+              echo "➡️ step3_time: ${step3_time}s"
+              echo "➡️ step4_time: ${step4_time}s"
+              echo "➡️ step5_time: ${step5_time}s"
+              echo "➡️ step6_time: ${step6_time}s"
       
 
   notify:
