@@ -80,7 +80,14 @@ jobs:
               echo "🛩️🛩️copying /server/dist"
               scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@13.126.133.4:/home/ubuntu/server
 
-              echo "🛩️🛩️copying /server/src"
+              echo "🛩️🛩️copying /server/dist"
+
+              echo "📦 Server dist size:"
+              du -sh ./server/dist
+              
+              echo "🔍 Top files in server dist:"
+              du -ah ./server/dist | sort -rh | head -n 10
+
               echo "✅ Done in ${SECONDS} seconds"
               step3_time=$SECONDS
               SECONDS=0
