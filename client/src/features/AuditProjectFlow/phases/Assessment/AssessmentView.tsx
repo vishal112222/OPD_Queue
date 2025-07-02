@@ -4,10 +4,11 @@ import {
 import RequirementAssessment from "./components/RequirementAssessment";
 import StakeholderAssessment from "./components/StakeholderAssessment";
 import DeviceAssessment from "./components/DeviceAssessment";
-import useAssessmentView from "./useAssessmentView";
+import { useSelector } from "react-redux";
+import { selectSortBy } from "../../../../redux/assessmentSlice";
 
 const AssessmentView = () => {
-  const { sortBy } = useAssessmentView();
+  const sortBy = useSelector(selectSortBy);
 
   return (
     <div>

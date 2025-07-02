@@ -2,15 +2,14 @@
 import { useEffect } from "react";
 import { Typography, Input, Box, Button, List, ListItem } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import styles from "../../../styles/PV360.module.css";
 import {
   setNewComment,
   setSelectedRow,
   addComment,
 } from "../../../../../redux/assessmentSlice";
-import useAssessment, { SidebarItem } from "../useAssessmentView";
-import { RootState } from "../../../../../redux/store";
+import { SidebarItem } from "../useAssessmentView";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
 import {  
   FormControl,
@@ -21,15 +20,19 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CheckToggle from "../../../../../common/component/CheckToggle";
 import IconLabel from "../../../../../common/component/IconLable";
+import useAssessmentTable from "../useAssessmentTable";
 
 const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
-  const { openModal, handleRowClick, closeModal } =
-    useAssessment();
-  const dispatch = useDispatch();
-  const { modalData, newComment,  selectedRow } = useSelector(
-    (state: RootState) => state.assessment
-  );
 
+  const { closeModal,
+    openModal,
+    handleRowClick,
+    modalData,
+    newComment,
+    selectedRow
+  } = useAssessmentTable();
+  const dispatch = useDispatch();
+  
   useEffect(() => {
     if (data.length > 0) {
       dispatch(

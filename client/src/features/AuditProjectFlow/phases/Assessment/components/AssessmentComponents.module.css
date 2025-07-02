@@ -288,8 +288,6 @@
   overflow-y: scroll;
 }
 
-/* DeviceAssessment.module.css */
-
 .assessmentDeviceContainer {
   display: flex;
 }

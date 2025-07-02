@@ -7,7 +7,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import AuditProjectPhases from "./AuditProjectPhases";
 import AddNewAEInternalAssesssors from "./AddNewAEInternalAssesssors";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
-import store from "../../../redux/store";
+import store, { AppDispatch } from "../../../redux/store";
 import {  InputAdornment,
   OutlinedInput,
   FormControl,
@@ -15,8 +15,9 @@ import {  InputAdornment,
   Select,
   MenuItem,
 } from "@mui/material";
-import useAssessmentView from "../phases/Assessment/useAssessmentView";
 import usePhaseBreadcrumbs from "../hooks/useAuditProjectPhases";
+import { useDispatch, useSelector } from "react-redux";
+import { selectSortBy, setSortBy } from "../../../redux/assessmentSlice";
 
 const AuditProjectHeader: React.FC = () => {
   const {
@@ -29,8 +30,8 @@ const AuditProjectHeader: React.FC = () => {
     handleSnackbarClose,
     AEListView
   } = usePVHeader();
-
-  const { sortBy, changeSortBy } = useAssessmentView();
+  const dispatch = useDispatch<AppDispatch>();
+  const sortBy = useSelector(selectSortBy);
   const { phases, selectedPhase, handlePhaseClick } =
     usePhaseBreadcrumbs();
   const menuOptions = ["Device", "AE Internal Assessors", "Requirement"];
@@ -80,7 +81,7 @@ const AuditProjectHeader: React.FC = () => {
           <FormControl variant="outlined" sx={{ minWidth: 100 }}>
             <Select
               value={sortBy}
-              onChange={(e) => changeSortBy(e.target.value)}
+              onChange={(e) => dispatch(setSortBy(e.target.value))}
               labelId="sort-select-label"
               id="sort-select"
               className={styles.customSelect}
