@@ -1,31 +1,13 @@
-import { useDispatch, useSelector } from "react-redux";
 import style from "./AssessmentComponents.module.css";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import { Box, Button, Typography } from "@mui/material";
 import Evidence from "./Evidence";
-import {
-  toggleExpandablePanel,
-  setSelectedExpandableButton,
-  selectExpandablePanelState,
-} from "../../../../../redux/assessmentSlice";
-import useAssessment from "../useAssessmentView";
+import useExpandPanel from "../useExpandPanel";
 
 const ExpandablePanel = () => {
-  const dispatch = useDispatch();
-  const { height, isExpanded, selectedButton } = useSelector(
-    selectExpandablePanelState
-  );
+  
 
-  const toggleHeight = () => {
-    dispatch(toggleExpandablePanel());
-  };
-
-  const handleButtonSelect = (buttonName: string) => {
-    fetchControlFindingQuestions()
-    dispatch(setSelectedExpandableButton(buttonName));
-  };
-
-  const { assessmentQuestions,fetchControlFindingQuestions } = useAssessment();
+  const { assessmentQuestions,selectedButton,isExpanded,height,handleButtonSelect,toggleHeight } = useExpandPanel();
 
   const renderContent = () => {
     switch (selectedButton) {

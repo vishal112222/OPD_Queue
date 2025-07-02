@@ -2,15 +2,14 @@
 import React, { useEffect } from "react";
 import { Typography, Input, Box, Button, List, ListItem, FormControl, MenuItem, Select } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
   setNewComment,
   setSelectedRow,
   addComment,
 } from "../../../../../redux/assessmentSlice";
-import useAssessment from "../useAssessmentView";
-import { RootState } from "../../../../../redux/store";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
+import useAssessmentTable from "../useAssessmentTable";
 
 interface DeviceReference {
   DeviceName: string;
@@ -34,12 +33,15 @@ interface AssessmentData {
 }
 
 const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
-  const { openModal,  handleRowClick, closeModal } =
-    useAssessment();
+  const { closeModal,
+    openModal,
+    handleRowClick,
+    modalData,
+    newComment,
+    selectedRow
+  } = useAssessmentTable();
   const dispatch = useDispatch();
-  const { modalData, newComment, selectedRow } = useSelector(
-    (state: RootState) => state.assessment
-  );
+  
 
   useEffect(() => {
     if (data.length > 0 && data[0].DeviceReference.length > 0) {
