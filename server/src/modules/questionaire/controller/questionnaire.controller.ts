@@ -107,7 +107,7 @@ export class QuestionnaireController {
   async deleteQuestionFromQuestionnaire(
   @Param('questionnaireId') questionnaireId: string,
   @Param('questionId') questionId: string,
-  ) {
+  ):Promise<UpdateQuestionsDTO> {
   return this.questionnaireService.deleteQuestionFromQuestionnaire(questionnaireId, questionId);
   }
 
@@ -117,7 +117,7 @@ export class QuestionnaireController {
   async duplicateQuestion(
   @Param('questionnaireId') questionnaireId: string,
   @Param('questionId') questionId: string,
-  ) {
+  ): Promise<QuestionnaireDto["questions"]> {
   return await this.questionnaireService.duplicateQuestion(questionnaireId, questionId);
   }
 

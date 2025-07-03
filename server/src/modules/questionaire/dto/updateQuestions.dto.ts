@@ -17,7 +17,7 @@ import {
   
     @Expose()
     @IsString()
-    title!: string;
+    title?: string;
   
     @Expose()
     @IsOptional()

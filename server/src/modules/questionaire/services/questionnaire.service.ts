@@ -209,7 +209,7 @@ if (Array.isArray(incoming.branchingLogic)) {
     return nextQuestion;
   }
 
-  async deleteQuestionFromQuestionnaire(questionnaireId: string, questionId: string): Promise<QuestionnaireDto> {
+  async deleteQuestionFromQuestionnaire(questionnaireId: string, questionId: string): Promise<UpdateQuestionsDTO> {
     const existingDto = await this.questionnaireDao.findById(questionnaireId);
     
     if (!existingDto) {
@@ -218,13 +218,12 @@ if (Array.isArray(incoming.branchingLogic)) {
     existingDto.questions = existingDto.questions.filter(q => q._id.toString() !== questionId);
     const updatedDto = await this.questionnaireDao.update(questionnaireId, { questions: existingDto.questions });
 
-    return {
-        ...updatedDto,
-        // createDtTime: new Date(updatedDto.createDtTime).toISOString(),
-    };
+    return plainToInstance(UpdateQuestionsDTO, updatedDto, {
+      excludeExtraneousValues: true,
+    });
 }
 
-  async duplicateQuestion(questionnaireId: string, questionId: string): Promise<QuestionnaireDto> {
+  async duplicateQuestion(questionnaireId: string, questionId: string): Promise<QuestionnaireDto["questions"]> {
     const questionnaire = await this.questionnaireDao.findById(questionnaireId);
     if (!questionnaire) throw new NotFoundException('Questionnaire not found');
   
@@ -243,7 +242,7 @@ if (Array.isArray(incoming.branchingLogic)) {
       // updateDtTime: new Date().toISOString(),
     });
   
-    return updated;
+    return updated.questions;
   }
 
   async publishQuestionnaire(
