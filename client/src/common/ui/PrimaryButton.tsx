@@ -2,28 +2,31 @@ import React from "react";
 import { Button } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-const StyledButton = styled(Button)({
+const StyledButton = styled(Button, {
+  shouldForwardProp: (prop) => prop !== 'noBorder',
+})<{ noBorder?: boolean }>(({ noBorder }) => ({
   display: "inline-block",
-  padding: "0.5rem 1rem",  
-  width: "auto", 
-  maxWidth: "fit-content",     
+  padding: "0.5rem 1rem",
+  width: "auto",
+  maxWidth: "fit-content",
   whiteSpace: "nowrap",
-  backgroundColor: "#DB1F42",
-  color: "white",
-  borderRadius:'25px',
-  fontSize:'12px',
-  fontWeight:'500',
+  backgroundColor: "white",
+  color: "#DB1F42",
+  border: noBorder ? "none" : "1px solid #DB1F42",
+  borderRadius: "25px",
+  fontSize: "12px",
+  fontWeight: "500",
   "&:hover": {
-    backgroundColor: "white",
-    color: "#DB1F42",
-    border: "1px solid #DB1F42", // Darker shade on hover
+    backgroundColor: "#DB1F42",
+    color: "white",
+    border: noBorder ? "none" : "1px solid #DB1F42",
   },
   "&:active": {
-    backgroundColor: "white",
-    color: "#DB1F42",
-    border: "1px solid #DB1F42",
+    backgroundColor: "#DB1F42",
+    color: "white",
+    border: noBorder ? "none" : "1px solid #DB1F42",
   },
-});
+}));
 
 const PrimaryButton = ({
   children,
@@ -33,6 +36,7 @@ const PrimaryButton = ({
   className,
   type = "button",
   disabled = false,
+  noBorder = false, // default false
 }: {
   children: React.ReactNode;
   onClick?: () => void;
@@ -41,6 +45,7 @@ const PrimaryButton = ({
   className?: string;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
+  noBorder?: boolean; // new optional prop
 }) => (
   <StyledButton
     variant="contained"
@@ -49,7 +54,8 @@ const PrimaryButton = ({
     endIcon={endIcon}
     className={className}
     type={type}
-    disabled={disabled} 
+    disabled={disabled}
+    noBorder={noBorder} // pass it to styled component
   >
     {children}
   </StyledButton>
