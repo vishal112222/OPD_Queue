@@ -9,6 +9,9 @@ import { buildQuestionnaireFilters } from '../Query Interface/QstnrQuery.interfa
 import { BranchingLogic } from '../model/branching-logic.interface';
 import { LogicBuilder } from '../classes/logic-builder';
 import { AssessmentTaskService } from 'src/modules/assessmentTask/service/assessmentTask.service';
+import { QuestionnaireResponseDto } from '../dto/questionnaireResponse.dto';
+import { UpdateQuestionsDTO } from '../dto/updateQuestions.dto';
+import { plainToInstance } from 'class-transformer';
 
 @Injectable()
 export class QuestionnaireService extends BaseService {
@@ -18,8 +21,9 @@ export class QuestionnaireService extends BaseService {
   ) {
     super(connection);
   }
-  async createQuestionnaire(createQuestionnaireDto: QuestionnaireDto): Promise<QuestionnaireDto> {
-    return await this.questionnaireDao.create(createQuestionnaireDto);
+  async createQuestionnaire(createQuestionnaireDto: QuestionnaireDto): Promise<{id:string}> {
+    const questionaire =  await this.questionnaireDao.create(createQuestionnaireDto);
+    return {id: questionaire.id}
   }
 
   async updateQuestionnaire(id: string, updateData: Partial<QuestionnaireDto>): Promise<QuestionnaireDto> {
@@ -38,11 +42,12 @@ export class QuestionnaireService extends BaseService {
   }
 
   async allQuestionnaires(options: QueryOptions): Promise<{
-    questionnaires: QuestionnaireDto[];
+    questionnaires: QuestionnaireResponseDto[];
     currentPage?: number;
     totalPages?: number;
     totalCount?: number;
   }> {
+    const getSelect = ['id', 'complianceType', 'title','status','phase','createDtTime','createdAt','updatedAt','updateDtTime',"__v","tenantId","createdBy","updatedBy","_id"];
     const isPaginated = options.limit !== undefined || options.page !== undefined;
 
     const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
@@ -54,6 +59,7 @@ export class QuestionnaireService extends BaseService {
       ...options,
       limit: isPaginated ? limit : undefined,
       skip: isPaginated ? skip : undefined,
+      select: getSelect,
     };
 
     const filter = buildQuestionnaireFilters(options);
@@ -62,13 +68,9 @@ export class QuestionnaireService extends BaseService {
       this.questionnaireDao.find(filter, mergedOptions),
       this.questionnaireDao.count(filter),
     ]);
-
-    if (!isPaginated) {
-      return { questionnaires };
-    }
+    console.log("checking data online", questionnaires)
 
     const totalPages = Math.ceil(totalCount / limit);
-console.log("questionnaires", questionnaires, "totalCount", totalCount, "totalPages", totalPages, "page", page);
     return {
       questionnaires,
       currentPage: page,
@@ -82,7 +84,21 @@ console.log("questionnaires", questionnaires, "totalCount", totalCount, "totalPa
   }
 
   async getQuestionnaireById(id: string): Promise<QuestionnaireDto> {
-    const dto = await this.questionnaireDao.findById(id);
+    const getSelect= [
+      '_id',
+      'id',
+      'title',
+      'tenantId',
+      'createdBy',
+      'updatedBy',
+      'createDtTime',
+      'updateDtTime',
+      'questions',
+      '__v'
+    ]
+    const dto = await this.questionnaireDao.findById(id,{
+      select: getSelect,
+    });
     if (!dto) {
       throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
     }
@@ -101,7 +117,7 @@ console.log("questionnaires", questionnaires, "totalCount", totalCount, "totalPa
   async upsertQuestions(
     id: string,
     questions: Partial<QuestionDto>[]
-  ): Promise<QuestionnaireDto> {
+  ): Promise<UpdateQuestionsDTO> {
     const existingDto = await this.questionnaireDao.findById(id);
     if (!existingDto) {
       throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
@@ -173,7 +189,10 @@ if (Array.isArray(incoming.branchingLogic)) {
       }
     }
   
-    return await this.questionnaireDao.update(id, { questions: updatedQuestions, isPublished: false,status:"Draft" });
+    const updated = await this.questionnaireDao.update(id, { questions: updatedQuestions, isPublished: false,status:"Draft" });
+    return plainToInstance(UpdateQuestionsDTO, updated, {
+      excludeExtraneousValues: true,
+    });
   }
 
   async evaluate(questionnaireId: string, nextQuestionId: string): Promise<QuestionDto | null> {
@@ -190,7 +209,7 @@ if (Array.isArray(incoming.branchingLogic)) {
     return nextQuestion;
   }
 
-  async deleteQuestionFromQuestionnaire(questionnaireId: string, questionId: string): Promise<QuestionnaireDto> {
+  async deleteQuestionFromQuestionnaire(questionnaireId: string, questionId: string): Promise<UpdateQuestionsDTO> {
     const existingDto = await this.questionnaireDao.findById(questionnaireId);
     
     if (!existingDto) {
@@ -199,13 +218,12 @@ if (Array.isArray(incoming.branchingLogic)) {
     existingDto.questions = existingDto.questions.filter(q => q._id.toString() !== questionId);
     const updatedDto = await this.questionnaireDao.update(questionnaireId, { questions: existingDto.questions });
 
-    return {
-        ...updatedDto,
-        // createDtTime: new Date(updatedDto.createDtTime).toISOString(),
-    };
+    return plainToInstance(UpdateQuestionsDTO, updatedDto, {
+      excludeExtraneousValues: true,
+    });
 }
 
-  async duplicateQuestion(questionnaireId: string, questionId: string): Promise<QuestionnaireDto> {
+  async duplicateQuestion(questionnaireId: string, questionId: string): Promise<QuestionnaireDto["questions"]> {
     const questionnaire = await this.questionnaireDao.findById(questionnaireId);
     if (!questionnaire) throw new NotFoundException('Questionnaire not found');
   
@@ -224,13 +242,13 @@ if (Array.isArray(incoming.branchingLogic)) {
       // updateDtTime: new Date().toISOString(),
     });
   
-    return updated;
+    return updated.questions;
   }
 
   async publishQuestionnaire(
     id: string,
     body: { questions: Partial<QuestionDto>[] }
-  ): Promise<QuestionnaireDto> {
+  ): Promise<UpdateQuestionsDTO> {
     const { questions } = body;
     await this.upsertQuestions(id, questions);
     const existingQstnr = await this.questionnaireDao.findById(id);
@@ -238,10 +256,14 @@ if (Array.isArray(incoming.branchingLogic)) {
       throw new NotFoundException(`Questionnaire with ID "${id}" not found`);
     }
   
-    return this.questionnaireDao.update(id, {
+    const updated = this.questionnaireDao.update(id, {
       ...existingQstnr,
       isPublished: true,
       status: "Published",
+    });
+
+    return plainToInstance(UpdateQuestionsDTO, updated, {
+      excludeExtraneousValues: true,
     });
   }
 

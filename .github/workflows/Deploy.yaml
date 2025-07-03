@@ -48,7 +48,7 @@ jobs:
         uses: webfactory/ssh-agent@v0.5.3
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
-          
+
 
       - name: Copying Artifact to Server  
         run: | 
@@ -160,9 +160,9 @@ jobs:
       - name: Send Notification
         uses: cinotify/github-action@main
         with:
-          to: 'shivramdutt.trainee@panaceainfosec.com, ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com'
-          # to: 'nitin.trainee@panaceainfosec.com'
-          subject: ${{ needs.build.result == 'success' && '✅ Deployement Successful - Main Branch' || '❌ Deployment Failed - Main Branch' }} PI Audit Management System
+          to: 'shivramdutt.trainee@panaceainfosec.com, ravinder@panaceainfosec.com, kishore@panaceainfosec.com, rajat.agarwal@panaceainfosec.com, kapil.trainee@panaceainfosec.com'
+          
+          subject: ${{ needs.build.result == 'success' && '✅ Deployment Successful - Main Branch' || '❌ Deployment Failed - Main Branch' }} PI Audit Management System
           body: |
               <strong>Commit ID:</strong> ${{ needs.build.outputs.commit_id }}<br>
               <strong>Author:</strong> ${{ needs.build.outputs.author }}<br>
