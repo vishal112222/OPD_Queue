@@ -82,6 +82,16 @@ export const evaluateQstn = async ( payload: object, axiosInstance: AxiosInstanc
   }
 }
 
+export const evaluateQuestionnaire = async ( payload: object, axiosInstance: AxiosInstance) => {
+  try {
+    const response = await axiosInstance.post(`/api/questionnaires/evaluate`, payload, {withCredentials: true});
+    return response.data;
+  } catch (error) {
+    console.error("Error evaluating questionnaire:", error);
+    throw error;
+  }
+}
+
 export const deleteQuestionnaire = async (id: string, axiosInstance: AxiosInstance) => {
   try {
     const result = axiosInstance.delete(

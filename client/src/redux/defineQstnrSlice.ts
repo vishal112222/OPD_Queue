@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createQuestionnaire, deleteQuestionnaire, duplicateQuestionnaire, evaluateQstn, getQuestionnaires } from "../api/qstnr";
+import { createQuestionnaire, deleteQuestionnaire, duplicateQuestionnaire, evaluateQstn, evaluateQuestionnaire, getQuestionnaires } from "../api/qstnr";
 import { AxiosInstance } from "axios";
 
 export interface FilterState {
@@ -129,6 +129,19 @@ export const evaluateQstnrThunk = createAsyncThunk(
   async ({payload, axiosInstance }: {payload: object; axiosInstance: AxiosInstance }) => {
     try {
       const response = await evaluateQstn( payload, axiosInstance);
+      return response;
+    } catch (error) {
+      console.error("Error in createQstnrThunk:", error);
+      throw error;
+    }
+}
+);
+
+export const evaluateQstnrQuestionThunk = createAsyncThunk(
+  "defineQstnr/evaluateQstnrThunk",
+  async ({payload, axiosInstance }: {payload: object; axiosInstance: AxiosInstance }) => {
+    try {
+      const response = await evaluateQuestionnaire( payload, axiosInstance);
       return response;
     } catch (error) {
       console.error("Error in createQstnrThunk:", error);
