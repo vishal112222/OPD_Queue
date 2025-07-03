@@ -15,7 +15,7 @@ export class ClientController {
   @Permissions("ClientManagement")
   @Post("createclient")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async createClient(@Body() clientDTO: ClientDTO): Promise<{message: string,client: ClientDTO}> {
+  async createClient(@Body() clientDTO: ClientDTO): Promise<{message: string, success: boolean}> {
     return await this.clientService.createClient(clientDTO);
       
   }
@@ -26,7 +26,7 @@ export class ClientController {
   async updateClient(
     @Param("id") id: string, 
     @Body() userDto: UpdateClientDTO
-  ): Promise<{message: string,client: ClientDTO}> {
+  ): Promise<{message: string, success: boolean}> {
     
     return await this.clientService.updateClient(id, userDto);
   }
