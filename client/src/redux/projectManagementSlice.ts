@@ -94,6 +94,7 @@ export interface Project {
   aeInternalAssessors?: aeInternalAssessor[];
   cdeDocs?: cdeDocument[];
   ScopeDocument?: object;
+  scopingQSTRNR?:string[];
 }
 
 export interface PaginatedProjectResponse {

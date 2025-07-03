@@ -5,6 +5,10 @@ import { Project } from "../model/project.model";
 import { IProjectDAO } from "./project-dao.interface";
 import { ProjectDTO } from "../dtos/project.dto";
 import { TenantDAO } from "src/core/dao/base-tenant.dao";
+import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
+import {
+  QueryOptions,
+} from "src/core/database/query-options.interface";
 
 @Injectable()
 export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProjectDAO {
@@ -16,6 +20,38 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
 
   async findByEmail(email: string): Promise<Project | null> {
     return this.model.findOne({ email }).exec();
+  }
+
+  async findAllForAdmin(options: QueryOptions): Promise<adminProjectResponse[]> {
+    // Define the specific fields needed for admin response
+    const adminSelectFields = [
+      'projectName',
+      'description', 
+      'status',
+      'assignedTo',
+      'auditEntity',
+      'client',
+      'currentAuditStage',
+      'startDate',
+      'endDate',
+      'scopingQSTRNR',
+      'clientInfo',
+      '_id',
+      'tenantId',
+      'createDtTime',
+      'updateDtTime'
+    ];
+
+    const mergedOptions: QueryOptions = {
+      ...options,
+      select: adminSelectFields
+    };
+
+    // Get projects using existing findAll method
+    const projects = await this.findAll(mergedOptions);
+
+    // Transform to admin response format
+    return this.modelToDTOArrayForAdmin(projects);
   }
 
   protected modelToDTO(model: Project | null): ProjectDTO | null {
@@ -56,6 +92,59 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
   
   protected modelToDTOArray(models: Project[]): ProjectDTO[] {
     return models.map(model => this.modelToDTO(model)!);
+  }
+
+  private modelToDTOArrayForAdmin(projectDTOs: ProjectDTO[]): adminProjectResponse[] {
+    return projectDTOs.map(dto => this.modelToDTOForAdmin(dto));
+  }
+
+  private modelToDTOForAdmin(projectDTO: ProjectDTO): adminProjectResponse {
+    const adminResponse = new adminProjectResponse();
+    
+    // Map basic fields
+    adminResponse.projectId = projectDTO.id || projectDTO._id?.toString();
+    adminResponse.projectName = projectDTO.projectName;
+    adminResponse.description = projectDTO.description;
+    adminResponse.status = projectDTO.status;
+    adminResponse.currentAuditStage = projectDTO.currentAuditStage;
+    adminResponse.startDate = projectDTO.startDate;
+    adminResponse.endDate = projectDTO.endDate;
+    adminResponse.auditEntity = projectDTO.auditEntity;
+    adminResponse.assignedTo = projectDTO.assignedTo;
+    adminResponse.clientInfo = projectDTO.clientInfo;
+
+    // Handle client field (adjust based on your clientInfo structure)
+    adminResponse.client = this.extractClientName(projectDTO.clientInfo);
+
+    // Extract only titles from scopingQSTRNR array
+    adminResponse.scopingQSTRNR = this.extractScopingTitles(projectDTO.scopingQSTRNRData);
+
+    // Map base DTO fields
+    adminResponse._id = projectDTO._id;
+    adminResponse.createDtTime = projectDTO.createDtTime;
+    adminResponse.updateDtTime = projectDTO.updateDtTime;
+
+    return adminResponse;
+  }
+
+  private extractClientName(clientInfo: any): string {
+    if (!clientInfo) return '';
+    
+    // Adjust this logic based on your clientInfo structure
+    if (typeof clientInfo === 'string') return clientInfo;
+    if (clientInfo.name) return clientInfo.name;
+    if (clientInfo.clientName) return clientInfo.clientName;
+    
+    return JSON.stringify(clientInfo); // fallback
+  }
+
+  // Helper method to extract scoping titles
+  private extractScopingTitles(scopingData: any[]): string[] {
+    if (!scopingData || !Array.isArray(scopingData)) return [];
+    
+    return scopingData
+      .map(item => item?.id)
+      .filter(title => title && typeof title === 'string');
   }
   
   protected dtoToModel(dto: Partial<ProjectDTO>): Partial<Project> {

@@ -371,6 +371,21 @@ export const submitAssessmentResponse = async (
   }
 };
 
+export const fetchProjectDevices = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/devices/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
+}
 export const fetchProjectQuestionaire = async (
   axiosInstance: AxiosInstance,
   projectId: string

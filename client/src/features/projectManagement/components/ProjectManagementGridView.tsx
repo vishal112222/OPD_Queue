@@ -22,6 +22,7 @@ import styles from "./ProjectManagementGridView.module.css";
 import useProjectManagementTable from "../hooks/useProjectManagementTable";
 import { Project } from "../../../redux/projectManagementSlice";
 import { AlertColor } from '@mui/material/Alert';
+import { useNavigate } from "react-router-dom";
 const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity?: AlertColor) => void }> = ({ showSnackbar }) => {
    const {
     isDeleteModalOpen,
@@ -43,6 +44,9 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
   useEffect(() => {
     dispatch(fetchProjects({axiosInstance, page:currentPage, limit:5}));
   }, [currentPage]);
+
+  const navigate = useNavigate();
+  
 
   if (loading) {
     return (
@@ -128,13 +132,16 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
       >
-        <MenuItem
-          onClick={() =>
-            selectedProject && handleEditProjectFromTable(selectedProject)
-          }
-        >
-          <Edit fontSize="small" className={styles.menuIcon} /> Edit
-        </MenuItem>
+       <MenuItem
+  onClick={() => {
+    if (selectedProject) {
+      handleEditProjectFromTable(selectedProject);
+      navigate("/landing/createNewProject"); // <-- Add this line
+    }
+  }}
+>
+  <Edit fontSize="small" className={styles.menuIcon} /> Edit
+</MenuItem>
         <MenuItem
           onClick={() =>
             selectedProject && handleDeleteProject(selectedProject._id || "")

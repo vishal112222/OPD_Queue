@@ -37,6 +37,7 @@ import { HttpService } from '@nestjs/axios';
 import { Controller, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import FormData from 'form-data';
+import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -207,40 +208,42 @@ if (!projectData?.scopingQSTRNR) {
   }
 
   async allProject(options: QueryOptions): Promise<{
-    projects: ProjectDTO[];
+    projects: adminProjectResponse[];
     currentPage?: number;
     totalPages?: number;
     totalCount?: number;
   }> {
     const isPaginated = options.limit !== undefined || options.page !== undefined;
-  
+
     const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
     const page = options.page ?? 1;
     const skip = options.skip ?? ((page - 1) * limit);
-  
+
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
       limit: isPaginated ? limit : undefined,
       skip: isPaginated ? skip : undefined,
     };
-  
+
+    // Use the new DAO method - much cleaner!
     const [projects, totalCount] = await Promise.all([
-      this.projectDao.findAll(mergedOptions),
+      this.projectDao.findAllForAdmin(mergedOptions),
       this.projectDao.count({
+        // Add any filters from options here
         ...options,
         limit: undefined,
         skip: undefined,
         page: undefined,
       }),
     ]);
-  
+
     if (!isPaginated) {
       return { projects };
     }
-  
+
     const totalPages = Math.ceil(totalCount / limit);
-  
+
     return {
       projects,
       currentPage: page,
@@ -457,7 +460,8 @@ async getProjects(
         ...filter,
       }, {
         ...(isPaginated ? { limit, skip } : {}),
-        select: ['projectName', 'description', 'status','client','assignedTo','createdByName','createDtTime','currentAuditStage','updateDtTime'],
+        select: ['projectName', 'description', 'status','client','assignedTo','createdByName','createDtTime','currentAuditStage','updateDtTime', 'aeInternalAssessors'
+],
       }),
       this.projectDao.count(filter),
     ]);
@@ -777,6 +781,12 @@ async getProjectQuestionaire(projectId:string)
   const projects = await this.projectDao.findById(projectId);
   console.log("checked projects",projects)
   return  projects.scopingQSTRNRData ?? []
+}
+
+async getProjectDevices(projectId:string)
+{ 
+  const projects = await this.projectDao.findById(projectId);
+  return  projects.device ?? []
 }
 
 }

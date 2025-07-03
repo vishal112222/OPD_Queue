@@ -12,7 +12,7 @@ import {
   scopingQSTRNR,
 } from "../../../../redux/projectManagementSlice";
 import { RootState, useAppDispatch } from "../../../../redux/store";
-import { addDevice, deviceLookUp } from "../../../../api/project";
+import { addDevice, deviceLookUp, fetchProjectDevices } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
 import { createAEStakeHolder, getQuestionnaires } from "../../../../api/qstnr";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
@@ -33,7 +33,7 @@ export const useDeviceIdentification = () => {
     (state: RootState) => state.projectView.selectedProject
   );
 
-  const [devices, setDevices] = useState<device[]>(selectedProject?.device || []);
+  const [devices, setDevices] = useState<device[]>([]);
   const [filteredCategory, setFilteredCategory] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -54,6 +54,17 @@ export const useDeviceIdentification = () => {
 
   const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
+
+  const fetchDevices = async () => {
+    const res = await fetchProjectDevices(axiosInstance, selectedProject?._id as string);
+    setDevices(res);
+    return res;
+  };
+
+  useEffect(() => {
+    fetchDevices();
+  }, []);
+  
   const addNewDevice = async (device: device) => {
     try {
       if (selectedProject?._id) {
@@ -69,19 +80,19 @@ export const useDeviceIdentification = () => {
         const updatedProject = updatedProjects.projects.find(
           (project) => project._id === selectedProject._id
         )!;
-
+        const updatedDevices = await fetchDevices();
         if (updatedProject) {
           const updatedSelectedProject = {
             ...selectedProject,
-            device: updatedProject.device
+            device: updatedDevices
           };
           dispatch(setSelectedProject(updatedSelectedProject));
           dispatch(showSnackbar({ message: response.message, severity: "success" }));
-          setDevices(updatedProject.device || []);
+          setDevices(updatedDevices || []);
           setFilteredDevices(updatedProject.device || []);
         }
         return response;
-      }
+        }
     } catch (error) {
       console.error("Error occurred while adding device", error);
     }
