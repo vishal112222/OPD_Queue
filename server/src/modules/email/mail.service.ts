@@ -9,8 +9,8 @@ export class EmailService  {
     this.transporter = nodemailer.createTransport({
       // service: this.configService.get<string>("EMAIL_TYPE"), // Use your email provider "gmail"
       host: 'smtp.gmail.com',
-      port: 587,
-      secure: false, // use TLS
+      port: 465,
+      secure: true, // use TLS
       auth: {
         user: this.configService.get<string>("EMAIL_USER"), // Your email address  "kartik.bhargava@bigsteptech.com"
         pass: this.configService.get<string>("EMAIL_PASS"), // Your email password  "hgkg rmww ddnt nbjc"
