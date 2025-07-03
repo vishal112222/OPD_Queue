@@ -6,7 +6,7 @@ const Dashboard = () => {
         <br />
         <span style={{ color: 'blue' }}>User</span>
         <br />
-        <span style={{ color: 'green' }}>Your</span>
+        <span style={{ color: 'green' }}>Your Name</span>
         <br />
         <span style={{ color: 'pink' }}>Your Role</span>
       </h1>
