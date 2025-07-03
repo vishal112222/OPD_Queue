@@ -23,14 +23,14 @@ import { useEffect, useState } from "react";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
 
-const calculateDateRanges = () => {
-  const now = new Date();
-  return {
-    lastWeek: new Date(now.setDate(now.getDate() - 7)).toISOString(),
-    lastMonth: new Date(now.setMonth(now.getMonth() - 1)).toISOString(),
-    lastSixMonths: new Date(now.setMonth(now.getMonth() - 6)).toISOString(),
-  };
-};
+// const calculateDateRanges = () => {
+//   const now = new Date();
+//   return {
+//     lastWeek: new Date(now.setDate(now.getDate() - 7)).toISOString(),
+//     lastMonth: new Date(now.setMonth(now.getMonth() - 1)).toISOString(),
+//     lastSixMonths: new Date(now.setMonth(now.getMonth() - 6)).toISOString(),
+//   };
+// };
 
 const ClientFilter = () => {
   const dispatch = useDispatch();
@@ -40,18 +40,18 @@ const ClientFilter = () => {
     (state: RootState) => state.clientManagement.viewMode
   );
   const [selectedTimeline, setSelectedTimeline] = useState<string>("");
-  const dateRanges = calculateDateRanges();
+  // const dateRanges = calculateDateRanges();
 
   const handleOngoingClientsChange = (value: string) => {
     setSelectedTimeline(value); 
     let dateValue = ""; 
 
     if (value === "Last week") {
-      dateValue = dateRanges.lastWeek;
+      dateValue = "lastWeek";
     } else if (value === "Last month") {
-      dateValue = dateRanges.lastMonth;
+      dateValue = "lastMonth";
     } else if (value === "Last 6 months") {
-      dateValue = dateRanges.lastSixMonths;
+      dateValue = "last6Months";
     }
 
     dispatch(setOnboardingFilter(dateValue));
@@ -79,6 +79,7 @@ const ClientFilter = () => {
           console.error("Error fetching lookup data:", error);
         }
       }
+      
       fetchData();
     }, []);
 

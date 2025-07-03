@@ -18,6 +18,13 @@ export interface QueryOptions {
     options?: any;
     populate?: string | PopulateOptions | PopulateOptions[];
   }
+  export interface FilterOptions extends QueryOptions{ 
+  industry?:string;
+  entitySize?:string;
+  status?:string;
+  createDtTime?:string;
+  clientName?:string
+  }
   
   export const DEFAULT_QUERY_OPTIONS: QueryOptions = {
     limit: 10,
