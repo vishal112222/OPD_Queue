@@ -12,6 +12,8 @@ import { AssessmentTaskService } from 'src/modules/assessmentTask/service/assess
 import { QuestionnaireResponseDto } from '../dto/questionnaireResponse.dto';
 import { UpdateQuestionsDTO } from '../dto/updateQuestions.dto';
 import { plainToInstance } from 'class-transformer';
+import { EvaluateDto } from '../dto/EvaluateDto.dto';
+import { BranchEvaluator } from '../classes/branch-evaluator';
 
 @Injectable()
 export class QuestionnaireService extends BaseService {
@@ -195,19 +197,53 @@ if (Array.isArray(incoming.branchingLogic)) {
     });
   }
 
-  async evaluate(questionnaireId: string, nextQuestionId: string): Promise<QuestionDto | null> {
+  async evaluateLogicTree({ questionnaireId, responses, currentQuestionId }: EvaluateDto) {
     const questionnaire = await this.questionnaireDao.findById(questionnaireId);
     if (!questionnaire) {
       throw new NotFoundException(`Questionnaire with ID "${questionnaireId}" not found`);
     }
-  
-    const nextQuestion = questionnaire.questions.find(q => q._id === nextQuestionId);
-    if (!nextQuestion) {
-      throw new NotFoundException(`Question with ID "${nextQuestionId}" not found`);
+
+      const question = questionnaire.questions.find(q => q._id.toString() === currentQuestionId);
+      if (!question?.formBranchingLogic) {
+        return false;
+      }
+    
+      const fixMissingOperations = (logic: BranchingLogic): BranchingLogic => {
+        if ('conditions' in logic && Array.isArray(logic.conditions)) {
+          return {
+            ...logic,
+            operation: logic.operation || 'AND', // default to AND
+            conditions: logic.conditions.map(fixMissingOperations),
+          };
+        }
+        return logic;
+      };
+    
+      const evaluator = new BranchEvaluator(responses);
+      const nextQuestionId = evaluator.evaluate({
+        operation: 'OR',
+        conditions: question.formBranchingLogic as BranchingLogic[],
+        next: null,
+      });
+    
+      if (!nextQuestionId) {
+        if (question.alwaysGoTo) {
+          const fallbackQuestion = questionnaire.questions.find(q => q._id.toString() === question.alwaysGoTo);
+          if (!fallbackQuestion) {
+            throw new NotFoundException(`AlwaysGoTo question with ID "${question.alwaysGoTo}" not found`);
+          }
+          return fallbackQuestion;
+        }
+        return null;
+      }
+    
+      const nextQuestion = questionnaire.questions.find(q => q._id.toString() === nextQuestionId);
+      if (!nextQuestion) {
+        throw new NotFoundException(`Next question with ID "${nextQuestionId}" not found`);
+      }
+    
+      return nextQuestion;
     }
-  
-    return nextQuestion;
-  }
 
   async deleteQuestionFromQuestionnaire(questionnaireId: string, questionId: string): Promise<UpdateQuestionsDTO> {
     const existingDto = await this.questionnaireDao.findById(questionnaireId);

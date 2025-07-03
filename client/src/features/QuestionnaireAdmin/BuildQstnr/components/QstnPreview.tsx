@@ -16,7 +16,7 @@ import { AppDispatch, RootState } from "../../../../redux/store";
 import axios, { AxiosError } from "axios";
 import useAxios from "../../../../api/useAxios";
 import { fetchQstnrQuestionsThunk } from "../../../../redux/qstnrQuestion";
-import { evaluateQstnrThunk } from "../../../../redux/defineQstnrSlice";
+import { evaluateQstnrQuestionThunk } from "../../../../redux/defineQstnrSlice";
 import { Question } from "../../../../redux/qstnrQuestion";
 
 const QstnPreview = () => {
@@ -86,7 +86,7 @@ const QstnPreview = () => {
       };
   
       const data = await dispatch(
-        evaluateQstnrThunk({
+        evaluateQstnrQuestionThunk({
           payload,
           axiosInstance,
         })
