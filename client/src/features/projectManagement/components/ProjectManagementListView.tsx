@@ -14,6 +14,7 @@ import styles from "../ProjectManagement.module.css";
 import { Project } from "../../../redux/projectManagementSlice";
 import { NavLink } from "react-router-dom";
 import { AlertColor } from '@mui/material/Alert';
+import { RootState, useAppSelector } from "../../../redux/store";
 
 const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity?: AlertColor) => void }> = ({ showSnackbar }) => {
    const {
@@ -31,11 +32,26 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
     handlePageChange
   } = useProjectManagementTable();
 
+   const {
+    projectStatus,
+    projectStage,
+    ongoingProjects,
+    qsa,
+  } = useAppSelector((state: RootState) => state.projectManagement);
 
 
-  useEffect(() => {
-    dispatch(fetchProjects({axiosInstance, page:currentPage, limit:5}));
-  }, [currentPage]);
+
+ useEffect(() => {
+    dispatch(fetchProjects({
+      axiosInstance,
+      page: currentPage,
+      limit: 5,
+      projectStatus,
+      projectStage,
+      ongoingProjects,
+      qsa,
+    }));
+  }, [dispatch, axiosInstance, currentPage, projectStatus, projectStage, ongoingProjects, qsa]);
 
   const columns = [
     {

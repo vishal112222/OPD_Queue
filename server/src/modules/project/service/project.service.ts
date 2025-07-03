@@ -15,6 +15,7 @@ import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { PasswordHashingService } from "src/modules/authentication/services/password-hasing.service";
 import {
   DEFAULT_QUERY_OPTIONS,
+  FilterOptions,
   QueryOptions,
 } from "src/core/database/query-options.interface";
 import {
@@ -207,50 +208,89 @@ if (!projectData?.scopingQSTRNR) {
     throw new BadRequestException("Failed to delete project");
   }
 
-  async allProject(options: QueryOptions): Promise<{
-    projects: adminProjectResponse[];
-    currentPage?: number;
-    totalPages?: number;
-    totalCount?: number;
-  }> {
-    const isPaginated = options.limit !== undefined || options.page !== undefined;
+async allProject(options: FilterOptions): Promise<{
+  projects: adminProjectResponse[];
+  currentPage?: number;
+  totalPages?: number;
+  totalCount?: number;
+  projectStatus?: string;
+  projectStage?: string;
+  ongoingProjects?: string;
+  qsa?: string;
+}> {
+  console.log("options", options);
+  const isPaginated = options.limit !== undefined || options.page !== undefined;
+  
+  const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+  const page = options.page ?? 1;
+  const skip = options.skip ?? ((page - 1) * limit);
+  
+  const filter: any = {};
 
-    const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
-    const page = options.page ?? 1;
-    const skip = options.skip ?? ((page - 1) * limit);
-
-    const mergedOptions: QueryOptions = {
-      ...DEFAULT_QUERY_OPTIONS,
-      ...options,
-      limit: isPaginated ? limit : undefined,
-      skip: isPaginated ? skip : undefined,
-    };
-
-    // Use the new DAO method - much cleaner!
-    const [projects, totalCount] = await Promise.all([
-      this.projectDao.findAllForAdmin(mergedOptions),
-      this.projectDao.count({
-        // Add any filters from options here
-        ...options,
-        limit: undefined,
-        skip: undefined,
-        page: undefined,
-      }),
-    ]);
-
-    if (!isPaginated) {
-      return { projects };
-    }
-
-    const totalPages = Math.ceil(totalCount / limit);
-
-    return {
-      projects,
-      currentPage: page,
-      totalPages,
-      totalCount,
-    };
+  if (options.projectStatus) {
+    filter.status = options.projectStatus;
   }
+  
+  // Only apply projectStage filter if it's not "All"
+  if (options.projectStage && options.projectStage !== 'All') {
+    filter.currentAuditStage = options.projectStage;
+  }
+  
+  // Fixed: Query for QSA by matching the ID in the assignedTo array, skip if "All"
+  if (options.qsa && options.qsa !== 'All') {
+    filter['assignedTo.id'] = options.qsa;
+  }
+  
+  // Fixed: Corrected the date range logic for ongoing projects
+  if (options.ongoingProjects === 'lastWeek') {
+    const now = new Date();
+    const lastWeek = new Date();
+    lastWeek.setDate(now.getDate() - 7);
+    filter.createDtTime = { $gte: lastWeek, $lte: now };
+  } else if (options.ongoingProjects === 'lastMonth') {
+    const now = new Date();
+    const lastMonth = new Date();
+    lastMonth.setMonth(now.getMonth() - 1);
+    filter.createDtTime = { $gte: lastMonth, $lte: now };
+  } else if (options.ongoingProjects === 'last6Months') {
+    const now = new Date();
+    const last6Months = new Date();
+    last6Months.setMonth(now.getMonth() - 6);
+    filter.createDtTime = { $gte: last6Months, $lte: now };
+  } else if (options.ongoingProjects) {
+    // If a specific date is provided, filter for projects created from that date onwards
+    const fromDate = new Date(options.ongoingProjects);
+    const now = new Date();
+    filter.createDtTime = { $gte: fromDate, $lte: now };
+  }
+  
+  console.log("filter", filter);
+  
+  const mergedOptions: QueryOptions = {
+    ...DEFAULT_QUERY_OPTIONS,
+    ...options,
+    limit: isPaginated ? limit : undefined,
+    skip: isPaginated ? skip : undefined,
+  };
+
+  const [projects, totalCount] = await Promise.all([
+    this.projectDao.findAllForAdmin(filter, mergedOptions),
+    this.projectDao.count(filter), 
+  ]);
+
+  if (!isPaginated) {
+    return { projects };
+  }
+
+  const totalPages = Math.ceil(totalCount / limit);
+
+  return {
+    projects,
+    currentPage: page,
+    totalPages,
+    totalCount,
+  };
+}
   
   async deleteUserFromProject(
     projectId: string,
@@ -431,7 +471,10 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
 async getProjects(
     id: string,
     roleName: string,
-    options?: QueryOptions
+    options?: QueryOptions & {
+      projectStatus?: string;
+      ongoingProjects?: string;
+    }
   ): Promise<{
     projects: ProjectDTO[];
     currentPage?: number;
@@ -445,7 +488,7 @@ async getProjects(
     const page = options?.page ?? 1;
     const skip = options?.skip ?? ((page - 1) * limit);
   
-    const filter = {
+    const filter: any = {
       assignedTo: {
         $elemMatch: {
           id: id,
@@ -454,6 +497,38 @@ async getProjects(
       },
       status: { $in: [ProjectStatus.COMPLETED, ProjectStatus.InProgress] },
     };
+
+    // Add projectStatus filter if provided and not "All"
+    if (options?.projectStatus && options.projectStatus !== 'All') {
+      filter.status = options.projectStatus;
+    }
+
+    // Add ongoingProjects filter if provided
+    if (options?.ongoingProjects) {
+      if (options.ongoingProjects === 'lastWeek') {
+        const now = new Date();
+        const lastWeek = new Date();
+        lastWeek.setDate(now.getDate() - 7);
+        filter.createDtTime = { $gte: lastWeek, $lte: now };
+      } else if (options.ongoingProjects === 'lastMonth') {
+        const now = new Date();
+        const lastMonth = new Date();
+        lastMonth.setMonth(now.getMonth() - 1);
+        filter.createDtTime = { $gte: lastMonth, $lte: now };
+      } else if (options.ongoingProjects === 'last6Months') {
+        const now = new Date();
+        const last6Months = new Date();
+        last6Months.setMonth(now.getMonth() - 6);
+        filter.createDtTime = { $gte: last6Months, $lte: now };
+      } else {
+        // If a specific date is provided, filter for projects created from that date onwards
+        const fromDate = new Date(options.ongoingProjects);
+        const now = new Date();
+        filter.createDtTime = { $gte: fromDate, $lte: now };
+      }
+    }
+
+    console.log("filter", filter);
     
     const [projects, totalCount] = await Promise.all([
       this.projectDao.find({
@@ -486,6 +561,7 @@ async getProjects(
       totalCount,
     };
   }
+  
 async sendTaskEmailToAEPOC(userId: string, recipientEmailId: string) {
 
     const event = new AssignTaskEvent(

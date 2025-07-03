@@ -22,37 +22,37 @@ export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProje
     return this.model.findOne({ email }).exec();
   }
 
-  async findAllForAdmin(options: QueryOptions): Promise<adminProjectResponse[]> {
-    // Define the specific fields needed for admin response
-    const adminSelectFields = [
-      'projectName',
-      'description', 
-      'status',
-      'assignedTo',
-      'auditEntity',
-      'client',
-      'currentAuditStage',
-      'startDate',
-      'endDate',
-      'scopingQSTRNR',
-      'clientInfo',
-      '_id',
-      'tenantId',
-      'createDtTime',
-      'updateDtTime'
-    ];
+async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectResponse[]> {
+  // Define the specific fields needed for admin response
+  const adminSelectFields = [
+    'projectName',
+    'description', 
+    'status',
+    'assignedTo',
+    'auditEntity',
+    'client',
+    'currentAuditStage',
+    'startDate',
+    'endDate',
+    'scopingQSTRNR',
+    'clientInfo',
+    '_id',
+    'tenantId',
+    'createDtTime',
+    'updateDtTime'
+  ];
 
-    const mergedOptions: QueryOptions = {
-      ...options,
-      select: adminSelectFields
-    };
+  const mergedOptions: QueryOptions = {
+    ...options,
+    select: adminSelectFields
+  };
 
-    // Get projects using existing findAll method
-    const projects = await this.findAll(mergedOptions);
+  // Use find method with filter and options separately (like the working client example)
+  const projects = await this.find(filter, mergedOptions);
 
-    // Transform to admin response format
-    return this.modelToDTOArrayForAdmin(projects);
-  }
+  // Transform to admin response format
+  return this.modelToDTOArrayForAdmin(projects);
+}
 
   protected modelToDTO(model: Project | null): ProjectDTO | null {
     if (!model) return null;
