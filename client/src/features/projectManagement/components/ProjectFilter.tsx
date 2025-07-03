@@ -132,7 +132,10 @@ const ProjectFilter = () => {
 
         <Button
           variant="outlined"
-          onClick={() => dispatch(resetProjectFilters())}
+          onClick={() => {
+            dispatch(resetProjectFilters());
+            setSelectedTimeline(""); // <-- Reset local state too!
+          }}
           className={styles.clearButton}
         >
           X Clear all

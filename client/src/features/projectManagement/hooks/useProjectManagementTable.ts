@@ -57,7 +57,7 @@ export const useProjectManagementTable = () => {
         }));
         dispatch(updateFormField({
             field:'scopingQSTRNR',
-            value: project.scopingQSTRNRData?.filter((item): item is { id: string } => !!item?.id).map(item => item.id) || [],
+            value: project.scopingQSTRNR,
         }))
 
         // If client info exists, update client-related fields

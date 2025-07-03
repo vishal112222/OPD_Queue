@@ -23,7 +23,12 @@ export interface QueryOptions {
   entitySize?:string;
   status?:string;
   createDtTime?:string;
-  clientName?:string
+  clientName?:string;
+  projectStage?:string;
+  ongoingProjects?:string;
+  qsa?:string;
+  projectStatus?:string;
+  currentAuditStage?:string;
   }
   
   export const DEFAULT_QUERY_OPTIONS: QueryOptions = {

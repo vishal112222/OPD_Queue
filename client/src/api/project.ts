@@ -39,15 +39,23 @@ export enum FileType {
 export const getProjects = async (
   axiosInstance: AxiosInstance,
   page?: number,
-  limit?: number
+  limit?: number,
+  projectStatus?: string,
+  projectStage?: string,
+  ongoingProjects?: string,
+  qsa?: string
 ) => {
+  const params: Record<string, unknown> = {};
+  if (page) params.page = page;
+  if (limit) params.limit = limit;
+  if (projectStatus) params.projectStatus = projectStatus;
+  if (projectStage) params.projectStage = projectStage;
+  if (ongoingProjects) params.ongoingProjects = ongoingProjects;
+  if (qsa) params.qsa = qsa;
   try {
     const response = await axiosInstance.get("/api/project/all-project", {
       withCredentials: true,
-      params: {
-        page,
-        limit,
-      },
+      params,
     });
     return response.data;
   } catch (error) {
@@ -78,12 +86,19 @@ export const fetchProjectsOfLoginUser = async (
   userId: string | undefined,
   role: string[] | undefined,
   page?: number,
-  limit?: number
+  limit?: number,
+  projectStatus?: string,
+  OngoingProjects?: string
 ) => {
+  const params: Record<string, unknown> = {};
+  if (page) params.page = page;
+  if (limit) params.limit = limit;
+  if (projectStatus) params.projectStatus = projectStatus;
+  if (OngoingProjects) params.ongoingProjects = OngoingProjects;
   try {
     const response = await axiosInstance.get(
-      `/api/project/my-projects/${userId}/${(role ?? [])[0]}?page=${page}&limit=${limit}`,
-      { withCredentials: true }
+      `/api/project/my-projects/${userId}/${(role ?? [])[0]}`,
+      { withCredentials: true, params}
     );
     return response.data;
   } catch (error) {
@@ -371,6 +386,21 @@ export const submitAssessmentResponse = async (
   }
 };
 
+export const fetchProjectDevices = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/devices/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
+}
 export const fetchProjectQuestionaire = async (
   axiosInstance: AxiosInstance,
   projectId: string
