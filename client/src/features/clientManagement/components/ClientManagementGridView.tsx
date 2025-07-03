@@ -10,7 +10,6 @@ import {
   Divider,
 } from "@mui/material";
 import { MoreHoriz, Edit, Delete } from "@mui/icons-material";
-import { useEffect } from "react";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import useClientManagementTable from "../hooks/useClientManagementTable";
 import DeleteClientModal from "./DeleteClientModal";
@@ -35,16 +34,16 @@ const ClientManagementGridView = () => {
     handleEditClient,
     handleDeleteClient,
     handleCloseDeleteModal,
-    loadClients
+    // loadClients
   } = useClientManagementTable();
 
     const { handleSnackbarClose } = useClientManagement();
     const snackbar = useSelector((state: RootState) => state.clientManagement.snackbar);
     
 
-  useEffect(() => {
-    loadClients();
-  }, []);
+  // useEffect(() => {
+  //   loadClients();
+  // }, []);
 
   if (loading) {
     return (

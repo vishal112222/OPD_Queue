@@ -1,17 +1,25 @@
 import { AxiosInstance } from 'axios';
 import { Client } from '../redux/AddNewClientSlice';
+import { ClientDataFilter } from '../redux/clientManagementSlice';
 export const getClients = async (
     axiosInstance: AxiosInstance,
     page?:number,
-    limit?:number
+    limit?:number,
+    filters?: ClientDataFilter 
 ) => {
     try {
         const response = await axiosInstance.get('/api/client/all-client', { 
             withCredentials: true ,
             params:{
                 page,
-                limit
-            }
+                limit,
+                createDtTime:filters?.onboarding,               
+                industry:filters?.industry,
+                entitySize:filters?.industrySize,           
+                status:filters?.status,
+                clientName:filters?.search
+            },
+           
         });
         return response.data;
     } catch (error) {

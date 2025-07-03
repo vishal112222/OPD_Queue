@@ -33,7 +33,7 @@ interface PaginatedClientResponse{
   totalCount:number;
 }
 
-interface ClientFilter {
+export interface ClientFilter {
   search: string;
   industry:string;
   industrySize:string;
@@ -51,6 +51,13 @@ interface ClientFilter {
   snackbar: SnackbarState;
 }
 
+export interface ClientDataFilter {
+  onboarding: string;
+  industry:string;
+  industrySize:string;
+  status: string;
+  search: string;
+}
 const initialState: ClientFilter = {
   search: "",
   industry:"",
@@ -74,11 +81,11 @@ const initialState: ClientFilter = {
 };
 
 // Async thunk to fetch clients from the API
-export const fetchClients = createAsyncThunk<PaginatedClientResponse, {axiosInstance:AxiosInstance; page?:number; limit?:number}>(
+export const fetchClients = createAsyncThunk<PaginatedClientResponse, {axiosInstance:AxiosInstance; page?:number; limit?:number , filters: ClientDataFilter}>(
   "clientManagement/fetchClients",
-  async ({axiosInstance, page, limit}, { rejectWithValue }) => {
+  async ({axiosInstance, page, limit , filters}, { rejectWithValue }) => {
     try {
-      const response = await getClients(axiosInstance, page, limit);
+      const response = await getClients(axiosInstance, page, limit, filters);
       return response;
     } catch (error) {
       if (error instanceof Error) {
@@ -132,6 +139,7 @@ const clientManagementSlice = createSlice({
       state.onboarding="";
       state.status = "";
       state.currentPage = 1;
+      
     },
     editClient: (state, action: PayloadAction<Client>) => {
       const index = state.clients.findIndex(

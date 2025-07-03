@@ -21,10 +21,11 @@ export const useClientManagementTable = () => {
     status, 
     loading, 
     error,
+    
   } = useSelector((state: RootState) => state.clientManagement);
 
   const filteredClientData = useAppSelector(selectFilteredClients);
-  
+  console.log("filteredClientData", filteredClientData);
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
   );
@@ -75,10 +76,10 @@ export const useClientManagementTable = () => {
       dispatch(setCurrentPage(validPage));
     }
   };
-
+ const { industry, industrySize , onboarding} = useSelector((state: RootState) => state.clientManagement);
   // Load clients on component mount
   const loadClients = () => {
-    dispatch(fetchClients({axiosInstance, page: currentPage, limit:5}));
+    dispatch(fetchClients({axiosInstance, page: currentPage, limit:5 ,filters: {onboarding, industry, industrySize, status,search }}));
   };
 
   return {
@@ -113,7 +114,10 @@ export const useClientManagementTable = () => {
     handleDeleteClient,
     handleCloseDeleteModal,
     handlePageChange,
-    loadClients
+    loadClients,
+    industry,
+    industrySize,
+    onboarding
   };
 };
 
