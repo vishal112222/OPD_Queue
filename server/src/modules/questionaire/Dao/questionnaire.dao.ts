@@ -17,54 +17,53 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
     super(model,QuestionnaireDto);
   }
 
-  protected modelToDTO(model: Questionnaire): QuestionnaireDto { 
-    if (!model) {
-      throw new NotFoundException('Questionnaire not found');
+  protected modelToDTO(model: Questionnaire | null): QuestionnaireDto | null {
+    if (!model) return null;
+  
+    const dto = new QuestionnaireDto();
+    dto.id = model._id.toString();
+    dto.title = model.title;
+    dto.description = model.description;
+    dto.complianceType = model.complianceType;
+    dto.industrySize = model.industrySize;
+    dto.industryType = model.industryType;
+    dto.phase = model.phase;
+    dto.deviceType = model.deviceType;
+    dto.isDeleted = model.isDeleted;
+    dto.isPublished = model.isPublished;
+    dto.status = model.status;
+    dto.tenantId = model.tenantId || "";
+    dto.createdBy = model.createdBy || "";
+    dto.updatedBy = model.updatedBy || "";
+    dto.createDtTime = model.createDtTime;
+    dto.updateDtTime = model.updateDtTime;
+    dto.__v = model.__v;
+  
+    if (Array.isArray(model.questions)) {
+      dto.questions = model.questions.map(q => ({
+        _id: q?._id?.toString() || new Types.ObjectId().toString(),
+        questionnaireId: model._id.toString(),
+        type: (q?.type as QuestionType) || QuestionType.MULTIPLE_CHOICE,
+        text: q?.text || "",
+        choices: Array.isArray(q?.choices)
+          ? q.choices.map(choice => ({ value: choice?.value || "" }))
+          : [],
+        isEditing: q?.isEditing ?? false,
+        isDeleted: q?.isDeleted ?? false,
+        requirements: q?.requirements || null,
+        subRequirements: q?.subRequirements || null,
+        subControl: q?.subControl || null,
+        userResponse: q?.userResponse || "",
+        alwaysGoTo: q?.alwaysGoTo?.toString() || "",
+        setting: q?.setting || {},
+        branchingLogic: q?.branchingLogic || null,
+        formBranchingLogic: q?.formBranchingLogic || null,
+      }));
     }
-    const dto: QuestionnaireDto = { 
-        // _id: model?._id?.toString() || undefined,
-        id: model._id.toString(),
-        title: model.title,
-        description: model.description,
-        complianceType: model.complianceType,
-        industrySize: model.industrySize,
-        industryType: model.industryType,
-        phase: model.phase,
-        deviceType: model.deviceType,
-        isDeleted: model.isDeleted,
-        isPublished: model.isPublished,
-        status: model.status,
-        tenantId: model?.tenantId || "",
-        createdBy: model?.createdBy || "",
-        updatedBy: model?.updatedBy || "",
-        createDtTime: model?.createDtTime,
-        updateDtTime: model?.updateDtTime,
-        __v: model.__v,
-        // createDtTime: model?.createDtTime ? new Date(model.createDtTime).toISOString() : undefined,
-        // updateDtTime: model?.updateDtTime ? new Date(model.updateDtTime).toISOString() : undefined,
-        questions: Array.isArray(model?.questions)
-      ? model.questions.map(q => ({
-          _id: q?._id?.toString() || new Types.ObjectId().toString(), // Ensure _id exists
-          questionnaireId: model?._id?.toString() || "",
-          type: (q?.type as QuestionType) || QuestionType.MULTIPLE_CHOICE,
-          text: q?.text || "",
-          choices: Array.isArray(q?.choices) ? q.choices.map(choice => ({ value: choice?.value || "" })) : [],
-          isEditing: q?.isEditing ?? false,
-          isDeleted: q?.isDeleted ?? false,
-          requirements: q?.requirements || null,
-          subRequirements: q?.subRequirements || null,
-          subControl: q?.subControl || null,
-             userResponse: q?.userResponse || "",
-          alwaysGoTo: q?.alwaysGoTo?.toString() || "", // Ensure alwaysGoTo exists
-          setting: q?.setting || {},
-          branchingLogic: q?.branchingLogic || null,
-          formBranchingLogic: q?.formBranchingLogic || null,
-        }))
-      : [],
-    };
-
+  
     return dto;
-}
+  }
+  
 
   
   
