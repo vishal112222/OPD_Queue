@@ -1,4 +1,4 @@
-import { IsMongoId, IsObject, IsString } from "class-validator";
+import { IsMongoId, IsObject, IsOptional, IsString } from "class-validator";
 
 export class EvaluateDto {
   @IsString()
@@ -11,10 +11,12 @@ export class EvaluateDto {
   currentQuestionId: string;
 
   @IsString()
-  assesmentId: string;
+  @IsOptional()
+  assesmentId?: string;
 
   @IsString()
-  projectId: string;
+  @IsOptional()
+  projectId?: string;
 
 
 }
