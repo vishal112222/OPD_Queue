@@ -23,6 +23,7 @@ import useProjectManagementTable from "../hooks/useProjectManagementTable";
 import { Project } from "../../../redux/projectManagementSlice";
 import { AlertColor } from '@mui/material/Alert';
 import { useNavigate } from "react-router-dom";
+import { RootState, useAppSelector } from "../../../redux/store";
 const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity?: AlertColor) => void }> = ({ showSnackbar }) => {
    const {
     isDeleteModalOpen,
@@ -41,9 +42,29 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
     handleEditProjectFromTable,
   } = useProjectManagementTable();
 
-  useEffect(() => {
-    dispatch(fetchProjects({axiosInstance, page:currentPage, limit:5}));
-  }, [currentPage]);
+
+ const {
+    projectStatus,
+    projectStage,
+    ongoingProjects,
+    qsa,
+    search
+  } = useAppSelector((state: RootState) => state.projectManagement);
+
+
+
+ useEffect(() => {
+    dispatch(fetchProjects({
+      axiosInstance,
+      page: currentPage,
+      limit: 5,
+      projectStatus,
+      projectStage,
+      ongoingProjects,
+      qsa,
+      search
+    }));
+  }, [dispatch, axiosInstance, currentPage, projectStatus, projectStage, ongoingProjects, qsa, search]);
 
   const navigate = useNavigate();
   

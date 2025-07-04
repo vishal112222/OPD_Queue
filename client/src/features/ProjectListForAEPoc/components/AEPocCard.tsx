@@ -101,7 +101,10 @@ const AEPocCard = () => {
 
               <div className={style.detailRow}>
                 <Typography className={style.detailLabel}>
-                  Auditor assigned: {project.assignedTo?.map((auditor) => auditor.name).join(", ")}
+                  Auditor assigned: {project.assignedTo
+                    ?.filter((auditor) => auditor.role === "QSA")
+                    .map((auditor) => auditor.name)
+                    .join(", ") || "N/A"}
                 </Typography>
               </div>
             </div>
