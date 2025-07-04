@@ -100,6 +100,7 @@ const QstnrHeader = () => {
             className={styles.StyleButtonGroup}
             startIcon={<ContentCopy />}
             onClick={() => handleOpenModal("duplicate")}
+            noBorder
           >
             Duplicate
           </PrimaryButton>
@@ -107,6 +108,7 @@ const QstnrHeader = () => {
             className={styles.StyleButtonGroup}
             startIcon={<Delete />}
             onClick={() => handleOpenModal("delete")}
+            noBorder
           >
             Delete
           </PrimaryButton>

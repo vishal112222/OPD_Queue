@@ -49,6 +49,17 @@ export const useDeviceIdentification = () => {
 
   const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
+
+  const fetchDevices = async () => {
+    const res = await fetchProjectDevices(axiosInstance, selectedProject?._id as string);
+    setDevices(res);
+    return res;
+  };
+
+  useEffect(() => {
+    fetchDevices();
+  }, []);
+  
   const addNewDevice = async (device: device) => {
     try {
       if (selectedProject?._id) {
@@ -57,7 +68,6 @@ export const useDeviceIdentification = () => {
           axiosInstance,
           device
         );
-        console.log("response",response)
           dispatch(showSnackbar({ message: response.message, severity: "success" }));
           setDevices(prev => [...prev, response.audit]);
           setFilteredDevices(prev => [...prev,  response.audit]);

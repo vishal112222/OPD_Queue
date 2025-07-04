@@ -10,6 +10,8 @@ import {
   setViewMode,
   showSnackbar,
   closeSnackbar,
+  Client,
+  resetFilters,
 } from "../../redux/clientManagementSlice";
 import useAxios from "../../api/useAxios";
 import { AppDispatch } from "../../redux/store";
@@ -66,10 +68,24 @@ const useClientManagement = () => {
   const axiosInstance = useAxios();
   const [demographyOptions, setDemographyOptions] = useState<string[]>([]);
   const [industryOptions, setIndustryOptions] = useState<string[]>([]);
-  const [businessEntityOptions, setBusinessEntityOptions] =  useState<string[]>([]);
+  const [businessEntityOptions, setBusinessEntityOptions] = useState<string[]>(
+    []
+  );
   const [entitySizeOptions, setEntitySizeOptions] = useState<string[]>([]);
-  
-    const { currentPage} = useAppSelector((state: RootState) => state.clientManagement);
+  const { industrySize, onboarding,search } = useSelector(
+    (state: RootState) => state.clientManagement
+  );
+
+  const { currentPage } = useAppSelector(
+    (state: RootState) => state.clientManagement
+  );
+
+  const [updatedFields, setUpdatedFields] = useState<Partial<Client>>({});
+
+  const handleFieldChange = (field: string, value: string) => {
+    setUpdatedFields((prev) => ({ ...prev, [field]: value }));
+    // Also update the individual field state if needed
+  };
 
   const handleNewClient = () => {
     setOpen(true);
@@ -87,8 +103,16 @@ const useClientManagement = () => {
     setPocName("");
     setPocContactNumber("");
     setPocEmailId("");
+    resetFilters();
     dispatch(closeAddNewClientModal());
-    dispatch(fetchClients({axiosInstance, page:currentPage, limit:5}));
+    dispatch(
+      fetchClients({
+        axiosInstance,
+        page: currentPage,
+        limit: 5,
+        filters: { onboarding, industry, industrySize, status,search },
+      })
+    );
   };
 
   const handleAddNewClientClick = () => {
@@ -123,8 +147,10 @@ const useClientManagement = () => {
     try {
       if (isEditMode) {
         if (clientId) {
-          await updateClient(axiosInstance, clientId, clientData);
+          await updateClient(axiosInstance, clientId, updatedFields as Client);
+          resetFilters();
           showSnackbarMessage("Client updated successfully", "success");
+          setUpdatedFields({});
         } else {
           console.error("Client ID is undefined. Cannot update client.");
           showSnackbarMessage(
@@ -138,7 +164,14 @@ const useClientManagement = () => {
         showSnackbarMessage("New Client Added Successfully", "success");
       }
 
-      dispatch(fetchClients({axiosInstance, page:currentPage, limit:5}));
+      dispatch(
+        fetchClients({
+          axiosInstance,
+          page: currentPage,
+          limit: 5,
+          filters: { onboarding, industry, industrySize, status ,search},
+        })
+      );
 
       setClientName("");
       setBusinessName("");
@@ -151,20 +184,18 @@ const useClientManagement = () => {
       setPocName("");
       setPocContactNumber("");
       setPocEmailId("");
-
+      
       handleClose();
     } catch (error) {
       console.error("Error creating/updating client:", error);
       if ((error as { status?: number }).status === 409) {
         showSnackbarMessage("Duplicate record found.", "error");
-      }else{
-
+      } else {
         showSnackbarMessage(
           "Error processing client data. Please try again.",
           "error"
         );
       }
-
     }
   };
 
@@ -223,11 +254,11 @@ const useClientManagement = () => {
     setDemographyOptions,
     entitySizeOptions,
     setEntitySizeOptions,
-    businessEntityOptions, 
+    businessEntityOptions,
     setBusinessEntityOptions,
-    industryOptions, 
-    setIndustryOptions
-    
+    industryOptions,
+    setIndustryOptions,
+    handleFieldChange,
   };
 };
 

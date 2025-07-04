@@ -16,6 +16,7 @@ import useClientManagement from "../useClientManagement";
 import { useEffect } from "react";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
+import { resetFilters } from "../../../redux/clientManagementSlice";
 
 const AddNewClient = () => {
   const open = useSelector(
@@ -51,10 +52,11 @@ const AddNewClient = () => {
     setDemographyOptions,
     entitySizeOptions,
     setEntitySizeOptions,
-    businessEntityOptions, 
+    businessEntityOptions,
     setBusinessEntityOptions,
-    industryOptions, 
-    setIndustryOptions
+    industryOptions,
+    setIndustryOptions,
+    handleFieldChange,
   } = useClientManagement();
 
   const axiosInstance = useAxios();
@@ -63,11 +65,11 @@ const AddNewClient = () => {
     async function fetchData() {
       try {
         const categories = ["Demography", "Size", "BusinessEntity", "Industry"];
-  
+
         const responses = await Promise.all(
           categories.map((category) => getLookup(category, axiosInstance))
         );
-  
+
         setDemographyOptions(responses[0]);
         setEntitySizeOptions(responses[1]);
         setBusinessEntityOptions(responses[2]);
@@ -76,10 +78,9 @@ const AddNewClient = () => {
         console.error("Error fetching lookup data:", error);
       }
     }
-  
+    resetFilters();
     fetchData();
-  }, [axiosInstance]);
-  
+  }, []);
 
   return (
     <Dialog
@@ -114,7 +115,10 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={clientName}
-              onChange={(e) => setClientName(e.target.value)}
+              onChange={(e) => {
+                setClientName(e.target.value);
+                handleFieldChange("clientName", e.target.value);
+              }}
             />
           </Box>
 
@@ -124,7 +128,10 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={businessName}
-              onChange={(e) => setBusinessName(e.target.value)}
+              onChange={(e) => {
+                setBusinessName(e.target.value);
+                handleFieldChange("businessName", e.target.value);
+              }}
             />
           </Box>
 
@@ -136,7 +143,10 @@ const AddNewClient = () => {
               options={demographyOptions}
               title="Demography"
               value={demography}
-              onChange={(e) => setDemography(e.target.value)}
+              onChange={(e) => {
+                setDemography(e.target.value);
+                handleFieldChange("demography", e.target.value);
+              }}
               className={styles.selectDropdown}
             />
           </Box>
@@ -149,7 +159,10 @@ const AddNewClient = () => {
               options={industryOptions}
               title="Industry"
               value={industry}
-              onChange={(e) => setIndustry(e.target.value)}
+              onChange={(e) => {
+                setIndustry(e.target.value);
+                handleFieldChange("industry", e.target.value);
+              }}
               className={styles.selectDropdown}
             />
           </Box>
@@ -162,7 +175,10 @@ const AddNewClient = () => {
               options={businessEntityOptions}
               title="Business entity"
               value={businessEntity}
-              onChange={(e) => setBusinessEntity(e.target.value)}
+              onChange={(e) => {
+                setBusinessEntity(e.target.value);
+                handleFieldChange("businessEntity", e.target.value);
+              }}
               className={styles.selectDropdown}
             />
           </Box>
@@ -175,7 +191,10 @@ const AddNewClient = () => {
               options={entitySizeOptions}
               title="Entity size"
               value={entitySize}
-              onChange={(e) => setEntitySize(e.target.value)}
+              onChange={(e) => {
+                setEntitySize(e.target.value);
+                handleFieldChange("entitySize", e.target.value);
+              }}
               className={styles.selectDropdown}
             />
           </Box>
@@ -186,7 +205,10 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={websiteLink}
-              onChange={(e) => setWebsiteLink(e.target.value)}
+              onChange={(e) => {
+                setWebsiteLink(e.target.value);
+                handleFieldChange("websiteLink", e.target.value);
+              }}
             />
           </Box>
 
@@ -197,7 +219,10 @@ const AddNewClient = () => {
             <Box className={styles.uploadContainer}>
               <TextInput
                 value={companyLogo}
-                onChange={(e) => setCompanyLogo(e.target.value)}
+                onChange={(e) => {
+                  setCompanyLogo(e.target.value);
+                  handleFieldChange("companyLogo", e.target.value);
+                }}
                 className={styles.logoInput}
               />
               <IconButton component="label" className={styles.uploadButton}>
@@ -249,13 +274,13 @@ const AddNewClient = () => {
         </Box>
 
         <Box className={styles.addButtonWrapper}>
-        <Box
-  component="button"
-  onClick={handleCreateClient}
-  className={styles.addButton}
->
-  {isEditMode ? "Update" : "Add"}
-</Box>
+          <Box
+            component="button"
+            onClick={handleCreateClient}
+            className={styles.addButton}
+          >
+            {isEditMode ? "Update" : "Add"}
+          </Box>
         </Box>
       </DialogContent>
     </Dialog>

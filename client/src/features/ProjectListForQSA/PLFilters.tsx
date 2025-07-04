@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import SelectDropdown from "../../common/ui/SelectDropdown";
 import style from "./styles/PLHeader.module.css";
 import { useDispatch, useSelector } from "react-redux";
@@ -19,11 +19,13 @@ const calculateDateRanges = () => {
 
 const PLFilters: React.FC = () => {
   const dispatch = useDispatch();
-  const { projectStatus, ongoingProjects } = useSelector((state: RootState) => state.projectManagement);
+  const { projectStatus } = useSelector((state: RootState) => state.projectManagement);
+  const [selectedTimeline, setSelectedTimeline] = useState<string>("");
   
   const dateRanges = calculateDateRanges();
 
   const handleOngoingProjectsChange = (value: string) => {
+    setSelectedTimeline(value); 
     
     let dateValue = "";
     if (value === "Last week") dateValue = dateRanges.lastWeek;
@@ -42,12 +44,15 @@ const PLFilters: React.FC = () => {
         options={["Active", "Inactive", "In-Progress"]}
       />
       <SelectDropdown
-        value={ongoingProjects}
+        value={selectedTimeline}
         onChange={(e) => handleOngoingProjectsChange(e.target.value)}
         title="Ongoing Projects"
         options={["Last week", "Last month", "Last 6 months"]}
       />
-      <button onClick={() => dispatch(resetProjectFilters())} style={{border:0, background:'transparent',}}>
+      <button onClick={() => {
+        dispatch(resetProjectFilters())
+        setSelectedTimeline('');
+        }} style={{border:0, background:'transparent', cursor:'pointer'}}>
         X Clear all
       </button>
     </div>

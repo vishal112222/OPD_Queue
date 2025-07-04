@@ -130,6 +130,7 @@ export const useDecDocuments = () => {
           severity: "success",
         })
       );
+      console.log("type of ", typeof(selectedProject!._id) )
       await updateDceDocument(axiosInstance, selectedProject!._id || "", dceData);
     } catch (error) {
       console.error("Upload failed:", error);

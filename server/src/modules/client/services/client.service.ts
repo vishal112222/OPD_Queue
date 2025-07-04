@@ -11,8 +11,10 @@ import { UpdateClientDTO } from "../dto/updateClient.dto";
 import { ClientServiceInterface } from "./client.interface";
 import {
   DEFAULT_QUERY_OPTIONS,
+  FilterOptions,
   QueryOptions,
 } from "src/core/database/query-options.interface";
+import { ClienResponsetDTO } from "../dto/responseClient.dto";
 @Injectable()
 export class ClientService
   extends BaseService
@@ -28,18 +30,18 @@ export class ClientService
   @Transactional()
   async createClient(
     clientData: ClientDTO
-  ): Promise<{ message: string; client: ClientDTO }> {
+  ): Promise<{ message: string; success: boolean }> {
     if (!clientData.status) {
       clientData.status = UserStatus.Active;
     }
-    const response = await this.clientDao.create(clientData);
+    await this.clientDao.create(clientData);
 
-    return { message: "Client Created Succesfully", client: response };
+    return { message: "Client Created Succesfully" , success: true};
   }
 
   async updateClient(id: string, clientData: UpdateClientDTO) {
-    const response = await this.clientDao.update(id, clientData);
-    return { message: "Client Updated successfully", client: response };
+     await this.clientDao.update(id, clientData);
+    return { message: "Client Updated successfully" , success: true};
   }
 
   @Transactional()
@@ -49,7 +51,6 @@ export class ClientService
     const deleted: ClientDTO = await this.clientDao.update(id, {
       status: UserStatus.InActive,
     });
-
     if (deleted) {
       return {
         success: true,
@@ -58,35 +59,87 @@ export class ClientService
     }
   }
 
-  async allClient(options: QueryOptions): Promise<{
-    clients: ClientDTO[];
+  async allClient(options: FilterOptions): Promise<{
+    clients: ClienResponsetDTO[];
     currentPage?: number;
     totalPages?: number;
     totalCount?: number;
+    industry?:string;
+    entitySize?:string;
+    status?:string;
+    createDtTime?:string
+    clientName?:string
   }> {
+    console.log("options",options);
     const isPaginated = options.limit !== undefined || options.page !== undefined;
   
     const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
     const page = options.page ?? 1;
     const skip = options.skip ?? ((page - 1) * limit);
-  
+   const filter: any = {};
+
+if (options.industry) {
+  filter.industry = options.industry;
+}
+if (options.entitySize) {
+  filter.entitySize = options.entitySize;
+}
+if (options.status) {
+  filter.status = options.status;
+}
+
+if (options.clientName && options.clientName.trim() !== "") {
+  filter.clientName = { $regex: options.clientName.trim(), $options: "i" };
+}
+
+if (options.createDtTime === 'lastWeek') {
+  const now = new Date();
+  const lastWeek = new Date();
+  lastWeek.setDate(now.getDate() - 7);
+  filter.createDtTime = { $gte: lastWeek, $lte: now };
+} else if (options.createDtTime === 'lastMonth') {
+  const now = new Date();
+  const lastMonth = new Date();
+  lastMonth.setMonth(now.getMonth() - 1);
+  filter.createDtTime = { $gte: lastMonth, $lte: now };
+} else if (options.createDtTime === 'last6Months') {
+  const now = new Date();
+  const last6Months = new Date();
+  last6Months.setMonth(now.getMonth() - 6);
+  filter.createDtTime = { $gte: last6Months, $lte: now };
+} else if (options.createDtTime) {
+  filter.createDtTime = options.createDtTime;
+}
+console.log("options",options.createDtTime);
+
+ console.log("filter",filter);
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
       limit: isPaginated ? limit : undefined,
       skip: isPaginated ? skip : undefined,
+       select: [
+      'clientName',
+      'status',
+      'businessName',
+      'pocEmailId',
+      'demography',
+      'industry',
+      'businessEntity',
+      'entitySize',
+      'websiteLink',
+      'pocName',
+      'pocContactNumber',
+      'createDtTime',      
+      'updateDtTime',
+    ],
     };
   
     const [clients, totalCount] = await Promise.all([
-      this.clientDao.findAll(mergedOptions),
-      this.clientDao.count({
-        ...options,
-        limit: undefined,
-        skip: undefined,
-        page: undefined,
-      }),
+      this.clientDao.find(filter,mergedOptions),
+    this.clientDao.count(filter), 
     ]);
-  
+ // console.log("client data",clients)
     if (!isPaginated) {
       return { clients };
     }

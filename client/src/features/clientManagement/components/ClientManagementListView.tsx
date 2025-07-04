@@ -27,7 +27,7 @@ const ClientManagementListView: React.FC = () => {
     handlePageChange,
     isDeleteModalOpen,
     selectedClientId,
-    loadClients
+    loadClients, industry, industrySize, status  ,onboarding,search
   } = useClientManagementTable();
   
   // Get handleSnackbarClose from our hook, but get the snackbar state directly from Redux
@@ -36,9 +36,10 @@ const ClientManagementListView: React.FC = () => {
   // Get snackbar state directly from Redux store
   const snackbar = useSelector((state: RootState) => state.clientManagement.snackbar);
   
+  
   useEffect(() => {
     loadClients();
-  }, []);
+  }, [industry, industrySize, status,currentPage,onboarding,search]);
   
   if (loading) return <div>Loading clients...</div>;
   if (error) return <div>Error loading clients: {error}</div>;
@@ -99,12 +100,12 @@ const ClientManagementListView: React.FC = () => {
       render: (_: number, row: Client) => (
         <div
           className={
-            row.status === "inActive"
+            row.status === "Inactive"
               ? style.inactiveStatus
               : style.activeStatus
           }
         >
-          {row.status === "inActive" ? "Inactive" : "Active"}
+          {row.status === "Inactive" ? "Inactive" : "Active"}
         </div>
       ),
     },

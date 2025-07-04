@@ -14,8 +14,8 @@ export class UsersController {
   constructor(private readonly userService: UserService) {}
 
   @Get("by-id/:id")
-  async getUser(@Param("id") id: string): Promise<UserDTO> {
-    return await this.userService.findUserById(id);
+  async getUser(@Param("id") id: string): Promise<String> {
+    return await this.userService.findUsernameById(id);
   }
 
   // Endpoint to find a user by email
