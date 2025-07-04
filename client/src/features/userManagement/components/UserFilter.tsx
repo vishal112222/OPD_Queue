@@ -48,26 +48,18 @@ const UserFilter = () => {
     fetchData();
   }, []);
 
-  const calculateDateRanges = () => {
-  const now = new Date();
-  return {
-    lastWeek: new Date(now.setDate(now.getDate() - 7)).toISOString(),
-    lastMonth: new Date(now.setMonth(now.getMonth() - 1)).toISOString(),
-    lastSixMonths: new Date(now.setMonth(now.getMonth() - 6)).toISOString(),
-  };
-};
 
-   const dateRanges = calculateDateRanges();
+  
   const handleUsersOnboarded = (value: string) => {
     setSelectedTimeline(value);
     let dateValue = ""; 
 
     if (value === "Last week") {
-      dateValue = dateRanges.lastWeek;
+      dateValue = "lastWeek";
     } else if (value === "Last month") {
-      dateValue = dateRanges.lastMonth;
+      dateValue = "lastMonth";
     } else if (value === "Last 6 months") {
-      dateValue = dateRanges.lastSixMonths;
+      dateValue = "last6Months";
     }
 
     dispatch(setUsersOnboarded(dateValue));
@@ -83,11 +75,10 @@ const UserFilter = () => {
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
         {/* Role Filter */}
         <SelectDropdown
-          value={roles.map((role) => role)}
+          value={roles}
           onChange={(e) => dispatch(setRoleFilter(e.target.value))}
           options={roleOptions}
           title="Role"
-          isMultiple={true}
         />
 
         {/* Status Filter */}

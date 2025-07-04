@@ -23,7 +23,11 @@ export interface QueryOptions {
   entitySize?:string;
   status?:string;
   createDtTime?:string;
-  clientName?:string
+  clientName?:string,
+  roles?:string[],
+  name?:string,
+mobileNumber?:number
+
   }
   
   export const DEFAULT_QUERY_OPTIONS: QueryOptions = {

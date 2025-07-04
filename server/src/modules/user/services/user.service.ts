@@ -15,10 +15,11 @@ import { LookupResponseDto, LookupValueDto } from "../dtos/lookup.dto";
 import { UserRole, UserStatus } from "src/modules/authentication/Constant";
 import { RoleDTO } from "src/core/dto/Role.dto";
 import { AddUserDTO } from "../dtos/addUser.dto";
-import { DEFAULT_QUERY_OPTIONS, QueryOptions } from "src/core/database/query-options.interface";
+import { DEFAULT_QUERY_OPTIONS, FilterOptions, QueryOptions } from "src/core/database/query-options.interface";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { CreateUserEvent } from "src/core/domain-events/createuser-events";
 import { ProjectDAO } from "src/modules/project/dao/Project.dao";
+import { ResponseUserDTO } from "../dtos/reponseUser.dto";
 
 
 
@@ -50,10 +51,10 @@ export class UserService extends BaseService implements UserServiceInterface {
     const {password, ...result} = response;
 
      return {
-      "success": true,
-      "message": "User created successfully.",
-      "data": result,
-      "createdBy": userData.createdBy
+      success: true,
+      message: "User created successfully.",
+      data: result as UserDTO
+      // "createdBy": userData.createdBy
     }    
   }
 
@@ -65,7 +66,7 @@ export class UserService extends BaseService implements UserServiceInterface {
     return this.userDAO.findByEmail(email);
   }
 
-  async updateUser(id: string,userData: UpdateUserDto): Promise<{message:string,user:UserDTO}> {
+  async updateUser(id: string,userData: UpdateUserDto): Promise<{message:string}> {
 
     const getRolesIDs: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
     userData.roles =  getRolesIDs.map(role => role.id);
@@ -74,7 +75,7 @@ export class UserService extends BaseService implements UserServiceInterface {
     response.roles =  getRoles.map(role => role.name);
 
     const {password,...result} = response
-    return {message:"User Updated Sucessfully", user: result };
+    return {message:"User Updated Sucessfully"};
   }
 
 
@@ -134,11 +135,6 @@ export class UserService extends BaseService implements UserServiceInterface {
         return {
           success: false,
           message: "First reallocate the assignment then only deletion can be done.",
-          assignments: inProgressAssignments.map(p => ({
-            projectId: p.id,
-            projectName: p.projectName,
-            status: p.status
-          }))
         };
       }
     }
@@ -152,28 +148,67 @@ private hasRole(user: any, roleName: string): boolean {
 }
 
 async allUser(
-  filter: Record<string, any>,
-  options: QueryOptions,
+  filter: any,
+  options: FilterOptions,
   currentUser?: any // Add currentUser parameter
 ): Promise<{
-  users: UserDTO[];
+  users: ResponseUserDTO[];
   currentPage?: number;
   totalPages?: number;
   totalCount?: number;
+  roles?: string[],
+  status?: string,
+  createDtTime?: string,
+  name?: string
 }> {
+
+//  console.log("filter",filter);
   const isPaginated = options?.limit !== undefined || options?.page !== undefined;
   const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
   const page = options?.page ?? 1;
   const skip = options?.skip ?? ((page - 1) * limit);
+  // Convert role names to role IDs
+ if (filter.roles) {
+  const roleNames = Array.isArray(filter.roles)
+    ? filter.roles
+    : String(filter.roles).split(',');
+
+  const roleIds = await this.resolveRoleIds(roleNames);
+
+  if (roleIds.length > 0) {
+    filter.roles = { $in: roleIds };
+  } else {
+    return {
+      users: [],
+      currentPage: 1,
+      totalPages: 0,
+      totalCount: 0,
+    };
+  }
+}
+
+if (filter.name &&filter.name.trim() !== "") {
+  filter.name = { $regex: filter.name.trim(), $options: "i" };
+}
+
   const mergedOptions: QueryOptions = {
     ...DEFAULT_QUERY_OPTIONS,
     ...options,
     skip,
     limit,
+    select: [
+      "roles",
+      "status",
+      "name",
+      "createDtTime",
+      "mobileNumber",
+      "email",
+      "__v",
+    ],
   };
-  
-  let enhancedFilter = { ...filter };
-if (currentUser && !this.hasRole(currentUser, UserRole.SuperAdmin)) {
+  // console.log("mergedOptions",mergedOptions);
+ 
+  if (currentUser && !this.hasRole(currentUser, UserRole.SuperAdmin)) {
     // Get role IDs for both superadmin and admin roles
     const restrictedRoles = await this.roleService.findRoleByName([
       UserRole.SuperAdmin, 
@@ -181,15 +216,36 @@ if (currentUser && !this.hasRole(currentUser, UserRole.SuperAdmin)) {
     ]);
     
     const restrictedRoleIds = restrictedRoles.map(role => role.id);
-    enhancedFilter = {
-      ...enhancedFilter,
-      roles: { $nin: restrictedRoleIds }
-    };
+    
+    // If roles filter already exists, combine it with security restrictions
+    if (filter.roles && filter.roles.$in) {
+      // Filter out restricted roles from the requested roles
+      const allowedRequestedRoles = filter.roles.$in.filter(
+        (roleId: string) => !restrictedRoleIds.includes(roleId)
+      );
+      
+      if (allowedRequestedRoles.length === 0) {
+        // If no requested roles are allowed, return empty result
+        return {
+          users: [],
+          currentPage: page,
+          totalPages: 0,
+          totalCount: 0,
+        };
+      }
+      
+      filter.roles = { $in: allowedRequestedRoles };
+    } else {
+      // If no specific roles requested, just exclude restricted roles
+      filter.roles = { $nin: restrictedRoleIds };
+    }
   }
-
-  const [users, totalCount] = await Promise.all([
-    this.userDAO.find(enhancedFilter, mergedOptions),
-    this.userDAO.count(enhancedFilter),
+ 
+ const users = await this.userDAO.find(filter, mergedOptions)
+ console.log("user data include",users);
+  const [ totalCount] = await Promise.all([
+   
+    this.userDAO.count(filter),
   ]);
 
   for (const user of users) {
@@ -200,7 +256,7 @@ if (currentUser && !this.hasRole(currentUser, UserRole.SuperAdmin)) {
   }
 
   if (users.length > 0) {
-    await this.bgProcess(users[0].id);
+    //await this.bgProcess(users[0].id);
   }
 
   if (!isPaginated) {
@@ -286,6 +342,11 @@ if (currentUser && !this.hasRole(currentUser, UserRole.SuperAdmin)) {
     return users;
   }
 
+  async resolveRoleIds(roleNames: string | string[]): Promise<string[]> {
+  const roleArray = Array.isArray(roleNames) ? roleNames : [roleNames];
+  const roles = await this.roleService.findRoleByName(roleArray);
+  return roles.map(role => role.id);
+}
   async getUserWithouthTenant(filter: any)
   {
     return this.userDAO.findOneWithoutTenantFilter(filter)

@@ -29,7 +29,7 @@ interface PaginatedUserResponse{
 
 interface UserFilter {
     search: string;
-    roles: string[] ;
+    roles: string[] | string ;
     status: string;
     usersOnboarded:string;
     currentPage: number;
@@ -45,9 +45,16 @@ interface UserFilter {
     snackbar: SnackbarState;
 }
 
+export interface userDataFilter {
+    roles: string;
+  usersOnboarded: string;
+  status: string;
+  search: string;
+}
+
 const initialState: UserFilter = {
     search: "",
-    roles: [],
+    roles: [] ,
     status: "",
     usersOnboarded: "",
     currentPage: 1,
@@ -69,11 +76,11 @@ const initialState: UserFilter = {
 };
 
 // Async thunk to fetch users from the API
-export const fetchUsers = createAsyncThunk<PaginatedUserResponse, {axiosInstance: AxiosInstance; page?:number; limit?:number}>(
+export const fetchUsers = createAsyncThunk<PaginatedUserResponse, {axiosInstance: AxiosInstance; page?:number; limit?:number,filters: userDataFilter}>(
     "userManagement/fetchUsers",
-    async ({axiosInstance, page, limit}, { rejectWithValue }) => {
+    async ({axiosInstance, page, limit,filters}, { rejectWithValue }) => {
         try {
-            const response = await getUsers(axiosInstance, page, limit);
+            const response = await getUsers(axiosInstance, page, limit, filters);
             return response;
         } catch (error) {
             if (error instanceof Error) {
@@ -189,8 +196,8 @@ export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
             user.email?.toLowerCase().includes(search.toLowerCase());
             
         // Roles filter - check if any selected role matches user roles
-        const matchesRoles = roles.length === 0 || 
-            (user.roles && roles.some(r => user.roles.includes(r)));
+        // const matchesRoles = roles.length === 0 || 
+        //     (user.roles && roles.some(r => user.roles.includes(r)));
             
         // Status filter - check if status matches
         const matchesStatus = !status || user.status === status;
@@ -206,7 +213,7 @@ export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
             }
         }
         console.log("This is the matchesOnboarded from users", matchesOnboarded);
-        return matchesSearch && matchesRoles && matchesStatus && matchesOnboarded;
+        return matchesSearch  && matchesStatus && matchesOnboarded;
     });
     
     console.log('Users after filtering:', filteredUsers);
