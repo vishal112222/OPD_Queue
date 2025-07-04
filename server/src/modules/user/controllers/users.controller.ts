@@ -14,6 +14,11 @@ import { ResponseUserDTO } from "../dtos/reponseUser.dto";
 export class UsersController {
   constructor(private readonly userService: UserService) {}
 
+  @Get("test")
+  async testing(): Promise<String> {
+    return "This is to test the server";
+  }
+  
   @Get("by-id/:id")
   async getUser(@Param("id") id: string): Promise<String> {
     return await this.userService.findUsernameById(id);
