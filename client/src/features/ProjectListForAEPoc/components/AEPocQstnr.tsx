@@ -24,9 +24,8 @@ const AEPocQstnr = () => {
     setCurrentTab,
     project,
     handleViewQSTNR,
+    scopingDataArray
   } = useAEPoc();
-
- 
 
   return (
     <>
@@ -79,7 +78,7 @@ const AEPocQstnr = () => {
         </div>
       </div>
       <div className={style.questionnaireContainer}>
-        {project?.scopingQSTRNRData?.map((qstnr: scopingQSTRNR) => (
+        {scopingDataArray.map((qstnr: scopingQSTRNR) => (
           <Card className={style.questionnaireCard}>
             <CardContent className={style.cardContentWrapper}>
               <Typography className={style.titleText}>{qstnr.title}</Typography>

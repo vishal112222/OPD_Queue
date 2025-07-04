@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { QuestionnaireDao } from '../Dao/questionnaire.dao';
 import { BaseService } from 'src/core/service/base.service';
-import { QuestionnaireDto, AddQuestionsDto, QuestionDto } from '../dto/questionnaire.dto';
+import { QuestionnaireDto, AddQuestionsDto, QuestionDto, ScopingQstnrDTO } from '../dto/questionnaire.dto';
 import { Connection, Types } from 'mongoose';
 import { InjectConnection } from '@nestjs/mongoose';
 import { DEFAULT_QUERY_OPTIONS, QueryOptions } from 'src/core/database/query-options.interface';
@@ -81,9 +81,9 @@ export class QuestionnaireService extends BaseService {
     };
   }
 
-  async getScopingQuestionnaires(): Promise<QuestionnaireDto[]> {
-    return this.questionnaireDao.find({ phase: 'Scoping', isDeleted:false });
-  }
+  async getScopingQuestionnaires(tenantId?: string): Promise<ScopingQstnrDTO[]> {
+  return this.questionnaireDao.findScopingQuestionnaires(tenantId);
+}
 
   async getQuestionnaireById(id: string): Promise<QuestionnaireDto> {
     const getSelect= [

@@ -146,3 +146,40 @@ export class QuestionnaireDto extends BaseDTO {
     @Type(() => QuestionDto)
     questions!: QuestionDto[];
   }
+
+  export class ScopingQstnrDTO extends BaseDTO {
+  @IsOptional()
+  @IsString()
+  id?: string;
+
+
+  @IsString()
+  title!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isDeleted?: boolean;
+
+  @IsOptional()
+  status: string;
+
+  @IsBoolean()
+  @IsOptional()
+  isPublished?: boolean;
+
+  @IsOptional()
+  @IsString()
+  createdBy?: string;
+
+  @IsOptional()
+  @IsString()
+  updatedBy?: string;
+
+  @IsOptional()
+  @IsString()
+  createDtTime?: Date; // ISO string
+
+  @IsOptional()
+  @IsString()
+  updateDtTime?: Date;
+  }

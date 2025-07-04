@@ -43,7 +43,8 @@ export const getProjects = async (
   projectStatus?: string,
   projectStage?: string,
   ongoingProjects?: string,
-  qsa?: string
+  qsa?: string,
+  search?:string
 ) => {
   const params: Record<string, unknown> = {};
   if (page) params.page = page;
@@ -52,6 +53,7 @@ export const getProjects = async (
   if (projectStage) params.projectStage = projectStage;
   if (ongoingProjects) params.ongoingProjects = ongoingProjects;
   if (qsa) params.qsa = qsa;
+  if(search) params.projectName = search;
   try {
     const response = await axiosInstance.get("/api/project/all-project", {
       withCredentials: true,
@@ -88,13 +90,15 @@ export const fetchProjectsOfLoginUser = async (
   page?: number,
   limit?: number,
   projectStatus?: string,
-  OngoingProjects?: string
+  OngoingProjects?: string,
+  search?:string
 ) => {
   const params: Record<string, unknown> = {};
   if (page) params.page = page;
   if (limit) params.limit = limit;
   if (projectStatus) params.projectStatus = projectStatus;
   if (OngoingProjects) params.ongoingProjects = OngoingProjects;
+  if (search) params.projectName = search;
   try {
     const response = await axiosInstance.get(
       `/api/project/my-projects/${userId}/${(role ?? [])[0]}`,
