@@ -1,10 +1,13 @@
 import React from "react";
 import styles from "./ScopeDocuments.module.css";
 import { useScopeDocument } from "../hooks/useScopeDocuments";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../../redux/store";
 
 const ScopeDocuments: React.FC = () => {
-  const { activeTab, handleTabClick, headings ,scopingdata} = useScopeDocument();
-  const object = (scopingdata as { scope_document?: Record<string, string> })?.scope_document  ||{};
+  const { activeTab, handleTabClick, headings} = useScopeDocument();
+  const object = useSelector((state: RootState) => state.projectManagement.ScopeDocument) ||{};
+
 
   // Function to convert markdown-like text to HTML
   const formatContent = (content: string) => {

@@ -362,11 +362,17 @@ export const generateDocument = async (
         timeout: 300000, // 5 minutes timeout for long operations
       }
     );
-    return response;
+    return response.data;
   } catch (error) {
     console.error("Error generating document:", error);
     throw error;
   }
+};
+
+// src/api/project.ts
+export const fetchCdeDocs = async (axiosInstance: AxiosInstance, projectId: string) => {
+  const response = await axiosInstance.get(`/api/project/dce-docs/${projectId}`, { withCredentials: true });
+  return response.data.data; // assuming your backend returns { success: true, data: [...] }
 };
 
 export const submitAssessmentResponse = async (

@@ -652,7 +652,7 @@ async updateDceDocx(
   id: string,
   newDoc: cdeDocument
 ): Promise<ProjectUpdateResponseDTO> {
-  const existingProject = await this.projectDao.findById(id) as ProjectDTO;
+  const existingProject = await this.projectDao.findById(id) ;
 
   const existingDocs = existingProject.cdeDocs || [];
 
@@ -668,6 +668,21 @@ async updateDceDocx(
   await this.projectDao.update(id, updatePayload);
 
   return { message: "Project details updated successfully" };
+}
+
+async getDceDocs(projectId: string) {
+  // Fetch the project by ID
+  const project = await this.projectDao.findById(projectId);
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  // Return only the cdeDocs array (or an empty array if not present)
+  return {
+    success: true,
+    data: project.cdeDocs ?? []
+  };
 }
 async generateReportx(
   cdeDocument: cdeDocx 
