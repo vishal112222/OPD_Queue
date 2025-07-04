@@ -3,15 +3,15 @@ import { useDecDocuments } from "../useDceDocuments";
 import styles1 from "../../DeviceIdentification/DeviceIdentificationView.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import useAxios from "../../../../../api/useAxios";
-import { generateDocument } from "../../../../../api/project";
+import { cdeDocument, fetchCdeDocs, generateDocument } from "../../../../../api/project";
 import { useDispatch } from "react-redux";
 import { setScope_document } from "../../../../../redux/projectManagementSlice";
+import { useEffect, useState } from "react";
 
 const CDEDocuments = () => {
   const axiosInstance = useAxios();
   const dispatch = useDispatch();
   const {
-    uploadedDocs,
     fileInputRef,
     onFileChange,
     activeTab,
@@ -19,7 +19,9 @@ const CDEDocuments = () => {
     selectedImageUrl,
     selectedProject,
   } = useDecDocuments();
-
+ const [uploadedDocs, setUploadedDocs] = useState<cdeDocument[]>(
+    selectedProject?.cdeDocs || []
+  );
   const genrateReport = async() => {
     if (!selectedProject?._id) {
       console.error("No project selected. Cannot generate report.");
@@ -30,8 +32,23 @@ const CDEDocuments = () => {
       fileNames: uploadedDocs.map((doc) => doc.fileName),
     };
     const report = await generateDocument(axiosInstance, payload);
-    dispatch(setScope_document(report.data.scope_document));
+    dispatch(setScope_document(report.scope_document));
   };
+
+  useEffect(() => {
+    const getDocs = async () => {
+      if (selectedProject?._id) {
+        try {
+          const docs = await fetchCdeDocs(axiosInstance, selectedProject._id);
+          setUploadedDocs(docs);
+        } catch (error) {
+          console.error("Failed to fetch CDE docs:", error);
+        }
+      }
+    };
+    getDocs();
+  }, [selectedProject?._id, axiosInstance]);
+
   const isPDF = (fileName: string) => fileName.toLowerCase().endsWith(".pdf");
 
   return (

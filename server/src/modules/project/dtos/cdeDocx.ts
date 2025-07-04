@@ -46,9 +46,7 @@ export class cdeDocument extends BaseDTO {
    @IsString({ each: true })
    fileNames?: string[];
    
-@IsString()
-@IsNotEmpty()
-projectId: string
+
   
 }
 

@@ -167,13 +167,17 @@ export class ProjectController {
   @Permissions("S3-Upload")
   @Post("dce-docs/:projectId")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async updateDceDocs(@Param("projectId") projectId: string,
-  @Body() dceData: cdeDocument)
-  {
+  async updateDceDocs(@Param("projectId") projectId: string, @Body() dceData: cdeDocument) {
+    console.log("projectId received:", typeof(projectId));
     return await this.projectService.updateDceDocx(projectId, dceData);
   }
 
-
+@Permissions("S3-Upload")
+@Get("dce-docs/:projectId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async getDceDocs(@Param("projectId") projectId: string) {
+  return await this.projectService.getDceDocs(projectId);
+}
 
   @Permissions("S3-Upload")
   @Post("gen-report")

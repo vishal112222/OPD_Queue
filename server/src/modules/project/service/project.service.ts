@@ -732,7 +732,22 @@ export class ProjectService extends BaseService {
 
     return { message: "Project details updated successfully" };
   }
-  async generateReportx(
+  
+async getDceDocs(projectId: string) {
+  // Fetch the project by ID
+  const project = await this.projectDao.findById(projectId);
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  // Return only the cdeDocs array (or an empty array if not present)
+  return {
+    success: true,
+    data: project.cdeDocs ?? []
+  };
+}
+async generateReportx(
     cdeDocument: cdeDocx
   ): Promise<ProjectUpdateResponseDTO> {
     const { projectId, fileNames } = cdeDocument;
