@@ -213,4 +213,22 @@ export class ProjectController {
     return await this.projectService.deleteDceDocx(projectId, s3PathToRemove);
   }
 
+  @Permissions("MyProjects")
+  @Get("/:projectId/devices")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getDeviceIdentification(
+    @Param("projectId") projectId: string,
+  ) {
+    return await this.projectService.getDeviceProjects(projectId);
+  }
+
+  @Permissions("MyProjects")
+  @Get("/:projectId/AE")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getAEProjects(
+    @Param("projectId") projectId: string,
+  ) {
+    return await this.projectService.getAEProjects(projectId);
+  }
+
 }

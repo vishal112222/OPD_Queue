@@ -855,14 +855,22 @@ async deleteDceDocx(
 async getProjectQuestionaire(projectId:string)
 { 
   const projects = await this.projectDao.findById(projectId);
-  console.log("checked projects",projects)
   return  projects.scopingQSTRNRData ?? []
 }
 
-async getProjectDevices(projectId:string)
-{ 
+async getProjectDevices(projectId:string){
   const projects = await this.projectDao.findById(projectId);
   return  projects.device ?? []
+}
+
+async getDeviceProjects(projectId:string){
+  const projects = await this.projectDao.findById(projectId);
+  return  projects.device ?? []
+}
+
+async getAEProjects(projectId:string){
+  const projects = await this.projectDao.findById(projectId);
+  return  projects.aeInternalAssessors ?? []
 }
 
 }

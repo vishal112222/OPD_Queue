@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import SearchBar from "../../../common/ui/SearchBar";
 import usePVHeader from "../hooks/useAuditProjectHeader";
 import AddNewAEInternalAssesssors from "./AddNewAEInternalAssesssors";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
+import { getAEProjects } from "../../../api/project";
+import useAxios from "../../../api/useAxios";
 
 const AEInternalAssessorsList = () => {
   const { project,
@@ -12,6 +14,8 @@ const AEInternalAssessorsList = () => {
     openAEInternalAssesssorsModal
  } = usePVHeader();
 
+ const [aeInternal,setAEInternal] = useState([])
+ const axiosInstance = useAxios();
   const columns = [
     {
       key: "name",
@@ -31,6 +35,14 @@ const AEInternalAssessorsList = () => {
       header: "Assigned Device Category",
     },
   ];
+
+  useEffect(()=>{
+      const fetchAE = (async ()=>{
+        const response = await getAEProjects(axiosInstance,project?._id || "")
+        setAEInternal(response)
+      })
+      fetchAE()
+    },[])
 
   return (
     <React.Fragment>
@@ -60,7 +72,7 @@ const AEInternalAssessorsList = () => {
       </div>
       <EnhancedTable
         columns={columns}
-        data={project?.aeInternalAssessors || []}
+        data={aeInternal || []}
         showCheckbox={false}
         idField="projectId"
       />
