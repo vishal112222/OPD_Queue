@@ -7,11 +7,29 @@ import { setSearchFilter } from "../../../redux/userManagementSlice";
 import { RootState } from "../../../redux/store";
 import AddNewUser from "./AddNewUser";
 import EditUser from "./EditUser";
+import { useCallback, useState } from "react";
+import { createDebounce } from "../../../common/hooks/useDebouncedValue";
 
 const UserManagementHeader = () => {
   const dispatch = useDispatch();
   const search = useSelector((state: RootState) => state.userManagement.search);
   const { handleAddNewUserClick } = useUserManagement();
+  const [localSearchValue, setLocalSearchValue] = useState(search);
+
+  const debouncedSearch = useCallback(
+    createDebounce((...args: unknown[]) => {
+      const value = args[0] as string;
+      dispatch(setSearchFilter(value));
+    }, 1000),
+    [dispatch]
+  );
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setLocalSearchValue(value);
+
+    // Trigger debounced search - will only execute after 1 second of no typing
+    debouncedSearch(value);
+  };
 
   return (
     <div>
@@ -30,17 +48,15 @@ const UserManagementHeader = () => {
           <div className={styles.searchBar}>
             <SearchBar
               className={styles.searchBar}
-              value={search}
-              onChange={(e) => dispatch(setSearchFilter(e.target.value))}
+              value={localSearchValue}
+              onChange={handleSearchChange}
             />
           </div>
         </div>
       </div>
       <AddNewUser />
-    <EditUser /> {/* Add the modal */}
+      <EditUser /> {/* Add the modal */}
     </div>
-
-    
   );
 };
 

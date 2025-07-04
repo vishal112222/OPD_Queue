@@ -29,6 +29,9 @@ export interface QueryOptions {
   qsa?:string;
   projectStatus?:string;
   currentAuditStage?:string;
+   roles?:string[],
+  name?:string,
+mobileNumber?:number
   }
   
   export const DEFAULT_QUERY_OPTIONS: QueryOptions = {

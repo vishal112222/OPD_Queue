@@ -9,6 +9,7 @@ import { Permissions } from "src/core/guards/permissions.guards";
 import { AddUserDTO } from "../dtos/addUser.dto";
 import { QueryOptions } from "src/core/database/query-options.interface";
 import { separateQueryOptions } from "src/utils/util";
+import { ResponseUserDTO } from "../dtos/reponseUser.dto";
 @Controller("users") // This sets the base route for the controller
 export class UsersController {
   constructor(private readonly userService: UserService) {}
@@ -37,7 +38,7 @@ export class UsersController {
   async updateUser(
     @Param("id") id: string, 
     @Body() userDto: UpdateUserDto
-  ): Promise<{message:string,user:UserDTO}> {
+  ): Promise<{message:string}> {
     return await this.userService.updateUser(id, userDto);
   }
 
@@ -53,19 +54,19 @@ export class UsersController {
   @Permissions("UserManagement")
   @Get("search")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async allUser(
-    @Query() query: Partial<QueryOptions>,
-    @Req() req: any
-  ): Promise<{
-    users: UserDTO[];
-    currentPage?: number;
-    totalPages?: number;
-    totalCount?: number;
-  }> {
-    const { options, filter } = separateQueryOptions(query);
-    return await this.userService.allUser(filter, options, req.user);
-  }
-  
+ @Get('users')
+async allUser(
+  @Query() query: Partial<QueryOptions>,
+  @Req() req: any
+): Promise<{
+  users: ResponseUserDTO[];
+  currentPage?: number;
+  totalPages?: number;
+  totalCount?: number;
+}> {
+  const { options, filter } = separateQueryOptions(query);
+  return await this.userService.allUser(filter, options, req.user);
+}
 
   @Permissions("UserManagement")
   @Get("lookup")

@@ -24,7 +24,7 @@ const UserManagementListView = () => {
   const axiosInstance = useAxios();
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const isDeleteModalOpen = useSelector((state: RootState) => state.userDeleteModal.isDeleteModalOpen);
-  const { search, status } = useSelector((state: RootState) => state.userManagement);
+  const { search, status,usersOnboarded,roles } = useSelector((state: RootState) => state.userManagement);
   const { totalPages, currentPage, rowsPerPage, totalCount, users } = useUserManagementTable();
   // const [selectedUserId] = useState<number | null>(null);
   // const userData = useSelector((state: RootState) => state.userManagement.users);
@@ -34,11 +34,12 @@ const UserManagementListView = () => {
   const { canEditUser, canDeleteUser } = usePermissions();
 
   const currentUser = useSelector((state: RootState) => state.login.user); 
-  const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
+  // const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
 
   useEffect(() => {
-    dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5}));
-  }, [dispatch, axiosInstance, currentPage]);
+   const rolesString = Array.isArray(roles) ? roles.join(',') : roles;
+  dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5, filters: {search, status, usersOnboarded, roles: rolesString} }));
+  }, [dispatch, axiosInstance, currentPage,roles,status,search,usersOnboarded]);
 
   const handleEditUser = (user: User) => {
     if (!canEditUser(user)) {
@@ -50,13 +51,7 @@ const UserManagementListView = () => {
     dispatch(openEditUserModal());
   };
 
-  const filteredUserData = users.filter((user) => {
-    const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = status ? user.status === status : true;
-    const canViewUser = isCurrentUserSuperAdmin || !user.roles.includes("SuperAdmin");
-    return matchesSearch && matchesStatus && canViewUser;
-  });
-  
+
 
   const handleDeleteUser = (userId: string, user: User) => {
     if (!canDeleteUser(user)) {
@@ -123,7 +118,7 @@ const UserManagementListView = () => {
     <div style={{ marginTop: "20px" }}>
       <EnhancedTable
         columns={columns}
-        data={filteredUserData}
+        data={currentUser?.roles.includes("SuperAdmin") ? users : users.filter((user) => !user.roles.includes("SuperAdmin"))}
         showCheckbox={false}
         idField="id"
       />
@@ -142,7 +137,7 @@ const UserManagementListView = () => {
         onDelete={() => {
           dispatch(closeDeleteModal())
         }} 
-        onDeleteSuccess={() => dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5}))} 
+        onDeleteSuccess={() => dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5, filters: {search, status, usersOnboarded, roles: Array.isArray(roles) ? roles.join(',') : roles} }))} 
       />
       <PermissionDialog
       open={permissionDialogOpen}

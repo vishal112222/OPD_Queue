@@ -46,7 +46,7 @@ const UserManagementGridView = () => {
     (state: RootState) => state.userManagement.loading
   );
   const error = useSelector((state: RootState) => state.userManagement.error);
-  const { search, status } = useSelector(
+  const { search, status, usersOnboarded, roles } = useSelector(
     (state: RootState) => state.userManagement
   );
 
@@ -64,7 +64,7 @@ const UserManagementGridView = () => {
 
 
   useEffect(() => {
-    dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5}));
+    dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5,filters: {search, status, usersOnboarded, roles: Array.isArray(roles) ? roles.join(',') : roles}}));
   }, [dispatch, axiosInstance, currentPage]);
 
   const filteredUsers = users.filter((user) => {
@@ -212,7 +212,7 @@ const UserManagementGridView = () => {
             dispatch(closeDeleteModal());
           }
         }}
-        onDeleteSuccess={() => dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5}))}
+        onDeleteSuccess={() => dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5,filters: {search, status, usersOnboarded, roles: Array.isArray(roles) ? roles.join(',') : roles}}))}
       />
       <PermissionDialog
         open={permissionDialogOpen}

@@ -110,7 +110,6 @@ if (options.createDtTime === 'lastWeek') {
 } else if (options.createDtTime) {
   filter.createDtTime = options.createDtTime;
 }
-console.log("options",options.createDtTime);
 
  console.log("filter",filter);
     const mergedOptions: QueryOptions = {

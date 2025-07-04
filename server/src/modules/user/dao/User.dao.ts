@@ -34,7 +34,7 @@ export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
     userDTO.password = model.password;
     userDTO.tenantId = model.tenantId;
     userDTO.roles = model.roles.map(role => role.toString());
-    userDTO.defaultPasswordchange = model.defaultPasswordchange || false;
+     userDTO.defaultPasswordchange = model.defaultPasswordchange;
     userDTO.__v=model.__v;
     userDTO.password =model.password
     

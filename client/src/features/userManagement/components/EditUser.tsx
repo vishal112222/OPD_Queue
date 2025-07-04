@@ -1,5 +1,11 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, Typography, IconButton ,Box} from "@mui/material";
+import {
+  Dialog,
+  DialogContent,
+  Typography,
+  IconButton,
+  Box,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useDispatch, useSelector } from "react-redux";
@@ -12,12 +18,10 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { validateEmail } from "../utils/validateEmail";
 import { validatePhone } from "../utils/validatePhone";
 import styles from "./EditUser.module.css";
-import {  fetchUsers,showSnackbar} from "../../../redux/userManagementSlice";
+import { fetchUsers, showSnackbar } from "../../../redux/userManagementSlice";
 import { AppDispatch } from "../../../redux/store";
 
-
 const EditUser = () => {
-  
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
   const open = useSelector(
@@ -38,8 +42,12 @@ const EditUser = () => {
   });
   const [emailError, setEmailError] = useState(false);
   const [phoneError, setPhoneError] = useState(false);
-  const {currentPage} = useAppSelector((state: RootState) => state.userManagement);   
-
+  const { currentPage } = useAppSelector(
+    (state: RootState) => state.userManagement
+  );
+  const { search, status, usersOnboarded, roles } = useSelector(
+    (state: RootState) => state.userManagement
+  );
 
   useEffect(() => {
     if (editingUser) {
@@ -55,7 +63,7 @@ const EditUser = () => {
       setEditUserID(editingUser.id);
     }
   }, [editingUser]);
-  const handleUpdateUser = async() => {
+  const handleUpdateUser = async () => {
     let hasError = false;
     if (!validateEmail(formData.email)) {
       setEmailError(true);
@@ -78,7 +86,19 @@ const EditUser = () => {
     );
 
     // Optionally re-fetch the users list to reflect changes
-    dispatch(fetchUsers({axiosInstance, page: currentPage, limit:5}));
+    dispatch(
+      fetchUsers({
+        axiosInstance,
+        page: currentPage,
+        limit: 5,
+        filters: {
+          search,
+          status,
+          usersOnboarded,
+          roles: Array.isArray(roles) ? roles.join(",") : roles,
+        },
+      })
+    );
     dispatch(closeEditUserModal());
   };
 
@@ -122,17 +142,14 @@ const EditUser = () => {
             </Typography>
             <TextInput
               value={formData.email}
-              onChange={(e) =>{
+              onChange={(e) => {
                 setFormData({ ...formData, email: e.target.value });
                 setEmailError(false);
               }}
             />
             {emailError && (
-              <Typography
-               variant="body2"
-                className={styles.emailErrorText}
-              >
-              Please enter a valid business email address.
+              <Typography variant="body2" className={styles.emailErrorText}>
+                Please enter a valid business email address.
               </Typography>
             )}
           </div>
@@ -142,7 +159,7 @@ const EditUser = () => {
             </Typography>
             <TextInput
               value={formData.mobileNumber}
-              onChange={(e) =>{
+              onChange={(e) => {
                 setFormData({
                   ...formData,
                   mobileNumber: Number(e.target.value),
@@ -151,14 +168,10 @@ const EditUser = () => {
               }}
             />
             {phoneError && (
-             <Typography
-               variant="body2"
-               className={styles.phoneErrorText}
-              >
-              Please enter a valid 10-digit phone number.
-            </Typography>
-)}
-
+              <Typography variant="body2" className={styles.phoneErrorText}>
+                Please enter a valid 10-digit phone number.
+              </Typography>
+            )}
           </div>
         </div>
         <div
@@ -169,21 +182,17 @@ const EditUser = () => {
             marginBottom: "20px",
           }}
         >
-        <Box className={styles.roleBoxWrapper}>
-          <Box className={styles.roleBox}
-          >
-            <Typography>Role: {formData.roles}</Typography>
-            <KeyboardArrowUpIcon fontSize="small" sx={{ color: '#DB1F42' }} />
-            
+          <Box className={styles.roleBoxWrapper}>
+            <Box className={styles.roleBox}>
+              <Typography>Role: {formData.roles}</Typography>
+              <KeyboardArrowUpIcon fontSize="small" sx={{ color: "#DB1F42" }} />
+            </Box>
+
+            <Box className={styles.statusBox}>
+              <Typography>Status: {formData.status}</Typography>
+              <KeyboardArrowUpIcon fontSize="small" sx={{ color: "#DB1F42" }} />
+            </Box>
           </Box>
-          
-          <Box 
-            className={styles.statusBox}
-          >
-            <Typography>Status: {formData.status}</Typography>
-            <KeyboardArrowUpIcon fontSize="small" sx={{ color: '#DB1F42' }} />
-          </Box>
-        </Box>
         </div>
 
         <PrimaryButton onClick={handleUpdateUser}>Update</PrimaryButton>
