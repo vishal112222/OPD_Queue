@@ -91,14 +91,11 @@ export class QuestionnaireController {
   }
 
   @Permissions("Questionnaire")
-  @Post(':id/evaluate')
+  @Post('evaluate')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async evaluateQuestionnaire(
-    @Param('id') id: string,
-    @Body() body: { responses: Record<string, string[]>; nextQuestionId: string }
-  ) {
-  const question = await this.questionnaireService.evaluate(id, body.nextQuestionId);
-  return { data: question };
+    async evaluate(@Body() evaluateDto: EvaluateDto) {
+      const nextQuestion = await this.questionnaireService.evaluateLogicTree(evaluateDto);
+      return { data: nextQuestion };
   }
 
   @Permissions("Questionnaire")
@@ -131,5 +128,4 @@ export class QuestionnaireController {
   return this.questionnaireService.publishQuestionnaire(id,{ questions });
 }
 }
-export { EvaluateDto };
 

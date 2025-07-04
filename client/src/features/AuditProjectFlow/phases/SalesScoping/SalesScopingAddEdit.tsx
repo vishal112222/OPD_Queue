@@ -16,7 +16,7 @@ import { Tooltip, IconButton, Snackbar, Alert } from "@mui/material";
 // import { styled } from "@mui/material/styles";
 import SSCreateNew from "./SSCreateNew";
 import {
-  fetchProjects,
+  fetchProjectById,
   PaginatedProjectResponse,
   scopingQSTRNR,
 } from "../../../../redux/projectManagementSlice";
@@ -74,6 +74,7 @@ const SalesScopingAddEdit: React.FC = () => {
     console.log(allQstnr);
     fetchQuestionnaires();
   }, [axiosInstance]);
+  const loginUser = useSelector((state: RootState) => state.login.user);
 
   const [selectedRows, setSelectedRows] = useState<string[]>(
     allQstnr.filter((q) => q.id !== undefined).map((q) => q.id as string)
@@ -115,7 +116,7 @@ const SalesScopingAddEdit: React.FC = () => {
     const userPromises = userIds.map(async (id: string) => {
       try {
         const user = await getUserById(axiosInstance, id);
-        return { id, name: user.name || "Unknown" };
+        return { id, name: user || "Unknown" };
       } catch {
         return { id, name: "Unknown" };
       }
@@ -160,10 +161,16 @@ const SalesScopingAddEdit: React.FC = () => {
     try {
       await updateProject(axiosInstance, project._id, {
         scopingQSTRNR: selectedRows,
-        __v: project.__v,
+        __v: 1,
       });
       const updatedProjects: PaginatedProjectResponse = await dispatch(
-        fetchProjects({ axiosInstance })
+        fetchProjectById({
+          axiosInstance,
+          userId: loginUser?.id || "",
+          role: loginUser?.roles || [],
+          page: 1,
+          limit: 5,
+        })
       ).unwrap();
 
       const updatedProject = updatedProjects.projects.find(

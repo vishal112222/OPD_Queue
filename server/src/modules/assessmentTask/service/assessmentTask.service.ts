@@ -55,7 +55,7 @@ export class AssessmentTaskService extends BaseService {
     if (response) {
       return {
         message: "Audit Created successfully",
-        auditId: response.id,
+        audit: response,
       };
     }
   }

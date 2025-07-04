@@ -59,7 +59,11 @@ export class UserService extends BaseService implements UserServiceInterface {
   }
 
   async findUserById(id: string): Promise<UserDTO | null> {
-    return this.userDAO.findById(id);
+    return (this.userDAO.findById(id));
+  }
+
+  async findUsernameById(id: string): Promise<String | null> {
+    return (await (this.userDAO.findById(id))).name;
   }
 
   async findUserByEmail(email: string): Promise<UserDTO | null> {

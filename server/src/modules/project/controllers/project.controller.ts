@@ -12,6 +12,7 @@ import { ProjectResponseDTO, ProjectUpdateResponseDTO } from "../dtos/projectCre
 import { AuditEntity } from "../dtos/auditEntity.dto";
 import { cdeDocument, cdeDocx } from "../dtos/cdeDocx";
 import { aestakeholder } from "../dtos/aestakeholder.dto";
+import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -49,7 +50,7 @@ export class ProjectController {
   async allProject(
     @Query() query: Partial<QueryOptions>
   ): Promise<{
-    projects: ProjectDTO[];
+    projects: adminProjectResponse[];
     currentPage?: number;
     totalPages?: number;
     totalCount?: number;
@@ -144,6 +145,15 @@ export class ProjectController {
   ) {
     return await this.projectService.getProjectQuestionaire(projectId);
   }
+
+  @Permissions("MyProjects")
+  @Get("devices/:projectId")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getProjectDevices(
+    @Param("projectId") projectId: string,
+  ) {
+    return await this.projectService.getProjectDevices(projectId);
+  }
   
   @Permissions("MyProjects")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
@@ -201,6 +211,24 @@ export class ProjectController {
     @Body("s3Path") s3PathToRemove: string
   ) {
     return await this.projectService.deleteDceDocx(projectId, s3PathToRemove);
+  }
+
+  @Permissions("MyProjects")
+  @Get("/:projectId/devices")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getDeviceIdentification(
+    @Param("projectId") projectId: string,
+  ) {
+    return await this.projectService.getDeviceProjects(projectId);
+  }
+
+  @Permissions("MyProjects")
+  @Get("/:projectId/AE")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getAEProjects(
+    @Param("projectId") projectId: string,
+  ) {
+    return await this.projectService.getAEProjects(projectId);
   }
 
 }

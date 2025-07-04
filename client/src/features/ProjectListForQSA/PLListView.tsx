@@ -5,7 +5,7 @@ import EnhancedTable from "../../common/ui/EnhancedTable";
 import Pagination from "../../common/ui/Pagination";
 import useAxios from "../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../redux/store";
+import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
 import { fetchProjectById, Project, selectPaginationState } from "../../redux/projectManagementSlice";
 import { setSelectedProject } from "../../redux/projectViewSlice";
 import { setCurrentPage } from "../../redux/userManagementSlice";
@@ -20,6 +20,7 @@ const PLListView: React.FC = () => {
       <p>{row.createDtTime?.split('T')[0]}</p>
     ) },
     { key: "status", header: "Status" },
+
     { key: "createdByName", header: "PMO", render:(_:number, row:Project)=>(
       <Tooltip title={row.createdByEmail}>
       <p>{row.createdByName}</p>
@@ -45,14 +46,18 @@ const PLListView: React.FC = () => {
     (state: RootState) => state.projectManagement.projects
   );
 
-  const { totalPages, totalCount,rowsPerPage} = useSelector(selectPaginationState)
-  const currentPage = useSelector((state: RootState) => state.userManagement.currentPage);
+  const {
+      projectStatus,
+      ongoingProjects,
+    } = useAppSelector((state: RootState) => state.projectManagement);
+
+  const { totalPages, totalCount, currentPage} = useSelector(selectPaginationState)
   console.log("projects:", currentPage);
   useEffect(() => {
     dispatch(
-      fetchProjectById({ axiosInstance, userId: loginUser?.id as string,  role: loginUser?.roles as string[], page: currentPage as number, limit:5})
+      fetchProjectById({ axiosInstance, userId: loginUser?.id as string,  role: loginUser?.roles as string[], page: currentPage as number, limit:5, ongoingProjects, projectStatus })
     );
-  }, [dispatch, axiosInstance, currentPage, loginUser?.id, loginUser?.roles]);
+  }, [dispatch, axiosInstance, currentPage, loginUser?.id, loginUser?.roles, ongoingProjects, projectStatus]);
 
   const handlePageChange = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, totalPages));
@@ -80,7 +85,7 @@ const PLListView: React.FC = () => {
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
-        pageSize={rowsPerPage}
+        pageSize={5}
         totalItems={totalCount}
         onPageChange={handlePageChange}
         />

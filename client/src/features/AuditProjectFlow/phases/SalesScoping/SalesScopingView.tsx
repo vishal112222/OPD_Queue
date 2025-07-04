@@ -36,7 +36,7 @@ const SalesScopingView: React.FC = () => {
       const userPromises = uniqueUserIds.map(async (id) => {
         try {
           const user = await getUserById(axiosInstance, id);
-          return { id, name: user.name || "Unknown" };
+          return { id, name: user || "Unknown" };
         } catch {
           return { id, name: "Unknown" };
         }

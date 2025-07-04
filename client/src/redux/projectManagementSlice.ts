@@ -94,6 +94,7 @@ export interface Project {
   aeInternalAssessors?: aeInternalAssessor[];
   cdeDocs?: cdeDocument[];
   ScopeDocument?: object;
+  scopingQSTRNR?:string[];
 }
 
 export interface PaginatedProjectResponse {
@@ -153,12 +154,36 @@ const initialState: ProjectFilter = {
 // **🔹 Fetch Projects from API**
 export const fetchProjects = createAsyncThunk<
   PaginatedProjectResponse,
-  { axiosInstance: AxiosInstance; page?: number; limit?: number }
+  { 
+    axiosInstance: AxiosInstance;
+    page?: number; 
+    limit?: number;
+    projectStatus?: string;
+    projectStage?: string;
+    ongoingProjects?: string;
+    qsa?: string;
+  }
 >(
   "projectManagement/fetchProjects",
-  async ({ axiosInstance, page, limit }, { rejectWithValue }) => {
+  async ({ 
+    axiosInstance, 
+    page, 
+    limit,
+    projectStatus,
+    projectStage,
+    ongoingProjects,
+    qsa,
+   }, { rejectWithValue }) => {
     try {
-      const response = await getProjects(axiosInstance, page, limit);
+      const response = await getProjects(
+        axiosInstance, 
+        page, 
+        limit,
+        projectStatus,
+        projectStage,
+        ongoingProjects,
+        qsa
+      );
       return response;
     } catch (error) {
       if (error instanceof Error) {
@@ -177,17 +202,21 @@ export const fetchProjectById = createAsyncThunk<
     role: string[];
     page?: number;
     limit?: number;
+    projectStatus?: string;
+    ongoingProjects?: string;
   }
 >(
   "projectManagement/fetchProjectById",
-  async ({ axiosInstance, userId, role, page, limit }, { rejectWithValue }) => {
+  async ({ axiosInstance, userId, role, page, limit, projectStatus, ongoingProjects }, { rejectWithValue }) => {
     try {
       const response = await fetchProjectsOfLoginUser(
         axiosInstance,
         userId,
         role,
         page,
-        limit
+        limit,
+        projectStatus,
+        ongoingProjects,
       );
       return response;
     } catch (error) {
@@ -442,7 +471,7 @@ export const selectFilteredProjects = (state: {
     if (ongoingProjects) {
       const filterDate = new Date(ongoingProjects).getTime();
       if (!isNaN(filterDate)) {
-        matchesOngoing = projectLastUpdated >= filterDate; // Compare timestamps
+        matchesOngoing = projectLastUpdated >= filterDate; 
       }
     }
     return (

@@ -4,6 +4,8 @@ import styles from "./AddDeviceModel.module.css";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { useDeviceIdentification } from "../useDeviceIdentificationView";
 import { device } from "../../../../../redux/projectManagementSlice";
+import { getAEProjects } from "../../../../../api/project";
+import useAxios from "../../../../../api/useAxios";
 
 interface AddDeviceModalProps {
   isOpen: boolean;
@@ -34,6 +36,16 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
 
   const [error, setError] = useState("");
   const [missingFields, setMissingFields] = useState<string[]>([]);
+  const [AEInternal, setAEInternal] = useState([]);
+  const axiosInstance = useAxios();
+  
+  useEffect(()=>{
+    const fetchAE = (async ()=>{
+      const response = await getAEProjects(axiosInstance,selectedProject?._id || "")
+      setAEInternal(response)
+    })
+    fetchAE()
+  },[])
 
   useEffect(() => {
     if (isOpen) {
@@ -76,6 +88,8 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     setMissingFields([]);
     onClose();
   };
+
+
 
   return (
     <div className={styles.modalOverlay}>
@@ -163,7 +177,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
               isMultiple={true}
               placeholder="Select an option"
               options={
-                selectedProject?.aeInternalAssessors?.map((stakeholder) => ({
+                AEInternal?.map((stakeholder: {name: string,email: string}) => ({
                   label: stakeholder.name,
                   value: stakeholder.email,
                 })) ?? []
