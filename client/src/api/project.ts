@@ -387,3 +387,37 @@ export const fetchProjectQuestionaire = async (
    return error;
   } 
 }
+
+export const getDeviceIdentification = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/${projectId}/devices`,
+      { withCredentials: true }
+     
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error adding device: ", error);
+    throw error;
+  }
+};
+
+export const getAEProjects = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/${projectId}/AE`,
+      { withCredentials: true }
+     
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error adding device: ", error);
+    throw error;
+  }
+};

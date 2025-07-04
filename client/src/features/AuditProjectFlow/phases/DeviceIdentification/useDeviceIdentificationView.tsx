@@ -7,15 +7,12 @@ import {
 } from "../../../../redux/deviceIdentificationSlice";
 import {
   device,
-  fetchProjectById,
-  PaginatedProjectResponse,
   scopingQSTRNR,
 } from "../../../../redux/projectManagementSlice";
 import { RootState, useAppDispatch } from "../../../../redux/store";
-import { addDevice, deviceLookUp } from "../../../../api/project";
+import { addDevice, deviceLookUp, getDeviceIdentification } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
 import { createAEStakeHolder, getQuestionnaires } from "../../../../api/qstnr";
-import { setSelectedProject } from "../../../../redux/projectViewSlice";
 import { showSnackbar } from "../../../../redux/phaseSlice";
 export interface DeviceOption {
   label: string;
@@ -33,7 +30,7 @@ export const useDeviceIdentification = () => {
     (state: RootState) => state.projectView.selectedProject
   );
 
-  const [devices, setDevices] = useState<device[]>(selectedProject?.device || []);
+  const [devices, setDevices] = useState<device[]>([]);
   const [filteredCategory, setFilteredCategory] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -50,8 +47,6 @@ export const useDeviceIdentification = () => {
     severity: 'success' as 'success' | 'error',
   });
 
-  const loginUser = useSelector((state: RootState) => state.login.user);
-
   const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
   const addNewDevice = async (device: device) => {
@@ -62,27 +57,13 @@ export const useDeviceIdentification = () => {
           axiosInstance,
           device
         );
-        const updatedProjects: PaginatedProjectResponse = await dispatch(
-          fetchProjectById({ axiosInstance, userId: loginUser?.id as string, role: loginUser?.roles as string[], page: currentPage, limit:5})
-        ).unwrap();
-       
-        const updatedProject = updatedProjects.projects.find(
-          (project) => project._id === selectedProject._id
-        )!;
-
-        if (updatedProject) {
-          const updatedSelectedProject = {
-            ...selectedProject,
-            device: updatedProject.device
-          };
-          dispatch(setSelectedProject(updatedSelectedProject));
+        console.log("response",response)
           dispatch(showSnackbar({ message: response.message, severity: "success" }));
-          setDevices(updatedProject.device || []);
-          setFilteredDevices(updatedProject.device || []);
+          setDevices(prev => [...prev, response.audit]);
+          setFilteredDevices(prev => [...prev,  response.audit]);
         }
-        return response;
       }
-    } catch (error) {
+    catch (error) {
       console.error("Error occurred while adding device", error);
     }
 
@@ -108,6 +89,18 @@ export const useDeviceIdentification = () => {
   }
   console.log("These are the devices and filtered category", filteredCategory, devices)
 }, [devices, filteredCategory]);
+
+useEffect(()=>{
+  const fetchDevices = async () => {
+    const response = await getDeviceIdentification(
+      axiosInstance,
+      selectedProject?._id || ""
+    );
+    setDevices(response);
+  };
+
+  fetchDevices();
+},[devices]);
 
   const handleCategoryChange = (value: string) => {
     setFilteredCategory(value);
