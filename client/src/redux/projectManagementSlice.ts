@@ -162,6 +162,7 @@ export const fetchProjects = createAsyncThunk<
     projectStage?: string;
     ongoingProjects?: string;
     qsa?: string;
+    search?: string;
   }
 >(
   "projectManagement/fetchProjects",
@@ -173,6 +174,7 @@ export const fetchProjects = createAsyncThunk<
     projectStage,
     ongoingProjects,
     qsa,
+    search
    }, { rejectWithValue }) => {
     try {
       const response = await getProjects(
@@ -182,7 +184,8 @@ export const fetchProjects = createAsyncThunk<
         projectStatus,
         projectStage,
         ongoingProjects,
-        qsa
+        qsa,
+        search
       );
       return response;
     } catch (error) {
@@ -204,10 +207,11 @@ export const fetchProjectById = createAsyncThunk<
     limit?: number;
     projectStatus?: string;
     ongoingProjects?: string;
+    search?:string;
   }
 >(
   "projectManagement/fetchProjectById",
-  async ({ axiosInstance, userId, role, page, limit, projectStatus, ongoingProjects }, { rejectWithValue }) => {
+  async ({ axiosInstance, userId, role, page, limit, projectStatus, ongoingProjects, search }, { rejectWithValue }) => {
     try {
       const response = await fetchProjectsOfLoginUser(
         axiosInstance,
@@ -217,6 +221,7 @@ export const fetchProjectById = createAsyncThunk<
         limit,
         projectStatus,
         ongoingProjects,
+        search
       );
       return response;
     } catch (error) {

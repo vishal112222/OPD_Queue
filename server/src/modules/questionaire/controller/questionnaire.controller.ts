@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuard
 import { QuestionnaireService } from "../services/questionnaire.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard, Permissions } from "src/core/guards/permissions.guards";
-import { QuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
+import { QuestionnaireDto, QuestionDto, ScopingQstnrDTO } from "../dto/questionnaire.dto";
 import { QstnrQueryOptions } from "../Query Interface/QstnrQuery.interface";
 import { EvaluateDto } from "../dto/EvaluateDto.dto";
 import { QuestionnaireResponseDto } from "../dto/questionnaireResponse.dto";
@@ -58,7 +58,7 @@ export class QuestionnaireController {
   @Permissions("Questionnaire")
   @Get('phase/scoping')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-    async getScopingQuestionnaires(): Promise<QuestionnaireDto[]> {
+    async getScopingQuestionnaires(): Promise<ScopingQstnrDTO[]> {
       return this.questionnaireService.getScopingQuestionnaires();
     }
 

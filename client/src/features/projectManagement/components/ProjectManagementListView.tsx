@@ -29,7 +29,7 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
     dispatch,
     axiosInstance,
     handleEditProjectFromTable,
-    handlePageChange
+    handlePageChange,
   } = useProjectManagementTable();
 
    const {
@@ -37,6 +37,7 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
     projectStage,
     ongoingProjects,
     qsa,
+    search
   } = useAppSelector((state: RootState) => state.projectManagement);
 
 
@@ -50,8 +51,9 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
       projectStage,
       ongoingProjects,
       qsa,
+      search
     }));
-  }, [dispatch, axiosInstance, currentPage, projectStatus, projectStage, ongoingProjects, qsa]);
+  }, [dispatch, axiosInstance, currentPage, projectStatus, projectStage, ongoingProjects, qsa, search]);
 
   const columns = [
     {

@@ -46,18 +46,19 @@ const PLListView: React.FC = () => {
     (state: RootState) => state.projectManagement.projects
   );
 
+  const { totalPages, totalCount, currentPage} = useSelector(selectPaginationState)
   const {
       projectStatus,
       ongoingProjects,
+      search
     } = useAppSelector((state: RootState) => state.projectManagement);
 
-  const { totalPages, totalCount, currentPage} = useSelector(selectPaginationState)
-  console.log("projects:", currentPage);
+
   useEffect(() => {
     dispatch(
-      fetchProjectById({ axiosInstance, userId: loginUser?.id as string,  role: loginUser?.roles as string[], page: currentPage as number, limit:5, ongoingProjects, projectStatus })
+      fetchProjectById({ axiosInstance, userId: loginUser?.id as string,  role: loginUser?.roles as string[], page: currentPage as number, limit:5, ongoingProjects, projectStatus, search })
     );
-  }, [dispatch, axiosInstance, currentPage, loginUser?.id, loginUser?.roles, ongoingProjects, projectStatus]);
+  }, [dispatch, axiosInstance, currentPage, loginUser?.id, loginUser?.roles, ongoingProjects, projectStatus, search]);
 
   const handlePageChange = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, totalPages));

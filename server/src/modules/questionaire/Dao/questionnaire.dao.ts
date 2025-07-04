@@ -4,7 +4,7 @@ import { Model, Types } from "mongoose";
 import { TenantDAO } from "src/core/dao/base-tenant.dao";
 import { Questionnaire, QuestionnaireDocument } from "../model/questionnaire.model";
 import { QuestionType } from "../model/Question.type";
-import { QuestionnaireDto, QuestionDto } from "../dto/questionnaire.dto";
+import { QuestionnaireDto, QuestionDto, ScopingQstnrDTO } from "../dto/questionnaire.dto";
 import { BranchingLogic } from "../model/branching-logic.interface";
 
 
@@ -15,6 +15,38 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
     @InjectModel(Questionnaire.name) protected readonly model: Model<QuestionnaireDocument>
   ) {
     super(model,QuestionnaireDto);
+  }
+
+  
+  // New method for getting scoping questionnaires
+  async findScopingQuestionnaires(tenantId?: string): Promise<ScopingQstnrDTO[]> {
+    const filter: any = { 
+      phase: 'Scoping', 
+      isDeleted: false 
+    };
+    
+    // Add tenant filter if this is a tenant entity
+    if (this.isTenantEntity() && tenantId) {
+      filter.tenantId = tenantId;
+    }
+
+    const questionnaires = await this.model.find(filter).lean().exec();
+    return questionnaires.map(q => this.modelToScopingDTO(q));
+  }
+
+  // Helper method to convert model to ScopingQstnrDTO
+  private modelToScopingDTO(model: Questionnaire): ScopingQstnrDTO {
+    return {
+      id: model._id?.toString(),
+      title: model.title,
+      isDeleted: model.isDeleted,
+      status: model.status,
+      isPublished: model.isPublished,
+      createdBy: model.createdBy,
+      updatedBy: model.updatedBy,
+      createDtTime: model.createDtTime,
+      updateDtTime: model.updateDtTime
+    };
   }
 
   protected modelToDTO(model: Questionnaire | null): QuestionnaireDto | null {
