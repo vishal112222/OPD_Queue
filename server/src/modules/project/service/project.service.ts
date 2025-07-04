@@ -858,6 +858,11 @@ async getProjectQuestionaire(projectId:string)
   return  projects.scopingQSTRNRData ?? []
 }
 
+async getProjectDevices(projectId:string){
+  const projects = await this.projectDao.findById(projectId);
+  return  projects.device ?? []
+}
+
 async getDeviceProjects(projectId:string){
   const projects = await this.projectDao.findById(projectId);
   return  projects.device ?? []

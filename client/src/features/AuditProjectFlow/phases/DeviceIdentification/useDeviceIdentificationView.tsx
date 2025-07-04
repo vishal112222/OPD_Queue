@@ -10,7 +10,7 @@ import {
   scopingQSTRNR,
 } from "../../../../redux/projectManagementSlice";
 import { RootState, useAppDispatch } from "../../../../redux/store";
-import { addDevice, deviceLookUp, getDeviceIdentification } from "../../../../api/project";
+import { addDevice, deviceLookUp, fetchProjectDevices, getDeviceIdentification } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
 import { createAEStakeHolder, getQuestionnaires } from "../../../../api/qstnr";
 import { showSnackbar } from "../../../../redux/phaseSlice";
