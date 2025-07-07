@@ -110,7 +110,7 @@ useEffect(()=>{
   };
 
   fetchDevices();
-},[devices]);
+},[]);
 
   const handleCategoryChange = (value: string) => {
     setFilteredCategory(value);

@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "./store";
 import { Control } from "../features/AuditProjectFlow/phases/Assessment/useAssessmentView";
 import { RocControlFindingDTO } from "../api/rocData";
+import { AssessmentQuestion } from "../features/AuditProjectFlow/phases/Assessment/useExpandPanel";
 
 interface Comment {
   Date: string;
@@ -35,11 +36,13 @@ interface AssessmentState {
   sidebarOpen: boolean;
   drawerOpen: boolean;
   phaseType: string;
-  expandablePanelHeight: number;
+  expandablePanelHeight: string;
   isExpandablePanelExpanded: boolean;
   selectedExpandableButton: string;
   assessmentId:string;
-  ControlFinding: RocControlFindingDTO
+  ControlFinding: RocControlFindingDTO;
+  ControlQuestions: AssessmentQuestion[];
+  selectedDeviceKey: string;
 }
 
 const initialState: AssessmentState = {
@@ -58,7 +61,7 @@ const initialState: AssessmentState = {
   sidebarOpen: true,
   drawerOpen: false,
   phaseType: "Router",
-  expandablePanelHeight: 250,
+  expandablePanelHeight: "100%",
   isExpandablePanelExpanded: false,
   selectedExpandableButton: "Details",
   assessmentId: "",
@@ -79,7 +82,9 @@ const initialState: AssessmentState = {
       mode: "Remote",
       compensation: ""
     }
-  }
+  },
+  ControlQuestions:[],
+  selectedDeviceKey: ""
 };
 
 const assessmentSlice = createSlice({
@@ -140,7 +145,7 @@ const assessmentSlice = createSlice({
     },
     toggleExpandablePanel: (state) => {
       state.isExpandablePanelExpanded = !state.isExpandablePanelExpanded;
-      state.expandablePanelHeight = state.isExpandablePanelExpanded ? (window.innerHeight * 3) / 4 : 250;
+      state.expandablePanelHeight = state.isExpandablePanelExpanded ? "75%" : "100%";
     },
     setSelectedExpandableButton: (state, action: PayloadAction<string>) => {
       state.selectedExpandableButton = action.payload;
@@ -150,6 +155,12 @@ const assessmentSlice = createSlice({
     },
     setSelectedControlFinding: (state, action: PayloadAction<RocControlFindingDTO>) => {
       state.ControlFinding = action.payload;
+    },
+    setSelectedControlQuestions: (state, action: PayloadAction<AssessmentQuestion[]>) => {
+      state.ControlQuestions = action.payload;
+    },
+    setSelectedDeviceKey: (state, action: PayloadAction<string>) => {
+      state.selectedDeviceKey = action.payload;
     }
   },
 });
@@ -173,8 +184,11 @@ export const {
   toggleExpandablePanel,
   setSelectedExpandableButton,
   setSelectedAssesmentId,
-  setSelectedControlFinding
+  setSelectedControlFinding,
+  setSelectedControlQuestions,
+  setSelectedDeviceKey
 } = assessmentSlice.actions;
+
 
 export const selectSortBy = (state: RootState) => state.assessment.sortBy;
 export const selectRequirementData = (state: RootState) => state.assessment.requirementData;
@@ -189,6 +203,8 @@ export const selectDrawerOpen = (state: RootState) => state.assessment.drawerOpe
 export const selectPhaseType = (state: RootState) => state.assessment.phaseType;
 export const selectAssessmentId = (state: RootState) => state.assessment.assessmentId;
 export const selectControlFinding = (state: RootState) => state.assessment.ControlFinding;
+export const SelectedControlQuestions = (state: RootState) => state.assessment.ControlQuestions;
+export const selectedDeviceKey = (state: RootState) => state.assessment.selectedDeviceKey;
 export const selectExpandablePanelState = (state: RootState) => ({
   height: state.assessment.expandablePanelHeight,
   isExpanded: state.assessment.isExpandablePanelExpanded,

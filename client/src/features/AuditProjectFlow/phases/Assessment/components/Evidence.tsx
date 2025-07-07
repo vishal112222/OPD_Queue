@@ -43,46 +43,36 @@ const Evidence: React.FC = () => {
   };
 
   const renderDocumentContent = () => {
-    const filePath = `/public/${selectedDocument.fileName}`;
-
-    if (selectedDocument.type === "pdf") {
-      return (
+    const filePath = `/${selectedDocument.fileName}`;
+  
+    return (
+      <Box
+        sx={{
+          width: "20%",
+          height: "20%",
+          borderRadius: "8px",
+          overflow: "hidden",
+          backgroundColor: "#fff",
+          border: "1px solid #ddd",
+          boxShadow: "0 4px 10px rgba(0,0,0,0.15)",
+        }}
+      >
         <iframe
           src={filePath}
+          title={selectedDocument.title}
           width="100%"
           height="100%"
-          title={selectedDocument.title}
+          style={{
+            border: "none",
+            borderRadius: "0", // optional if your iframe has its own border
+          }}
         />
-      );
-    } else if (selectedDocument.type === "word") {
-      return (
-        <iframe
-          // src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
-          //   filePath
-          // )}`}
-          src={`https://docs.google.com/document/d/${encodeURIComponent(
-            filePath
-          )}/preview`}
-          width="100%"
-          height="100%"
-          title={selectedDocument.title}
-        />
-      );
-    } else if (selectedDocument.type === "image") {
-      return (
-        <img
-          src={filePath}
-          alt={selectedDocument.title}
-          width="100%"
-          height="auto"
-        />
-      );
-    }
-    return null;
+      </Box>
+    );
   };
 
   return (
-    <div style={{ display: "flex", height: "100vh" }}>
+    <div style={{ display: "flex" }}>
       <Box sx={{ minWidth: "200px", paddingY: "10px", overflowY: "auto" }}>
         <Typography>Documents</Typography>
         <form>
@@ -116,9 +106,6 @@ const Evidence: React.FC = () => {
         
       </Box>
       <div style={{ flexGrow: 1, padding: "10px" }}>
-        <Typography sx={{ textAlign: "center", marginBottom: "1%" }}>
-          {selectedDocument.title}
-        </Typography>
         {renderDocumentContent()}
       </div>
     </div>

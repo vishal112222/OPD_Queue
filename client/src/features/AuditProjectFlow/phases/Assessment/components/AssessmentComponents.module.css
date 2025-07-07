@@ -25,39 +25,36 @@
   bottom: 0;
   z-index: 10;
   transition: height 0.3s ease;
-  overflow: hidden;
 }
 
 .panelHeader {
-  background: #f4f4f4;
-  padding: 10px;
+  background: #858585;
+  padding: 5px;
   height: 50px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  box-shadow: inset 0 -2px 0 0 #e6e6e6;
-  min-width: 100%;
 }
 .panelHeader button {
   margin-right: 10px;
   padding: 5px 10px;
   border: none;
   background-color: none;
-  color: #4c4c4c;
+  color: white;
   cursor: pointer;
   text-transform: none;
   transition: background-color 0.2s ease;
 }
 
 .panelHeader button.active {
-  border-bottom: 2px solid #2d9bf0;
+  border: 2px solid #424446;
+  background-color: black;
+  border-radius: 10px;
 }
 
-.panelHeader button:hover {
-  border-bottom: 2px solid #2d9bf0;
-}
+
 
 .expandIcon {
+
   font-size: 1.2rem;
   cursor: pointer;
   color: #2d9bf0;
@@ -70,7 +67,6 @@
 
 .panelContent {
   padding: 10px;
-  overflow-y: auto;
 }
 .heading {
   font-size: 16px;
@@ -83,7 +79,7 @@
 
 .drawerContainer {
   width: 100%;
-  margin-top: 40px;
+  margin-top: 20px;
   padding: 20px 20px 80px 20px;
   background-color: #FBFBFB;
   color: #fff;
@@ -105,8 +101,8 @@
   letter-spacing: 0% !important;
   background-color: #E6F5FF;
   color: #008BE8;
-  padding: 8px;
   text-align: center;
+  padding: 4px 8px;
   border-radius: 25%;
 }
 
@@ -212,13 +208,67 @@
 /*end  */
 
 /* Requirement.module.css start */
-
+/* Resizable code */
 .reqContainer {
+  display: flex;
   flex-direction: column;
-  overflow: "hidden";
+  overflow: hidden;
+  height: 100vh; /* or 100% if parent supports it */
   border-radius: 15px 15px 0px 0px;
+}
+
+.reqControlDataContainer {
+  height: 100%;
+  width: 100%;
   display: flex;
 }
+
+.reqResizeableLayout {
+  display: flex; /* horizontal layout */
+  flex-direction: row;
+  height: 100%;
+  width: 100%;
+  padding: 1rem;
+  gap: 1rem;
+}
+
+.leftBar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 86%; /* adjust as needed */
+  overflow: hidden;
+}
+
+.contentTopSection {
+  overflow: auto;
+}
+
+.expandablePanelContainer {
+  overflow: auto;
+}
+
+.dragBar {
+  height: 6px;
+  background: #ccc;
+  cursor: row-resize;
+}
+
+
+.rightDrawer1 {
+  width: 26%; /* adjust as needed */
+  height: 100%;
+  overflow: hidden; 
+  background-color: #f4f4f4;
+}
+
+.rightDrawer {
+  display: flex;
+  flex-direction: column;
+  height: 75vh;
+}
+
+/* Resizable code */
 
 .reqHeader {
   display: flex;
@@ -243,11 +293,7 @@
   height: 60vh;
 }
 
-.reqResizeableLayout {
-  padding: 1rem;
-  display: flex;
-  gap: 1%;
-}
+
 
 .reqBodyHeader {
   display: flex;
@@ -275,18 +321,8 @@
   justify-content: start;
 }
 
-.expandablePanelContainer {
-  flex: 0 1 250px;
-  background-color: #fff;
-  position: relative;
-  bottom: 0;
-  min-width: 250px;
-}
 
-.reqControlDataContainer {
-  width: 100%;
-  overflow-y: scroll;
-}
+
 
 .assessmentDeviceContainer {
   display: flex;
@@ -315,16 +351,13 @@
 .controlDataContainer {
   overflow-y: scroll;
   border-radius: 15px 15px 0px 0px;
-  height: 60vh;
+  height: 80vh;
 }
 
 .controlHeaderContainer {
   display: flex;
-  justify-content: space-between;
   border-radius: 15px;
   z-index: 999;
-  height: 60px;
-  position: relative;
 }
 
 .reqButton {
@@ -376,34 +409,13 @@
   margin-bottom: 4px;
 }
 
-.rightDrawer {
-  display: flex;
-  flex-direction: column;
-  height: 75vh;
-  overflow: hidden; 
-  background-color: #f4f4f4;
-  width: 25%;
-}
+
 
 .arrowLeftIcon {
   cursor: pointer;
 }
 
 /* StakeholderAssessment.module.css */
-
-.stakeholderAssessmentContainer {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 15px 15px 0px 0px;
-}
-
-.stakeholderHeader {
-  display: flex;
-  z-index: 1000;
-  height: 60px;
-  width: 100%;
-}
 
 .stakeholderButton {
   height: 30px;
@@ -427,13 +439,6 @@
 .unselected {
   color: rgb(219, 31, 66);
   background-color: rgba(178, 18, 48, 0.2);
-}
-
-.stakeholderSidebarContainer {
-  display: flex;
-  flex-grow: 1;
-  overflow: hidden;
-  margin-top: -12px;
 }
 
 .stakeholderSidebar {
@@ -504,42 +509,6 @@
 /* Collapse content padding */
 .stakeholderSidebar .MuiCollapse-root .MuiList-root {
   padding-left: 16px;
-}
-
-.stakeholderBody {
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  flex-grow: 1;
-  margin-left: 10px;
-  transition: margin-left 0.3s ease-in-out;
-  overflow-y: scroll;
-  height: 60vh;
-}
-
-.stakeholderResizeableLayout {
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.stakeholderBodyHeader{
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap:16px;
-  margin-bottom:4px;
-}
-
-.stakeholderRightSidebar {
-  background-color: #f1f1f1;
-  width: 5%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: start;
 }
 
 /* Assessment Table */
@@ -669,9 +638,32 @@
   z-index: 1000;
 }
 
-.leftBar {
-width:83%;
-display:flex;
-flex-direction: column;
-gap:10px;
+.addDeviceButton {
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: red;
+  cursor: pointer;
 }
+
+.modalBox {
+  background-color: white;
+  padding: 24px;
+  width: 500px;
+  border-radius: 10px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.modalTextarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  border-bottom: 1px solid #ccc;
+  font-size: 14px;
+  resize: none;
+  padding: 8px 0;
+}
+

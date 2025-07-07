@@ -1,5 +1,5 @@
 .container{
-    margin-top: 1rem;
+    /*margin-top: 1rem; */
     display: flex;
     align-items:start;
     justify-content: space-between;
@@ -61,7 +61,7 @@
   /* ----------------------------------Phaseview styles------------------------- */
 
   .phaseView {
-    margin-top: 20px;
+   /* margin-top: 20px; */
     /* padding: 15px; */
     /* border: 1px solid #ddd;
     border-radius: 5px; */

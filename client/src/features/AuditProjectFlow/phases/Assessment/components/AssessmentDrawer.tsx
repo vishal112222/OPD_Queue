@@ -100,28 +100,35 @@ const AssessmentDrawer = () => {
   
   return (
     <div className={style.rightDrawer}>
-        <Box display="flex" justifyContent="flex-end">
-          <PrimaryButton
-            children={"Save"}
-            onClick={handleSubmit}
-          />
-        </Box>
       <Box className={styles.drawerContainer}>
-        <Typography variant="body1" sx={{ color: "black" }}>
-          Control assessment findings
+
+
+      <Box display="flex" justifyContent="space-between" alignItems="center">
+      {/* Left: Text + tooltip inline */}
+      <Typography sx={{ color: "black", fontSize: "12px", display: "flex", alignItems: "center", gap: 0.5, m: 0 }}>
+        <span>
+        Control assessment findings
         <Tooltip title="These are findings observed during control assessments.">
-          <IconButton size="small" sx={{ p: 0.5 }}>
-            <InfoOutlinedIcon fontSize="small" />
+          <IconButton size="small" sx={{ p: 0.4 }}>
+            <InfoOutlinedIcon fontSize="inherit" />
           </IconButton>
         </Tooltip>
-        </Typography>
+        </span>
+      </Typography>
+
+      {/* Right: Save button */}
+      <PrimaryButton onClick={handleSubmit}>
+        Save
+      </PrimaryButton>
+    </Box>
+
+
+
         <CustomRadioGroup
           options={options}
           value={controlFinding}
           onChange={(val) => setControlFinding(val)}
         />
-
-
         <Divider className={styles.dashedDivider} sx={{ my: 2 }} />
 
         {/* Panel 1: Detailed Finding */}

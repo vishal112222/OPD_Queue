@@ -9,9 +9,9 @@
   transition: margin-left 0.3s ease; 
 }
   .mainArea {
-    max-height: 90vh;
+    height: 100vh;
     flex: 1; 
-    overflow-y: hidden; 
+    
     padding-inline: 1rem;
     padding-top: 1rem;
 }
