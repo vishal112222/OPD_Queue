@@ -101,21 +101,29 @@ const AssessmentDrawer = () => {
   return (
     <div className={style.rightDrawer}>
       <Box className={styles.drawerContainer}>
-        <Typography variant="body1" sx={{ color: "black" }}>
-          Control assessment findings
+
+
+      <Box display="flex" justifyContent="space-between" alignItems="center">
+      {/* Left: Text + tooltip inline */}
+      <Typography sx={{ color: "black", fontSize: "12px", display: "flex", alignItems: "center", gap: 0.5, m: 0 }}>
+        <span>
+        Control assessment findings
         <Tooltip title="These are findings observed during control assessments.">
-          <IconButton size="small" >
-            <InfoOutlinedIcon fontSize="small" />
+          <IconButton size="small" sx={{ p: 0.4 }}>
+            <InfoOutlinedIcon fontSize="inherit" />
           </IconButton>
-          
         </Tooltip>
-        <Box display="flex" justifyContent="flex-end">
-          <PrimaryButton
-            children={"Save"}
-            onClick={handleSubmit}
-          />
-        </Box>
-        </Typography>
+        </span>
+      </Typography>
+
+      {/* Right: Save button */}
+      <PrimaryButton onClick={handleSubmit}>
+        Save
+      </PrimaryButton>
+    </Box>
+
+
+
         <CustomRadioGroup
           options={options}
           value={controlFinding}
