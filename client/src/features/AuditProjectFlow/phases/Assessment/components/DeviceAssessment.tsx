@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   List,
   ListItem,
@@ -11,6 +12,7 @@ import {
   FormControl,
   MenuItem,
   Tooltip,
+  IconButton,
 } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ExpandablePanel from "./ExpandablePanel";
@@ -18,6 +20,9 @@ import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
 import AssessmentTable from "./AssessmentTable";
+import { DataControl } from "../../../../../common/config/controlData";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import { useState } from "react";
 
 const DeviceAssessment = () => {
   const {
@@ -34,6 +39,32 @@ const DeviceAssessment = () => {
     fetchDeviceSideBar,
     deviceSideBar
   } = useAssessment();
+
+  // Resizable Code
+    const [topHeight, setTopHeight] = useState(60); // default percentage height
+  let startY = 0;
+  let startHeight = 0;
+  
+  const handleMouseDown = (e: any) => {
+    startY = e.clientY;
+    startHeight = topHeight;
+  
+    const handleMouseMove = (e: any) => {
+      const deltaY = e.clientY - startY;
+      const newHeight = startHeight + (deltaY / window.innerHeight) * 100;
+      if (newHeight > 20 && newHeight < 80) {
+        setTopHeight(newHeight);
+      }
+    };
+  
+    const handleMouseUp = () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
+  
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+  };
 
 
   const handleChange =
@@ -137,57 +168,47 @@ const DeviceAssessment = () => {
             </div>
         ))}
         </div>
+      
         <div  className={`${styles.reqControlDataContainer}`}>
           <div className={styles.reqResizeableLayout}>
             <div className={styles.leftBar}>
-                <Box className={styles.reqBodyTopSection}>
-                  <Box>
-                    {selectedControl ? (
-                      <pre
-                        style={{
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          gap: "12px",
-                        }}
-                      >
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            bgcolor: "#E6F5FF",
-                            color: "#008BE8",
-                            p: 1,
-                            textAlign: "center",
-                            borderRadius: "25%",
-                          }}
-                        >
-                          {selectedControl.title}
-                        </Typography>
-                        <Typography variant="body2"  sx={{
-                          wordBreak: "break-word",
-                          whiteSpace: "normal",
-                        }}>
-                        Ensure that firewall and router configuration standards
-                        are established and applied for devices with the
-                        Cardholder Data Environment
+              <div className={styles.contentTopSection}>
+                  {selectedControl && (
+                    <pre style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                      <Typography className={styles.customTypographyButton}>
+                        {selectedControl.title.replace(/Control-/g, "")}
                       </Typography>
-                      </pre>
-                    ) : (
-                      <Typography variant="body2">
-                        Select a control to view its details.
+                      <Typography className={styles.customTypography}>
+                        {DataControl[selectedControl.title]
+                          ?.replace(/\n/g, " ")
+                          .slice(0, 120)
+                          .concat(DataControl[selectedControl.title].length > 124 ? "..." : "")}
                       </Typography>
-                    )}
-                  </Box>     
-                </Box>
-                {aeIntial && (
+                      <Tooltip title={DataControl[selectedControl.title]} placement="top">
+                        <IconButton size="small">
+                          <InfoOutlinedIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </pre>
+                  )}
+                  {aeIntial && (
                   <AssessmentTable data={Array.isArray(aeIntial) ? aeIntial : [aeIntial]} />
                 )}
               
-              <Box className={styles.expandablePanelContainer}>
+              </div>
+              <div
+                className={styles.dragBar}
+                onMouseDown={handleMouseDown}
+              />
+
+              <Box className={styles.expandablePanelContainer} style={{ height: `${100 - topHeight}%` }}>
                 <ExpandablePanel />
               </Box>
+          </div>
+
+          <div className={styles.rightDrawer1}>
+              <AssessmentDrawer />
             </div>
-            <AssessmentDrawer />
           </div>
         </div>
       </div>

@@ -1,26 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect } from "react";
-import { Typography, Input, Box, Button, List, ListItem } from "@mui/material";
+import { Typography, Box, Button, List, ListItem } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
-import { useDispatch } from "react-redux";
-import styles from "../../../styles/PV360.module.css";
+import { useDispatch, useSelector } from "react-redux";
+
 import {
   setNewComment,
   setSelectedRow,
   addComment,
+  selectedDeviceKey,
+  setSelectedDeviceKey,
 } from "../../../../../redux/assessmentSlice";
 import { SidebarItem } from "../useAssessmentView";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
-import {  
-  FormControl,
-  Select,
-  MenuItem,
-} from "@mui/material";
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CheckToggle from "../../../../../common/component/CheckToggle";
 import IconLabel from "../../../../../common/component/IconLable";
 import useAssessmentTable from "../useAssessmentTable";
+import { RadioButtons} from "./renderRadioButton";
+import useExpandPanel from "../useExpandPanel";
 
 const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
 
@@ -32,7 +31,9 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     selectedRow
   } = useAssessmentTable();
   const dispatch = useDispatch();
-  
+
+  const { handleButtonSelect } = useExpandPanel();
+  const deviceRefKey = useSelector(selectedDeviceKey);
   useEffect(() => {
     if (data.length > 0) {
       dispatch(
@@ -60,37 +61,6 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     isFirstInGroup: true,
     groupId: `group-${index}`,
   }));
-
- const renderRadioButtons = () => {
-    const options = ["In Place", "Not in Place", "Not tested", "Not Applicable"];
-    let selectedOption = options[0];
-
-    return (
-      <Box className={style.radioButtonsContainer}>
-        <FormControl variant="outlined" sx={{ minWidth: 100 }}>
-            <Select
-               value={selectedOption}
-               onChange={(e) => selectedOption = e.target.value}
-              labelId="sort-select-label"
-              id="sort-select"
-              className={styles.customSelect}
-              >
-              {options.map((data, index) => (
-                <MenuItem key={index} value={data}>
-                  <Typography>{data}</Typography>
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        <Box className={style.reasonInputContainer} onClick={(e) => e.stopPropagation()}>
-          <Input
-            placeholder="Write reason for your finding here..."
-            className={style.reasonInput}
-          />
-        </Box>
-      </Box>
-    );
-  };
 
   const columns = [
     {
@@ -137,34 +107,42 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
       header: "Device Reference",
       render: (_: any, row: any) => (
         <Box display="flex" flexDirection="column" width="100%">
-          { row.deviceName?.map((name: string, index: number) => (
-            <Box key={name}>
-              <Box
-                display="flex"
-                alignItems="center"
-                paddingY={1.5}
-                paddingX={0.5}
-                width="100%"
-              >
-               <CheckToggle
-                  label={name}
-                  onToggle={(val) => console.log("Toggled:", name, val)}
-                  className={style.questionnaireTitle}
-                />
-              </Box>
-              {index !== row.deviceName.length - 1 && (
+          {row.deviceName?.map((name: string, index: number) => {
+            const deviceKey = `${row.id || row._id || row.rowIndex}_${name}`;
+      
+            return (
+              <Box key={name}>
                 <Box
-                  sx={{
-                    height: '1px',
-                    backgroundColor: '#f0f0f0',
-                    width: '100%',
-                  }}
-                />
-              )}
-            </Box>
-          ))}
+                  display="flex"
+                  alignItems="center"
+                  paddingY={1.5}
+                  paddingX={0.5}
+                  width="100%"
+                >
+                  <CheckToggle
+                    label={name}
+                    checked={deviceRefKey === deviceKey}
+                    onToggle={(val) => {
+                      dispatch(setSelectedDeviceKey(val ? deviceKey : ""));
+                    }}
+                    className={style.questionnaireTitle}
+                  />
+                </Box>
+                {index !== row.deviceName.length - 1 && (
+                  <Box
+                    sx={{
+                      height: '1px',
+                      backgroundColor: '#f0f0f0',
+                      width: '100%',
+                    }}
+                  />
+                )}
+              </Box>
+            );
+          })}
         </Box>
       )
+      
     },
     {
       key: "clientResponse",
@@ -178,7 +156,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
                   {
                     icon: <VisibilityIcon fontSize="small" />,
                     label: 'See client response',
-                    onClick: () => console.log('View clicked', row),
+                    onClick: () => handleButtonSelect("All assessment Questions"),
                   },
                   {
                     icon: <AutoAwesomeIcon fontSize="small" />,
@@ -209,7 +187,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
       <Box display="flex" flexDirection="column" width="100%">
       { row.deviceName?.map((name: string, index: number) => (
         <Box key={name}>
-          {renderRadioButtons()} 
+          {RadioButtons()} 
           {index !== row.deviceName.length - 1 && (
             <Box
               sx={{

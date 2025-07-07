@@ -1,14 +1,63 @@
 import style from "./AssessmentComponents.module.css";
-import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import { Box, Button, Typography } from "@mui/material";
 import Evidence from "./Evidence";
 import useExpandPanel from "../useExpandPanel";
+import { useSelector } from "react-redux";
+import { SelectedControlQuestions, selectedDeviceKey, selectSelectedControl } from "../../../../../redux/assessmentSlice";
+import QuestionNavigator from "./QuestionNavigator";
+import EnhancedTable from "../../../../../common/ui/EnhancedTable";
+import { gapEvidenceColumns } from "./EvidenceColumns";
+import { useState } from "react";
+import GapDescriptionModal from "./gapModel";
 
 const ExpandablePanel = () => {
+  const { selectedButton,isExpanded,handleButtonSelect } = useExpandPanel();
+  const assessmentQuestions = useSelector(SelectedControlQuestions);
+  const [gapRows, setGapRows] = useState<{ id: number; controlNumber: string; gapDescription: string; evidence: string; }[]>([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [currentRowId, setCurrentRowId] = useState<number | null>(null);
+  const [gapText, setGapText] = useState("");
+  const selectedControl = useSelector(selectSelectedControl);
+  const deviceRefKey = useSelector(selectedDeviceKey);
+
+  const handleAddDescription = (rowId: number) => {
+    
+    const selectedRow = gapRows.find(row => row.id === rowId);
+    setGapText(selectedRow?.gapDescription || "");
+    setCurrentRowId(rowId);
+    setModalOpen(true);
+  };
   
+  const handleModalSave = () => {
+    setGapRows(prev =>
+      prev.map(row =>
+        row.id === currentRowId ? { ...row, gapDescription: gapText } : row
+      )
+    );
+    setModalOpen(false);
+    setCurrentRowId(null);
+    setGapText("");
+  };
 
-  const { assessmentQuestions,selectedButton,isExpanded,height,handleButtonSelect,toggleHeight } = useExpandPanel();
+  const handleAddGap = () => {
+    if(deviceRefKey!="")
+    {
+      const newGap = {
+        id: Date.now(),
+        controlNumber: selectedControl?.title || "",
+        gapDescription: "",
+        evidence: "Attached evidence",
+      };
+      setGapRows((prev) => [...prev, newGap]);
+    }
+    
+  };
 
+  const handleDeleteGap = (id: number) => {
+    setGapRows((prev) => prev.filter((gap) => gap.id !== id));
+  };
+
+  
   const renderContent = () => {
     switch (selectedButton) {
       case "Evidence":
@@ -27,20 +76,8 @@ const ExpandablePanel = () => {
       case "All assessment Questions":
         return (
           <Box>
-          <Typography variant="h6" className={style.heading}>
-            All Assessment Questions
-          </Typography>
           {assessmentQuestions?.length > 0 ? (
-            assessmentQuestions.map((question, index) => (
-              <Box key={index} sx={{ mt: 2, p: 2, border: "1px solid #ccc", borderRadius: "8px" }}>
-                <Typography variant="subtitle1" fontWeight="bold">
-                  Q{index + 1}. {question.qstnDesc}
-                </Typography>
-                <Typography variant="body2" sx={{ mt: 1 }}>
-                  <strong>Answer:</strong> {question.response || "No response provided."}
-                </Typography>
-              </Box>
-            ))
+            <QuestionNavigator assessmentQuestions={assessmentQuestions}/>
           ) : (
             <Typography variant="body2" sx={{ mt: 2 }}>
               No questions available.
@@ -49,14 +86,28 @@ const ExpandablePanel = () => {
         </Box>
         );
         case "Identified gaps":
+          
         return (
           <Box>
-            <Typography variant="h6" className={style.heading}>
-            Identified Comments
-            </Typography>
-            <Typography variant="body2" className={style.subText}>
-            Identified by QSA will be displayed here.
-            </Typography>
+            <GapDescriptionModal
+            open={modalOpen}
+            description={gapText}
+            onChange={setGapText}
+            onClose={() => setModalOpen(false)}
+            onSave={handleModalSave}
+          />
+            <EnhancedTable
+              columns={gapEvidenceColumns(handleDeleteGap, handleAddDescription)}
+              data={gapRows}
+              onRowClick={(row) => console.log("hellow",row)}
+              idField="id"
+            />
+            <button
+            className={style.addDeviceButton}
+            onClick={handleAddGap}
+          >
+            + Add gap
+          </button>
           </Box>
         );
       default:
@@ -65,8 +116,7 @@ const ExpandablePanel = () => {
   };
 
   return (
-    <div className={isExpanded ? style.expandablePanel : style.collapsedPanel} 
-    style={{ height: `${height}px` }}
+    <div className={isExpanded ? style.expandablePanel : style.collapsedPanel}
     >
       <div className={style.panelHeader}>
         <Button
@@ -95,11 +145,11 @@ const ExpandablePanel = () => {
         >
           All assessment Questions
         </Button>
-        <OpenInFullIcon
+        {/* <OpenInFullIcon
           className={style.expandIcon}
           onClick={toggleHeight}
           titleAccess={isExpanded ? "Collapse Panel" : "Expand Panel"}
-        />
+        /> */}
       </div>
       <div className={style.panelContent}>{renderContent()}</div>
     </div>

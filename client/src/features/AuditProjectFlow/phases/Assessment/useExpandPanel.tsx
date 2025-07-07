@@ -1,12 +1,12 @@
 import { useDispatch, useSelector } from "react-redux";
-import { selectExpandablePanelState, selectSelectedControl, setSelectedExpandableButton, toggleExpandablePanel } from "../../../../redux/assessmentSlice";
+import { selectExpandablePanelState, selectSelectedControl, setSelectedControlQuestions, setSelectedExpandableButton, toggleExpandablePanel } from "../../../../redux/assessmentSlice";
 import { fetchControlQuestions } from "../../../../api/rocData";
 import useAxios from "../../../../api/useAxios";
 import { RootState } from "../../../../redux/store";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 
-interface AssessmentQuestion {
+export interface AssessmentQuestion {
   projectId: string;
   controlNo: string;
   deviceRef: string;
@@ -23,7 +23,7 @@ const useExpandPanel = () => {
     const { height, isExpanded, selectedButton } = useSelector(
       selectExpandablePanelState
     );
-    const [assessmentQuestions,setAssessmentQuestions] = useState<AssessmentQuestion[]>([]);
+
     const selectedControl = useSelector(selectSelectedControl);
     const selectedProject = useSelector(  
         (state: RootState) => state.projectView.selectedProject
@@ -32,29 +32,34 @@ const useExpandPanel = () => {
       dispatch(toggleExpandablePanel());
     };
   
-    const handleButtonSelect = (buttonName: string) => {
-      fetchControlFindingQuestions()
+    const handleButtonSelect = async (buttonName: string) => {
+      await fetchControlFindingQuestions()
       dispatch(setSelectedExpandableButton(buttonName));
     };
 
     const fetchControlFindingQuestions = async () => {
+      if(selectedProject?._id && selectedControl?.title){
         try {
-        const response = await fetchControlQuestions(
-            axiosInstance,
-            selectedControl?.title || "",
-            selectedProject?._id || "",
-        );
-        const res = response.data;
-        if (res) {
-            setAssessmentQuestions(res)
-        }
-        } catch (err) {
-        console.error( err);
-        }
+          const response = await fetchControlQuestions(
+              axiosInstance,
+              selectedControl?.title || "",
+              selectedProject?._id || "",
+          );
+          
+          const res = response.data;
+          if (res) {
+              dispatch(setSelectedControlQuestions(res))
+          }
+          } catch (err) {
+          console.error( err);
+          }
+      }
+        
     };
 
     useEffect(()=>{
-        setAssessmentQuestions([])
+      dispatch(setSelectedControlQuestions([]))
+      handleButtonSelect("")
     },[selectedControl])
 
     
@@ -63,8 +68,7 @@ const useExpandPanel = () => {
         isExpanded,
         selectedButton,
         toggleHeight,
-        handleButtonSelect,
-        assessmentQuestions
+        handleButtonSelect
     }
 }
 
