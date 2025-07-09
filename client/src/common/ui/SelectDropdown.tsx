@@ -21,15 +21,18 @@ const CustomSelect = styled(Select)({
     paddingRight: '32px !important',
     fontSize: '14px',
     fontWeight: 500,
-    display: 'flex !important',
-    alignItems: 'center',
-    gap: '4px',
+    display: 'block', // <-- was flex
+    whiteSpace: 'normal', // <-- allow wrapping
+    overflow: 'visible', // <-- fix ellipsis
+    wordBreak: 'break-word', // <-- wrap long strings
+    minHeight: 'auto',
   },
   '& .MuiSelect-icon': {
     right: '12px',
     color: '#666',
   },
 });
+
 
 // Custom styled MenuItem component
 const CustomMenuItem = styled(MenuItem)({

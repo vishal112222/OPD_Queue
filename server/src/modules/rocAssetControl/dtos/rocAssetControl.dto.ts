@@ -3,19 +3,19 @@ import {
   IsNotEmpty,
   IsOptional,
   IsArray,
-  ValidateNested,
 } from 'class-validator';
 import { BaseDTO } from 'src/core/dto/base-dto';
-import { Type } from 'class-transformer';
 
 export class IdentifiedGapDTO {
   @IsString()
-  @IsNotEmpty()
   gapDesc: string;
 
   @IsString()
-  @IsNotEmpty()
   status: string;
+
+  @IsArray()
+  evidences: string[];
+
 }
 
 export class RocAssetControlDTO extends BaseDTO {
@@ -68,8 +68,6 @@ export class RocAssetControlDTO extends BaseDTO {
   AIResponseSummary: string;
 
   @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => IdentifiedGapDTO)
   @IsOptional()
   identifiedGaps?: IdentifiedGapDTO[];
 

@@ -84,4 +84,22 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.getAEDataSubControlData(projectId,AEInternalAssesor,subReq,controlNo);
   }
 
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Post("devicereffinding/:deviceRef/:controlNo")
+  async saveDeviceRefFinding(
+  @Param('deviceRef') deviceRef: string,
+  @Param('controlNo') controlNo: string,
+  @Body() dto: {deviceRefFinding: string}) {
+    return await this.rocAssetControlService.updateRefFinding(deviceRef,controlNo,dto);
+  }
+
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Post("identifiedGaps/:deviceRef/:controlNo")
+  async saveIdentifiedGaps(
+  @Param('deviceRef') deviceRef: string,
+  @Param('controlNo') controlNo: string,
+  @Body() dto: {identifiedGaps: []}) {
+    return await this.rocAssetControlService.updateGaps(deviceRef,controlNo,dto);
+  }
+
 }

@@ -19,6 +19,7 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
     const rocAssetControlDTO = new RocAssetControlDTO();
     rocAssetControlDTO.projectId = model.projectId;
     rocAssetControlDTO.reqNo = model.reqNo;
+    rocAssetControlDTO.id = model._id.toString();
     rocAssetControlDTO.subReqNo = model.subReqNo;
     rocAssetControlDTO.controlNo = model.controlNo;
     rocAssetControlDTO.AEInternalAssessor = model.AEInternalAssessor;
