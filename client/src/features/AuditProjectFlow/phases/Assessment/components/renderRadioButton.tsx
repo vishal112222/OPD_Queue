@@ -4,8 +4,10 @@ import styles from "../../../styles/PV360.module.css";
 import style from "./AssessmentComponents.module.css";
 import { SelectChangeEvent } from "@mui/material";
 import { useSelector } from "react-redux";
-import { selectedDeviceKey } from "../../../../../redux/assessmentSlice";
+import { selectedDeviceKey, selectSelectedControl } from "../../../../../redux/assessmentSlice";
 import useExpandPanel from "../useExpandPanel";
+import { saveDeviceRefFinding } from "../../../../../api/rocData";
+import useAxios from "../../../../../api/useAxios";
 
 const STATUS_COLORS: Record<string, string> = {
   "In Place": "#2E7D32",
@@ -14,15 +16,21 @@ const STATUS_COLORS: Record<string, string> = {
   "Not Applicable": "#424242",
 };
 
-export const RadioButtons = () => {
+export const RadioButtons = ({ disabled = false }) => {
+  const axios = useAxios()
   const options = ["In Place", "Not in Place", "Not tested", "Not Applicable"];
   const [selectedOption, setSelectedOption] = useState("");
   const deviceRefKey = useSelector(selectedDeviceKey);
+  const selectedControl = useSelector(selectSelectedControl);
   const { handleButtonSelect } = useExpandPanel();
-  const handleChange = (event: SelectChangeEvent) => {
+  const handleChange = async (event: SelectChangeEvent) => {
+    
     const value = event?.target?.value;
     setSelectedOption(value);
-    
+    const data ={
+      deviceRefFinding: value
+    }
+    await saveDeviceRefFinding(axios,deviceRefKey.split("_")[1],selectedControl?.title || "",data)
     if(deviceRefKey != "" && value == "Not in Place")
     {
       handleButtonSelect("Identified gaps")
@@ -51,6 +59,7 @@ export const RadioButtons = () => {
           value={selectedOption}
           onChange={handleChange}
           className={styles.customSelect}
+          disabled={disabled}
           renderValue={(selected) =>
             selected ? renderOption(selected) : <Typography color="textSecondary">Device ref.finding</Typography>
           }

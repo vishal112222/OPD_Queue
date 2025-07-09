@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { RocControlFindingService } from "../service/rocControlFinding.service";
@@ -26,6 +26,10 @@ export class RocControlFindingController {
   @Get("getroc/:controlNo/:assessmentId")
   async getRoc(@Param('controlNo') controlNo: string,
   @Param('assessmentId') assessmentId: string): Promise<RocControlFindingDTO> {
-    return await this.rocService.getRoc(controlNo,assessmentId);
+    const result = await this.rocService.getRoc(controlNo, assessmentId);
+    if (!result) {
+      throw new NotFoundException(`No finding found for control ${controlNo}`);
+    }
+    return result;
   }
 }

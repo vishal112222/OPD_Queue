@@ -1,12 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect } from "react";
-import { Typography, Input, Box, Button, List, ListItem, FormControl, MenuItem, Select } from "@mui/material";
+import { Typography, Input, Box, FormControl, MenuItem, Select } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
 import { useDispatch } from "react-redux";
 import {
-  setNewComment,
   setSelectedRow,
-  addComment,
 } from "../../../../../redux/assessmentSlice";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
 import useAssessmentTable from "../useAssessmentTable";
@@ -33,11 +31,9 @@ interface AssessmentData {
 }
 
 const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
-  const { closeModal,
+  const { 
     openModal,
     handleRowClick,
-    modalData,
-    newComment,
     selectedRow
   } = useAssessmentTable();
   const dispatch = useDispatch();
@@ -233,34 +229,7 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
         idField="id"
         getRowStyle={getRowStyle}
       />
-      {modalData && (
-        <Box className={style.assessmentModalDataContainer}>
-          <Typography>Comments</Typography>
-          <List className={style.modalCommentList}>
-            {modalData.comments.map((comment, idx) => (
-              <ListItem key={idx}>
-                <strong>{comment.Date}:</strong> {comment.Comment}
-              </ListItem>
-            ))}
-          </List>
-          <textarea
-            value={newComment}
-            onChange={(e) => dispatch(setNewComment(e.target.value))}
-            placeholder="Add a comment"
-            className={style.commentTextarea}
-          />
-          <Box className={style.modalButtonContainer}>
-            <Button
-              onClick={() => dispatch(addComment())}
-              className={style.addCommentButton}
-            >
-              Add Comment
-            </Button>
-            <Button onClick={closeModal}>Close</Button>
-          </Box>
-        </Box>
-      )}
-      {modalData && <div className={style.assessmentTableModal} onClick={closeModal} />}
+
     </div>
   );
 };

@@ -1,16 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Box, Select, MenuItem, IconButton, Typography } from "@mui/material";
+import { Box, IconButton, Typography } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
-
+import SelectDropdown from "../../../../../common/ui/SelectDropdown";
+import styles from "./AssesmentComponen.module.css";
 const GAP_EVIDENCE_OPTIONS = ["Attached evidence", "No evidence", "Pending"];
 
 export const gapEvidenceColumns = (
     onDeleteRow: (id: number) => void,
-    handleAddDescription: (id: number) => void
+    handleAddDescription: (id: number) => void,
+    handleOnChange: (event: React.ChangeEvent<{ value: unknown }>, rowId: number) => void
   ) => [
     {
       key: "controlNumber",
-      header: "Control number",
+      header: "Control Number",
       render: (_: any, row: any) => (
         <Box
           sx={{
@@ -33,35 +35,30 @@ export const gapEvidenceColumns = (
         render: (_: any, row: any) => (
           <Typography
             onClick={() => handleAddDescription(row.id)}
-            sx={{ color: "#d32f2f", cursor: "pointer", fontSize: "14px" }}
+            sx={{ color: "#d32f2f", cursor: "pointer", fontSize: "12px" }}
           >
             {row.gapDescription ? row.gapDescription.slice(0, 30) + "..." : "Click here to add gap description"}
           </Typography>
         ),
       },
+      {
+        key: "currentEvidence",
+        header: "Current evidence uploaded",
+        render: (_: any, row: any) => (
+          <SelectDropdown
+            isMultiple={true}
+            options={GAP_EVIDENCE_OPTIONS}
+            value={Array.isArray(row.evidence) ? row.evidence : []}
+            onChange={(e) => handleOnChange(e, row.id)}
+            placeholder="Select an option"
+          />
+        ),
+      },
     {
-      key: "currentEvidence",
-      header: "Current evidence uploaded",
-      render: (_: any, row: any) => (
-        <Select
-          variant="outlined"
-          size="small"
-          sx={{
-            backgroundColor: "#fff",
-            borderRadius: "25px",
-            fontSize: "13px",
-            width: "180px",
-            paddingY: "2px",
-          }}
-          value={row.evidence}
-          displayEmpty
-        >
-          {GAP_EVIDENCE_OPTIONS.map((opt) => (
-            <MenuItem key={opt} value={opt}>
-              {opt}
-            </MenuItem>
-          ))}
-        </Select>
+      key: "status",
+      header: "Status",
+      render: () => (
+        <span className={`${styles.statusChip}`}>Yet To Be start</span>
       ),
     },
     {

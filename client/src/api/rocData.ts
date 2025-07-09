@@ -272,4 +272,47 @@ export const fetchRocSideBarData = async (
     }
   };
 
+  export const saveDeviceRefFinding = async (
+    axiosInstance: AxiosInstance,
+    deviceRefType: string,
+    controlNo: string,
+    data: {deviceRefFinding: string}
+  ) => {
+    try {
+      const response = await axiosInstance.post(
+        `/api/RocAssetControl/devicereffinding/${deviceRefType}/${controlNo}`,data,
+        {
+          withCredentials: true,
+        }
+      );
+  
+      return response;
+    } catch (error) {
+      console.error("Error fetching roc data", error);
+      throw error;
+    }
+  };
+
+export const saveIdentifiedGaps = async (
+  axiosInstance: AxiosInstance,
+  deviceRefType: string,
+  controlNo: string,
+  data: { identifiedGaps: { gapDesc: string, status: string,evidences:string[] }[] }
+) => {
+  try {
+    const response = await axiosInstance.post(
+      `/api/RocAssetControl/identifiedGaps/${deviceRefType}/${controlNo}`,
+      data,
+      {
+        withCredentials: true,
+      }
+    );
+
+    return response;
+  } catch (error) {
+    console.error("Error saving identified gaps", error);
+    throw error;
+  }
+}
+
 
