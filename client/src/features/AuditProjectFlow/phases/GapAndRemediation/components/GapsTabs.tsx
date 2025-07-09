@@ -6,9 +6,9 @@ import {
 import DescriptionIcon from "@mui/icons-material/Description";
 import { ClockFading } from 'lucide-react';
 import styles from "./styles/gapAndRemediationView.module.css"
-const GapsTabs = () => {
+const GapsTabs = ({totalNoOfGaps}:{totalNoOfGaps:number}) => {
      const statusData = [
-    { label: "Total gaps", count: "5", color: "#1E88E5", type: "total" },
+    { label: "Total gaps", count: totalNoOfGaps, color: "#1E88E5", type: "total" },
     { label: "Pending client", count: "3", color: "#EC8526", type: "completed" },
     { label: "Pending QSA", count: "2", color: "#DD524C", type: "pending" },
     // { label: "Exceeding SLA", count: "08", color: "#D32F2F" },

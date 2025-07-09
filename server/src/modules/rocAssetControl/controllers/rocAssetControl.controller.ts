@@ -102,4 +102,25 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.updateGaps(deviceRef,controlNo,dto);
   }
 
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-allreq-data/:projectId")
+  async getreqData(
+  @Param('projectId') projectId: string,
+ ) {
+    return await this.rocAssetControlService.getreqData(projectId);
+  }
+
+
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-req-data/:reqNo/:projectId")
+  async getUniqueReqNo(
+  @Param('projectId') projectId: string,
+  @Param('reqNo') reqNo: string
+  ) {
+    return await this.rocAssetControlService.getUniqueReqNo(projectId,reqNo);
+  }
 }
+
+
+
+ 

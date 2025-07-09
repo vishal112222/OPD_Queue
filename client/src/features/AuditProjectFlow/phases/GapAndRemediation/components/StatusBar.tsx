@@ -1,9 +1,9 @@
 
 import styles from './styles/StatusBar.module.css';
 
-const StatusBar = () => {
+const StatusBar = ({ totalNoOfGaps }: { totalNoOfGaps: number }) => {
   const statusData = [
-    { label: "Total gaps", count: 50, color: "#1E88E5", type: "total" },
+    { label: "Total gaps", count: totalNoOfGaps, color: "#1E88E5", type: "total" },
     { label: "Pending client", count: 15, color: "#2E7D32", type: "completed" },
     { label: "Pending QSA", count: 25, color: "#FF9800", type: "pending" },
   ];

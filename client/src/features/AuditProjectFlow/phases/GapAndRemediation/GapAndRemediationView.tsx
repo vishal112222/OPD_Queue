@@ -12,73 +12,32 @@ import StatusBar from "./components/StatusBar";
 import useGapAndRemediationView from "./useGapAndRemediationView";
 import { useNavigate } from "react-router-dom";
 import GapsTabs from "./components/GapsTabs";
-
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../../../redux/store";
+import { fetchGapsRequirements, setSelectedReqNo } from "../../../../redux/GapsRemediationSlice";
+import useAxios from "../../../../api/useAxios";
 const GapAndRemediationView = () => {
+  const dispatch: AppDispatch = useDispatch();
+  const axiosInstance = useAxios();
   const navigate = useNavigate();
   const { activeTab, handleTabClick } = useGapAndRemediationView();
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
+  const { requirementsData, totalNoOfGaps } = useSelector(
+    (state: RootState) => state.gapsRemediation
+  );
 
-  const requirementsData = [
-    {
-      id: "01",
-      title: "Requirement 01",
-      description:
-        "Install and maintain a firewall configuration to protect cardholder data.",
-      totalGaps: 2,
-      completedGaps: 2,
-    },
-    {
-      id: "02",
-      title: "Requirement 02",
-      description: "Do not use vendor-supplied defaults for system passwords.",
-      totalGaps: 8,
-      completedGaps: 1,
-    },
-    {
-      id: "03",
-      title: "Requirement 03",
-      description: "Protect stored cardholder data.",
-      totalGaps: 10,
-      completedGaps: 0,
-    },
-    {
-      id: "04",
-      title: "Requirement 04",
-      description:
-        "Encrypt transmission of cardholder data across open public networks.",
-      totalGaps: 9,
-      completedGaps: 9,
-    },
-    {
-      id: "05",
-      title: "Requirement 05",
-      description:
-        "Restrict access to cardholder data by business need to know.",
-      totalGaps: 7,
-      completedGaps: 5,
-    },
-    {
-      id: "06",
-      title: "Requirement 06",
-      description: "Identify and authenticate access to system components.",
-      totalGaps: 6,
-      completedGaps: 3,
-    },
-    {
-      id: "07",
-      title: "Requirement 07",
-      description: "Restrict physical access to cardholder data.",
-      totalGaps: 4,
-      completedGaps: 4,
-    },
-    {
-      id: "08",
-      title: "Requirement 08",
-      description:
-        "Track and monitor all access to network resources and cardholder data.",
-      totalGaps: 10,
-      completedGaps: 7,
-    },
-  ];
+  useEffect(() => {
+    dispatch(
+      fetchGapsRequirements({
+        projectId: selectedProject?._id ?? "",
+        axiosInstance,
+      })
+    );
+  }, [dispatch]);
+
   const deviceData = [
     {
       id: "01",
@@ -101,7 +60,7 @@ const GapAndRemediationView = () => {
     {
       id: "04",
       title: "Device 04",
-     totalGaps: 9,
+      totalGaps: 9,
       completedGaps: 9,
     },
     {
@@ -135,7 +94,7 @@ const GapAndRemediationView = () => {
       case "Requirement":
         return (
           <>
-            <StatusBar />
+            <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
             <Box className={styles.requirementsContainer}>
               <Grid container spacing={2}>
                 {requirementsData.map((req, index) => (
@@ -147,7 +106,7 @@ const GapAndRemediationView = () => {
                             variant="subtitle1"
                             className={styles.reqTitle}
                           >
-                            {req.title}
+                            {req.reqNo}
                           </Typography>
                           <Typography
                             variant="body2"
@@ -161,7 +120,7 @@ const GapAndRemediationView = () => {
                                 Total gaps
                               </Typography>
                               <Typography className={styles.gapCount}>
-                                {req.totalGaps.toString().padStart(2, "0")}
+                                {req.totalGaps}
                               </Typography>
                             </Box>
                             <Box className={styles.gapStat}>
@@ -171,19 +130,20 @@ const GapAndRemediationView = () => {
                               <Typography
                                 className={`${styles.gapCount} ${styles.completed}`}
                               >
-                                {req.completedGaps.toString().padStart(2, "0")}
+                                {req.completedGaps}
                               </Typography>
                             </Box>
                           </Box>
                         </Box>
                         <IconButton
                           className={styles.arrowButton}
-                          onClick={() => navigate("/landing/gap-remediation")}
+                          onClick={() => {
+                            dispatch(setSelectedReqNo(req.reqNo));
+                            navigate("/landing/gap-remediation");
+                          }}
                         >
                           <ArrowForwardIcon />
                         </IconButton>
-
-                      
                       </CardContent>
                     </Card>
                   </Grid>
@@ -195,7 +155,7 @@ const GapAndRemediationView = () => {
       case "Device":
         return (
           <>
-            <StatusBar />
+            <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
             <Box className={styles.requirementsContainer}>
               <Grid container spacing={2}>
                 {deviceData.map((req, index) => (
@@ -209,7 +169,7 @@ const GapAndRemediationView = () => {
                           >
                             {req.title}
                           </Typography>
-                        
+
                           <Box className={styles.gapStatsRow}>
                             <Box className={styles.gapStat}>
                               <Typography variant="caption">
@@ -237,8 +197,6 @@ const GapAndRemediationView = () => {
                         >
                           <ArrowForwardIcon />
                         </IconButton>
-
-                      
                       </CardContent>
                     </Card>
                   </Grid>
@@ -263,7 +221,7 @@ const GapAndRemediationView = () => {
   return (
     <div className={styles.container}>
       <Box>
-        <GapsTabs />
+        <GapsTabs totalNoOfGaps={totalNoOfGaps ?? 0} />
 
         <Box className={styles.filterBar}>
           <Box

@@ -5,6 +5,7 @@ import { Connection } from "mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { RocAssetControlDTO } from "../dtos/rocAssetControl.dto";
 import { RocAssetControlDAO } from "../dao/rocAssetControl.DAO";
+import { compareSync } from "bcryptjs";
 
 @Injectable()
 export class RocAssetControlService extends BaseService {
@@ -205,7 +206,6 @@ export class RocAssetControlService extends BaseService {
       }
     ]);    
     
-  console.log("docs",docs);
     if (!docs.length) {
       return {
         primaryAEStakeholder: [],
@@ -304,6 +304,53 @@ export class RocAssetControlService extends BaseService {
     await this.RocAssetControlDao.update(getData.id, data);
     return {message : "Identified Gaps Saved Succesfully."}
   }
-  
+
+  async getUniqueReqNo(projectId: string,reqNo: string){
+  const filter = { projectId,reqNo };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+   const filteredDocs = docs.filter(doc =>
+    Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
+  return filteredDocs
+};
+async getreqData(projectId: string) {
+  const filter = { projectId };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+  const filteredDocs = docs.filter(doc =>
+    Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
+
+  const groupedByReqNo: Record<string, any> = {};
+  let totalNoOfGaps = 0;
+
+  for (const doc of filteredDocs) {
+    const reqNo = doc.reqNo;
+
+    if (!groupedByReqNo[reqNo]) {
+      groupedByReqNo[reqNo] = {
+        reqNo,
+        totalGaps: 0,
+        completedGaps: 0,
+        description: doc.qstnrDesc || '',
+      };
+    }
+
+    const gapCount = doc.identifiedGaps.length;
+    const completed = doc.identifiedGaps.filter(
+      g => g.status?.toLowerCase() === "completed"
+    );
+
+    groupedByReqNo[reqNo].totalGaps += gapCount;
+    groupedByReqNo[reqNo].completedGaps += completed.length;
+    totalNoOfGaps += gapCount;
+  }
+
+  return {
+    totalNoOfGaps,
+    data: Object.values(groupedByReqNo),
+  };
+}
 
 }

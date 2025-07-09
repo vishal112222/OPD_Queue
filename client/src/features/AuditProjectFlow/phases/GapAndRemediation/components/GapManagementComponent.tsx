@@ -1,90 +1,38 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, ChevronDown, Eye } from "lucide-react";
 import GapsTabs from "./GapsTabs";
 import styles from "./styles/GapManagementComponent.module.css";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { AlertTriangle } from "lucide-react";
-
+import { AppDispatch, RootState } from "../../../../../redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchGapsRemediation } from "../../../../../redux/GapsRemediationSlice";
+import useAxios from "../../../../../api/useAxios";
 const GapManagementComponent = () => {
+  const axiosInstance = useAxios();
+  const dispatch: AppDispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [requirementFilter, setRequirementFilter] = useState("Req 1");
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
+  const { totalNoOfGaps, selectedReqNo, gapRemediationData } = useSelector(
+    (state: RootState) => state.gapsRemediation
+  );
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
+  console.log("totalNoOfGaps", gapRemediationData);
 
-  const gapData = [
-    {
-      id: "GAP-001",
-      description: "",
-      controlReference: "Control 1.2.1",
-      previousEvidence: "firewall_config_v1...",
-      previousDate: "10/01/2024",
-      latestEvidence: "firewall_config_v...",
-      latestDate: "10/01/2024",
-      resolutionComments: "",
-      resolutionBy: "Rajesh Kumar",
-      resolutionDate: "10/01/2024",
-      status: "Pending Client",
-      statusColor: "success",
-    },
-    {
-      id: "GAP-002",
-      description: "",
-      controlReference: "Control 3.4.1",
-      previousEvidence: "No previous evidence",
-      previousDate: "",
-      latestEvidence: "encryption_key_r...",
-      latestDate: "10/01/2024",
-      resolutionComments:
-        "Comprehensive key management policy implementation. All requirements satisfied.",
-      resolutionBy: "Priya Sharma",
-      resolutionDate: "10/01/2024",
-      status: "Pending QSA",
-      statusColor: "warning",
-    },
-    {
-      id: "GAP-003",
-      description:
-        "System logs for each company are stored in different locations which makes it difficult to analyze a specific telemetry and to find patterns.",
-      controlReference: "Control 7.1.2",
-      previousEvidence: "access_matrix_d...",
-      previousDate: "",
-      latestEvidence: "No evidence submitted",
-      latestDate: "",
-      resolutionComments: "",
-      resolutionBy: "Amit Patel",
-      resolutionDate: "12/01/2024",
-      status: "Pending QSA",
-      statusColor: "warning",
-    },
-    {
-      id: "GAP-004",
-      description: "",
-      controlReference: "Control 11.2.1",
-      previousEvidence: "vuln_scan_q4.pdf",
-      previousDate: "",
-      latestEvidence: "vuln_scan_q4_de...",
-      latestDate: "10/01/2024",
-      resolutionComments: "",
-      resolutionBy: "Rajesh Kumar",
-      resolutionDate: "17/01/2024",
-      status: "Pending Client",
-      statusColor: "success",
-    },
-    {
-      id: "GAP-005",
-      description: "",
-      controlReference: "Control 12.10.1",
-      previousEvidence: "No previous evidence",
-      previousDate: "",
-      latestEvidence: "No evidence submitted",
-      latestDate: "",
-      resolutionComments: "",
-      resolutionBy: "Priya Sharma",
-      resolutionDate: "16/01/2024",
-      status: "Pending QSA",
-      statusColor: "warning",
-    },
-  ];
+  useEffect(() => {
+    dispatch(
+      fetchGapsRemediation({
+        projectId: selectedProject?._id ?? "",
+        reqNo: selectedReqNo ?? "",
+        axiosInstance,
+      })
+    );
+  },[dispatch]);
+ 
 
   const handleRowClick = (index: number) => {
     setSelectedRow(selectedRow === index ? null : index);
@@ -98,15 +46,46 @@ const GapManagementComponent = () => {
     );
   };
 
-  const filteredData = gapData.filter((gap) => {
+  const filteredData = gapRemediationData.filter((gap) => {
     const matchesSearch =
       gap.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      gap.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      gap.controlReference.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus =
-      statusFilter === "All Status" || gap.status === statusFilter;
-    return matchesSearch && matchesStatus;
+      // gap.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      gap.controlNo.toLowerCase().includes(searchTerm.toLowerCase());
+    // const matchesStatus =
+    //   statusFilter === "All Status" || gap.status === statusFilter;
+    return matchesSearch 
   });
+const flattenedGaps = filteredData.flatMap((item) =>
+  item.identifiedGaps?.length > 0
+    ? item.identifiedGaps.map((gap, i) => ({
+        id: `GAP-${String(i + 1).padStart(3, "0")}`,
+        description: gap?.gapDesc || "No description available",
+        controlReference: item.controlNo || "N/A",
+        AEInternalAssessor: item.AEInternalAssessor || "N/A",
+        previousEvidence: "No previous evidence",
+        previousDate: "",
+        latestEvidence: "No evidence submitted",
+        latestDate: "",
+        resolutionComments: "",
+        resolutionDate: "",
+        originalId: gap._id,
+      }))
+    : [
+        {
+          id: "GAP-000",
+          description: "No gaps identified",
+          controlReference: item.controlNo || "N/A",
+          AEInternalAssessor: item.AEInternalAssessor || "N/A",
+          previousEvidence: "No previous evidence",
+          previousDate: "",
+          latestEvidence: "No evidence submitted",
+          latestDate: "",
+          resolutionComments: "",
+          resolutionDate: "",
+          originalId: item.id,
+        },
+      ]
+);
 
   return (
     <div className={styles.container}>
@@ -121,10 +100,10 @@ const GapManagementComponent = () => {
           </div>
         </div>
       </div>
-      <GapsTabs />
+      <GapsTabs totalNoOfGaps={totalNoOfGaps} />
       <div className={styles.header}>
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <h1 className={styles.title}>Identified Gaps ({gapData.length})</h1>
+          <h1 className={styles.title}>Identified Gaps ({0})</h1>
           <SelectDropdown
             title="Requirement"
             options={[
@@ -179,96 +158,85 @@ const GapManagementComponent = () => {
         <div className={styles.scrollBody}>
           <table className={styles.table}>
             <tbody>
-              {filteredData.map((gap, index) => (
-                <tr
-                  key={gap.id}
-                  className={`${styles.tableRow} ${
-                    selectedRow === index ? styles.selectedRow : ""
-                  }`}
-                  onClick={() => handleRowClick(index)}
-                >
-                  <td className={styles.tableCell}>
-                    <div className={styles.gapId}>{gap.id}</div>
-                    {gap.description && (
-                      <div className={styles.gapDescription}>
-                        {gap.description}
-                      </div>
-                    )}
-                  </td>
-                  <td className={styles.tableCell}>
-                    <div className={styles.controlRef}>
-                      {gap.controlReference}
-                    </div>
-                  </td>
-                  <td className={styles.tableCell}>
-                    <div className={styles.evidenceContainer}>
-                      {gap.previousEvidence !== "No previous evidence" ? (
-                        <>
-                          <div className={styles.evidenceLink}>
-                            <Eye className={styles.viewIcon} />
-                            <span className={styles.evidenceText}>
-                              {gap.previousEvidence}
-                            </span>
-                          </div>
-                          {gap.previousDate && (
-                            <div className={styles.dateText}>
-                              Submitted: {gap.previousDate}
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        <div className={styles.evidenceText}>
-                          {gap.previousEvidence}
-                        </div>
-                      )}
-                    </div>
-                  </td>
-                  <td className={styles.tableCell}>
-                    <div className={styles.evidenceContainer}>
-                      {gap.latestEvidence !== "No evidence submitted" ? (
-                        <>
-                          <div className={styles.evidenceLink}>
-                            <Eye className={styles.viewIcon} />
-                            <span className={styles.evidenceText}>
-                              {gap.latestEvidence}
-                            </span>
-                          </div>
-                          {gap.latestDate && (
-                            <div className={styles.dateText}>
-                              Submitted: {gap.latestDate}
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        <div className={styles.evidenceText}>
-                          {gap.latestEvidence}
-                        </div>
-                      )}
-                    </div>
-                  </td>
-                  <td className={styles.tableCell}>
-                    <div className={styles.resolutionContainer}>
-                      {gap.resolutionComments && (
-                        <div className={styles.resolutionText}>
-                          {gap.resolutionComments}
-                        </div>
-                      )}
-                      <div className={styles.resolutionBy}>
-                        {gap.resolutionBy}
-                      </div>
-                      <div className={styles.dateText}>
-                        {gap.resolutionDate}
-                      </div>
-                    </div>
-                  </td>
-                  <td className={styles.tableCell}>
-                    {getStatusChip(gap.status, gap.statusColor)}
-                  </td>
-                  <td className={styles.tableCell}>
-                    <button className={styles.resolveButton}>Resolve</button>
-                  </td>
-                </tr>
-              ))}
+           {flattenedGaps.map((gap, index) => (
+  <tr
+    key={gap.originalId || index}
+    className={`${styles.tableRow} ${
+      selectedRow === index ? styles.selectedRow : ""
+    }`}
+    onClick={() => handleRowClick(index)}
+  >
+    <td className={styles.tableCell}>
+      <div className={styles.gapId}>{gap.id}</div>
+      {gap.description && (
+        <div className={styles.gapDescription}>{gap.description}</div>
+      )}
+    </td>
+    <td className={styles.tableCell}>
+      <div className={styles.controlRef}>{gap.controlReference}</div>
+    </td>
+    <td className={styles.tableCell}>
+      <div className={styles.evidenceContainer}>
+        {gap.previousEvidence !== "No previous evidence" ? (
+          <>
+            <div className={styles.evidenceLink}>
+              <Eye className={styles.viewIcon} />
+              <span className={styles.evidenceText}>
+                {gap.previousEvidence}
+              </span>
+            </div>
+            {gap.previousDate && (
+              <div className={styles.dateText}>
+                Submitted: {gap.previousDate}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className={styles.evidenceText}>{gap.previousEvidence}</div>
+        )}
+      </div>
+    </td>
+    <td className={styles.tableCell}>
+      <div className={styles.evidenceContainer}>
+        {gap.latestEvidence !== "No evidence submitted" ? (
+          <>
+            <div className={styles.evidenceLink}>
+              <Eye className={styles.viewIcon} />
+              <span className={styles.evidenceText}>
+                {gap.latestEvidence}
+              </span>
+            </div>
+            {gap.latestDate && (
+              <div className={styles.dateText}>
+                Submitted: {gap.latestDate}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className={styles.evidenceText}>{gap.latestEvidence}</div>
+        )}
+      </div>
+    </td>
+    <td className={styles.tableCell}>
+      <div className={styles.resolutionContainer}>
+        {gap.resolutionComments && (
+          <div className={styles.resolutionText}>
+            {gap.resolutionComments}
+          </div>
+        )}
+        <div className={styles.resolutionBy}>{gap.AEInternalAssessor}</div>
+        <div className={styles.dateText}>{gap.resolutionDate}</div>
+      </div>
+    </td>
+    <td className={styles.tableCell}>
+      {getStatusChip("Pending Client", "Pending Client")}
+    </td>
+    <td className={styles.tableCell}>
+      <button className={styles.resolveButton}>Resolve</button>
+    </td>
+  </tr>
+))}
+
             </tbody>
           </table>
         </div>
