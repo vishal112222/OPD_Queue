@@ -108,8 +108,7 @@ const useAssessment = () => {
         );
   
         const res = response.data;
-  
-        if (res) {
+        if (res && res.length>0) {
           setHeader(res);
           dispatch(setSelectedControl({ title: res[0].controlNo }));
           dispatch(setSelectedAssesmentId(res[0].assessmentId));
@@ -241,20 +240,25 @@ const useAssessment = () => {
 
     const fetchControlFinding = useCallback(async () => {
       if (!selectedControl?.title || !assessmentId) return;
+    
       try {
         const response = await fetchControlAssessment(
           axiosInstance,
-          selectedControl?.title || "",
+          selectedControl.title,
           assessmentId
         );
         const res = response.data;
-        if (res) {
+    
+        if (!res.message) {
           dispatch(setSelectedControlFinding(res));
+        } else {
+          console.warn("Unexpected response format:", res);
         }
       } catch (err) {
-        console.error("Failed to get signed URL for viewing", err);
+        console.error("Failed to fetch control finding:", err);
       }
     }, [selectedControl?.title, assessmentId]);
+    
 
     
 
