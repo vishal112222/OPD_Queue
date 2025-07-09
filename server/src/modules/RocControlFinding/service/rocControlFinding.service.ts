@@ -42,12 +42,12 @@ export class RocControlFindingService extends BaseService {
     return { success: true, message: 'RocData entry deleted successfully' };
   }
 
-  async getRoc(control: string, assessmentId: string): Promise<RocControlFindingDTO | string> {
+  async getRoc(control: string, assessmentId: string): Promise<RocControlFindingDTO | { message: string }> {
     const filter = {
       controlNo: control,
       assessmentId,
     };
     const result = await this.rocControlFindingDao.findOne(filter);
-    return result || "Not Found";
+    return result || { "message": "Not Found" };
   }
 }
