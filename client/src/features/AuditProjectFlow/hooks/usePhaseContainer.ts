@@ -8,6 +8,7 @@ import GapAndRemediationView from "../phases/GapAndRemediation/GapAndRemediation
 import ComplianceReportView from "../phases/ComplianceReport/ComplianceReportView";
 import { RootState } from "../../../redux/store";
 import { setIsDetailsOpen } from "../../../redux/projectViewSlice";
+import GapManagementComponent from "../phases/GapAndRemediation/components/GapManagementComponent";
 const usePhaseView = () => {
   
   const phaseComponents: Record<string, React.ComponentType> = {
@@ -16,7 +17,8 @@ const usePhaseView = () => {
     "deviceIdentification": DeviceIdentificationView,
     "assessment": AssessmentView,
     "gapandRemediation": GapAndRemediationView,
-    "complianceReport": ComplianceReportView
+    "complianceReport": ComplianceReportView,
+    "GapManagementComponent": GapManagementComponent
   };
 
   const dispatch = useDispatch()

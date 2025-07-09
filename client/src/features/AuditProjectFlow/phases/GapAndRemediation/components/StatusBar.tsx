@@ -1,120 +1,121 @@
-import { Box } from "@mui/material";
-import useGapAndRemediationView from "../useGapAndRemediationView";
-import styles from "./gapAndRemediationView.module.css";
+
+import styles from './styles/StatusBar.module.css';
 
 const StatusBar = () => {
-  const { hoverData, handleMouseLeave, handleMouseEnter } =
-    useGapAndRemediationView();
+  const statusData = [
+    { label: "Total gaps", count: 50, color: "#1E88E5", type: "total" },
+    { label: "Pending client", count: 15, color: "#2E7D32", type: "completed" },
+    { label: "Pending QSA", count: 25, color: "#FF9800", type: "pending" },
+  ];
+
+  // Calculate total and percentages
+  const totalGaps = statusData.find(item => item.type === "total")?.count || 0;
+  const pendingClient = statusData.find(item => item.type === "completed")?.count || 0;
+  const pendingQSA = statusData.find(item => item.type === "pending")?.count || 0;
+  
+  const clientPercentage = Math.round((pendingClient / totalGaps) * 100);
+  const qsaPercentage = Math.round((pendingQSA / totalGaps) * 100);
+  
+  // Calculate angles for the donut segments
+  const clientAngle = (pendingClient / totalGaps) * 360;
+  const qsaAngle = (pendingQSA / totalGaps) * 360;
+  
+  const radius = 120;
+  const strokeWidth = 20;
+  const normalizedRadius = radius - strokeWidth * 2;
+  const circumference = normalizedRadius * 2 * Math.PI;
+  
+  // Calculate stroke dash arrays for each segment
+  const clientStrokeDasharray = `${(clientAngle / 360) * circumference} ${circumference}`;
+  const qsaStrokeDasharray = `${(qsaAngle / 360) * circumference} ${circumference}`;
+  
+  // Calculate rotation for QSA segment (starts after client segment)
+  const qsaRotation = clientAngle;
+
   return (
-    <Box className={styles.chartContainer}>
-      <svg width="300" height="300" viewBox="0 0 300 300">
-        <circle
-          cx="150"
-          cy="150"
-          r="120"
-          fill="#f4f5f7"
-          stroke="#f0f0f0"
-          strokeWidth="25"
-        />
-        <circle
-          cx="150"
-          cy="150"
-          r="85"
-          fill="#f4f5f7"
-          stroke="#f0f0f0"
-          strokeWidth="20"
-        />
-        <circle
-          cx="150"
-          cy="150"
-          r="55"
-          fill="#f4f5f7"
-          stroke="#f0f0f0"
-          strokeWidth="15"
-        />
-        <circle
-          cx="150"
-          cy="150"
-          r="30"
-          fill="#f4f5f7"
-          stroke="#f0f0f0"
-          strokeWidth="10"
-        />
-
-        {/* Progress Circles */}
-        <circle
-          cx="150"
-          cy="150"
-          r="120"
-          fill="none"
-          stroke="#1E88E5"
-          strokeWidth="25"
-          strokeDasharray="754"
-          strokeDashoffset="150"
-          className={styles.progressCircle}
-          onMouseEnter={(e) => handleMouseEnter(80, "#1E88E5", e)}
-          onMouseLeave={handleMouseLeave}
-        />
-        <circle
-          cx="150"
-          cy="150"
-          r="85"
-          fill="none"
-          stroke="#2E7D32"
-          strokeWidth="20"
-          strokeDasharray="534"
-          strokeDashoffset="200"
-          className={styles.progressCircle}
-          onMouseEnter={(e) => handleMouseEnter(50, "#2E7D32", e)}
-          onMouseLeave={handleMouseLeave}
-        />
-        <circle
-          cx="150"
-          cy="150"
-          r="55"
-          fill="none"
-          stroke="#FF9800"
-          strokeWidth="15"
-          strokeDasharray="346"
-          strokeDashoffset="180"
-          className={styles.progressCircle}
-          onMouseEnter={(e) => handleMouseEnter(30, "#FF9800", e)}
-          onMouseLeave={handleMouseLeave}
-        />
-        <circle
-          cx="150"
-          cy="150"
-          r="30"
-          fill="none"
-          stroke="#D32F2F"
-          strokeWidth="10"
-          strokeDasharray="188"
-          strokeDashoffset="140"
-          className={styles.progressCircle}
-          onMouseEnter={(e) => handleMouseEnter(30, "#D32F2F", e)}
-          onMouseLeave={handleMouseLeave}
-        />
-      </svg>
-
-      {hoverData && (
-        <div
-          className={styles.hoverLabel}
-          style={{
-            position: "absolute",
-            left: hoverData.x + 10,
-            top: hoverData.y - 20,
-            backgroundColor: hoverData.color,
-            color: "white",
-            padding: "5px 10px",
-            borderRadius: "5px",
-            fontSize: "14px",
-            pointerEvents: "none",
-          }}
+    <div className={styles.container}>
+      <div className={styles.chartWrapper}>
+        {/* SVG Donut Chart */}
+        <svg
+          height={radius * 2}
+          width={radius * 2}
+          className={styles.chart}
         >
-          {hoverData.percentage}%
+          {/* Background circle */}
+          <circle
+            stroke="#f3f4f6"
+            fill="transparent"
+            strokeWidth={strokeWidth}
+            r={normalizedRadius}
+            cx={radius}
+            cy={radius}
+          />
+          
+          {/* Pending Client segment */}
+          <circle
+            stroke="#EC8526"
+            fill="transparent"
+            strokeWidth={strokeWidth}
+            strokeDasharray={clientStrokeDasharray}
+            strokeLinecap="round"
+            r={normalizedRadius}
+            cx={radius}
+            cy={radius}
+            className={styles.segment}
+          />
+          
+          {/* Pending QSA segment */}
+          <circle
+            stroke="#ef4444"
+            fill="transparent"
+            strokeWidth={strokeWidth}
+            strokeDasharray={qsaStrokeDasharray}
+            strokeLinecap="round"
+            r={normalizedRadius}
+            cx={radius}
+            cy={radius}
+            style={{
+              transform: `rotate(${qsaRotation}deg)`,
+              transformOrigin: `${radius}px ${radius}px`
+            }}
+            className={styles.segment}
+          />
+        </svg>
+        
+        {/* Center text */}
+        <div className={styles.centerText}>
+          <div className={styles.totalCount}>{totalGaps}</div>
+          <div className={styles.totalLabel}>Total Gaps</div>
         </div>
-      )}
-    </Box>
+        
+        {/* Percentage labels */}
+        <div className={styles.clientLabel}>
+          <div className={styles.percentageClient}>{clientPercentage}%</div>
+          <div className={styles.labelText}>pending client</div>
+        </div>
+        
+        <div className={styles.qsaLabel}>
+          <div className={styles.percentageQsa}>{qsaPercentage}%</div>
+          <div className={styles.labelText}>pending QSA</div>
+        </div>
+      </div>
+      
+      {/* Legend */}
+      <div className={styles.legend}>
+        <div className={styles.legendItem}>
+          <div className={styles.legendColorClient}></div>
+          <span className={styles.legendText}>
+            {pendingClient} pending client ({clientPercentage}%)
+          </span>
+        </div>
+        <div className={styles.legendItem}>
+          <div className={styles.legendColorQsa}></div>
+          <span className={styles.legendText}>
+            {pendingQSA} pending QSA ({qsaPercentage}%)
+          </span>
+        </div>
+      </div>
+    </div>
   );
 };
 
