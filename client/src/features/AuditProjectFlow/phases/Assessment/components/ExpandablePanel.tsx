@@ -9,17 +9,20 @@ import EnhancedTable from "../../../../../common/ui/EnhancedTable";
 import { gapEvidenceColumns } from "./EvidenceColumns";
 import { useState } from "react";
 import GapDescriptionModal from "./gapModel";
+import PrimaryButton from "../../../../../common/ui/PrimaryButton";
+import { saveIdentifiedGaps } from "../../../../../api/rocData";
+import useAxios from "../../../../../api/useAxios";
 
 const ExpandablePanel = () => {
   const { selectedButton,isExpanded,handleButtonSelect } = useExpandPanel();
   const assessmentQuestions = useSelector(SelectedControlQuestions);
-  const [gapRows, setGapRows] = useState<{ id: number; controlNumber: string; gapDescription: string; evidence: string; }[]>([]);
+  const [gapRows, setGapRows] = useState<{ id: number; controlNumber: string; gapDescription: string; evidence: string[]; }[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [currentRowId, setCurrentRowId] = useState<number | null>(null);
   const [gapText, setGapText] = useState("");
   const selectedControl = useSelector(selectSelectedControl);
   const deviceRefKey = useSelector(selectedDeviceKey);
-
+  const axios = useAxios();
   const handleAddDescription = (rowId: number) => {
     
     const selectedRow = gapRows.find(row => row.id === rowId);
@@ -46,7 +49,7 @@ const ExpandablePanel = () => {
         id: Date.now(),
         controlNumber: selectedControl?.title || "",
         gapDescription: "",
-        evidence: "Attached evidence",
+        evidence: ["Attached evidence"],
       };
       setGapRows((prev) => [...prev, newGap]);
     }
@@ -57,6 +60,47 @@ const ExpandablePanel = () => {
     setGapRows((prev) => prev.filter((gap) => gap.id !== id));
   };
 
+  const handleOnChange = (
+    event: React.ChangeEvent<{ value: unknown }>,
+    rowId: number
+  ) => {
+    const newValue = event.target.value as string[];
+  
+    setGapRows((prev) =>
+      prev.map((row) =>
+        row.id === rowId ? { ...row, evidence: newValue } : row
+      )
+    );
+  };
+
+  const handleSave = async () => {
+    const hasInvalidRows = gapRows.some(
+      (row) =>
+        !row.gapDescription?.trim() || !Array.isArray(row.evidence) || row.evidence.length === 0
+    );
+  
+    if (hasInvalidRows) {
+      alert("Please fill in gap description and select at least one evidence for all entries.");
+      return;
+    }
+  
+    const data = {
+      identifiedGaps: gapRows.map((row) => ({
+        gapDesc: row.gapDescription,
+        status: "Yet to be sent",
+        evidences: row.evidence,
+      })),
+    };
+  
+    try {
+      await saveIdentifiedGaps(axios, deviceRefKey.split("_")[1], selectedControl?.title || "", data);
+      alert("Gaps saved successfully.");
+    } catch (err) {
+      console.error("Failed to save identified gaps", err);
+      alert("Error while saving gaps.");
+    }
+  };
+  
   
   const renderContent = () => {
     switch (selectedButton) {
@@ -97,17 +141,29 @@ const ExpandablePanel = () => {
             onSave={handleModalSave}
           />
             <EnhancedTable
-              columns={gapEvidenceColumns(handleDeleteGap, handleAddDescription)}
+              columns={gapEvidenceColumns(handleDeleteGap, handleAddDescription,handleOnChange)}
               data={gapRows}
               onRowClick={(row) => console.log("hellow",row)}
               idField="id"
             />
-            <button
-            className={style.addDeviceButton}
-            onClick={handleAddGap}
-          >
-            + Add gap
-          </button>
+            <Box
+              display="flex"
+              justifyContent="space-between"
+              alignItems="center"
+              marginTop={2}
+            >
+              <button
+                className={style.addDeviceButton}
+                onClick={handleAddGap}
+              >
+                + Add gap
+              </button>
+              
+              <PrimaryButton onClick={handleSave}>
+                Save
+              </PrimaryButton>
+            </Box>
+
           </Box>
         );
       default:

@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect } from "react";
-import { Typography, Box, Button, List, ListItem } from "@mui/material";
+import { Typography, Box,} from "@mui/material";
 import style from "./AssessmentComponents.module.css";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
-  setNewComment,
   setSelectedRow,
-  addComment,
   selectedDeviceKey,
   setSelectedDeviceKey,
 } from "../../../../../redux/assessmentSlice";
@@ -23,11 +21,8 @@ import useExpandPanel from "../useExpandPanel";
 
 const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
 
-  const { closeModal,
-    openModal,
+  const {
     handleRowClick,
-    modalData,
-    newComment,
     selectedRow
   } = useAssessmentTable();
   const dispatch = useDispatch();
@@ -88,17 +83,6 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
             {row.stakeholder}
           </Typography>
           <br />
-          <Typography
-            variant="body2"
-            component="span"
-            className={style.addCommentText}
-            onClick={(e) => {
-              e.stopPropagation();
-              openModal(row.rowData.itemComments, String(row.rowData.rowIndex));
-            }}
-          >
-            Add Comment 📝
-          </Typography>
         </div>
       ),
     },
@@ -183,25 +167,31 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     {
       key: "Devicereffinding",
       header: "Device ref. finding",
-      render: (_: any, row: any) => 
-      <Box display="flex" flexDirection="column" width="100%">
-      { row.deviceName?.map((name: string, index: number) => (
-        <Box key={name}>
-          {RadioButtons()} 
-          {index !== row.deviceName.length - 1 && (
-            <Box
-              sx={{
-                height: '1px',
-                width: '100%',
-                backgroundColor: '#eee',
-                my: 1,
-              }}
-            />
-          )}
+      render: (_: any, row: any) => (
+        <Box display="flex" flexDirection="column" width="100%">
+          {row.deviceName?.map((name: string, index: number) => {
+            const deviceKey = `${row.id || row._id || row.rowIndex}_${name}`;
+            const isSelected = deviceRefKey === deviceKey;
+    
+            return (
+              <Box key={name}>
+                {RadioButtons({ disabled: !isSelected })} {/* Assuming it takes props */}
+                {index !== row.deviceName.length - 1 && (
+                  <Box
+                    sx={{
+                      height: '1px',
+                      width: '100%',
+                      backgroundColor: '#eee',
+                      my: 1,
+                    }}
+                  />
+                )}
+              </Box>
+            );
+          })}
         </Box>
-      ))}
-    </Box>,
-    },
+      ),
+    }
   ];
 
   const getRowStyle = (row: any) => {
@@ -221,34 +211,6 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
         idField="id"
         getRowStyle={getRowStyle}
       />
-      {modalData && (
-        <Box className={style.assessmentModalDataContainer}>
-          <Typography>Comments</Typography>
-          <List className={style.modalCommentList}>
-            {modalData.comments.map((comment, idx) => (
-              <ListItem key={idx}>
-                <strong>{comment.Date}:</strong> {comment.Comment}
-              </ListItem>
-            ))}
-          </List>
-          <textarea
-            value={newComment}
-            onChange={(e) => dispatch(setNewComment(e.target.value))}
-            placeholder="Add a comment"
-            className={style.commentTextarea}
-          />
-          <Box className={style.modalButtonContainer}>
-            <Button
-              onClick={() => dispatch(addComment())}
-              className={style.addCommentButton}
-            >
-              Add Comment
-            </Button>
-            <Button onClick={closeModal}>Close</Button>
-          </Box>
-        </Box>
-      )}
-      {modalData && <div className={style.assessmentTableModal} onClick={closeModal} />}
     </div>
   );
 };

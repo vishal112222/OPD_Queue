@@ -1,4 +1,4 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { Injectable, Inject, ForbiddenException } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
@@ -273,6 +273,36 @@ export class RocAssetControlService extends BaseService {
   async getFilterData(filter)
   {
     return await this.RocAssetControlDao.find(filter)
+  }
+
+  async updateRefFinding(deviceRef: string,controlNo:string, data: Partial<RocAssetControlDTO>) {
+    const filter:{deviceRef: string,controlNo: string} =  {
+      deviceRef,
+      controlNo
+    }
+    const getData = await this.RocAssetControlDao.findOne(filter);
+    if(!getData)
+    {
+      throw new Error("Roc Asset Controlo Not Found.");
+    }
+    console.log(getData)
+    await this.RocAssetControlDao.update(getData.id, data);
+    return {message : "Ref Finding Saved Succesfully."}
+  }
+
+  async updateGaps(deviceRef: string,controlNo:string, data: Partial<RocAssetControlDTO>) {
+    const filter:{deviceRef: string,controlNo: string} =  {
+      deviceRef,
+      controlNo
+    }
+
+    const getData = await this.RocAssetControlDao.findOne(filter);
+    if(!getData)
+    {
+      throw new Error("Roc Asset Controlo Not Found.");
+    }
+    await this.RocAssetControlDao.update(getData.id, data);
+    return {message : "Identified Gaps Saved Succesfully."}
   }
   
 
