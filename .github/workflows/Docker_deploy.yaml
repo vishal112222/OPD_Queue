@@ -20,7 +20,7 @@ jobs:
         # username: ${{ secrets.DOCKERHUB_USERNAME }}
         # password: ${{ secrets.DOCKERHUB_TOKEN }}
         username: shivram70
-        password: 3hJANmz5MdW0r6oORxvObG8g3g
+        password: "05078vihs&D"
     - name: Build and push client
       uses: docker/build-push-action@v5
       with:
