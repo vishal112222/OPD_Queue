@@ -1,33 +1,64 @@
-import {
-  Card,
-  CardContent,
-  Typography,
-  Box,
-  Grid,
-  IconButton,
-} from "@mui/material";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { Typography, Box, Grid, Select, MenuItem } from "@mui/material";
 import styles from "./components/styles/gapAndRemediationView.module.css";
 import StatusBar from "./components/StatusBar";
 import useGapAndRemediationView from "./useGapAndRemediationView";
 import { useNavigate } from "react-router-dom";
 import GapsTabs from "./components/GapsTabs";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
-import { fetchGapsRequirements, setSelectedReqNo } from "../../../../redux/GapsRemediationSlice";
+import {
+  fetchGapsRequirements,
+  setSelectedReqNo,
+} from "../../../../redux/GapsRemediationSlice";
 import useAxios from "../../../../api/useAxios";
+import { deviceLookUp } from "../../../../api/project";
+import axios from "axios";
+import GapCard from "./components/GapCard";
+
+type DeviceType = { _id: string; name: string };
+
+type DeviceGap = {
+  deviceType?: string;
+  deviceRef?: string;
+  totalGaps: number;
+  completedGaps: number;
+};
+
+type StakeholderGap = {
+  totalGaps: number;
+  completedGaps: number;
+  AEInternalAssessor: string;
+};
+
 const GapAndRemediationView = () => {
+  const [deviceTypes, setDeviceTypes] = useState<DeviceType[]>([]);
+  const [alldeviceGaps, setAlldeviceGaps] = useState<DeviceGap[]>([]);
+  const [allStakeholderGaps, setAllStakeholderGaps] = useState<StakeholderGap[]>([]);
   const dispatch: AppDispatch = useDispatch();
   const axiosInstance = useAxios();
   const navigate = useNavigate();
-  const { activeTab, handleTabClick } = useGapAndRemediationView();
+  const { handleTabClick, handleDeviceChange, activeFilter } =
+    useGapAndRemediationView();
   const selectedProject = useSelector(
     (state: RootState) => state.projectView.selectedProject
   );
   const { requirementsData, totalNoOfGaps } = useSelector(
     (state: RootState) => state.gapsRemediation
   );
+
+  useEffect(() => {
+    const fetchDeviceLookUp = async () => {
+      try {
+        const response = await deviceLookUp(axiosInstance);
+        setDeviceTypes(response.data[0]?.values || []);
+      } catch (error) {
+        console.error("Error fetching device lookup:", error);
+      }
+    };
+
+    fetchDeviceLookUp();
+  }, []);
 
   useEffect(() => {
     dispatch(
@@ -38,59 +69,49 @@ const GapAndRemediationView = () => {
     );
   }, [dispatch]);
 
-  const deviceData = [
-    {
-      id: "01",
-      title: "Device 01",
-      totalGaps: 2,
-      completedGaps: 2,
-    },
-    {
-      id: "02",
-      title: "Device 02",
-      totalGaps: 8,
-      completedGaps: 1,
-    },
-    {
-      id: "03",
-      title: "Device 03",
-      totalGaps: 10,
-      completedGaps: 0,
-    },
-    {
-      id: "04",
-      title: "Device 04",
-      totalGaps: 9,
-      completedGaps: 9,
-    },
-    {
-      id: "05",
-      title: "Device 05",
-      totalGaps: 7,
-      completedGaps: 5,
-    },
-    {
-      id: "06",
-      title: "Device 06",
-      totalGaps: 6,
-      completedGaps: 3,
-    },
-    {
-      id: "07",
-      title: "Device 07",
-      totalGaps: 4,
-      completedGaps: 4,
-    },
-    {
-      id: "08",
-      title: "Device 08",
-      totalGaps: 10,
-      completedGaps: 7,
-    },
-  ];
+  useEffect(() => {
+    const fetchDeviceGaps = async () => {
+      if (!selectedProject?._id) return;
+
+      try {
+        // If Device is selected
+        if (
+          activeFilter?.type === "device" &&
+          activeFilter?.value === "Device"
+        ) {
+          const response = await axios.get(
+            `http://localhost:8000/api/RocAssetControl/find-alldevice-gaps/${selectedProject._id}`,
+            { withCredentials: true }
+          );
+          setAlldeviceGaps(response.data.data);
+        } else if (activeFilter?.value === "Stakeholder") {
+          const response = await axios.get(
+            `http://localhost:8000/api/RocAssetControl/find-Allstakeholder-Gaps/${selectedProject._id}`,
+            { withCredentials: true }
+          );
+          setAllStakeholderGaps(response.data.data);
+        }
+        // If specific device name is selected
+        else if (
+          activeFilter?.value !== "device" &&
+          activeFilter?.value !== "Requirement"
+        ) {
+          const response = await axios.get(
+            `http://localhost:8000/api/RocAssetControl/find-deviceRef-gaps/${selectedProject._id}/${activeFilter.value}`,
+            { withCredentials: true }
+          );
+          setAlldeviceGaps(response.data.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch device gaps:", error);
+      }
+    };
+
+    fetchDeviceGaps();
+  }, [activeFilter]);
 
   const renderContent = () => {
-    switch (activeTab) {
+    switch (activeFilter?.type === "tab" ? activeFilter.value : "Device") {
       case "Requirement":
         return (
           <>
@@ -99,150 +120,133 @@ const GapAndRemediationView = () => {
               <Grid container spacing={2}>
                 {requirementsData.map((req, index) => (
                   <Grid item xs={12} md={6} key={index}>
-                    <Card className={styles.reqCard}>
-                      <CardContent className={styles.reqCardContent}>
-                        <Box>
-                          <Typography
-                            variant="subtitle1"
-                            className={styles.reqTitle}
-                          >
-                            {req.reqNo}
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            className={styles.reqDescription}
-                          >
-                            {req.description}
-                          </Typography>
-                          <Box className={styles.gapStatsRow}>
-                            <Box className={styles.gapStat}>
-                              <Typography variant="caption">
-                                Total gaps
-                              </Typography>
-                              <Typography className={styles.gapCount}>
-                                {req.totalGaps}
-                              </Typography>
-                            </Box>
-                            <Box className={styles.gapStat}>
-                              <Typography variant="caption">
-                                Completed gaps
-                              </Typography>
-                              <Typography
-                                className={`${styles.gapCount} ${styles.completed}`}
-                              >
-                                {req.completedGaps}
-                              </Typography>
-                            </Box>
-                          </Box>
-                        </Box>
-                        <IconButton
-                          className={styles.arrowButton}
-                          onClick={() => {
-                            dispatch(setSelectedReqNo(req.reqNo));
-                            navigate("/landing/gap-remediation");
-                          }}
-                        >
-                          <ArrowForwardIcon />
-                        </IconButton>
-                      </CardContent>
-                    </Card>
+                    <GapCard
+                      title={req.reqNo}
+                      description={req.description}
+                      totalGaps={req.totalGaps}
+                      completedGaps={req.completedGaps}
+                      onClick={() => {
+                        dispatch(setSelectedReqNo(req.reqNo));
+                        navigate("/landing/gap-remediation");
+                      }}
+                    />
                   </Grid>
                 ))}
               </Grid>
             </Box>
           </>
         );
+
       case "Device":
         return (
           <>
             <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
             <Box className={styles.requirementsContainer}>
               <Grid container spacing={2}>
-                {deviceData.map((req, index) => (
+                {alldeviceGaps.map((req, index) => (
                   <Grid item xs={12} md={6} key={index}>
-                    <Card className={styles.reqCard}>
-                      <CardContent className={styles.reqCardContent}>
-                        <Box>
-                          <Typography
-                            variant="subtitle1"
-                            className={styles.reqTitle}
-                          >
-                            {req.title}
-                          </Typography>
-
-                          <Box className={styles.gapStatsRow}>
-                            <Box className={styles.gapStat}>
-                              <Typography variant="caption">
-                                Total gaps
-                              </Typography>
-                              <Typography className={styles.gapCount}>
-                                {req.totalGaps.toString().padStart(2, "0")}
-                              </Typography>
-                            </Box>
-                            <Box className={styles.gapStat}>
-                              <Typography variant="caption">
-                                Completed gaps
-                              </Typography>
-                              <Typography
-                                className={`${styles.gapCount} ${styles.completed}`}
-                              >
-                                {req.completedGaps.toString().padStart(2, "0")}
-                              </Typography>
-                            </Box>
-                          </Box>
-                        </Box>
-                        <IconButton
-                          className={styles.arrowButton}
-                          onClick={() => navigate("/landing/gap-remediation")}
-                        >
-                          <ArrowForwardIcon />
-                        </IconButton>
-                      </CardContent>
-                    </Card>
+                    <GapCard
+                      title={req.deviceType || req.deviceRef || ""}
+                      totalGaps={req.totalGaps}
+                      completedGaps={req.completedGaps}
+                      onClick={() => {
+                        dispatch(
+                          setSelectedReqNo(req.deviceType || req.deviceRef)
+                        );
+                        navigate("/landing/gap-remediation");
+                      }}
+                    />
                   </Grid>
                 ))}
               </Grid>
             </Box>
           </>
         );
+
       case "Stakeholder":
         return (
-          <Box className={styles.emptyContent}>
-            <Typography variant="h6" color="textSecondary" align="center">
-              Stakeholder content will be displayed here
-            </Typography>
-          </Box>
+          <>
+            <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
+            <Box className={styles.requirementsContainer}>
+              <Grid container spacing={2}>
+                {allStakeholderGaps.map((req, index) => (
+                  <Grid item xs={12} md={6} key={index}>
+                    <GapCard
+                      title={"N/A"}
+                      totalGaps={req.totalGaps}
+                      description={req.AEInternalAssessor}
+                      completedGaps={req.completedGaps}
+                      onClick={() => {
+                        dispatch(setSelectedReqNo(req.AEInternalAssessor));
+                        navigate("/landing/gap-remediation");
+                      }}
+                    />
+                  </Grid>
+                ))}
+              </Grid>
+            </Box>
+          </>
         );
       default:
         return null;
     }
   };
-
   return (
     <div className={styles.container}>
       <Box>
         <GapsTabs totalNoOfGaps={totalNoOfGaps ?? 0} />
 
         <Box className={styles.filterBar}>
+          {/* Requirement Tab */}
           <Box
             className={`${styles.filterButton} ${
-              activeTab === "Requirement" ? styles.activeFilter : ""
+              activeFilter.type === "tab" &&
+              activeFilter.value === "Requirement"
+                ? styles.activeFilter
+                : ""
             }`}
             onClick={() => handleTabClick("Requirement")}
           >
             <Typography variant="body1">Requirement</Typography>
           </Box>
-          <Box
+
+          {/* Device Dropdown */}
+          <Select
+            sx={{ height: 50, borderRadius: 0 }}
+            value={activeFilter.type === "device" ? activeFilter.value : ""}
+            onChange={handleDeviceChange}
+            displayEmpty
             className={`${styles.filterButton} ${
-              activeTab === "Device" ? styles.activeFilter : ""
+              activeFilter.type === "device" ? styles.activeFilter : ""
             }`}
-            onClick={() => handleTabClick("Device")}
+            renderValue={(selected) => {
+              return selected ? selected : "Device";
+            }}
+            disableUnderline
+            MenuProps={{
+              PaperProps: {
+                style: {
+                  marginTop: 4,
+                  height: 200,
+                },
+              },
+            }}
           >
-            <Typography variant="body1">Device</Typography>
-          </Box>
+            <MenuItem value="Device">All Devices</MenuItem>
+            {deviceTypes.map((device) => (
+              <MenuItem key={device._id} value={device.name}>
+                {device.name}
+              </MenuItem>
+            ))}
+          </Select>
+
+          {/* Stakeholder Tab */}
           <Box
             className={`${styles.filterButton} ${
-              activeTab === "Stakeholder" ? styles.activeFilter : ""
+              activeFilter.type === "tab" &&
+              activeFilter.value === "Stakeholder"
+                ? styles.activeFilter
+                : ""
             }`}
             onClick={() => handleTabClick("Stakeholder")}
           >
@@ -252,10 +256,9 @@ const GapAndRemediationView = () => {
 
         <Box className={styles.contentContainer}>{renderContent()}</Box>
       </Box>
-
-      <Box></Box>
     </div>
   );
 };
 
 export default GapAndRemediationView;
+

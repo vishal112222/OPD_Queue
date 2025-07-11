@@ -63,7 +63,6 @@ export class RocAssetControlService extends BaseService {
     return Array.from(grouped.values());
   }
   
-
   async getDeviceData(projectId: string) {
     const deviceInfo = await this.RocAssetControlDao.aggregate([
       { $match: { projectId } },
@@ -264,7 +263,6 @@ export class RocAssetControlService extends BaseService {
     };
   }
   
-
   async getAEDataSubControlData(projectId: string, AEInternalAssessor: string,subReqNo: string,controlNo: string) {
     const filter = { projectId, AEInternalAssessor,subReqNo,controlNo };
     return await this.RocAssetControlDao.find(filter)
@@ -285,7 +283,6 @@ export class RocAssetControlService extends BaseService {
     {
       throw new Error("Roc Asset Controlo Not Found.");
     }
-    console.log(getData)
     await this.RocAssetControlDao.update(getData.id, data);
     return {message : "Ref Finding Saved Succesfully."}
   }
@@ -351,6 +348,164 @@ async getreqData(projectId: string) {
     totalNoOfGaps,
     data: Object.values(groupedByReqNo),
   };
+}
+
+async getDevicetypeGaps(projectId: string, deviceType: string) {
+  const filter = { projectId,deviceType };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+    const filteredDocs = docs.filter(doc =>
+    Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
+  return filteredDocs
+}
+async getOneDeviceRefGaps(projectId: string, deviceRef: string) {
+  const filter = { projectId,deviceRef };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+    const filteredDocs = docs.filter(doc =>
+    Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
+  return filteredDocs
+}
+
+async getAllDevicetypesGaps(projectId: string) {
+  const filter = { projectId };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+  const filteredDocs = docs.filter(
+    doc =>
+      doc.deviceType &&
+      Array.isArray(doc.identifiedGaps) &&
+      doc.identifiedGaps.length > 0
+  );
+
+  const deviceSummary: Record<string, { deviceType: string; totalGaps: number; completedGaps: number }> = {};
+  let totalNoOfGaps = 0;
+
+  for (const doc of filteredDocs) {
+    const { deviceType, identifiedGaps } = doc;
+
+    if (!deviceSummary[deviceType]) {
+      deviceSummary[deviceType] = {
+        deviceType,
+        totalGaps: 0,
+        completedGaps: 0,
+      };
+    }
+
+    const gapCount = identifiedGaps.length;
+    const completedCount = identifiedGaps.filter(
+      g => g.status?.toLowerCase() === "completed"
+    ).length;
+
+    deviceSummary[deviceType].totalGaps += gapCount;
+    deviceSummary[deviceType].completedGaps += completedCount;
+    totalNoOfGaps += gapCount;
+  }
+
+  return {
+    totalNoOfGaps,
+    data: Object.values(deviceSummary),
+  };
+}
+
+async getDeviceRefGaps(projectId: string, deviceType: string) {
+  const filter = { projectId , deviceType};
+  const docs = await this.RocAssetControlDao.find(filter);
+
+  const filteredDocs = docs.filter(
+    doc =>
+      doc.deviceType === deviceType &&
+      
+      Array.isArray(doc.identifiedGaps) &&
+      doc.identifiedGaps.length > 0
+  );
+
+  const deviceRefSummary: Record<
+    string,
+    { deviceRef: string; totalGaps: number; completedGaps: number }
+  > = {};
+
+  let totalNoOfGaps = 0;
+
+  for (const doc of filteredDocs) {
+    const { deviceRef, identifiedGaps } = doc;
+
+    if (!deviceRefSummary[deviceRef]) {
+      deviceRefSummary[deviceRef] = {
+        deviceRef,
+        totalGaps: 0,
+        completedGaps: 0,
+      };
+    }
+
+    const gapCount = identifiedGaps.length;
+    const completedCount = identifiedGaps.filter(
+      g => g.status?.toLowerCase() === "completed"
+    ).length;
+
+    deviceRefSummary[deviceRef].totalGaps += gapCount;
+    deviceRefSummary[deviceRef].completedGaps += completedCount;
+    totalNoOfGaps += gapCount;
+  }
+
+  return {
+    totalNoOfGaps,
+    data: Object.values(deviceRefSummary),
+  };
+}
+
+
+async getAllStakeholderGaps(projectId: string) {
+  const filter = { projectId };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+  const filteredDocs = docs.filter(
+    doc =>
+      doc.AEInternalAssessor &&
+      Array.isArray(doc.identifiedGaps) &&
+      doc.identifiedGaps.length > 0
+  );
+
+  const deviceSummary: Record<string, { AEInternalAssessor: string; totalGaps: number; completedGaps: number }> = {};
+  let totalNoOfGaps = 0;
+
+  for (const doc of filteredDocs) {
+    const { AEInternalAssessor, identifiedGaps } = doc;
+
+    if (!deviceSummary[AEInternalAssessor]) {
+      deviceSummary[AEInternalAssessor] = {
+        AEInternalAssessor,
+        totalGaps: 0,
+        completedGaps: 0,
+      };
+    }
+
+    const gapCount = identifiedGaps.length;
+    const completedCount = identifiedGaps.filter(
+      g => g.status?.toLowerCase() === "completed"
+    ).length;
+
+    deviceSummary[AEInternalAssessor].totalGaps += gapCount;
+    deviceSummary[AEInternalAssessor].completedGaps += completedCount;
+    totalNoOfGaps += gapCount;
+  }
+
+  return {
+    totalNoOfGaps,
+    data: Object.values(deviceSummary),
+  };
+}
+
+async getOneStakeholderGaps(projectId: string, AEInternalAssessor: string) {
+  const filter = { projectId,AEInternalAssessor };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+    const filteredDocs = docs.filter(doc =>
+    Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
+  return filteredDocs
 }
 
 }

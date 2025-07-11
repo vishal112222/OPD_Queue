@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SelectChangeEvent } from "@mui/material";
 
 interface HoverData {
   color: string | undefined;
@@ -9,10 +10,19 @@ interface HoverData {
 
 const useGapAndRemediationView = () => {
   const [hoverData, setHoverData] = useState<HoverData | null>(null);
-  const [activeTab, setActiveTab] = useState("Requirement");
-  const handleTabClick = (tabName: string) => {
-    setActiveTab(tabName);
-  };
+ const [activeFilter, setActiveFilter] = useState<{
+  type: "tab" | "device" | null;
+  value: string;
+}>({ type: "tab", value: "Requirement" });
+
+ const handleTabClick = (tabName: string) => {
+  setActiveFilter({ type: "tab", value: tabName });
+};
+
+const handleDeviceChange = (event: SelectChangeEvent<string>) => {
+  setActiveFilter({ type: "device", value: event.target.value });
+};
+
   const handleMouseLeave = () => {
     setHoverData(null);
   };
@@ -26,7 +36,7 @@ const useGapAndRemediationView = () => {
     setHoverData({ percentage, x: clientX, y: clientY, color });
   };
 
-  return { hoverData, handleMouseLeave, handleMouseEnter, activeTab, handleTabClick };
+  return {handleDeviceChange,activeFilter, hoverData, handleMouseLeave, handleMouseEnter, handleTabClick };
 };
 
 export default useGapAndRemediationView;
