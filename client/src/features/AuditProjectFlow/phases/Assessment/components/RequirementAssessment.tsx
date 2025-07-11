@@ -8,7 +8,10 @@ import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { DataControl } from "../../../../../common/config/controlData";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../../redux/store";
+import { resetSelectedReqNoGap } from "../../../../../redux/GapsRemediationSlice";
 
 const RequirementAssessment = () => {
   const {
@@ -21,7 +24,8 @@ const RequirementAssessment = () => {
     reqConfig,
     header,
   } = useAssessment();
-
+const { selectedControlNoGap, selectedSubReqNoGap, selectedReqNoGap } = useSelector((state: RootState) => state.gapsRemediation);
+console.log("jwshhdecsdkchlksdkjhwlsdkcjlsjdckwlshdcj.s",selectedReqNoGap, selectedControlNoGap, selectedSubReqNoGap);
   // Resizable Code
   const [topHeight, setTopHeight] = useState(60); // default percentage height
 let startY = 0;
@@ -47,7 +51,36 @@ const handleMouseDown = (e: any) => {
   document.addEventListener("mousemove", handleMouseMove);
   document.addEventListener("mouseup", handleMouseUp);
 };
+useEffect(() => {
+  const reqNo = selectedReqNoGap;
+  const controlNo = selectedControlNoGap;
+  const subControlId = selectedSubReqNoGap;
+  
+  if (!reqNo || !controlNo || !subControlId) return;
+  // Set selected requirement
+  setSelectedReq(reqNo);
 
+  // Expand the correct subReq
+  handleSubReqToggle(subControlId);
+
+  // Find control object
+  const selectedReqObj = reqConfig.find(req => req.reqName === reqNo);
+  const control = selectedReqObj?.subReq
+    ?.find(sub => String(sub.id) === subControlId)
+    ?.controls.find(c => c.title === controlNo);
+
+  // Select the control
+  if (control) {
+    handleControlClick(control);
+  }
+
+  return () => {
+    resetSelectedReqNoGap();
+    setSelectedReq("");
+    handleSubReqToggle("");
+    handleControlClick("");
+  };
+}, []);
 
 return (
   <Box className={style.reqContainer}>

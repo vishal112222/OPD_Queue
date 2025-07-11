@@ -2,50 +2,38 @@ import { Typography, Box, Grid, Select, MenuItem } from "@mui/material";
 import styles from "./components/styles/gapAndRemediationView.module.css";
 import StatusBar from "./components/StatusBar";
 import useGapAndRemediationView from "./useGapAndRemediationView";
-import { useNavigate } from "react-router-dom";
 import GapsTabs from "./components/GapsTabs";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../../../redux/store";
+import { useEffect } from "react";
 import {
   fetchGapsRequirements,
   setSelectedReqNo,
 } from "../../../../redux/GapsRemediationSlice";
-import useAxios from "../../../../api/useAxios";
 import { deviceLookUp } from "../../../../api/project";
-import axios from "axios";
 import GapCard from "./components/GapCard";
-
-type DeviceType = { _id: string; name: string };
-
-type DeviceGap = {
-  deviceType?: string;
-  deviceRef?: string;
-  totalGaps: number;
-  completedGaps: number;
-};
-
-type StakeholderGap = {
-  totalGaps: number;
-  completedGaps: number;
-  AEInternalAssessor: string;
-};
+import {
+  findAlldeviceGaps,
+  findAllstakeholderGaps,
+  findDeviceRefGaps,
+} from "../../../../api/GapAndRemediation";
 
 const GapAndRemediationView = () => {
-  const [deviceTypes, setDeviceTypes] = useState<DeviceType[]>([]);
-  const [alldeviceGaps, setAlldeviceGaps] = useState<DeviceGap[]>([]);
-  const [allStakeholderGaps, setAllStakeholderGaps] = useState<StakeholderGap[]>([]);
-  const dispatch: AppDispatch = useDispatch();
-  const axiosInstance = useAxios();
-  const navigate = useNavigate();
-  const { handleTabClick, handleDeviceChange, activeFilter } =
-    useGapAndRemediationView();
-  const selectedProject = useSelector(
-    (state: RootState) => state.projectView.selectedProject
-  );
-  const { requirementsData, totalNoOfGaps } = useSelector(
-    (state: RootState) => state.gapsRemediation
-  );
+  const {
+    handleTabClick,
+    handleDeviceChange,
+    activeFilter,
+    deviceTypes,
+    setDeviceTypes,
+    alldeviceGaps,
+    setAlldeviceGaps,
+    allStakeholderGaps,
+    setAllStakeholderGaps,
+    selectedProject,
+    requirementsData,
+    totalNoOfGaps,
+    navigate,
+    dispatch,
+    axiosInstance,
+  } = useGapAndRemediationView();
 
   useEffect(() => {
     const fetchDeviceLookUp = async () => {
@@ -76,31 +64,32 @@ const GapAndRemediationView = () => {
       try {
         // If Device is selected
         if (
-          activeFilter?.type === "device" &&
-          activeFilter?.value === "Device"
+          activeFilter?.type?.toLowerCase() === "device" &&
+          activeFilter?.value.toLowerCase() === "asset"
         ) {
-          const response = await axios.get(
-            `http://localhost:8000/api/RocAssetControl/find-alldevice-gaps/${selectedProject._id}`,
-            { withCredentials: true }
+          const response = await findAlldeviceGaps(
+            axiosInstance,
+            selectedProject._id
           );
-          setAlldeviceGaps(response.data.data);
+          setAlldeviceGaps(response.data);
         } else if (activeFilter?.value === "Stakeholder") {
-          const response = await axios.get(
-            `http://localhost:8000/api/RocAssetControl/find-Allstakeholder-Gaps/${selectedProject._id}`,
-            { withCredentials: true }
+          const response = await findAllstakeholderGaps(
+            axiosInstance,
+            selectedProject._id
           );
-          setAllStakeholderGaps(response.data.data);
+          setAllStakeholderGaps(response.data);
         }
         // If specific device name is selected
         else if (
-          activeFilter?.value !== "device" &&
+          activeFilter?.value !== "Asset" &&
           activeFilter?.value !== "Requirement"
         ) {
-          const response = await axios.get(
-            `http://localhost:8000/api/RocAssetControl/find-deviceRef-gaps/${selectedProject._id}/${activeFilter.value}`,
-            { withCredentials: true }
+          const response = await findDeviceRefGaps(
+            axiosInstance,
+            selectedProject._id,
+            activeFilter?.value
           );
-          setAlldeviceGaps(response.data.data);
+          setAlldeviceGaps(response.data);
         }
       } catch (error) {
         console.error("Failed to fetch device gaps:", error);
@@ -111,7 +100,7 @@ const GapAndRemediationView = () => {
   }, [activeFilter]);
 
   const renderContent = () => {
-    switch (activeFilter?.type === "tab" ? activeFilter.value : "Device") {
+    switch (activeFilter?.type === "tab" ? activeFilter.value : "Asset") {
       case "Requirement":
         return (
           <>
@@ -137,7 +126,7 @@ const GapAndRemediationView = () => {
           </>
         );
 
-      case "Device":
+      case "Asset":
         return (
           <>
             <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
@@ -188,7 +177,7 @@ const GapAndRemediationView = () => {
           </>
         );
       default:
-        return null;
+        return <h1>Default</h1>;
     }
   };
   return (
@@ -220,7 +209,7 @@ const GapAndRemediationView = () => {
               activeFilter.type === "device" ? styles.activeFilter : ""
             }`}
             renderValue={(selected) => {
-              return selected ? selected : "Device";
+              return selected ? selected : "Asset";
             }}
             disableUnderline
             MenuProps={{
@@ -232,7 +221,7 @@ const GapAndRemediationView = () => {
               },
             }}
           >
-            <MenuItem value="Device">All Devices</MenuItem>
+            <MenuItem value="Asset">Asset</MenuItem>
             {deviceTypes.map((device) => (
               <MenuItem key={device._id} value={device.name}>
                 {device.name}
@@ -261,4 +250,3 @@ const GapAndRemediationView = () => {
 };
 
 export default GapAndRemediationView;
-

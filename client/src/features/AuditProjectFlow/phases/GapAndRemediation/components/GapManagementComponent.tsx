@@ -1,19 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Search, ChevronDown, Eye } from "lucide-react";
 import GapsTabs from "./GapsTabs";
 import styles from "./styles/GapManagementComponent.module.css";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { AlertTriangle } from "lucide-react";
-import { AppDispatch, RootState } from "../../../../../redux/store";
-import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch } from "../../../../../redux/store";
+import { useDispatch } from "react-redux";
 import {
   fetchGapsDevices,
   fetchGapsRemediation,
-  fetchOneDevicesRef,
+  // fetchOneDevicesRef,
   fetchOnestakeholderGaps,
 } from "../../../../../redux/GapsRemediationSlice";
 import useAxios from "../../../../../api/useAxios";
-
+import useGapAndRemediationView from "../useGapAndRemediationView";
 type IdentifiedGap = {
   _id: string;
   gapDesc: string;
@@ -23,26 +23,36 @@ type IdentifiedGap = {
 const GapManagementComponent = () => {
   const axiosInstance = useAxios();
   const dispatch: AppDispatch = useDispatch();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All Status");
-  const [requirementFilter, setRequirementFilter] = useState("Req 1");
-  const [selectedRow, setSelectedRow] = useState<number | null>(null);
-  const { totalNoOfGaps, selectedReqNo, gapRemediationData } = useSelector(
-    (state: RootState) => state.gapsRemediation
-  );
-  const selectedProject = useSelector(
-    (state: RootState) => state.projectView.selectedProject
-  );
+
+  const {
+    setSearchTerm,
+    searchTerm,
+    statusFilter,
+    setStatusFilter,
+    requirementFilter,
+    setRequirementFilter,
+    selectedRow,
+    totalNoOfGaps,
+    selectedReqNo,
+    ActiveFilter,
+    selectedProject,
+    handleResolveClick,
+    handleRowClick,
+    filteredData,
+  } = useGapAndRemediationView();
 
   useEffect(() => {
-    dispatch(
-      fetchOnestakeholderGaps({
-        projectId: selectedProject?._id ?? "",
-        AEInternalAssessor: selectedReqNo ?? "",
-        axiosInstance,
-      })
-    );
+    if (ActiveFilter?.value === "Stakeholder") {
+      dispatch(
+        fetchOnestakeholderGaps({
+          projectId: selectedProject?._id ?? "",
+          AEInternalAssessor: selectedReqNo ?? "",
+          axiosInstance,
+        })
+      );
+    }
   }, [dispatch]);
+
   useEffect(() => {
     if (
       [
@@ -64,15 +74,24 @@ const GapManagementComponent = () => {
     }
   }, [dispatch]);
 
-  useEffect(() => {
-    dispatch(
-      fetchOneDevicesRef({
-        projectId: selectedProject?._id ?? "",
-        deviceRef: selectedReqNo ?? "",
-        axiosInstance,
-      })
-    );
-  }, [dispatch]);
+  // useEffect(() => {
+  //   if (ActiveFilter?.value === "Asset" && [
+  //       "Firewall",
+  //       "Router",
+  //       "Switch",
+  //       "Database",
+  //       "Cloud Network",
+  //       "Server Hardening",
+  //     ].includes(selectedReqNo ?? "")) {
+  //     dispatch(
+  //       fetchOneDevicesRef({
+  //         projectId: selectedProject?._id ?? "",
+  //         deviceRef: selectedReqNo ?? "",
+  //         axiosInstance,
+  //       })
+  //     );
+  //   }
+  // }, [dispatch]);
 
   useEffect(() => {
     if (
@@ -90,10 +109,6 @@ const GapManagementComponent = () => {
     }
   }, [dispatch]);
 
-  const handleRowClick = (index: number) => {
-    setSelectedRow(selectedRow === index ? null : index);
-  };
-
   const getStatusChip = (status: string, color: string) => {
     const colorClass =
       color === "success" ? styles.statusSuccess : styles.statusWarning;
@@ -102,20 +117,9 @@ const GapManagementComponent = () => {
     );
   };
 
-  const filteredData = gapRemediationData.filter((gap) => {
-    const matchesSearch =
-      gap.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      // gap.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      gap.controlNo.toLowerCase().includes(searchTerm.toLowerCase());
-    // const matchesStatus =
-    //   statusFilter === "All Status" || gap.status === statusFilter;
-    return matchesSearch;
-  });
-
   let globalGapCounter = 1;
   const flattenedGaps = filteredData.flatMap((item) =>
-    Array.isArray(item.identifiedGaps) &&
-    item.identifiedGaps.length > 0
+    Array.isArray(item.identifiedGaps) && item.identifiedGaps.length > 0
       ? (item.identifiedGaps as unknown as IdentifiedGap[]).map((gap) => ({
           id: `GAP-${String(globalGapCounter++).padStart(3, "0")}`,
           description: gap?.gapDesc || "No description available",
@@ -128,6 +132,8 @@ const GapManagementComponent = () => {
           resolutionComments: "",
           resolutionDate: "",
           originalId: gap._id,
+          ReqNo: item.reqNo,
+          subReqNo: item.subReqNo,
         }))
       : [
           {
@@ -142,6 +148,8 @@ const GapManagementComponent = () => {
             resolutionComments: "",
             resolutionDate: "",
             originalId: item.id,
+            ReqNo: item.reqNo,
+            subReqNo: item.subReqNo,
           },
         ]
   );
@@ -303,7 +311,18 @@ const GapManagementComponent = () => {
                     {getStatusChip("Pending Client", "Pending Client")}
                   </td>
                   <td className={styles.tableCell}>
-                    <button className={styles.resolveButton}>Resolve</button>
+                    <button
+                      className={styles.resolveButton}
+                      onClick={() =>
+                        handleResolveClick(
+                          gap.ReqNo,
+                          gap.controlReference,
+                          gap.subReqNo
+                        )
+                      }
+                    >
+                      Resolve
+                    </button>
                   </td>
                 </tr>
               ))}

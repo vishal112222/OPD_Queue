@@ -21,6 +21,7 @@ import AEPocQstnr from "../ProjectListForAEPoc/components/AEPocQstnr";
 import ProjectListForAssessor from "../ProjectLIstForAssessor/ProjectListForAssessor";
 import AssessorQstnr from "../ProjectLIstForAssessor/components/AssessorQstnr";
 import GapManagementComponent from "../AuditProjectFlow/phases/GapAndRemediation/components/GapManagementComponent";
+import AssessmentView from "../AuditProjectFlow/phases/Assessment/AssessmentView";
 
 const LandingPage: React.FC = () => {
   return (
@@ -49,6 +50,7 @@ const LandingPage: React.FC = () => {
               <Route path= "/assessor-qstnr" element={<AssessorQstnr/>} />
               <Route path="/project-assessor" element={<ProjectListForAssessor />} />
               <Route path="/gap-remediation" element={<GapManagementComponent />} />
+              <Route path="/assessment" element={<AssessmentView />} />
           </Routes>
         </div>
       </div>
