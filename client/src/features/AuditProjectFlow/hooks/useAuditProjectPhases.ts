@@ -29,10 +29,9 @@ const usePhaseBreadcrumbs = () => {
   const selectedPhase = useSelector(selectSelectedPhase);
   const navigate = useNavigate()
 
-  const handlePhaseClick = (phaseName: string) => {
+   const handlePhaseClick = (phaseName: string) => {
     dispatch(setSelectedPhase(phaseName));
     dispatch(setCurrentAuditStage(phaseName));
-    console.log("Selected Phase:", phaseName);
     navigate("/landing/ProjectView")
   };
 

@@ -1,13 +1,23 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import axios, { AxiosInstance } from "axios";
 
 export interface IdentifiedGapDTO {
   gapDesc: string;
   status: string;
   evidences: string[];
-
-  
 }
+
+// interface ProjectState {
+//   selectedReqNo: string | null;
+//   selectedControlNo: string | null;
+//   selectedSubReqNo: string | null;
+//   // other fields...
+// }
+interface ActiveFilter {
+  type: "tab" | "device" | null;
+  value: string;
+}
+
 interface GapRequirement {
   reqNo: string;
   totalGaps: number;
@@ -38,6 +48,10 @@ interface GapsRemediationState {
   loading: boolean;
   error: string | null;
   selectedReqNo: null,
+  ActiveFilter: ActiveFilter,
+  selectedControlNoGap: string | null;
+  selectedSubReqNoGap: string | null;
+  selectedReqNoGap: string | null;
 }
 
 const initialState: GapsRemediationState = {
@@ -47,6 +61,11 @@ const initialState: GapsRemediationState = {
   loading: false,
   error: null,
    selectedReqNo: null,
+   ActiveFilter: { type: "tab", value: "Requirement" },
+   selectedReqNoGap: null,
+  selectedControlNoGap: null,
+  selectedSubReqNoGap: null,
+  
 };
 
 interface FetchGapsPayload {
@@ -174,10 +193,28 @@ const gapsRemediationSlice = createSlice({
   name: "gapsRemediation",
   initialState,
   reducers: {
-
+ setActiveFilterRedux(state, action: PayloadAction<ActiveFilter>) {
+      state.ActiveFilter = action.payload;
+    },
      setSelectedReqNo: (state, action) => {
     state.selectedReqNo = action.payload;
   },
+
+   setSelectedReqNoGap(state, action: PayloadAction<string>) {
+      state.selectedReqNoGap = action.payload;
+    },
+    setSelectedControlNoGap(state, action: PayloadAction<string>) {
+      state.selectedControlNoGap = action.payload;
+    },
+    setSelectedSubReqNoGap(state, action: PayloadAction<string>) {
+      state.selectedSubReqNoGap = action.payload;
+    },
+
+    resetSelectedReqNoGap(state) {
+      state.selectedReqNoGap = "";
+      state.selectedControlNoGap = "";
+      state.selectedSubReqNoGap = "";
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -253,6 +290,6 @@ const gapsRemediationSlice = createSlice({
       });
   },
 });
-export const { setSelectedReqNo } = gapsRemediationSlice.actions;
+export const { setSelectedReqNo,resetSelectedReqNoGap ,setActiveFilterRedux, setSelectedReqNoGap, setSelectedControlNoGap, setSelectedSubReqNoGap} = gapsRemediationSlice.actions;
 
 export default gapsRemediationSlice.reducer;
