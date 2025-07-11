@@ -25,11 +25,8 @@ export class RocControlFindingController {
 
   @Get("getroc/:controlNo/:assessmentId")
   async getRoc(@Param('controlNo') controlNo: string,
-  @Param('assessmentId') assessmentId: string): Promise<RocControlFindingDTO> {
+  @Param('assessmentId') assessmentId: string): Promise<RocControlFindingDTO  | { message: string }> {
     const result = await this.rocService.getRoc(controlNo, assessmentId);
-    if (!result) {
-      throw new NotFoundException(`No finding found for control ${controlNo}`);
-    }
     return result;
   }
 }
