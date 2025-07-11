@@ -8,6 +8,9 @@ export class IdentifiedGap {
 
   @Prop({ required: true })
   status: string;
+
+  @Prop({ required: true })
+   evidences: string[];
 }
 
 @Schema()
