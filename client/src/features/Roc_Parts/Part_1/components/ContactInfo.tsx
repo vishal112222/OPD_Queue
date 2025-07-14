@@ -1,5 +1,5 @@
 import React from "react";
-import { useContactInfo } from "../../../../../../../../Desktop/pi-audit-management/client/src/features/Roc_Parts/Part_1/hooks/useContactInfo";
+import { useContactInfo } from "../hooks/useContactInfo";
 import styles from "../styles/ContactInfo.module.css";
 import { ContactInfoData } from "../hooks/useContactInfo";
 
