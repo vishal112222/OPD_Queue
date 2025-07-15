@@ -6,6 +6,8 @@ import GapsTabs from "./components/GapsTabs";
 import { useEffect } from "react";
 import {
   fetchGapsRequirements,
+  GapsRemediation,
+  setGapRemediationDropdown,
   setSelectedReqNo,
 } from "../../../../redux/GapsRemediationSlice";
 import { deviceLookUp } from "../../../../api/project";
@@ -17,7 +19,10 @@ import {
 } from "../../../../api/GapAndRemediation";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
-
+interface GapRemediationDropdown {
+  title: string;
+  options: string[];
+}
 const GapAndRemediationView = () => {
   const {
     handleTabClick,
@@ -50,14 +55,18 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
     fetchDeviceLookUp();
   }, []);
 
-  useEffect(() => {
-    dispatch(
+  useEffect(() => { 
+   const resultAction = dispatch(
       fetchGapsRequirements({
         projectId: selectedProject?._id ?? "",
         axiosInstance,
       })
     );
-  }, [dispatch]);
+   resultAction.then((res) => res.payload.data).then((data) => {
+      dispatch(setGapRemediationDropdown({title:"Requirement",options:data.map((item:GapsRemediation) => item.reqNo)} as GapRemediationDropdown));
+    });
+    //  dispatch(setGapRemediationDropdown(data.map((item) => item.deviceType)));
+  }, [dispatch,activeFilter]);
 
   useEffect(() => {
     const fetchDeviceGaps = async () => {
@@ -74,12 +83,16 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
             selectedProject._id
           );
           setAlldeviceGaps(response.data);
+
+          dispatch(setGapRemediationDropdown({ title: "Device Type", options: response.data.map((item:GapsRemediation) => item.deviceType) } as GapRemediationDropdown));
         } else if (activeFilter?.value === "Stakeholder") {
           const response = await findAllstakeholderGaps(
             axiosInstance,
             selectedProject._id
           );
+         
           setAllStakeholderGaps(response.data);
+          dispatch(setGapRemediationDropdown({ title: "Stakeholder", options: response.data.map((item :GapsRemediation) => item.AEInternalAssessor) } as GapRemediationDropdown));
         }
         // If specific device name is selected
         else if (
@@ -91,7 +104,9 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
             selectedProject._id,
             activeFilter?.value
           );
+           console.log("allStakeholderGaps", response.data);
           setAlldeviceGaps(response.data);
+          dispatch(setGapRemediationDropdown({title:"Device Reference",options:response.data.map((item:GapsRemediation) => item.deviceRef)} as GapRemediationDropdown));
         }
       } catch (error) {
         console.error("Failed to fetch device gaps:", error);
@@ -242,7 +257,7 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
             }`}
             onClick={() => handleTabClick("Stakeholder")}
           >
-            <Typography variant="body1">Stakeholder</Typography>
+            <Typography variant="body1">AEInternalAssessor</Typography>
           </Box>
         </Box>
 

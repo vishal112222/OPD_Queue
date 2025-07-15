@@ -37,7 +37,7 @@ const useGapAndRemediationView = () => {
   const axiosInstance = useAxios();
   const dispatch: AppDispatch = useDispatch();
   const navigate = useNavigate();
- 
+
   const [deviceTypes, setDeviceTypes] = useState<DeviceType[]>([]);
     const [alldeviceGaps, setAlldeviceGaps] = useState<DeviceGap[]>([]);
     const [allStakeholderGaps, setAllStakeholderGaps] = useState<StakeholderGap[]>([]);
@@ -46,13 +46,13 @@ const useGapAndRemediationView = () => {
     const [requirementFilter, setRequirementFilter] = useState("Req 1");
     const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const [hoverData, setHoverData] = useState<HoverData | null>(null);
-   const { totalNoOfGaps, selectedReqNo, gapRemediationData, ActiveFilter ,requirementsData} =
+   const { totalNoOfGaps, selectedReqNo,gapRemediationDropdown, gapRemediationData, ActiveFilter ,requirementsData} =
       useSelector((state: RootState) => state.gapsRemediation);
       
         const selectedProject = useSelector(
           (state: RootState) => state.projectView.selectedProject
         );
-        console.log("test",ActiveFilter);
+  
       const { handlePhaseClick } = usePhaseBreadcrumbs();
  const [activeFilter, setActiveFilter] = useState<{
   type: "tab" | "device" | null;
@@ -139,7 +139,9 @@ const handleDeviceChange = (event: SelectChangeEvent<string>) => {
     allStakeholderGaps,
     setAllStakeholderGaps,
     requirementsData,
-    axiosInstance,dispatch,navigate
+    axiosInstance,dispatch,navigate,
+      gapRemediationDropdown,
+      setSelectedReqNoGap,
   };
 };
 

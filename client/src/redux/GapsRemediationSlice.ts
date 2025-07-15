@@ -25,7 +25,7 @@ interface GapRequirement {
   description: string;
 }
 
-interface GapsRemediation {
+export interface GapsRemediation {
   projectId: string;
   reqNo: string;
   id: string;
@@ -55,6 +55,10 @@ interface GapsRemediationState {
   selectedReqNoGap: string | null;
   selectedAEInternalAssessorGap: string | null
   isGapremediation: boolean;
+  gapRemediationDropdown: {
+    title: string;
+    options: string[];
+  };
 }
 
 const initialState: GapsRemediationState = {
@@ -69,7 +73,11 @@ const initialState: GapsRemediationState = {
   selectedControlNoGap: null,
   selectedSubReqNoGap: null,
   selectedAEInternalAssessorGap: null,
-  isGapremediation: false
+  isGapremediation: false,
+  gapRemediationDropdown: {
+    title: "",
+    options: []
+  }
 };
 
 interface FetchGapsPayload {
@@ -201,6 +209,13 @@ const gapsRemediationSlice = createSlice({
     setIsGapRemediation: (state, action: PayloadAction<boolean>) => {
       state.isGapremediation = action.payload;
     },
+   setGapRemediationDropdown: (
+  state,
+  action: PayloadAction<{ title: string; options: string[] }>
+) => {
+  state.gapRemediationDropdown = action.payload;
+}
+,
     resetIsGapremediation: (state) => {
       state.isGapremediation = false;  
     },
@@ -253,6 +268,7 @@ resetSelectedControlNoGap(state) {
         state.loading = false;
         state.requirementsData = action.payload.data;
         state.totalNoOfGaps = action.payload.totalNoOfGaps;
+     
       })
       .addCase(fetchGapsRequirements.rejected, (state, action) => {
         state.loading = false;
@@ -266,7 +282,6 @@ resetSelectedControlNoGap(state) {
       })
       .addCase(fetchGapsRemediation.fulfilled, (state, action) => {
         state.loading = false;
-        console.log("--------------------------------------------------->",action.payload);
         state.gapRemediationData = action.payload;
       })
       .addCase(fetchGapsRemediation.rejected, (state, action) => {
@@ -317,6 +332,6 @@ resetSelectedControlNoGap(state) {
       });
   },
 });
-export const {setIsGapRemediation,resetIsGapremediation,resetSelectedReqNo,resetActiveFilterRedux,resetsetAEInternalAssesorGap,setsetAEInternalAssesorGap,resetSelectedSubReqNoGap,resetSelectedControlNoGap, setSelectedReqNo,resetSelectedReqNoGap ,setActiveFilterRedux, setSelectedReqNoGap, setSelectedControlNoGap, setSelectedSubReqNoGap} = gapsRemediationSlice.actions;
+export const {setGapRemediationDropdown,setIsGapRemediation,resetIsGapremediation,resetSelectedReqNo,resetActiveFilterRedux,resetsetAEInternalAssesorGap,setsetAEInternalAssesorGap,resetSelectedSubReqNoGap,resetSelectedControlNoGap, setSelectedReqNo,resetSelectedReqNoGap ,setActiveFilterRedux, setSelectedReqNoGap, setSelectedControlNoGap, setSelectedSubReqNoGap} = gapsRemediationSlice.actions;
 
 export default gapsRemediationSlice.reducer;

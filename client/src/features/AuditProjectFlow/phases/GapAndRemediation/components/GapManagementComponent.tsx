@@ -12,6 +12,7 @@ import {
   fetchOneDevicesRef,
   fetchOnestakeholderGaps,
   setIsGapRemediation,
+  setSelectedReqNo,
 } from "../../../../../redux/GapsRemediationSlice";
 import useAxios from "../../../../../api/useAxios";
 import useGapAndRemediationView from "../useGapAndRemediationView";
@@ -40,7 +41,10 @@ const GapManagementComponent = () => {
     handleResolveClick,
     handleRowClick,
     filteredData,
+    gapRemediationDropdown,
   } = useGapAndRemediationView();
+
+ 
 
 
   useEffect(() => {
@@ -90,9 +94,8 @@ const GapManagementComponent = () => {
         })
       );
     }
-  }, [dispatch]);
+  }, [dispatch,requirementFilter]);
 
-  
   const getStatusChip = (status: string, color: string) => {
     const colorClass =
       color === "success" ? styles.statusSuccess : styles.statusWarning;
@@ -100,6 +103,11 @@ const GapManagementComponent = () => {
       <span className={`${styles.statusChip} ${colorClass}`}>{status}</span>
     );
   };
+
+  const setDropdownFilter = async(value: string) => {
+   await dispatch(setSelectedReqNo(value));
+    setRequirementFilter(value);
+  }
 
   let globalGapCounter = 1;
   const flattenedGaps = filteredData.flatMap((item) =>
@@ -118,7 +126,6 @@ const GapManagementComponent = () => {
           originalId: gap._id,
           ReqNo: item.reqNo,
           subReqNo: item.subReqNo,
-
         }))
       : [
           {
@@ -157,14 +164,10 @@ const GapManagementComponent = () => {
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
           <h1 className={styles.title}>Identified Gaps ({0})</h1>
           <SelectDropdown
-            title="Requirement"
-            options={[
-              "Requirement: Req 1",
-              "Requirement: Req 2",
-              "Requirement: Req 3",
-            ]}
+            title={gapRemediationDropdown.title}
+            options={gapRemediationDropdown.options || []}
             value={requirementFilter}
-            onChange={(e) => setRequirementFilter(e.target.value)}
+            onChange={(e) => setDropdownFilter(e.target.value)}
           />
         </div>
         <div className={styles.controls}>
