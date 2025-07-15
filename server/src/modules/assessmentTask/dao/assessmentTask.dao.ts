@@ -29,7 +29,8 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     auditDTO.primaryAEStakeholder = model.primaryAEStakeholder;
     auditDTO.questionnaire = model.questionnaire;
     auditDTO.__v = model.__v;
-    auditDTO.projectId = model.projectId
+    auditDTO.projectId = model.projectId;
+    auditDTO.evidences = model.evidences;
     return auditDTO;
   }
   
@@ -39,7 +40,7 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
   
   protected dtoToModel(dto: Partial<AssessmentTaskDTO>): Partial<AssessmentTask> {
     if (!dto) return {};
-  
+  console.log("dto testing", dto);
     const auditModel: Partial<AssessmentTask> = {};
   
     if (dto.department !== undefined) auditModel.department = dto.department;
@@ -56,6 +57,8 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     if(dto.createDtTime !== undefined) auditModel.createDtTime = dto.createDtTime;
     if (dto.ipAddress !== undefined) auditModel.ipAddress = dto.ipAddress;
     if (dto.projectId !== undefined) auditModel.projectId = dto.projectId;
+    if (dto.evidences) auditModel.evidences = dto.evidences;
+    console.log("auditModel testing", auditModel);
     return auditModel;
   }
 

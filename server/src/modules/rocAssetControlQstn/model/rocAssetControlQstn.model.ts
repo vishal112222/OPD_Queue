@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 import { TenantBaseModel } from 'src/core/model/base-model';
+import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto';
 
 @Schema()
 export class RocAssetControlQstn extends TenantBaseModel {
@@ -23,7 +24,7 @@ export class RocAssetControlQstn extends TenantBaseModel {
   response: string;
 
   @Prop({ required: false })
-  evidences?: string[];
+  evidences?: EvidenceDto[];
 }
 
 export type RocAssetControlQstnDocument = RocAssetControlQstn & Document;

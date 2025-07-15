@@ -8,6 +8,7 @@ import {
   setSelectedRow,
   selectedDeviceKey,
   setSelectedDeviceKey,
+  selectSelectedControl,
 } from "../../../../../redux/assessmentSlice";
 import { SidebarItem } from "../useAssessmentView";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
@@ -26,6 +27,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     selectedRow
   } = useAssessmentTable();
   const dispatch = useDispatch();
+  const selectedControl = useSelector(selectSelectedControl);
 
   const { handleButtonSelect } = useExpandPanel();
   const deviceRefKey = useSelector(selectedDeviceKey);
@@ -39,6 +41,10 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
       );
     }
   }, [data, dispatch]);
+
+   useEffect(() => {
+      dispatch(setSelectedDeviceKey(""));
+   },[selectedControl]);
 
   if (!Array.isArray(data) || data.length === 0) {
     return <div>No data available</div>;
@@ -55,12 +61,13 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     rowData: { rowIndex: index, itemComments: [] },
     isFirstInGroup: true,
     groupId: `group-${index}`,
+    assetRefFinding: item.deviceRefFinding || "",
   }));
 
   const columns = [
     {
       key: "deviceType",
-      header: "Device Type",
+      header: "Asset Type",
     },
     {
       key: "questionnaire",
@@ -88,7 +95,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     },
     {
       key: "deviceName",
-      header: "Device Reference",
+      header: "Asset Reference",
       render: (_: any, row: any) => (
         <Box display="flex" flexDirection="column" width="100%">
           {row.deviceName?.map((name: string, index: number) => {
@@ -166,7 +173,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     },    
     {
       key: "Devicereffinding",
-      header: "Device ref. finding",
+      header: "Asset finding",
       render: (_: any, row: any) => (
         <Box display="flex" flexDirection="column" width="100%">
           {row.deviceName?.map((name: string, index: number) => {
@@ -175,7 +182,10 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     
             return (
               <Box key={name}>
-                {RadioButtons({ disabled: !isSelected })} {/* Assuming it takes props */}
+                {<RadioButtons
+                disabled={!isSelected}
+                value={row.assetRefFinding}
+              />}
                 {index !== row.deviceName.length - 1 && (
                   <Box
                     sx={{

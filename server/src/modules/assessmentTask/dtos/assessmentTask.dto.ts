@@ -1,6 +1,25 @@
-import { IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator";
+import { Type } from "class-transformer";
+import { IsArray, IsNotEmpty, IsObject, IsOptional, IsString, IsUrl, ValidateNested } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
+
+export class EvidenceDto {
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsString()
+  @IsNotEmpty()
+  type: string;
+
+  @IsUrl()
+  @IsNotEmpty()
+  url: string;
+
+  @IsString()
+  @IsNotEmpty()
+  questionId: string;
+}
 
 export class AssessmentTaskDTO extends BaseDTO{
   @IsString()
@@ -38,4 +57,8 @@ export class AssessmentTaskDTO extends BaseDTO{
   @IsString()
   @IsNotEmpty()
   projectId: string;
+
+  @IsArray()
+  @IsOptional()
+  evidences?: EvidenceDto[];
 }

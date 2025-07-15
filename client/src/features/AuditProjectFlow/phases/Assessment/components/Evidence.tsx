@@ -1,115 +1,144 @@
 import { Box, Typography } from "@mui/material";
-import React, { useState } from "react";
+import React from "react";
+import { useEvidenceUpload } from "./useEvidenceUpload";
+import styles1 from "../../DeviceIdentification/DeviceIdentificationView.module.css";
 
-interface Document {
-  id: number;
-  title: string;
-  type: "pdf" | "word" | "image";
-  fileName: string;
-}
-
-const documents: Document[] = [
-  {
-    id: 1,
-    title: "Document 1 - PDF",
-    type: "pdf",
-    fileName: "document1.pdf", // Stored in public folder
-  },
-  {
-    id: 2,
-    title: "Document 2 - Word",
-    type: "word",
-    fileName: "document2.docx", // Stored in public folder
-  },
-  {
-    id: 3,
-    title: "Document 3 - Image",
-    type: "image",
-    fileName: "document3.jpg", // Stored in public folder
-  },
-];
+export type EvidenceType = {
+  name: string;
+  type: string;
+  url: string;
+  questionId: string;
+};
 
 const Evidence: React.FC = () => {
-  const [selectedDocument, setSelectedDocument] = useState<Document>(
-    documents[0]
-  );
-
-  const handleDocumentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const docId = parseInt(event.target.value, 10);
-    const doc = documents.find((doc) => doc.id === docId);
-    if (doc) {
-      setSelectedDocument(doc);
-    }
-  };
-
-  const renderDocumentContent = () => {
-    const filePath = `/${selectedDocument.fileName}`;
-  
-    return (
-      <Box
-        sx={{
-          width: "20%",
-          height: "20%",
-          borderRadius: "8px",
-          overflow: "hidden",
-          backgroundColor: "#fff",
-          border: "1px solid #ddd",
-          boxShadow: "0 4px 10px rgba(0,0,0,0.15)",
-        }}
-      >
-        <iframe
-          src={filePath}
-          title={selectedDocument.title}
-          width="100%"
-          height="100%"
-          style={{
-            border: "none",
-            borderRadius: "0", // optional if your iframe has its own border
-          }}
-        />
-      </Box>
-    );
-  };
+  const {
+    selectedDocument,
+    documents,
+    onFileChange,
+    fileInputRef,
+    fetchAndSetSignedUrlForDoc,
+  } = useEvidenceUpload();
 
   return (
     <div style={{ display: "flex" }}>
-      <Box sx={{ minWidth: "200px", paddingY: "10px", overflowY: "auto" }}>
-        <Typography>Documents</Typography>
-        <form>
-          {documents.map((doc) => (
-            <div key={doc.id} style={{ margin: "10px 0" }}>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  backgroundColor:
-                    selectedDocument.id === doc.id ? "#e0e0e0" : "transparent",
-                  cursor: "pointer",
-                }}
-                onClick={() => setSelectedDocument(doc)}
-              >
-                <input
-                  type="radio"
-                  name="document"
-                  value={doc.id}
-                  checked={selectedDocument.id === doc.id}
-                  onChange={handleDocumentChange}
-                />
-                <Typography sx={{ fontSize: "12px", marginTop: "2px" }}>
-                  {doc.title}
+      <Box sx={{ width: "70%", padding: "16px" }}>
+        {documents.map((doc, index) => {
+          const isSelected = selectedDocument?.name === doc.name;
+          const displayName = doc.name.replace(/\.[^/.]+$/, "");
+  
+          return (
+            <Box
+              key={index}
+              onClick={() => fetchAndSetSignedUrlForDoc(doc)}
+              sx={{
+                cursor: "pointer",
+                marginBottom: "12px",
+                color: isSelected ? "#d32f2f" : "#333",
+                fontWeight: isSelected ? "bold" : "normal",
+                fontSize: "16px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <Typography sx={{ mr: 1 }}>{index + 1}.</Typography>
+              <Typography sx={{ color: isSelected ? "#d32f2f" : "#333" }}>
+                {displayName}{" "}
+                <Typography
+                  component="span"
+                  sx={{
+                    fontSize: "14px",
+                    color: "#888",
+                    marginLeft: "4px",
+                    fontWeight: "normal",
+                  }}
+                >
+                  ({doc.type})
                 </Typography>
-              </Box>
-            </div>
-          ))}
-        </form>
-
-        
+              </Typography>
+            </Box>
+          );
+        })}
+  
+        <Box mt={2}>
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={onFileChange}
+            style={{ display: "none" }}
+          />
+          <button
+            className={styles1.addDeviceButton}
+            onClick={(e) => {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }}
+          >
+            + Upload Document
+          </button>
+        </Box>
       </Box>
-      <div style={{ flexGrow: 1, padding: "10px" }}>
-        {renderDocumentContent()}
-      </div>
+  
+      {/* Right section for preview */}
+      <Box
+        sx={{
+          flexGrow: 1,
+          padding: "20px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          borderLeft: "1px solid #eee",
+        }}
+      >
+        <Box
+          sx={{
+            width: "100%",
+            height: "100%",
+            border: "1px solid #ccc",
+            borderRadius: "8px",
+            overflow: "hidden",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+            backgroundColor: "#fff",
+          }}
+        >
+          {selectedDocument ? (
+            selectedDocument.type === "application/pdf" ? (
+              <iframe
+                src={selectedDocument.url}
+                width="100%"
+                height="100%"
+                style={{ border: "none" }}
+                title="PDF Document"
+              />
+            ) : (
+              <img
+                src={selectedDocument.url}
+                alt="Uploaded"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                }}
+              />
+            )
+          ) : (
+            <Box
+              sx={{
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#999",
+              }}
+            >
+              No document selected
+            </Box>
+          )}
+        </Box>
+      </Box>
     </div>
   );
+  
 };
 
 export default Evidence;

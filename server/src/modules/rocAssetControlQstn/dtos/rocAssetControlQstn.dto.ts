@@ -4,6 +4,7 @@ import {
   IsArray,
 } from 'class-validator';
 import { BaseDTO } from 'src/core/dto/base-dto';
+import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto';
 
 export class RocAssetControlQstnDTO extends BaseDTO {
   @IsString()
@@ -32,5 +33,5 @@ export class RocAssetControlQstnDTO extends BaseDTO {
 
   @IsArray()
   @IsNotEmpty()
-  evidences: string[]
+  evidences: EvidenceDto[]
 }

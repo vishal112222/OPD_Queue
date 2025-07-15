@@ -1,13 +1,17 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 import { TenantBaseModel } from 'src/core/model/base-model';
+import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto';
 
 export class IdentifiedGap {
   @Prop({ required: true })
   gapDesc: string;
-
+ 
   @Prop({ required: true })
   status: string;
+ 
+  @Prop({ required: true })
+   evidences: EvidenceDto[];
 }
 
 @Schema()
@@ -53,6 +57,9 @@ export class RocAssetControl extends TenantBaseModel {
 
   @Prop({ type: [{ gapDesc: String, status: String }], required: false })
   identifiedGaps?: IdentifiedGap[];
+
+  @Prop({ required: false })
+  evidences: EvidenceDto[];
 }
 
 export type RocAssetControlDocument = RocAssetControl & Document;

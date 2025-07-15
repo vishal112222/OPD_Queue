@@ -17,12 +17,10 @@ const CustomSelect = styled(Select)({
     borderWidth: '1px',
   },
   '& .MuiSelect-select': {
-    padding: '8px 16px',
-    paddingRight: '32px !important',
-    fontSize: '14px',
+    padding: '4px 4px',
+    fontSize: '12px',
     fontWeight: 500,
     display: 'block', // <-- was flex
-    whiteSpace: 'normal', // <-- allow wrapping
     overflow: 'visible', // <-- fix ellipsis
     wordBreak: 'break-word', // <-- wrap long strings
     minHeight: 'auto',

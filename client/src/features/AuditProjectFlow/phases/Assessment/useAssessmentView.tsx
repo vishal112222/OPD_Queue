@@ -64,6 +64,7 @@ export interface SidebarItem {
   evidences: string[];
   qstnFinding: string;
   controlFinding: string;
+  deviceRefFinding?: string;
 }
 
 
@@ -258,11 +259,6 @@ const useAssessment = () => {
         console.error("Failed to fetch control finding:", err);
       }
     }, [selectedControl?.title, assessmentId]);
-    
-
-    
-
-    
 
     useEffect(() => {
       if (sortBy === "Requirement" && selectedProject?.currentAuditStage == "assessment") {

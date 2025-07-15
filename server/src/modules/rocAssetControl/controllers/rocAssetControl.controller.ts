@@ -3,6 +3,7 @@ import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { RocAssetControlService } from "../service/rocAssetControl.service";
 import { RocAssetControlDTO } from "../dtos/rocAssetControl.dto";
+import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 
 @Controller("RocAssetControl")
 export class RocAssetControlController {
@@ -100,6 +101,40 @@ export class RocAssetControlController {
   @Param('controlNo') controlNo: string,
   @Body() dto: {identifiedGaps: []}) {
     return await this.rocAssetControlService.updateGaps(deviceRef,controlNo,dto);
+  }
+
+  @Patch("evidenceresponse/:controlNo/:deviceRef")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async updateEvidences(
+    @Param("controlNo") controlNo: string,
+    @Param("deviceRef") deviceRef: string,
+    @Body() evidences: EvidenceDto[]
+  ) {
+    return await this.rocAssetControlService.updateAssessmentEvidences(deviceRef,controlNo,evidences);
+  }
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Get('assessmntevidences/:controlNo/:deviceRef')
+  async getAssetEvidences(
+  @Param("controlNo") controlNo: string,
+  @Param("deviceRef") deviceRef: string,) {
+    return await this.rocAssetControlService.getAssessmentEvidences(controlNo,deviceRef);
+  }
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Get('assessmntevidences-old/:controlNo/:deviceRef')
+  async getOldAssetEvidences(
+  @Param("controlNo") controlNo: string,
+  @Param("deviceRef") deviceRef: string,) {
+    return await this.rocAssetControlService.getOldAssetEvidences(controlNo,deviceRef);
+  }
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Get('assessmntevidencesall/:controlNo/:deviceRef')
+  async getAllAssetEvidences(
+  @Param("controlNo") controlNo: string,
+  @Param("deviceRef") deviceRef: string,) {
+    return await this.rocAssetControlService.getOldAssetEvidences(controlNo,deviceRef);
   }
 
 }
