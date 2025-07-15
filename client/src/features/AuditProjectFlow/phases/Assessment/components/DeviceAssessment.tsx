@@ -22,7 +22,10 @@ import styles from "./AssessmentComponents.module.css";
 import AssessmentTable from "./AssessmentTable";
 import { DataControl } from "../../../../../common/config/controlData";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../../redux/store";
+import { resetSelectedReqNo } from "../../../../../redux/GapsRemediationSlice";
 
 const DeviceAssessment = () => {
   const {
@@ -37,18 +40,19 @@ const DeviceAssessment = () => {
     aeIntial,
     deviceDropDown,
     fetchDeviceSideBar,
-    deviceSideBar
+    deviceSideBar,
+    dispatch,
   } = useAssessment();
-
+const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediation);
   // Resizable Code
-    const [topHeight, setTopHeight] = useState(60); // default percentage height
+  const [topHeight, setTopHeight] = useState(60); // default percentage height
   let startY = 0;
   let startHeight = 0;
-  
+
   const handleMouseDown = (e: any) => {
     startY = e.clientY;
     startHeight = topHeight;
-  
+
     const handleMouseMove = (e: any) => {
       const deltaY = e.clientY - startY;
       const newHeight = startHeight + (deltaY / window.innerHeight) * 100;
@@ -56,26 +60,46 @@ const DeviceAssessment = () => {
         setTopHeight(newHeight);
       }
     };
-  
+
     const handleMouseUp = () => {
       document.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseup", handleMouseUp);
     };
-  
+
     document.addEventListener("mousemove", handleMouseMove);
     document.addEventListener("mouseup", handleMouseUp);
   };
 
-
   const handleChange =
     (setter: (value: string) => void) => (event: SelectChangeEvent<string>) => {
-      const f1 = deviceDropDown
-      .find((item) => item.category === event.target.value);
+      const f1 = deviceDropDown.find(
+        (item) => item.category === event.target.value
+      );
       setter(event.target.value);
-      if(f1?.deviceRef[0]) {
-        setSelectedReq(f1?.deviceRef[0])
+      if (f1?.deviceRef[0]) {
+        setSelectedReq(f1?.deviceRef[0]);
+        
       }
     };
+useEffect(() => {
+  if (selectedReqNo) {
+    const foundCategory = deviceDropDown.find(dev =>
+      dev.deviceRef.includes(selectedReqNo)
+    )?.category;
+
+    if (foundCategory) {
+      setPhaseType(foundCategory);           
+      setSelectedReq(selectedReqNo);        
+    }
+  }
+}, [selectedReqNo, deviceDropDown]);
+
+  useEffect(() => {
+  return () => {
+    dispatch(resetSelectedReqNo()); 
+  };
+}, [dispatch]);
+
   return (
     <Box className={styles.assessmentDeviceContainer}>
       <div>
@@ -98,115 +122,131 @@ const DeviceAssessment = () => {
               height: "45px",
             }}
           >
-          {deviceDropDown.map((dev) => (
-            <MenuItem key={dev.category} value={dev.category}>
-              <Tooltip title={dev.category}>
-                <Typography
-                  noWrap
-                  sx={{
-                    maxWidth: "200px", // adjust width to control truncation length
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {dev.category}
-                </Typography>
-              </Tooltip>
-            </MenuItem>
-          ))}
-
+            {deviceDropDown.map((dev) => (
+              <MenuItem key={dev.category} value={dev.category}>
+                <Tooltip title={dev.category}>
+                  <Typography
+                    noWrap
+                    sx={{
+                      maxWidth: "200px", // adjust width to control truncation length
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {dev.category}
+                  </Typography>
+                </Tooltip>
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
         {/* Sidebar */}
         <div className={styles.stakeholderSidebarSort}>
           {deviceSideBar.map((data) => (
-              <Box key={data.subReq}>
-                <ListItem
-                  component="button"
-                  onClick={() => handleSubReqToggle(String(data.subReq))}
-                >
-                  <Typography variant="body2">{data.subReq}</Typography>
+            <Box key={data.subReq}>
+              <ListItem
+                component="button"
+                onClick={() => handleSubReqToggle(String(data.subReq))}
+              >
+                <Typography variant="body2">{data.subReq}</Typography>
 
-                  {openSubReq[data.subReq] ? <ExpandLess /> : <ExpandMore />}
-                </ListItem>
+                {openSubReq[data.subReq] ? <ExpandLess /> : <ExpandMore />}
+              </ListItem>
 
-                <Collapse
-                  in={openSubReq[data.subReq]}
-                  timeout="auto"
-                  unmountOnExit
-                >
-                  <List component="div" disablePadding>
-                    {data.controls.map((control) => (
-                      <ListItem
-                        component="button"
-                        key={control}
-                        onClick={() => handleControlClick(control)}
-                      >
-                        <Typography variant="body2">{control}</Typography>
-                      </ListItem>
-                    ))}
-                  </List>
-                </Collapse>
-              </Box>
-            )) ?? []}
+              <Collapse
+                in={openSubReq[data.subReq]}
+                timeout="auto"
+                unmountOnExit
+              >
+                <List component="div" disablePadding>
+                  {data.controls.map((control) => (
+                    <ListItem
+                      component="button"
+                      key={control}
+                      onClick={() => handleControlClick(control)}
+                    >
+                      <Typography variant="body2">{control}</Typography>
+                    </ListItem>
+                  ))}
+                </List>
+              </Collapse>
+            </Box>
+          )) ?? []}
         </div>
       </div>
       <div className={styles.controlDataContainer}>
         <div className={styles.controlHeaderContainer}>
-        {deviceDropDown
-          .find((item) => item.category === phaseType)
-          ?.deviceRef.map((ref,index) => (
-            <div
-              key={index}
-              className={`${styles.reqButton} ${
-                selectedReq === ref ? styles.selected : ""
-              }`}
-              onClick={() => {setSelectedReq(ref);fetchDeviceSideBar(ref)}}
-            >
-              {ref}
-            </div>
-        ))}
+          {deviceDropDown
+            .find((item) => item.category === phaseType)
+            ?.deviceRef.map((ref, index) => (
+              <div
+                key={index}
+                className={`${styles.reqButton} ${
+                  selectedReq === ref ? styles.selected : ""
+                }`}
+                onClick={() => {
+                  setSelectedReq(ref);
+                  fetchDeviceSideBar(ref);
+                }}
+              >
+                {ref}
+              </div>
+            ))}
         </div>
-      
-        <div  className={`${styles.reqControlDataContainer}`}>
+
+        <div className={`${styles.reqControlDataContainer}`}>
           <div className={styles.reqResizeableLayout}>
             <div className={styles.leftBar}>
               <div className={styles.contentTopSection}>
-                  {selectedControl && (
-                    <pre style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <Typography className={styles.customTypographyButton}>
-                        {selectedControl.title.replace(/Control-/g, "")}
-                      </Typography>
-                      <Typography className={styles.customTypography}>
-                        {DataControl[selectedControl.title]
-                          ?.replace(/\n/g, " ")
-                          .slice(0, 120)
-                          .concat(DataControl[selectedControl.title].length > 124 ? "..." : "")}
-                      </Typography>
-                      <Tooltip title={DataControl[selectedControl.title]} placement="top">
-                        <IconButton size="small">
-                          <InfoOutlinedIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    </pre>
-                  )}
-                  {aeIntial && (
-                  <AssessmentTable data={Array.isArray(aeIntial) ? aeIntial : [aeIntial]} />
+                {selectedControl && (
+                  <pre
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                    }}
+                  >
+                    <Typography className={styles.customTypographyButton}>
+                      {selectedControl.title.replace(/Control-/g, "")}
+                    </Typography>
+                    <Typography className={styles.customTypography}>
+                      {DataControl[selectedControl.title]
+                        ?.replace(/\n/g, " ")
+                        .slice(0, 120)
+                        .concat(
+                          DataControl[selectedControl.title].length > 124
+                            ? "..."
+                            : ""
+                        )}
+                    </Typography>
+                    <Tooltip
+                      title={DataControl[selectedControl.title]}
+                      placement="top"
+                    >
+                      <IconButton size="small">
+                        <InfoOutlinedIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </pre>
                 )}
-              
+                {aeIntial && (
+                  <AssessmentTable
+                    data={Array.isArray(aeIntial) ? aeIntial : [aeIntial]}
+                  />
+                )}
               </div>
-              <div
-                className={styles.dragBar}
-                onMouseDown={handleMouseDown}
-              />
+              <div className={styles.dragBar} onMouseDown={handleMouseDown} />
 
-              <Box className={styles.expandablePanelContainer} style={{ height: `${100 - topHeight}%` }}>
+              <Box
+                className={styles.expandablePanelContainer}
+                style={{ height: `${100 - topHeight}%` }}
+              >
                 <ExpandablePanel />
               </Box>
-          </div>
+            </div>
 
-          <div className={styles.rightDrawer1}>
+            <div className={styles.rightDrawer1}>
               <AssessmentDrawer />
             </div>
           </div>

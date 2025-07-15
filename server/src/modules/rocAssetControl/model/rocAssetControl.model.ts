@@ -12,6 +12,9 @@ export class IdentifiedGap {
  
   @Prop({ required: true })
    evidences: EvidenceDto[];
+
+  @Prop({ required: true })
+   evidences: string[];
 }
 
 @Schema()

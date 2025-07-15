@@ -137,4 +137,76 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.getOldAssetEvidences(controlNo,deviceRef);
   }
 
+//find-alldevice-gaps based on category
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-alldevice-gaps/:projectId")
+  async getAllDevicetypesGaps(
+  @Param('projectId') projectId: string,
+ ) {
+    return await this.rocAssetControlService.getAllDevicetypesGaps(projectId);
+  }
+
+    @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-device-gaps/:projectId/:deviceType")
+  async getDevicetypeGaps(
+  @Param('projectId') projectId: string,
+  @Param('deviceType') deviceType: string
+ ) {
+    return await this.rocAssetControlService.getDevicetypeGaps(projectId,deviceType);
+  }
+
+
+//find-deviceRef-gaps based on refrence
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-deviceRef-gaps/:projectId/:deviceType")
+  async getDeviceRefGaps(
+  @Param('projectId') projectId: string,
+  @Param('deviceType') deviceType: string
+ ) {
+    return await this.rocAssetControlService.getDeviceRefGaps(projectId,deviceType);
+  }
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-OnedeviceRef-gaps/:projectId/:deviceRef")
+  async getOneDeviceRefGaps(
+  @Param('projectId') projectId: string,
+  @Param('deviceRef') deviceRef: string
+ ) {
+    return await this.rocAssetControlService.getOneDeviceRefGaps(projectId,deviceRef);
+  }
+
+
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-allreq-data/:projectId")
+  async getreqData(
+  @Param('projectId') projectId: string,
+ ) {
+    return await this.rocAssetControlService.getreqData(projectId);
+  }
+
+
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-req-data/:reqNo/:projectId")
+  async getUniqueReqNo(
+  @Param('projectId') projectId: string,
+  @Param('reqNo') reqNo: string
+  ) {
+    return await this.rocAssetControlService.getUniqueReqNo(projectId,reqNo);
+  }
+
+  //find all gaps based on stakeholder
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-Allstakeholder-Gaps/:projectId")
+  async getAllStakeholderGaps(
+  @Param('projectId') projectId: string,
+  ) {
+    return await this.rocAssetControlService.getAllStakeholderGaps(projectId);
+  }
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-Onestakeholder-Gaps/:projectId/:AEInternalAssessor")
+  async getOneStakeholderGaps(
+  @Param('projectId') projectId: string,
+  @Param('AEInternalAssessor') AEInternalAssessor: string
+  ) {
+    return await this.rocAssetControlService.getOneStakeholderGaps(projectId,AEInternalAssessor);
+  }
 }

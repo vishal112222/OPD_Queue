@@ -9,18 +9,57 @@
   margin-bottom: 16px;
   background-color: transparent;
   border-radius: 8px;
+  gap: 16px;
 }
 
 .statusItem {
   display: flex;
-  justify-content: center;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 12px;
   align-items: center;
   min-width: 20%;
   padding: 15px 15px;
   background-color: white;
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  flex: 1;
+}
+
+.iconContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #f8f9fa;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  color: #6b7280;
+}
+
+.textContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statusCount {
+  font-weight: 700 !important;
+  font-size: 1.5rem !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+
+.statusLabel {
+  font-size: 0.875rem !important;
+  color: #000000 !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
 }
 
 .filterButton {
@@ -49,18 +88,7 @@
   border-radius: 8px;
   margin-top: 20px;
 }
-.statusLabel {
-  font-size: 1rem !important;
-  color: #333 !important;
-  font-weight: 400 !important;
-  margin-bottom: 4px !important;
-}
 
-.statusCount {
-  font-weight: 700 !important;
-  font-size: 1rem !important;
-  line-height: 1 !important;
-}
 .filterBar {
   display: flex;
   margin-bottom: 20px;
@@ -109,6 +137,9 @@
 
 .requirementsContainer {
   flex: 2;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 16px;
 }
 
 .reqCard {
@@ -163,6 +194,29 @@
   background-color: #f5f5f5 !important;
   width: 36px;
   height: 36px;
+}
+
+
+.gapStatsRow {
+  display: flex !important;
+  gap: 50px !important;
+  margin-top: 16px !important;
+}
+
+.gapStat {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+.gapCount {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  color: #111 !important;
+}
+
+.completed {
+  color: #15803d !important; /* Green */
 }
 
 /* Responsive adjustments */

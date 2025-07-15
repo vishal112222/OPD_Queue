@@ -26,6 +26,7 @@ import projectManagementReducer from "./projectManagementSlice";
 import assessmentReducer from "./assessmentSlice";
 import createNewProjectReducer from "./createNewProjectSlice";
 import digitalAvatarReducer from "./DigitalAvatarSlice";
+import gapRemedaitionReducer from "./GapsRemediationSlice";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 import storage from "redux-persist/lib/storage";
 import { persistReducer, persistStore } from "redux-persist";
@@ -34,7 +35,7 @@ import { persistReducer, persistStore } from "redux-persist";
 const persistConfig = {
   key: "root",
   storage,
-  whitelist: ["login","projectView","projectManagement"], 
+  whitelist: ["login","projectView","gapsRemediation","projectManagement"], 
 };
 
 
@@ -65,7 +66,9 @@ const rootReducer = combineReducers({
   projectDeleteModal: projectmodalReducer,
   projectManagement: projectManagementReducer,
   createNewProject: createNewProjectReducer,
-  digitalAvatar: digitalAvatarReducer
+  digitalAvatar: digitalAvatarReducer,
+  gapsRemediation: gapRemedaitionReducer,
+
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

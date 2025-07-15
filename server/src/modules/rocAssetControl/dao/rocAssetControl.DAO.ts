@@ -51,6 +51,9 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
       rocAssetControl.projectId = dto.projectId;
     }
     
+    if(dto.identifiedGaps) {
+      rocAssetControl.identifiedGaps = dto.identifiedGaps
+    }
     if (dto.reqNo) {
       rocAssetControl.reqNo = dto.reqNo;
     }
