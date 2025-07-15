@@ -15,6 +15,8 @@ import {
   findAllstakeholderGaps,
   findDeviceRefGaps,
 } from "../../../../api/GapAndRemediation";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../redux/store";
 
 const GapAndRemediationView = () => {
   const {
@@ -34,7 +36,7 @@ const GapAndRemediationView = () => {
     dispatch,
     axiosInstance,
   } = useGapAndRemediationView();
-
+const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediation);
   useEffect(() => {
     const fetchDeviceLookUp = async () => {
       try {
@@ -166,6 +168,7 @@ const GapAndRemediationView = () => {
                       description={req.AEInternalAssessor}
                       completedGaps={req.completedGaps}
                       onClick={() => {
+                        console.log(selectedReqNo);
                         dispatch(setSelectedReqNo(req.AEInternalAssessor));
                         navigate("/landing/gap-remediation");
                       }}

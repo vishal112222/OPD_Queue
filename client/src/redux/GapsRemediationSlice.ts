@@ -39,6 +39,7 @@ interface GapsRemediation {
   qstnrDesc: string;
   assessmentId: string;
   identifiedGaps: string[];
+  status: string;
 }
 
 interface GapsRemediationState {
@@ -52,6 +53,8 @@ interface GapsRemediationState {
   selectedControlNoGap: string | null;
   selectedSubReqNoGap: string | null;
   selectedReqNoGap: string | null;
+  selectedAEInternalAssessorGap: string | null
+  isGapremediation: boolean;
 }
 
 const initialState: GapsRemediationState = {
@@ -65,7 +68,8 @@ const initialState: GapsRemediationState = {
    selectedReqNoGap: null,
   selectedControlNoGap: null,
   selectedSubReqNoGap: null,
-  
+  selectedAEInternalAssessorGap: null,
+  isGapremediation: false
 };
 
 interface FetchGapsPayload {
@@ -193,11 +197,24 @@ const gapsRemediationSlice = createSlice({
   name: "gapsRemediation",
   initialState,
   reducers: {
+    // Reducers to handle state changes
+    setIsGapRemediation: (state, action: PayloadAction<boolean>) => {
+      state.isGapremediation = action.payload;
+    },
+    resetIsGapremediation: (state) => {
+      state.isGapremediation = false;  
+    },
  setActiveFilterRedux(state, action: PayloadAction<ActiveFilter>) {
       state.ActiveFilter = action.payload;
     },
-     setSelectedReqNo: (state, action) => {
+ resetActiveFilterRedux(state) {
+      state.ActiveFilter = { type: "tab", value: "Requirement" };
+    },
+  setSelectedReqNo: (state, action) => {
     state.selectedReqNo = action.payload;
+  },
+  resetSelectedReqNo: (state) => {
+    state.selectedReqNo = null;
   },
 
    setSelectedReqNoGap(state, action: PayloadAction<string>) {
@@ -209,12 +226,22 @@ const gapsRemediationSlice = createSlice({
     setSelectedSubReqNoGap(state, action: PayloadAction<string>) {
       state.selectedSubReqNoGap = action.payload;
     },
-
+    setsetAEInternalAssesorGap(state, action: PayloadAction<string>) {
+      state.selectedAEInternalAssessorGap = action.payload;
+    },
+resetSelectedControlNoGap(state) {
+      state.selectedControlNoGap = "";
+    },
     resetSelectedReqNoGap(state) {
       state.selectedReqNoGap = "";
-      state.selectedControlNoGap = "";
+     
+    },
+    resetSelectedSubReqNoGap(state) {
       state.selectedSubReqNoGap = "";
-    }
+    },
+    resetsetAEInternalAssesorGap(state) {
+      state.selectedAEInternalAssessorGap = "";
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -290,6 +317,6 @@ const gapsRemediationSlice = createSlice({
       });
   },
 });
-export const { setSelectedReqNo,resetSelectedReqNoGap ,setActiveFilterRedux, setSelectedReqNoGap, setSelectedControlNoGap, setSelectedSubReqNoGap} = gapsRemediationSlice.actions;
+export const {setIsGapRemediation,resetIsGapremediation,resetSelectedReqNo,resetActiveFilterRedux,resetsetAEInternalAssesorGap,setsetAEInternalAssesorGap,resetSelectedSubReqNoGap,resetSelectedControlNoGap, setSelectedReqNo,resetSelectedReqNoGap ,setActiveFilterRedux, setSelectedReqNoGap, setSelectedControlNoGap, setSelectedSubReqNoGap} = gapsRemediationSlice.actions;
 
 export default gapsRemediationSlice.reducer;

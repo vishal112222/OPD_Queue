@@ -9,8 +9,9 @@ import { useDispatch } from "react-redux";
 import {
   fetchGapsDevices,
   fetchGapsRemediation,
-  // fetchOneDevicesRef,
+  fetchOneDevicesRef,
   fetchOnestakeholderGaps,
+  setIsGapRemediation,
 } from "../../../../../redux/GapsRemediationSlice";
 import useAxios from "../../../../../api/useAxios";
 import useGapAndRemediationView from "../useGapAndRemediationView";
@@ -41,20 +42,21 @@ const GapManagementComponent = () => {
     filteredData,
   } = useGapAndRemediationView();
 
-  useEffect(() => {
-    if (ActiveFilter?.value === "Stakeholder") {
-      dispatch(
-        fetchOnestakeholderGaps({
-          projectId: selectedProject?._id ?? "",
-          AEInternalAssessor: selectedReqNo ?? "",
-          axiosInstance,
-        })
-      );
-    }
-  }, [dispatch]);
 
   useEffect(() => {
     if (
+      Array.from({ length: 12 }, (_, i) => `Req-${i + 1}`).includes(
+        selectedReqNo ?? ""
+      )
+    ) {
+      dispatch(
+        fetchGapsRemediation({
+          projectId: selectedProject?._id ?? "",
+          reqNo: selectedReqNo ?? "",
+          axiosInstance,
+        })
+      );
+    } else if (
       [
         "Firewall",
         "Router",
@@ -71,44 +73,26 @@ const GapManagementComponent = () => {
           axiosInstance,
         })
       );
-    }
-  }, [dispatch]);
-
-  // useEffect(() => {
-  //   if (ActiveFilter?.value === "Asset" && [
-  //       "Firewall",
-  //       "Router",
-  //       "Switch",
-  //       "Database",
-  //       "Cloud Network",
-  //       "Server Hardening",
-  //     ].includes(selectedReqNo ?? "")) {
-  //     dispatch(
-  //       fetchOneDevicesRef({
-  //         projectId: selectedProject?._id ?? "",
-  //         deviceRef: selectedReqNo ?? "",
-  //         axiosInstance,
-  //       })
-  //     );
-  //   }
-  // }, [dispatch]);
-
-  useEffect(() => {
-    if (
-      Array.from({ length: 12 }, (_, i) => `Req-${i + 1}`).includes(
-        selectedReqNo ?? ""
-      )
-    ) {
+    } else if (ActiveFilter?.value === "Stakeholder") {
       dispatch(
-        fetchGapsRemediation({
+        fetchOnestakeholderGaps({
           projectId: selectedProject?._id ?? "",
-          reqNo: selectedReqNo ?? "",
+          AEInternalAssessor: selectedReqNo ?? "",
+          axiosInstance,
+        })
+      );
+    } else {
+      dispatch(
+        fetchOneDevicesRef({
+          projectId: selectedProject?._id ?? "",
+          deviceRef: selectedReqNo ?? "",
           axiosInstance,
         })
       );
     }
   }, [dispatch]);
 
+  
   const getStatusChip = (status: string, color: string) => {
     const colorClass =
       color === "success" ? styles.statusSuccess : styles.statusWarning;
@@ -134,6 +118,7 @@ const GapManagementComponent = () => {
           originalId: gap._id,
           ReqNo: item.reqNo,
           subReqNo: item.subReqNo,
+
         }))
       : [
           {
@@ -313,13 +298,15 @@ const GapManagementComponent = () => {
                   <td className={styles.tableCell}>
                     <button
                       className={styles.resolveButton}
-                      onClick={() =>
+                      onClick={() => {
+                        dispatch(setIsGapRemediation(true));
                         handleResolveClick(
                           gap.ReqNo,
                           gap.controlReference,
-                          gap.subReqNo
-                        )
-                      }
+                          gap.subReqNo,
+                          gap.AEInternalAssessor
+                        );
+                      }}
                     >
                       Resolve
                     </button>
