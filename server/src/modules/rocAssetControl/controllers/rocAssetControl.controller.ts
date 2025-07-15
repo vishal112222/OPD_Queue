@@ -134,7 +134,7 @@ export class RocAssetControlController {
   async getAllAssetEvidences(
   @Param("controlNo") controlNo: string,
   @Param("deviceRef") deviceRef: string,) {
-    return await this.rocAssetControlService.getOldAssetEvidences(controlNo,deviceRef);
+    return await this.rocAssetControlService.getAllAssetEvidences(controlNo,deviceRef);
   }
 
 //find-alldevice-gaps based on category

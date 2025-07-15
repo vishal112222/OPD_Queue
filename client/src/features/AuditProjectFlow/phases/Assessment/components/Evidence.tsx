@@ -1,6 +1,7 @@
-import { Box, Typography } from "@mui/material";
 import React from "react";
+import { Box, Typography } from "@mui/material";
 import { useEvidenceUpload } from "./useEvidenceUpload";
+import styles from "./Evidence.module.css";
 import styles1 from "../../DeviceIdentification/DeviceIdentificationView.module.css";
 
 export type EvidenceType = {
@@ -20,45 +21,31 @@ const Evidence: React.FC = () => {
   } = useEvidenceUpload();
 
   return (
-    <div style={{ display: "flex" }}>
-      <Box sx={{ width: "70%", padding: "16px" }}>
+    <div className={styles.container}>
+      <Box className={styles.leftSection}>
         {documents.map((doc, index) => {
           const isSelected = selectedDocument?.name === doc.name;
           const displayName = doc.name.replace(/\.[^/.]+$/, "");
-  
+
           return (
             <Box
               key={index}
               onClick={() => fetchAndSetSignedUrlForDoc(doc)}
-              sx={{
-                cursor: "pointer",
-                marginBottom: "12px",
-                color: isSelected ? "#d32f2f" : "#333",
-                fontWeight: isSelected ? "bold" : "normal",
-                fontSize: "16px",
-                display: "flex",
-                alignItems: "center",
-              }}
+              className={`${styles.documentRow} ${
+                isSelected ? styles.selectedDocumentRow : ""
+              }`}
             >
               <Typography sx={{ mr: 1 }}>{index + 1}.</Typography>
-              <Typography sx={{ color: isSelected ? "#d32f2f" : "#333" }}>
-                {displayName}{" "}
-                <Typography
-                  component="span"
-                  sx={{
-                    fontSize: "14px",
-                    color: "#888",
-                    marginLeft: "4px",
-                    fontWeight: "normal",
-                  }}
-                >
+              <Typography>
+                {displayName}
+                <Typography component="span" className={styles.typeText}>
                   ({doc.type})
                 </Typography>
               </Typography>
             </Box>
           );
         })}
-  
+
         <Box mt={2}>
           <input
             type="file"
@@ -77,68 +64,30 @@ const Evidence: React.FC = () => {
           </button>
         </Box>
       </Box>
-  
-      {/* Right section for preview */}
-      <Box
-        sx={{
-          flexGrow: 1,
-          padding: "20px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          borderLeft: "1px solid #eee",
-        }}
-      >
-        <Box
-          sx={{
-            width: "100%",
-            height: "100%",
-            border: "1px solid #ccc",
-            borderRadius: "8px",
-            overflow: "hidden",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-            backgroundColor: "#fff",
-          }}
-        >
+
+      <Box className={styles.rightSection}>
+        <Box className={styles.previewBox}>
           {selectedDocument ? (
             selectedDocument.type === "application/pdf" ? (
               <iframe
                 src={selectedDocument.url}
-                width="100%"
-                height="100%"
-                style={{ border: "none" }}
+                className={styles.previewIframe}
                 title="PDF Document"
               />
             ) : (
               <img
                 src={selectedDocument.url}
                 alt="Uploaded"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "contain",
-                }}
+                className={styles.previewImage}
               />
             )
           ) : (
-            <Box
-              sx={{
-                width: "100%",
-                height: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#999",
-              }}
-            >
-              No document selected
-            </Box>
+            <Box className={styles.emptyPreview}>No document selected</Box>
           )}
         </Box>
       </Box>
     </div>
   );
-  
 };
 
 export default Evidence;

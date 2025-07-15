@@ -15,7 +15,7 @@ export const useGapEvidenceOptions = () => {
   const deviceRefKey = useSelector(selectedDeviceKey);
   const dispatch = useDispatch();
   
-  const [statusOptions, setStatusOptions] = useState<string[]>([
+  const [statusOptions] = useState<string[]>([
     "Yet to send",
     "Resolved",
     "Pending Client",
