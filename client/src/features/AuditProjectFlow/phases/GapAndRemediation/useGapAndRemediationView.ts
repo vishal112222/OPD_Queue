@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SelectChangeEvent } from "@mui/material";
 import { useDispatch, useSelector } from 'react-redux';
-import { setActiveFilterRedux } from '../../../../redux/GapsRemediationSlice';
+import { setActiveFilterRedux, setsetAEInternalAssesorGap } from '../../../../redux/GapsRemediationSlice';
 import { AppDispatch, RootState } from '../../../../redux/store';
 import usePhaseBreadcrumbs from '../../hooks/useAuditProjectPhases';
 import {
@@ -52,11 +52,12 @@ const useGapAndRemediationView = () => {
         const selectedProject = useSelector(
           (state: RootState) => state.projectView.selectedProject
         );
+        console.log("test",ActiveFilter);
       const { handlePhaseClick } = usePhaseBreadcrumbs();
  const [activeFilter, setActiveFilter] = useState<{
   type: "tab" | "device" | null;
   value: string;
-}>({ type: "tab", value: "Requirement" });
+}>({ type: "tab", value: ActiveFilter.value ?? "Requirement" });
 
 useEffect(() => {
   dispatch(setActiveFilterRedux(activeFilter));
@@ -86,13 +87,15 @@ const handleDeviceChange = (event: SelectChangeEvent<string>) => {
  const handleResolveClick = (
   reqNo: string,
   controlNo: string,
-  subReqNo: string
+  subReqNo: string,
+  AEInternalAssesor: string
 ) => {
   console.log(reqNo, controlNo, subReqNo);
   // Dispatch values to Redux
   dispatch(setSelectedReqNoGap(reqNo));
   dispatch(setSelectedControlNoGap(controlNo));
   dispatch(setSelectedSubReqNoGap(subReqNo));
+  dispatch(setsetAEInternalAssesorGap(AEInternalAssesor));
 
   handlePhaseClick("assessment"); // Or use `navigate` if routing directly
   resetSelectedReqNoGap();
@@ -107,9 +110,9 @@ const handleDeviceChange = (event: SelectChangeEvent<string>) => {
       gap.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       // gap.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
       gap.controlNo.toLowerCase().includes(searchTerm.toLowerCase());
-    // const matchesStatus =
-    //   statusFilter === "All Status" || gap.status === statusFilter;
-    return matchesSearch;
+    const matchesStatus =
+    statusFilter === "All Status" || gap.status === statusFilter;
+    return matchesSearch || matchesStatus;
   });
 
   return {handleDeviceChange,activeFilter, hoverData, handleMouseLeave, handleMouseEnter, handleTabClick,searchTerm,
