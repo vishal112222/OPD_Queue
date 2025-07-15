@@ -11,13 +11,13 @@ import {
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
-import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
 import AssessmentTable from "./AssessmentTable";
 import { DataControl } from "../../../../../common/config/controlData";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { resetActiveFilterRedux, resetSelectedControlNoGap, resetSelectedReqNoGap, resetSelectedSubReqNoGap, resetsetAEInternalAssesorGap } from "../../../../../redux/GapsRemediationSlice";
+import useAEInternal from "../useAEInternal";
 
 const StakeholderAssessment = () => {
   const {
@@ -32,37 +32,15 @@ const StakeholderAssessment = () => {
     fetchcontrolAE,
     aeSidebar,
     dispatch,
-  } = useAssessment();
+    handleMouseDown,
+    topHeight
+  } = useAEInternal();
 
   const buttonWidth =
     aeStakeHolder.length > 7
       ? "calc(100% / 7)"
       : `calc(100% / ${aeStakeHolder.length})`;
 
-  const [topHeight, setTopHeight] = useState(60); // default percentage height
-  let startY = 0;
-  let startHeight = 0;
-
-  const handleMouseDown = (e: any) => {
-    startY = e.clientY;
-    startHeight = topHeight;
-
-    const handleMouseMove = (e: any) => {
-      const deltaY = e.clientY - startY;
-      const newHeight = startHeight + (deltaY / window.innerHeight) * 100;
-      if (newHeight > 20 && newHeight < 80) {
-        setTopHeight(newHeight);
-      }
-    };
-
-    const handleMouseUp = () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-  };
   useEffect(() => {
     return () => {
       dispatch(resetSelectedReqNoGap());

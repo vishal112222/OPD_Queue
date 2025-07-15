@@ -2,104 +2,32 @@ import style from "./AssessmentComponents.module.css";
 import { Box, Button, Typography } from "@mui/material";
 import Evidence from "./Evidence";
 import useExpandPanel from "../useExpandPanel";
-import { useSelector } from "react-redux";
-import { SelectedControlQuestions, selectedDeviceKey, selectSelectedControl } from "../../../../../redux/assessmentSlice";
 import QuestionNavigator from "./QuestionNavigator";
 import EnhancedTable from "../../../../../common/ui/EnhancedTable";
 import { gapEvidenceColumns } from "./EvidenceColumns";
-import { useState } from "react";
 import GapDescriptionModal from "./gapModel";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
-import { saveIdentifiedGaps } from "../../../../../api/rocData";
-import useAxios from "../../../../../api/useAxios";
+import { useGapEvidenceOptions } from "./useGapEvidenceOptions";
 
 const ExpandablePanel = () => {
-  const { selectedButton,isExpanded,handleButtonSelect } = useExpandPanel();
-  const assessmentQuestions = useSelector(SelectedControlQuestions);
-  const [gapRows, setGapRows] = useState<{ id: number; controlNumber: string; gapDescription: string; evidence: string[]; }[]>([]);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [currentRowId, setCurrentRowId] = useState<number | null>(null);
-  const [gapText, setGapText] = useState("");
-  const selectedControl = useSelector(selectSelectedControl);
-  const deviceRefKey = useSelector(selectedDeviceKey);
-  const axios = useAxios();
-  const handleAddDescription = (rowId: number) => {
-    
-    const selectedRow = gapRows.find(row => row.id === rowId);
-    setGapText(selectedRow?.gapDescription || "");
-    setCurrentRowId(rowId);
-    setModalOpen(true);
-  };
-  
-  const handleModalSave = () => {
-    setGapRows(prev =>
-      prev.map(row =>
-        row.id === currentRowId ? { ...row, gapDescription: gapText } : row
-      )
-    );
-    setModalOpen(false);
-    setCurrentRowId(null);
-    setGapText("");
-  };
-
-  const handleAddGap = () => {
-    if(deviceRefKey!="")
-    {
-      const newGap = {
-        id: Date.now(),
-        controlNumber: selectedControl?.title || "",
-        gapDescription: "",
-        evidence: ["Attached evidence"],
-      };
-      setGapRows((prev) => [...prev, newGap]);
-    }
-    
-  };
-
-  const handleDeleteGap = (id: number) => {
-    setGapRows((prev) => prev.filter((gap) => gap.id !== id));
-  };
-
-  const handleOnChange = (
-    event: React.ChangeEvent<{ value: unknown }>,
-    rowId: number
-  ) => {
-    const newValue = event.target.value as string[];
-  
-    setGapRows((prev) =>
-      prev.map((row) =>
-        row.id === rowId ? { ...row, evidence: newValue } : row
-      )
-    );
-  };
-
-  const handleSave = async () => {
-    const hasInvalidRows = gapRows.some(
-      (row) =>
-        !row.gapDescription?.trim() || !Array.isArray(row.evidence) || row.evidence.length === 0
-    );
-  
-    if (hasInvalidRows) {
-      alert("Please fill in gap description and select at least one evidence for all entries.");
-      return;
-    }
-  
-    const data = {
-      identifiedGaps: gapRows.map((row) => ({
-        gapDesc: row.gapDescription,
-        status: "Yet to be sent",
-        evidences: row.evidence,
-      })),
-    };
-  
-    try {
-      await saveIdentifiedGaps(axios, deviceRefKey.split("_")[1], selectedControl?.title || "", data);
-      alert("Gaps saved successfully.");
-    } catch (err) {
-      console.error("Failed to save identified gaps", err);
-      alert("Error while saving gaps.");
-    }
-  };
+  const { selectedButton, isExpanded, handleButtonSelect,assessmentQuestions,modalOpen, 
+    gapRows,
+    gapText,
+    setGapText,
+    handleSave,
+    handleOnChangeStatus
+    ,handleOnChange,
+    handleDeleteGap,
+    handleAddGap,
+    handleAddDescription,
+    setModalOpen,
+    newEvidenceOptions,
+    oldEvidenceOptions,
+    handleModalSave } = useExpandPanel();
+  const {
+    statusOptions,
+    fetchEvidenceOptions
+  } = useGapEvidenceOptions();
   
   
   const renderContent = () => {
@@ -107,12 +35,6 @@ const ExpandablePanel = () => {
       case "Evidence":
         return (
           <Box>
-            <Typography variant="h6" className={style.heading}>
-              Evidences
-            </Typography>
-            <Typography variant="body2" className={style.subText}>
-              The following evidences have been accumulated.
-            </Typography>
             <Evidence />
           </Box>
         );
@@ -141,11 +63,21 @@ const ExpandablePanel = () => {
             onSave={handleModalSave}
           />
             <EnhancedTable
-              columns={gapEvidenceColumns(handleDeleteGap, handleAddDescription,handleOnChange)}
+              columns={gapEvidenceColumns(
+                handleDeleteGap,
+                handleAddDescription,
+                handleOnChange,
+                handleOnChangeStatus,
+                newEvidenceOptions,
+                oldEvidenceOptions,
+                statusOptions
+              )}
               data={gapRows}
-              onRowClick={(row) => console.log("hellow",row)}
+              onRowClick={(row) => console.log("Row clicked:", row)}
               idField="id"
             />
+
+
             <Box
               display="flex"
               justifyContent="space-between"
@@ -188,7 +120,10 @@ const ExpandablePanel = () => {
           className={`${style.button} ${
             selectedButton === "Identified gaps" ? style.active : ""
           }`}
-          onClick={() => handleButtonSelect("Identified gaps")}
+          onClick={async () => {
+            handleButtonSelect("Identified gaps");
+            await fetchEvidenceOptions();
+          }}
         >
           Identified gaps
         </Button>
@@ -201,11 +136,6 @@ const ExpandablePanel = () => {
         >
           All assessment Questions
         </Button>
-        {/* <OpenInFullIcon
-          className={style.expandIcon}
-          onClick={toggleHeight}
-          titleAccess={isExpanded ? "Collapse Panel" : "Expand Panel"}
-        /> */}
       </div>
       <div className={style.panelContent}>{renderContent()}</div>
     </div>

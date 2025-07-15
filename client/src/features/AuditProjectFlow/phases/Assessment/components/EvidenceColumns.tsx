@@ -2,14 +2,39 @@
 import { Box, IconButton, Typography } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
-import styles from "./AssesmentComponen.module.css";
-const GAP_EVIDENCE_OPTIONS = ["Attached evidence", "No evidence", "Pending"];
+import { EvidenceType } from "./Evidence";
 
 export const gapEvidenceColumns = (
-    onDeleteRow: (id: number) => void,
-    handleAddDescription: (id: number) => void,
-    handleOnChange: (event: React.ChangeEvent<{ value: unknown }>, rowId: number) => void
-  ) => [
+  onDeleteRow: (id: number) => void,
+  handleAddDescription: (id: number) => void,
+  handleOnChange: (
+    event: React.ChangeEvent<{ value: unknown }>,
+    rowId: number,
+    field: "evidence" | "oldEvidence"
+  ) => void,
+  handleOnChangeStatus: (
+    event: React.ChangeEvent<{ value: unknown }>,
+    rowId: number
+  ) => void,
+  newEvidenceOptions: EvidenceType[],
+  oldEvidenceOptions: EvidenceType[],
+  statusOptions: string[]
+) => {
+
+  const formatEvidenceOptions = (list: EvidenceType[]) =>
+    list.map((item) => ({
+      label: item.name,
+      value: item.name,
+    }));
+
+  const formatStatusOptions = (statuses: string[]) =>
+    statuses.map((status) => ({
+      label: status,
+      value: status,
+    }));
+
+    
+  return [
     {
       key: "controlNumber",
       header: "Control Number",
@@ -30,35 +55,56 @@ export const gapEvidenceColumns = (
       ),
     },
     {
-        key: "gapDescription",
-        header: "Gap description",
-        render: (_: any, row: any) => (
-          <Typography
-            onClick={() => handleAddDescription(row.id)}
-            sx={{ color: "#d32f2f", cursor: "pointer", fontSize: "12px" }}
-          >
-            {row.gapDescription ? row.gapDescription.slice(0, 30) + "..." : "Click here to add gap description"}
-          </Typography>
-        ),
-      },
-      {
-        key: "currentEvidence",
-        header: "Current evidence uploaded",
-        render: (_: any, row: any) => (
-          <SelectDropdown
-            isMultiple={true}
-            options={GAP_EVIDENCE_OPTIONS}
-            value={Array.isArray(row.evidence) ? row.evidence : []}
-            onChange={(e) => handleOnChange(e, row.id)}
-            placeholder="Select an option"
-          />
-        ),
-      },
+      key: "gapDescription",
+      header: "Gap description",
+      render: (_: any, row: any) => (
+        <Typography
+          onClick={() => handleAddDescription(row.id)}
+          sx={{ color: "#d32f2f", cursor: "pointer", fontSize: "12px" }}
+        >
+          {row.gapDescription
+            ? row.gapDescription.slice(0, 30) + "..."
+            : "Click here to add gap description"}
+        </Typography>
+      ),
+    },
+    {
+      key: "oldEvidence",
+      header: "Previous evidence uploaded",
+      render: (_: any, row: any) => (
+        <SelectDropdown
+          isMultiple={true}
+          options={formatEvidenceOptions(oldEvidenceOptions)}
+          value={Array.isArray(row.oldEvidence) ? row.oldEvidence : []}
+          onChange={(e) => handleOnChange(e, row.id, "oldEvidence")}
+          placeholder="Select previous evidence"
+        />
+      ),
+    },
+    {
+      key: "currentEvidence",
+      header: "Latest evidence uploaded",
+      render: (_: any, row: any) => (
+        <SelectDropdown
+          isMultiple={true}
+          options={formatEvidenceOptions(newEvidenceOptions)}
+          value={Array.isArray(row.evidence) ? row.evidence : []}
+          onChange={(e) => handleOnChange(e, row.id, "evidence")}
+          placeholder="Select latest evidence"
+        />
+      ),
+    },
     {
       key: "status",
       header: "Status",
-      render: () => (
-        <span className={`${styles.statusChip}`}>Yet To Be start</span>
+      render: (_: any, row: any) => (
+        <SelectDropdown
+          isMultiple={false}
+          options={formatStatusOptions(statusOptions)}
+          value={row.status || statusOptions[0]}
+          onChange={(e) => handleOnChangeStatus(e, row.id)}
+          placeholder="Select status"
+        />
       ),
     },
     {
@@ -80,4 +126,4 @@ export const gapEvidenceColumns = (
       ),
     },
   ];
-  
+};

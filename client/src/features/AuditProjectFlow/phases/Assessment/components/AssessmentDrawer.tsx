@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-import {  useSelector } from "react-redux";
 import {
   Box,
   Typography,
@@ -13,90 +11,37 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import styles from "./AssessmentComponents.module.css";
-import {
-  selectAssessmentId,
-  selectControlFinding,
-  selectSelectedControl,
-} from "../../../../../redux/assessmentSlice";
 import useAssessmentDrawer from "../useAssessmentDrawer";
-import { CustomizedEnumType, ModeEnumType, RocControlFindingDTO } from "../../../../../api/rocData";
-import { RootState } from "../../../../../redux/store";
 import style from "./AssessmentComponents.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { CustomRadioGroup } from "../../../../../common/component/CustomRadioGroup";
 
 const AssessmentDrawer = () => {
-  const selectedControl = useSelector(selectSelectedControl);
-  const findingData = useSelector(selectControlFinding);
-  const assessmentId = useSelector(selectAssessmentId);
-   const selectedProject = useSelector(  
-      (state: RootState) => state.projectView.selectedProject
-    );
-  const { expanded, handleChange, submitControlFinding,  } = useAssessmentDrawer();
-
-  const options = [
-    { label: "In\nPlace", value: "In Place", color: "green" },
-    { label: "Not in\nPlace", value: "Not in Place", color: "red" },
-    { label: "Not\nTested", value: "Not Tested", color: "orange" },
-    { label: "Not\nApplicable", value: "Not Applicable", color: "black" },
-  ];
-
-  const modeOfAssessmentOptions = [
-    { label: "Remote", value: "Remote", color: "red" },
-    { label: "In\nPlace", value: "In Place", color: "green" },
-    { label: "Hybrid", value: "hybrid", color: "orange" }
-  ];
-
-  const radioButtonOptions = [
-    { label: "Yes", value: "yes", color: "green" },
-    { label: "No", value: "no", color: "red" },
-  ]
-
-  const [controlFinding, setControlFinding] = useState("");
-  const [detailedFinding, setDetailedFinding] = useState("");
-  const [validationCustomized, setValidationCustomized] = useState("");
-  const [customisedApproach, setCustomisedApproach] = useState("");
-  const [validationDefined, setValidationDefined] = useState("");
-  const [defineApproach, setDefineApproach] = useState("");
-  const [assessmentMode, setAssessmentMode] = useState("");
-  const [compensationText, setCompensationText] = useState("");
-
-  useEffect(() => {
-    if (findingData) {
-      setControlFinding(findingData.controlAssessmentFinding || "");
-      setDetailedFinding(findingData.detailed_finding || "");
-      setValidationCustomized(findingData.validationMethod?.customized || "");
-      setCustomisedApproach(findingData.validationMethod?.customised_approach || "");
-      setValidationDefined(findingData.validationMethod?.define || "");
-      setDefineApproach(findingData.validationMethod?.define_approach || "");
-      setAssessmentMode(findingData.modeOfAssessment?.mode || "");
-      setCompensationText(findingData.modeOfAssessment?.compensation || "");
-    }
-  }, [findingData]);
-
-  const handleSubmit = () => {
-    const data: RocControlFindingDTO = {
-      projectId: selectedProject?._id || "",
-      assessmentId: assessmentId,
-      controlNo: selectedControl?.title || "",
-      controlAssessmentFinding: controlFinding as 'In Place' | 'Not in Place' | 'Not Tested' | 'Not Applicable',
-      detailed_finding: detailedFinding,
-      validationMethod: {
-        name: "Validation Name",
-        customized: validationCustomized as CustomizedEnumType,
-        customised_approach: customisedApproach,
-        define: validationDefined as CustomizedEnumType,
-        define_approach: defineApproach,
-      },
-      modeOfAssessment: {
-        mode: assessmentMode as ModeEnumType,
-        compensation: compensationText,
-      },
-    };
-  
-    submitControlFinding(data);
-  };
+  const {
+    expanded,
+    handleChange,
+    submitControlFinding,
+    controlFinding,
+    setControlFinding,
+    detailedFinding,
+    setDetailedFinding,
+    validationCustomized,
+    setValidationCustomized,
+    customisedApproach,
+    setCustomisedApproach,
+    validationDefined,
+    setValidationDefined,
+    defineApproach,
+    setDefineApproach,
+    assessmentMode,
+    setAssessmentMode,
+    compensationText,
+    setCompensationText,
+    options,
+    modeOfAssessmentOptions,
+    radioButtonOptions,
+  } = useAssessmentDrawer();
   
   return (
     <div className={style.rightDrawer}>
@@ -117,7 +62,7 @@ const AssessmentDrawer = () => {
       </Typography>
 
       {/* Right: Save button */}
-      <PrimaryButton onClick={handleSubmit}>
+      <PrimaryButton onClick={submitControlFinding}>
         Save
       </PrimaryButton>
     </Box>

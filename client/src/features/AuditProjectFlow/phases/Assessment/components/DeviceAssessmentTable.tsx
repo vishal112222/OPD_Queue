@@ -196,7 +196,7 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
     },
     {
       key: "Devicereffinding",
-      header: "Device ref. finding",
+      header: "Asset finding",
       render: () => renderRadioButtons(),
     },
   ];

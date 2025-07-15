@@ -25,19 +25,17 @@ import {
   resetSelectedReqNoGap,
   resetSelectedSubReqNoGap,
 } from "../../../../../redux/GapsRemediationSlice";
-import { setSortBy } from "../../../../../redux/assessmentSlice";
+import { selectOpenSubReq, setSortBy } from "../../../../../redux/assessmentSlice";
 const RequirementAssessment = () => {
   const {
     selectedReq,
     selectedControl,
     setSelectedReq,
-    openSubReq,
     handleSubReqToggle,
     handleControlClick,
     reqConfig,
     header,
     dispatch,
-    fetchcontrolAE,
     setAeStakeHolderlgapsdetails,
   } = useAssessment();
   const {
@@ -163,12 +161,11 @@ const RequirementAssessment = () => {
     reqConfig,
     // Add missing dependencies from the hook
     setSelectedReq,
-    fetchcontrolAE,
     handleSubReqToggle,
     handleControlClick,
   ]);
 
-
+const openSubReq = useSelector(selectOpenSubReq);
   return (
     <Box className={style.reqContainer}>
       <Box position="relative">

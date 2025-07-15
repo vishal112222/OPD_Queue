@@ -5,8 +5,8 @@ import { Connection } from "mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { RocAssetControlDTO } from "../dtos/rocAssetControl.dto";
 import { RocAssetControlDAO } from "../dao/rocAssetControl.DAO";
+import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 import { compareSync } from "bcryptjs";
-
 @Injectable()
 export class RocAssetControlService extends BaseService {
   constructor(
@@ -302,6 +302,72 @@ export class RocAssetControlService extends BaseService {
     return {message : "Identified Gaps Saved Succesfully."}
   }
 
+  async updateAssessmentEvidences(deviceRef: string,controlNo: string,evidences: EvidenceDto[]){
+
+    const filter ={
+      controlNo,
+      deviceRef
+    }
+    const assessment: RocAssetControlDTO = await this.RocAssetControlDao.findOne(filter);
+    if (!assessment) throw new Error('Asssessment not found');
+
+    const mergedEvidences = [
+      ...(assessment.evidences || []),
+      ...evidences
+    ];
+
+    return await this.RocAssetControlDao.update(assessment.id, {
+      evidences: mergedEvidences
+    })
+
+  }
+
+  async getAssessmentEvidences(controlNo: string,deviceRef: string ): Promise<EvidenceDto[]> {
+    const filter ={
+      controlNo,
+      deviceRef
+    }
+
+    console.log("filter",filter)
+    const assessment: RocAssetControlDTO = await this.RocAssetControlDao.findOne(filter);
+    if (!assessment) throw new Error('Asssessment not found');
+
+    const fullAssessment = await this.RocAssetControlDao.findById(assessment.id);
+    const evidences = fullAssessment?.evidences ?? [];
+  return evidences.filter(evidence => evidence.questionId === "new");
+
+  }
+
+
+  async getOldAssetEvidences(controlNo: string,deviceRef: string): Promise<EvidenceDto[]> {
+    const filter ={
+      controlNo,
+      deviceRef
+    }
+    const assessment: RocAssetControlDTO = await this.RocAssetControlDao.findOne(filter);
+    if (!assessment) throw new Error('Asssessment not found');
+
+    const fullAssessment = await this.RocAssetControlDao.findById(assessment.id);
+    const evidences = fullAssessment?.evidences ?? [];
+    return evidences.filter(evidence => evidence.questionId != "new");
+
+  }
+
+
+  async getAllAssetEvidences(controlNo: string,deviceRef: string): Promise<EvidenceDto[]> {
+    const filter ={
+      controlNo,
+      deviceRef
+    }
+    const assessment: RocAssetControlDTO = await this.RocAssetControlDao.findOne(filter);
+    if (!assessment) throw new Error('Asssessment not found');
+
+    const fullAssessment = await this.RocAssetControlDao.findById(assessment.id);
+    return fullAssessment?.evidences ?? [];
+     
+
+  }
+  
   async getUniqueReqNo(projectId: string,reqNo: string){
   const filter = { projectId,reqNo };
   const docs = await this.RocAssetControlDao.find(filter);
