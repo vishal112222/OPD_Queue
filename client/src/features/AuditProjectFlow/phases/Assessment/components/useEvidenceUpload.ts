@@ -32,7 +32,9 @@ export const useEvidenceUpload = () => {
   const dispatch = useDispatch();
 
   const fetchNewEvidence = async () => {
-    if (!deviceRefKey || !selectedControl) return;
+    if (!deviceRefKey || !selectedControl) {
+      dispatch(setSelectedEvidencesAction([]))
+    }
 
     try {
       const res = await getNewEvidence(
@@ -47,6 +49,7 @@ export const useEvidenceUpload = () => {
         setSelectedDocument({ ...res[0], url: previewRes.data });
       }
     } catch (error) {
+      dispatch(setSelectedEvidencesAction([]))
       console.error("Failed to fetch new evidences:", error);
     }
   };

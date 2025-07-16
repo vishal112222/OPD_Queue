@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box, IconButton, Typography } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { EvidenceType } from "./Evidence";
+import { ReactNode, ReactPortal } from "react";
 
 export const gapEvidenceColumns = (
   onDeleteRow: (id: number) => void,
@@ -38,7 +38,7 @@ export const gapEvidenceColumns = (
     {
       key: "controlNumber",
       header: "Control Number",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { controlNumber: string | number | boolean | Iterable<ReactNode> | ReactPortal | null | undefined; }) => (
         <Box
           sx={{
             backgroundColor: "#E6F5FF",
@@ -57,7 +57,7 @@ export const gapEvidenceColumns = (
     {
       key: "gapDescription",
       header: "Gap description",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { id: number; gapDescription: string; }) => (
         <Typography
           onClick={() => handleAddDescription(row.id)}
           sx={{ color: "#d32f2f", cursor: "pointer", fontSize: "12px" }}
@@ -71,7 +71,7 @@ export const gapEvidenceColumns = (
     {
       key: "oldEvidence",
       header: "Previous evidence uploaded",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { oldEvidence: string | string[] | undefined; id: number; }) => (
         <SelectDropdown
           isMultiple={true}
           options={formatEvidenceOptions(oldEvidenceOptions)}
@@ -84,7 +84,7 @@ export const gapEvidenceColumns = (
     {
       key: "currentEvidence",
       header: "Latest evidence uploaded",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { evidence: string | string[] | undefined; id: number; }) => (
         <SelectDropdown
           isMultiple={true}
           options={formatEvidenceOptions(newEvidenceOptions)}
@@ -97,7 +97,7 @@ export const gapEvidenceColumns = (
     {
       key: "status",
       header: "Status",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { status:string ; id: number; }) => (
         <SelectDropdown
           isMultiple={false}
           options={formatStatusOptions(statusOptions)}
@@ -110,7 +110,7 @@ export const gapEvidenceColumns = (
     {
       key: "action",
       header: "Action",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { id: number; }) => (
         <IconButton
           size="small"
           onClick={() => onDeleteRow(row.id)}

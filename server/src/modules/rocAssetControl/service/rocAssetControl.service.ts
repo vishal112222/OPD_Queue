@@ -3,7 +3,7 @@ import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
-import { RocAssetControlDTO } from "../dtos/rocAssetControl.dto";
+import { IdentifiedGapDTO, RocAssetControlDTO } from "../dtos/rocAssetControl.dto";
 import { RocAssetControlDAO } from "../dao/rocAssetControl.DAO";
 import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 import { compareSync } from "bcryptjs";
@@ -572,6 +572,19 @@ async getOneStakeholderGaps(projectId: string, AEInternalAssessor: string) {
     Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
   );
   return filteredDocs
+}
+
+async getAssessmentGaps(controlNo: string,deviceRef: string ): Promise<IdentifiedGapDTO[]> {
+  const filter ={
+    controlNo,
+    deviceRef
+  }
+
+  const assessment: RocAssetControlDTO = await this.RocAssetControlDao.findOne(filter);
+  if (!assessment) throw new Error('Asssessment not found');
+
+  const fullAssessment = await this.RocAssetControlDao.findById(assessment.id);
+  return fullAssessment?.identifiedGaps ?? [];
 }
 
 }

@@ -26,7 +26,6 @@ export const RadioButtons = ({
   disabled = false,
   value,
 }: RadioButtonsProps) => {
-  console.log("value checking sir",value)
   const axios = useAxios()
   const options = ["In Place", "Not in Place", "Not tested", "Not Applicable"];
   const [selectedOption, setSelectedOption] = useState(value || "");

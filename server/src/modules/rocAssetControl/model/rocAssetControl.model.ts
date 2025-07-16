@@ -10,8 +10,11 @@ export class IdentifiedGap {
   @Prop({ required: true })
   status: string;
  
-  @Prop({ required: true })
-   evidences: EvidenceDto[];
+  @Prop({ required: false })
+  evidences?: string[];
+
+  @Prop({ required: false })
+  oldEvidence?: string[];
 }
 
 @Schema()
@@ -55,7 +58,7 @@ export class RocAssetControl extends TenantBaseModel {
   @Prop({ required: false })
   assessmentId?: string;
 
-  @Prop({ type: [{ gapDesc: String, status: String }], required: false })
+  @Prop({ required: false })
   identifiedGaps?: IdentifiedGap[];
 
   @Prop({ required: false })

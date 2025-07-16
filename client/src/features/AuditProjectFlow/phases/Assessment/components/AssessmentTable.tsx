@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect } from "react";
+import { ReactNode, ReactPortal, useEffect } from "react";
 import { Typography, Box,} from "@mui/material";
 import style from "./AssessmentComponents.module.css";
 import { useDispatch, useSelector } from "react-redux";
@@ -72,7 +71,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     {
       key: "questionnaire",
       header: "Questionnaire & Stakeholder",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { questionnaire: string | number | boolean | Iterable<ReactNode> | ReactPortal | null | undefined; stakeholder: string | number | boolean | Iterable<ReactNode> | ReactPortal | null | undefined; }) => (
         <div>
           <Typography
             variant="body1"
@@ -96,7 +95,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     {
       key: "deviceName",
       header: "Asset Reference",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { deviceName: string[]; id: string; _id: string; rowIndex: number; }) => (
         <Box display="flex" flexDirection="column" width="100%">
           {row.deviceName?.map((name: string, index: number) => {
             const deviceKey = `${row.id || row._id || row.rowIndex}_${name}`;
@@ -138,7 +137,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     {
       key: "clientResponse",
       header: "Client Response",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { deviceName: string[]; }) => (
         <Box display="flex" flexDirection="column" width="100%">
           { row.deviceName?.map((name: string, index: number) => (
             <Box key={name}>
@@ -174,7 +173,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     {
       key: "Devicereffinding",
       header: "Asset finding",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { deviceName: string[]; id: string; _id: string; rowIndex: number; assetRefFinding: string; }) => (
         <Box display="flex" flexDirection="column" width="100%">
           {row.deviceName?.map((name: string, index: number) => {
             const deviceKey = `${row.id || row._id || row.rowIndex}_${name}`;
@@ -204,7 +203,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     }
   ];
 
-  const getRowStyle = (row: any) => {
+  const getRowStyle = (row: { id: string | undefined; }) => {
     const isSelected = selectedRow?.id === row.id;
     return {
       backgroundColor: isSelected ? "#f0f8ff" : undefined,

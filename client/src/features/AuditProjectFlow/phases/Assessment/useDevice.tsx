@@ -59,11 +59,12 @@ const useDevice = () => {
   };
 
   const handleChange =
-    (setter: (value: string) => void) => (event: SelectChangeEvent<string>) => {
+    (event: SelectChangeEvent<string>) => {
+      
       const f1 = deviceDropDown.find(
         (item) => item.category === event.target.value
       );
-      setter(event.target.value);
+      dispatch(setPhaseType(event.target.value));
       if (f1?.deviceRef[0]) {
         dispatch(setSelectedReq(f1?.deviceRef[0]));
         
@@ -112,6 +113,7 @@ const useDevice = () => {
   };
 
    const fetchDeviceSideBar = async (ref: string) => {
+    console.log("check value ref", ref);
       try {
         const response = await fetchDeviceSideBarData(
           axiosInstance,
