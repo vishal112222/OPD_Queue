@@ -26,6 +26,8 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
 import { useDispatch } from "react-redux";
 import useDevice from "../useDevice";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "../../../../../redux/store";
 
 const DeviceAssessment = () => {
   const {
@@ -46,7 +48,7 @@ const DeviceAssessment = () => {
     topHeight,
   } = useDevice();
 
-const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();const dispatch = useDispatch();
   const {
     selectedControlNoGap,
     selectedSubReqNoGap,
@@ -182,7 +184,7 @@ const dispatch = useDispatch();
                   selectedReq === ref ? styles.selected : ""
                 }`}
                 onClick={() => {
-                  setSelectedReq(ref);
+                  dispatch(setSelectedReq(ref));
                   fetchDeviceSideBar(ref);
                 }}
               >

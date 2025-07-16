@@ -5,7 +5,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import { selectOpenSubReq, selectPhaseType, selectSelectedControl, selectSelectedReq, selectSortBy, setPhaseType, setSelectedControl, setSelectedReq, toggleSubReq } from "../../../../redux/assessmentSlice";
 import { Control, SidebarItem } from "./useAssessmentView";
-import { resetSelectedReqNo } from "../../../../redux/GapsRemediationSlice";
 import { SelectChangeEvent } from "@mui/material";
 
 interface DeviceCategory {
@@ -66,7 +65,7 @@ const useDevice = () => {
       );
       setter(event.target.value);
       if (f1?.deviceRef[0]) {
-        setSelectedReq(f1?.deviceRef[0]);
+        dispatch(setSelectedReq(f1?.deviceRef[0]));
         
       }
     };
@@ -77,17 +76,11 @@ const useDevice = () => {
         )?.category;
 
         if (foundCategory) {
-        setPhaseType(foundCategory);           
-        setSelectedReq(selectedReqNo);        
+        dispatch(setPhaseType(foundCategory));           
+        dispatch(setSelectedReq(selectedReqNo));        
         }
     }
     }, [selectedReqNo, deviceDropDown]);
-
-    useEffect(() => {
-    return () => {
-        dispatch(resetSelectedReqNo()); 
-    };
-    }, [dispatch]);
 
   useEffect(() => {
         fetchDeviceHeader();
