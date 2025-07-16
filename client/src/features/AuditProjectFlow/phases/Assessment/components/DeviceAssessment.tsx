@@ -21,6 +21,8 @@ import AssessmentTable from "./AssessmentTable";
 import { DataControl } from "../../../../../common/config/controlData";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import useDevice from "../useDevice";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "../../../../../redux/store";
 
 const DeviceAssessment = () => {
   const {
@@ -41,7 +43,7 @@ const DeviceAssessment = () => {
     topHeight
   } = useDevice();
 
-
+  const dispatch = useDispatch<AppDispatch>();
   return (
     <Box className={styles.assessmentDeviceContainer}>
       <div>
@@ -128,7 +130,7 @@ const DeviceAssessment = () => {
                   selectedReq === ref ? styles.selected : ""
                 }`}
                 onClick={() => {
-                  setSelectedReq(ref);
+                  dispatch(setSelectedReq(ref));
                   fetchDeviceSideBar(ref);
                 }}
               >

@@ -39,8 +39,8 @@ const useExpandPanel = () => {
       dispatch(toggleExpandablePanel());
     };
   
-    const handleButtonSelect = async (buttonName: string) => {
-      await fetchControlFindingQuestions()
+    const handleButtonSelect =  (buttonName: string) => {
+       fetchControlFindingQuestions()
       dispatch(setSelectedExpandableButton(buttonName));
     };
 
