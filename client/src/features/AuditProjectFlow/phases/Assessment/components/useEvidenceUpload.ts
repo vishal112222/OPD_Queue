@@ -33,7 +33,7 @@ export const useEvidenceUpload = () => {
 
   const fetchNewEvidence = async () => {
     if (!deviceRefKey || !selectedControl) return;
-
+console.log("Fetching new evidence for deviceRefKey:", deviceRefKey, "and selectedControl:", selectedControl);
     try {
       const res = await getNewEvidence(
         axiosInstance,
@@ -139,6 +139,7 @@ export const useEvidenceUpload = () => {
     try {
       const response = await getSignedUrlAssessment(axiosInstance, doc.name);
       const signedUrl = response.data;
+    
       if (signedUrl) {
         setSelectedDocument({ ...doc, url: signedUrl });
       }

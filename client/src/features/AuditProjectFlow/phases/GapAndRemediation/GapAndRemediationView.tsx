@@ -39,17 +39,13 @@ const GapAndRemediationView = () => {
     totalNoOfGaps,
     navigate,
     dispatch,
+    PendingClient,
+    PendingQsa,
     axiosInstance,
   } = useGapAndRemediationView();
-const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediation);
-  // const {
-  //   selectedControlNoGap,
-  //   selectedSubReqNoGap,
-  //   selectedReqNoGap,
-  //   selectedAEInternalAssessorGap,
-  //   ActiveFilter,
-  // } = useSelector((state: RootState) => state.gapsRemediation);
-
+  const { selectedReqNo } = useSelector(
+    (state: RootState) => state.gapsRemediation
+  );
   useEffect(() => {
     const fetchDeviceLookUp = async () => {
       try {
@@ -63,18 +59,25 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
     fetchDeviceLookUp();
   }, []);
 
-  useEffect(() => { 
-   const resultAction = dispatch(
+  useEffect(() => {
+    const resultAction = dispatch(
       fetchGapsRequirements({
         projectId: selectedProject?._id ?? "",
         axiosInstance,
       })
     );
-   resultAction.then((res) => res.payload.data).then((data) => {
-      dispatch(setGapRemediationDropdown({title:"Requirement",options:data.map((item:GapsRemediation) => item.reqNo)} as GapRemediationDropdown));
-    });
+    resultAction
+      .then((res) => res.payload.data)
+      .then((data) => {
+        dispatch(
+          setGapRemediationDropdown({
+            title: "Requirement",
+            options: data.map((item: GapsRemediation) => item.reqNo),
+          } as GapRemediationDropdown)
+        );
+      });
     //  dispatch(setGapRemediationDropdown(data.map((item) => item.deviceType)));
-  }, [dispatch,activeFilter]);
+  }, [dispatch, activeFilter]);
 
   useEffect(() => {
     const fetchDeviceGaps = async () => {
@@ -92,15 +95,29 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
           );
           setAlldeviceGaps(response.data);
 
-          dispatch(setGapRemediationDropdown({ title: "Device Type", options: response.data.map((item:GapsRemediation) => item.deviceType) } as GapRemediationDropdown));
+          dispatch(
+            setGapRemediationDropdown({
+              title: "Device Type",
+              options: response.data.map(
+                (item: GapsRemediation) => item.deviceType
+              ),
+            } as GapRemediationDropdown)
+          );
         } else if (activeFilter?.value === "Stakeholder") {
           const response = await findAllstakeholderGaps(
             axiosInstance,
             selectedProject._id
           );
-         
+
           setAllStakeholderGaps(response.data);
-          dispatch(setGapRemediationDropdown({ title: "Stakeholder", options: response.data.map((item :GapsRemediation) => item.AEInternalAssessor) } as GapRemediationDropdown));
+          dispatch(
+            setGapRemediationDropdown({
+              title: "Stakeholder",
+              options: response.data.map(
+                (item: GapsRemediation) => item.AEInternalAssessor
+              ),
+            } as GapRemediationDropdown)
+          );
         }
         // If specific device name is selected
         else if (
@@ -112,9 +129,15 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
             selectedProject._id,
             activeFilter?.value
           );
-           console.log("allStakeholderGaps", response.data);
           setAlldeviceGaps(response.data);
-          dispatch(setGapRemediationDropdown({title:"Device Reference",options:response.data.map((item:GapsRemediation) => item.deviceRef)} as GapRemediationDropdown));
+          dispatch(
+            setGapRemediationDropdown({
+              title: "Device Reference",
+              options: response.data.map(
+                (item: GapsRemediation) => item.deviceRef
+              ),
+            } as GapRemediationDropdown)
+          );
         }
       } catch (error) {
         console.error("Failed to fetch device gaps:", error);
@@ -129,7 +152,11 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
       case "Requirement":
         return (
           <>
-            <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
+            <StatusBar
+              totalNoOfGaps={totalNoOfGaps ?? 0}
+              PendingClient={PendingClient}
+              PendingQsa={PendingQsa}
+            />
             <Box className={styles.requirementsContainer}>
               <Grid container spacing={2}>
                 {requirementsData.map((req, index) => (
@@ -154,7 +181,11 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
       case "Asset":
         return (
           <>
-            <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
+            <StatusBar
+              totalNoOfGaps={totalNoOfGaps ?? 0}
+              PendingClient={PendingClient}
+              PendingQsa={PendingQsa}
+            />
             <Box className={styles.requirementsContainer}>
               <Grid container spacing={2}>
                 {alldeviceGaps.map((req, index) => (
@@ -180,7 +211,11 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
       case "Stakeholder":
         return (
           <>
-            <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
+            <StatusBar
+              totalNoOfGaps={totalNoOfGaps ?? 0}
+              PendingClient={PendingClient}
+              PendingQsa={PendingQsa}
+            />
             <Box className={styles.requirementsContainer}>
               <Grid container spacing={2}>
                 {allStakeholderGaps.map((req, index) => (
@@ -209,7 +244,11 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
   return (
     <div className={styles.container}>
       <Box>
-        <GapsTabs totalNoOfGaps={totalNoOfGaps ?? 0} />
+        <GapsTabs
+          totalNoOfGaps={totalNoOfGaps ?? 0}
+          PendingClient={PendingClient}
+          PendingQsa={PendingQsa}
+        />
 
         <Box className={styles.filterBar}>
           {/* Requirement Tab */}
@@ -227,7 +266,23 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
 
           {/* Device Dropdown */}
           <Select
-            sx={{ height: 50, borderRadius: 0 }}
+            sx={{
+              height: 50,
+              borderRadius: 0,
+              "& fieldset": {
+                border: "none",
+              },
+              "& .MuiOutlinedInput-notchedOutline": {
+                border: "none",
+              },
+              "&:hover .MuiOutlinedInput-notchedOutline": {
+                border: "none",
+              },
+              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                border: "none",
+              },
+              
+            }}
             value={activeFilter.type === "device" ? activeFilter.value : ""}
             onChange={handleDeviceChange}
             displayEmpty
@@ -243,6 +298,13 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
                 style: {
                   marginTop: 4,
                   height: 200,
+                },
+                MenuListProps: {
+                  sx: {
+                    "& .Mui-selected": {
+                      color: "white",
+                    },
+                  },
                 },
               },
             }}

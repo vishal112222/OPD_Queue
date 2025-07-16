@@ -16,9 +16,13 @@ import {
 } from "../../../../../redux/GapsRemediationSlice";
 import useAxios from "../../../../../api/useAxios";
 import useGapAndRemediationView from "../useGapAndRemediationView";
+import { getSignedUrlAssessment } from "../../../../../api/project";
 type IdentifiedGap = {
   _id: string;
   gapDesc: string;
+  status: string;
+  evidences: string[];
+  oldEvidence: string[];
   // add other properties if needed
 };
 
@@ -42,11 +46,9 @@ const GapManagementComponent = () => {
     handleRowClick,
     filteredData,
     gapRemediationDropdown,
+    PendingClient,
+    PendingQsa,
   } = useGapAndRemediationView();
-
- 
-
-
   useEffect(() => {
     if (
       Array.from({ length: 12 }, (_, i) => `Req-${i + 1}`).includes(
@@ -94,48 +96,73 @@ const GapManagementComponent = () => {
         })
       );
     }
-  }, [dispatch,requirementFilter]);
+  }, [dispatch, requirementFilter]);
 
-  const getStatusChip = (status: string, color: string) => {
-    const colorClass =
-      color === "success" ? styles.statusSuccess : styles.statusWarning;
+  const getStatusChip = (status: string) => {
+    let colorClass = "";
+
+    switch (status.toLowerCase()) {
+      case "pending client":
+        colorClass = styles.statusClient;
+        break;
+      case "pending qsa":
+        colorClass = styles.statusQsa;
+        break;
+      case "yet to be sent":
+        colorClass = styles.statusYet;
+        break;
+      case "resolved":
+        colorClass = styles.statusResolved;
+        break;
+      default:
+        colorClass = styles.statusDefault;
+    }
+
     return (
       <span className={`${styles.statusChip} ${colorClass}`}>{status}</span>
     );
   };
 
-  const setDropdownFilter = async(value: string) => {
-   await dispatch(setSelectedReqNo(value));
+  const setDropdownFilter = async (value: string) => {
+    await dispatch(setSelectedReqNo(value));
     setRequirementFilter(value);
-  }
+  };
 
+  console.log("Filtered Data:", filteredData);
   let globalGapCounter = 1;
   const flattenedGaps = filteredData.flatMap((item) =>
     Array.isArray(item.identifiedGaps) && item.identifiedGaps.length > 0
-      ? (item.identifiedGaps as unknown as IdentifiedGap[]).map((gap) => ({
-          id: `GAP-${String(globalGapCounter++).padStart(3, "0")}`,
-          description: gap?.gapDesc || "No description available",
-          controlReference: item.controlNo || "N/A",
-          AEInternalAssessor: item.AEInternalAssessor || "N/A",
-          previousEvidence: "No previous evidence",
-          previousDate: "",
-          latestEvidence: "No evidence submitted",
-          latestDate: "",
-          resolutionComments: "",
-          resolutionDate: "",
-          originalId: gap._id,
-          ReqNo: item.reqNo,
-          subReqNo: item.subReqNo,
-        }))
+      ? (item.identifiedGaps as unknown as IdentifiedGap[]).map((gap) => {
+          const previousEvidences = gap.oldEvidence;
+          const latestEvidences = gap.evidences || [];
+
+          return {
+            id: `GAP-${String(globalGapCounter++).padStart(3, "0")}`,
+            description: gap?.gapDesc || "No description available",
+            controlReference: item.controlNo || "N/A",
+            AEInternalAssessor: item.AEInternalAssessor || "N/A",
+            Status: gap.status,
+            previousEvidence: previousEvidences,
+            previousDate: "",
+            latestEvidence: latestEvidences,
+            latestDate: "",
+            resolutionComments: "",
+            resolutionDate: "",
+            originalId: gap._id,
+            ReqNo: item.reqNo,
+            subReqNo: item.subReqNo,
+          };
+        })
       : [
           {
             id: `GAP-${String(globalGapCounter++).padStart(3, "0")}`,
             description: "No gaps identified",
             controlReference: item.controlNo || "N/A",
             AEInternalAssessor: item.AEInternalAssessor || "N/A",
-            previousEvidence: "No previous evidence",
+            Status: item.status,
+            previousEvidence: [],
             previousDate: "",
-            latestEvidence: "No evidence submitted",
+            latestEvidence: [],
             latestDate: "",
             resolutionComments: "",
             resolutionDate: "",
@@ -145,6 +172,17 @@ const GapManagementComponent = () => {
           },
         ]
   );
+
+  const handleEvidenceClick = async (evidenceUrl: string) => {
+    try {
+      const response = await getSignedUrlAssessment(axiosInstance, evidenceUrl);
+      const signedUrl = response.data;
+      console.log("Signed URL:", response.data);
+      window.open(signedUrl, "_blank"); // Open in new tab
+    } catch (error) {
+      console.error("Error fetching signed URL:", error);
+    }
+  };
 
   return (
     <div className={styles.container}>
@@ -159,7 +197,11 @@ const GapManagementComponent = () => {
           </div>
         </div>
       </div>
-      <GapsTabs totalNoOfGaps={totalNoOfGaps} />
+      <GapsTabs
+        totalNoOfGaps={totalNoOfGaps}
+        PendingClient={PendingClient}
+        PendingQsa={PendingQsa}
+      />
       <div className={styles.header}>
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
           <h1 className={styles.title}>Identified Gaps ({0})</h1>
@@ -187,9 +229,11 @@ const GapManagementComponent = () => {
               onChange={(e) => setStatusFilter(e.target.value)}
               className={styles.statusSelect}
             >
-              <option value="All Status">All Status</option>
-              <option value="Pending Client">Pending Client</option>
-              <option value="Pending QSA">Pending QSA</option>
+              <option value="all status">All Status</option>
+              <option value="pending client">Pending Client</option>
+              <option value="pending qsa">Pending QSA</option>
+              <option value="yet to be sent">Yet to be Sent</option>
+              <option value="resolved">Resolved</option>
             </select>
             <ChevronDown className={styles.dropdownIcon} />
           </div>
@@ -236,12 +280,30 @@ const GapManagementComponent = () => {
                   </td>
                   <td className={styles.tableCell}>
                     <div className={styles.evidenceContainer}>
-                      {gap.previousEvidence !== "No previous evidence" ? (
+                      {Array.isArray(gap.previousEvidence) &&
+                      gap.previousEvidence.length > 0 ? (
                         <>
                           <div className={styles.evidenceLink}>
                             <Eye className={styles.viewIcon} />
                             <span className={styles.evidenceText}>
-                              {gap.previousEvidence}
+                              {gap.previousEvidence.map((evidence, idx) => (
+                                <div
+                                  key={idx}
+                                  className={styles.evidenceLink}
+                                  onClick={() => handleEvidenceClick(evidence)}
+                                  style={{
+                                    cursor: "pointer",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "4px",
+                                  }}
+                                >
+                                  <Eye className={styles.viewIcon} />
+                                  <span className={styles.evidenceText}>
+                                    {evidence}
+                                  </span>
+                                </div>
+                              ))}
                             </span>
                           </div>
                           {gap.previousDate && (
@@ -251,35 +313,37 @@ const GapManagementComponent = () => {
                           )}
                         </>
                       ) : (
-                        <div className={styles.evidenceText}>
-                          {gap.previousEvidence}
-                        </div>
+                        <span className={styles.evidenceText}>
+                          No previous evidence
+                        </span>
                       )}
                     </div>
                   </td>
+
                   <td className={styles.tableCell}>
                     <div className={styles.evidenceContainer}>
-                      {gap.latestEvidence !== "No evidence submitted" ? (
-                        <>
-                          <div className={styles.evidenceLink}>
+                      {Array.isArray(gap.latestEvidence) &&
+                      gap.latestEvidence.length > 0 ? (
+                        gap.latestEvidence.map((evidence, idx) => (
+                          <div
+                            key={idx}
+                            className={styles.evidenceLink}
+                            onClick={() => handleEvidenceClick(evidence)}
+                          >
                             <Eye className={styles.viewIcon} />
                             <span className={styles.evidenceText}>
-                              {gap.latestEvidence}
+                              {evidence}
                             </span>
                           </div>
-                          {gap.latestDate && (
-                            <div className={styles.dateText}>
-                              Submitted: {gap.latestDate}
-                            </div>
-                          )}
-                        </>
+                        ))
                       ) : (
                         <div className={styles.evidenceText}>
-                          {gap.latestEvidence}
+                          No evidence submitted
                         </div>
                       )}
                     </div>
                   </td>
+
                   <td className={styles.tableCell}>
                     <div className={styles.resolutionContainer}>
                       {gap.resolutionComments && (
@@ -296,8 +360,9 @@ const GapManagementComponent = () => {
                     </div>
                   </td>
                   <td className={styles.tableCell}>
-                    {getStatusChip("Pending Client", "Pending Client")}
+                    {getStatusChip(gap.Status)}
                   </td>
+
                   <td className={styles.tableCell}>
                     <button
                       className={styles.resolveButton}

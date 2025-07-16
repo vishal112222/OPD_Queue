@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SelectChangeEvent } from "@mui/material";
 import { useDispatch, useSelector } from 'react-redux';
-import { setActiveFilterRedux, setsetAEInternalAssesorGap } from '../../../../redux/GapsRemediationSlice';
+import { GapsRemediation, setActiveFilterRedux, setsetAEInternalAssesorGap } from '../../../../redux/GapsRemediationSlice';
 import { AppDispatch, RootState } from '../../../../redux/store';
 import usePhaseBreadcrumbs from '../../hooks/useAuditProjectPhases';
 import {
@@ -46,7 +46,7 @@ const useGapAndRemediationView = () => {
     const [requirementFilter, setRequirementFilter] = useState("Req 1");
     const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const [hoverData, setHoverData] = useState<HoverData | null>(null);
-   const { totalNoOfGaps, selectedReqNo,gapRemediationDropdown, gapRemediationData, ActiveFilter ,requirementsData} =
+   const { totalNoOfGaps, PendingClient, PendingQsa, selectedReqNo,gapRemediationDropdown, gapRemediationData, ActiveFilter ,requirementsData} =
       useSelector((state: RootState) => state.gapsRemediation);
       
         const selectedProject = useSelector(
@@ -105,15 +105,17 @@ const handleDeviceChange = (event: SelectChangeEvent<string>) => {
   };
 
  
-  const filteredData = gapRemediationData?.filter((gap) => {
-    const matchesSearch =
-      gap.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      // gap.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      gap.controlNo.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus =
-    statusFilter === "All Status" || gap.status === statusFilter;
-    return matchesSearch || matchesStatus;
-  });
+const filteredData = gapRemediationData?.filter((gap) => {
+  const matchesSearch =
+    (gap.id?.toLowerCase() ?? "").includes(searchTerm.toLowerCase()) ||
+    (gap.controlNo?.toLowerCase() ?? "").includes(searchTerm.toLowerCase());
+ const normalizedStatusFilter = statusFilter.trim().toLowerCase();
+const matchesStatus =
+  normalizedStatusFilter === "all status" ||
+  ((gap.identifiedGaps[0] as unknown) as GapsRemediation).status?.toLowerCase() === normalizedStatusFilter;
+
+  return matchesSearch && matchesStatus;
+});
 
   return {handleDeviceChange,activeFilter, hoverData, handleMouseLeave, handleMouseEnter, handleTabClick,searchTerm,
     setSearchTerm,
@@ -142,6 +144,8 @@ const handleDeviceChange = (event: SelectChangeEvent<string>) => {
     axiosInstance,dispatch,navigate,
       gapRemediationDropdown,
       setSelectedReqNoGap,
+      PendingClient,
+      PendingQsa,
   };
 };
 

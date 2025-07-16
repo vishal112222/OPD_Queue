@@ -1,12 +1,13 @@
 
 import styles from './styles/StatusBar.module.css';
 
-const StatusBar = ({ totalNoOfGaps }: { totalNoOfGaps: number }) => {
+const StatusBar = ({ totalNoOfGaps, PendingClient, PendingQsa }: { totalNoOfGaps: number, PendingClient: number, PendingQsa: number }) => {
   const statusData = [
     { label: "Total gaps", count: totalNoOfGaps, color: "#1E88E5", type: "total" },
-    { label: "Pending client", count: 15, color: "#2E7D32", type: "completed" },
-    { label: "Pending QSA", count: 25, color: "#FF9800", type: "pending" },
+    { label: "Pending client", count: PendingClient, color: "#2E7D32", type: "completed" },
+    { label: "Pending QSA", count: PendingQsa, color: "#FF9800", type: "pending" },
   ];
+
 
   // Calculate total and percentages
   const totalGaps = statusData.find(item => item.type === "total")?.count || 0;

@@ -298,6 +298,7 @@ export class RocAssetControlService extends BaseService {
     {
       throw new Error("Roc Asset Controlo Not Found.");
     }
+    
     await this.RocAssetControlDao.update(getData.id, data);
     return {message : "Identified Gaps Saved Succesfully."}
   }
@@ -328,7 +329,7 @@ export class RocAssetControlService extends BaseService {
       deviceRef
     }
 
-    console.log("filter",filter)
+
     const assessment: RocAssetControlDTO = await this.RocAssetControlDao.findOne(filter);
     if (!assessment) throw new Error('Asssessment not found');
 
@@ -387,6 +388,8 @@ async getreqData(projectId: string) {
 
   const groupedByReqNo: Record<string, any> = {};
   let totalNoOfGaps = 0;
+let PendingQsa = 0;
+let PendingClient = 0;
 
   for (const doc of filteredDocs) {
     const reqNo = doc.reqNo;
@@ -404,13 +407,22 @@ async getreqData(projectId: string) {
     const completed = doc.identifiedGaps.filter(
       g => g.status?.toLowerCase() === "completed"
     );
-
+ const qsaGaps = doc.identifiedGaps.filter(
+    g => g.status === "Pending QSA"
+  );
+  const clientGaps = doc.identifiedGaps.filter(
+    g => g.status === "Pending Client"
+  );
     groupedByReqNo[reqNo].totalGaps += gapCount;
     groupedByReqNo[reqNo].completedGaps += completed.length;
     totalNoOfGaps += gapCount;
+    PendingQsa += qsaGaps.length;
+    PendingClient += clientGaps.length;
   }
 
   return {
+    PendingQsa,
+    PendingClient,
     totalNoOfGaps,
     data: Object.values(groupedByReqNo),
   };

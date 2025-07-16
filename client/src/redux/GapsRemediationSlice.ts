@@ -25,6 +25,12 @@ interface GapRequirement {
   description: string;
 }
 
+export interface Evidence {
+  name: string;
+  type: string;
+  url: string;
+  questionId: string;
+}
 export interface GapsRemediation {
   projectId: string;
   reqNo: string;
@@ -40,12 +46,15 @@ export interface GapsRemediation {
   assessmentId: string;
   identifiedGaps: string[];
   status: string;
+  evidences?: Evidence[];
 }
 
 interface GapsRemediationState {
   requirementsData: GapRequirement[];
   gapRemediationData: GapsRemediation[];
   totalNoOfGaps: number;
+  PendingQsa: number;
+  PendingClient: number;
   loading: boolean;
   error: string | null;
   selectedReqNo: null,
@@ -65,6 +74,8 @@ const initialState: GapsRemediationState = {
   requirementsData: [],
   gapRemediationData: [],
   totalNoOfGaps: 0,
+  PendingQsa: 0,
+  PendingClient: 0,
   loading: false,
   error: null,
    selectedReqNo: null,
@@ -268,6 +279,9 @@ resetSelectedControlNoGap(state) {
         state.loading = false;
         state.requirementsData = action.payload.data;
         state.totalNoOfGaps = action.payload.totalNoOfGaps;
+        state.PendingClient = action.payload.PendingClient;
+        state.PendingQsa = action.payload.PendingQsa;
+        
      
       })
       .addCase(fetchGapsRequirements.rejected, (state, action) => {
