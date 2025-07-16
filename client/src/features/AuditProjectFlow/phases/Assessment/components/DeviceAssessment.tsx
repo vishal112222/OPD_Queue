@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   List,
   ListItem,
@@ -37,7 +36,6 @@ const DeviceAssessment = () => {
     handleSubReqToggle,
     handleControlClick,
     phaseType,
-    setPhaseType,
     aeIntial,
     deviceDropDown,
     fetchDeviceSideBar,
@@ -103,7 +101,7 @@ const dispatch = useDispatch();
         <FormControl className={styles.formControl}>
           <Select
             value={phaseType}
-            onChange={handleChange(setPhaseType)}
+            onChange={handleChange}
             labelId="phase-select-label"
             id="phase-select"
             input={

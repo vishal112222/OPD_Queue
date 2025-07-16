@@ -32,8 +32,10 @@ export const useEvidenceUpload = () => {
   const dispatch = useDispatch();
 
   const fetchNewEvidence = async () => {
-    if (!deviceRefKey || !selectedControl) return;
-console.log("Fetching new evidence for deviceRefKey:", deviceRefKey, "and selectedControl:", selectedControl);
+    if (!deviceRefKey || !selectedControl) {
+      dispatch(setSelectedEvidencesAction([]))
+    }
+
     try {
       const res = await getNewEvidence(
         axiosInstance,
@@ -47,6 +49,7 @@ console.log("Fetching new evidence for deviceRefKey:", deviceRefKey, "and select
         setSelectedDocument({ ...res[0], url: previewRes.data });
       }
     } catch (error) {
+      dispatch(setSelectedEvidencesAction([]))
       console.error("Failed to fetch new evidences:", error);
     }
   };

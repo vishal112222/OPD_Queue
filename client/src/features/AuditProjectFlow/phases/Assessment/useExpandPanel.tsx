@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { SelectedControlQuestions, selectedDeviceKey, selectedNewEvidences, selectedOldEvidences, selectExpandablePanelState, selectSelectedControl, setSelectedControlQuestions, setSelectedExpandableButton, toggleExpandablePanel } from "../../../../redux/assessmentSlice";
-import { fetchControlQuestions, saveIdentifiedGaps } from "../../../../api/rocData";
+import { fetchControlQuestions, getIdentifiedGaps, saveIdentifiedGaps } from "../../../../api/rocData";
 import useAxios from "../../../../api/useAxios";
 import { RootState } from "../../../../redux/store";
 import { useEffect, useState } from "react";
@@ -12,6 +12,13 @@ export interface AssessmentQuestion {
   qstnDesc: string;
   response: string;
   evidences: string[];
+}
+
+export interface gapRow {
+  gapDescription: string;
+  oldEvidence: string[];
+  evidence: string[];
+  status: string;
 }
 
 const useExpandPanel = () => {
@@ -38,11 +45,6 @@ const useExpandPanel = () => {
     const toggleHeight = () => {
       dispatch(toggleExpandablePanel());
     };
-  
-    const handleButtonSelect =  (buttonName: string) => {
-       fetchControlFindingQuestions()
-      dispatch(setSelectedExpandableButton(buttonName));
-    };
 
     const fetchControlFindingQuestions = async () => {
       if(selectedProject?._id && selectedControl?.title){
@@ -64,9 +66,49 @@ const useExpandPanel = () => {
         
     };
 
+    const fetchAllGaps = async () => {
+      if(deviceRefKey && selectedControl?.title){
+        try {
+          const response = await getIdentifiedGaps(
+              axiosInstance,
+              deviceRefKey.split("_")[1] || "",
+              selectedControl?.title || "",
+          );
+          
+          const res = response.data;
+          if (res ) {
+            const enrichedGaps = res.map((gap: gapRow) => ({
+              ...gap,
+              id: Date.now(),
+              controlNumber: selectedControl.title,
+            }));
+            setGapRows(enrichedGaps);
+          }
+          } catch (err) {
+          console.error( err);
+          setGapRows([]);
+          }
+      }
+        
+    };
+  
+    const handleButtonSelect =  (buttonName: string) => {
+      if(buttonName == "All assessment Questions"){
+        fetchControlFindingQuestions()
+      }
+      if(buttonName == "Identified gaps")
+      {
+        fetchAllGaps()
+      }
+      dispatch(setSelectedExpandableButton(buttonName));
+    };
+
+    
+
     useEffect(()=>{
       dispatch(setSelectedControlQuestions([]))
       handleButtonSelect("")
+      fetchAllGaps()
     },[selectedControl]);
 
 

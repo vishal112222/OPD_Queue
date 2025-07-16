@@ -19,8 +19,6 @@ import {
   selectPhaseType,
   setSelectedOptions,
   setSelectedAssesmentId,
-  selectAssessmentId,
-  setSelectedControlFinding,
   toggleSubReq,
 } from "../../../../redux/assessmentSlice";
 import { AppDispatch, RootState } from "../../../../redux/store";
@@ -28,7 +26,6 @@ import reqConfig from "./configFiles/reqConfig";
 import { useCallback, useEffect, useState } from "react";
 import useAxios from "../../../../api/useAxios";
 import {
-  fetchControlAssessment,
   fetchRocData,
 } from "../../../../api/rocData";
 
@@ -73,7 +70,6 @@ const useAssessment = () => {
   const phaseType = useSelector(selectPhaseType);
 
   const axiosInstance = useAxios();
-  const assessmentId = useSelector(selectAssessmentId);
 
   const handleSubReqToggle = (subReqId: string) => {
     dispatch(toggleSubReq(subReqId));
@@ -102,26 +98,6 @@ const useAssessment = () => {
     },
     [axiosInstance, selectedProject?._id, selectedReq, dispatch] // dependencies
   );
-    const fetchControlFinding = useCallback(async () => {
-      if (!selectedControl?.title || !assessmentId) return;
-    
-      try {
-        const response = await fetchControlAssessment(
-          axiosInstance,
-          selectedControl.title,
-          assessmentId
-        );
-        const res = response.data;
-    
-        if (!res.message) {
-          dispatch(setSelectedControlFinding(res));
-        } else {
-          console.warn("Unexpected response format:", res);
-        }
-      } catch (err) {
-        console.error("Failed to fetch control finding:", err);
-      }
-    }, [selectedControl?.title, assessmentId]);
 
   useEffect(() => {
     if (
@@ -140,14 +116,6 @@ const useAssessment = () => {
       fetchUniqueRocHeader(subReq, controlTitle);
     }
   }, [sortBy, selectedReq]);
-
-  
-
-  useEffect(() => {
-    fetchControlFinding();
-  }, [selectedControl]);
-
-
 
   const handleControlClick = (control: Control | string) => {
     const isStr = typeof control === "string";
@@ -179,6 +147,31 @@ const useAssessment = () => {
     setSelectedReq(details.title); // details.title should be the device ref string
   };
 
+  const [topHeight, setTopHeight] = useState(60); // default percentage height
+  let startY = 0;
+  let startHeight = 0;
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    startY = e.clientY;
+    startHeight = topHeight;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const deltaY = e.clientY - startY;
+      const newHeight = startHeight + (deltaY / window.innerHeight) * 100;
+      if (newHeight > 20 && newHeight < 80) {
+        setTopHeight(newHeight);
+      }
+    };
+
+    const handleMouseUp = () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
+
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+  };
+
   return {
     setAeStakeHolderlgapsdetails,
     sortBy,
@@ -202,11 +195,12 @@ const useAssessment = () => {
     setPhaseType: (type: string) => dispatch(setPhaseType(type)),
     handleOptionChange,
     header,
-    fetchControlFinding,
     dispatch,
     selectedAE,
     setSelectedAE,
     handleSubReqToggle,
+    handleMouseDown,
+    topHeight
   };
 };
 

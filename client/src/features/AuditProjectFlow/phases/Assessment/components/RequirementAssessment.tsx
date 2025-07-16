@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import style from "./AssessmentComponents.module.css";
 import {
   List,
@@ -16,7 +15,7 @@ import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { DataControl } from "../../../../../common/config/controlData";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
 import {
@@ -39,6 +38,9 @@ const RequirementAssessment = () => {
     reqConfig,
     header,
     dispatch,
+    handleMouseDown,
+    setAeStakeHolderlgapsdetails,
+    topHeight
   } = useAssessment();
   const {
     selectedControlNoGap,
@@ -47,35 +49,7 @@ const RequirementAssessment = () => {
     selectedAEInternalAssessorGap,
     ActiveFilter,
   } = useSelector((state: RootState) => state.gapsRemediation);
-
-  // Resizable Code
-  const [topHeight, setTopHeight] = useState(60); // default percentage height
-  let startY = 0;
-  let startHeight = 0;
-
-  const handleMouseDown = (e: any) => {
-    startY = e.clientY;
-    startHeight = topHeight;
-
-    const handleMouseMove = (e: any) => {
-      const deltaY = e.clientY - startY;
-      const newHeight = startHeight + (deltaY / window.innerHeight) * 100;
-      if (newHeight > 20 && newHeight < 80) {
-        setTopHeight(newHeight);
-      }
-    };
-
-    const handleMouseUp = () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-  };
-
-  const openSubReq = useSelector(selectOpenSubReq);
-
+  
   useEffect(() => {
   
     const reqNo = selectedReqNoGap;

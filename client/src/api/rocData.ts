@@ -316,3 +316,24 @@ export const saveIdentifiedGaps = async (
 }
 
 
+export const getIdentifiedGaps = async (
+  axiosInstance: AxiosInstance,
+  deviceRefType: string,
+  controlNo: string,
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/RocAssetControl/getassessmntgaps/${controlNo}/${deviceRefType}`,
+      {
+        withCredentials: true,
+      }
+    );
+
+    return response;
+  } catch (error) {
+    console.error("Error saving identified gaps", error);
+    throw error;
+  }
+}
+
+

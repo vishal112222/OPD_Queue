@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { CustomizedEnumType, ModeEnumType, RocControlFindingDTO, submitControlAssessment } from "../../../../api/rocData";
+import { CustomizedEnumType, fetchControlAssessment, ModeEnumType, RocControlFindingDTO, submitControlAssessment } from "../../../../api/rocData";
 import useAxios from "../../../../api/useAxios";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import {
@@ -26,6 +26,31 @@ const useAssessmentDrawer = () => {
   const [defineApproach, setDefineApproach] = useState("");
   const [assessmentMode, setAssessmentMode] = useState("");
   const [compensationText, setCompensationText] = useState("");
+
+  useEffect(() => {
+    fetchControlFinding();
+  }, [selectedControl]);
+
+  const fetchControlFinding = useCallback(async () => {
+    if (!selectedControl?.title || !assessmentId) return;
+  
+    try {
+      const response = await fetchControlAssessment(
+        axiosInstance,
+        selectedControl.title,
+        assessmentId
+      );
+      const res = response.data;
+  
+      if (!res.message) {
+        dispatch(setSelectedControlFinding(res));
+      } else {
+        console.warn("Unexpected response format:", res);
+      }
+    } catch (err) {
+      console.error("Failed to fetch control finding:", err);
+    }
+  }, [selectedControl?.title, assessmentId]);
 
   useEffect(() => {
     if (findingData) {
@@ -116,6 +141,7 @@ const useAssessmentDrawer = () => {
     options,
     modeOfAssessmentOptions,
     radioButtonOptions,
+    fetchControlFinding
   };
 };
 

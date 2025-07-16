@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   List,
   ListItem,
@@ -108,7 +107,7 @@ const StakeholderAssessment = () => {
                 selectedReq === req ? styles.selected : styles.unselected
               }`}
               onClick={() => {
-                setSelectedReq(req);
+                dispatch(setSelectedReq(req));
                 fetchcontrolAE(req);
               }}
               style={{ flex: `0 0 ${buttonWidth}` }}
