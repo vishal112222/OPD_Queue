@@ -15,9 +15,9 @@ export interface AssessmentQuestion {
 }
 
 export interface gapRow {
-  gapDescription: string;
+  gapDesc: string;
   oldEvidence: string[];
-  evidence: string[];
+  evidences: string[];
   status: string;
 }
 
@@ -81,6 +81,10 @@ const useExpandPanel = () => {
               ...gap,
               id: Date.now(),
               controlNumber: selectedControl.title,
+              gapDescription: gap.gapDesc || "",
+              oldEvidence: gap.oldEvidence || [],
+              evidence: gap.evidences || [],
+              status: gap.status || "",
             }));
             setGapRows(enrichedGaps);
           }
@@ -89,7 +93,6 @@ const useExpandPanel = () => {
           setGapRows([]);
           }
       }
-        
     };
   
     const handleButtonSelect =  (buttonName: string) => {
