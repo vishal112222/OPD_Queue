@@ -56,7 +56,7 @@ const dispatch = useDispatch();
   } = useSelector((state: RootState) => state.gapsRemediation);
 
   useEffect(() => {
-    console.log("Effect triggered");
+
     const reqNo = selectedReqNoGap;
     const controlNo = selectedControlNoGap;
     const subControlId = selectedSubReqNoGap;

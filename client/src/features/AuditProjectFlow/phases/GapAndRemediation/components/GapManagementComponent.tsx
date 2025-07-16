@@ -4,39 +4,22 @@ import GapsTabs from "./GapsTabs";
 import styles from "./styles/GapManagementComponent.module.css";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { AlertTriangle } from "lucide-react";
-import { AppDispatch } from "../../../../../redux/store";
-import { useDispatch } from "react-redux";
 import {
   fetchGapsDevices,
   fetchGapsRemediation,
   fetchOneDevicesRef,
   fetchOnestakeholderGaps,
   setIsGapRemediation,
-  setSelectedReqNo,
 } from "../../../../../redux/GapsRemediationSlice";
-import useAxios from "../../../../../api/useAxios";
 import useGapAndRemediationView from "../useGapAndRemediationView";
-import { getSignedUrlAssessment } from "../../../../../api/project";
-type IdentifiedGap = {
-  _id: string;
-  gapDesc: string;
-  status: string;
-  evidences: string[];
-  oldEvidence: string[];
-  // add other properties if needed
-};
 
 const GapManagementComponent = () => {
-  const axiosInstance = useAxios();
-  const dispatch: AppDispatch = useDispatch();
-
   const {
     setSearchTerm,
     searchTerm,
     statusFilter,
     setStatusFilter,
     requirementFilter,
-    setRequirementFilter,
     selectedRow,
     totalNoOfGaps,
     selectedReqNo,
@@ -44,10 +27,14 @@ const GapManagementComponent = () => {
     selectedProject,
     handleResolveClick,
     handleRowClick,
-    filteredData,
+    flattenedGaps,
     gapRemediationDropdown,
     PendingClient,
     PendingQsa,
+    setDropdownFilter,
+    handleEvidenceClick,
+    axiosInstance,
+    dispatch,
   } = useGapAndRemediationView();
   useEffect(() => {
     if (
@@ -121,67 +108,6 @@ const GapManagementComponent = () => {
     return (
       <span className={`${styles.statusChip} ${colorClass}`}>{status}</span>
     );
-  };
-
-  const setDropdownFilter = async (value: string) => {
-    await dispatch(setSelectedReqNo(value));
-    setRequirementFilter(value);
-  };
-
-  console.log("Filtered Data:", filteredData);
-  let globalGapCounter = 1;
-  const flattenedGaps = filteredData.flatMap((item) =>
-    Array.isArray(item.identifiedGaps) && item.identifiedGaps.length > 0
-      ? (item.identifiedGaps as unknown as IdentifiedGap[]).map((gap) => {
-          const previousEvidences = gap.oldEvidence;
-          const latestEvidences = gap.evidences || [];
-
-          return {
-            id: `GAP-${String(globalGapCounter++).padStart(3, "0")}`,
-            description: gap?.gapDesc || "No description available",
-            controlReference: item.controlNo || "N/A",
-            AEInternalAssessor: item.AEInternalAssessor || "N/A",
-            Status: gap.status,
-            previousEvidence: previousEvidences,
-            previousDate: "",
-            latestEvidence: latestEvidences,
-            latestDate: "",
-            resolutionComments: "",
-            resolutionDate: "",
-            originalId: gap._id,
-            ReqNo: item.reqNo,
-            subReqNo: item.subReqNo,
-          };
-        })
-      : [
-          {
-            id: `GAP-${String(globalGapCounter++).padStart(3, "0")}`,
-            description: "No gaps identified",
-            controlReference: item.controlNo || "N/A",
-            AEInternalAssessor: item.AEInternalAssessor || "N/A",
-            Status: item.status,
-            previousEvidence: [],
-            previousDate: "",
-            latestEvidence: [],
-            latestDate: "",
-            resolutionComments: "",
-            resolutionDate: "",
-            originalId: item.id,
-            ReqNo: item.reqNo,
-            subReqNo: item.subReqNo,
-          },
-        ]
-  );
-
-  const handleEvidenceClick = async (evidenceUrl: string) => {
-    try {
-      const response = await getSignedUrlAssessment(axiosInstance, evidenceUrl);
-      const signedUrl = response.data;
-      console.log("Signed URL:", response.data);
-      window.open(signedUrl, "_blank"); // Open in new tab
-    } catch (error) {
-      console.error("Error fetching signed URL:", error);
-    }
   };
 
   return (

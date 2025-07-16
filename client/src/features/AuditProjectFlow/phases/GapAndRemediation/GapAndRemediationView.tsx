@@ -1,7 +1,9 @@
 import { Typography, Box, Grid, Select, MenuItem } from "@mui/material";
 import styles from "./components/styles/gapAndRemediationView.module.css";
 import StatusBar from "./components/StatusBar";
-import useGapAndRemediationView from "./useGapAndRemediationView";
+import useGapAndRemediationView, {
+  GapRemediationDropdown,
+} from "./useGapAndRemediationView";
 import GapsTabs from "./components/GapsTabs";
 import { useEffect } from "react";
 import {
@@ -17,12 +19,7 @@ import {
   findAllstakeholderGaps,
   findDeviceRefGaps,
 } from "../../../../api/GapAndRemediation";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
-interface GapRemediationDropdown {
-  title: string;
-  options: string[];
-}
+
 const GapAndRemediationView = () => {
   const {
     handleTabClick,
@@ -42,10 +39,9 @@ const GapAndRemediationView = () => {
     PendingClient,
     PendingQsa,
     axiosInstance,
+    selectedReqNo,
   } = useGapAndRemediationView();
-  const { selectedReqNo } = useSelector(
-    (state: RootState) => state.gapsRemediation
-  );
+
   useEffect(() => {
     const fetchDeviceLookUp = async () => {
       try {
@@ -281,7 +277,6 @@ const GapAndRemediationView = () => {
               "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
                 border: "none",
               },
-              
             }}
             value={activeFilter.type === "device" ? activeFilter.value : ""}
             onChange={handleDeviceChange}

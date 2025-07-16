@@ -39,8 +39,8 @@ const RequirementAssessment = () => {
     header,
     dispatch,
     handleMouseDown,
-    setAeStakeHolderlgapsdetails,
-    topHeight
+    topHeight,
+    
   } = useAssessment();
   const {
     selectedControlNoGap,
@@ -50,6 +50,7 @@ const RequirementAssessment = () => {
     ActiveFilter,
   } = useSelector((state: RootState) => state.gapsRemediation);
   
+  const openSubReq = useSelector(selectOpenSubReq);
   useEffect(() => {
   
     const reqNo = selectedReqNoGap;

@@ -70,7 +70,6 @@ const StakeholderAssessment = () => {
       handleControlClick({ title: controlNo });
     }, 100); // Delay to ensure aeSidebar is updated
     return () => {
-      console.log("cleanup");
       dispatch(resetSelectedReqNoGap());
       dispatch(resetSelectedControlNoGap());
       dispatch(resetSelectedSubReqNoGap());

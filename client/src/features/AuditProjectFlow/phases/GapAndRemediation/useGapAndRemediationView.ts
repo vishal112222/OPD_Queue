@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SelectChangeEvent } from "@mui/material";
 import { useDispatch, useSelector } from 'react-redux';
-import { GapsRemediation, setActiveFilterRedux, setsetAEInternalAssesorGap } from '../../../../redux/GapsRemediationSlice';
+import { GapsRemediation, setActiveFilterRedux, setSelectedReqNo, setsetAEInternalAssesorGap } from '../../../../redux/GapsRemediationSlice';
 import { AppDispatch, RootState } from '../../../../redux/store';
 import usePhaseBreadcrumbs from '../../hooks/useAuditProjectPhases';
 import {
@@ -13,12 +13,35 @@ import {
 } from "../../../../redux/GapsRemediationSlice";
 import { useNavigate } from 'react-router-dom';
 import useAxios from '../../../../api/useAxios';
+import { getSignedUrlAssessment } from '../../../../api/project';
 interface HoverData {
   color: string | undefined;
   percentage: number;
   x: number;
   y: number;
 }
+export interface GapRemediationDropdown {
+  title: string;
+  options: string[];
+}
+
+export interface GapCardProps {
+  title: string;
+  description?: string;
+  totalGaps: number;
+  completedGaps: number;
+  onClick: () => void;
+}
+
+export type IdentifiedGap = {
+  _id: string;
+  gapDesc: string;
+  status: string;
+  evidences: string[];
+  oldEvidence: string[];
+  // add other properties if needed
+};
+
 type StakeholderGap = {
   totalGaps: number;
   completedGaps: number;
@@ -64,6 +87,11 @@ useEffect(() => {
 
 }, [activeFilter]);
 
+
+const setDropdownFilter = async (value: string) => {
+    await dispatch(setSelectedReqNo(value));
+    setRequirementFilter(value);
+  };
  const handleTabClick = (tabName: string) => {
   setActiveFilter({ type: "tab", value: tabName });
 };
@@ -72,6 +100,15 @@ const handleDeviceChange = (event: SelectChangeEvent<string>) => {
   setActiveFilter({ type: "device", value: event.target.value });
 };
 
+const handleEvidenceClick = async (evidenceUrl: string) => {
+    try {
+      const response = await getSignedUrlAssessment(axiosInstance, evidenceUrl);
+      const signedUrl = response.data;
+      window.open(signedUrl, "_blank"); // Open in new tab
+    } catch (error) {
+      console.error("Error fetching signed URL:", error);
+    }
+  };
   const handleMouseLeave = () => {
     setHoverData(null);
   };
@@ -117,6 +154,50 @@ const matchesStatus =
   return matchesSearch && matchesStatus;
 });
 
+  let globalGapCounter = 1;
+  const flattenedGaps = filteredData.flatMap((item) =>
+    Array.isArray(item.identifiedGaps) && item.identifiedGaps.length > 0
+      ? (item.identifiedGaps as unknown as IdentifiedGap[]).map((gap) => {
+          const previousEvidences = gap.oldEvidence;
+          const latestEvidences = gap.evidences || [];
+
+          return {
+            id: `GAP-${String(globalGapCounter++).padStart(3, "0")}`,
+            description: gap?.gapDesc || "No description available",
+            controlReference: item.controlNo || "N/A",
+            AEInternalAssessor: item.AEInternalAssessor || "N/A",
+            Status: gap.status,
+            previousEvidence: previousEvidences,
+            previousDate: "",
+            latestEvidence: latestEvidences,
+            latestDate: "",
+            resolutionComments: "",
+            resolutionDate: "",
+            originalId: gap._id,
+            ReqNo: item.reqNo,
+            subReqNo: item.subReqNo,
+          };
+        })
+      : [
+          {
+            id: `GAP-${String(globalGapCounter++).padStart(3, "0")}`,
+            description: "No gaps identified",
+            controlReference: item.controlNo || "N/A",
+            AEInternalAssessor: item.AEInternalAssessor || "N/A",
+            Status: item.status,
+            previousEvidence: [],
+            previousDate: "",
+            latestEvidence: [],
+            latestDate: "",
+            resolutionComments: "",
+            resolutionDate: "",
+            originalId: item.id,
+            ReqNo: item.reqNo,
+            subReqNo: item.subReqNo,
+          },
+        ]
+  );
+
   return {handleDeviceChange,activeFilter, hoverData, handleMouseLeave, handleMouseEnter, handleTabClick,searchTerm,
     setSearchTerm,
     statusFilter,
@@ -146,6 +227,9 @@ const matchesStatus =
       setSelectedReqNoGap,
       PendingClient,
       PendingQsa,
+      setDropdownFilter,
+      handleEvidenceClick,
+flattenedGaps,
   };
 };
 

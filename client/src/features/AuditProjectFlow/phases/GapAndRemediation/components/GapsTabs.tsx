@@ -11,7 +11,6 @@ const GapsTabs = ({totalNoOfGaps, PendingClient, PendingQsa}:{totalNoOfGaps:numb
     { label: "Total gaps", count: totalNoOfGaps, color: "#1E88E5", type: "total" },
     { label: "Pending client", count: PendingClient, color: "#EC8526", type: "completed" },
     { label: "Pending QSA", count: PendingQsa, color: "#DD524C", type: "pending" },
-    // { label: "Exceeding SLA", count: "08", color: "#D32F2F" },
   ];
   return (
    <Box className={styles.statusBar}>
