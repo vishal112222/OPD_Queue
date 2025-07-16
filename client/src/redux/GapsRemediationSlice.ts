@@ -25,7 +25,13 @@ interface GapRequirement {
   description: string;
 }
 
-interface GapsRemediation {
+export interface Evidence {
+  name: string;
+  type: string;
+  url: string;
+  questionId: string;
+}
+export interface GapsRemediation {
   projectId: string;
   reqNo: string;
   id: string;
@@ -40,12 +46,15 @@ interface GapsRemediation {
   assessmentId: string;
   identifiedGaps: string[];
   status: string;
+  evidences?: Evidence[];
 }
 
 interface GapsRemediationState {
   requirementsData: GapRequirement[];
   gapRemediationData: GapsRemediation[];
   totalNoOfGaps: number;
+  PendingQsa: number;
+  PendingClient: number;
   loading: boolean;
   error: string | null;
   selectedReqNo: null,
@@ -55,12 +64,18 @@ interface GapsRemediationState {
   selectedReqNoGap: string | null;
   selectedAEInternalAssessorGap: string | null
   isGapremediation: boolean;
+  gapRemediationDropdown: {
+    title: string;
+    options: string[];
+  };
 }
 
 const initialState: GapsRemediationState = {
   requirementsData: [],
   gapRemediationData: [],
   totalNoOfGaps: 0,
+  PendingQsa: 0,
+  PendingClient: 0,
   loading: false,
   error: null,
    selectedReqNo: null,
@@ -69,7 +84,11 @@ const initialState: GapsRemediationState = {
   selectedControlNoGap: null,
   selectedSubReqNoGap: null,
   selectedAEInternalAssessorGap: null,
-  isGapremediation: false
+  isGapremediation: false,
+  gapRemediationDropdown: {
+    title: "",
+    options: []
+  }
 };
 
 interface FetchGapsPayload {
@@ -201,6 +220,13 @@ const gapsRemediationSlice = createSlice({
     setIsGapRemediation: (state, action: PayloadAction<boolean>) => {
       state.isGapremediation = action.payload;
     },
+   setGapRemediationDropdown: (
+  state,
+  action: PayloadAction<{ title: string; options: string[] }>
+) => {
+  state.gapRemediationDropdown = action.payload;
+}
+,
     resetIsGapremediation: (state) => {
       state.isGapremediation = false;  
     },
@@ -253,6 +279,10 @@ resetSelectedControlNoGap(state) {
         state.loading = false;
         state.requirementsData = action.payload.data;
         state.totalNoOfGaps = action.payload.totalNoOfGaps;
+        state.PendingClient = action.payload.PendingClient;
+        state.PendingQsa = action.payload.PendingQsa;
+        
+     
       })
       .addCase(fetchGapsRequirements.rejected, (state, action) => {
         state.loading = false;
@@ -266,7 +296,6 @@ resetSelectedControlNoGap(state) {
       })
       .addCase(fetchGapsRemediation.fulfilled, (state, action) => {
         state.loading = false;
-        console.log("--------------------------------------------------->",action.payload);
         state.gapRemediationData = action.payload;
       })
       .addCase(fetchGapsRemediation.rejected, (state, action) => {
@@ -317,6 +346,6 @@ resetSelectedControlNoGap(state) {
       });
   },
 });
-export const {setIsGapRemediation,resetIsGapremediation,resetSelectedReqNo,resetActiveFilterRedux,resetsetAEInternalAssesorGap,setsetAEInternalAssesorGap,resetSelectedSubReqNoGap,resetSelectedControlNoGap, setSelectedReqNo,resetSelectedReqNoGap ,setActiveFilterRedux, setSelectedReqNoGap, setSelectedControlNoGap, setSelectedSubReqNoGap} = gapsRemediationSlice.actions;
+export const {setGapRemediationDropdown,setIsGapRemediation,resetIsGapremediation,resetSelectedReqNo,resetActiveFilterRedux,resetsetAEInternalAssesorGap,setsetAEInternalAssesorGap,resetSelectedSubReqNoGap,resetSelectedControlNoGap, setSelectedReqNo,resetSelectedReqNoGap ,setActiveFilterRedux, setSelectedReqNoGap, setSelectedControlNoGap, setSelectedSubReqNoGap} = gapsRemediationSlice.actions;
 
 export default gapsRemediationSlice.reducer;

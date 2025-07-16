@@ -7,7 +7,7 @@ import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { ProjectService } from "src/modules/project/service/project.service";
 import { AssessmentTaskDAO } from "../dao/assessmentTask.dao";
-import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
+import { AssessmentTaskDTO, EvidenceDto } from "../dtos/assessmentTask.dto";
 import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
 import { QuestionDto, QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 import { RocAssetControlService } from "src/modules/rocAssetControl/service/rocAssetControl.service";
@@ -135,7 +135,7 @@ export class AssessmentTaskService extends BaseService {
   async submitResponseRoc(projectId: string, assessmentId: string) {
     const data: AssessmentTaskDTO = await this.AssessmentTaskDAO.findById(assessmentId);
     console.log("checking data of data ",data)
-    const { questionnaire, deviceRefName, deviceType, primaryAEStakeholderId } = data;
+    const { questionnaire, deviceRefName, deviceType, primaryAEStakeholderId,evidences } = data;
   console.log("questionair",questionnaire)
     for (const q of questionnaire.questions || []) {
       const isExisting = await this.rocAssetControl.getFilterData({
@@ -164,9 +164,14 @@ export class AssessmentTaskService extends BaseService {
           qstnrDesc: questionnaire.description,
           deviceRefFinding: "",
           AIResponseSummary: "",
+          evidences,
           identifiedGaps: [],
         });
       }
+
+      const matchingEvidences = evidences.filter(
+        (evidence) => evidence.questionId === q._id
+      );
   
       await this.rocAssetControlQstn.create({
         projectId,
@@ -175,7 +180,7 @@ export class AssessmentTaskService extends BaseService {
         qstnID: q._id,
         qstnDesc: q.text,
         response: q.userResponse || "NA",
-        evidences: [],
+        evidences: matchingEvidences.length > 0 ? matchingEvidences : [],
       });
     }
   

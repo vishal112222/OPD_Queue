@@ -3,6 +3,7 @@ import { RootState } from "./store";
 import { Control } from "../features/AuditProjectFlow/phases/Assessment/useAssessmentView";
 import { RocControlFindingDTO } from "../api/rocData";
 import { AssessmentQuestion } from "../features/AuditProjectFlow/phases/Assessment/useExpandPanel";
+import { EvidenceType } from "../features/AuditProjectFlow/phases/Assessment/components/Evidence";
 
 interface Comment {
   Date: string;
@@ -43,6 +44,9 @@ interface AssessmentState {
   ControlFinding: RocControlFindingDTO;
   ControlQuestions: AssessmentQuestion[];
   selectedDeviceKey: string;
+  evidences: EvidenceType[];
+  oldEvidences: EvidenceType[];
+  newEvidences: EvidenceType[];
 }
 
 const initialState: AssessmentState = {
@@ -84,7 +88,11 @@ const initialState: AssessmentState = {
     }
   },
   ControlQuestions:[],
-  selectedDeviceKey: ""
+  selectedDeviceKey: "",
+  evidences:[],
+  oldEvidences: [],
+  newEvidences: [],
+
 };
 
 const assessmentSlice = createSlice({
@@ -161,6 +169,15 @@ const assessmentSlice = createSlice({
     },
     setSelectedDeviceKey: (state, action: PayloadAction<string>) => {
       state.selectedDeviceKey = action.payload;
+    },
+    setSelectedEvidences: (state, action: PayloadAction<EvidenceType[]>) => {
+      state.evidences = action.payload;
+    },
+    setSelectedOldEvidences: (state, action: PayloadAction<EvidenceType[]>) => {
+      state.oldEvidences = action.payload;
+    },
+    setSelectedNewEvidences: (state, action: PayloadAction<EvidenceType[]>) => {
+      state.newEvidences = action.payload;
     }
   },
 });
@@ -186,7 +203,10 @@ export const {
   setSelectedAssesmentId,
   setSelectedControlFinding,
   setSelectedControlQuestions,
-  setSelectedDeviceKey
+  setSelectedDeviceKey,
+  setSelectedEvidences,
+  setSelectedOldEvidences,
+  setSelectedNewEvidences
 } = assessmentSlice.actions;
 
 
@@ -205,6 +225,9 @@ export const selectAssessmentId = (state: RootState) => state.assessment.assessm
 export const selectControlFinding = (state: RootState) => state.assessment.ControlFinding;
 export const SelectedControlQuestions = (state: RootState) => state.assessment.ControlQuestions;
 export const selectedDeviceKey = (state: RootState) => state.assessment.selectedDeviceKey;
+export const selectedEvidences = (state: RootState) => state.assessment.evidences;
+export const selectedOldEvidences = (state: RootState) => state.assessment.oldEvidences;
+export const selectedNewEvidences = (state: RootState) => state.assessment.newEvidences;
 export const selectExpandablePanelState = (state: RootState) => ({
   height: state.assessment.expandablePanelHeight,
   isExpanded: state.assessment.isExpandablePanelExpanded,

@@ -1,6 +1,7 @@
 import { AxiosInstance } from "axios";
 import { NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
+import { EvidenceType } from "../features/AuditProjectFlow/phases/Assessment/components/Evidence";
 
 
 export interface cdeDocument {
@@ -460,4 +461,101 @@ export const getAEProjects = async (
     console.error("Error adding device: ", error);
     throw error;
   }
+};
+
+export const getAssessmentSignedUploadUrl = async (
+  axiosInstance: AxiosInstance,
+  fileName: string,
+  fileType: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/S3/assessment-upload-url`,
+      {
+        params: {
+          fileName,
+          fileType,
+        },
+        withCredentials: true,
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching signed URL", error);
+    throw error;
+  }
+};
+
+export const getSignedUrlAssessment = async (
+  axiosInstance: AxiosInstance,
+  fileName: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/S3/download-url-assessment`,
+      {
+        params: {
+          fileName
+        },
+        withCredentials: true,
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching signed URL", error);
+    throw error;
+  }
+};
+
+export const uploadNewEvidence = async(
+    axiosInstance: AxiosInstance,
+    controlNo: string,
+    deviceRef: string,
+    data: EvidenceType[]
+) => {
+  try {
+      const response = await axiosInstance.patch(
+          `/api/RocAssetControl/evidenceresponse/${controlNo}/${deviceRef}`,
+          data,
+          { withCredentials: true }
+      );
+      return response.data;
+  } catch (error) {
+      console.error('Error updating client:', error);
+      throw error;
+  }
+};
+
+export const getNewEvidence = async(
+  axiosInstance: AxiosInstance,
+  controlNo: string,
+  deviceRef: string
+) => {
+try {
+    const response = await axiosInstance.get(
+        `/api/RocAssetControl/assessmntevidences/${controlNo}/${deviceRef}`,
+        { withCredentials: true }
+    );
+    return response.data;
+} catch (error) {
+    console.error('Error updating client:', error);
+    throw error;
+}
+};
+
+export const getOldEvidence = async(
+  axiosInstance: AxiosInstance,
+  controlNo: string,
+  deviceRef: string,
+) => {
+try {
+    const response = await axiosInstance.get(
+        `/api/RocAssetControl/assessmntevidences-old/${controlNo}/${deviceRef}`,
+        { withCredentials: true }
+    );
+    return response.data;
+} catch (error) {
+    console.error('Error updating client:', error);
+    throw error;
+}
 };

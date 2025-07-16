@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect } from "react";
 import { Typography, Input, Box, FormControl, MenuItem, Select } from "@mui/material";
 import style from "./AssessmentComponents.module.css";
@@ -30,14 +29,42 @@ interface AssessmentData {
   Comments: Comment[];
 }
 
+interface TableRow {
+  id: string;
+  groupId: string;
+  deviceType: string;
+  questionnaire: string;
+  stakeholder: string;
+  deviceName: string;
+  assessmentQuestion: string;
+  clientResponse: string;
+  questionFinding: string;
+  responseReason: string;
+  rowData: {
+    rowIndex: number;
+    refIndex: number;
+    itemComments: Comment[];
+  };
+  isFirstInGroup: boolean;
+  groupLength: number;
+  _deviceType: string;
+  _questionnaire: string;
+  _stakeholder: string;
+  _addComment: boolean;
+}
+
+interface TableColumn<T> {
+  key: keyof T | string;
+  header: string;
+  render?: (value: T[keyof T], row: T) => JSX.Element | null;
+}
+
 const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
-  const { 
-    openModal,
+  const {
     handleRowClick,
-    selectedRow
+    selectedRow,
   } = useAssessmentTable();
   const dispatch = useDispatch();
-  
 
   useEffect(() => {
     if (data.length > 0 && data[0].DeviceReference.length > 0) {
@@ -50,27 +77,27 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
     }
   }, [data, dispatch]);
 
-  const renderRadioButtons = () => {
+  const renderRadioButtons = (): JSX.Element => {
     const options = ["In Place", "Not in Place", "Not tested", "Not Applicable"];
     let selectedOption = options[0];
 
     return (
       <Box className={style.radioButtonsContainer}>
         <FormControl variant="outlined" sx={{ minWidth: 100 }}>
-            <Select
-               value={selectedOption}
-               onChange={(e) => selectedOption = e.target.value}
-              labelId="sort-select-label"
-              id="sort-select"
-              className={style.customSelect}
-              >
-              {options.map((data, index) => (
-                <MenuItem key={index} value={data}>
-                  <Typography>{data}</Typography>
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Select
+            value={selectedOption}
+            onChange={(e) => (selectedOption = e.target.value)}
+            labelId="sort-select-label"
+            id="sort-select"
+            className={style.customSelect}
+          >
+            {options.map((data, index) => (
+              <MenuItem key={index} value={data}>
+                <Typography>{data}</Typography>
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
         <Box className={style.reasonInputContainer} onClick={(e) => e.stopPropagation()}>
           <Input
             placeholder="Write reason for your finding here..."
@@ -85,7 +112,7 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
     return <div>No data available</div>;
   }
 
-  const tableData = data.flatMap((item, rowIndex) => {
+  const tableData: TableRow[] = data.flatMap((item, rowIndex) => {
     const groupId = `group-${rowIndex}`;
     return item.DeviceReference.map((ref, refIndex) => ({
       id: `${rowIndex}-${refIndex}`,
@@ -101,16 +128,20 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
       rowData: { rowIndex, refIndex, itemComments: item.Comments },
       isFirstInGroup: refIndex === 0,
       groupLength: item.DeviceReference.length,
+      _deviceType: "",
+      _questionnaire: "",
+      _stakeholder: "",
+      _addComment: false,
     }));
   });
 
-  const processTableData = (data:any) => {
-    const processedGroups = new Set();
-    return data.map((row: any) => {
+  const processTableData = (data: TableRow[]): TableRow[] => {
+    const processedGroups = new Set<string>();
+    return data.map((row) => {
       if (!row.isFirstInGroup || processedGroups.has(row.groupId)) {
         return {
           ...row,
-          _deviceType: "", 
+          _deviceType: "",
           _questionnaire: "",
           _stakeholder: "",
           _addComment: false,
@@ -129,22 +160,15 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
 
   const processedData = processTableData(tableData);
 
-  interface TableColumn {
-    key: string;
-    header: string;
-    render?: (value: any, row: any) => JSX.Element | null;
-  }
-
-  const columns: TableColumn[] = [
+  const columns: TableColumn<TableRow>[] = [
     {
-      key: "_deviceType", 
+      key: "_deviceType",
       header: "Device Type",
     },
     {
-      key: "_questionnaire", 
+      key: "_questionnaire",
       header: "Questionnaire & Stakeholder",
-      render: (value, row) => {
-        console.log(value);
+      render: (_value, row) => {
         if (!row._addComment) return null;
         return (
           <div>
@@ -162,21 +186,6 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
               className={style.stakeholderText}
             >
               {row.stakeholder}
-            </Typography>
-            <br />
-            <Typography
-              variant="body2"
-              component="span"
-              className={style.addCommentText}
-              onClick={(e) => {
-                e.stopPropagation();
-                openModal(
-                  row.rowData.itemComments,
-                  String(row.rowData.rowIndex)
-                );
-              }}
-            >
-              Add Comment 📝
             </Typography>
           </div>
         );
@@ -196,12 +205,12 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
     },
     {
       key: "Devicereffinding",
-      header: "Device ref. finding",
+      header: "Asset finding",
       render: () => renderRadioButtons(),
     },
   ];
 
-  const getRowStyle = (row:any) => {
+  const getRowStyle = (row: TableRow): React.CSSProperties => {
     const isSelected = selectedRow?.id === row.id;
     const isSelectedGroup =
       selectedRow?.id.split("-")[0] === row.id.split("-")[0];
@@ -229,7 +238,6 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
         idField="id"
         getRowStyle={getRowStyle}
       />
-
     </div>
   );
 };

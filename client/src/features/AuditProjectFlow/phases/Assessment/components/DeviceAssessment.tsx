@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   List,
   ListItem,
@@ -6,7 +5,6 @@ import {
   Typography,
   Collapse,
   Select,
-  SelectChangeEvent,
   OutlinedInput,
   InputAdornment,
   FormControl,
@@ -17,15 +15,17 @@ import {
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
-import useAssessment from "../useAssessmentView";
 import styles from "./AssessmentComponents.module.css";
 import AssessmentTable from "./AssessmentTable";
 import { DataControl } from "../../../../../common/config/controlData";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { useEffect, useState } from "react";
+import { resetSelectedReqNoGap, resetSelectedSubReqNoGap, resetSelectedControlNoGap, resetActiveFilterRedux, resetsetAEInternalAssesorGap } from "../../../../../redux/GapsRemediationSlice";
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
-import { resetSelectedReqNo } from "../../../../../redux/GapsRemediationSlice";
+import { useDispatch } from "react-redux";
+import useDevice from "../useDevice";
+
 
 const DeviceAssessment = () => {
   const {
@@ -36,77 +36,72 @@ const DeviceAssessment = () => {
     handleSubReqToggle,
     handleControlClick,
     phaseType,
-    setPhaseType,
     aeIntial,
     deviceDropDown,
     fetchDeviceSideBar,
     deviceSideBar,
-    dispatch,
-  } = useAssessment();
-const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediation);
-  // Resizable Code
-  const [topHeight, setTopHeight] = useState(60); // default percentage height
-  let startY = 0;
-  let startHeight = 0;
+    handleChange,
+    handleMouseDown,
+    topHeight,
+  } = useDevice();
 
-  const handleMouseDown = (e: any) => {
-    startY = e.clientY;
-    startHeight = topHeight;
-
-    const handleMouseMove = (e: any) => {
-      const deltaY = e.clientY - startY;
-      const newHeight = startHeight + (deltaY / window.innerHeight) * 100;
-      if (newHeight > 20 && newHeight < 80) {
-        setTopHeight(newHeight);
-      }
-    };
-
-    const handleMouseUp = () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-  };
-
-  const handleChange =
-    (setter: (value: string) => void) => (event: SelectChangeEvent<string>) => {
-      const f1 = deviceDropDown.find(
-        (item) => item.category === event.target.value
-      );
-      setter(event.target.value);
-      if (f1?.deviceRef[0]) {
-        setSelectedReq(f1?.deviceRef[0]);
-        
-      }
-    };
-useEffect(() => {
-  if (selectedReqNo) {
-    const foundCategory = deviceDropDown.find(dev =>
-      dev.deviceRef.includes(selectedReqNo)
-    )?.category;
-
-    if (foundCategory) {
-      setPhaseType(foundCategory);           
-      setSelectedReq(selectedReqNo);        
-    }
-  }
-}, [selectedReqNo, deviceDropDown]);
+const dispatch = useDispatch();
+  const {
+    selectedControlNoGap,
+    selectedSubReqNoGap,
+    selectedReqNoGap,
+    selectedAEInternalAssessorGap,
+    ActiveFilter,
+    
+  } = useSelector((state: RootState) => state.gapsRemediation);
 
   useEffect(() => {
-  return () => {
-    dispatch(resetSelectedReqNo()); 
-  };
-}, [dispatch]);
 
+    const reqNo = selectedReqNoGap;
+    const controlNo = selectedControlNoGap;
+    const subControlId = selectedSubReqNoGap;
+    const selectedAEInternalAssessor = selectedAEInternalAssessorGap;
+    if (!reqNo || !controlNo || !subControlId || !selectedAEInternalAssessor)
+      return;
+
+    setTimeout(() => {
+      handleControlClick({ title: controlNo });
+    }, 100); // Delay to ensure aeSidebar is updated
+    // Cleanup when component unmounts or dependencies change
+    return () => {
+      dispatch(resetSelectedReqNoGap());
+      dispatch(resetSelectedControlNoGap());
+      dispatch(resetSelectedSubReqNoGap());
+      dispatch(resetActiveFilterRedux());
+      dispatch(resetsetAEInternalAssesorGap());
+    };
+  }, [
+    selectedReqNoGap,
+    selectedControlNoGap,
+    selectedSubReqNoGap,
+    ActiveFilter,
+    selectedAEInternalAssessorGap,
+    dispatch,
+    ActiveFilter,
+    handleSubReqToggle,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(resetSelectedReqNoGap());
+      dispatch(resetSelectedControlNoGap());
+      dispatch(resetSelectedSubReqNoGap());
+      dispatch(resetActiveFilterRedux());
+      dispatch(resetsetAEInternalAssesorGap());
+    };
+  }, [dispatch]);
   return (
     <Box className={styles.assessmentDeviceContainer}>
       <div>
         <FormControl className={styles.formControl}>
           <Select
             value={phaseType}
-            onChange={handleChange(setPhaseType)}
+            onChange={handleChange}
             labelId="phase-select-label"
             id="phase-select"
             input={
@@ -186,7 +181,7 @@ useEffect(() => {
                   selectedReq === ref ? styles.selected : ""
                 }`}
                 onClick={() => {
-                  setSelectedReq(ref);
+                  dispatch(setSelectedReq(ref));
                   fetchDeviceSideBar(ref);
                 }}
               >

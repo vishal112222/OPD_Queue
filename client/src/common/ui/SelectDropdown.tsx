@@ -18,11 +18,10 @@ const CustomSelect = styled(Select)({
   },
   '& .MuiSelect-select': {
     padding: '8px 16px',
-    paddingRight: '32px !important',
     fontSize: '14px',
+    paddingRight: '24px',
     fontWeight: 500,
     display: 'block', // <-- was flex
-    whiteSpace: 'normal', // <-- allow wrapping
     overflow: 'visible', // <-- fix ellipsis
     wordBreak: 'break-word', // <-- wrap long strings
     minHeight: 'auto',

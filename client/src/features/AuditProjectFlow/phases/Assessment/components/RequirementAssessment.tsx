@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import style from "./AssessmentComponents.module.css";
 import {
   List,
@@ -16,7 +15,7 @@ import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { DataControl } from "../../../../../common/config/controlData";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
 import {
@@ -24,21 +23,24 @@ import {
   resetSelectedControlNoGap,
   resetSelectedReqNoGap,
   resetSelectedSubReqNoGap,
+  resetsetAEInternalAssesorGap,
 } from "../../../../../redux/GapsRemediationSlice";
-import { setSortBy } from "../../../../../redux/assessmentSlice";
+import {
+  selectOpenSubReq,
+} from "../../../../../redux/assessmentSlice";
 const RequirementAssessment = () => {
   const {
     selectedReq,
     selectedControl,
     setSelectedReq,
-    openSubReq,
     handleSubReqToggle,
     handleControlClick,
     reqConfig,
     header,
     dispatch,
-    fetchcontrolAE,
-    setAeStakeHolderlgapsdetails,
+    handleMouseDown,
+    topHeight,
+    
   } = useAssessment();
   const {
     selectedControlNoGap,
@@ -47,111 +49,29 @@ const RequirementAssessment = () => {
     selectedAEInternalAssessorGap,
     ActiveFilter,
   } = useSelector((state: RootState) => state.gapsRemediation);
-
-  // Resizable Code
-  const [topHeight, setTopHeight] = useState(60); // default percentage height
-  let startY = 0;
-  let startHeight = 0;
-
-  const handleMouseDown = (e: any) => {
-    startY = e.clientY;
-    startHeight = topHeight;
-
-    const handleMouseMove = (e: any) => {
-      const deltaY = e.clientY - startY;
-      const newHeight = startHeight + (deltaY / window.innerHeight) * 100;
-      if (newHeight > 20 && newHeight < 80) {
-        setTopHeight(newHeight);
-      }
-    };
-
-    const handleMouseUp = () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-  };
+  
+  const openSubReq = useSelector(selectOpenSubReq);
   useEffect(() => {
+  
     const reqNo = selectedReqNoGap;
     const controlNo = selectedControlNoGap;
     const subControlId = selectedSubReqNoGap;
     const selectedAEInternalAssessor = selectedAEInternalAssessorGap;
+    if (!reqNo || !controlNo || !subControlId || !selectedAEInternalAssessor)
+      return;
 
-    // Debug logs
-    console.log("Navigation inputs →", {
-      reqNo,
-      controlNo,
-      subControlId,
-      ActiveFilter,
-    });
-
-    // Bail early if values are missing
-    if (!reqNo || !controlNo || !subControlId) return;
-
-    // Handle different filter types
-    if (ActiveFilter?.value === "Stakeholder" && selectedAEInternalAssessor) {
-      console.log(
-        "AE Internal Assessors filter activated:",
-        selectedAEInternalAssessorGap
-      );
-      const payload = {
-        title: selectedAEInternalAssessorGap,
-      };
-      dispatch(setSortBy("AE Internal Assessors"));
-      setAeStakeHolderlgapsdetails(payload);
-      setTimeout(() => {
-
-        handleSubReqToggle(subControlId.replace("Sub-req-", ""));
-
-        handleControlClick({ title: controlNo });
-      }, 100); // Delay to ensure aeSidebar is updated
-    } else if (
-      [
-        "Asset",
-        "Firewall",
-        "Router",
-        "Switch",
-        "Database",
-        "Cloud Network",
-        "Server Hardening",
-      ].includes(ActiveFilter?.value) &&
-      selectedAEInternalAssessorGap
-    ) {
-      dispatch(setSortBy("Device"));
-      setTimeout(() => {
+    setTimeout(() => {
+        setSelectedReq(reqNo);
         handleSubReqToggle(subControlId.replace("Sub-req-", ""));
 
         handleControlClick({ title: controlNo });
       }, 100);
-    } else if (ActiveFilter?.value === "Requirement") {
-      console.log(
-        "Requirement filter activated",
-        subControlId.replace("Sub-req-", "")
-      );
-      dispatch(setSortBy("Requirement"));
-      setSelectedReq(reqNo);
-
-      // // Navigate to specific control after setting up requirement
-      setTimeout(() => {
-        handleSubReqToggle(subControlId.replace("Sub-req-", ""));
-
-        handleControlClick({ title: controlNo });
-      }, 100);
-    } else {
-      // Default behavior for unknown filters
-      console.warn("Unknown filter type:", ActiveFilter?.value);
-      dispatch(setSortBy("Requirement"));
-      setSelectedReq(reqNo);
-    }
-
-    // Cleanup when component unmounts or dependencies change
     return () => {
       dispatch(resetSelectedReqNoGap());
       dispatch(resetSelectedControlNoGap());
       dispatch(resetSelectedSubReqNoGap());
       dispatch(resetActiveFilterRedux());
+      dispatch(resetsetAEInternalAssesorGap());
     };
   }, [
     selectedReqNoGap,
@@ -160,13 +80,19 @@ const RequirementAssessment = () => {
     ActiveFilter,
     selectedAEInternalAssessorGap,
     dispatch,
-    reqConfig,
-    // Add missing dependencies from the hook
-    setSelectedReq,
-    fetchcontrolAE,
+    ActiveFilter,
     handleSubReqToggle,
-    handleControlClick,
   ]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(resetSelectedReqNoGap());
+      dispatch(resetSelectedControlNoGap());
+      dispatch(resetSelectedSubReqNoGap());
+      dispatch(resetActiveFilterRedux());
+      dispatch(resetsetAEInternalAssesorGap());
+    };
+  }, [dispatch]);
 
 
   return (

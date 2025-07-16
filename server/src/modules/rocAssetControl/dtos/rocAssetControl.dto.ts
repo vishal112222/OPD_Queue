@@ -5,6 +5,7 @@ import {
   IsArray,
 } from 'class-validator';
 import { BaseDTO } from 'src/core/dto/base-dto';
+import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto';
 
 export class IdentifiedGapDTO {
   @IsString()
@@ -14,7 +15,11 @@ export class IdentifiedGapDTO {
   status: string;
 
   @IsArray()
-  evidences: string[];
+  evidences?: string[];
+
+  @IsArray()
+  oldEvidence?: string[];
+
 
 }
 
@@ -70,6 +75,9 @@ export class RocAssetControlDTO extends BaseDTO {
   @IsArray()
   @IsOptional()
   identifiedGaps?: IdentifiedGapDTO[];
+
+  @IsArray()
+  evidences: EvidenceDto[];
 
   @IsString()
   @IsOptional()

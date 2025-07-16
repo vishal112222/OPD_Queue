@@ -47,4 +47,22 @@ async deleteFile(
   return { message: "File deleted successfully" };
 }
 
+@Permissions("S3-Upload")
+  @Get("assessment-upload-url")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getAssessmentSignedUploadUrl(
+    @Query("fileName") fileName: string,
+    @Query("fileType") fileType: string,
+  ) {
+    return await this.s3Service.getAssessmentSignedUploadUrl(fileName, fileType);
+    
+  }
+
+  @Permissions("S3-Upload")
+  @Get("download-url-assessment")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getDownloadSAssessment(@Query("fileName") fileName: string) {
+  return  await this.s3Service.getSignedAssessmentDownloadUrl(fileName);
+}
+
 }
