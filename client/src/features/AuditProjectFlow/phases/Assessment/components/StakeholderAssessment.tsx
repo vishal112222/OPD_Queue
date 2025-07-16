@@ -16,8 +16,16 @@ import AssessmentTable from "./AssessmentTable";
 import { DataControl } from "../../../../../common/config/controlData";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useEffect } from "react";
-import { resetActiveFilterRedux, resetSelectedControlNoGap, resetSelectedReqNoGap, resetSelectedSubReqNoGap, resetsetAEInternalAssesorGap } from "../../../../../redux/GapsRemediationSlice";
+import {
+  resetActiveFilterRedux,
+  resetSelectedControlNoGap,
+  resetSelectedReqNoGap,
+  resetSelectedSubReqNoGap,
+  resetsetAEInternalAssesorGap,
+} from "../../../../../redux/GapsRemediationSlice";
 import useAEInternal from "../useAEInternal";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../../redux/store";
 
 const StakeholderAssessment = () => {
   const {
@@ -31,15 +39,54 @@ const StakeholderAssessment = () => {
     aeIntial,
     fetchcontrolAE,
     aeSidebar,
-    dispatch,
     handleMouseDown,
-    topHeight
+    topHeight,
+    dispatch,
   } = useAEInternal();
 
   const buttonWidth =
     aeStakeHolder.length > 7
       ? "calc(100% / 7)"
       : `calc(100% / ${aeStakeHolder.length})`;
+   const {
+      selectedControlNoGap,
+      selectedSubReqNoGap,
+      selectedReqNoGap,
+      selectedAEInternalAssessorGap,
+      ActiveFilter,
+    } = useSelector((state: RootState) => state.gapsRemediation);
+
+  useEffect(() => {
+    const reqNo = selectedReqNoGap;
+    const controlNo = selectedControlNoGap;
+    const subControlId = selectedSubReqNoGap;
+    const selectedAEInternalAssessor = selectedAEInternalAssessorGap;
+
+    // Bail early if values are missing
+    if (!reqNo || !controlNo || !subControlId || !selectedAEInternalAssessor)
+      return;
+
+    setTimeout(() => {
+      setSelectedReq(selectedAEInternalAssessor);
+      handleControlClick({ title: controlNo });
+    }, 100); // Delay to ensure aeSidebar is updated
+    return () => {
+      console.log("cleanup");
+      dispatch(resetSelectedReqNoGap());
+      dispatch(resetSelectedControlNoGap());
+      dispatch(resetSelectedSubReqNoGap());
+      dispatch(resetActiveFilterRedux());
+      dispatch(resetsetAEInternalAssesorGap());
+    };
+  }, [
+    selectedReqNoGap,
+    selectedControlNoGap,
+    selectedSubReqNoGap,
+    selectedAEInternalAssessorGap,
+    dispatch,
+    ActiveFilter,
+    handleSubReqToggle,
+  ]);
 
   useEffect(() => {
     return () => {

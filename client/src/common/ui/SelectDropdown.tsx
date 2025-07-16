@@ -17,8 +17,9 @@ const CustomSelect = styled(Select)({
     borderWidth: '1px',
   },
   '& .MuiSelect-select': {
-    padding: '4px 4px',
-    fontSize: '12px',
+    padding: '8px 16px',
+    fontSize: '14px',
+    paddingRight: '24px',
     fontWeight: 500,
     display: 'block', // <-- was flex
     overflow: 'visible', // <-- fix ellipsis

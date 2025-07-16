@@ -20,6 +20,11 @@ import styles from "./AssessmentComponents.module.css";
 import AssessmentTable from "./AssessmentTable";
 import { DataControl } from "../../../../../common/config/controlData";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import { resetSelectedReqNoGap, resetSelectedSubReqNoGap, resetSelectedControlNoGap, resetActiveFilterRedux, resetsetAEInternalAssesorGap } from "../../../../../redux/GapsRemediationSlice";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../../redux/store";
+import { useDispatch } from "react-redux";
 import useDevice from "../useDevice";
 
 const DeviceAssessment = () => {
@@ -38,10 +43,59 @@ const DeviceAssessment = () => {
     deviceSideBar,
     handleChange,
     handleMouseDown,
-    topHeight
+    topHeight,
   } = useDevice();
 
+const dispatch = useDispatch();
+  const {
+    selectedControlNoGap,
+    selectedSubReqNoGap,
+    selectedReqNoGap,
+    selectedAEInternalAssessorGap,
+    ActiveFilter,
+    
+  } = useSelector((state: RootState) => state.gapsRemediation);
 
+  useEffect(() => {
+    console.log("Effect triggered");
+    const reqNo = selectedReqNoGap;
+    const controlNo = selectedControlNoGap;
+    const subControlId = selectedSubReqNoGap;
+    const selectedAEInternalAssessor = selectedAEInternalAssessorGap;
+    if (!reqNo || !controlNo || !subControlId || !selectedAEInternalAssessor)
+      return;
+
+    setTimeout(() => {
+      handleControlClick({ title: controlNo });
+    }, 100); // Delay to ensure aeSidebar is updated
+    // Cleanup when component unmounts or dependencies change
+    return () => {
+      dispatch(resetSelectedReqNoGap());
+      dispatch(resetSelectedControlNoGap());
+      dispatch(resetSelectedSubReqNoGap());
+      dispatch(resetActiveFilterRedux());
+      dispatch(resetsetAEInternalAssesorGap());
+    };
+  }, [
+    selectedReqNoGap,
+    selectedControlNoGap,
+    selectedSubReqNoGap,
+    ActiveFilter,
+    selectedAEInternalAssessorGap,
+    dispatch,
+    ActiveFilter,
+    handleSubReqToggle,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(resetSelectedReqNoGap());
+      dispatch(resetSelectedControlNoGap());
+      dispatch(resetSelectedSubReqNoGap());
+      dispatch(resetActiveFilterRedux());
+      dispatch(resetsetAEInternalAssesorGap());
+    };
+  }, [dispatch]);
   return (
     <Box className={styles.assessmentDeviceContainer}>
       <div>

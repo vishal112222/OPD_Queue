@@ -42,6 +42,14 @@ const GapAndRemediationView = () => {
     axiosInstance,
   } = useGapAndRemediationView();
 const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediation);
+  // const {
+  //   selectedControlNoGap,
+  //   selectedSubReqNoGap,
+  //   selectedReqNoGap,
+  //   selectedAEInternalAssessorGap,
+  //   ActiveFilter,
+  // } = useSelector((state: RootState) => state.gapsRemediation);
+
   useEffect(() => {
     const fetchDeviceLookUp = async () => {
       try {
@@ -195,7 +203,7 @@ const { selectedReqNo } = useSelector((state: RootState) => state.gapsRemediatio
           </>
         );
       default:
-        return <h1>Default</h1>;
+        return <h1>Please select a tab</h1>;
     }
   };
   return (

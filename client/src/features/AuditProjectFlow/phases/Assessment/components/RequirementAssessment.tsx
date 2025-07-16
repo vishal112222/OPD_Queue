@@ -24,8 +24,11 @@ import {
   resetSelectedControlNoGap,
   resetSelectedReqNoGap,
   resetSelectedSubReqNoGap,
+  resetsetAEInternalAssesorGap,
 } from "../../../../../redux/GapsRemediationSlice";
-import { selectOpenSubReq, setSortBy } from "../../../../../redux/assessmentSlice";
+import {
+  selectOpenSubReq,
+} from "../../../../../redux/assessmentSlice";
 const RequirementAssessment = () => {
   const {
     selectedReq,
@@ -36,7 +39,6 @@ const RequirementAssessment = () => {
     reqConfig,
     header,
     dispatch,
-    setAeStakeHolderlgapsdetails,
   } = useAssessment();
   const {
     selectedControlNoGap,
@@ -71,85 +73,30 @@ const RequirementAssessment = () => {
     document.addEventListener("mousemove", handleMouseMove);
     document.addEventListener("mouseup", handleMouseUp);
   };
+
+  const openSubReq = useSelector(selectOpenSubReq);
+
   useEffect(() => {
+  
     const reqNo = selectedReqNoGap;
     const controlNo = selectedControlNoGap;
     const subControlId = selectedSubReqNoGap;
     const selectedAEInternalAssessor = selectedAEInternalAssessorGap;
+    if (!reqNo || !controlNo || !subControlId || !selectedAEInternalAssessor)
+      return;
 
-    // Debug logs
-    console.log("Navigation inputs →", {
-      reqNo,
-      controlNo,
-      subControlId,
-      ActiveFilter,
-    });
-
-    // Bail early if values are missing
-    if (!reqNo || !controlNo || !subControlId) return;
-
-    // Handle different filter types
-    if (ActiveFilter?.value === "Stakeholder" && selectedAEInternalAssessor) {
-      console.log(
-        "AE Internal Assessors filter activated:",
-        selectedAEInternalAssessorGap
-      );
-      const payload = {
-        title: selectedAEInternalAssessorGap,
-      };
-      dispatch(setSortBy("AE Internal Assessors"));
-      setAeStakeHolderlgapsdetails(payload);
-      setTimeout(() => {
-
-        handleSubReqToggle(subControlId.replace("Sub-req-", ""));
-
-        handleControlClick({ title: controlNo });
-      }, 100); // Delay to ensure aeSidebar is updated
-    } else if (
-      [
-        "Asset",
-        "Firewall",
-        "Router",
-        "Switch",
-        "Database",
-        "Cloud Network",
-        "Server Hardening",
-      ].includes(ActiveFilter?.value) &&
-      selectedAEInternalAssessorGap
-    ) {
-      dispatch(setSortBy("Device"));
-      setTimeout(() => {
+    setTimeout(() => {
+        setSelectedReq(reqNo);
         handleSubReqToggle(subControlId.replace("Sub-req-", ""));
 
         handleControlClick({ title: controlNo });
       }, 100);
-    } else if (ActiveFilter?.value === "Requirement") {
-      console.log(
-        "Requirement filter activated",
-        subControlId.replace("Sub-req-", "")
-      );
-      dispatch(setSortBy("Requirement"));
-      setSelectedReq(reqNo);
-
-      // // Navigate to specific control after setting up requirement
-      setTimeout(() => {
-        handleSubReqToggle(subControlId.replace("Sub-req-", ""));
-
-        handleControlClick({ title: controlNo });
-      }, 100);
-    } else {
-      // Default behavior for unknown filters
-      console.warn("Unknown filter type:", ActiveFilter?.value);
-      dispatch(setSortBy("Requirement"));
-      setSelectedReq(reqNo);
-    }
-
-    // Cleanup when component unmounts or dependencies change
     return () => {
       dispatch(resetSelectedReqNoGap());
       dispatch(resetSelectedControlNoGap());
       dispatch(resetSelectedSubReqNoGap());
       dispatch(resetActiveFilterRedux());
+      dispatch(resetsetAEInternalAssesorGap());
     };
   }, [
     selectedReqNoGap,
@@ -158,14 +105,21 @@ const RequirementAssessment = () => {
     ActiveFilter,
     selectedAEInternalAssessorGap,
     dispatch,
-    reqConfig,
-    // Add missing dependencies from the hook
-    setSelectedReq,
+    ActiveFilter,
     handleSubReqToggle,
-    handleControlClick,
   ]);
 
-const openSubReq = useSelector(selectOpenSubReq);
+  useEffect(() => {
+    return () => {
+      dispatch(resetSelectedReqNoGap());
+      dispatch(resetSelectedControlNoGap());
+      dispatch(resetSelectedSubReqNoGap());
+      dispatch(resetActiveFilterRedux());
+      dispatch(resetsetAEInternalAssesorGap());
+    };
+  }, [dispatch]);
+
+
   return (
     <Box className={style.reqContainer}>
       <Box position="relative">

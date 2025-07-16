@@ -97,7 +97,7 @@ const handleDeviceChange = (event: SelectChangeEvent<string>) => {
   dispatch(setSelectedSubReqNoGap(subReqNo));
   dispatch(setsetAEInternalAssesorGap(AEInternalAssesor));
 
-  handlePhaseClick("assessment"); // Or use `navigate` if routing directly
+  handlePhaseClick("assessment");
   resetSelectedReqNoGap();
 };
  const handleRowClick = (index: number) => {
