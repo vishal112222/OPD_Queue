@@ -2,13 +2,7 @@ import React from "react";
 import styles from "../../Part_1/styles/ContactInfo.module.css";
 import { useSamplingEvidence } from "../hooks/useSamplingEvidence"; // Adjust path as needed
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
-
-interface AssessmentEvidenceRow {
-  AEvidenceRefNo: string;
-  ATitle_Evidence: string;
-  ATopicsCovered: string;
-  ASampleSetRefNo: string;
-}
+import { AssessmentEvidenceRow } from "../types";
 
 const SamplingEvidence: React.FC = () => {
   const {

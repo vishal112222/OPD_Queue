@@ -13,6 +13,13 @@ export interface ReportingInstruction {
   evidenceReference?: string[];
 }
 
+export interface AssessmentEvidenceRow {
+  AEvidenceRefNo: string;
+  ATitle_Evidence: string;
+  ATopicsCovered: string;
+  ASampleSetRefNo: string;
+}
+
 // Structure-only control
 export interface ControlStructure {
   id: number;

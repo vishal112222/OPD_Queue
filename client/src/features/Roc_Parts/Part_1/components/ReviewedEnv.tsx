@@ -16,6 +16,7 @@ const ReviewedEnv: React.FC = () => {
     updateTableRow,
     handleCheckboxChange,
     setFormData,
+    formatFileSize
   } = useReviewedEnv();
 
   // Utility to show icon based on MIME type
@@ -24,15 +25,6 @@ const ReviewedEnv: React.FC = () => {
       return <Image size={16} className={styles.fileIcon} />;
     }
     return <FileText size={16} className={styles.fileIcon} />;
-  };
-
-  // Utility to convert byte size to KB, MB, etc.
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
   const renderUploadSection = (
