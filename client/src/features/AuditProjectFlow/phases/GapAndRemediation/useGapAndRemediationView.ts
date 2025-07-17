@@ -60,24 +60,22 @@ const useGapAndRemediationView = () => {
   const axiosInstance = useAxios();
   const dispatch: AppDispatch = useDispatch();
   const navigate = useNavigate();
-
   const [deviceTypes, setDeviceTypes] = useState<DeviceType[]>([]);
-    const [alldeviceGaps, setAlldeviceGaps] = useState<DeviceGap[]>([]);
-    const [allStakeholderGaps, setAllStakeholderGaps] = useState<StakeholderGap[]>([]);
+  const [alldeviceGaps, setAlldeviceGaps] = useState<DeviceGap[]>([]);
+  const [allStakeholderGaps, setAllStakeholderGaps] = useState<StakeholderGap[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
-    const [requirementFilter, setRequirementFilter] = useState("Req 1");
-    const [selectedRow, setSelectedRow] = useState<number | null>(null);
+  const [requirementFilter, setRequirementFilter] = useState("Req 1");
+  const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const [hoverData, setHoverData] = useState<HoverData | null>(null);
-   const { totalNoOfGaps, PendingClient, PendingQsa, selectedReqNo,gapRemediationDropdown, gapRemediationData, ActiveFilter ,requirementsData} =
+  const { totalNoOfGaps, PendingClient, PendingQsa, selectedReqNo,gapRemediationDropdown, gapRemediationData, ActiveFilter ,requirementsData} =
       useSelector((state: RootState) => state.gapsRemediation);
-      
-        const selectedProject = useSelector(
-          (state: RootState) => state.projectView.selectedProject
-        );
-  
-      const { handlePhaseClick } = usePhaseBreadcrumbs();
- const [activeFilter, setActiveFilter] = useState<{
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
+
+  const { handlePhaseClick } = usePhaseBreadcrumbs();
+  const [activeFilter, setActiveFilter] = useState<{
   type: "tab" | "device" | null;
   value: string;
 }>({ type: "tab", value: ActiveFilter.value ?? "Requirement" });
@@ -92,7 +90,7 @@ const setDropdownFilter = async (value: string) => {
     await dispatch(setSelectedReqNo(value));
     setRequirementFilter(value);
   };
- const handleTabClick = (tabName: string) => {
+const handleTabClick = (tabName: string) => {
   setActiveFilter({ type: "tab", value: tabName });
 };
 
@@ -109,11 +107,11 @@ const handleEvidenceClick = async (evidenceUrl: string) => {
       console.error("Error fetching signed URL:", error);
     }
   };
-  const handleMouseLeave = () => {
+const handleMouseLeave = () => {
     setHoverData(null);
   };
 
-  const handleMouseEnter = (
+const handleMouseEnter = (
     percentage: number,
     color: string,
     event: React.MouseEvent<SVGCircleElement, MouseEvent>
@@ -121,7 +119,7 @@ const handleEvidenceClick = async (evidenceUrl: string) => {
     const { clientX, clientY } = event;
     setHoverData({ percentage, x: clientX, y: clientY, color });
   };
- const handleResolveClick = (
+const handleResolveClick = (
   reqNo: string,
   controlNo: string,
   subReqNo: string,
@@ -137,13 +135,13 @@ const handleEvidenceClick = async (evidenceUrl: string) => {
   handlePhaseClick("assessment");
   resetSelectedReqNoGap();
 };
- const handleRowClick = (index: number) => {
+const handleRowClick = (index: number) => {
     setSelectedRow(selectedRow === index ? null : index);
   };
 
  
 const filteredData = gapRemediationData?.filter((gap) => {
-  const matchesSearch =
+const matchesSearch =
     (gap.id?.toLowerCase() ?? "").includes(searchTerm.toLowerCase()) ||
     (gap.controlNo?.toLowerCase() ?? "").includes(searchTerm.toLowerCase());
  const normalizedStatusFilter = statusFilter.trim().toLowerCase();
@@ -197,7 +195,11 @@ const matchesStatus =
           },
         ]
   );
-
+ const statusData = [
+    { label: "Total gaps", count: totalNoOfGaps, color: "#1E88E5", type: "total" },
+    { label: "Pending client", count: PendingClient, color: "#EC8526", type: "completed" },
+    { label: "Pending QSA", count: PendingQsa, color: "#DD524C", type: "pending" },
+  ];
   return {handleDeviceChange,activeFilter, hoverData, handleMouseLeave, handleMouseEnter, handleTabClick,searchTerm,
     setSearchTerm,
     statusFilter,
@@ -230,6 +232,7 @@ const matchesStatus =
       setDropdownFilter,
       handleEvidenceClick,
 flattenedGaps,
+statusData  
   };
 };
 

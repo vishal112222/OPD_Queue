@@ -150,6 +150,12 @@
   border-bottom: 1px solid #e5e7eb !important;
 }
 
+.headerContent{
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+}
+
 .tableHeader th {
   font-weight: 600 !important;
   font-size: 11px !important;

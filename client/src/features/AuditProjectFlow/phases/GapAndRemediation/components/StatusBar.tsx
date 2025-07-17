@@ -8,7 +8,6 @@ const StatusBar = ({ totalNoOfGaps, PendingClient, PendingQsa }: { totalNoOfGaps
     { label: "Pending QSA", count: PendingQsa, color: "#FF9800", type: "pending" },
   ];
 
-
   // Calculate total and percentages
   const totalGaps = statusData.find(item => item.type === "total")?.count || 0;
   const pendingClient = statusData.find(item => item.type === "completed")?.count || 0;
