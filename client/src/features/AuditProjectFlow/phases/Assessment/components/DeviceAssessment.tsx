@@ -109,7 +109,7 @@ const DeviceAssessment = () => {
           )) ?? []}
         </div>
       </div>
-      <div className={styles.reqControlDataContainer}>
+      <div className={styles.controlDataContainer}>
         <div className={styles.controlHeaderContainer}>
           {deviceDropDown
             .find((item) => item.category === phaseType)
