@@ -1,7 +1,7 @@
 import { AxiosInstance } from "axios";
 import { NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
-import { EvidenceType } from "../features/AuditProjectFlow/phases/Assessment/components/Evidence";
+import { EvidenceType } from "../features/AuditProjectFlow/phases/Assessment/components/useEvidenceUpload";
 
 
 export interface cdeDocument {

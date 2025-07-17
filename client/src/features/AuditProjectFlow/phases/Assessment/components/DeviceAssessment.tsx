@@ -111,23 +111,14 @@ const dispatch = useDispatch();
                 }
               />
             }
-            sx={{
-              backgroundColor: "#FFFFFF",
-              borderRadius: "24px",
-              height: "45px",
-            }}
+           className={styles.mycustombox}
           >
             {deviceDropDown.map((dev) => (
               <MenuItem key={dev.category} value={dev.category}>
                 <Tooltip title={dev.category}>
                   <Typography
                     noWrap
-                    sx={{
-                      maxWidth: "200px", // adjust width to control truncation length
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
+                    className={styles.truncatetext}
                   >
                     {dev.category}
                   </Typography>
@@ -136,6 +127,7 @@ const dispatch = useDispatch();
             ))}
           </Select>
         </FormControl>
+        
         {/* Sidebar */}
         <div className={styles.stakeholderSidebarSort}>
           {deviceSideBar.map((data) => (
@@ -196,11 +188,7 @@ const dispatch = useDispatch();
               <div className={styles.contentTopSection}>
                 {selectedControl && (
                   <pre
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                    }}
+                    className={styles.flexcentergap}
                   >
                     <Typography className={styles.customTypographyButton}>
                       {selectedControl.title.replace(/Control-/g, "")}
