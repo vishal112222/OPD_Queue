@@ -20,7 +20,6 @@ const useDigitalAvatar = () => {
  // Reference to the UserRecorder instance
  const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
 const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
-console.log("userLogin", userLogin);
   const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
   const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
   const questionnaireId = useSelector((state: RootState) => state.digitalAvatar.questionnaireId);
@@ -74,7 +73,6 @@ console.log("userLogin", userLogin);
         const data = await classifyIntent(requestdata);
         const chatgptContent = data.response[1].content;
         const intent = data.response[0].intent;
-    console.log("Intent:", intent);
         dispatch(chatgptResponse(chatgptContent));
 
         if (chatgptContent){
@@ -249,12 +247,9 @@ if (currentQuestion.type === 'multiple_choice') {
   const newPlayingState = !isPlayingIcon;
   setIsPlayingIcon(newPlayingState);
   
-  // Control the recorder based on new state
   if (newPlayingState) {
-    // If we're now playing (showing pause icon), start recording
     recorderRef.current?.startRecording();
   } else {
-    // If we're now paused (showing play icon), stop recording
     recorderRef.current?.stopRecording();
   }
 };

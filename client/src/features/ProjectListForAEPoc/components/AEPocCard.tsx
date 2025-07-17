@@ -16,6 +16,7 @@ import Pagination from "../../../common/ui/Pagination";
 import { useNavigate } from "react-router-dom";
 import { setSelectedProject } from "../../../redux/projectViewSlice";
 
+
 const AEPocCard = () => {
     // Redirect to login if user is not logged in
     const navigate = useNavigate();
@@ -28,7 +29,7 @@ const AEPocCard = () => {
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
   );
-  console.log("Projects:", projects);
+
   
   useEffect(() => {
     dispatch(
@@ -56,6 +57,7 @@ const AEPocCard = () => {
 
   return (
     <>
+    <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
     {projects && projects.length > 0 ? (
       projects.map((project) => (
         <Card key={project._id} className={style.auditCard}>
@@ -123,6 +125,9 @@ const AEPocCard = () => {
       </Typography>
       )
     }
+    </div>
+<div>
+
 
       <Pagination
         currentPage={currentPage}
@@ -130,7 +135,8 @@ const AEPocCard = () => {
         pageSize={10}
         totalItems={totalCount}
         onPageChange={handlePageChange}
-      />
+        />
+        </div>
     </>
   );
 };
