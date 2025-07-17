@@ -4,13 +4,6 @@ import { useEvidenceUpload } from "./useEvidenceUpload";
 import styles from "./Evidence.module.css";
 import styles1 from "../../DeviceIdentification/DeviceIdentificationView.module.css";
 
-export type EvidenceType = {
-  name: string;
-  type: string;
-  url: string;
-  questionId: string;
-};
-
 const Evidence: React.FC = () => {
   const {
     selectedDocument,

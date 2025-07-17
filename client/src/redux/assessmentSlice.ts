@@ -3,7 +3,7 @@ import { RootState } from "./store";
 import { Control } from "../features/AuditProjectFlow/phases/Assessment/useAssessmentView";
 import { RocControlFindingDTO } from "../api/rocData";
 import { AssessmentQuestion } from "../features/AuditProjectFlow/phases/Assessment/useExpandPanel";
-import { EvidenceType } from "../features/AuditProjectFlow/phases/Assessment/components/Evidence";
+import { EvidenceType } from "../features/AuditProjectFlow/phases/Assessment/components/useEvidenceUpload";
 
 interface Comment {
   Date: string;
