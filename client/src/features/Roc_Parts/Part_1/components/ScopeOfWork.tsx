@@ -1,29 +1,20 @@
-import React, { useState } from "react";
+import React from "react";
 import styles from "../styles/ContactInfo.module.css";
+import { useScopeOfWork } from "../hooks/useScopeOfWork"; // adjust path if needed
 
 const ScopeOfWork: React.FC = () => {
-  const [products, setProducts] = useState([
-    {
-      id: 1,
-      name: "",
-      version: "",
-      standard: "",
-      listingReference: "",
-      expiryDate: "",
-    },
-  ]);
 
-  const updateProduct = (id: number, field: string, value: string) => {
-    setProducts(
-      products.map((product) =>
-        product.id === id ? { ...product, [field]: value } : product
-      )
-    );
-  };
+  const {
+  formData,
+  handleInputChange,
+  handleSubmit,
+  updateProduct,
+} = useScopeOfWork();
+
   return (
     <div className={styles.container}>
       <div className={styles.section}>
-        <form onSubmit={() => {}} className={styles.form}>
+        <form onSubmit={handleSubmit} className={styles.form}>
           <h3 className={styles.subsectionTitle}>
             3 Description of Scope of Work and Approach Taken
           </h3>
@@ -56,6 +47,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="ScopeEvaluationDifference_Description"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -72,6 +64,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="AssessorName_ScopeAttestation"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -86,6 +79,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="ExcludedScopeAreas_Description"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -98,6 +92,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="ScopeReductionFactors_Identification"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -115,6 +110,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="SAQEligibilityCriteria_Description"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -125,6 +121,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="AssessorsValidation_AddInfo"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -142,12 +139,14 @@ const ScopeOfWork: React.FC = () => {
                 <input
                   type="checkbox"
                   name="ScopeReductionSegmentation_Yes"
+                  onChange={handleInputChange}
                   className={styles.input}
                 />
                 <span className={styles.checkboxLabel}>Yes</span>
                 <input
                   type="checkbox"
                   name="ScopeReductionSegmentation_No"
+                  onChange={handleInputChange}
                   className={styles.input}
                 />
                 <span className={styles.checkboxLabel}>No</span>
@@ -161,6 +160,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="AssessorNetworkScope"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -177,6 +177,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="ImplemetedSeg_Desc"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -188,6 +189,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="OutOfScopeEnv_Seg"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -201,6 +203,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="Assessor_SegVerification"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -228,12 +231,14 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="checkbox"
                 name="UsesValidatedPCIProducts_Yes"
+                onChange={handleInputChange}
                 className={styles.input}
               />
               <span className={styles.checkboxLabel}>Yes</span>
               <input
                 type="checkbox"
                 name="UsesValidatedPCIProducts_No"
+                onChange={handleInputChange}
                 className={styles.input}
               />
               <span className={styles.checkboxLabel}>No</span>
@@ -265,7 +270,7 @@ const ScopeOfWork: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {products.map((product, index) => (
+                {formData.ValidatedProducts.map((product, index) => (
                   <tr
                     key={product.id}
                     className={index % 2 === 0 ? styles.evenRow : styles.oddRow}
@@ -350,6 +355,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="AssessorName_SolutionImplementation"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
@@ -361,10 +367,16 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="AdditionalComments_Findings"
+                onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
           </div>
+       <div className={styles.actions}>
+              <button type="submit"  className={styles.submitButton}>
+               Submit
+              </button>
+            </div>
         </form>
       </div>
     </div>

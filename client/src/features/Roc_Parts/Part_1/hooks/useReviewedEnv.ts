@@ -1,0 +1,252 @@
+import { useState, useCallback } from 'react';
+
+// === Interfaces ===
+export interface AccountDataFlow {
+  flow: string;
+  description: string;
+}
+
+export interface DataStorage {
+  dataStore: string;
+  fileTableField: string;
+  storedElements: string;
+  securityMethod: string;
+  loggingDescription: string;
+}
+
+export interface ServiceProvider {
+  companyName: string;
+  accountDataImpact: string;
+  purpose: string;
+  assessedYes: boolean;
+  assessedNo: boolean;
+  aocDate: string;
+  aocVersion: string;
+  includedInAssessmentYes: boolean;
+  includedInAssessmentNo: boolean;
+}
+
+export interface InScopeNetwork {
+  name: string;
+  type: string;
+  purpose: string;
+}
+
+export interface Facility {
+  type: string;
+  count: string;
+  location: string;
+}
+
+export interface SystemComponent {
+  type: string;
+  count: string;
+  vendor: string;
+  product: string;
+  role: string;
+}
+
+export interface ReviewedEnvData {
+  networkDiagrams: File[];
+  dataFlowDiagrams: File[];
+
+  accountFlows: AccountDataFlow[];
+  accountFlowOptions: Record<string, boolean>; // authorization, capture...
+
+  dataStorage: DataStorage[];
+  sadStoredPostAuth: boolean;
+  sadStoredAsIssuer: boolean;
+
+  serviceProviders: ServiceProvider[];
+
+  inScopeNetworks: InScopeNetwork[];
+  connectedNonCDENetworks: InScopeNetwork[];
+
+  facilities: Facility[];
+
+  systemComponents: SystemComponent[];
+}
+
+const initialData: ReviewedEnvData = {
+  networkDiagrams: [],
+  dataFlowDiagrams: [],
+
+  accountFlows: [{ flow: '', description: '' }],
+  accountFlowOptions: {
+    authorization: false,
+    capture: false,
+    settlement: false,
+    chargebackDispute: false,
+    refunds: false,
+    other: false,
+  },
+
+  dataStorage: [{
+    dataStore: '',
+    fileTableField: '',
+    storedElements: '',
+    securityMethod: '',
+    loggingDescription: ''
+  }],
+  sadStoredPostAuth: false,
+  sadStoredAsIssuer: false,
+
+  serviceProviders: [{
+    companyName: '',
+    accountDataImpact: '',
+    purpose: '',
+    assessedYes: false,
+    assessedNo: false,
+    aocDate: '',
+    aocVersion: '',
+    includedInAssessmentYes: false,
+    includedInAssessmentNo: false,
+  }],
+
+  inScopeNetworks: [{ name: '', type: '', purpose: '' }],
+  connectedNonCDENetworks: [{ name: '', type: '', purpose: '' }],
+
+  facilities: [{ type: '', count: '', location: '' }],
+
+  systemComponents: [{ type: '', count: '', vendor: '', product: '', role: '' }],
+};
+
+export const useReviewedEnv = (onSubmit?: (data: ReviewedEnvData) => void) => {
+  const [formData, setFormData] = useState<ReviewedEnvData>(initialData);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dragOver, setDragOver] = useState({ network: false, dataflow: false });
+
+  const handleFileUpload = useCallback((files: FileList | null, type: 'network' | 'dataflow') => {
+    if (!files) return;
+    const allowed = [
+      'image/jpeg', 'image/png', 'image/gif', 'image/svg+xml',
+      'application/pdf', 'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'
+    ];
+    const newFiles = Array.from(files).filter(file => allowed.includes(file.type));
+    setFormData(prev => ({
+      ...prev,
+      [type === 'network' ? 'networkDiagrams' : 'dataFlowDiagrams']: [
+        ...prev[type === 'network' ? 'networkDiagrams' : 'dataFlowDiagrams'],
+        ...newFiles
+      ]
+    }));
+  }, []);
+
+  const removeFile = useCallback((index: number, type: 'network' | 'dataflow') => {
+    setFormData(prev => ({
+      ...prev,
+      [type === 'network' ? 'networkDiagrams' : 'dataFlowDiagrams']: prev[
+        type === 'network' ? 'networkDiagrams' : 'dataFlowDiagrams'
+      ].filter((_, i) => i !== index)
+    }));
+  }, []);
+
+  const handleCheckboxChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, checked } = e.target;
+    setFormData(prev => {
+      if (name in prev.accountFlowOptions) {
+        return {
+          ...prev,
+          accountFlowOptions: {
+            ...prev.accountFlowOptions,
+            [name]: checked,
+          },
+        };
+      } else {
+        return {
+          ...prev,
+          [name as keyof ReviewedEnvData]: checked,
+        };
+      }
+    });
+  }, []);
+
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name as keyof ReviewedEnvData]: value,
+    }));
+  }, []);
+
+  type ReviewedEnvArray =
+    AccountDataFlow[] |
+    DataStorage[] |
+    ServiceProvider[] |
+    InScopeNetwork[] |
+    Facility[] |
+    SystemComponent[];
+
+  const updateTableRow = useCallback(
+    <T extends ReviewedEnvArray>(
+      key: keyof ReviewedEnvData,
+      index: number,
+      field: string,
+      value: string | boolean | number
+    ) => {
+      setFormData(prev => ({
+        ...prev,
+        [key]: (prev[key] as T).map((row, i) =>
+          i === index ? { ...row, [field]: value } : row
+        ),
+      }));
+    },
+    []
+  );
+
+  const handleDragOver = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
+  e.preventDefault();
+  setDragOver(prev => ({ ...prev, [type]: true }));
+}, []);
+
+const handleDragLeave = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
+  e.preventDefault();
+  setDragOver(prev => ({ ...prev, [type]: false }));
+}, []);
+
+const handleDrop = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
+  e.preventDefault();
+  setDragOver(prev => ({ ...prev, [type]: false }));
+  handleFileUpload(e.dataTransfer.files, type);
+}, [handleFileUpload]);
+
+
+  const addRow = useCallback(<T extends ReviewedEnvArray>(key: keyof ReviewedEnvData, row: T[number]) => {
+    setFormData(prev => ({
+      ...prev,
+      [key]: [...(prev[key] as T), row],
+    }));
+  }, []);
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      if (onSubmit) await onSubmit(formData);
+      else console.log('Reviewed Env submitted:', formData);
+    } catch (err) {
+      console.error('Submission failed:', err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [formData, onSubmit]);
+
+  return {
+    formData,
+    handleInputChange,
+    handleCheckboxChange,
+    updateTableRow,
+    addRow,
+    handleSubmit,
+    handleFileUpload,
+    removeFile,
+    dragOver,
+    setDragOver,
+    isSubmitting,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    setFormData
+  };
+};

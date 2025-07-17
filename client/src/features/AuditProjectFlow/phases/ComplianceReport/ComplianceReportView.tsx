@@ -1,160 +1,267 @@
 import React from "react";
-import { Box, Stack, Typography, List, ListItem, ListItemButton } from "@mui/material";
+import {
+  Box,
+  Stack,
+  Typography,
+  List,
+  ListItem,
+  ListItemButton,
+  Collapse,
+} from "@mui/material";
+import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import styles from "./complianceReportView.module.css";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
-// import DocumentViewer from "./DocumentViewer";
 import { useComplianceReportView } from "./useComplianceReportView";
-import { Requirement, SubRequirement } from "../../../../redux/complianceReportSlice";
 import ContactInfo from "../../../Roc_Parts/Part_1/components/ContactInfo";
 import BusinessOverview from "../../../Roc_Parts/Part_1/components/BusinessOverview";
 import ScopeOfWork from "../../../Roc_Parts/Part_1/components/ScopeOfWork";
 import ReviewedEnv from "../../../Roc_Parts/Part_1/components/ReviewedEnv";
 import QuarterlyScan from "../../../Roc_Parts/Part_1/components/QuarterlyScan";
 import SamplingEvidence from "../../../Roc_Parts/Part_2/Components/SamplingEvidence";
+import PCIReportView from "../../../Roc_Parts/Part_2/Components/PCIReportView";
+import AppendixA3 from "../../../Roc_Parts/Appendix/AppendixA3";
+import AppendixB from "../../../Roc_Parts/Appendix/AppendixB";
+import AppendixD from "../../../Roc_Parts/Appendix/AppendixD";
+import AppendixC from "../../../Roc_Parts/Appendix/AppendixC";
+import AppendixE from "../../../Roc_Parts/Appendix/AppendixE";
 
 const ComplianceReportView: React.FC = () => {
   const {
-    selectedReq,
     selectedSubReq,
     selectedControl,
+    selectedReq,
+    selectedPart,
     pageEdit,
     isChanged,
-    handleSubReqClick,
+    mergedControl,
+    data,
+    expandedReqs,
+    expandedSubReqs,
     handleSave,
     togglePageEdit,
-    setSelectedReq,
-    setSelectedControl,
     handleControlClick,
-    data,
+    handlePartClick,
+    setSelectedControl,
+    hasControls,
+    hasSubRequirements,
+    isReqActive,
+    isSubReqActive,
+    isControlActive,
+    isPartActive,
+    getComponentKey,
+    getPCIReportData,
+    getCurrentRequirements,
+    handleReqClickWithExpansion,
+    handleSubReqClickWithExpansion,
   } = useComplianceReportView();
 
-  // Helper function to check if subReq has controls
-  const hasControls = (subReq: SubRequirement) => {
-    return subReq.controls && subReq.controls.length > 0;
+  // Component mapping - now using the helper function from hook
+  const componentMap: { [key: string]: React.ReactNode } = {
+    "Contact Information": (
+      <ContactInfo
+        onSubmit={(data) => console.log("Contact Info submitted:", data)}
+      />
+    ),
+    "Business Overview": <BusinessOverview />,
+    "Scope of work": <ScopeOfWork />,
+    "Reviewed Environments": <ReviewedEnv />,
+    "Quarterly Scans": <QuarterlyScan />,
+    "Sampling and Evidences": <SamplingEvidence />,
+    "Appendix A3":<AppendixA3/>,
+    "Appendix-B":<AppendixB/>,
+    "Appendix-C":<AppendixC/>,
+    "Appendix-D":<AppendixD/>,
+    "Appendix-E":<AppendixE/>
   };
 
-const componentMap: { [key: string]: React.ReactNode } = {
-    'Contact Information': <ContactInfo onSubmit={(data) => console.log('Contact Info submitted:', data)} />,
-    'Business Overview': <BusinessOverview />,
-    'Scope of work': <ScopeOfWork />,
-    'Reviewed Environments': <ReviewedEnv />,
-    'Quarterly Scans': <QuarterlyScan />,
-    'Sampling and Evidences': <SamplingEvidence />,
-
-    // Add more mappings as needed
-    // 'Another SubReq Title': <AnotherComponent />,
-    // 'Yet Another SubReq Title': <YetAnotherComponent />,
-  };
-
-  const getComponentFromMap = (subReq: SubRequirement) => {
-    return componentMap[subReq.title] || (
-      <div>
+  const getComponentFromMap = (title: string) => {
+    const key = getComponentKey(title);
+    return (
+      componentMap[key!] || (
         <Typography variant="body1">
-          Component for "{subReq.title}" is not implemented yet.
+          Component for "{title}" is not implemented yet.
         </Typography>
-      </div>
+      )
     );
+  };
+
+  const renderMainContent = () => {
+    // Handle requirements without sub-requirements
+    if (selectedReq && !hasSubRequirements(selectedReq)) {
+      return getComponentFromMap(selectedReq.reqName);
+    }
+
+    // Handle sub-requirements
+    if (!selectedSubReq) return null;
+
+    if (hasControls(selectedSubReq)) {
+      if (!selectedControl) {
+        return (
+          <Typography variant="body1">
+            Please select a control from the left sidebar.
+          </Typography>
+        );
+      }
+
+      if (!mergedControl) {
+        return (
+          <Typography variant="body1">
+            Loading control details...
+          </Typography>
+        );
+      }
+
+      const pciData = getPCIReportData();
+      if (!pciData) return null;
+
+      return (
+        <PCIReportView
+          data={pciData}
+          expandedControls={mergedControl}
+        />
+      );
+    }
+
+    return getComponentFromMap(selectedSubReq.title);
   };
 
   return (
     <Box className={styles.container}>
+      {/* Edit/Save Button */}
       <div className={styles.editBtn}>
         <PrimaryButton
-          className={`${styles.editButton} ${isChanged ? styles.changed : styles.saveButton}`}
+          children={"Save"}
+          className={`${styles.editButton} ${
+            isChanged ? styles.changed : styles.saveButton
+          }`}
           onClick={pageEdit ? handleSave : togglePageEdit}
-        >
-          {pageEdit ? "Save" : "Edit"}
-        </PrimaryButton>
+        />
+        <PrimaryButton
+          children={"Publish"}
+          className={`${styles.editButton} ${
+            isChanged ? styles.changed : styles.saveButton
+          }`}
+          onClick={pageEdit ? handleSave : togglePageEdit}
+        />
       </div>
+
+      {/* Part Buttons - Only these remain as buttons */}
       <div className={styles.buttonContainer}>
-        {data.map((req) => (
+        {Object.entries(data).map(([partKey, partData]) => (
           <div
-            key={req.id}
-            className={`${styles.reqButton} ${selectedReq?.id === req.id ? styles.activeButton : ""}`}
-            onClick={() => setSelectedReq(req as Requirement)}
+            key={partData.id}
+            className={`${styles.reqButton} ${
+              isPartActive(partKey) ? styles.activeButton : ""
+            }`}
+            onClick={() => handlePartClick(partKey)}
           >
-            {req.reqName}
+            {partData.title}
           </div>
         ))}
       </div>
+
       <Stack direction="row" spacing={2}>
+        {/* Sidebar with Hierarchical List */}
         <div className={styles.sidebar}>
           <List>
-            {selectedReq?.subReq.map((sub) => (
-              <React.Fragment key={sub.id}>
+            {/* Requirements List */}
+            {selectedPart && getCurrentRequirements().map((req) => (
+              <React.Fragment key={req.id}>
+                {/* Requirement Item */}
                 <ListItem disablePadding>
                   <ListItemButton
-                    className={`${styles.listItem} ${selectedSubReq?.id === sub.id ? styles.activeListItem : ""}`}
-                    onClick={() => handleSubReqClick(sub)}
+                    className={`${styles.listItem} ${
+                      isReqActive(req.id) ? styles.activeListItem : ""
+                    }`}
+                    onClick={() => handleReqClickWithExpansion(req)}
                   >
-                    <Typography variant="body1" sx={{ fontSize: "14px", fontWeight: "bold" }}>{sub.title}</Typography>
+                    <Typography
+                      variant="body1"
+                      sx={{ fontSize: "16px", fontWeight: "bold", flexGrow: 1 }}
+                    >
+                      {req.reqName}
+                    </Typography>
+                    {/* Only show expand/collapse icon if requirement has sub-requirements */}
+                    {hasSubRequirements(req) && (
+                      expandedReqs.includes(req.id) ? <ExpandLess /> : <ExpandMore />
+                    )}
                   </ListItemButton>
                 </ListItem>
-                {selectedSubReq?.id === sub.id &&
-                  hasControls(selectedSubReq) &&
-                  selectedSubReq?.controls?.map((control) => (
-                    <ListItem key={control.id} disablePadding>
-                      <ListItemButton
-                        selected={selectedControl?.id === control.id}
-                        onClick={() => {
-                          handleControlClick(control);
-                          setSelectedControl(control);
-                        }}
-                        className={`${styles.listItem} ${selectedControl?.id === control.id ? styles.activeListItem : ""}`}
-                      >
-                         <Typography variant="body1" sx={{ fontSize: "14px" }}>{control.title}</Typography>
-                       
-                      </ListItemButton>
-                    </ListItem>
-                  ))}
+
+                {/* Sub-requirements Collapse - Only render if requirement has sub-requirements */}
+                {hasSubRequirements(req) && (
+                  <Collapse 
+                    in={expandedReqs.includes(req.id)} 
+                    timeout="auto" 
+                    unmountOnExit
+                  >
+                    <List component="div" disablePadding>
+                      {req.subReq?.map((sub) => (
+                        <React.Fragment key={sub.id}>
+                          {/* Sub-requirement Item */}
+                          <ListItem disablePadding>
+                            <ListItemButton
+                              className={`${styles.listItem} ${
+                                isSubReqActive(sub.id) ? styles.activeListItem : ""
+                              }`}
+                              onClick={() => handleSubReqClickWithExpansion(sub)}
+                              sx={{ pl: 4 }}
+                            >
+                              <Typography
+                                variant="body1"
+                              >
+                                {sub.title}
+                              </Typography>
+                              {hasControls(sub) && (
+                                expandedSubReqs.includes(sub.id) ? <ExpandLess /> : <ExpandMore />
+                              )}
+                            </ListItemButton>
+                          </ListItem>
+
+                          {/* Controls Collapse */}
+                          {hasControls(sub) && (
+                            <Collapse 
+                              in={expandedSubReqs.includes(sub.id)} 
+                              timeout="auto" 
+                              unmountOnExit
+                            >
+                              <List component="div" disablePadding>
+                                {sub.controls?.map((control) => (
+                                  <ListItem key={control.id} disablePadding>
+                                    <ListItemButton
+                                      selected={isControlActive(control.title)}
+                                      onClick={() => {
+                                        handleControlClick(control);
+                                        setSelectedControl(control);
+                                      }}
+                                      className={`${styles.listItem} ${
+                                        isControlActive(control.title) ? styles.activeListItem : ""
+                                      }`}
+                                      sx={{ pl: 6 }}
+                                    >
+                                      <Typography variant="body1" sx={{ fontSize: "13px" }}>
+                                        {control.title}
+                                      </Typography>
+                                    </ListItemButton>
+                                  </ListItem>
+                                ))}
+                              </List>
+                            </Collapse>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </List>
+                  </Collapse>
+                )}
               </React.Fragment>
             ))}
           </List>
         </div>
-        {/* Show DocumentViewer when either selectedControl exists OR selectedSubReq exists without controls */}
-        {/* {(selectedControl || (selectedSubReq && !hasControls(selectedSubReq))) && (
-          <div className={styles.detailsContainer}>
-            <Typography variant="h2" sx={{paddingTop:"1rem"}}>
-              {selectedControl ? selectedControl.title : selectedSubReq?.title}
-            </Typography>
-            <DocumentViewer 
-              control={selectedControl} 
-              pageEdit={pageEdit} 
-              selectedSubReq={selectedSubReq}
-            />
-          </div>
-        )} */}
 
-         {selectedSubReq && (
-          <div className={styles.detailsContainer}>
-            {/* <Typography variant="h2" sx={{ paddingTop: "1rem" }}>
-              {selectedSubReq.title}
-            </Typography> */}
-            
-            {/* Display the appropriate component based on selected subReq */}
-            {hasControls(selectedSubReq) ? (
-              // If subReq has controls, show message or handle differently
-              selectedControl ? (
-                <div>
-                  <Typography variant="h3" sx={{ paddingTop: "1rem" }}>
-                    {selectedControl.title}
-                  </Typography>
-                  {/* You can add control-specific components here if needed */}
-                  <Typography variant="body1">
-                    Control-specific content for "{selectedControl.title}"
-                  </Typography>
-                </div>
-              ) : (
-                <Typography variant="body1">
-                  Please select a control from the left sidebar.s
-                </Typography>
-              )
-            ) : (
-              // If subReq doesn't have controls, show the component directly
-              getComponentFromMap(selectedSubReq)
-            )}
-          </div>
-        )}
+        {/* Main Content Panel */}
+        <div className={styles.detailsContainer}>
+          {renderMainContent()}
+        </div>
       </Stack>
     </Box>
   );

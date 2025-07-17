@@ -1,80 +1,24 @@
-import React, { useState } from "react";
+import React from "react";
 import { X, FileText, Image } from "lucide-react";
 import styles from "../styles/ContactInfo.module.css";
+import { useReviewedEnv } from "../hooks/useReviewedEnv";
 
 const ReviewedEnv: React.FC = () => {
-  const [networkDiagrams, setNetworkDiagrams] = useState<File[]>([]);
-  const [dataFlowDiagrams, setDataFlowDiagrams] = useState<File[]>([]);
-  const [isDragOverNetwork, setIsDragOverNetwork] = useState(false);
-  const [isDragOverDataFlow, setIsDragOverDataFlow] = useState(false);
+  const {
+    formData,
+    handleFileUpload,
+    removeFile,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    handleSubmit,
+    dragOver,
+    updateTableRow,
+    handleCheckboxChange,
+    setFormData,
+  } = useReviewedEnv();
 
-  const handleFileUpload = (
-    files: FileList | null,
-    type: "network" | "dataflow"
-  ) => {
-    if (!files) return;
-
-    const newFiles = Array.from(files).filter((file) => {
-      // Allow common image and document formats
-      const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/gif",
-        "image/svg+xml",
-        "application/pdf",
-        "application/msword",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "text/plain",
-      ];
-      return allowedTypes.includes(file.type);
-    });
-
-    if (type === "network") {
-      setNetworkDiagrams((prev) => [...prev, ...newFiles]);
-    } else {
-      setDataFlowDiagrams((prev) => [...prev, ...newFiles]);
-    }
-  };
-
-  const removeFile = (index: number, type: "network" | "dataflow") => {
-    if (type === "network") {
-      setNetworkDiagrams((prev) => prev.filter((_, i) => i !== index));
-    } else {
-      setDataFlowDiagrams((prev) => prev.filter((_, i) => i !== index));
-    }
-  };
-
-  const handleDragOver = (e: React.DragEvent, type: "network" | "dataflow") => {
-    e.preventDefault();
-    if (type === "network") {
-      setIsDragOverNetwork(true);
-    } else {
-      setIsDragOverDataFlow(true);
-    }
-  };
-
-  const handleDragLeave = (
-    e: React.DragEvent,
-    type: "network" | "dataflow"
-  ) => {
-    e.preventDefault();
-    if (type === "network") {
-      setIsDragOverNetwork(false);
-    } else {
-      setIsDragOverDataFlow(false);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent, type: "network" | "dataflow") => {
-    e.preventDefault();
-    if (type === "network") {
-      setIsDragOverNetwork(false);
-    } else {
-      setIsDragOverDataFlow(false);
-    }
-    handleFileUpload(e.dataTransfer.files, type);
-  };
-
+  // Utility to show icon based on MIME type
   const getFileIcon = (fileType: string) => {
     if (fileType.startsWith("image/")) {
       return <Image size={16} className={styles.fileIcon} />;
@@ -82,6 +26,7 @@ const ReviewedEnv: React.FC = () => {
     return <FileText size={16} className={styles.fileIcon} />;
   };
 
+  // Utility to convert byte size to KB, MB, etc.
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
@@ -164,7 +109,7 @@ const ReviewedEnv: React.FC = () => {
   return (
     <div className={styles.container}>
       <div className={styles.section}>
-        <form onSubmit={() => {}} className={styles.form}>
+        <form onSubmit={handleSubmit} className={styles.form}>
           <h3 className={styles.subsectionTitle}>
             4 Details About Reviewed Environments
           </h3>
@@ -174,9 +119,8 @@ const ReviewedEnv: React.FC = () => {
             Provide one or more network diagrams that:
             <br />
             • Shows all connections between the CDE and other networks,
-            including any wireless networks. <br />
-            • Is accurate and up to date with any changes to the environment.{" "}
-            <br />
+            including any wireless networks. <br />• Is accurate and up to date
+            with any changes to the environment. <br />
             • Illustrates all network security controls that are defined for
             connection points between trusted and untrusted networks. <br />
             • Illustrates how system components storing cardholder data are not
@@ -193,8 +137,8 @@ const ReviewedEnv: React.FC = () => {
             "network",
             "Insert Network Diagrams",
             "Drag and drop your network diagrams here, or click to browse",
-            networkDiagrams,
-            isDragOverNetwork
+            formData.networkDiagrams,
+            dragOver.network
           )}
 
           <h3 className={styles.subsectionTitle}>
@@ -211,8 +155,8 @@ const ReviewedEnv: React.FC = () => {
             "dataflow",
             "Insert Data Flow Diagrams",
             "Drag and drop your data flow diagrams here, or click to browse",
-            dataFlowDiagrams,
-            isDragOverDataFlow
+            formData.dataFlowDiagrams,
+            dragOver.dataflow
           )}
 
           <h3 className={styles.subsectionTitle}>
@@ -228,37 +172,49 @@ const ReviewedEnv: React.FC = () => {
           <div className={styles.checkboxContainer}>
             <input
               type="checkbox"
-              name="{Auth_Yes} "
+              name="authorization"
+              checked={formData.accountFlowOptions.authorization}
+              onChange={handleCheckboxChange}
               className={styles.input}
             />{" "}
             <span className={styles.checkboxLabel}>Authorization</span>
             <input
               type="checkbox"
-              name="Capture_Yes"
+              name="capture"
+              checked={formData.accountFlowOptions.capture}
+              onChange={handleCheckboxChange}
               className={styles.input}
             />{" "}
             <span className={styles.checkboxLabel}>Capture</span>
             <input
               type="checkbox"
-              name="Settlement_Yes"
+              name="settlement"
+              checked={formData.accountFlowOptions.settlement}
+              onChange={handleCheckboxChange}
               className={styles.input}
             />{" "}
             <span className={styles.checkboxLabel}>Settlement</span>
             <input
               type="checkbox"
-              name="Chargeback_Dispute_Yes"
+              name="chargebackDispute"
+              checked={formData.accountFlowOptions.chargebackDispute}
+              onChange={handleCheckboxChange}
               className={styles.input}
             />{" "}
             <span className={styles.checkboxLabel}>Chargeback/Dispute</span>
             <input
               type="checkbox"
-              name="Refunds_Yes"
+              name="refunds"
+              checked={formData.accountFlowOptions.refunds}
+              onChange={handleCheckboxChange}
               className={styles.input}
             />{" "}
             <span className={styles.checkboxLabel}>Refunds</span>
             <input
               type="checkbox"
-              name="Other_Yes"
+              name="other"
+              checked={formData.accountFlowOptions.other}
+              onChange={handleCheckboxChange}
               className={styles.input}
             />{" "}
             <span className={styles.checkboxLabel}>Other</span>
@@ -283,22 +239,28 @@ const ReviewedEnv: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                <tr className={styles.evenRow}>
-                  <td>
-                    <input
-                      type="text"
-                      name="Data_Flow"
-                      className={styles.input}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      name="Data_Flow_Desc"
-                      className={styles.input}
-                    />
-                  </td>
-                </tr>
+                {formData.accountFlows.map((flow, index) => (
+                  <tr key={index} className={styles.evenRow}>
+                    <td>
+                      <input
+                        type="text"
+                        name="flow"
+                        value={flow.flow}
+                        onChange={(e) => updateTableRow('accountFlows', index, 'flow', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="description"
+                        value={flow.description}
+                        onChange={(e) => updateTableRow('accountFlows', index, 'description', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -335,43 +297,55 @@ const ReviewedEnv: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                <tr className={styles.evenRow}>
-                  <td>
-                    <input
-                      type="text"
-                      name="DataStore"
-                      className={styles.input}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      name="FileTableField_Name"
-                      className={styles.input}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      name="Stored_Elements"
-                      className={styles.input}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      name="Security_Method"
-                      className={styles.input}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      name="Logging_Desc"
-                      className={styles.input}
-                    />
-                  </td>
-                </tr>
+                {formData.dataStorage.map((storage, index) => (
+                  <tr key={index} className={styles.evenRow}>
+                    <td>
+                      <input
+                        type="text"
+                        name="dataStore"
+                        value={storage.dataStore}
+                        onChange={(e) => updateTableRow('dataStorage', index, 'dataStore', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="fileTableField"
+                        value={storage.fileTableField}
+                        onChange={(e) => updateTableRow('dataStorage', index, 'fileTableField', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="storedElements"
+                        value={storage.storedElements}
+                        onChange={(e) => updateTableRow('dataStorage', index, 'storedElements', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="securityMethod"
+                        value={storage.securityMethod}
+                        onChange={(e) => updateTableRow('dataStorage', index, 'securityMethod', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="loggingDescription"
+                        value={storage.loggingDescription}
+                        onChange={(e) => updateTableRow('dataStorage', index, 'loggingDescription', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -400,13 +374,20 @@ const ReviewedEnv: React.FC = () => {
             <div className={styles.checkboxContainer}>
               <input
                 type="checkbox"
-                name="IsSADStoredPostAuth_Yes"
+                name="sadStoredPostAuth"
+                checked={formData.sadStoredPostAuth}
+                onChange={handleCheckboxChange}
                 className={styles.input}
               />{" "}
               <span className={styles.checkboxLabel}>Yes</span>
               <input
                 type="checkbox"
-                name="IsSADStoredPostAuth_No"
+                name="sadStoredPostAuth"
+                checked={!formData.sadStoredPostAuth}
+                onChange={() => setFormData(prev => ({
+                  ...prev,
+                  sadStoredPostAuth: !prev.sadStoredPostAuth
+                }))}
                 className={styles.input}
               />{" "}
               <span className={styles.checkboxLabel}>No</span>
@@ -420,13 +401,20 @@ const ReviewedEnv: React.FC = () => {
             <div className={styles.checkboxContainer}>
               <input
                 type="checkbox"
-                name="issuer_func_SAD_Yes"
+                name="sadStoredAsIssuer"
+                checked={formData.sadStoredAsIssuer}
+                onChange={handleCheckboxChange}
                 className={styles.input}
               />{" "}
               <span className={styles.checkboxLabel}>Yes</span>
               <input
                 type="checkbox"
-                name="issuer_func_SAD_No"
+                name="sadStoredAsIssuer"
+                checked={!formData.sadStoredAsIssuer}
+                onChange={() => setFormData(prev => ({
+                  ...prev,
+                  sadStoredAsIssuer: !prev.sadStoredAsIssuer
+                }))}
                 className={styles.input}
               />{" "}
               <span className={styles.checkboxLabel}>No</span>
@@ -469,71 +457,91 @@ const ReviewedEnv: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                <tr className={styles.evenRow}>
-                  <td>
-                    <input
-                      type="text"
-                      name="ServiceProvider_CompanyName"
-                      className={styles.input}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      name="AccountDataSharing_ImpactSecurity"
-                      className={styles.input}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      name="ServiceProviderPurpose_Desc"
-                      className={styles.input}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="checkbox"
-                      name="ThirdPartyPCIAssessment_Yes"
-                      className={styles.input}
-                    />
-                    <span className={styles.checkboxLabel}>Yes</span>
-                    <input
-                      type="checkbox"
-                      name="ThirdPartyPCIAssessment_No"
-                      className={styles.input}
-                    />
-                    <span className={styles.checkboxLabel}>No</span>
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      name="ThirdPartyAOCDate_PCIDSSVersion"
-                      placeholder="Enter Date"
-                      className={styles.input}
-                    />
-                    <input
-                      type="text"
-                      name="ThirdPartyAOCVersion_PCIDSSVersion"
-                      placeholder="Enter Version"
-                      className={styles.input}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="checkbox"
-                      name="ThirdPartyServicesIncludedInAssessment_Yes"
-                      className={styles.input}
-                    />{" "}
-                    <span className={styles.checkboxLabel}> Yes </span>
-                    <input
-                      type="checkbox"
-                      name="ThirdPartyServicesIncludedInAssessment_No"
-                      className={styles.input}
-                    />
-                    <span className={styles.checkboxLabel}>No</span>
-                  </td>
-                </tr>
+                {formData.serviceProviders.map((provider, index) => (
+                  <tr key={index} className={styles.evenRow}>
+                    <td>
+                      <input
+                        type="text"
+                        name="companyName"
+                        value={provider.companyName}
+                        onChange={(e) => updateTableRow('serviceProviders', index, 'companyName', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="accountDataImpact"
+                        value={provider.accountDataImpact}
+                        onChange={(e) => updateTableRow('serviceProviders', index, 'accountDataImpact', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="purpose"
+                        value={provider.purpose}
+                        onChange={(e) => updateTableRow('serviceProviders', index, 'purpose', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="checkbox"
+                        name="assessedYes"
+                        checked={provider.assessedYes}
+                        onChange={(e) => updateTableRow('serviceProviders', index, 'assessedYes', e.target.checked)}
+                        className={styles.input}
+                      />
+                      <span className={styles.checkboxLabel}>Yes</span>
+                      <input
+                        type="checkbox"
+                        name="assessedNo"
+                        checked={provider.assessedNo}
+                        onChange={(e) => updateTableRow('serviceProviders', index, 'assessedNo', e.target.checked)}
+                        className={styles.input}
+                      />
+                      <span className={styles.checkboxLabel}>No</span>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="aocDate"
+                        value={provider.aocDate}
+                        onChange={(e) => updateTableRow('serviceProviders', index, 'aocDate', e.target.value)}
+                        placeholder="Enter Date"
+                        className={styles.input}
+                      />
+                      <input
+                        type="text"
+                        name="aocVersion"
+                        value={provider.aocVersion}
+                        onChange={(e) => updateTableRow('serviceProviders', index, 'aocVersion', e.target.value)}
+                        placeholder="Enter Version"
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="checkbox"
+                        name="includedInAssessmentYes"
+                        checked={provider.includedInAssessmentYes}
+                        onChange={(e) => updateTableRow('serviceProviders', index, 'includedInAssessmentYes', e.target.checked)}
+                        className={styles.input}
+                      />{" "}
+                      <span className={styles.checkboxLabel}> Yes </span>
+                      <input
+                        type="checkbox"
+                        name="includedInAssessmentNo"
+                        checked={provider.includedInAssessmentNo}
+                        onChange={(e) => updateTableRow('serviceProviders', index, 'includedInAssessmentNo', e.target.checked)}
+                        className={styles.input}
+                      />
+                      <span className={styles.checkboxLabel}>No</span>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -542,186 +550,282 @@ const ReviewedEnv: React.FC = () => {
             access, and so on. <br />2 For example, third-party storage,
             transaction processing, custom software development, and so on.
           </p>
-          <h3 className={styles.subsectionTitle}>
-            4.5	In-Scope Networks
-          </h3>
-          <p className={styles.info}>Identify all in-scope networks including the type of network (for example, wired, Wi-Fi, cloud, etc.).</p>
-          <p className={styles.note}><b>Note:</b> This section must align with networks identified on the network diagram.</p>
-          <p className={styles.info}>Describe all networks that store, process, and/or transmit Account Data:</p>
-          <div className={styles.tableContainer}>
-            <table className={styles.table}> 
-                <thead></thead>
-                    <tr className={styles.headerRow}>
-                        <th className={styles.headerCell}>Network Name<br/>
-(In scope)
-</th>
-                        <th className={styles.headerCell}>Type of Network</th>
-                        <th className={styles.headerCell}>Function/ Purpose of Network</th>
-                    </tr>
-                <tbody>
-                    <tr className={styles.evenRow}>
-                        <td><input type="text" name="InScopeNetwork" className={styles.input} /></td>
-                        <td><input type="text" name="NetworkType" className={styles.input} /></td>
-                        <td><input type="text" name="NetworkPurpose" className={styles.input} /></td>
-                    </tr>
-                </tbody>
-            </table>
-            </div>
-            <p className={styles.info}>Describe all networks that do not store, process, and/or transmit Account Data but are still in scope—for example, connected to the CDE or provide management functions to the CDE, etc.:
-            </p>
-              <div className={styles.tableContainer}>
-            <table className={styles.table}> 
-                <thead></thead>
-                    <tr className={styles.headerRow}>
-                        <th className={styles.headerCell}>Network Name<br/>
-(In scope)
-</th>
-                        <th className={styles.headerCell}>Type of Network</th>
-                        <th className={styles.headerCell}>Function/ Purpose of Network</th>
-                    </tr>
-                <tbody>
-                    <tr className={styles.evenRow}>
-                        <td><input type="text" name="NonCDEAccountDataNetwork_Description" className={styles.input} /></td>
-                        <td><input type="text" name="NonCDENetworkType" className={styles.input} /></td>
-                        <td><input type="text" name="NonCDENetworkFunction" className={styles.input} /></td>
-                    </tr>
-                </tbody>
-            </table>
-            </div>
-            <h3 className={styles.subsectionTitle}>
-            4.6	In-Scope Locations/Facilities
-          </h3>
+          <h3 className={styles.subsectionTitle}>4.5 In-Scope Networks</h3>
           <p className={styles.info}>
-            Identify and provide details for all types of physical locations/facilities (for example, retail locations, corporate offices, data centers, call centers and mail rooms) in scope. Add rows, as needed.
+            Identify all in-scope networks including the type of network (for
+            example, wired, Wi-Fi, cloud, etc.).
+          </p>
+          <p className={styles.note}>
+            <b>Note:</b> This section must align with networks identified on the
+            network diagram.
+          </p>
+          <p className={styles.info}>
+            Describe all networks that store, process, and/or transmit Account
+            Data:
           </p>
           <div className={styles.tableContainer}>
             <table className={styles.table}>
               <thead>
-
-              <tr className={styles.headerRow}>
-                <th className={styles.headerCell}>Facility Type<br/>
-(Datacenters, corporate office, call center, mail processing facility, etc.)
-</th>
-                <th className={styles.headerCell}>Total Number of Locations<br/>
-(How many locations of this type are in scope)
-</th>
-                <th className={styles.headerCell}>Location(s) of Facility <br/>
-(for example, city, country)
-</th>
-              </tr>
+                <tr className={styles.headerRow}>
+                  <th className={styles.headerCell}>
+                    Network Name
+                    <br />
+                    (In scope)
+                  </th>
+                  <th className={styles.headerCell}>Type of Network</th>
+                  <th className={styles.headerCell}>
+                    Function/ Purpose of Network
+                  </th>
+                </tr>
               </thead>
               <tbody>
-
-                <tr className={styles.evenRow}>
-                    <td>
-                      <p className={styles.info}>Example 1: Data center</p>
-                    </td>
-                    <td>
-                      <p className={styles.info}>1</p>
-                    </td>
-                    <td>
-                      <p className={styles.info}>Los Angeles, California, United States</p>
-                    </td>
-                </tr>
-                <tr className={styles.evenRow}>
-                    <td>
-                      <p className={styles.info}>Example 2: retail locations</p>
-                    </td>
-                    <td>
-                      <p className={styles.info}>132</p>
-                    </td>
-                    <td>
-                      <p className={styles.info}>92 locations in the United States and 40 in Canada</p>
-                    </td>
-                </tr>
-                <tr className={styles.evenRow}>
+                {formData.inScopeNetworks.map((network, index) => (
+                  <tr key={index} className={styles.evenRow}>
                     <td>
                       <input
                         type="text"
-                        name="InScopeFacilityType_Identification"
+                        name="name"
+                        value={network.name}
+                        onChange={(e) => updateTableRow('inScopeNetworks', index, 'name', e.target.value)}
                         className={styles.input}
                       />
                     </td>
                     <td>
                       <input
                         type="text"
-                        name="InScopeFacilityCount"
+                        name="type"
+                        value={network.type}
+                        onChange={(e) => updateTableRow('inScopeNetworks', index, 'type', e.target.value)}
                         className={styles.input}
                       />
                     </td>
                     <td>
                       <input
                         type="text"
-                        name="FacilityLocation_Identification"
+                        name="purpose"
+                        value={network.purpose}
+                        onChange={(e) => updateTableRow('inScopeNetworks', index, 'purpose', e.target.value)}
                         className={styles.input}
                       />
                     </td>
-                </tr>
+                  </tr>
+                ))}
               </tbody>
             </table>
-            </div>
-            <h3 className={styles.subsectionTitle}>
-            4.7	In-Scope System Component Types
-          </h3>
-            <p className={styles.info}>
-              Identify all types of system components in scope. Refer to PCI DSS v4.x section 4 Scope of PCI DSS Requirements for examples, that include but are not limited to, of system component types that are in scope for PCI DSS requirements.<br/>
-For each item, even if they reside with other system components, list them below with each component with different roles, vendors, or make/model/version on separate rows. Add rows as needed.
-            </p>
-            <div className={styles.tableContainer}>
-            <table className={styles.table}> 
-                <thead>
-                    <tr className={styles.headerRow}>    
-                        <th className={styles.headerCell}>Type of System Component1</th>
-                        <th className={styles.headerCell}>Total Number of System Components2</th>
-                        <th className={styles.headerCell}>Vendor</th>
-                        <th className={styles.headerCell}>Product Name and Version</th>
-                        <th className={styles.headerCell}>Role/Function Description</th>
-                    </tr>
-                    </thead>
-                <tbody>
-                    <tr className={styles.evenRow}>
-                        <td>
-                          <input
-                            type="text"
-                            name="SystemComponentDetailsType"
-                            className={styles.input}
-                          />
-                        </td>    
-                        <td>
-                          <input
-                            type="text"
-                            name="SystemComponentCount"
-                            className={styles.input}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            type="text"
-                            name="SystemComponentVendor"
-                            className={styles.input}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            type="text"
-                            name="ProductNameAndVersion"
-                            className={styles.input}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            type="text"
-                            name="RoleFunctionDescription"
-                            className={styles.input}
-                          />
-                        </td>
-                    </tr>
-                </tbody>
+          </div>
+          <p className={styles.info}>
+            Describe all networks that do not store, process, and/or transmit
+            Account Data but are still in scope—for example, connected to the
+            CDE or provide management functions to the CDE, etc.:
+          </p>
+          <div className={styles.tableContainer}>
+            <table className={styles.table}>
+              <thead>
+                <tr className={styles.headerRow}>
+                  <th className={styles.headerCell}>
+                    Network Name
+                    <br />
+                    (In scope)
+                  </th>
+                  <th className={styles.headerCell}>Type of Network</th>
+                  <th className={styles.headerCell}>
+                    Function/ Purpose of Network
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {formData.connectedNonCDENetworks.map((network, index) => (
+                  <tr key={index} className={styles.evenRow}>
+                    <td>
+                      <input
+                        type="text"
+                        name="name"
+                        value={network.name}
+                        onChange={(e) => updateTableRow('connectedNonCDENetworks', index, 'name', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="type"
+                        value={network.type}
+                        onChange={(e) => updateTableRow('connectedNonCDENetworks', index, 'type', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="purpose"
+                        value={network.purpose}
+                        onChange={(e) => updateTableRow('connectedNonCDENetworks', index, 'purpose', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
             </table>
-            </div>
-            <p className={styles.info}>1	For example, application, firewall, server, IDS, Anti-malware software, database, and so on.<br/>
-2	How many system components of this type are in scope.</p>
-
+          </div>
+          <h3 className={styles.subsectionTitle}>
+            4.6 In-Scope Locations/Facilities
+          </h3>
+          <p className={styles.info}>
+            Identify and provide details for all types of physical
+            locations/facilities (for example, retail locations, corporate
+            offices, data centers, call centers and mail rooms) in scope. Add
+            rows, as needed.
+          </p>
+          <div className={styles.tableContainer}>
+            <table className={styles.table}>
+              <thead>
+                <tr className={styles.headerRow}>
+                  <th className={styles.headerCell}>
+                    Facility Type
+                    <br />
+                    (Datacenters, corporate office, call center, mail processing
+                    facility, etc.)
+                  </th>
+                  <th className={styles.headerCell}>
+                    Total Number of Locations
+                    <br />
+                    (How many locations of this type are in scope)
+                  </th>
+                  <th className={styles.headerCell}>
+                    Location(s) of Facility <br />
+                    (for example, city, country)
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {formData.facilities.map((facility, index) => (
+                  <tr key={index} className={styles.evenRow}>
+                    <td>
+                      <input
+                        type="text"
+                        name="type"
+                        value={facility.type}
+                        onChange={(e) => updateTableRow('facilities', index, 'type', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="count"
+                        value={facility.count}
+                        onChange={(e) => updateTableRow('facilities', index, 'count', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="location"
+                        value={facility.location}
+                        onChange={(e) => updateTableRow('facilities', index, 'location', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3 className={styles.subsectionTitle}>
+            4.7 In-Scope System Component Types
+          </h3>
+          <p className={styles.info}>
+            Identify all types of system components in scope. Refer to PCI DSS
+            v4.x section 4 Scope of PCI DSS Requirements for examples, that
+            include but are not limited to, of system component types that are
+            in scope for PCI DSS requirements.
+            <br />
+            For each item, even if they reside with other system components,
+            list them below with each component with different roles, vendors,
+            or make/model/version on separate rows. Add rows as needed.
+          </p>
+          <div className={styles.tableContainer}>
+            <table className={styles.table}>
+              <thead>
+                <tr className={styles.headerRow}>
+                  <th className={styles.headerCell}>
+                    Type of System Component1
+                  </th>
+                  <th className={styles.headerCell}>
+                    Total Number of System Components2
+                  </th>
+                  <th className={styles.headerCell}>Vendor</th>
+                  <th className={styles.headerCell}>
+                    Product Name and Version
+                  </th>
+                  <th className={styles.headerCell}>
+                    Role/Function Description
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {formData.systemComponents.map((component, index) => (
+                  <tr key={index} className={styles.evenRow}>
+                    <td>
+                      <input
+                        type="text"
+                        name="type"
+                        value={component.type}
+                        onChange={(e) => updateTableRow('systemComponents', index, 'type', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="count"
+                        value={component.count}
+                        onChange={(e) => updateTableRow('systemComponents', index, 'count', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="vendor"
+                        value={component.vendor}
+                        onChange={(e) => updateTableRow('systemComponents', index, 'vendor', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="product"
+                        value={component.product}
+                        onChange={(e) => updateTableRow('systemComponents', index, 'product', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        name="role"
+                        value={component.role}
+                        onChange={(e) => updateTableRow('systemComponents', index, 'role', e.target.value)}
+                        className={styles.input}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className={styles.info}>
+            1 For example, application, firewall, server, IDS, Anti-malware
+            software, database, and so on.
+            <br />2 How many system components of this type are in scope.
+          </p>
+          <button type="submit" className={styles.submitButton}>
+            Submit
+          </button>
         </form>
       </div>
     </div>

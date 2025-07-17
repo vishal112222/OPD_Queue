@@ -30,13 +30,13 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Company name:</label>
               <input
                 type="text"
-                name="companyName"
-                value={formData.companyName}
+                name="company.name"
+                value={formData.company.name}
                 onChange={handleInputChange}
                 className={styles.input}
               />
-              {errors.companyName && (
-                <span className={styles.error}>{errors.companyName}</span>
+              {errors["company.name"] && (
+                <span className={styles.error}>{errors["company.name"]}</span>
               )}
             </div>
 
@@ -44,8 +44,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>DBA (doing business as):</label>
               <input
                 type="text"
-                name="dba"
-                value={formData.dba}
+                name="company.dba"
+                value={formData.company.dba}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -55,8 +55,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Mailing address:</label>
               <input
                 type="text"
-                name="mailingAddress"
-                value={formData.mailingAddress}
+                name="company.mailingAddress"
+                value={formData.company.mailingAddress}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -66,8 +66,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Company main website:</label>
               <input
                 type="url"
-                name="companyWebsite"
-                value={formData.companyWebsite}
+                name="company.website"
+                value={formData.company.website}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -77,13 +77,13 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Contact name:</label>
               <input
                 type="text"
-                name="contactName"
-                value={formData.contactName}
+                name="contact.name"
+                value={formData.contact.name}
                 onChange={handleInputChange}
                 className={styles.input}
               />
-              {errors.contactName && (
-                <span className={styles.error}>{errors.contactName}</span>
+              {errors["contact.name"] && (
+                <span className={styles.error}>{errors["contact.name"]}</span>
               )}
             </div>
 
@@ -91,8 +91,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Contact title:</label>
               <input
                 type="text"
-                name="contactTitle"
-                value={formData.contactTitle}
+                name="contact.title"
+                value={formData.contact.title}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -102,8 +102,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Contact phone number:</label>
               <input
                 type="tel"
-                name="contactPhone"
-                value={formData.contactPhone}
+                name="contact.phone"
+                value={formData.contact.phone}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -113,13 +113,13 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Contact email address:</label>
               <input
                 type="email"
-                name="contactEmail"
-                value={formData.contactEmail}
+                name="contact.email"
+                value={formData.contact.email}
                 onChange={handleInputChange}
                 className={styles.input}
               />
-              {errors.contactEmail && (
-                <span className={styles.error}>{errors.contactEmail}</span>
+              {errors["contact.email"] && (
+                <span className={styles.error}>{errors["contact.email"]}</span>
               )}
             </div>
           </div>
@@ -138,8 +138,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>ISA name:</label>
               <input
                 type="text"
-                name="isaName"
-                value={formData.isaName}
+                name="internalSecurityAssessor.name"
+                value={formData.internalSecurityAssessor.name}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -155,8 +155,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Company name:</label>
               <input
                 type="text"
-                name="qsaCompanyName"
-                value={formData.qsaCompanyName}
+                name="qsaCompany.name"
+                value={formData.qsaCompany.name}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -166,8 +166,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Mailing address:</label>
               <input
                 type="text"
-                name="qsaMailingAddress"
-                value={formData.qsaMailingAddress}
+                name="qsaCompany.mailingAddress"
+                value={formData.qsaCompany.mailingAddress}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -177,8 +177,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Company website:</label>
               <input
                 type="url"
-                name="qsaCompanyWebsite"
-                value={formData.qsaCompanyWebsite}
+                name="qsaCompany.website"
+                value={formData.qsaCompany.website}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -194,8 +194,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Lead Assessor name:</label>
               <input
                 type="text"
-                name="leadAssessorName"
-                value={formData.leadAssessorName}
+                name="leadAssessor.name"
+                value={formData.leadAssessor.name}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -205,8 +205,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Assessor phone number:</label>
               <input
                 type="tel"
-                name="assessorPhone"
-                value={formData.assessorPhone}
+                name="leadAssessor.phone"
+                value={formData.leadAssessor.phone}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -216,8 +216,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Assessor email address:</label>
               <input
                 type="email"
-                name="assessorEmail"
-                value={formData.assessorEmail}
+                name="leadAssessor.email"
+                value={formData.leadAssessor.email}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -229,8 +229,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </label>
               <input
                 type="text"
-                name="assessorCertificate"
-                value={formData.assessorCertificate}
+                name="leadAssessor.certificateId"
+                value={formData.leadAssessor.certificateId}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -248,8 +248,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>Associate QSA name:</label>
               <input
                 type="text"
-                name="associateQsaName"
-                value={formData.associateQsaName}
+                name="associateAssessor.name"
+                value={formData.associateAssessor.name}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -261,8 +261,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </label>
               <input
                 type="text"
-                name="associateQsaMentor"
-                value={formData.associateQsaMentor}
+                name="associateAssessor.mentorName"
+                value={formData.associateAssessor.mentorName}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -274,8 +274,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </label>
               <input
                 type="text"
-                name="associateQsaCertificate"
-                value={formData.associateQsaCertificate}
+                name="associateAssessor.certificateId"
+                value={formData.associateAssessor.certificateId}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -291,8 +291,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>QA reviewer phone number:</label>
               <input
                 type="tel"
-                name="qaReviewerPhone"
-                value={formData.qaReviewerPhone}
+                name="qaReviewer.phone"
+                value={formData.qaReviewer.phone}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -302,8 +302,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               <label className={styles.label}>QA reviewer email address:</label>
               <input
                 type="email"
-                name="qaReviewerEmail"
-                value={formData.qaReviewerEmail}
+                name="qaReviewer.email"
+                value={formData.qaReviewer.email}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -315,8 +315,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </label>
               <input
                 type="text"
-                name="qaReviewerCredentials"
-                value={formData.qaReviewerCredentials}
+                name="qaReviewer.credentials"
+                value={formData.qaReviewer.credentials}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -339,8 +339,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </label>
               <input
                 type="string"
-                name="dateOfReport"
-                value={formData.dateOfReport}
+                name="assessmentDates.reportDate"
+                value={formData.assessmentDates.reportDate}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -355,8 +355,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </label>
               <input
                 type="string"
-                name="dateOfReport"
-                value={formData.dateOfReport}
+                name="assessmentDates.startDate"
+                value={formData.assessmentDates.startDate}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -371,8 +371,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </label>
               <input
                 type="string"
-                name="dateOfReport"
-                value={formData.dateOfReport}
+                name="assessmentDates.endDate"
+                value={formData.assessmentDates.endDate}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -383,8 +383,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </label>
               <input
                 type="string"
-                name="dateOfReport"
-                value={formData.dateOfReport}
+                name="assessmentDates.onsiteDays"
+                value={formData.assessmentDates.onsiteDays}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -405,8 +405,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             <div className={styles.checkboxContainer}>
               <input
                 type="checkbox"
-                name="TestingPerformedOnsite"
-                checked={formData.TestingPerformedOnsite}
+                name="remoteAssessment.performedOnsite"
+                checked={formData.remoteAssessment.performedOnsite}
                 onChange={handleInputChange}
                 className={styles.input}
               />{" "}
@@ -415,8 +415,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </span>
               <input
                 type="checkbox"
-                name="CombinationOnsiteRemote"
-                checked={formData.CombinationOnsiteRemote}
+                name="remoteAssessment.combinationRemoteOnsite"
+                checked={formData.remoteAssessment.combinationRemoteOnsite}
                 onChange={handleInputChange}
                 className={styles.input}
               />{" "}
@@ -425,8 +425,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </span>
               <input
                 type="checkbox"
-                name="TestingPerformedRemotely"
-                checked={formData.TestingPerformedRemotely}
+                name="remoteAssessment.performedRemotely"
+                checked={formData.remoteAssessment.performedRemotely}
                 onChange={handleInputChange}
                 className={styles.input}
               />{" "}
@@ -442,8 +442,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             </label>
             <input
               type="string"
-              name="IfRemoteWhy"
-              value={formData.IfRemoteWhy}
+              name="remoteAssessment.justificationIfRemote"
+              value={formData.remoteAssessment.justificationIfRemote}
               onChange={handleInputChange}
               className={styles.input}
             />
@@ -474,16 +474,16 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             <div className={styles.checkboxContainer}>
               <input
                 type="checkbox"
-                name="QSAConsultationOnControls_Yes"
-                checked={formData.QSAConsultationOnControls_Yes}
+                name="qsaServices.consultationProvided"
+                checked={formData.qsaServices.consultationProvided}
                 onChange={handleInputChange}
                 className={styles.input}
               />
               <span className={styles.checkboxLabel}>Yes</span>
               <input
                 type="checkbox"
-                name="QSAConsultationOnControls_No"
-                checked={formData.QSAConsultationOnControls_No}
+                name="qsaServices.consultationNotProvided"
+                checked={formData.qsaServices.consultationNotProvided}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -496,8 +496,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             </label>
             <input
               type="string"
-              name="QSAConsultationNature_Description"
-              value={formData.QSAConsultationNature_Description}
+              name="qsaServices.consultationDetails"
+              value={formData.qsaServices.consultationDetails}
               onChange={handleInputChange}
               className={styles.input}
             />
@@ -511,8 +511,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             </label>
             <input
               type="string"
-              name="Additional_Services_Reviewed"
-              value={formData.Additional_Services_Reviewed}
+              name="qsaServices.additionalServicesReviewed"
+              value={formData.qsaServices.additionalServicesReviewed}
               onChange={handleInputChange}
               className={styles.input}
             />
@@ -525,8 +525,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             </label>
             <input
               type="string"
-              name="Conflict_Mitigation_Efforts"
-              value={formData.Conflict_Mitigation_Efforts}
+              name="qsaServices.conflictMitigation"
+              value={formData.qsaServices.conflictMitigation}
               onChange={handleInputChange}
               className={styles.input}
             />
@@ -548,16 +548,16 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             <div className={styles.checkboxContainer}>
               <input
                 type="checkbox"
-                name="Subcontracted_Yes"
-                checked={formData.Subcontracted_Yes}
+                name="subcontracting.used"
+                checked={formData.subcontracting.used}
                 onChange={handleInputChange}
                 className={styles.input}
               />
               <span className={styles.checkboxLabel}>Yes</span>
               <input
                 type="checkbox"
-                name="Subcontracted_No"
-                checked={formData.Subcontracted_No}
+                name="subcontracting.notUsed"
+                checked={formData.subcontracting.notUsed}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -570,8 +570,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             </label>
             <input
               type="string"
-              name="Subcontracted_Desc"
-              value={formData.Subcontracted_Desc}
+              name="subcontracting.description"
+              value={formData.subcontracting.description}
               onChange={handleInputChange}
               className={styles.input}
             />
@@ -585,8 +585,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             </label>
             <input
               type="string"
-              name="Consecutive_Roc_Years"
-              value={formData.Consecutive_Roc_Years}
+              name="history.consecutiveRocYears"
+              value={formData.history.consecutiveRocYears}
               onChange={handleInputChange}
               className={styles.input}
             />
@@ -600,8 +600,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
           <div className={styles.inputGroup}>
             <input
               type="checkbox"
-              name="FullAssessment_True"
-              checked={formData.FullAssessment_True}
+              name="assessmentScope.fullAssessment"
+              checked={formData.assessmentScope.fullAssessment}
               onChange={handleInputChange}
               className={styles.input}
             />
@@ -613,8 +613,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
           <div className={styles.inputGroup}>
             <input
               type="checkbox"
-              name="PartialAssessment_True"
-              checked={formData.PartialAssessment_True}
+              name="assessmentScope.partialAssessment"
+              checked={formData.assessmentScope.partialAssessment}
               onChange={handleInputChange}
               className={styles.input}
             />
@@ -631,8 +631,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             <div className={styles.inputGroup}>
               <input
                 type="checkbox"
-                name="Compliant"
-                checked={formData.Compliant}
+                name="assessmentOutcome.compliant"
+                checked={formData.assessmentOutcome.compliant}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -641,8 +641,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             <div className={styles.inputGroup}>
               <input
                 type="checkbox"
-                name="Non_Compliant"
-                checked={formData.Non_Compliant}
+                name="assessmentOutcome.nonCompliant"
+                checked={formData.assessmentOutcome.nonCompliant}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -651,8 +651,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
             <div className={styles.inputGroup}>
               <input
                 type="checkbox"
-                name="Legal_Exception_Compliant"
-                checked={formData.Legal_Exception_Compliant}
+                name="assessmentOutcome.legalExceptionCompliant"
+                checked={formData.assessmentOutcome.legalExceptionCompliant}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -693,7 +693,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                       <td className={styles.tableCell}>
                         <input
                           type="checkbox"
-                          name={`r${req}_inPlace`}
+                          name={`${req}_inPlace`}
                           className={styles.checkbox}
                           placeholder={`[${req}_InPlace_Yes]`}
                         />
@@ -701,7 +701,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                       <td className={styles.tableCell}>
                         <input
                           type="checkbox"
-                          name={`r${req}_notApplicable`}
+                          name={`${req}_notApplicable`}
                           className={styles.checkbox}
                           placeholder={`[${req}_NA_Yes]`}
                         />
@@ -709,7 +709,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                       <td className={styles.tableCell}>
                         <input
                           type="checkbox"
-                          name={`r${req}_notTested`}
+                          name={`${req}_notTested`}
                           className={styles.checkbox}
                           placeholder={`[${req}_NotTested_Yes]`}
                         />
@@ -717,7 +717,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                       <td className={styles.tableCell}>
                         <input
                           type="checkbox"
-                          name={`r${req}_notInPlace`}
+                          name={`${req}_notInPlace`}
                           className={styles.checkbox}
                           placeholder={`[${req}_NotInPlace_Yes]`}
                         />
@@ -725,7 +725,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                       <td className={styles.tableCell}>
                         <input
                           type="checkbox"
-                          name={`r${req}_compensating`}
+                          name={`${req}_compensating`}
                           className={styles.checkbox}
                           placeholder={`[${req}_Compensating_Yes]`}
                         />
@@ -733,7 +733,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                       <td className={styles.tableCell}>
                         <input
                           type="checkbox"
-                          name={`r${req}_customized`}
+                          name={`${req}_customized`}
                           className={styles.checkbox}
                           placeholder={`[${req}_Customized_Yes]`}
                         />
@@ -766,42 +766,90 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                     <td className={styles.tableCell}>
                       <input
                         type="text"
-                        name="subReq_notApplicable"
+                        name="assessmentSubReq.notApplicable"
+                        value={
+                          formData.assessmentSubReq
+                            ? formData.assessmentSubReq
+                                .filter((subReq) => subReq.notApplicable)
+                                .map((subReq) => subReq.requirementId)
+                                .join(', ')
+                            : ''
+                        }
                         className={styles.input}
                       />
                     </td>
                     <td className={styles.tableCell}>
                       <input
                         type="text"
-                        name="subReq_notTested"
+                        name="assessmentSubReq.notTested"
+                        value={
+                          formData.assessmentSubReq
+                            ? formData.assessmentSubReq
+                                .filter((subReq) => subReq.notTested)
+                                .map((subReq) => subReq.requirementId)
+                                .join(', ')
+                            : ''
+                        }
                         className={styles.input}
                       />
                     </td>
                     <td className={styles.tableCell}>
                       <input
                         type="text"
-                        name="subReq_legal"
+                        name="assessmentSubReq.legalException"
+                        value={
+                          formData.assessmentSubReq
+                            ? formData.assessmentSubReq
+                                .filter((subReq) => subReq.legalException)
+                                .map((subReq) => subReq.requirementId)
+                                .join(', ')
+                            : ''
+                        }
                         className={styles.input}
                       />
                     </td>
                     <td className={styles.tableCell}>
                       <input
                         type="text"
-                        name="subReq_notLegal"
+                        name="assessmentSubReq.legalException"
+                        value={
+                          formData.assessmentSubReq
+                            ? formData.assessmentSubReq
+                                .filter((subReq) => !subReq.legalException)
+                                .map((subReq) => subReq.requirementId)
+                                .join(', ')
+                            : ''
+                        }
                         className={styles.input}
                       />
                     </td>
                     <td className={styles.tableCell}>
                       <input
                         type="text"
-                        name="subReq_compensating"
+                        name="assessmentSubReq.compensatingControl"
+                        value={
+                          formData.assessmentSubReq
+                            ? formData.assessmentSubReq
+                                .filter((subReq) => subReq.compensatingControl)
+                                .map((subReq) => subReq.requirementId)
+                                .join(', ')
+                            : ''
+                        }
                         className={styles.input}
                       />
                     </td>
                     <td className={styles.tableCell}>
                       <input
                         type="text"
-                        name="subReq_customized"
+                        name="assessmentSubReq.customizedApproach"
+                        value={
+                          formData.assessmentSubReq
+                            ? formData.assessmentSubReq
+                                .filter((subReq) => subReq.customizedApproach)
+                                .map((subReq) => subReq.requirementId)
+                                .join(', ')
+                            : ''
+                        }
                         className={styles.input}
                       />
                     </td>

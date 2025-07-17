@@ -8,7 +8,7 @@
     display: flex;
     justify-content: center;
     padding: 8px;
-    width: 12%;
+    width: 100%;
     color: #EA98A8;
     background: #FAE8F0;
     transition: background 0.3s, color 0.3s;
@@ -66,9 +66,6 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    /* padding: 16px;
-    margin: 16px 0; */
-    /* background: #f1f1f1; */
     border-radius: 5px;
 }
 
@@ -78,6 +75,7 @@
     padding-bottom:0.6rem;
     display: flex;
     justify-content: flex-end;
+    gap:4px;
 }
 
 .editButton {
