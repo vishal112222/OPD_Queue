@@ -465,60 +465,60 @@ export class ProjectService extends BaseService {
     await this.updateProject(projectId, projectUpdateDetails);
     return { success: true, message: "Successfully Questionair Added." };
   }
-  async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
-    const { questionId, choiceValue } = updateDto;
-    const project = await this.projectDao.findOne({
-      "scopingQSTRNR.questions._id": questionId,
-    });
+async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
+  const { questionId, choiceValue } = updateDto;
 
-    if (!project) {
-      throw new Error("Project not found");
-    }
+  const project = await this.projectDao.findOne({
+    "scopingQSTRNR.questions._id": questionId,
+  });
 
-    const currentScopingQSTRNR = (project.scopingQSTRNRData ||
-      {}) as QuestionnaireDto;
-    const questions = currentScopingQSTRNR.questions || [];
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map((questionnaire:QuestionnaireDto) => {
+    const questions = questionnaire.questions || [];
+
+    // Check if this questionnaire contains the questionId
+    const containsQuestion = questions.some(q => q._id === questionId);
+
+    if (!containsQuestion) return questionnaire;
 
     const updatedQuestions = questions.map((question) => {
       if (question._id === questionId) {
         const isArray = Array.isArray(choiceValue);
+        let userResponse;
 
         switch (question.type) {
           case "short_text":
           case "long_text":
-            return {
-              ...question,
-              userResponse: isArray ? choiceValue[0] : choiceValue,
-            };
-
           case "single_choice":
-            return {
-              ...question,
-              userResponse: isArray ? choiceValue[0] : choiceValue,
-            };
-
+            userResponse = isArray ? choiceValue[0] : choiceValue;
+            break;
           case "multiple_choice":
-            return {
-              ...question,
-              userResponse: isArray ? choiceValue : [choiceValue],
-            };
-
+            userResponse = isArray ? choiceValue : [choiceValue];
+            break;
           default:
-            return question;
+            userResponse = question.userResponse;
         }
+
+        return { ...question, userResponse };
       }
+
       return question;
     });
 
-    return await this.projectDao.update(project.id, {
-      scopingQSTRNRData: [
-        {
-          ...currentScopingQSTRNR,
-          questions: updatedQuestions,
-        },
-      ],
-    });
-  }
+    return {
+      ...questionnaire,
+      questions: updatedQuestions,
+    };
+  });
+
+  return await this.projectDao.update(project.id, {
+    scopingQSTRNRData: updatedScopingQSTRNRData,
+  });
+}
+
   async getProjects(
     id: string,
     roleName: string,
