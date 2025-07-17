@@ -1,0 +1,277 @@
+import { useState, useCallback } from 'react';
+
+export interface ContactInfoData {
+  company: {
+    name: string;
+    dba: string;
+    mailingAddress: string;
+    website: string;
+  };
+  contact: {
+    name: string;
+    title: string;
+    phone: string;
+    email: string;
+  };
+  internalSecurityAssessor: {
+    name: string;
+  };
+  qsaCompany: {
+    name: string;
+    mailingAddress: string;
+    website: string;
+  };
+  leadAssessor: {
+    name: string;
+    phone: string;
+    email: string;
+    certificateId: string;
+  };
+  associateAssessor: {
+    name: string;
+    mentorName: string;
+    certificateId: string;
+  };
+  qaReviewer: {
+    phone: string;
+    email: string;
+    credentials: string;
+  };
+  assessmentDates: {
+    reportDate: string;
+    startDate: string;
+    endDate: string;
+    onsiteDays: string;
+  };
+  remoteAssessment: {
+    performedOnsite: boolean;
+    performedRemotely: boolean;
+    combinationRemoteOnsite: boolean;
+    justificationIfRemote: string;
+  };
+  qsaServices: {
+    consultationProvided: boolean;
+    consultationNotProvided: boolean;
+    consultationDetails: string;
+    additionalServicesReviewed: string;
+    conflictMitigation: string;
+  };
+  subcontracting: {
+    used: boolean;
+    notUsed: boolean;
+    description: string;
+  };
+  history: {
+    consecutiveRocYears: string;
+  };
+  assessmentScope: {
+    fullAssessment: boolean;
+    partialAssessment: boolean;
+  };
+  assessmentOutcome: {
+    compliant: boolean;
+    nonCompliant: boolean;
+    legalExceptionCompliant: boolean;
+  };
+  assessmentSubReq: Array<{
+    requirementId:string;
+    notApplicable?: boolean;
+    notTested?: boolean;
+    legalException?: boolean;
+    notInPlace?: boolean;
+    compensatingControl?: boolean;
+    customizedApproach?: boolean;
+      }>;
+}
+
+export interface ContactInfoErrors {
+  [key: string]: string | undefined;
+}
+
+const initialData: ContactInfoData = {
+  company: {
+    name: '',
+    dba: '',
+    mailingAddress: '',
+    website: ''
+  },
+  contact: {
+    name: '',
+    title: '',
+    phone: '',
+    email: ''
+  },
+  internalSecurityAssessor: {
+    name: ''
+  },
+  qsaCompany: {
+    name: '',
+    mailingAddress: '',
+    website: ''
+  },
+  leadAssessor: {
+    name: '',
+    phone: '',
+    email: '',
+    certificateId: ''
+  },
+  associateAssessor: {
+    name: '',
+    mentorName: '',
+    certificateId: ''
+  },
+  qaReviewer: {
+    phone: '',
+    email: '',
+    credentials: ''
+  },
+  assessmentDates: {
+    reportDate: '',
+    startDate: '',
+    endDate: '',
+    onsiteDays: ''
+  },
+  remoteAssessment: {
+    performedOnsite: false,
+    performedRemotely: false,
+    combinationRemoteOnsite: false,
+    justificationIfRemote: ''
+  },
+  qsaServices: {
+    consultationProvided: false,
+    consultationNotProvided: false,
+    consultationDetails: '',
+    additionalServicesReviewed: '',
+    conflictMitigation: ''
+  },
+  subcontracting: {
+    used: false,
+    notUsed: false,
+    description: ''
+  },
+  history: {
+    consecutiveRocYears: ''
+  },
+  assessmentScope: {
+    fullAssessment: false,
+    partialAssessment: false
+  },
+  assessmentOutcome: {
+    compliant: false,
+    nonCompliant: false,
+    legalExceptionCompliant: false
+  },
+  assessmentSubReq: []
+};
+
+export const useContactInfo = (onSubmit?: (data: ContactInfoData) => void) => {
+  const [formData, setFormData] = useState<ContactInfoData>(initialData);
+  const [errors, setErrors] = useState<ContactInfoErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const validateForm = useCallback((): boolean => {
+    const newErrors: ContactInfoErrors = {};
+
+    if (!formData.company.name.trim()) {
+      newErrors['company.name'] = 'Company name is required';
+    }
+    if (!formData.contact.email.trim()) {
+      newErrors['contact.email'] = 'Contact email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.contact.email)) {
+      newErrors['contact.email'] = 'Please enter a valid email address';
+    }
+    if (formData.leadAssessor.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.leadAssessor.email)) {
+      newErrors['leadAssessor.email'] = 'Please enter a valid email address';
+    }
+    if (formData.qaReviewer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.qaReviewer.email)) {
+      newErrors['qaReviewer.email'] = 'Please enter a valid email address';
+    }
+    if (formData.company.website && !isValidUrl(formData.company.website)) {
+      newErrors['company.website'] = 'Please enter a valid URL';
+    }
+    if (formData.qsaCompany.website && !isValidUrl(formData.qsaCompany.website)) {
+      newErrors['qsaCompany.website'] = 'Please enter a valid URL';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }, [formData]);
+
+  const isValidUrl = (url: string): boolean => {
+    try {
+      new URL(url);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const { name, value, type, checked } = e.target;
+  const keys = name.split(".");
+  setFormData(prev => {
+    const updated = { ...prev };
+    let ref: Record<string, unknown> = updated;
+    for (let i = 0; i < keys.length - 1; i++) {
+      ref = ref[keys[i]] as Record<string, unknown>;
+    }
+    ref[keys[keys.length - 1]] = type === "checkbox" ? checked : value;
+    return updated;
+  });
+
+  if (errors[name]) {
+    setErrors(prev => ({
+      ...prev,
+      [name]: undefined
+    }));
+  }
+}, [errors]);
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateForm()) return;
+
+    setIsSubmitting(true);
+    try {
+      if (onSubmit) {
+        await onSubmit(formData);
+      } else {
+        console.log('Form submitted:', formData);
+      }
+    } catch (error) {
+      console.error('Error submitting form:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [formData, validateForm, onSubmit]);
+
+  const resetForm = useCallback(() => {
+    setFormData(initialData);
+    setErrors({});
+  }, []);
+
+  const updateField = useCallback((path: string, value: string) => {
+    const keys = path.split('.');
+    setFormData(prev => {
+      const updated = { ...prev };
+      let ref: Record<string, unknown> = updated;
+      for (let i = 0; i < keys.length - 1; i++) {
+        ref = ref[keys[i]] as Record<string, unknown>;
+      }
+      ref[keys[keys.length - 1]] = value;
+      return updated;
+    });
+  }, []);
+
+  return {
+    formData,
+    errors,
+    isSubmitting,
+    handleInputChange,
+    handleSubmit,
+    resetForm,
+    updateField,
+    validateForm,
+  };
+};

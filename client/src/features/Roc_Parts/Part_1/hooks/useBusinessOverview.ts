@@ -1,0 +1,117 @@
+import { useState, useCallback } from 'react';
+
+export interface BusinessOverviewData {
+  businessNatureDescription: string;
+  accountDataHandlingDescription: string;
+  securityImpactingServices: string;
+  paymentChannels: {
+    cardPresent: boolean;
+    moto: boolean;
+    ecommerce: boolean;
+  };
+  otherDetails: string;
+}
+
+export interface BusinessOverviewErrors {
+  [key: string]: string | undefined;
+}
+
+const initialData: BusinessOverviewData = {
+  businessNatureDescription: '',
+  accountDataHandlingDescription: '',
+  securityImpactingServices: '',
+  paymentChannels: {
+    cardPresent: false,
+    moto: false,
+    ecommerce: false
+  },
+  otherDetails: ''
+};
+
+export const useBusinessOverview = (onSubmit?: (data: BusinessOverviewData) => void) => {
+  const [formData, setFormData] = useState<BusinessOverviewData>(initialData);
+  const [errors, setErrors] = useState<BusinessOverviewErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: undefined
+      }));
+    }
+  }, [errors]);
+
+  const handleCheckboxChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, checked } = e.target;
+    setFormData(prev => {
+      const updated = { ...prev };
+      switch (name) {
+        case 'Card_Present_Yes':
+          updated.paymentChannels.cardPresent = checked;
+          break;
+        case 'Mail_Tele_Order_Yes':
+          updated.paymentChannels.moto = checked;
+          break;
+        case 'E-com_Yes':
+          updated.paymentChannels.ecommerce = checked;
+          break;
+        default:
+          break;
+      }
+      return updated;
+    });
+  }, []);
+
+  const validateForm = useCallback(() => {
+    const newErrors: BusinessOverviewErrors = {};
+
+    if (!formData.businessNatureDescription.trim()) {
+      newErrors.businessNatureDescription = 'This field is required';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }, [formData]);
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    setIsSubmitting(true);
+    try {
+      if (onSubmit) {
+        await onSubmit(formData);
+      } else {
+        console.log('Business Overview Submitted:', formData);
+      }
+    } catch (error) {
+      console.error('Submission Error:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [formData, validateForm, onSubmit]);
+
+  const resetForm = useCallback(() => {
+    setFormData(initialData);
+    setErrors({});
+  }, []);
+
+  return {
+    formData,
+    errors,
+    isSubmitting,
+    handleInputChange,
+    handleCheckboxChange,
+    handleSubmit,
+    resetForm,
+    validateForm
+  };
+};
