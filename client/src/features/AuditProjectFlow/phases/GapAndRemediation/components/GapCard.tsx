@@ -2,14 +2,8 @@
 import { Card, CardContent, Typography, Box, IconButton } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import styles from "./styles/gapAndRemediationView.module.css";
+import { GapCardProps } from "../useGapAndRemediationView";
 
-interface GapCardProps {
-  title: string;
-  description?: string;
-  totalGaps: number;
-  completedGaps: number;
-  onClick: () => void;
-}
 
 const GapCard = ({
   title,

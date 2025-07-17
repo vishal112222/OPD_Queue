@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect } from "react";
+import { ReactNode, ReactPortal, useEffect } from "react";
 import { Typography, Box,} from "@mui/material";
 import style from "./AssessmentComponents.module.css";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,6 +7,7 @@ import {
   setSelectedRow,
   selectedDeviceKey,
   setSelectedDeviceKey,
+  selectSelectedControl,
 } from "../../../../../redux/assessmentSlice";
 import { SidebarItem } from "../useAssessmentView";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
@@ -26,6 +26,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     selectedRow
   } = useAssessmentTable();
   const dispatch = useDispatch();
+  const selectedControl = useSelector(selectSelectedControl);
 
   const { handleButtonSelect } = useExpandPanel();
   const deviceRefKey = useSelector(selectedDeviceKey);
@@ -39,6 +40,10 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
       );
     }
   }, [data, dispatch]);
+
+   useEffect(() => {
+      dispatch(setSelectedDeviceKey(""));
+   },[selectedControl]);
 
   if (!Array.isArray(data) || data.length === 0) {
     return <div>No data available</div>;
@@ -55,17 +60,18 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     rowData: { rowIndex: index, itemComments: [] },
     isFirstInGroup: true,
     groupId: `group-${index}`,
+    assetRefFinding: item.deviceRefFinding || "",
   }));
 
   const columns = [
     {
       key: "deviceType",
-      header: "Device Type",
+      header: "Asset Type",
     },
     {
       key: "questionnaire",
       header: "Questionnaire & Stakeholder",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { questionnaire: string | number | boolean | Iterable<ReactNode> | ReactPortal | null | undefined; stakeholder: string | number | boolean | Iterable<ReactNode> | ReactPortal | null | undefined; }) => (
         <div>
           <Typography
             variant="body1"
@@ -88,8 +94,8 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     },
     {
       key: "deviceName",
-      header: "Device Reference",
-      render: (_: any, row: any) => (
+      header: "Asset Reference",
+      render: (_: unknown, row: { deviceName: string[]; id: string; _id: string; rowIndex: number; }) => (
         <Box display="flex" flexDirection="column" width="100%">
           {row.deviceName?.map((name: string, index: number) => {
             const deviceKey = `${row.id || row._id || row.rowIndex}_${name}`;
@@ -131,7 +137,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     {
       key: "clientResponse",
       header: "Client Response",
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { deviceName: string[]; }) => (
         <Box display="flex" flexDirection="column" width="100%">
           { row.deviceName?.map((name: string, index: number) => (
             <Box key={name}>
@@ -166,8 +172,8 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     },    
     {
       key: "Devicereffinding",
-      header: "Device ref. finding",
-      render: (_: any, row: any) => (
+      header: "Asset finding",
+      render: (_: unknown, row: { deviceName: string[]; id: string; _id: string; rowIndex: number; assetRefFinding: string; }) => (
         <Box display="flex" flexDirection="column" width="100%">
           {row.deviceName?.map((name: string, index: number) => {
             const deviceKey = `${row.id || row._id || row.rowIndex}_${name}`;
@@ -175,7 +181,10 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     
             return (
               <Box key={name}>
-                {RadioButtons({ disabled: !isSelected })} {/* Assuming it takes props */}
+                {<RadioButtons
+                disabled={!isSelected}
+                value={row.assetRefFinding}
+              />}
                 {index !== row.deviceName.length - 1 && (
                   <Box
                     sx={{
@@ -194,7 +203,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     }
   ];
 
-  const getRowStyle = (row: any) => {
+  const getRowStyle = (row: { id: string | undefined; }) => {
     const isSelected = selectedRow?.id === row.id;
     return {
       backgroundColor: isSelected ? "#f0f8ff" : undefined,

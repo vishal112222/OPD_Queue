@@ -1,11 +1,15 @@
 import { Typography, Box, Grid, Select, MenuItem } from "@mui/material";
 import styles from "./components/styles/gapAndRemediationView.module.css";
 import StatusBar from "./components/StatusBar";
-import useGapAndRemediationView from "./useGapAndRemediationView";
+import useGapAndRemediationView, {
+  GapRemediationDropdown,
+} from "./useGapAndRemediationView";
 import GapsTabs from "./components/GapsTabs";
 import { useEffect } from "react";
 import {
   fetchGapsRequirements,
+  GapsRemediation,
+  setGapRemediationDropdown,
   setSelectedReqNo,
 } from "../../../../redux/GapsRemediationSlice";
 import { deviceLookUp } from "../../../../api/project";
@@ -32,7 +36,10 @@ const GapAndRemediationView = () => {
     totalNoOfGaps,
     navigate,
     dispatch,
+    PendingClient,
+    PendingQsa,
     axiosInstance,
+    selectedReqNo,
   } = useGapAndRemediationView();
 
   useEffect(() => {
@@ -49,13 +56,24 @@ const GapAndRemediationView = () => {
   }, []);
 
   useEffect(() => {
-    dispatch(
+    const resultAction = dispatch(
       fetchGapsRequirements({
         projectId: selectedProject?._id ?? "",
         axiosInstance,
       })
     );
-  }, [dispatch]);
+    resultAction
+      .then((res) => res.payload.data)
+      .then((data) => {
+        dispatch(
+          setGapRemediationDropdown({
+            title: "Requirement",
+            options: data.map((item: GapsRemediation) => item.reqNo),
+          } as GapRemediationDropdown)
+        );
+      });
+    //  dispatch(setGapRemediationDropdown(data.map((item) => item.deviceType)));
+  }, [dispatch, activeFilter]);
 
   useEffect(() => {
     const fetchDeviceGaps = async () => {
@@ -72,12 +90,30 @@ const GapAndRemediationView = () => {
             selectedProject._id
           );
           setAlldeviceGaps(response.data);
+
+          dispatch(
+            setGapRemediationDropdown({
+              title: "Device Type",
+              options: response.data.map(
+                (item: GapsRemediation) => item.deviceType
+              ),
+            } as GapRemediationDropdown)
+          );
         } else if (activeFilter?.value === "Stakeholder") {
           const response = await findAllstakeholderGaps(
             axiosInstance,
             selectedProject._id
           );
+
           setAllStakeholderGaps(response.data);
+          dispatch(
+            setGapRemediationDropdown({
+              title: "Stakeholder",
+              options: response.data.map(
+                (item: GapsRemediation) => item.AEInternalAssessor
+              ),
+            } as GapRemediationDropdown)
+          );
         }
         // If specific device name is selected
         else if (
@@ -90,6 +126,14 @@ const GapAndRemediationView = () => {
             activeFilter?.value
           );
           setAlldeviceGaps(response.data);
+          dispatch(
+            setGapRemediationDropdown({
+              title: "Device Reference",
+              options: response.data.map(
+                (item: GapsRemediation) => item.deviceRef
+              ),
+            } as GapRemediationDropdown)
+          );
         }
       } catch (error) {
         console.error("Failed to fetch device gaps:", error);
@@ -104,7 +148,11 @@ const GapAndRemediationView = () => {
       case "Requirement":
         return (
           <>
-            <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
+            <StatusBar
+              totalNoOfGaps={totalNoOfGaps ?? 0}
+              PendingClient={PendingClient}
+              PendingQsa={PendingQsa}
+            />
             <Box className={styles.requirementsContainer}>
               <Grid container spacing={2}>
                 {requirementsData.map((req, index) => (
@@ -129,7 +177,11 @@ const GapAndRemediationView = () => {
       case "Asset":
         return (
           <>
-            <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
+            <StatusBar
+              totalNoOfGaps={totalNoOfGaps ?? 0}
+              PendingClient={PendingClient}
+              PendingQsa={PendingQsa}
+            />
             <Box className={styles.requirementsContainer}>
               <Grid container spacing={2}>
                 {alldeviceGaps.map((req, index) => (
@@ -155,7 +207,11 @@ const GapAndRemediationView = () => {
       case "Stakeholder":
         return (
           <>
-            <StatusBar totalNoOfGaps={totalNoOfGaps ?? 0} />
+            <StatusBar
+              totalNoOfGaps={totalNoOfGaps ?? 0}
+              PendingClient={PendingClient}
+              PendingQsa={PendingQsa}
+            />
             <Box className={styles.requirementsContainer}>
               <Grid container spacing={2}>
                 {allStakeholderGaps.map((req, index) => (
@@ -166,6 +222,7 @@ const GapAndRemediationView = () => {
                       description={req.AEInternalAssessor}
                       completedGaps={req.completedGaps}
                       onClick={() => {
+                        console.log(selectedReqNo);
                         dispatch(setSelectedReqNo(req.AEInternalAssessor));
                         navigate("/landing/gap-remediation");
                       }}
@@ -177,13 +234,17 @@ const GapAndRemediationView = () => {
           </>
         );
       default:
-        return <h1>Default</h1>;
+        return <h1>Please select a tab</h1>;
     }
   };
   return (
     <div className={styles.container}>
       <Box>
-        <GapsTabs totalNoOfGaps={totalNoOfGaps ?? 0} />
+        <GapsTabs
+          totalNoOfGaps={totalNoOfGaps ?? 0}
+          PendingClient={PendingClient}
+          PendingQsa={PendingQsa}
+        />
 
         <Box className={styles.filterBar}>
           {/* Requirement Tab */}
@@ -201,7 +262,22 @@ const GapAndRemediationView = () => {
 
           {/* Device Dropdown */}
           <Select
-            sx={{ height: 50, borderRadius: 0 }}
+            sx={{
+              height: 50,
+              borderRadius: 0,
+              "& fieldset": {
+                border: "none",
+              },
+              "& .MuiOutlinedInput-notchedOutline": {
+                border: "none",
+              },
+              "&:hover .MuiOutlinedInput-notchedOutline": {
+                border: "none",
+              },
+              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                border: "none",
+              },
+            }}
             value={activeFilter.type === "device" ? activeFilter.value : ""}
             onChange={handleDeviceChange}
             displayEmpty
@@ -217,6 +293,13 @@ const GapAndRemediationView = () => {
                 style: {
                   marginTop: 4,
                   height: 200,
+                },
+                MenuListProps: {
+                  sx: {
+                    "& .Mui-selected": {
+                      color: "white",
+                    },
+                  },
                 },
               },
             }}
@@ -239,7 +322,7 @@ const GapAndRemediationView = () => {
             }`}
             onClick={() => handleTabClick("Stakeholder")}
           >
-            <Typography variant="body1">Stakeholder</Typography>
+            <Typography variant="body1">AEInternalAssessor</Typography>
           </Box>
         </Box>
 

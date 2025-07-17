@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
-import { AssessmentTaskDTO } from "../dtos/assessmentTask.dto";
+import { AssessmentTaskDTO, EvidenceDto } from "../dtos/assessmentTask.dto";
 import { AssessmentTaskService } from "../service/assessmentTask.service";
 import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
 import { EvaluateDto } from "src/modules/questionaire/dto/EvaluateDto.dto";
@@ -65,6 +65,4 @@ export class AssessmentTaskController {
       const nextQuestion = await this.assesmentService.evaluateLogicTree(evaluateDto);
       return { data: nextQuestion };
   }
-
-
 }
