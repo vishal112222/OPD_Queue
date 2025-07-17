@@ -7,10 +7,14 @@ import { useMediaQuery } from "@mui/material";
 import { storeUserResponse} from "../../api/project";
 import axios from "axios";
 import { selectAssessmentId } from "../../redux/assessmentSlice";
+import { useDecDocuments } from "../AuditProjectFlow/phases/Scoping/useDceDocuments";
 
 const useDigitalAvatar = () => {
   const dispatch: AppDispatch = useDispatch();
   const axiosInstance = useAxios();
+   const { onFileChange } = useDecDocuments();
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
   const [userSpeech, setUserSpeech] = useState<string>("");
   const [isPlayingIcon, setIsPlayingIcon] = useState<boolean>(true);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
@@ -254,6 +258,27 @@ if (currentQuestion.type === 'multiple_choice') {
   }
 };
  
+
+const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setFileName(file.name);
+
+      // Show preview for image types
+      if (file.type.startsWith("image/")) {
+        const url = URL.createObjectURL(file);
+        setPreviewUrl(url);
+      } else {
+        setPreviewUrl(null); // or show PDF/doc icon etc.
+      }
+
+      // Upload to server
+      await onFileChange(event);
+
+      // Reset input so same file can be re-selected later if needed
+      event.target.value = "";
+    }
+  };
   return { 
     currentQuestion, 
     value: currentResponses,
@@ -279,6 +304,11 @@ if (currentQuestion.type === 'multiple_choice') {
     isMobile,
     recorderRef,
     handlePlayPauseClick,
+    previewUrl,
+    setPreviewUrl,
+    fileName,
+    setFileName,
+    onFileUpload,
   };
 };
 
