@@ -1,8 +1,8 @@
 import { Box, IconButton, Typography } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
-import { EvidenceType } from "./Evidence";
-import { ReactNode, ReactPortal } from "react";
+import { EvidenceType } from "./useEvidenceUpload";
+import styles from "./Evidence.module.css"
 
 export const gapEvidenceColumns = (
   onDeleteRow: (id: number) => void,
@@ -38,17 +38,9 @@ export const gapEvidenceColumns = (
     {
       key: "controlNumber",
       header: "Control Number",
-      render: (_: unknown, row: { controlNumber: string | number | boolean | Iterable<ReactNode> | ReactPortal | null | undefined; }) => (
+      render: (_: unknown, row: { controlNumber: string  }) => (
         <Box
-          sx={{
-            backgroundColor: "#E6F5FF",
-            padding: "2px 8px",
-            borderRadius: "12px",
-            display: "inline-block",
-            fontSize: "12px",
-            color: "#007bff",
-            fontWeight: 500,
-          }}
+        className={styles.statusLabel}
         >
           {row.controlNumber}
         </Box>
@@ -60,7 +52,7 @@ export const gapEvidenceColumns = (
       render: (_: unknown, row: { id: number; gapDescription: string; }) => (
         <Typography
           onClick={() => handleAddDescription(row.id)}
-          sx={{ color: "#d32f2f", cursor: "pointer", fontSize: "12px" }}
+          className={styles.addDescriptionText}
         >
           {row.gapDescription
             ? row.gapDescription.slice(0, 30) + "..."
@@ -114,12 +106,7 @@ export const gapEvidenceColumns = (
         <IconButton
           size="small"
           onClick={() => onDeleteRow(row.id)}
-          sx={{
-            color: "#9e9e9e",
-            "&:hover": {
-              color: "#d32f2f",
-            },
-          }}
+          className={styles.iconStyle}
         >
           <DeleteIcon />
         </IconButton>

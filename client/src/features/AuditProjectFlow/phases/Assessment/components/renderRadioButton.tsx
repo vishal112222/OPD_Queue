@@ -52,11 +52,9 @@ export const RadioButtons = ({
     <Box display="flex" alignItems="center" gap={1}>
       <Box
         sx={{
-          width: 10,
-          height: 10,
-          borderRadius: "50%",
           backgroundColor: STATUS_COLORS[option],
         }}
+        className={style.addDescriptionText}
       />
       <Typography>{option}</Typography>
     </Box>
