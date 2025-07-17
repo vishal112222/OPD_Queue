@@ -28,6 +28,7 @@ import createNewProjectReducer from "./createNewProjectSlice";
 import digitalAvatarReducer from "./DigitalAvatarSlice";
 import gapRemedaitionReducer from "./GapsRemediationSlice";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
+import complianceReportReducer from "./complianceReportSlice";
 import storage from "redux-persist/lib/storage";
 import { persistReducer, persistStore } from "redux-persist";
 
@@ -59,6 +60,7 @@ const rootReducer = combineReducers({
   projectView: projectViewReducer,
   phase: phaseReducer,
   scoping: scopingReducer,
+  complianceReport : complianceReportReducer,
   scopeDocument: scopeDocumentReducer,
   view: viewReducer,
   pl: plReducer,
@@ -68,6 +70,7 @@ const rootReducer = combineReducers({
   createNewProject: createNewProjectReducer,
   digitalAvatar: digitalAvatarReducer,
   gapsRemediation: gapRemedaitionReducer,
+
 
 });
 

@@ -1,0 +1,1095 @@
+import { ControlStructure } from "../../../Roc_Parts/Part_2/types";
+
+export interface SubRequirement {
+  id: number;
+  title: string;
+  desc?: string;
+  controls?: ControlStructure[];
+}
+
+export interface Requirement {
+  id: number;
+  reqName: string;
+  reqDesc?: string;
+  subReq?: SubRequirement[];
+}
+
+export interface Requirements {
+  part1: {
+    id: number;
+    title: string;
+    requirements: Requirement[];
+  };
+  part2a: {
+    id: number;
+    title: string;
+    requirements: Requirement[];
+  };
+  part2b: {
+    id: number;
+    title: string;
+    requirements: Requirement[];
+  };
+  appendix: {
+    id: number;
+    title: string;
+    requirements: Requirement[];
+  };
+}
+
+// Define the requirement configuration array
+const reqConfig: Requirements = {
+  part1: {
+    id: 1,
+    title: "ROC Part 1 - Assessment overview",
+    requirements: [
+      {
+        id: 1,
+        reqName: "Contact Information",
+      },
+      {
+        id: 2,
+        reqName: "Business Overview",
+      },
+      {
+        id: 3,
+        reqName: "Scope of work",
+      },
+      {
+        id: 4,
+        reqName: "Reviewed Environments",
+      },
+      {
+        id: 5,
+        reqName: "Quarterly Scans",
+      },
+    ],
+  },
+  part2a: {
+    id: 1,
+    title: "ROC Part 2 - Sampling and Evidence",
+    requirements: [{
+        id: 1,
+        reqName: "Sampling and Evidences",
+      }],
+  },
+  part2b: {
+    id: 1,
+    title: "ROC Part 2 - Findings and Observations",
+    requirements: [
+      {
+        id: 1,
+        reqName: "Req 1",
+        reqDesc: "Install and Maintain Network Security Controls",
+        subReq: [
+          {
+            id: 1.1,
+            title: "Sub-req 1.1",
+            desc: "Processes and mechanisms for installing and maintaining network security controls are defined and understood.",
+            controls: [
+              {
+                id: 1,
+                title: "1.1.1",
+                desc: "All security policies and operational procedures that are identified in Requirement 1 are\n• Documented\n• Kept up to date\n• In use\n• Known to all affected parties",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected Note: Include all details as noted in the 'Required Reporting' column of the table in Assessment Findings in the ROC Template Instructions *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used",
+                testingProcedures: [
+                  {
+                    id: "1.1.1",
+                    description:
+                      "Examine documentation and interview personnel to verify that security policies and operational procedures identified in Requirement 1 are managed in accordance with all elements specified in this requirement.",
+                    reportingInstructions: [
+                      {
+                        id: "1.1.1",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                      {
+                        id: "1.1.1",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 2,
+                title: "1.1.2",
+                desc: "Roles and responsibilities for performing activities in Requirement 1 are:\n• Documented\n• Assigned\n• Understood.",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used",
+                testingProcedures: [
+                  {
+                    id: "1.1.2a",
+                    description:
+                      "Examine documentation to verify that descriptions of roles and responsibilities for performing activities in Requirement 1 are documented and assigned.",
+                    reportingInstructions: [
+                      {
+                        id: "1.1.2a",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                  {
+                    id: "1.1.2b",
+                    description:
+                      "Interview personnel responsible for performing activities in Requirement 1 to verify that roles and responsibilities are assigned as documented and are understood",
+                    reportingInstructions: [
+                      {
+                        id: "1.1.2b",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: 1.2,
+            title: "Sub-req 1.2",
+            desc: "Network security controls (NSCs) are configured and maintained.",
+            controls: [
+              {
+                id: 1,
+                title: "1.2.1",
+                desc: "Configuration standards for NSC rulesets are:\n•	Defined\n •	Implemented\n •	Maintained",
+                testingProcedures: [
+                  {
+                    id: "1.2.1a",
+                    description:
+                      "Examine the configuration standards for NSC rulesets...",
+                    reportingInstructions: [
+                      {
+                        id: "1.2.1a",
+                        description:
+                          "Identify the evidence reference number(s)...",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                  {
+                    id: "1.2.1b",
+                    description:
+                      "Examine configuration settings for NSC rulesets...",
+                    reportingInstructions: [
+                      {
+                        id: "1.2.1b",
+                        description:
+                          "Identify all the evidence reference number(s)...",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                ],
+              },
+              { id: 2, title: "1.2.2" },
+              { id: 3, title: "1.2.3" },
+              { id: 4, title: "1.2.4" },
+              { id: 5, title: "1.2.5" },
+              { id: 6, title: "1.2.6" },
+              { id: 7, title: "1.2.7" },
+              { id: 8, title: "1.2.8" },
+            ],
+          },
+          {
+            id: 1.3,
+            title: "Sub-req 1.3",
+            controls: [
+              { id: 1, title: "1.3.1" },
+              { id: 2, title: "1.3.2" },
+              { id: 3, title: "1.3.3" },
+            ],
+          },
+          {
+            id: 1.4,
+            title: "Sub-req 1.4",
+            controls: [
+              { id: 1, title: "1.4.1" },
+              { id: 2, title: "1.4.2" },
+              { id: 3, title: "1.4.3" },
+              { id: 4, title: "1.4.4" },
+              { id: 5, title: "1.4.5" },
+            ],
+          },
+          {
+            id: 1.5,
+            title: "Sub-req 1.5",
+            controls: [{ id: 1, title: "1.5.1" }],
+          },
+        ],
+      },
+      {
+        id: 2,
+        reqName: "Req 2",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "2.1.1" },
+              { id: 2, title: "2.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [
+              { id: 1, title: "2.2.1" },
+              { id: 2, title: "2.2.2" },
+              { id: 3, title: "2.2.3" },
+              { id: 4, title: "2.2.4" },
+              { id: 5, title: "2.2.5" },
+              { id: 6, title: "2.2.6" },
+              { id: 7, title: "2.2.7" },
+            ],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "2.3.1" },
+              { id: 2, title: "2.3.2" },
+            ],
+          },
+        ],
+      },
+      {
+        id: 3,
+        reqName: "Req 3",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "3.1.1" },
+              { id: 2, title: "3.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [{ id: 1, title: "3.2.1" }],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "3.3.1" },
+              { id: 2, title: "3.3.1.1" },
+              { id: 3, title: "3.3.1.2" },
+              { id: 4, title: "3.3.1.3" },
+              { id: 5, title: "3.3.2" },
+              { id: 6, title: "3.3.3" },
+            ],
+          },
+          {
+            id: 4,
+            title: "Sub-req 4",
+            controls: [
+              { id: 1, title: "3.4.1" },
+              { id: 2, title: "3.4.2" },
+            ],
+          },
+          {
+            id: 5,
+            title: "Sub-req 5",
+            controls: [
+              { id: 1, title: "3.5.1" },
+              { id: 2, title: "3.5.1.1" },
+              { id: 3, title: "3.5.1.2" },
+              { id: 4, title: "3.5.1.3" },
+            ],
+          },
+          {
+            id: 6,
+            title: "Sub-req 6",
+            controls: [
+              { id: 1, title: "3.6.1" },
+              { id: 2, title: "3.6.1.1" },
+              { id: 3, title: "3.6.1.2" },
+              { id: 4, title: "3.6.1.3" },
+              { id: 5, title: "3.6.1.4" },
+            ],
+          },
+          {
+            id: 7,
+            title: "Sub-req 7",
+            controls: [
+              { id: 1, title: "3.7.1" },
+              { id: 2, title: "3.7.2" },
+              { id: 3, title: "3.7.3" },
+              { id: 4, title: "3.7.4" },
+              { id: 5, title: "3.7.5" },
+              { id: 6, title: "3.7.6" },
+              { id: 7, title: "3.7.7" },
+              { id: 8, title: "3.7.8" },
+              { id: 9, title: "3.7.9" },
+            ],
+          },
+        ],
+      },
+      {
+        id: 4,
+        reqName: "Req 4",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "4.1.1" },
+              { id: 2, title: "4.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [
+              { id: 1, title: "4.2.1" },
+              { id: 2, title: "4.2.1.1" },
+              { id: 3, title: "4.2.1.2" },
+              { id: 4, title: "4.2.2" },
+            ],
+          },
+        ],
+      },
+      {
+        id: 5,
+        reqName: "Req 5",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "5.1.1" },
+              { id: 2, title: "5.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [
+              { id: 1, title: "5.2.1" },
+              { id: 2, title: "5.2.2" },
+              { id: 3, title: "5.2.3" },
+              { id: 4, title: "5.2.3.1" },
+            ],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "5.3.1" },
+              { id: 2, title: "5.3.2" },
+              { id: 3, title: "5.3.2.1" },
+              { id: 4, title: "5.3.3" },
+              { id: 4, title: "5.3.4" },
+              { id: 4, title: "5.3.5" },
+            ],
+          },
+          {
+            id: 4,
+            title: "Sub-req 4",
+            controls: [{ id: 1, title: "5.4.1" }],
+          },
+        ],
+      },
+      {
+        id: 6,
+        reqName: "Req 6",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "6.1.1" },
+              { id: 2, title: "6.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [
+              { id: 1, title: "6.2.1" },
+              { id: 2, title: "6.2.2" },
+              { id: 3, title: "6.2.3" },
+              { id: 4, title: "6.2.3.1" },
+              { id: 5, title: "6.2.4" },
+            ],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "6.3.1" },
+              { id: 2, title: "6.3.2" },
+              { id: 3, title: "6.3.3" },
+            ],
+          },
+          {
+            id: 4,
+            title: "Sub-req 4",
+            controls: [
+              { id: 1, title: "6.4.1" },
+              { id: 2, title: "6.4.2" },
+              { id: 3, title: "6.4.3" },
+            ],
+          },
+          {
+            id: 5,
+            title: "Sub-req 5",
+            controls: [
+              { id: 1, title: "6.5.1" },
+              { id: 2, title: "6.5.2" },
+              { id: 3, title: "6.5.3" },
+              { id: 4, title: "6.5.4" },
+              { id: 5, title: "6.5.5" },
+              { id: 6, title: "6.5.6" },
+            ],
+          },
+        ],
+      },
+      {
+        id: 7,
+        reqName: "Req 7",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "7.1.1" },
+              { id: 2, title: "7.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [
+              { id: 1, title: "7.2.1" },
+              { id: 2, title: "7.2.2" },
+              { id: 3, title: "7.2.3" },
+              { id: 4, title: "7.2.4" },
+              { id: 5, title: "7.2.5" },
+              { id: 6, title: "7.2.5.1" },
+              { id: 7, title: "7.2.6" },
+            ],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "7.3.1" },
+              { id: 2, title: "7.3.2" },
+              { id: 3, title: "7.3.3" },
+            ],
+          },
+        ],
+      },
+      {
+        id: 8,
+        reqName: "Req 8",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "8.1.1" },
+              { id: 2, title: "8.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [
+              { id: 1, title: "8.2.1" },
+              { id: 2, title: "8.2.2" },
+              { id: 3, title: "8.2.3" },
+              { id: 4, title: "8.2.4" },
+              { id: 5, title: "8.2.5" },
+              { id: 6, title: "8.2.6" },
+              { id: 7, title: "8.2.7" },
+              { id: 8, title: "8.2.8" },
+            ],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "8.3.1" },
+              { id: 2, title: "8.3.2" },
+              { id: 3, title: "8.3.3" },
+              { id: 4, title: "8.3.4" },
+              { id: 5, title: "8.3.5" },
+              { id: 6, title: "8.3.6" },
+              { id: 7, title: "8.3.7" },
+              { id: 8, title: "8.3.8" },
+              { id: 9, title: "8.3.9" },
+              { id: 10, title: "8.3.10" },
+              { id: 11, title: "8.3.10.1" },
+              { id: 12, title: "8.3.11" },
+            ],
+          },
+          {
+            id: 4,
+            title: "Sub-req 4",
+            controls: [
+              { id: 1, title: "8.4.1" },
+              { id: 2, title: "8.4.2" },
+              { id: 3, title: "8.4.3" },
+            ],
+          },
+          {
+            id: 5,
+            title: "Sub-req 5",
+            controls: [{ id: 1, title: "8.5.1" }],
+          },
+          {
+            id: 6,
+            title: "Sub-req 6",
+            controls: [
+              { id: 1, title: "8.6.1" },
+              { id: 2, title: "8.6.2" },
+              { id: 3, title: "8.6.3" },
+            ],
+          },
+        ],
+      },
+      {
+        id: 9,
+        reqName: "Req 9",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "9.1.1" },
+              { id: 2, title: "9.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [
+              { id: 1, title: "9.2.1" },
+              { id: 2, title: "9.2.1.1" },
+              { id: 3, title: "9.2.2" },
+              { id: 4, title: "9.2.3" },
+              { id: 5, title: "9.2.4" },
+            ],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "9.3.1" },
+              { id: 2, title: "9.3.1.1" },
+              { id: 3, title: "9.3.2" },
+              { id: 4, title: "9.3.3" },
+              { id: 5, title: "9.3.4" },
+            ],
+          },
+          {
+            id: 4,
+            title: "Sub-req 4",
+            controls: [
+              { id: 1, title: "9.4.1" },
+              { id: 2, title: "9.4.1.1" },
+              { id: 3, title: "9.4.1.2" },
+              { id: 4, title: "9.4.2" },
+              { id: 5, title: "9.4.3" },
+              { id: 6, title: "9.4.4" },
+              { id: 7, title: "9.4.5" },
+              { id: 8, title: "9.4.5.1" },
+              { id: 9, title: "9.4.6" },
+              { id: 10, title: "9.4.7" },
+            ],
+          },
+          {
+            id: 5,
+            title: "Sub-req 5",
+            controls: [
+              { id: 1, title: "9.5.1" },
+              { id: 2, title: "9.5.1.1" },
+              { id: 3, title: "9.5.1.2" },
+              { id: 4, title: "9.5.1.2.1" },
+              { id: 5, title: "9.5.1.3" },
+            ],
+          },
+        ],
+      },
+      {
+        id: 10,
+        reqName: "Req 10",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "10.1.1" },
+              { id: 2, title: "10.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [
+              { id: 1, title: "10.2.1" },
+              { id: 2, title: "10.2.1.1" },
+              { id: 3, title: "10.2.1.2" },
+              { id: 4, title: "10.2.1.3" },
+              { id: 5, title: "10.2.1.4" },
+              { id: 6, title: "10.2.1.5" },
+              { id: 7, title: "10.2.1.6" },
+              { id: 8, title: "10.2.1.7" },
+              { id: 9, title: "10.2.2" },
+            ],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "10.3.1" },
+              { id: 2, title: "10.3.2" },
+              { id: 3, title: "10.3.3" },
+              { id: 4, title: "10.3.4" },
+            ],
+          },
+          {
+            id: 4,
+            title: "Sub-req 4",
+            controls: [
+              { id: 1, title: "10.4.1" },
+              { id: 2, title: "10.4.1.1" },
+              { id: 3, title: "10.4.2" },
+              { id: 4, title: "10.4.2.1" },
+              { id: 5, title: "10.4.3" },
+            ],
+          },
+          {
+            id: 5,
+            title: "Sub-req 5",
+            controls: [{ id: 1, title: "10.5.1" }],
+          },
+          {
+            id: 6,
+            title: "Sub-req 6",
+            controls: [
+              { id: 1, title: "10.6.1" },
+              { id: 2, title: "10.6.2" },
+              { id: 3, title: "10.6.3" },
+            ],
+          },
+          {
+            id: 7,
+            title: "Sub-req 7",
+            controls: [
+              { id: 1, title: "10.7.1" },
+              { id: 2, title: "10.7.2" },
+              { id: 3, title: "10.7.3" },
+            ],
+          },
+        ],
+      },
+      {
+        id: 11,
+        reqName: "Req 11",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "11.1.1" },
+              { id: 2, title: "11.1.2" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [
+              { id: 1, title: "11.2.1" },
+              { id: 2, title: "11.2.2" },
+            ],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "11.3.1" },
+              { id: 2, title: "11.3.1.1" },
+              { id: 3, title: "11.3.1.2" },
+              { id: 4, title: "11.3.1.3" },
+              { id: 5, title: "11.3.2" },
+              { id: 6, title: "11.3.2.1" },
+            ],
+          },
+          {
+            id: 4,
+            title: "Sub-req 4",
+            controls: [
+              { id: 1, title: "11.4.1" },
+              { id: 2, title: "11.4.2" },
+              { id: 3, title: "11.4.3" },
+              { id: 4, title: "11.4.4" },
+              { id: 5, title: "11.4.5" },
+              { id: 6, title: "11.4.6" },
+              { id: 7, title: "11.4.7" },
+            ],
+          },
+          {
+            id: 5,
+            title: "Sub-req 5",
+            controls: [
+              { id: 1, title: "11.5.1" },
+              { id: 2, title: "11.5.1.1" },
+              { id: 3, title: "11.5.2" },
+            ],
+          },
+          {
+            id: 6,
+            title: "Sub-req 6",
+            controls: [{ id: 1, title: "11.6.1" }],
+          },
+        ],
+      },
+      {
+        id: 12,
+        reqName: "Req 12",
+        subReq: [
+          {
+            id: 1,
+            title: "Sub-req 1",
+            controls: [
+              { id: 1, title: "12.1.1" },
+              { id: 2, title: "12.1.2" },
+              { id: 3, title: "12.1.3" },
+              { id: 4, title: "12.1.4" },
+            ],
+          },
+          {
+            id: 2,
+            title: "Sub-req 2",
+            controls: [{ id: 1, title: "12.2.1" }],
+          },
+          {
+            id: 3,
+            title: "Sub-req 3",
+            controls: [
+              { id: 1, title: "12.3.1" },
+              { id: 2, title: "12.3.2" },
+              { id: 3, title: "12.3.3" },
+              { id: 4, title: "12.3.4" },
+            ],
+          },
+          {
+            id: 4,
+            title: "Sub-req 4",
+            controls: [
+              { id: 1, title: "12.4.1" },
+              { id: 2, title: "12.4.2" },
+              { id: 3, title: "12.4.2.1" },
+            ],
+          },
+          {
+            id: 5,
+            title: "Sub-req 5",
+            controls: [
+              { id: 1, title: "12.5.1" },
+              { id: 2, title: "12.5.2" },
+              { id: 3, title: "12.5.2.1" },
+              { id: 4, title: "12.5.3" },
+            ],
+          },
+          {
+            id: 6,
+            title: "Sub-req 6",
+            controls: [
+              { id: 1, title: "12.6.1" },
+              { id: 2, title: "12.6.2" },
+              { id: 3, title: "12.6.3" },
+              { id: 4, title: "12.6.3.1" },
+              { id: 5, title: "12.6.3.2" },
+            ],
+          },
+          {
+            id: 7,
+            title: "Sub-req 7",
+            controls: [{ id: 1, title: "12.7.1" }],
+          },
+          {
+            id: 8,
+            title: "Sub-req 8",
+            controls: [
+              { id: 1, title: "12.8.1" },
+              { id: 2, title: "12.8.2" },
+              { id: 3, title: "12.8.3" },
+              { id: 4, title: "12.8.4" },
+              { id: 5, title: "12.8.5" },
+            ],
+          },
+          {
+            id: 9,
+            title: "Sub-req 9",
+            controls: [
+              { id: 1, title: "12.9.1" },
+              { id: 2, title: "12.9.2" },
+            ],
+          },
+          {
+            id: 10,
+            title: "SUBREQ010",
+            controls: [
+              { id: 1, title: "12.10.1" },
+              { id: 2, title: "12.10.2" },
+              { id: 3, title: "12.10.3" },
+              { id: 4, title: "12.10.4" },
+              { id: 5, title: "12.10.4.1" },
+              { id: 6, title: "12.10.5" },
+              { id: 7, title: "12.10.6" },
+              { id: 8, title: "12.10.7" },
+            ],
+          },
+        ],
+      }
+    ],
+  },
+  appendix: {
+    id: 1,
+    title: "Appendix",
+    requirements: [
+      {
+        id: 1,
+        reqName: "Appendix-A",
+        subReq: [
+          {
+            id: 1.1,
+            title: "Appendix A1 - 1.1 ",
+            desc: "Multi-tenant service providers protect and separate all customer environments and data.",
+            controls: [
+              {
+                id: 1,
+                title: "A1.1.1",
+                desc: "Logical separation is implemented as follows:\n •	The provider cannot access its customers' environments without authorization\n•	Customers cannot access the provider's environment without authorization.\n Note: This requirement is a best practice until 31 March 2025, after which it will be required and must be fully considered during a PCI DSS assessment",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
+                testingProcedures: [
+                  {
+                    id: "A1.1.1",
+                    description:
+                      "Examine documentation and system and network configurations and interview personnel to verify that logical separation is implemented in accordance with all elements specified in this requirement.",
+                    reportingInstructions: [
+                      {
+                        id: "A1.1.1a",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                      {
+                        id: "A1.1.1b",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all system and network configurations examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                      {
+                        id: "A1.1.1c",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 2,
+                title: "A1.1.2",
+                desc: "Controls are implemented such that each customer only has permission to access its own cardholder data and CDE.",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected.Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
+                testingProcedures: [
+                  {
+                    id: "A1.1.2.a",
+                    description:
+                      "Examine documentation to verify controls are defined such that each customer only has permission to access its own cardholder data and CDE.",
+                    reportingInstructions: [
+                      {
+                        id: "A1.1.2.a",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                  {
+                    id: "A1.1.2.b",
+                    description:
+                      "Examine system configurations to verify that customers have privileges established to only access their own account data and CDE.",
+                    reportingInstructions: [
+                      {
+                        id: "A1.1.2.b",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all system configurations examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 3,
+                title: "A1.1.3",
+                desc: "Controls are implemented such that each customer can only access resources allocated to them.",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
+                testingProcedures: [
+                  {
+                    id: "A1.1.3 ",
+                    description:
+                      "Examine customer privileges to verify each customer can only access resources allocated to them.",
+                    reportingInstructions: [
+                      {
+                        id: "A1.1.3",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all customer privileges examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 4,
+                title: "A1.1.4",
+                desc: "The effectiveness of logical separation controls used to separate customer environments is confirmed at least once every six months via penetration testing.Note: This requirement is a best practice until 31 March 2025, after which it will be required and must be fully considered during a PCI DSS assessment.",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
+                testingProcedures: [
+                  {
+                    id: "A1.1.4 ",
+                    description:
+                      "Examine the results from the most recent penetration test to verify that testing confirmed the effectiveness of logical separation controls used to separate customer environments.",
+                    reportingInstructions: [
+                      {
+                        id: "A1.1.4",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for the results from the most recent penetration test examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: 2.1,
+            title: "Appendix A2 - 2.1 ",
+            desc: "POI terminals using SSL and/or early TLS are confirmed as not susceptible to known SSL/TLS exploits.",
+            controls: [
+              {
+                id: 1,
+                title: "A2.1.1",
+                desc: "Where POS POI terminals at the merchant or payment acceptance location use SSL and/or early TLS, the entity confirms the devices are not susceptible to any known exploits for those protocols.",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. * As applicable, complete and attach Appendix C to support this method.",
+                testingProcedures: [
+                  {
+                    id: "A2.1.1",
+                    description:
+                      "For POS POI terminals using SSL and/or early TLS, confirm the entity has documentation (for example, vendor documentation, system/network configuration details) that verifies the devices are not susceptible to any known exploits for SSL/early TLS.",
+                    reportingInstructions: [
+                      {
+                        id: "A2.1.1",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      }
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 2,
+                title: "A2.1.2",
+                desc: "A2.1.2 Additional requirement for service providers only: All service providers with existing connection points to POS POI terminals that use SSL and/or early TLS as defined in A2.1 have a formal Risk Mitigation and Migration Plan in place that includes:\n•	Description of usage, including what data is being transmitted, types and number of systems that use and/or support SSL/early TLS, and type of environment.\n•	Risk-assessment results and risk-reduction controls in place.\n•	Description of processes to monitor for new vulnerabilities associated with SSL/early TLS.\n•	Description of change control processes that are implemented to ensure SSL/early TLS is not implemented into new environments.\n•	Overview of migration project plan to replace SSL/early TLS at a future date.",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected.Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions.* As applicable, complete and attach Appendix C to support this method.",
+                testingProcedures: [
+                  {
+                    id: "A2.1.2",
+                    description:
+                      "Additional testing procedure for service provider assessments only: Review the documented Risk Mitigation and Migration Plan to verify it includes all elements specified in this requirement.",
+                    reportingInstructions: [
+                      {
+                        id: "A2.1.2",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for the documented Risk Mitigation and Migration Plan examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                    ],
+                  }
+                ],
+              },
+              {
+                id: 3,
+                title: "A2.1.3",
+                desc: "Additional requirement for service providers only: All service providers provide a secure service offering.",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. * As applicable, complete and attach Appendix C to support this method.",
+                testingProcedures: [
+                  {
+                    id: "A2.1.3 ",
+                    description:
+                      "Additional testing procedure for service provider assessments only: Examine system configurations and supporting documentation to verify the service provider offers a secure protocol option for its service.",
+                    reportingInstructions: [
+                      {
+                        id: "A2.1.3",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all system configurations examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      },
+                      {
+                        id: "A2.1.3",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
+                        sectionReference: "Section 6",
+                      }
+                    ],
+                  },
+                ],
+              }
+            ],
+          },
+          {
+            id: 3.1,
+            title: "Appendix A3",
+          }
+        ]
+        },
+          {
+             id: 2,
+        reqName: "Appendix-B",
+          },
+          {
+            id: 3,
+        reqName: "Appendix-C",
+          },
+          {
+            id: 4,
+        reqName: "Appendix-D",
+          },
+          {
+           id: 5,
+        reqName: "Appendix-E",
+  }
+        ],
+      },
+  }
+
+export default reqConfig;
