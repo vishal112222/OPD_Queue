@@ -2,6 +2,7 @@ import React from "react";
 import { X, FileText, Image } from "lucide-react";
 import styles from "../styles/ContactInfo.module.css";
 import { useReviewedEnv } from "../hooks/useReviewedEnv";
+import PrimaryButton from "../../../../common/ui/PrimaryButton";
 
 const ReviewedEnv: React.FC = () => {
   const {
@@ -16,7 +17,9 @@ const ReviewedEnv: React.FC = () => {
     updateTableRow,
     handleCheckboxChange,
     setFormData,
-    formatFileSize
+    formatFileSize,
+    addRow,
+    removeRow,
   } = useReviewedEnv();
 
   // Utility to show icon based on MIME type
@@ -99,12 +102,15 @@ const ReviewedEnv: React.FC = () => {
   );
 
   return (
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.formHead}>
+            <h3 className={styles.subsectionTitle}>
+              4 Details About Reviewed Environments
+            </h3>
+            <PrimaryButton children={"Save"} type="submit" />
+          </div>
     <div className={styles.container}>
       <div className={styles.section}>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <h3 className={styles.subsectionTitle}>
-            4 Details About Reviewed Environments
-          </h3>
 
           <h3 className={styles.subsectionTitle}>4.1 Network Diagrams</h3>
           <p className={styles.info}>
@@ -228,6 +234,7 @@ const ReviewedEnv: React.FC = () => {
                   <th className={styles.headerCell}>
                     Description (Include the type of account data)
                   </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -238,7 +245,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="flow"
                         value={flow.flow}
-                        onChange={(e) => updateTableRow('accountFlows', index, 'flow', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "accountFlows",
+                            index,
+                            "flow",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -247,15 +261,43 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="description"
                         value={flow.description}
-                        onChange={(e) => updateTableRow('accountFlows', index, 'description', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "accountFlows",
+                            index,
+                            "description",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => removeRow("accountFlows", index)}
+                        className={styles.removeButton}
+                        title="Remove row"
+                        disabled={formData.accountFlows.length === 1}
+                      >
+                        Remove
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <button
+              type="button"
+              onClick={() =>
+                addRow("accountFlows", { flow: "", description: "" })
+              }
+              className={styles.addButton}
+            >
+              Add Row
+            </button>
           </div>
+
           <h3 className={styles.subsectionTitle}>
             4.3 Storage of Account Data
           </h3>
@@ -286,6 +328,7 @@ const ReviewedEnv: React.FC = () => {
                   <th className={styles.headerCell}>
                     How Access to Data Stores Is Logged4
                   </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -296,7 +339,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="dataStore"
                         value={storage.dataStore}
-                        onChange={(e) => updateTableRow('dataStorage', index, 'dataStore', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "dataStorage",
+                            index,
+                            "dataStore",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -305,7 +355,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="fileTableField"
                         value={storage.fileTableField}
-                        onChange={(e) => updateTableRow('dataStorage', index, 'fileTableField', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "dataStorage",
+                            index,
+                            "fileTableField",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -314,7 +371,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="storedElements"
                         value={storage.storedElements}
-                        onChange={(e) => updateTableRow('dataStorage', index, 'storedElements', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "dataStorage",
+                            index,
+                            "storedElements",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -323,7 +387,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="securityMethod"
                         value={storage.securityMethod}
-                        onChange={(e) => updateTableRow('dataStorage', index, 'securityMethod', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "dataStorage",
+                            index,
+                            "securityMethod",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -332,14 +403,47 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="loggingDescription"
                         value={storage.loggingDescription}
-                        onChange={(e) => updateTableRow('dataStorage', index, 'loggingDescription', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "dataStorage",
+                            index,
+                            "loggingDescription",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => removeRow("dataStorage", index)}
+                        className={styles.removeButton}
+                        title="Remove row"
+                        disabled={formData.dataStorage.length === 1}
+                      >
+                        Remove
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <button
+              type="button"
+              onClick={() =>
+                addRow("dataStorage", {
+                  dataStore: "",
+                  fileTableField: "",
+                  storedElements: "",
+                  securityMethod: "",
+                  loggingDescription: "",
+                })
+              }
+              className={styles.addButton}
+            >
+              Add Row
+            </button>
           </div>
           <p className={styles.info}>
             1 Database name, file server name, and so on.
@@ -376,10 +480,12 @@ const ReviewedEnv: React.FC = () => {
                 type="checkbox"
                 name="sadStoredPostAuth"
                 checked={!formData.sadStoredPostAuth}
-                onChange={() => setFormData(prev => ({
-                  ...prev,
-                  sadStoredPostAuth: !prev.sadStoredPostAuth
-                }))}
+                onChange={() =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    sadStoredPostAuth: !prev.sadStoredPostAuth,
+                  }))
+                }
                 className={styles.input}
               />{" "}
               <span className={styles.checkboxLabel}>No</span>
@@ -403,15 +509,18 @@ const ReviewedEnv: React.FC = () => {
                 type="checkbox"
                 name="sadStoredAsIssuer"
                 checked={!formData.sadStoredAsIssuer}
-                onChange={() => setFormData(prev => ({
-                  ...prev,
-                  sadStoredAsIssuer: !prev.sadStoredAsIssuer
-                }))}
+                onChange={() =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    sadStoredAsIssuer: !prev.sadStoredAsIssuer,
+                  }))
+                }
                 className={styles.input}
               />{" "}
               <span className={styles.checkboxLabel}>No</span>
             </div>
           </div>
+
           <h3 className={styles.subsectionTitle}>
             4.4 In-Scope Third-Party Service Providers (TPSPs){" "}
           </h3>
@@ -446,6 +555,7 @@ const ReviewedEnv: React.FC = () => {
                     If No, were the services provided by the third party
                     included in this assessment?
                   </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -456,7 +566,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="companyName"
                         value={provider.companyName}
-                        onChange={(e) => updateTableRow('serviceProviders', index, 'companyName', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "serviceProviders",
+                            index,
+                            "companyName",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -465,7 +582,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="accountDataImpact"
                         value={provider.accountDataImpact}
-                        onChange={(e) => updateTableRow('serviceProviders', index, 'accountDataImpact', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "serviceProviders",
+                            index,
+                            "accountDataImpact",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -474,7 +598,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="purpose"
                         value={provider.purpose}
-                        onChange={(e) => updateTableRow('serviceProviders', index, 'purpose', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "serviceProviders",
+                            index,
+                            "purpose",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -483,7 +614,14 @@ const ReviewedEnv: React.FC = () => {
                         type="checkbox"
                         name="assessedYes"
                         checked={provider.assessedYes}
-                        onChange={(e) => updateTableRow('serviceProviders', index, 'assessedYes', e.target.checked)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "serviceProviders",
+                            index,
+                            "assessedYes",
+                            e.target.checked
+                          )
+                        }
                         className={styles.input}
                       />
                       <span className={styles.checkboxLabel}>Yes</span>
@@ -491,7 +629,14 @@ const ReviewedEnv: React.FC = () => {
                         type="checkbox"
                         name="assessedNo"
                         checked={provider.assessedNo}
-                        onChange={(e) => updateTableRow('serviceProviders', index, 'assessedNo', e.target.checked)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "serviceProviders",
+                            index,
+                            "assessedNo",
+                            e.target.checked
+                          )
+                        }
                         className={styles.input}
                       />
                       <span className={styles.checkboxLabel}>No</span>
@@ -501,7 +646,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="aocDate"
                         value={provider.aocDate}
-                        onChange={(e) => updateTableRow('serviceProviders', index, 'aocDate', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "serviceProviders",
+                            index,
+                            "aocDate",
+                            e.target.value
+                          )
+                        }
                         placeholder="Enter Date"
                         className={styles.input}
                       />
@@ -509,7 +661,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="aocVersion"
                         value={provider.aocVersion}
-                        onChange={(e) => updateTableRow('serviceProviders', index, 'aocVersion', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "serviceProviders",
+                            index,
+                            "aocVersion",
+                            e.target.value
+                          )
+                        }
                         placeholder="Enter Version"
                         className={styles.input}
                       />
@@ -519,7 +678,14 @@ const ReviewedEnv: React.FC = () => {
                         type="checkbox"
                         name="includedInAssessmentYes"
                         checked={provider.includedInAssessmentYes}
-                        onChange={(e) => updateTableRow('serviceProviders', index, 'includedInAssessmentYes', e.target.checked)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "serviceProviders",
+                            index,
+                            "includedInAssessmentYes",
+                            e.target.checked
+                          )
+                        }
                         className={styles.input}
                       />{" "}
                       <span className={styles.checkboxLabel}> Yes </span>
@@ -527,21 +693,59 @@ const ReviewedEnv: React.FC = () => {
                         type="checkbox"
                         name="includedInAssessmentNo"
                         checked={provider.includedInAssessmentNo}
-                        onChange={(e) => updateTableRow('serviceProviders', index, 'includedInAssessmentNo', e.target.checked)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "serviceProviders",
+                            index,
+                            "includedInAssessmentNo",
+                            e.target.checked
+                          )
+                        }
                         className={styles.input}
                       />
                       <span className={styles.checkboxLabel}>No</span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => removeRow("serviceProviders", index)}
+                        className={styles.removeButton}
+                        title="Remove row"
+                        disabled={formData.serviceProviders.length <= 1}
+                      >
+                        Remove
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <button
+              type="button"
+              onClick={() =>
+                addRow("serviceProviders", {
+                  companyName: "",
+                  accountDataImpact: "",
+                  purpose: "",
+                  assessedYes: false,
+                  assessedNo: false,
+                  aocDate: "",
+                  aocVersion: "",
+                  includedInAssessmentYes: false,
+                  includedInAssessmentNo: false,
+                })
+              }
+              className={styles.addButton}
+            >
+              Add Row
+            </button>
           </div>
           <p className={styles.info}>
             1 For example, PAN, expiry date, providing support via remote
             access, and so on. <br />2 For example, third-party storage,
             transaction processing, custom software development, and so on.
           </p>
+
           <h3 className={styles.subsectionTitle}>4.5 In-Scope Networks</h3>
           <p className={styles.info}>
             Identify all in-scope networks including the type of network (for
@@ -568,6 +772,7 @@ const ReviewedEnv: React.FC = () => {
                   <th className={styles.headerCell}>
                     Function/ Purpose of Network
                   </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -578,7 +783,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="name"
                         value={network.name}
-                        onChange={(e) => updateTableRow('inScopeNetworks', index, 'name', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "inScopeNetworks",
+                            index,
+                            "name",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -587,7 +799,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="type"
                         value={network.type}
-                        onChange={(e) => updateTableRow('inScopeNetworks', index, 'type', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "inScopeNetworks",
+                            index,
+                            "type",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -596,14 +815,41 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="purpose"
                         value={network.purpose}
-                        onChange={(e) => updateTableRow('inScopeNetworks', index, 'purpose', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "inScopeNetworks",
+                            index,
+                            "purpose",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => removeRow("inScopeNetworks", index)}
+                        className={styles.removeButton}
+                        title="Remove row"
+                        disabled={formData.inScopeNetworks.length <= 1}
+                      >
+                        Remove
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <button
+              type="button"
+              onClick={() =>
+                addRow("inScopeNetworks", { name: "", type: "", purpose: "" })
+              }
+              className={styles.addButton}
+            >
+              Add Row
+            </button>
           </div>
           <p className={styles.info}>
             Describe all networks that do not store, process, and/or transmit
@@ -623,6 +869,7 @@ const ReviewedEnv: React.FC = () => {
                   <th className={styles.headerCell}>
                     Function/ Purpose of Network
                   </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -633,7 +880,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="name"
                         value={network.name}
-                        onChange={(e) => updateTableRow('connectedNonCDENetworks', index, 'name', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "connectedNonCDENetworks",
+                            index,
+                            "name",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -642,7 +896,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="type"
                         value={network.type}
-                        onChange={(e) => updateTableRow('connectedNonCDENetworks', index, 'type', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "connectedNonCDENetworks",
+                            index,
+                            "type",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -651,14 +912,47 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="purpose"
                         value={network.purpose}
-                        onChange={(e) => updateTableRow('connectedNonCDENetworks', index, 'purpose', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "connectedNonCDENetworks",
+                            index,
+                            "purpose",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          removeRow("connectedNonCDENetworks", index)
+                        }
+                        className={styles.removeButton}
+                        title="Remove row"
+                        disabled={formData.connectedNonCDENetworks.length <= 1}
+                      >
+                        Remove
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <button
+              type="button"
+              onClick={() =>
+                addRow("connectedNonCDENetworks", {
+                  name: "",
+                  type: "",
+                  purpose: "",
+                })
+              }
+              className={styles.addButton}
+            >
+              Add Row
+            </button>
           </div>
           <h3 className={styles.subsectionTitle}>
             4.6 In-Scope Locations/Facilities
@@ -688,6 +982,7 @@ const ReviewedEnv: React.FC = () => {
                     Location(s) of Facility <br />
                     (for example, city, country)
                   </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -698,7 +993,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="type"
                         value={facility.type}
-                        onChange={(e) => updateTableRow('facilities', index, 'type', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "facilities",
+                            index,
+                            "type",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -707,7 +1009,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="count"
                         value={facility.count}
-                        onChange={(e) => updateTableRow('facilities', index, 'count', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "facilities",
+                            index,
+                            "count",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -716,14 +1025,45 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="location"
                         value={facility.location}
-                        onChange={(e) => updateTableRow('facilities', index, 'location', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "facilities",
+                            index,
+                            "location",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => removeRow("facilities", index)}
+                        className={styles.removeButton}
+                        title="Remove row"
+                        disabled={formData.facilities.length <= 1}
+                      >
+                        Remove
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <button
+              type="button"
+              onClick={() =>
+                addRow("facilities", {
+                  type: "",
+                  count: "",
+                  location: "",
+                })
+              }
+              className={styles.addButton}
+            >
+              Add Row
+            </button>
           </div>
           <h3 className={styles.subsectionTitle}>
             4.7 In-Scope System Component Types
@@ -755,6 +1095,7 @@ const ReviewedEnv: React.FC = () => {
                   <th className={styles.headerCell}>
                     Role/Function Description
                   </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -765,7 +1106,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="type"
                         value={component.type}
-                        onChange={(e) => updateTableRow('systemComponents', index, 'type', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "systemComponents",
+                            index,
+                            "type",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -774,7 +1122,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="count"
                         value={component.count}
-                        onChange={(e) => updateTableRow('systemComponents', index, 'count', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "systemComponents",
+                            index,
+                            "count",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -783,7 +1138,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="vendor"
                         value={component.vendor}
-                        onChange={(e) => updateTableRow('systemComponents', index, 'vendor', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "systemComponents",
+                            index,
+                            "vendor",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -792,7 +1154,14 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="product"
                         value={component.product}
-                        onChange={(e) => updateTableRow('systemComponents', index, 'product', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "systemComponents",
+                            index,
+                            "product",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -801,26 +1170,56 @@ const ReviewedEnv: React.FC = () => {
                         type="text"
                         name="role"
                         value={component.role}
-                        onChange={(e) => updateTableRow('systemComponents', index, 'role', e.target.value)}
+                        onChange={(e) =>
+                          updateTableRow(
+                            "systemComponents",
+                            index,
+                            "role",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => removeRow("systemComponents", index)}
+                        className={styles.removeButton}
+                        title="Remove row"
+                        disabled={formData.systemComponents.length <= 1}
+                      >
+                        Remove
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <button
+              type="button"
+              onClick={() =>
+                addRow("systemComponents", {
+                  type: "",
+                  count: "",
+                  vendor: "",
+                  product: "",
+                  role: "",
+                })
+              }
+              className={styles.addButton}
+            >
+              Add Row
+            </button>
           </div>
           <p className={styles.info}>
             1 For example, application, firewall, server, IDS, Anti-malware
             software, database, and so on.
             <br />2 How many system components of this type are in scope.
           </p>
-          <button type="submit" className={styles.submitButton}>
-            Submit
-          </button>
-        </form>
       </div>
     </div>
+        </form>
   );
 };
 

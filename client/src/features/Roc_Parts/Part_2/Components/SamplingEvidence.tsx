@@ -21,7 +21,10 @@ const SamplingEvidence: React.FC = () => {
           <h3 className={styles.subsectionTitle}>
             Part II Sampling and Evidence, Findings and Observations
           </h3>
+          <div className={styles.formHead} >
           <h3 className={styles.subsectionTitle}>6 Sampling and Evidence</h3>
+                    <PrimaryButton children ={"Save"} type="submit"/>
+                    </div>
           <h3 className={styles.subsectionTitle}>6.1 Evidence Retention</h3>
           <div className={styles.fieldGroup}>
             <div className={styles.inputGroup}>
@@ -304,6 +307,7 @@ const SamplingEvidence: React.FC = () => {
                     <td>
                       <button
                         type="button"
+                        className={styles.removeButton}
                         onClick={() => removeTableRow('sampleSets', index)}
                         disabled={formData.sampleSets.length === 1}
                       >
@@ -317,7 +321,7 @@ const SamplingEvidence: React.FC = () => {
             <button
               type="button"
               onClick={() => addTableRow('sampleSets')}
-              className={styles.marginTop}
+              className={styles.addButton}
             >
               Add Sample Set Row
             </button>
@@ -409,6 +413,7 @@ const SamplingEvidence: React.FC = () => {
                     <td>
                       <button
                         type="button"
+                        className={styles.removeButton}
                         onClick={() => removeTableRow('documentEvidence', index)}
                         disabled={formData.documentEvidence.length === 1}
                       >
@@ -422,7 +427,7 @@ const SamplingEvidence: React.FC = () => {
             <button
               type="button"
               onClick={() => addTableRow('documentEvidence')}
-              className={styles.marginTop}
+              className={styles.addButton}
             >
               Add Document Evidence Row
             </button>
@@ -507,6 +512,7 @@ const SamplingEvidence: React.FC = () => {
                     <td>
                       <button
                         type="button"
+                        className={styles.removeButton}
                         onClick={() => removeTableRow('interviewEvidence', index)}
                         disabled={formData.interviewEvidence.length === 1}
                       >
@@ -520,7 +526,7 @@ const SamplingEvidence: React.FC = () => {
             <button
               type="button"
               onClick={() => addTableRow('interviewEvidence')}
-              className={styles.marginTop}
+              className={styles.addButton}
             >
               Add Interview Evidence Row
             </button>
@@ -603,6 +609,7 @@ const SamplingEvidence: React.FC = () => {
                     <td>
                       <button
                         type="button"
+                        className={styles.removeButton}
                         onClick={() => removeTableRow('assessmentEvidence', index)}
                         disabled={formData.assessmentEvidence.length === 1}
                       >
@@ -615,18 +622,13 @@ const SamplingEvidence: React.FC = () => {
             </table>
             <button
               type="button"
+              className={styles.addButton}
               onClick={() => addTableRow('assessmentEvidence')}
-              className={styles.marginTop}
             >
               Add Assessment Evidence Row
             </button>
 
             </div>
-        
-            <PrimaryButton
-              type="submit"
-              children={"Submit Form"}
-            />
         </form>
       </div>
     </div>

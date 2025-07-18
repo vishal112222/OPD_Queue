@@ -1,4 +1,7 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { RootState, useAppSelector } from '../../../../redux/store';
+import useAxios from '../../../../api/useAxios';
+import { createReviewedEnv, getTypeInfo } from '../../../../api/partOne';
 
 // === Interfaces ===
 export interface AccountDataFlow {
@@ -111,10 +114,14 @@ const initialData: ReviewedEnvData = {
   systemComponents: [{ type: '', count: '', vendor: '', product: '', role: '' }],
 };
 
-export const useReviewedEnv = (onSubmit?: (data: ReviewedEnvData) => void) => {
+export const useReviewedEnv = () => {
   const [formData, setFormData] = useState<ReviewedEnvData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dragOver, setDragOver] = useState({ network: false, dataflow: false });
+   const selectedProjectId = useAppSelector(
+        (state: RootState) => state.projectView.selectedProject?._id
+      );
+      const axiosInstance = useAxios();
 
   const handleFileUpload = useCallback((files: FileList | null, type: 'network' | 'dataflow') => {
     if (!files) return;
@@ -132,6 +139,24 @@ export const useReviewedEnv = (onSubmit?: (data: ReviewedEnvData) => void) => {
       ]
     }));
   }, []);
+
+  useEffect(() => {
+      function fetchFormData() {
+        if (selectedProjectId) {
+          getTypeInfo("reviewedEnv", selectedProjectId, axiosInstance)
+            .then((response) => {
+              console.log(response.data);
+              if (response.data) {
+                setFormData(response.data);
+              }
+            })
+            .catch((error) => {
+              console.error("Error fetching form data:", error);
+            });
+        }
+      }
+      fetchFormData();
+    }, []);
 
   const removeFile = useCallback((index: number, type: 'network' | 'dataflow') => {
     setFormData(prev => ({
@@ -196,21 +221,20 @@ export const useReviewedEnv = (onSubmit?: (data: ReviewedEnvData) => void) => {
   );
 
   const handleDragOver = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
-  e.preventDefault();
-  setDragOver(prev => ({ ...prev, [type]: true }));
-}, []);
+    e.preventDefault();
+    setDragOver(prev => ({ ...prev, [type]: true }));
+  }, []);
 
-const handleDragLeave = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
-  e.preventDefault();
-  setDragOver(prev => ({ ...prev, [type]: false }));
-}, []);
+  const handleDragLeave = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
+    e.preventDefault();
+    setDragOver(prev => ({ ...prev, [type]: false }));
+  }, []);
 
-const handleDrop = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
-  e.preventDefault();
-  setDragOver(prev => ({ ...prev, [type]: false }));
-  handleFileUpload(e.dataTransfer.files, type);
-}, [handleFileUpload]);
-
+  const handleDrop = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
+    e.preventDefault();
+    setDragOver(prev => ({ ...prev, [type]: false }));
+    handleFileUpload(e.dataTransfer.files, type);
+  }, [handleFileUpload]);
 
   const addRow = useCallback(<T extends ReviewedEnvArray>(key: keyof ReviewedEnvData, row: T[number]) => {
     setFormData(prev => ({
@@ -219,18 +243,31 @@ const handleDrop = useCallback((e: React.DragEvent, type: 'network' | 'dataflow'
     }));
   }, []);
 
+  // Add removeRow function
+  const removeRow = useCallback(<T extends ReviewedEnvArray>(key: keyof ReviewedEnvData, index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      [key]: (prev[key] as T).filter((_, i) => i !== index),
+    }));
+  }, []);
+
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      if (onSubmit) await onSubmit(formData);
-      else console.log('Reviewed Env submitted:', formData);
+     if (selectedProjectId) {
+                     const data = {
+                       projectId: selectedProjectId,
+                       reviewedEnvData: formData,
+                     };
+                     await createReviewedEnv(data, axiosInstance);
+                   }
     } catch (err) {
       console.error('Submission failed:', err);
     } finally {
       setIsSubmitting(false);
     }
-  }, [formData, onSubmit]);
+  }, [formData]);
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return "0 Bytes";
@@ -246,6 +283,7 @@ const handleDrop = useCallback((e: React.DragEvent, type: 'network' | 'dataflow'
     handleCheckboxChange,
     updateTableRow,
     addRow,
+    removeRow, // Add removeRow to the returned object
     handleSubmit,
     handleFileUpload,
     removeFile,

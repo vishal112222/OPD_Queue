@@ -1,4 +1,7 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from "react";
+import { RootState, useAppSelector } from "../../../../redux/store";
+import { createBusinessOverview, getTypeInfo } from "../../../../api/partOne";
+import useAxios from "../../../../api/useAxios";
 
 export interface BusinessOverviewData {
   businessNatureDescription: string;
@@ -17,87 +20,119 @@ export interface BusinessOverviewErrors {
 }
 
 const initialData: BusinessOverviewData = {
-  businessNatureDescription: '',
-  accountDataHandlingDescription: '',
-  securityImpactingServices: '',
+  businessNatureDescription: "",
+  accountDataHandlingDescription: "",
+  securityImpactingServices: "",
   paymentChannels: {
     cardPresent: false,
     moto: false,
-    ecommerce: false
+    ecommerce: false,
   },
-  otherDetails: ''
+  otherDetails: "",
 };
 
-export const useBusinessOverview = (onSubmit?: (data: BusinessOverviewData) => void) => {
+export const useBusinessOverview = () => {
   const [formData, setFormData] = useState<BusinessOverviewData>(initialData);
   const [errors, setErrors] = useState<BusinessOverviewErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const selectedProjectId = useAppSelector(
+    (state: RootState) => state.projectView.selectedProject?._id
+  );
 
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+  const axiosInstance = useAxios();
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const { name, value } = e.target;
 
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-
-    if (errors[name]) {
-      setErrors(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        [name]: undefined
+        [name]: value,
       }));
-    }
-  }, [errors]);
 
-  const handleCheckboxChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, checked } = e.target;
-    setFormData(prev => {
-      const updated = { ...prev };
-      switch (name) {
-        case 'Card_Present_Yes':
-          updated.paymentChannels.cardPresent = checked;
-          break;
-        case 'Mail_Tele_Order_Yes':
-          updated.paymentChannels.moto = checked;
-          break;
-        case 'E-com_Yes':
-          updated.paymentChannels.ecommerce = checked;
-          break;
-        default:
-          break;
+      if (errors[name]) {
+        setErrors((prev) => ({
+          ...prev,
+          [name]: undefined,
+        }));
       }
-      return updated;
-    });
+    },
+    [errors]
+  );
+
+  const handleCheckboxChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const { name, checked } = e.target;
+      setFormData((prev) => {
+        const updated = { ...prev };
+        switch (name) {
+          case "Card_Present_Yes":
+            updated.paymentChannels.cardPresent = checked;
+            break;
+          case "Mail_Tele_Order_Yes":
+            updated.paymentChannels.moto = checked;
+            break;
+          case "E-com_Yes":
+            updated.paymentChannels.ecommerce = checked;
+            break;
+          default:
+            break;
+        }
+        return updated;
+      });
+    },
+    []
+  );
+
+  useEffect(() => {
+    function fetchFormData() {
+      if (selectedProjectId) {
+        getTypeInfo("businessOverview", selectedProjectId, axiosInstance)
+          .then((response) => {
+            if (response.data) {
+              setFormData(response.data);
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching form data:", error);
+          });
+      }
+    }
+    fetchFormData();
   }, []);
 
   const validateForm = useCallback(() => {
     const newErrors: BusinessOverviewErrors = {};
 
     if (!formData.businessNatureDescription.trim()) {
-      newErrors.businessNatureDescription = 'This field is required';
+      newErrors.businessNatureDescription = "This field is required";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }, [formData]);
 
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validateForm()) return;
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!validateForm()) return;
 
-    setIsSubmitting(true);
-    try {
-      if (onSubmit) {
-        await onSubmit(formData);
-      } else {
-        console.log('Business Overview Submitted:', formData);
+      setIsSubmitting(true);
+      try {
+        if (selectedProjectId) {
+          const data = {
+            projectId: selectedProjectId,
+            businessOverviewData: formData,
+          };
+          await createBusinessOverview(data, axiosInstance);
+        }
+      } catch (error) {
+        console.error("Submission Error:", error);
+      } finally {
+        setIsSubmitting(false);
       }
-    } catch (error) {
-      console.error('Submission Error:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [formData, validateForm, onSubmit]);
+    },
+    [formData, validateForm]
+  );
 
   const resetForm = useCallback(() => {
     setFormData(initialData);
@@ -112,6 +147,6 @@ export const useBusinessOverview = (onSubmit?: (data: BusinessOverviewData) => v
     handleCheckboxChange,
     handleSubmit,
     resetForm,
-    validateForm
+    validateForm,
   };
 };

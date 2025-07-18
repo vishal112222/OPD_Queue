@@ -77,6 +77,9 @@ const AuditProjectHeader: React.FC = () => {
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          {selectedPhase ==="complianceReport" && (
+            <PrimaryButton children={"Publish"} onClick={() => {}} />)
+            }
           <FormControl variant="outlined" sx={{ minWidth: 100 }}>
             <Select
               value={selectedPhase}

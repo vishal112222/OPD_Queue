@@ -16,6 +16,8 @@ import { AssessmentTaskModule } from "./modules/assessmentTask/assessmentTask.mo
 import { RocAssetControlModule } from "./modules/rocAssetControl/rocAssetControl.module";
 import { RocControlFindingModule } from "./modules/RocControlFinding/rocControlFinding.module";
 import { RocAssetControlQstnModule } from "./modules/rocAssetControlQstn/rocAssetControlQstn.module";
+import { RocDataPartOneModule } from "./modules/part-I-assessment-overview/roc-data-part-one.module";
+import { AppendixModule } from "./modules/appendix/appendix.module";
 
 @Module({
   imports: [
@@ -35,7 +37,9 @@ import { RocAssetControlQstnModule } from "./modules/rocAssetControlQstn/rocAsse
     S3Module,
     RocAssetControlModule,
     RocControlFindingModule,
-    RocAssetControlQstnModule
+    RocAssetControlQstnModule,
+    RocDataPartOneModule,
+    AppendixModule
   ],
 })
 export class AppModule {

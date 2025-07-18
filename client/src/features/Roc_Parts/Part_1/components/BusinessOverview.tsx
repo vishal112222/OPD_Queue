@@ -1,22 +1,25 @@
 import React from "react";
 import styles from "../styles/ContactInfo.module.css";
 import { useBusinessOverview } from "../hooks/useBusinessOverview"; // adjust the path as needed
+import PrimaryButton from "../../../../common/ui/PrimaryButton";
 
 const BusinessOverview: React.FC = () => {
   const {
     formData,
     errors,
-    isSubmitting,
     handleInputChange,
     handleCheckboxChange,
-    handleSubmit
+    handleSubmit,
   } = useBusinessOverview();
 
   return (
-    <div className={styles.container}>
-      <div className={styles.section}>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <h3 className={styles.subsectionTitle}>1. Business Overview</h3>
+    <form onSubmit={handleSubmit} className={styles.form}>
+      <div className={styles.formHead}>
+        <h3 className={styles.subsectionTitle}>1. Business Overview</h3>
+        <PrimaryButton children={"Save"} type="submit" />
+      </div>
+      <div className={styles.container}>
+        <div className={styles.section}>
           <h3 className={styles.subsectionTitle}>
             2.1 Description of the Entity’s Payment Card Business
           </h3>
@@ -32,8 +35,8 @@ const BusinessOverview: React.FC = () => {
                 <p className={styles.note}>
                   <b>Note: </b>This is not intended to be a cut-and-paste from
                   the entity’s website but should be a tailored description that
-                  shows the assessor understands the business of the entity being
-                  assessed.
+                  shows the assessor understands the business of the entity
+                  being assessed.
                 </p>
               </label>
               <input
@@ -44,14 +47,16 @@ const BusinessOverview: React.FC = () => {
                 className={styles.input}
               />
               {errors.businessNatureDescription && (
-                <div className={styles.error}>{errors.businessNatureDescription}</div>
+                <div className={styles.error}>
+                  {errors.businessNatureDescription}
+                </div>
               )}
             </div>
 
             <div className={styles.inputGroup}>
               <label className={styles.label}>
-                Describe the entity’s business, services, or functions that store,
-                process, or transmit account data
+                Describe the entity’s business, services, or functions that
+                store, process, or transmit account data
               </label>
               <input
                 type="text"
@@ -97,7 +102,9 @@ const BusinessOverview: React.FC = () => {
                   onChange={handleCheckboxChange}
                   className={styles.input}
                 />
-                <span className={styles.checkboxLabel}>Mail Order/Telephone Order (MOTO)</span>
+                <span className={styles.checkboxLabel}>
+                  Mail Order/Telephone Order (MOTO)
+                </span>
 
                 <input
                   type="checkbox"
@@ -122,16 +129,10 @@ const BusinessOverview: React.FC = () => {
                 className={styles.input}
               />
             </div>
-
-            <div className={styles.actions}>
-              <button type="submit" disabled={isSubmitting} className={styles.submitButton}>
-                {isSubmitting ? "Submitting..." : "Submit"}
-              </button>
-            </div>
           </div>
-        </form>
+        </div>
       </div>
-    </div>
+    </form>
   );
 };
 

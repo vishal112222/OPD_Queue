@@ -1,7 +1,10 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from "react";
+import { RootState, useAppSelector } from "../../../../redux/store";
+import useAxios from "../../../../api/useAxios";
+import { createScopeOfWork, getTypeInfo } from "../../../../api/partOne";
 
 export interface ScopeOfWorkProduct {
-  id: number;
+  id: string;
   name: string;
   version: string;
   standard: string;
@@ -30,70 +33,134 @@ export interface ScopeOfWorkData {
 }
 
 const initialData: ScopeOfWorkData = {
-  ScopeEvaluationDifference_Description: '',
-  AssessorName_ScopeAttestation: '',
-  ExcludedScopeAreas_Description: '',
-  ScopeReductionFactors_Identification: '',
-  SAQEligibilityCriteria_Description: '',
-  AssessorsValidation_AddInfo: '',
+  ScopeEvaluationDifference_Description: "",
+  AssessorName_ScopeAttestation: "",
+  ExcludedScopeAreas_Description: "",
+  ScopeReductionFactors_Identification: "",
+  SAQEligibilityCriteria_Description: "",
+  AssessorsValidation_AddInfo: "",
   ScopeReductionSegmentation_Yes: false,
   ScopeReductionSegmentation_No: false,
-  AssessorNetworkScope: '',
-  ImplemetedSeg_Desc: '',
-  OutOfScopeEnv_Seg: '',
-  Assessor_SegVerification: '',
+  AssessorNetworkScope: "",
+  ImplemetedSeg_Desc: "",
+  OutOfScopeEnv_Seg: "",
+  Assessor_SegVerification: "",
   UsesValidatedPCIProducts_Yes: false,
   UsesValidatedPCIProducts_No: false,
-  AssessorName_SolutionImplementation: '',
-  AdditionalComments_Findings: '',
+  AssessorName_SolutionImplementation: "",
+  AdditionalComments_Findings: "",
   ValidatedProducts: [
     {
-      id: 1,
-      name: '',
-      version: '',
-      standard: '',
-      listingReference: '',
-      expiryDate: '',
+      id: "1",
+      name: "",
+      version: "",
+      standard: "",
+      listingReference: "",
+      expiryDate: "",
     },
   ],
 };
 
-export const useScopeOfWork = (onSubmit?: (data: ScopeOfWorkData) => void) => {
+export const useScopeOfWork = () => {
   const [formData, setFormData] = useState<ScopeOfWorkData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const selectedProjectId = useAppSelector(
+    (state: RootState) => state.projectView.selectedProject?._id
+  );
+  const axiosInstance = useAxios();
 
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, type, value, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const { name, type, value, checked } = e.target;
+      setFormData((prev) => ({
+        ...prev,
+        [name]: type === "checkbox" ? checked : value,
+      }));
+    },
+    []
+  );
+
+  const updateProduct = useCallback(
+    (id: string, field: keyof ScopeOfWorkProduct, value: string) => {
+      setFormData((prev) => ({
+        ...prev,
+        ValidatedProducts: prev.ValidatedProducts.map((product) =>
+          product.id === id ? { ...product, [field]: value } : product
+        ),
+      }));
+    },
+    []
+  );
+
+  const addProduct = useCallback(() => {
+    setFormData((prev) => {
+      const newId = `product-${Date.now()}-${Math.random()
+        .toString(36)
+        .substr(2, 9)}`;
+      return {
+        ...prev,
+        ValidatedProducts: [
+          ...prev.ValidatedProducts,
+          {
+            id: newId,
+            name: "",
+            version: "",
+            standard: "",
+            listingReference: "",
+            expiryDate: "",
+          },
+        ],
+      };
+    });
   }, []);
 
-  const updateProduct = useCallback((id: number, field: keyof ScopeOfWorkProduct, value: string) => {
-    setFormData(prev => ({
+  useEffect(() => {
+    function fetchFormData() {
+      if (selectedProjectId) {
+        getTypeInfo("scopeOfWork", selectedProjectId, axiosInstance)
+          .then((response) => {
+            console.log(response.data);
+            if (response.data) {
+              setFormData(response.data);
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching form data:", error);
+          });
+      }
+    }
+    fetchFormData();
+  }, []);
+
+  const removeProduct = useCallback((id: string) => {
+    setFormData((prev) => ({
       ...prev,
-      ValidatedProducts: prev.ValidatedProducts.map(product =>
-        product.id === id ? { ...product, [field]: value } : product
+      ValidatedProducts: prev.ValidatedProducts.filter(
+        (product) => product.id !== id
       ),
     }));
   }, []);
 
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      if (onSubmit) {
-        await onSubmit(formData);
-      } else {
-        console.log('Scope of Work Form submitted:', formData);
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      setIsSubmitting(true);
+      try {
+        if (selectedProjectId) {
+          const data = {
+            projectId: selectedProjectId,
+            scopeOfWorkData: formData,
+          };
+          await createScopeOfWork(data, axiosInstance);
+        }
+      } catch (error) {
+        console.error("Submission error:", error);
+      } finally {
+        setIsSubmitting(false);
       }
-    } catch (error) {
-      console.error('Submission error:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [formData, onSubmit]);
+    },
+    [formData]
+  );
 
   return {
     formData,
@@ -101,8 +168,7 @@ export const useScopeOfWork = (onSubmit?: (data: ScopeOfWorkData) => void) => {
     handleInputChange,
     handleSubmit,
     updateProduct,
+    addProduct,
+    removeProduct,
   };
 };
-
-
-
