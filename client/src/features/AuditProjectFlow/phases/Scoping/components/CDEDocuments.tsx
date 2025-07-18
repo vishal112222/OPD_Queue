@@ -47,7 +47,7 @@ const CDEDocuments = () => {
       }
     };
     getDocs();
-  }, [selectedProject?._id, axiosInstance]);
+  }, [selectedProject?._id, axiosInstance ,]);
 
   const isPDF = (fileName: string) => fileName.toLowerCase().endsWith(".pdf");
 

@@ -21,7 +21,6 @@ const GapManagementComponent = () => {
     setStatusFilter,
     requirementFilter,
     selectedRow,
-    totalNoOfGaps,
     selectedReqNo,
     ActiveFilter,
     selectedProject,
@@ -29,8 +28,6 @@ const GapManagementComponent = () => {
     handleRowClick,
     flattenedGaps,
     gapRemediationDropdown,
-    PendingClient,
-    PendingQsa,
     setDropdownFilter,
     handleEvidenceClick,
     axiosInstance,
@@ -124,12 +121,10 @@ const GapManagementComponent = () => {
         </div>
       </div>
       <GapsTabs
-        totalNoOfGaps={totalNoOfGaps}
-        PendingClient={PendingClient}
-        PendingQsa={PendingQsa}
+       
       />
       <div className={styles.header}>
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <div className={styles.headerContent}>
           <h1 className={styles.title}>Identified Gaps ({0})</h1>
           <SelectDropdown
             title={gapRemediationDropdown.title}
@@ -217,12 +212,6 @@ const GapManagementComponent = () => {
                                   key={idx}
                                   className={styles.evidenceLink}
                                   onClick={() => handleEvidenceClick(evidence)}
-                                  style={{
-                                    cursor: "pointer",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "4px",
-                                  }}
                                 >
                                   <Eye className={styles.viewIcon} />
                                   <span className={styles.evidenceText}>

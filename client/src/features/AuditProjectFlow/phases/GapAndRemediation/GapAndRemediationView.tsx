@@ -240,11 +240,7 @@ const GapAndRemediationView = () => {
   return (
     <div className={styles.container}>
       <Box>
-        <GapsTabs
-          totalNoOfGaps={totalNoOfGaps ?? 0}
-          PendingClient={PendingClient}
-          PendingQsa={PendingQsa}
-        />
+        <GapsTabs />
 
         <Box className={styles.filterBar}>
           {/* Requirement Tab */}
@@ -263,8 +259,6 @@ const GapAndRemediationView = () => {
           {/* Device Dropdown */}
           <Select
             sx={{
-              height: 50,
-              borderRadius: 0,
               "& fieldset": {
                 border: "none",
               },

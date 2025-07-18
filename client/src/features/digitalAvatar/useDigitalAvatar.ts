@@ -7,10 +7,14 @@ import { useMediaQuery } from "@mui/material";
 import { storeUserResponse} from "../../api/project";
 import axios from "axios";
 import { selectAssessmentId } from "../../redux/assessmentSlice";
+import { useDecDocuments } from "../AuditProjectFlow/phases/Scoping/useDceDocuments";
 
 const useDigitalAvatar = () => {
   const dispatch: AppDispatch = useDispatch();
   const axiosInstance = useAxios();
+   const { onFileChange } = useDecDocuments();
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
   const [userSpeech, setUserSpeech] = useState<string>("");
   const [isPlayingIcon, setIsPlayingIcon] = useState<boolean>(true);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
@@ -20,7 +24,6 @@ const useDigitalAvatar = () => {
  // Reference to the UserRecorder instance
  const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
 const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
-console.log("userLogin", userLogin);
   const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
   const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
   const questionnaireId = useSelector((state: RootState) => state.digitalAvatar.questionnaireId);
@@ -74,7 +77,6 @@ console.log("userLogin", userLogin);
         const data = await classifyIntent(requestdata);
         const chatgptContent = data.response[1].content;
         const intent = data.response[0].intent;
-    console.log("Intent:", intent);
         dispatch(chatgptResponse(chatgptContent));
 
         if (chatgptContent){
@@ -249,16 +251,34 @@ if (currentQuestion.type === 'multiple_choice') {
   const newPlayingState = !isPlayingIcon;
   setIsPlayingIcon(newPlayingState);
   
-  // Control the recorder based on new state
   if (newPlayingState) {
-    // If we're now playing (showing pause icon), start recording
     recorderRef.current?.startRecording();
   } else {
-    // If we're now paused (showing play icon), stop recording
     recorderRef.current?.stopRecording();
   }
 };
  
+
+const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setFileName(file.name);
+
+      // Show preview for image types
+      if (file.type.startsWith("image/")) {
+        const url = URL.createObjectURL(file);
+        setPreviewUrl(url);
+      } else {
+        setPreviewUrl(null); // or show PDF/doc icon etc.
+      }
+
+      // Upload to server
+      await onFileChange(event);
+
+      // Reset input so same file can be re-selected later if needed
+      event.target.value = "";
+    }
+  };
   return { 
     currentQuestion, 
     value: currentResponses,
@@ -284,6 +304,11 @@ if (currentQuestion.type === 'multiple_choice') {
     isMobile,
     recorderRef,
     handlePlayPauseClick,
+    previewUrl,
+    setPreviewUrl,
+    fileName,
+    setFileName,
+    onFileUpload,
   };
 };
 

@@ -25,6 +25,13 @@
   flex: 1;
 }
 
+.completedIcon {
+  color: #EC8526 !important; 
+}
+.pendingIcon {
+  color: #f87171 !important; 
+}
+
 .iconContainer {
   display: flex;
   align-items: center;
@@ -67,7 +74,10 @@
   cursor: pointer;
   transition: background-color 0.3s;
   user-select: none;
+   height: 50px;
+   border-radius: 0;
 }
+
 
 .filterButton:hover {
   background-color: rgba(233, 30, 99, 0.1);

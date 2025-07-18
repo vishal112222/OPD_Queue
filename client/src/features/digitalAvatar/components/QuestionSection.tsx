@@ -40,7 +40,7 @@ const QuestionSection = ({ onSubmit }: { onSubmit: () => void }) => {
       {currentQuestion?.type === "file_type" && <FileType />}
 
       <div className={styles.navigationButtons}>
-        {currentQuestion?.alwaysGoTo === "" && currentQuestion?.branchingLogic?.length === 0 ? (
+        {(currentQuestion?.alwaysGoTo === "" || currentQuestion?.alwaysGoTo === null) && (currentQuestion?.branchingLogic === null || currentQuestion?.branchingLogic?.length === 0) ? (
           <PrimaryButton className={styles.submitButton} onClick={onSubmit}>
             Submit
           </PrimaryButton>

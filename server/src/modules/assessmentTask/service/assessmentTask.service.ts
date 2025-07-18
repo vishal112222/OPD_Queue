@@ -188,16 +188,19 @@ export class AssessmentTaskService extends BaseService {
   }
 
   async evaluateLogicTree({ questionnaireId, responses, currentQuestionId, assesmentId, projectId }: EvaluateDto) {
+ 
     const roles = UserContext.getInstance().getRoles();
     let assessment;
     let questionnaire;
-  
+
     if (roles.includes('AEStakeholder')) {
       assessment = (await this.AssessmentTaskDAO.findById(assesmentId)).questionnaire;
       questionnaire = assessment;
     } else if (roles.includes('AEPoC')) {
-      assessment = (await this.projectService.getProjectById(projectId)).scopingQSTRNR;
-      questionnaire = assessment.find(q => q.id === questionnaireId);
+      assessment = (await this.projectService.getProjectById(projectId)).scopingQSTRNRData;
+         questionnaire = assessment.find(q => q.id === questionnaireId);
+
+         
     }
   
     if (!questionnaire) {

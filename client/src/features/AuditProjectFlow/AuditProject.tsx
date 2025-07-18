@@ -15,8 +15,8 @@ const AuditProject: React.FC = () => {
     <>
       <AuditProjectHeader />
       <Routes>
- <Route index element={<PhaseContainer/>} />
- <Route path="aelist" element={<AEInternalAssessorsList/>} />
+        <Route index element={<PhaseContainer />} />
+        <Route path="aelist" element={<AEInternalAssessorsList />} />
       </Routes>
     </>
   );
