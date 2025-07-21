@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import compression from "compression";
 
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const allowedHosts = [
@@ -37,13 +38,41 @@ async function bootstrap() {
     })
   );
 
+  const allowedOrigins = [
+    "http://localhost:5173",
+    "https://pi-audit-app.radpretation.ai",
+  ];
+
+  app.use((req, res, next) => {
+    const origin = req.headers.origin || "";
+    const referer = req.headers.referer || "";
+
+    const isAllowedOrigin = allowedOrigins.some((allowed) =>
+      origin.startsWith(allowed)
+    );
+    const isAllowedReferer = allowedOrigins.some((allowed) =>
+      referer.startsWith(allowed)
+    );
+
+    if ((origin && !isAllowedOrigin) || (referer && !isAllowedReferer)) {
+      console.warn(
+        "Blocked request from invalid origin or referer:",
+        origin,
+        referer
+      );
+      return res.status(403).send("Forbidden: Invalid Origin or Referer");
+    }
+
+    next();
+  });
+
   app.use(cookieParser());
   app.use(
     helmet({
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'"], 
+          scriptSrc: ["'self'"],
           styleSrc: ["'self'"],
           imgSrc: ["'self'", "data:"],
           connectSrc: ["'self'"],
@@ -57,7 +86,7 @@ async function bootstrap() {
   app.use(compression()); // Response compression
   // app.enableCors();
   app.enableCors({
-    origin: ["http://localhost:5173", "https://pi-audit-app.radpretation.ai/"],
+    origin: allowedOrigins,
     credentials: true, // Allow cookies (important for authentication)
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"], // Allowed HTTP methods
     allowedHeaders: ["Content-Type", "Authorization"], // Allow necessary headers
