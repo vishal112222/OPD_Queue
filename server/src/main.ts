@@ -11,8 +11,8 @@ import compression from "compression";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const allowedHosts = [
-    "pi-audit-app.radpretation.ai/api",
-    "https://pi-audit-app.radpretation.ai/api",
+    "pi-audit-app.radpretation.ai",
+    "https://pi-audit-app.radpretation.ai",
     "localhost:8000",
     "http://localhost:8000"
   ];
