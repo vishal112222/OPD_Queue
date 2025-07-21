@@ -10,7 +10,6 @@ import {
 } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import styles from "./complianceReportView.module.css";
-import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { useComplianceReportView } from "./useComplianceReportView";
 import ContactInfo from "../../../Roc_Parts/Part_1/components/ContactInfo";
 import BusinessOverview from "../../../Roc_Parts/Part_1/components/BusinessOverview";
@@ -19,11 +18,11 @@ import ReviewedEnv from "../../../Roc_Parts/Part_1/components/ReviewedEnv";
 import QuarterlyScan from "../../../Roc_Parts/Part_1/components/QuarterlyScan";
 import SamplingEvidence from "../../../Roc_Parts/Part_2/Components/SamplingEvidence";
 import PCIReportView from "../../../Roc_Parts/Part_2/Components/PCIReportView";
-import AppendixA3 from "../../../Roc_Parts/Appendix/AppendixA3";
-import AppendixB from "../../../Roc_Parts/Appendix/AppendixB";
-import AppendixD from "../../../Roc_Parts/Appendix/AppendixD";
-import AppendixC from "../../../Roc_Parts/Appendix/AppendixC";
-import AppendixE from "../../../Roc_Parts/Appendix/AppendixE";
+import AppendixA3 from "../../../Roc_Parts/Appendix/components/AppendixA3";
+import AppendixB from "../../../Roc_Parts/Appendix/components/AppendixB";
+import AppendixD from "../../../Roc_Parts/Appendix/components/AppendixD";
+import AppendixC from "../../../Roc_Parts/Appendix/components/AppendixC";
+import AppendixE from "../../../Roc_Parts/Appendix/components/AppendixE";
 
 const ComplianceReportView: React.FC = () => {
   const {
@@ -31,14 +30,10 @@ const ComplianceReportView: React.FC = () => {
     selectedControl,
     selectedReq,
     selectedPart,
-    pageEdit,
-    isChanged,
     mergedControl,
     data,
     expandedReqs,
     expandedSubReqs,
-    handleSave,
-    togglePageEdit,
     handleControlClick,
     handlePartClick,
     setSelectedControl,
@@ -58,9 +53,7 @@ const ComplianceReportView: React.FC = () => {
   // Component mapping - now using the helper function from hook
   const componentMap: { [key: string]: React.ReactNode } = {
     "Contact Information": (
-      <ContactInfo
-        onSubmit={(data) => console.log("Contact Info submitted:", data)}
-      />
+      <ContactInfo />
     ),
     "Business Overview": <BusinessOverview />,
     "Scope of work": <ScopeOfWork />,
@@ -127,23 +120,6 @@ const ComplianceReportView: React.FC = () => {
 
   return (
     <Box className={styles.container}>
-      {/* Edit/Save Button */}
-      <div className={styles.editBtn}>
-        <PrimaryButton
-          children={"Save"}
-          className={`${styles.editButton} ${
-            isChanged ? styles.changed : styles.saveButton
-          }`}
-          onClick={pageEdit ? handleSave : togglePageEdit}
-        />
-        <PrimaryButton
-          children={"Publish"}
-          className={`${styles.editButton} ${
-            isChanged ? styles.changed : styles.saveButton
-          }`}
-          onClick={pageEdit ? handleSave : togglePageEdit}
-        />
-      </div>
 
       {/* Part Buttons - Only these remain as buttons */}
       <div className={styles.buttonContainer}>

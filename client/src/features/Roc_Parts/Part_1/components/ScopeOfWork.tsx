@@ -1,52 +1,52 @@
 import React from "react";
 import styles from "../styles/ContactInfo.module.css";
 import { useScopeOfWork } from "../hooks/useScopeOfWork"; // adjust path if needed
+import PrimaryButton from "../../../../common/ui/PrimaryButton";
 
 const ScopeOfWork: React.FC = () => {
-
-  const {
-  formData,
-  handleInputChange,
-  handleSubmit,
-  updateProduct,
-} = useScopeOfWork();
+  const { formData, handleInputChange, handleSubmit, updateProduct, addProduct, removeProduct } =
+    useScopeOfWork();
 
   return (
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.formHead}>
+            <h3 className={styles.subsectionTitle}>
+              3 Description of Scope of Work and Approach Taken
+            </h3>
+            <PrimaryButton children={"Save"} type="submit" />
+          </div>
     <div className={styles.container}>
       <div className={styles.section}>
-        <form onSubmit={handleSubmit} className={styles.form}>
           <h3 className={styles.subsectionTitle}>
-            3 Description of Scope of Work and Approach Taken
-          </h3>
-          <h3 className={styles.subsectionTitle}>
-            3.1 Assessor’s Validation of Defined Scope Accuracy
+            3.1 Assessor's Validation of Defined Scope Accuracy
           </h3>
           <p className={styles.info}>
             Describe how the assessor validated the accuracy of the defined PCI
             DSS scope for the assessment: As noted in Payment Card Industry Data
             Security Standard (PCI DSS) Requirements and Testing Procedures:{" "}
             <br />
-            “The minimum steps for an entity to confirm the accuracy of their
+            "The minimum steps for an entity to confirm the accuracy of their
             PCI DSS scope are specified in PCI DSS Requirement 12.5.2. The
             entity is expected to retain documentation to show how PCI DSS scope
             was determined. The documentation is retained for assessor review
-            and for reference during the entity’s next PCI DSS scope
+            and for reference during the entity's next PCI DSS scope
             confirmation activity. For each PCI DSS assessment, the assessor
             validates that the scope of the assessment is accurately defined and
-            documented.”
+            documented."
           </p>
 
           <div className={styles.fieldGroup}>
             <div className={styles.inputGroup}>
               <label className={styles.label}>
-                Describe how the assessor’s evaluation of scope differs from the
-                assessed entity’s evaluation of scope as documented in
-                Requirement 12.5. If no difference was identified, mark as “Not
-                Applicable.”
+                Describe how the assessor's evaluation of scope differs from the
+                assessed entity's evaluation of scope as documented in
+                Requirement 12.5. If no difference was identified, mark as "Not
+                Applicable."
               </label>
-              <input
+             <input
                 type="text"
                 name="ScopeEvaluationDifference_Description"
+                value={formData.ScopeEvaluationDifference_Description}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -55,15 +55,16 @@ const ScopeOfWork: React.FC = () => {
               <label className={styles.label}>
                 Provide the name of the assessor who attests that: • They have
                 performed an independent evaluation of the scope of the assessed
-                entity’s PCI DSS environment. • If the assessor’s evaluation
-                identified areas of scope not included in the assessed entity’s
+                entity's PCI DSS environment. • If the assessor's evaluation
+                identified areas of scope not included in the assessed entity's
                 documented scope, the assessed entity has updated their scoping
                 documentation. • The scope of the assessment is complete and
-                accurate to the best of the assessor’s knowledge.
+                accurate to the best of the assessor's knowledge.
               </label>
               <input
                 type="text"
                 name="AssessorName_ScopeAttestation"
+                value={formData.AssessorName_ScopeAttestation}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -74,11 +75,12 @@ const ScopeOfWork: React.FC = () => {
                 other areas of scope that were excluded from the assessment
                 including the following: • What was excluded. • Why was it
                 excluded. • If it was included in a separate assessment. If
-                none, mark as “Not Applicable.”
+                none, mark as "Not Applicable."
               </label>
               <input
                 type="text"
                 name="ExcludedScopeAreas_Description"
+                value={formData.ExcludedScopeAreas_Description}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -87,11 +89,12 @@ const ScopeOfWork: React.FC = () => {
               <label className={styles.label}>
                 Identify any factors that resulted in reducing or limiting scope
                 (for example, segmentation of the environment, use of a P2PE
-                solution, etc.) If none, mark as “Not Applicable.”
+                solution, etc.) If none, mark as "Not Applicable."
               </label>
               <input
                 type="text"
                 name="ScopeReductionFactors_Identification"
+                value={formData.ScopeReductionFactors_Identification}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -102,14 +105,15 @@ const ScopeOfWork: React.FC = () => {
                 applicability of PCI DSS requirements for this assessment,
                 including the following: • The type of SAQ applied. • The
                 eligibility criteria for the applicable SAQ. • How the assessor
-                verified that the assessed entity’s environment meets the
-                eligibility criteria. If not used mark as “Not Applicable.”
+                verified that the assessed entity's environment meets the
+                eligibility criteria. If not used mark as "Not Applicable."
                 Note: The only SAQ for service providers is SAQ D for Service
                 Providers. All other SAQs are for merchants only.
               </label>
               <input
                 type="text"
                 name="SAQEligibilityCriteria_Description"
+                value={formData.SAQEligibilityCriteria_Description}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -121,6 +125,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="AssessorsValidation_AddInfo"
+                value={formData.AssessorsValidation_AddInfo}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -132,13 +137,14 @@ const ScopeOfWork: React.FC = () => {
               <label className={styles.label}>
                 Indicate whether the assessed entity has used segmentation to
                 reduce the scope of the assessment. Note: An environment with no
-                segmentation is considered a “flat” network where all systems
+                segmentation is considered a "flat" network where all systems
                 are considered to be in scope.
               </label>
               <div className={styles.checkboxContainer}>
                 <input
                   type="checkbox"
                   name="ScopeReductionSegmentation_Yes"
+                  checked={formData.ScopeReductionSegmentation_Yes}
                   onChange={handleInputChange}
                   className={styles.input}
                 />
@@ -146,6 +152,7 @@ const ScopeOfWork: React.FC = () => {
                 <input
                   type="checkbox"
                   name="ScopeReductionSegmentation_No"
+                  checked={formData.ScopeReductionSegmentation_No}
                   onChange={handleInputChange}
                   className={styles.input}
                 />
@@ -154,19 +161,20 @@ const ScopeOfWork: React.FC = () => {
             </div>
             <div className={styles.inputGroup}>
               <label className={styles.label}>
-                • If “No,” provide the name of the assessor who attests that the
+                • If "No," provide the name of the assessor who attests that the
                 entire network has been included in the scope of the assessment.
               </label>
               <input
                 type="text"
                 name="AssessorNetworkScope"
+                value={formData.AssessorNetworkScope}
                 onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
             <div>
               <label className={styles.fullLabel}>
-                • If “Yes,” complete the following:
+                • If "Yes," complete the following:
               </label>
             </div>
             <div className={styles.inputGroup}>
@@ -177,6 +185,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="ImplemetedSeg_Desc"
+                value={formData.ImplemetedSeg_Desc}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -186,9 +195,10 @@ const ScopeOfWork: React.FC = () => {
                 – Describe the environments that were confirmed to be out of
                 scope as a result of the segmentation methods.
               </label>
-              <input
+               <input
                 type="text"
                 name="OutOfScopeEnv_Seg"
+                value={formData.OutOfScopeEnv_Seg}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -203,6 +213,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="Assessor_SegVerification"
+                value={formData.Assessor_SegVerification}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -213,8 +224,8 @@ const ScopeOfWork: React.FC = () => {
             3.3 PCI SSC Validated Products and Solutions
           </h3>
           <p className={styles.info}>
-            For purposes of this document, “Lists of Validated Products and
-            Solutions” means the lists of validated products, solutions, and/or
+            For purposes of this document, "Lists of Validated Products and
+            Solutions" means the lists of validated products, solutions, and/or
             components, appearing on the PCI SSC website
             (www.pcisecuritystandards.org) (For example: 3DS Software
             Development Kits, Approved PTS Devices, Validated Payment Software,
@@ -231,6 +242,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="checkbox"
                 name="UsesValidatedPCIProducts_Yes"
+                checked={formData.UsesValidatedPCIProducts_Yes}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -238,6 +250,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="checkbox"
                 name="UsesValidatedPCIProducts_No"
+                checked={formData.UsesValidatedPCIProducts_No}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -245,7 +258,7 @@ const ScopeOfWork: React.FC = () => {
             </div>
           </div>
           <label className={styles.fullLabel}>
-            If “Yes,” provide the following information regarding items the
+            If "Yes," provide the following information regarding items the
             organization uses from PCI SSC's Lists of Validated Products and
             Solutions:
           </label>
@@ -267,6 +280,7 @@ const ScopeOfWork: React.FC = () => {
                     PCI SSC listing reference number
                   </th>
                   <th className={styles.headerCell}>Expiry date of listing</th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -337,10 +351,29 @@ const ScopeOfWork: React.FC = () => {
                         className={styles.input}
                       />
                     </td>
+                    <td className={styles.cell}>
+                      <button
+                        type="button"
+                        onClick={() => removeProduct(product.id)}
+                        className={styles.removeButton}
+                        disabled={formData.ValidatedProducts.length === 1}
+                      >
+                        Remove
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <div className={styles.tableActions}>
+              <button
+                type="button"
+                onClick={addProduct}
+                className={styles.addButton}
+              >
+                Add Product
+              </button>
+            </div>
           </div>
 
           <div className={styles.fieldGroup}>
@@ -355,6 +388,7 @@ const ScopeOfWork: React.FC = () => {
               <input
                 type="text"
                 name="AssessorName_SolutionImplementation"
+                value={formData.AssessorName_SolutionImplementation}
                 onChange={handleInputChange}
                 className={styles.input}
               />
@@ -364,22 +398,18 @@ const ScopeOfWork: React.FC = () => {
                 Any additional comments or findings the assessor would like to
                 include, if applicable.
               </label>
-              <input
+             <input
                 type="text"
                 name="AdditionalComments_Findings"
+                value={formData.AdditionalComments_Findings}
                 onChange={handleInputChange}
                 className={styles.input}
               />
             </div>
           </div>
-       <div className={styles.actions}>
-              <button type="submit"  className={styles.submitButton}>
-               Submit
-              </button>
-            </div>
-        </form>
       </div>
     </div>
+        </form>
   );
 };
 

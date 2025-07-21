@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "../Part_1/styles/ContactInfo.module.css";
+import styles from "../../Part_1/styles/ContactInfo.module.css";
 
 const AppendixD: React.FC = () => {
   return (

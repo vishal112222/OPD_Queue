@@ -16,7 +16,6 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
     updateFormData,
     updateOrCreateAssessorResponse,
     handleSubmit,
-    resetForm,
     hasChanges,
     snackbar,
     closeSnackbar,
@@ -35,9 +34,16 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                     <h3>Requirement Description</h3>
                   </div>
                   <div className={styles.subHeader}>
-                    <p>
-                      <strong>{subReq.subReqId}:</strong> {subReq.subReqDesc}
-                    </p>
+                    <div className={styles.formHead}>
+                      <p>
+                        <strong>{subReq.subReqId}:</strong> {subReq.subReqDesc}
+                      </p>
+                      <PrimaryButton
+                        children={"Submit Form Data"}
+                        onClick={handleSubmit}
+                        disabled={!hasChanges}
+                      />
+                    </div>
                   </div>
 
                   {/* PCI DSS Requirement */}
@@ -338,19 +344,15 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
       ))}
 
       {/* Submit and Reset Buttons */}
-      <div className={styles.buttonControls}>
-        <PrimaryButton
-          children={"Submit Form Data"}
-          onClick={handleSubmit}
-          disabled={!hasChanges}
-        />
+      {/* <div className={styles.buttonControls}>
+        
         <PrimaryButton
           children={"Reset Form Data"}
           type="button"
           onClick={resetForm}
           disabled={!hasChanges}
         />
-      </div>
+      </div> */}
 
       {/* Snackbar */}
       {snackbar.open && (

@@ -1,11 +1,10 @@
 /* components/PCIDSSComplianceReport/pciReport.module.css */
 
 .wrapper {
-  width:72vw;
-  max-width: 1200px;
+  width:100%;
   padding: 0;
   font-family: Arial, sans-serif;
-  margin: 1rem;
+  margin-top: 1rem;
   height: 95vh;
   overflow: scroll;
    scrollbar-width: none; /* Firefox */
@@ -36,6 +35,11 @@
   background: #f3f4f6;
   padding: 1rem;
   border-bottom: 1px solid #d1d5db;
+}
+
+.formHead{
+  display: flex;
+  justify-content: space-between;
 }
 
 .subHeader p {

@@ -1,11 +1,11 @@
 import React from 'react'
-import styles from '../Part_1/styles/ContactInfo.module.css'
+import styles from '../../Part_1/styles/ContactInfo.module.css'
 
 const AppendixA3: React.FC = () => {
   return (
     <div className={styles.container}>
-
     <h3>A3	Designated Entities Supplemental Validation (DESV)	</h3>
+    
     <p className={styles.info}>
         This Appendix applies only to entities designated by a payment brand(s) or acquirer as requiring additional validation of existing PCI DSS requirements.<br/>
 Entities that are required to validate to these requirements should refer to the following documents for reporting:<br/>

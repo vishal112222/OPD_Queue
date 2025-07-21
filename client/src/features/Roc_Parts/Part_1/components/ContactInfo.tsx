@@ -1,26 +1,22 @@
 import React from "react";
 import { useContactInfo } from "../hooks/useContactInfo";
 import styles from "../styles/ContactInfo.module.css";
-import { ContactInfoData } from "../hooks/useContactInfo";
+import PrimaryButton from "../../../../common/ui/PrimaryButton";
 
-interface ContactInfoProps {
-  onSubmit?: (data: ContactInfoData) => void;
-}
-
-const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
+const ContactInfo: React.FC = () => {
   const { formData, handleInputChange, handleSubmit, errors } =
-    useContactInfo(onSubmit);
+    useContactInfo();
 
   return (
-    <div className={styles.container}>
-      <form onSubmit={handleSubmit} className={styles.form}>
+    <form onSubmit={handleSubmit} className={styles.form}>
+      <div className={styles.formHead}>
+        <h3 className={styles.subsectionTitle}>
+          1 Contact Information and Summary of Results
+        </h3>
+        <PrimaryButton children={"Save"} type="submit" />
+      </div>
+      <div className={styles.container}>
         <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Part I Assessment Overview</h3>
-
-          <h3 className={styles.subsectionTitle}>
-            1 Contact Information and Summary of Results
-          </h3>
-
           <h4 className={styles.subsectionTitle}>1.1 Contact Information</h4>
 
           <div className={styles.fieldGroup}>
@@ -591,12 +587,14 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               className={styles.input}
             />
           </div>
-          <h4 className={styles.subsectionTitle}>1.7 Overall Assessment Result</h4>
-            <p className={styles.note}>
-              {" "}
-              Indicate below whether a full or partial assessment was completed.
-              Select only one.
-            </p>
+          <h4 className={styles.subsectionTitle}>
+            1.7 Overall Assessment Result
+          </h4>
+          <p className={styles.note}>
+            {" "}
+            Indicate below whether a full or partial assessment was completed.
+            Select only one.
+          </p>
           <div className={styles.inputGroup}>
             <input
               type="checkbox"
@@ -626,7 +624,9 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
           </div>
 
           <div className={styles.fieldGroup}>
-            <h5 className={styles.groupTitle}>Overall Assessment Result (Select only One)</h5>
+            <h5 className={styles.groupTitle}>
+              Overall Assessment Result (Select only One)
+            </h5>
 
             <div className={styles.inputGroup}>
               <input
@@ -636,7 +636,14 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                 onChange={handleInputChange}
                 className={styles.input}
               />
-              <label className={styles.checklabel}><b>Compliant: </b>All sections of the PCI DSS ROC are complete, and all assessed requirements are marked as being either In Place or Not Applicable, resulting in an overall COMPLIANT rating; thereby the assessed entity has demonstrated compliance with all PCI DSS requirements except those noted as Not Tested above.</label>
+              <label className={styles.checklabel}>
+                <b>Compliant: </b>All sections of the PCI DSS ROC are complete,
+                and all assessed requirements are marked as being either In
+                Place or Not Applicable, resulting in an overall COMPLIANT
+                rating; thereby the assessed entity has demonstrated compliance
+                with all PCI DSS requirements except those noted as Not Tested
+                above.
+              </label>
             </div>
             <div className={styles.inputGroup}>
               <input
@@ -646,7 +653,13 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                 onChange={handleInputChange}
                 className={styles.input}
               />
-              <label className={styles.checklabel}><b>Non-Compliant: </b>Not all sections of the PCI DSS ROC are complete, or one or more requirements are marked as Not in Place, resulting in an overall NON-COMPLIANT rating; thereby the assessed entity has not demonstrated compliance with PCI DSS requirements.</label>
+              <label className={styles.checklabel}>
+                <b>Non-Compliant: </b>Not all sections of the PCI DSS ROC are
+                complete, or one or more requirements are marked as Not in
+                Place, resulting in an overall NON-COMPLIANT rating; thereby the
+                assessed entity has not demonstrated compliance with PCI DSS
+                requirements.
+              </label>
             </div>
             <div className={styles.inputGroup}>
               <input
@@ -656,23 +669,40 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                 onChange={handleInputChange}
                 className={styles.input}
               />
-              <label className={styles.checklabel}><b>Compliant but with Legal Exception: </b>One or more assessed requirements in the ROC are marked as Not in Place due to a legal restriction that prevents the requirement from being met and all other assessed requirements are marked as being either In Place or Not Applicable, resulting in an overall COMPLIANT BUT WITH LEGAL EXCEPTION rating, thereby the assessed </label>
+              <label className={styles.checklabel}>
+                <b>Compliant but with Legal Exception: </b>One or more assessed
+                requirements in the ROC are marked as Not in Place due to a
+                legal restriction that prevents the requirement from being met
+                and all other assessed requirements are marked as being either
+                In Place or Not Applicable, resulting in an overall COMPLIANT
+                BUT WITH LEGAL EXCEPTION rating, thereby the assessed{" "}
+              </label>
             </div>
-
           </div>
 
-         {/* Assessment Finding Section */}
-         <h4 className={styles.subsectionTitle}>1.8	Summary of Assessment</h4>
-         <h4 className={styles.subsectionTitle}>1.8.1	Summary of Assessment Findings and Methods</h4>
-         <p className={styles.note}>
-           Indicate all the findings and assessment methods within each PCI DSS principal requirement. Select all that apply. For example, In Place and Not Applicable must both be selected for Requirement 1 if there is at least one sub-requirement marked In Place and one sub-requirement marked Not Applicable. The columns for Compensating Controls and Customized Approach must be selected if there is at least one sub-requirement within the principal requirement that utilizes the respective method. For example, Compensating Control and Customized Approach must both be checked if at least one sub-requirement utilizes Compensating Controls and at least one sub requirement utilizes a Customized Approach. If neither Compensating Controls nor Customized Approach are used, then leave both blank. 
-         </p>
+          {/* Assessment Finding Section */}
+          <h4 className={styles.subsectionTitle}>1.8 Summary of Assessment</h4>
+          <h4 className={styles.subsectionTitle}>
+            1.8.1 Summary of Assessment Findings and Methods
+          </h4>
+          <p className={styles.note}>
+            Indicate all the findings and assessment methods within each PCI DSS
+            principal requirement. Select all that apply. For example, In Place
+            and Not Applicable must both be selected for Requirement 1 if there
+            is at least one sub-requirement marked In Place and one
+            sub-requirement marked Not Applicable. The columns for Compensating
+            Controls and Customized Approach must be selected if there is at
+            least one sub-requirement within the principal requirement that
+            utilizes the respective method. For example, Compensating Control
+            and Customized Approach must both be checked if at least one
+            sub-requirement utilizes Compensating Controls and at least one sub
+            requirement utilizes a Customized Approach. If neither Compensating
+            Controls nor Customized Approach are used, then leave both blank.
+          </p>
           <div className={styles.fieldGroup}>
             <h5 className={styles.groupTitle}>Assessment Finding</h5>
-            <p className={styles.note}>
-              Select all options that apply.
-            </p>
-            
+            <p className={styles.note}>Select all options that apply.</p>
+
             <div className={styles.tableContainer}>
               <table className={styles.assessmentTable}>
                 <thead>
@@ -687,76 +717,98 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {['Requirement 1', 'Requirement 2', 'Requirement 3', 'Requirement 4', 'Requirement 5', 'Requirement 6', 'Requirement 7', 'Requirement 8', 'Requirement 9', 'Requirement 10', 'Requirement 11', 'Requirement 12', 'Appendix 1', 'Appendix 2', 'Appendix 3'].map((req) => (
-                    <tr key={req}>
-                      <td className={styles.tableCell}>{req}:</td>
-                      <td className={styles.tableCell}>
-                        <input
-                          type="checkbox"
-                          name={`${req}_inPlace`}
-                          className={styles.checkbox}
-                          placeholder={`[${req}_InPlace_Yes]`}
-                        />
-                      </td>
-                      <td className={styles.tableCell}>
-                        <input
-                          type="checkbox"
-                          name={`${req}_notApplicable`}
-                          className={styles.checkbox}
-                          placeholder={`[${req}_NA_Yes]`}
-                        />
-                      </td>
-                      <td className={styles.tableCell}>
-                        <input
-                          type="checkbox"
-                          name={`${req}_notTested`}
-                          className={styles.checkbox}
-                          placeholder={`[${req}_NotTested_Yes]`}
-                        />
-                      </td>
-                      <td className={styles.tableCell}>
-                        <input
-                          type="checkbox"
-                          name={`${req}_notInPlace`}
-                          className={styles.checkbox}
-                          placeholder={`[${req}_NotInPlace_Yes]`}
-                        />
-                      </td>
-                      <td className={styles.tableCell}>
-                        <input
-                          type="checkbox"
-                          name={`${req}_compensating`}
-                          className={styles.checkbox}
-                          placeholder={`[${req}_Compensating_Yes]`}
-                        />
-                      </td>
-                      <td className={styles.tableCell}>
-                        <input
-                          type="checkbox"
-                          name={`${req}_customized`}
-                          className={styles.checkbox}
-                          placeholder={`[${req}_Customized_Yes]`}
-                        />
-                      </td>
-                    </tr>
-                  ))}
+                  {[
+                    "Requirement 1",
+                    "Requirement 2",
+                    "Requirement 3",
+                    "Requirement 4",
+                    "Requirement 5",
+                    "Requirement 6",
+                    "Requirement 7",
+                    "Requirement 8",
+                    "Requirement 9",
+                    "Requirement 10",
+                    "Requirement 11",
+                    "Requirement 12",
+                    "Appendix 1",
+                    "Appendix 2",
+                    "Appendix 3",
+                  ].map((req) => {
+                    const findingData =
+                      formData.assessmentFindings?.[req] || {};
+                    return (
+                      <tr key={req}>
+                        <td className={styles.tableCell}>{req}:</td>
+
+                        {/* Radio buttons for finding */}
+                        {[
+                          "InPlace",
+                          "NotApplicable",
+                          "NotTested",
+                          "NotInPlace",
+                        ].map((option) => (
+                          <td key={option} className={styles.tableCell}>
+                            <input
+                              type="radio"
+                              name={`assessmentFindings.${req}.finding`}
+                              value={option}
+                              checked={findingData.finding === option}
+                              onChange={handleInputChange}
+                              className={styles.checkbox}
+                            />
+                          </td>
+                        ))}
+
+                        {/* Checkbox for compensating control */}
+                        <td className={styles.tableCell}>
+                          <input
+                            type="checkbox"
+                            name={`assessmentFindings.${req}.compensatingControl`}
+                            checked={!!findingData.compensatingControl}
+                            onChange={handleInputChange}
+                            className={styles.checkbox}
+                          />
+                        </td>
+
+                        {/* Checkbox for customized approach */}
+                        <td className={styles.tableCell}>
+                          <input
+                            type="checkbox"
+                            name={`assessmentFindings.${req}.customizedApproach`}
+                            checked={!!findingData.customizedApproach}
+                            onChange={handleInputChange}
+                            className={styles.checkbox}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
-            
+
             <p className={styles.note}>
-              In the sections below identify the sub-requirements with the following results and assessment methods. If there are none, enter "Not Applicable."<br/>
-              <strong>Note:</strong> Natural grouping of requirements is allowed (for example, Req. 3, 1.1, 1.1.1, 1.1.2, or 1.2.1 through 1.2.3, etc.) to reduce the number of individual requirements listed.
+              In the sections below identify the sub-requirements with the
+              following results and assessment methods. If there are none, enter
+              "Not Applicable."
+              <br />
+              <strong>Note:</strong> Natural grouping of requirements is allowed
+              (for example, Req. 3, 1.1, 1.1.1, 1.1.2, or 1.2.1 through 1.2.3,
+              etc.) to reduce the number of individual requirements listed.
             </p>
-            
+
             <div className={styles.tableContainer}>
               <table className={styles.assessmentTable}>
                 <thead>
                   <tr>
                     <th className={styles.tableHeader}>Not Applicable</th>
                     <th className={styles.tableHeader}>Not Tested</th>
-                    <th className={styles.tableHeader}>Not in Place Due to a Legal Restriction</th>
-                    <th className={styles.tableHeader}>Not in Place Not Due to a Legal Restriction</th>
+                    <th className={styles.tableHeader}>
+                      Not in Place Due to a Legal Restriction
+                    </th>
+                    <th className={styles.tableHeader}>
+                      Not in Place Not Due to a Legal Restriction
+                    </th>
                     <th className={styles.tableHeader}>Compensating Control</th>
                     <th className={styles.tableHeader}>Customized Approach</th>
                   </tr>
@@ -767,14 +819,8 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                       <input
                         type="text"
                         name="assessmentSubReq.notApplicable"
-                        value={
-                          formData.assessmentSubReq
-                            ? formData.assessmentSubReq
-                                .filter((subReq) => subReq.notApplicable)
-                                .map((subReq) => subReq.requirementId)
-                                .join(', ')
-                            : ''
-                        }
+                        value={formData.assessmentSubReq.notApplicable}
+                        onChange={handleInputChange}
                         className={styles.input}
                       />
                     </td>
@@ -782,75 +828,45 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
                       <input
                         type="text"
                         name="assessmentSubReq.notTested"
-                        value={
-                          formData.assessmentSubReq
-                            ? formData.assessmentSubReq
-                                .filter((subReq) => subReq.notTested)
-                                .map((subReq) => subReq.requirementId)
-                                .join(', ')
-                            : ''
-                        }
+                        value={formData.assessmentSubReq.notTested}
                         className={styles.input}
+                        onChange={handleInputChange}
                       />
                     </td>
                     <td className={styles.tableCell}>
                       <input
                         type="text"
-                        name="assessmentSubReq.legalException"
-                        value={
-                          formData.assessmentSubReq
-                            ? formData.assessmentSubReq
-                                .filter((subReq) => subReq.legalException)
-                                .map((subReq) => subReq.requirementId)
-                                .join(', ')
-                            : ''
-                        }
+                        name="assessmentSubReq.notInPlaceLegal"
+                        value={formData.assessmentSubReq.notInPlaceLegal}
                         className={styles.input}
+                        onChange={handleInputChange}
                       />
                     </td>
                     <td className={styles.tableCell}>
                       <input
                         type="text"
-                        name="assessmentSubReq.legalException"
-                        value={
-                          formData.assessmentSubReq
-                            ? formData.assessmentSubReq
-                                .filter((subReq) => !subReq.legalException)
-                                .map((subReq) => subReq.requirementId)
-                                .join(', ')
-                            : ''
-                        }
+                        name="assessmentSubReq.notInPlaceNotLegal"
+                        value={formData.assessmentSubReq.notInPlaceNotLegal}
                         className={styles.input}
+                        onChange={handleInputChange}
                       />
                     </td>
                     <td className={styles.tableCell}>
                       <input
                         type="text"
                         name="assessmentSubReq.compensatingControl"
-                        value={
-                          formData.assessmentSubReq
-                            ? formData.assessmentSubReq
-                                .filter((subReq) => subReq.compensatingControl)
-                                .map((subReq) => subReq.requirementId)
-                                .join(', ')
-                            : ''
-                        }
+                        value={formData.assessmentSubReq.compensatingControl}
                         className={styles.input}
+                        onChange={handleInputChange}
                       />
                     </td>
                     <td className={styles.tableCell}>
                       <input
                         type="text"
                         name="assessmentSubReq.customizedApproach"
-                        value={
-                          formData.assessmentSubReq
-                            ? formData.assessmentSubReq
-                                .filter((subReq) => subReq.customizedApproach)
-                                .map((subReq) => subReq.requirementId)
-                                .join(', ')
-                            : ''
-                        }
+                        value={formData.assessmentSubReq.customizedApproach}
                         className={styles.input}
+                        onChange={handleInputChange}
                       />
                     </td>
                   </tr>
@@ -858,15 +874,9 @@ const ContactInfo: React.FC<ContactInfoProps> = ({ onSubmit }) => {
               </table>
             </div>
           </div>
-
         </div>
-        <div className={styles.submitContainer}>
-          <button type="submit" className={styles.submitButton}>
-            Save Contact Information
-          </button>
-        </div>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 };
 

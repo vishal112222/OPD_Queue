@@ -1,4 +1,23 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from "react";
+import { createContactInfo, getTypeInfo } from "../../../../api/partOne";
+import useAxios from "../../../../api/useAxios";
+import { RootState, useAppSelector } from "../../../../redux/store";
+
+export interface assessmentFinding {
+  requirementId: string;
+  finding?: "InPlace" | "NotApplicable" | "NotTested" | "NotInPlace";
+  compensatingControl?: boolean;
+  customizedApproach?: boolean;
+}
+
+export interface assessmentSubReq {
+  notApplicable?: string[];
+  notTested?: string[];
+  notInPlaceLegal?: string[];
+  notInPlaceNotLegal?: string[];
+  compensatingControl?: string[];
+  customizedApproach?: string[];
+}
 
 export interface ContactInfoData {
   company: {
@@ -73,15 +92,8 @@ export interface ContactInfoData {
     nonCompliant: boolean;
     legalExceptionCompliant: boolean;
   };
-  assessmentSubReq: Array<{
-    requirementId:string;
-    notApplicable?: boolean;
-    notTested?: boolean;
-    legalException?: boolean;
-    notInPlace?: boolean;
-    compensatingControl?: boolean;
-    customizedApproach?: boolean;
-      }>;
+  assessmentSubReq: assessmentSubReq;
+  assessmentFindings: Record<string, Omit<assessmentFinding, "requirementId">>;
 }
 
 export interface ContactInfoErrors {
@@ -90,112 +102,150 @@ export interface ContactInfoErrors {
 
 const initialData: ContactInfoData = {
   company: {
-    name: '',
-    dba: '',
-    mailingAddress: '',
-    website: ''
+    name: "",
+    dba: "",
+    mailingAddress: "",
+    website: "",
   },
   contact: {
-    name: '',
-    title: '',
-    phone: '',
-    email: ''
+    name: "",
+    title: "",
+    phone: "",
+    email: "",
   },
   internalSecurityAssessor: {
-    name: ''
+    name: "",
   },
   qsaCompany: {
-    name: '',
-    mailingAddress: '',
-    website: ''
+    name: "",
+    mailingAddress: "",
+    website: "",
   },
   leadAssessor: {
-    name: '',
-    phone: '',
-    email: '',
-    certificateId: ''
+    name: "",
+    phone: "",
+    email: "",
+    certificateId: "",
   },
   associateAssessor: {
-    name: '',
-    mentorName: '',
-    certificateId: ''
+    name: "",
+    mentorName: "",
+    certificateId: "",
   },
   qaReviewer: {
-    phone: '',
-    email: '',
-    credentials: ''
+    phone: "",
+    email: "",
+    credentials: "",
   },
   assessmentDates: {
-    reportDate: '',
-    startDate: '',
-    endDate: '',
-    onsiteDays: ''
+    reportDate: "",
+    startDate: "",
+    endDate: "",
+    onsiteDays: "",
   },
   remoteAssessment: {
     performedOnsite: false,
     performedRemotely: false,
     combinationRemoteOnsite: false,
-    justificationIfRemote: ''
+    justificationIfRemote: "",
   },
   qsaServices: {
     consultationProvided: false,
     consultationNotProvided: false,
-    consultationDetails: '',
-    additionalServicesReviewed: '',
-    conflictMitigation: ''
+    consultationDetails: "",
+    additionalServicesReviewed: "",
+    conflictMitigation: "",
   },
   subcontracting: {
     used: false,
     notUsed: false,
-    description: ''
+    description: "",
   },
   history: {
-    consecutiveRocYears: ''
+    consecutiveRocYears: "",
   },
   assessmentScope: {
     fullAssessment: false,
-    partialAssessment: false
+    partialAssessment: false,
   },
   assessmentOutcome: {
     compliant: false,
     nonCompliant: false,
-    legalExceptionCompliant: false
+    legalExceptionCompliant: false,
   },
-  assessmentSubReq: []
+  assessmentSubReq: {
+    notApplicable: [],
+    notTested: [],
+    notInPlaceLegal: [],
+    notInPlaceNotLegal: [],
+    compensatingControl: [],
+    customizedApproach: [],
+  },
+  assessmentFindings: {},
 };
 
-export const useContactInfo = (onSubmit?: (data: ContactInfoData) => void) => {
+export const useContactInfo = () => {
   const [formData, setFormData] = useState<ContactInfoData>(initialData);
   const [errors, setErrors] = useState<ContactInfoErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const selectedProjectId = useAppSelector(
+    (state: RootState) => state.projectView.selectedProject?._id
+  );
+  const axiosInstance = useAxios();
 
   const validateForm = useCallback((): boolean => {
     const newErrors: ContactInfoErrors = {};
 
     if (!formData.company.name.trim()) {
-      newErrors['company.name'] = 'Company name is required';
+      newErrors["company.name"] = "Company name is required";
     }
     if (!formData.contact.email.trim()) {
-      newErrors['contact.email'] = 'Contact email is required';
+      newErrors["contact.email"] = "Contact email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.contact.email)) {
-      newErrors['contact.email'] = 'Please enter a valid email address';
+      newErrors["contact.email"] = "Please enter a valid email address";
     }
-    if (formData.leadAssessor.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.leadAssessor.email)) {
-      newErrors['leadAssessor.email'] = 'Please enter a valid email address';
+    if (
+      formData.leadAssessor.email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.leadAssessor.email)
+    ) {
+      newErrors["leadAssessor.email"] = "Please enter a valid email address";
     }
-    if (formData.qaReviewer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.qaReviewer.email)) {
-      newErrors['qaReviewer.email'] = 'Please enter a valid email address';
+    if (
+      formData.qaReviewer.email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.qaReviewer.email)
+    ) {
+      newErrors["qaReviewer.email"] = "Please enter a valid email address";
     }
     if (formData.company.website && !isValidUrl(formData.company.website)) {
-      newErrors['company.website'] = 'Please enter a valid URL';
+      newErrors["company.website"] = "Please enter a valid URL";
     }
-    if (formData.qsaCompany.website && !isValidUrl(formData.qsaCompany.website)) {
-      newErrors['qsaCompany.website'] = 'Please enter a valid URL';
+    if (
+      formData.qsaCompany.website &&
+      !isValidUrl(formData.qsaCompany.website)
+    ) {
+      newErrors["qsaCompany.website"] = "Please enter a valid URL";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }, [formData]);
+  
+  useEffect(() => {
+    function fetchFormData() {
+      if (selectedProjectId) {
+        getTypeInfo("contactInfo", selectedProjectId, axiosInstance)
+          .then((response) => {
+             if(response.data){
+                setFormData(response.data);
+              }
+          })
+          .catch((error) => {
+            console.error("Error fetching form data:", error);
+          });
+      }
+    }
+    fetchFormData();
+  }, [])
 
   const isValidUrl = (url: string): boolean => {
     try {
@@ -206,45 +256,56 @@ export const useContactInfo = (onSubmit?: (data: ContactInfoData) => void) => {
     }
   };
 
-const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-  const { name, value, type, checked } = e.target;
-  const keys = name.split(".");
-  setFormData(prev => {
-    const updated = { ...prev };
-    let ref: Record<string, unknown> = updated;
-    for (let i = 0; i < keys.length - 1; i++) {
-      ref = ref[keys[i]] as Record<string, unknown>;
-    }
-    ref[keys[keys.length - 1]] = type === "checkbox" ? checked : value;
-    return updated;
-  });
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const { name, value, type, checked } = e.target;
+      const keys = name.split(".");
+      setFormData((prev) => {
+        const updated = { ...prev };
+        let ref: Record<string, unknown> = updated;
+        for (let i = 0; i < keys.length - 1; i++) {
+          if (!ref[keys[i]]) {
+            ref[keys[i]] = {};
+          }
+          ref = ref[keys[i]] as Record<string, unknown>;
+        }
+        ref[keys[keys.length - 1]] = type === "checkbox" ? checked : value;
+        return updated;
+      });
 
-  if (errors[name]) {
-    setErrors(prev => ({
-      ...prev,
-      [name]: undefined
-    }));
-  }
-}, [errors]);
-
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validateForm()) return;
-
-    setIsSubmitting(true);
-    try {
-      if (onSubmit) {
-        await onSubmit(formData);
-      } else {
-        console.log('Form submitted:', formData);
+      if (errors[name]) {
+        setErrors((prev) => ({
+          ...prev,
+          [name]: undefined,
+        }));
       }
-    } catch (error) {
-      console.error('Error submitting form:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [formData, validateForm, onSubmit]);
+    },
+    [errors]
+  );
+
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+
+      if (!validateForm()) return;
+
+      setIsSubmitting(true);
+      try {
+        if (selectedProjectId) {
+          const data = {
+            projectId: selectedProjectId,
+            contactInfoData: formData,
+          };
+          await createContactInfo(data, axiosInstance);
+        }
+      } catch (error) {
+        console.error("Error submitting form:", error);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [formData, validateForm]
+  );
 
   const resetForm = useCallback(() => {
     setFormData(initialData);
@@ -252,8 +313,8 @@ const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) =
   }, []);
 
   const updateField = useCallback((path: string, value: string) => {
-    const keys = path.split('.');
-    setFormData(prev => {
+    const keys = path.split(".");
+    setFormData((prev) => {
       const updated = { ...prev };
       let ref: Record<string, unknown> = updated;
       for (let i = 0; i < keys.length - 1; i++) {
