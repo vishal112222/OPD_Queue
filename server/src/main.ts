@@ -8,8 +8,6 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import compression from "compression";
 
-global.crypto = require("crypto");
-
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const allowedHosts = [
