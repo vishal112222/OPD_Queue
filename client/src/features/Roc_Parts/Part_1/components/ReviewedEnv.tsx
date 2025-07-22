@@ -23,6 +23,7 @@ const ReviewedEnv: React.FC = () => {
     removeRow,
     snackbar,
     handleCloseSnackbar,
+    isDirty
   } = useReviewedEnv();
 
   // Utility to show icon based on MIME type
@@ -111,7 +112,7 @@ const ReviewedEnv: React.FC = () => {
         <h3 className={styles.subsectionTitle}>
           4 Details About Reviewed Environments
         </h3>
-        <PrimaryButton children={"Save"} type="submit" />
+        <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} />
       </div>
       <div className={styles.container}>
         <div className={styles.section}>

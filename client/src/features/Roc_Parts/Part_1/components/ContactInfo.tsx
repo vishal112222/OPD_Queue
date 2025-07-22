@@ -5,7 +5,7 @@ import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { Alert, Snackbar } from "@mui/material";
 
 const ContactInfo: React.FC = () => {
-  const { formData, handleInputChange, handleSubmit, errors, snackbar, handleCloseSnackbar } =
+  const { formData, handleInputChange, handleSubmit, errors, snackbar, handleCloseSnackbar, isDirty } =
     useContactInfo();
 
   return (
@@ -15,7 +15,7 @@ const ContactInfo: React.FC = () => {
         <h3 className={styles.subsectionTitle}>
           1 Contact Information and Summary of Results
         </h3>
-        <PrimaryButton children={"Save"} type="submit" />
+        <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} />
       </div>
       <div className={styles.container}>
         <div className={styles.section}>

@@ -3,6 +3,8 @@ import { RootState, useAppSelector } from "../../../../redux/store";
 import { createBusinessOverview, getTypeInfo } from "../../../../api/partOne";
 import useAxios from "../../../../api/useAxios";
 import { AlertColor } from "@mui/material";
+import { useDispatch } from "react-redux";
+import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
 export interface BusinessOverviewData {
   businessNatureDescription: string;
@@ -35,6 +37,13 @@ const initialData: BusinessOverviewData = {
 export const useBusinessOverview = () => {
   const [formData, setFormData] = useState<BusinessOverviewData>(initialData);
   const [errors, setErrors] = useState<BusinessOverviewErrors>({});
+  const [initialFormData, setInitialFormData] =
+    useState<BusinessOverviewData>(initialData);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const deepEqual = (a: BusinessOverviewData, b: BusinessOverviewData): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+  
   const [isSubmitting, setIsSubmitting] = useState(false);
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
@@ -100,6 +109,7 @@ export const useBusinessOverview = () => {
           .then((response) => {
             if (response.data) {
               setFormData(response.data);
+              setInitialFormData(response.data);
             }
           })
           .catch((error) => {
@@ -109,6 +119,19 @@ export const useBusinessOverview = () => {
     }
     fetchFormData();
   }, []);
+
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+  const dirty = !deepEqual(formData, initialFormData);
+  setIsDirty(dirty);
+
+  if (dirty) {
+    dispatch(markAsDirty());
+  } else {
+    dispatch(markAsClean());
+  }
+}, [formData, initialFormData, dispatch]);
 
   const validateForm = useCallback(() => {
     const newErrors: BusinessOverviewErrors = {};
@@ -134,6 +157,7 @@ export const useBusinessOverview = () => {
             businessOverviewData: formData,
           };
           await createBusinessOverview(data, axiosInstance);
+          setInitialFormData(formData);
           setSnackbar({
             open: true,
             message: "Data saved successfully!",
@@ -172,6 +196,7 @@ export const useBusinessOverview = () => {
     resetForm,
     validateForm,
     snackbar,
-    handleCloseSnackbar
+    handleCloseSnackbar,
+    isDirty 
   };
 };

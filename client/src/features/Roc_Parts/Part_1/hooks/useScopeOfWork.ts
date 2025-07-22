@@ -3,6 +3,8 @@ import { RootState, useAppSelector } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 import { createScopeOfWork, getTypeInfo } from "../../../../api/partOne";
 import { AlertColor } from "@mui/material";
+import { useDispatch } from "react-redux";
+import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
 export interface ScopeOfWorkProduct {
   id: string;
@@ -68,6 +70,12 @@ export const useScopeOfWork = () => {
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
+  const [initialFormData, setInitialFormData] =
+    useState<ScopeOfWorkData>(initialData);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const deepEqual = (a: ScopeOfWorkData, b: ScopeOfWorkData): boolean =>
+    JSON.stringify(a) === JSON.stringify(b);
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
     message: string;
@@ -132,6 +140,7 @@ export const useScopeOfWork = () => {
             console.log(response.data);
             if (response.data) {
               setFormData(response.data);
+              setInitialFormData(response.data);
             }
           })
           .catch((error) => {
@@ -151,6 +160,19 @@ export const useScopeOfWork = () => {
     }));
   }, []);
 
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const dirty = !deepEqual(formData, initialFormData);
+    setIsDirty(dirty);
+
+    if (dirty) {
+      dispatch(markAsDirty());
+    } else {
+      dispatch(markAsClean());
+    }
+  }, [formData, initialFormData, dispatch]);
+
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -162,6 +184,7 @@ export const useScopeOfWork = () => {
             scopeOfWorkData: formData,
           };
           await createScopeOfWork(data, axiosInstance);
+          setInitialFormData(formData);
           setSnackbar({
             open: true,
             message: "Data saved successfully!",
@@ -195,6 +218,7 @@ export const useScopeOfWork = () => {
     addProduct,
     removeProduct,
     snackbar,
-    handleCloseSnackbar
+    handleCloseSnackbar,
+    isDirty,
   };
 };
