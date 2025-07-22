@@ -10,7 +10,11 @@ import { Connection } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { AppendixDAO } from "../dao/appendix.dao";
-import { AppendixAControlDto, AppendixADTO, AppendixAResponseDto } from "../dtos/appendix-a.dto";
+import {
+  AppendixAControlDto,
+  AppendixADTO,
+  AppendixAResponseDto,
+} from "../dtos/appendix-a.dto";
 import { AppendixCDTO, AppendixCResponseDto } from "../dtos/appendix-c.dto";
 import { AppendixEDTO, AppendixEResponseDto } from "../dtos/appendix-e.dto";
 import { Appendix } from "../model/appendix.model";
@@ -57,119 +61,137 @@ export class AppendixService extends BaseService {
   }
 
   @Transactional()
-  async createAppendixC(
+  async upsertAppendixC(
     appendixData: AppendixCDTO
   ): Promise<{ message: string; appendix: AppendixCResponseDto }> {
     try {
-      // Check if appendix already exists for this project
       const existingAppendix = await this.appendixDAO.findByProjectIdAndType(
         appendixData.projectId,
         "appendix-c"
       );
 
       if (existingAppendix) {
-        throw new BadRequestException(
-          "Appendix C already exists for this project"
+        // Update if exists
+        const updated = await this.appendixDAO.update(
+          existingAppendix.id,
+          appendixData
         );
+        return {
+          message: "Appendix C updated successfully",
+          appendix: updated as AppendixCResponseDto,
+        };
+      } else {
+        // Create if not exists
+        const created = await this.appendixDAO.create(appendixData);
+        return {
+          message: "Appendix C created successfully",
+          appendix: created as AppendixCResponseDto,
+        };
       }
-
-      const response = await this.appendixDAO.create(appendixData);
-
-      return {
-        message: "Appendix C created successfully",
-        appendix: response as AppendixCResponseDto,
-      };
     } catch (error) {
       throw new BadRequestException(
-        `Failed to create Appendix C: ${error.message}`
+        `Failed to upsert Appendix C: ${error.message}`
       );
     }
   }
 
   @Transactional()
-  async createAppendixE(
+  async upsertAppendixE(
     appendixData: AppendixEDTO
   ): Promise<{ message: string; appendix: AppendixEResponseDto }> {
     try {
-      // Check if appendix already exists for this project
       const existingAppendix = await this.appendixDAO.findByProjectIdAndType(
         appendixData.projectId,
         "appendix-e"
       );
 
       if (existingAppendix) {
-        throw new BadRequestException(
-          "Appendix E already exists for this project"
+        if (existingAppendix.appendixType !== "appendix-e") {
+          throw new BadRequestException(
+            "Invalid appendix type for update operation"
+          );
+        }
+
+        const response = await this.appendixDAO.update(
+          existingAppendix.id,
+          appendixData
         );
+
+        return {
+          message: "Appendix E updated successfully",
+          appendix: response as AppendixEResponseDto,
+        };
       }
 
-      const response = await this.appendixDAO.create(appendixData);
+      // Create if not exists
+      const created = await this.appendixDAO.create(appendixData);
 
       return {
         message: "Appendix E created successfully",
-        appendix: response as AppendixEResponseDto,
+        appendix: created as AppendixEResponseDto,
       };
     } catch (error) {
       throw new BadRequestException(
-        `Failed to create Appendix E: ${error.message}`
+        `Failed to upsert Appendix E: ${error.message}`
       );
     }
   }
 
   // UPDATE OPERATIONS (Full replacement)
+
   @Transactional()
-  async updateAppendixA(
-    id: string,
+  async upsertAppendixA(
     appendixData: AppendixADTO
   ): Promise<{ message: string; appendix: AppendixAResponseDto }> {
     try {
-      const existingAppendix = await this.appendixDAO.findById(id) as AppendixADTO;
+      // Check if the appendix already exists
+      const existingAppendix = await this.appendixDAO.findByProjectIdAndType(
+        appendixData.projectId,
+        "appendix-a"
+      );
 
       if (!existingAppendix) {
-        throw new NotFoundException("Appendix A not found");
+        // Create new if it doesn't exist
+        const response = await this.appendixDAO.create(appendixData);
+        return {
+          message: "Appendix A created successfully",
+          appendix: response as AppendixAResponseDto,
+        };
+      } else {
+        // Update existing if found
+        const existingControls =
+          (existingAppendix.controls as AppendixAControlDto[]) || [];
+        const newControls = appendixData.controls || [];
+
+        // Merge controls (preserve existing, update if matched by title, or add new)
+        const mergedControls = existingControls.map((control) => {
+          const newControl = newControls.find((c) => c.title === control.title);
+          return newControl ? { ...control, ...newControl } : control;
+        });
+
+        const updatedControls = [
+          ...mergedControls,
+          ...newControls.filter(
+            (newControl) =>
+              !existingControls.find(
+                (control) => control.title === newControl.title
+              )
+          ),
+        ];
+
+        const response = await this.appendixDAO.update(existingAppendix.id, {
+          ...appendixData,
+          controls: updatedControls,
+        });
+
+        return {
+          message: "Appendix A updated successfully",
+          appendix: response as AppendixAResponseDto,
+        };
       }
-      if (existingAppendix.appendixType !== "appendix-a") {
-        throw new BadRequestException(
-          "Invalid appendix type for update operation"
-        );
-      }
-
-      const existingControls = existingAppendix.controls as AppendixAControlDto[] || [];
-      const newControls = appendixData.controls || [];
-
-      const mergedControls = existingControls.map((control) => {
-        const newControl = newControls.find(
-          (newControl) => newControl.title === control.title
-        );
-        return newControl ? { ...control, ...newControl } : control;
-      });
-
-      const updatedControls = [
-        ...mergedControls,
-        ...newControls.filter(
-          (newControl) =>
-            !existingControls.find((control) => control.title === newControl.title)
-        ),
-      ];
-
-      const response = await this.appendixDAO.update(id, {
-        ...appendixData,
-        controls: updatedControls,
-      });
-
-      return {
-        message: "Appendix A updated successfully",
-        appendix: response as AppendixAResponseDto,
-      };
     } catch (error) {
-      if (
-        error instanceof NotFoundException ||
-        error instanceof BadRequestException
-      ) {
-        throw error;
-      }
       throw new BadRequestException(
-        `Failed to update Appendix A: ${error.message}`
+        `Failed to upsert Appendix A: ${error.message}`
       );
     }
   }
@@ -531,15 +553,61 @@ export class AppendixService extends BaseService {
         projectId,
         appendixType
       );
-      return appendix
-        ? (this.appendixDAO["modelToDTO"](appendix) as
-            | AppendixAResponseDto
-            | AppendixCResponseDto
-            | AppendixEResponseDto)
-        : null;
+      if (!appendix) {
+      return null;
+    }
+
+    // Convert to DTO first
+    const appendixDTO = this.appendixDAO["modelToDTO"](appendix) as
+      | AppendixAResponseDto
+      | AppendixCResponseDto
+      | AppendixEResponseDto;
+
+    // Then destructure to remove appendixType
+    const { appendixType: _, ...dataWithoutType } = appendixDTO;
+    return dataWithoutType;
+
     } catch (error) {
       throw new BadRequestException(
         `Failed to get appendix by type: ${error.message}`
+      );
+    }
+  }
+
+  async getControlByTitle(
+    projectId: string,
+    appendixType: string,
+    controlTitle: string
+  ): Promise<AppendixAControlDto | null> {
+    try {
+      const appendix = await this.appendixDAO.findByProjectIdAndType(
+        projectId,
+        appendixType
+      );
+
+      if (!appendix) {
+        throw new NotFoundException(
+          "Appendix not found for the given project and type."
+        );
+      }
+
+      const control = appendix.controls.find(
+        (ctrl) => ctrl.title === controlTitle
+      );
+
+      if (!control) {
+        throw new NotFoundException(
+          "Control with the specified title not found."
+        );
+      }
+
+      return control as AppendixAControlDto;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException(
+        `Failed to fetch control: ${error.message}`
       );
     }
   }

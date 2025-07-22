@@ -1,6 +1,6 @@
 
 import { Type } from "class-transformer";
-import { IsArray, IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsString, ValidateNested } from "class-validator";
+import { IsArray, IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, ValidateNested } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { AssessmentFindingEnum, AppendixResponseDto } from "./common.dto";
 
@@ -10,8 +10,8 @@ export class AssessorResponseDto {
   id: number;
 
   @IsString()
-  @IsNotEmpty()
-  comment: string;
+  @IsOptional()
+  comment?: string;
 
   @IsString()
   @IsNotEmpty()
@@ -63,7 +63,6 @@ export class AppendixADTO extends BaseDTO {
 }
 
 export class AppendixAResponseDto extends AppendixResponseDto {
-  appendixType: string;
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => AppendixAControlDto)

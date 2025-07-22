@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
+import { RootState, useAppSelector } from "../../../../redux/store";
 import {
   setSelectedReq,
   setSelectedSubReq,
@@ -18,6 +18,8 @@ import {
   MergedControl,
 } from "../../../Roc_Parts/Part_2/types";
 import { answersData } from "../../../Roc_Parts/Part_2/answersData";
+import { getAppendixAControl } from "../../../../api/partOne";
+import useAxios from "../../../../api/useAxios";
 
 // Move these utility functions to the hook
 const fetchAnswersFromDB = async (
@@ -65,6 +67,29 @@ export const useComplianceReportView = () => {
   // State for managing expanded requirements - MOVED FROM COMPONENT
   const [expandedReqs, setExpandedReqs] = useState<number[]>([]);
   const [expandedSubReqs, setExpandedSubReqs] = useState<number[]>([]);
+  const axios = useAxios();
+  const selectedProjectId = useAppSelector(
+    (state: RootState) => state.projectView.selectedProject?._id
+  );
+
+  const getAppendixControlData = async (
+    selectedControl: ControlStructure
+  ): Promise<ControlAnswer | null> => {
+    try {
+      if (selectedProjectId && selectedControl?.title) {
+        const response = await getAppendixAControl(
+          selectedProjectId,
+          selectedControl.title,
+          axios
+        );
+        console.log("Fetched appendix control ✨", response);
+        return response.data || null;
+      }
+    } catch (error) {
+      console.error("Error fetching appendix control data:", error);
+    }
+    return null;
+  };
 
   // Initialize the first part and requirement
   useEffect(() => {
@@ -127,10 +152,16 @@ export const useComplianceReportView = () => {
         return;
       }
 
-      const answer = await fetchAnswersFromDB(selectedControl.title);
-      const merged = mergeControlData(structure, answer);
-      console.log("This is the merged control:", merged);
-      setMergedControl(merged);
+      if (selectedControl.title.startsWith("A")) {
+        const answer = await getAppendixControlData(selectedControl);
+        const merged = mergeControlData(structure, answer);
+        setMergedControl(merged);
+        return;
+      } else {
+        const answer = await fetchAnswersFromDB(selectedControl.title);
+        const merged = mergeControlData(structure, answer);
+        setMergedControl(merged);
+      }
     };
 
     getMergedControl();
@@ -216,6 +247,10 @@ export const useComplianceReportView = () => {
       // Clear sub-req and control selections since this requirement doesn't have them
       dispatch(setSelectedSubReq(null));
       dispatch(setSelectedControl(null));
+      setExpandedSubReqs([]);
+      setExpandedReqs(
+        (prev) => (prev.includes(req.id) ? prev : [req.id]) // only keep current req expanded
+      );
       return;
     }
 

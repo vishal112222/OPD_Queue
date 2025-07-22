@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import { RootState, useAppSelector } from "../../../../redux/store";
 import { createBusinessOverview, getTypeInfo } from "../../../../api/partOne";
 import useAxios from "../../../../api/useAxios";
+import { AlertColor } from "@mui/material";
 
 export interface BusinessOverviewData {
   businessNatureDescription: string;
@@ -38,6 +39,15 @@ export const useBusinessOverview = () => {
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: AlertColor;
+  }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
 
   const axiosInstance = useAxios();
   const handleInputChange = useCallback(
@@ -124,8 +134,18 @@ export const useBusinessOverview = () => {
             businessOverviewData: formData,
           };
           await createBusinessOverview(data, axiosInstance);
+          setSnackbar({
+            open: true,
+            message: "Data saved successfully!",
+            severity: "success",
+          });
         }
       } catch (error) {
+        setSnackbar({
+          open: true,
+          message: "Failed to save ContactInfo",
+          severity: "error",
+        });
         console.error("Submission Error:", error);
       } finally {
         setIsSubmitting(false);
@@ -138,6 +158,9 @@ export const useBusinessOverview = () => {
     setFormData(initialData);
     setErrors({});
   }, []);
+  const handleCloseSnackbar = () => {
+    setSnackbar((prev) => ({ ...prev, open: false }));
+  };
 
   return {
     formData,
@@ -148,5 +171,7 @@ export const useBusinessOverview = () => {
     handleSubmit,
     resetForm,
     validateForm,
+    snackbar,
+    handleCloseSnackbar
   };
 };

@@ -1,7 +1,8 @@
-import { useState, useCallback, useEffect } from 'react';
-import { RootState, useAppSelector } from '../../../../redux/store';
-import useAxios from '../../../../api/useAxios';
-import { createReviewedEnv, getTypeInfo } from '../../../../api/partOne';
+import { useState, useCallback, useEffect } from "react";
+import { RootState, useAppSelector } from "../../../../redux/store";
+import useAxios from "../../../../api/useAxios";
+import { createReviewedEnv, getTypeInfo } from "../../../../api/partOne";
+import { AlertColor } from "@mui/material";
 
 // === Interfaces ===
 export interface AccountDataFlow {
@@ -74,7 +75,7 @@ const initialData: ReviewedEnvData = {
   networkDiagrams: [],
   dataFlowDiagrams: [],
 
-  accountFlows: [{ flow: '', description: '' }],
+  accountFlows: [{ flow: "", description: "" }],
   accountFlowOptions: {
     authorization: false,
     capture: false,
@@ -84,124 +85,158 @@ const initialData: ReviewedEnvData = {
     other: false,
   },
 
-  dataStorage: [{
-    dataStore: '',
-    fileTableField: '',
-    storedElements: '',
-    securityMethod: '',
-    loggingDescription: ''
-  }],
+  dataStorage: [
+    {
+      dataStore: "",
+      fileTableField: "",
+      storedElements: "",
+      securityMethod: "",
+      loggingDescription: "",
+    },
+  ],
   sadStoredPostAuth: false,
   sadStoredAsIssuer: false,
 
-  serviceProviders: [{
-    companyName: '',
-    accountDataImpact: '',
-    purpose: '',
-    assessedYes: false,
-    assessedNo: false,
-    aocDate: '',
-    aocVersion: '',
-    includedInAssessmentYes: false,
-    includedInAssessmentNo: false,
-  }],
+  serviceProviders: [
+    {
+      companyName: "",
+      accountDataImpact: "",
+      purpose: "",
+      assessedYes: false,
+      assessedNo: false,
+      aocDate: "",
+      aocVersion: "",
+      includedInAssessmentYes: false,
+      includedInAssessmentNo: false,
+    },
+  ],
 
-  inScopeNetworks: [{ name: '', type: '', purpose: '' }],
-  connectedNonCDENetworks: [{ name: '', type: '', purpose: '' }],
+  inScopeNetworks: [{ name: "", type: "", purpose: "" }],
+  connectedNonCDENetworks: [{ name: "", type: "", purpose: "" }],
 
-  facilities: [{ type: '', count: '', location: '' }],
+  facilities: [{ type: "", count: "", location: "" }],
 
-  systemComponents: [{ type: '', count: '', vendor: '', product: '', role: '' }],
+  systemComponents: [
+    { type: "", count: "", vendor: "", product: "", role: "" },
+  ],
 };
 
 export const useReviewedEnv = () => {
   const [formData, setFormData] = useState<ReviewedEnvData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dragOver, setDragOver] = useState({ network: false, dataflow: false });
-   const selectedProjectId = useAppSelector(
-        (state: RootState) => state.projectView.selectedProject?._id
-      );
-      const axiosInstance = useAxios();
+  const selectedProjectId = useAppSelector(
+    (state: RootState) => state.projectView.selectedProject?._id
+  );
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: AlertColor;
+  }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+  const axiosInstance = useAxios();
 
-  const handleFileUpload = useCallback((files: FileList | null, type: 'network' | 'dataflow') => {
-    if (!files) return;
-    const allowed = [
-      'image/jpeg', 'image/png', 'image/gif', 'image/svg+xml',
-      'application/pdf', 'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'
-    ];
-    const newFiles = Array.from(files).filter(file => allowed.includes(file.type));
-    setFormData(prev => ({
-      ...prev,
-      [type === 'network' ? 'networkDiagrams' : 'dataFlowDiagrams']: [
-        ...prev[type === 'network' ? 'networkDiagrams' : 'dataFlowDiagrams'],
-        ...newFiles
-      ]
-    }));
-  }, []);
+  const handleFileUpload = useCallback(
+    (files: FileList | null, type: "network" | "dataflow") => {
+      if (!files) return;
+      const allowed = [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/svg+xml",
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "text/plain",
+      ];
+      const newFiles = Array.from(files).filter((file) =>
+        allowed.includes(file.type)
+      );
+      setFormData((prev) => ({
+        ...prev,
+        [type === "network" ? "networkDiagrams" : "dataFlowDiagrams"]: [
+          ...prev[type === "network" ? "networkDiagrams" : "dataFlowDiagrams"],
+          ...newFiles,
+        ],
+      }));
+    },
+    []
+  );
 
   useEffect(() => {
-      function fetchFormData() {
-        if (selectedProjectId) {
-          getTypeInfo("reviewedEnv", selectedProjectId, axiosInstance)
-            .then((response) => {
-              console.log(response.data);
-              if (response.data) {
-                setFormData(response.data);
-              }
-            })
-            .catch((error) => {
-              console.error("Error fetching form data:", error);
-            });
+    function fetchFormData() {
+      if (selectedProjectId) {
+        getTypeInfo("reviewedEnv", selectedProjectId, axiosInstance)
+          .then((response) => {
+            console.log(response.data);
+            if (response.data) {
+              setFormData(response.data);
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching form data:", error);
+          });
+      }
+    }
+    fetchFormData();
+  }, []);
+
+  const removeFile = useCallback(
+    (index: number, type: "network" | "dataflow") => {
+      setFormData((prev) => ({
+        ...prev,
+        [type === "network" ? "networkDiagrams" : "dataFlowDiagrams"]: prev[
+          type === "network" ? "networkDiagrams" : "dataFlowDiagrams"
+        ].filter((_, i) => i !== index),
+      }));
+    },
+    []
+  );
+
+  const handleCheckboxChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const { name, checked } = e.target;
+      setFormData((prev) => {
+        if (name in prev.accountFlowOptions) {
+          return {
+            ...prev,
+            accountFlowOptions: {
+              ...prev.accountFlowOptions,
+              [name]: checked,
+            },
+          };
+        } else {
+          return {
+            ...prev,
+            [name as keyof ReviewedEnvData]: checked,
+          };
         }
-      }
-      fetchFormData();
-    }, []);
+      });
+    },
+    []
+  );
 
-  const removeFile = useCallback((index: number, type: 'network' | 'dataflow') => {
-    setFormData(prev => ({
-      ...prev,
-      [type === 'network' ? 'networkDiagrams' : 'dataFlowDiagrams']: prev[
-        type === 'network' ? 'networkDiagrams' : 'dataFlowDiagrams'
-      ].filter((_, i) => i !== index)
-    }));
-  }, []);
-
-  const handleCheckboxChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, checked } = e.target;
-    setFormData(prev => {
-      if (name in prev.accountFlowOptions) {
-        return {
-          ...prev,
-          accountFlowOptions: {
-            ...prev.accountFlowOptions,
-            [name]: checked,
-          },
-        };
-      } else {
-        return {
-          ...prev,
-          [name as keyof ReviewedEnvData]: checked,
-        };
-      }
-    });
-  }, []);
-
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name as keyof ReviewedEnvData]: value,
-    }));
-  }, []);
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const { name, value } = e.target;
+      setFormData((prev) => ({
+        ...prev,
+        [name as keyof ReviewedEnvData]: value,
+      }));
+    },
+    []
+  );
 
   type ReviewedEnvArray =
-    AccountDataFlow[] |
-    DataStorage[] |
-    ServiceProvider[] |
-    InScopeNetwork[] |
-    Facility[] |
-    SystemComponent[];
+    | AccountDataFlow[]
+    | DataStorage[]
+    | ServiceProvider[]
+    | InScopeNetwork[]
+    | Facility[]
+    | SystemComponent[];
 
   const updateTableRow = useCallback(
     <T extends ReviewedEnvArray>(
@@ -210,7 +245,7 @@ export const useReviewedEnv = () => {
       field: string,
       value: string | boolean | number
     ) => {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         [key]: (prev[key] as T).map((row, i) =>
           i === index ? { ...row, [field]: value } : row
@@ -220,54 +255,85 @@ export const useReviewedEnv = () => {
     []
   );
 
-  const handleDragOver = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
-    e.preventDefault();
-    setDragOver(prev => ({ ...prev, [type]: true }));
-  }, []);
+  const handleDragOver = useCallback(
+    (e: React.DragEvent, type: "network" | "dataflow") => {
+      e.preventDefault();
+      setDragOver((prev) => ({ ...prev, [type]: true }));
+    },
+    []
+  );
 
-  const handleDragLeave = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
-    e.preventDefault();
-    setDragOver(prev => ({ ...prev, [type]: false }));
-  }, []);
+  const handleDragLeave = useCallback(
+    (e: React.DragEvent, type: "network" | "dataflow") => {
+      e.preventDefault();
+      setDragOver((prev) => ({ ...prev, [type]: false }));
+    },
+    []
+  );
 
-  const handleDrop = useCallback((e: React.DragEvent, type: 'network' | 'dataflow') => {
-    e.preventDefault();
-    setDragOver(prev => ({ ...prev, [type]: false }));
-    handleFileUpload(e.dataTransfer.files, type);
-  }, [handleFileUpload]);
+  const handleDrop = useCallback(
+    (e: React.DragEvent, type: "network" | "dataflow") => {
+      e.preventDefault();
+      setDragOver((prev) => ({ ...prev, [type]: false }));
+      handleFileUpload(e.dataTransfer.files, type);
+    },
+    [handleFileUpload]
+  );
 
-  const addRow = useCallback(<T extends ReviewedEnvArray>(key: keyof ReviewedEnvData, row: T[number]) => {
-    setFormData(prev => ({
-      ...prev,
-      [key]: [...(prev[key] as T), row],
-    }));
-  }, []);
+  const addRow = useCallback(
+    <T extends ReviewedEnvArray>(
+      key: keyof ReviewedEnvData,
+      row: T[number]
+    ) => {
+      setFormData((prev) => ({
+        ...prev,
+        [key]: [...(prev[key] as T), row],
+      }));
+    },
+    []
+  );
 
   // Add removeRow function
-  const removeRow = useCallback(<T extends ReviewedEnvArray>(key: keyof ReviewedEnvData, index: number) => {
-    setFormData(prev => ({
-      ...prev,
-      [key]: (prev[key] as T).filter((_, i) => i !== index),
-    }));
-  }, []);
+  const removeRow = useCallback(
+    <T extends ReviewedEnvArray>(key: keyof ReviewedEnvData, index: number) => {
+      setFormData((prev) => ({
+        ...prev,
+        [key]: (prev[key] as T).filter((_, i) => i !== index),
+      }));
+    },
+    []
+  );
 
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-     if (selectedProjectId) {
-                     const data = {
-                       projectId: selectedProjectId,
-                       reviewedEnvData: formData,
-                     };
-                     await createReviewedEnv(data, axiosInstance);
-                   }
-    } catch (err) {
-      console.error('Submission failed:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [formData]);
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      setIsSubmitting(true);
+      try {
+        if (selectedProjectId) {
+          const data = {
+            projectId: selectedProjectId,
+            reviewedEnvData: formData,
+          };
+          await createReviewedEnv(data, axiosInstance);
+          setSnackbar({
+            open: true,
+            message: "Data saved successfully!",
+            severity: "success",
+          });
+        }
+      } catch (err) {
+        setSnackbar({
+          open: true,
+          message: "Failed to save ContactInfo",
+          severity: "error",
+        });
+        console.error("Submission failed:", err);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [formData]
+  );
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return "0 Bytes";
@@ -275,6 +341,10 @@ export const useReviewedEnv = () => {
     const sizes = ["Bytes", "KB", "MB", "GB"];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  };
+
+  const handleCloseSnackbar = () => {
+    setSnackbar((prev) => ({ ...prev, open: false }));
   };
 
   return {
@@ -294,6 +364,8 @@ export const useReviewedEnv = () => {
     handleDragLeave,
     handleDrop,
     setFormData,
-    formatFileSize
+    formatFileSize,
+    handleCloseSnackbar,
+    snackbar
   };
 };

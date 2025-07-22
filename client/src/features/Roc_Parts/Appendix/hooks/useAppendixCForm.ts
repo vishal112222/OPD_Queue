@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { RootState, useAppSelector } from '../../../../redux/store';
+import useAxios from '../../../../api/useAxios';
+import { createAppendixC, getAppendix } from '../../../../api/partOne';
 
-// Define the form data structure
-interface AppendixCFormData {
+export interface AppendixCFormData {
   requirementNumber: string;
   requirementDefinition: string;
   constraints: string;
@@ -13,7 +15,6 @@ interface AppendixCFormData {
   maintenanceProcess: string;
 }
 
-// Initial form state
 const initialFormData: AppendixCFormData = {
   requirementNumber: '',
   requirementDefinition: '',
@@ -27,10 +28,15 @@ const initialFormData: AppendixCFormData = {
 };
 
 export const useAppendixCForm = () => {
-  const [formData, setFormData] = useState<AppendixCFormData>(initialFormData);
+  const [formData, setFormData] = useState(initialFormData);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({ open: false, message: '', severity: 'success' });
 
-  // Handle input changes
+  const selectedProjectId = useAppSelector(
+    (state: RootState) => state.projectView.selectedProject?._id
+  );
+  const axiosInstance = useAxios();
+
   const handleInputChange = (field: keyof AppendixCFormData, value: string) => {
     setFormData(prev => ({
       ...prev,
@@ -38,38 +44,53 @@ export const useAppendixCForm = () => {
     }));
   };
 
-  // Handle form submission
+  function fetchFormData() {
+    if (selectedProjectId) {
+      getAppendix(selectedProjectId, "appendix-c", axiosInstance)
+        .then((response) => {
+          if (response.data) {
+            setFormData(response.data);
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching form data:", error);
+        });
+    }
+  }
+
+  useEffect(() => {
+    fetchFormData();
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     try {
-      // For now, just console.log the data
-      console.log('Appendix C Form Data:', formData);
-      
-      // Here you would typically send the data to your API
-      // await submitAppendixCData(formData);
-      
-      // Form data is kept after successful submission
-      // setFormData(initialFormData); // Removed to keep form data
-      
+      if (selectedProjectId) {
+        await createAppendixC(formData, selectedProjectId, axiosInstance);
+        setSnackbar({ open: true, message: "Appendix C saved successfully!", severity: 'success' });
+      }
     } catch (error) {
       console.error('Error submitting form:', error);
+      setSnackbar({ open: true, message: "Error saving Appendix C.", severity: 'error' });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Reset form to initial state
   const resetForm = () => {
     setFormData(initialFormData);
   };
 
-  // Check if form is valid (basic validation)
   const isFormValid = () => {
     return formData.requirementNumber.trim() !== '' &&
            formData.constraints.trim() !== '' &&
            formData.compensatingControlsDefinition.trim() !== '';
+  };
+
+  const handleClose = () => {
+    setSnackbar((prev) => ({ ...prev, open: false }));
   };
 
   return {
@@ -79,5 +100,7 @@ export const useAppendixCForm = () => {
     handleSubmit,
     resetForm,
     isFormValid,
+    snackbar,
+    handleClose
   };
 };

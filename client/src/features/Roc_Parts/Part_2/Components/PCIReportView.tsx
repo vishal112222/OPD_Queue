@@ -4,6 +4,7 @@ import { MergedControl, MergedPCIDSSData } from "../types";
 import { usePCIFormData } from "../hooks/usePCIFormData";
 import styles from "../styles/pciReport.module.css";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import { Alert, Snackbar } from "@mui/material";
 
 interface Props {
   data: MergedPCIDSSData;
@@ -16,7 +17,6 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
     updateFormData,
     updateOrCreateAssessorResponse,
     handleSubmit,
-    hasChanges,
     snackbar,
     closeSnackbar,
   } = usePCIFormData(data);
@@ -27,281 +27,260 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
         <div key={requirement.reqId}>
           {requirement.subReq.map((subReq) => (
             <div key={subReq.subReqId}>
-              {subReq.controls.map((control) => (
-                <div key={control.id} className={styles.card}>
-                  {/* Requirement Header */}
-                  <div className={styles.header}>
-                    <h3>Requirement Description</h3>
-                  </div>
-                  <div className={styles.subHeader}>
+              {subReq.controls.map((control) => {
+                const isEditable = control.title?.toUpperCase().startsWith("A");
+
+                return (
+                  <div key={control.id}>
+                    <div className={styles.header}>
+                      <h3>Requirement Description</h3>
+                    </div>
                     <div className={styles.formHead}>
-                      <p>
+                      <h3 className={styles.subsectionTitle}>
                         <strong>{subReq.subReqId}:</strong> {subReq.subReqDesc}
-                      </p>
-                      <PrimaryButton
-                        children={"Submit Form Data"}
-                        onClick={handleSubmit}
-                        disabled={!hasChanges}
-                      />
+                      </h3>
+                      {isEditable && (
+                        <PrimaryButton
+                          children={"Save"}
+                          onClick={handleSubmit}
+                        />
+                      )}
                     </div>
-                  </div>
 
-                  {/* PCI DSS Requirement */}
-                  <div className={styles.header}>
-                    <h3>PCI DSS Requirement</h3>
-                  </div>
-                  <div className={styles.subHeader}>
-                    <div>
-                      <span className={styles.bold}>{control.title}</span>{" "}
-                      {control.desc?.split("\n").map((line, idx) => (
-                        <React.Fragment key={idx}>
-                          {line}
-                          <br />
-                        </React.Fragment>
-                      ))}
+                    <div className={styles.header}>
+                      <h3>PCI DSS Requirement</h3>
                     </div>
-                    <ul>
-                      {control.requirements &&
-                        control.requirements.map((req, i) => (
-                          <li key={i}>{req}</li>
+                    <div className={styles.subHeader}>
+                      <div>
+                        <span className={styles.bold}>{control.title}</span>{" "}
+                        {control.desc?.split("\n").map((line, idx) => (
+                          <React.Fragment key={idx}>
+                            {line}
+                            <br />
+                          </React.Fragment>
                         ))}
-                    </ul>
-                  </div>
+                      </div>
+                      <ul>
+                        {control.requirements &&
+                          control.requirements.map((req, i) => (
+                            <li key={i}>{req}</li>
+                          ))}
+                      </ul>
+                    </div>
 
-                  {/* Assessment Finding Section */}
-                  <div className={styles.findingHeader}>
-                    <h3>Assessment Findings (select one)</h3>
-                    <span className={styles.methodLabel}>
-                      Select If Below Method(s) Was Used
-                    </span>
-                  </div>
-                  <table className={styles.findingTable}>
-                    <thead>
-                      <tr>
-                        <th>In Place</th>
-                        <th>Not Applicable</th>
-                        <th>Not Tested</th>
-                        <th>Not in Place</th>
-                        <th>Compensating Control</th>
-                        <th>Customized Approach</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        {[
-                          "inPlace",
-                          "notApplicable",
-                          "notTested",
-                          "notInPlace",
-                        ].map((status) => (
-                          <td key={status}>
+                    <div className={styles.findingHeader}>
+                      <h3>Assessment Findings (select one)</h3>
+                      <span className={styles.methodLabel}>
+                        Select If Below Method(s) Was Used
+                      </span>
+                    </div>
+                    <table className={styles.findingTable}>
+                      <thead>
+                        <tr>
+                          <th>In Place</th>
+                          <th>Not Applicable</th>
+                          <th>Not Tested</th>
+                          <th>Not in Place</th>
+                          <th>Compensating Control</th>
+                          <th>Customized Approach</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          {[
+                            "inPlace",
+                            "notApplicable",
+                            "notTested",
+                            "notInPlace",
+                          ].map((status) => (
+                            <td key={status}>
+                              <input
+                                type="radio"
+                                name={`assessmentFinding-${control.id}`}
+                                checked={
+                                  formData[control.id]?.assessmentFinding ===
+                                  status
+                                }
+                                onChange={() =>
+                                  isEditable &&
+                                  updateFormData(
+                                    control.id,
+                                    "assessmentFinding",
+                                    status
+                                  )
+                                }
+                              />
+                            </td>
+                          ))}
+                          <td>
                             <input
-                              type="radio"
-                              name={`assessmentFinding-${control.id}`}
+                              type="checkbox"
                               checked={
-                                formData[control.id]?.assessmentFinding ===
-                                status
+                                formData[control.id]?.compensatingControl ||
+                                false
                               }
-                              onChange={() =>
+                              onChange={(e) =>
+                                isEditable &&
                                 updateFormData(
                                   control.id,
-                                  "assessmentFinding",
-                                  status
+                                  "compensatingControl",
+                                  e.target.checked
                                 )
                               }
                             />
                           </td>
-                        ))}
-                        <td>
-                          <input
-                            type="checkbox"
-                            checked={
-                              formData[control.id]?.compensatingControl || false
-                            }
-                            onChange={(e) =>
-                              updateFormData(
-                                control.id,
-                                "compensatingControl",
-                                e.target.checked
-                              )
-                            }
-                          />
-                        </td>
-                        <td>
-                          <input
-                            type="checkbox"
-                            checked={
-                              formData[control.id]?.customizedApproach || false
-                            }
-                            onChange={(e) =>
-                              updateFormData(
-                                control.id,
-                                "customizedApproach",
-                                e.target.checked
-                              )
-                            }
-                          />
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                          <td>
+                            <input
+                              type="checkbox"
+                              checked={
+                                formData[control.id]?.customizedApproach ||
+                                false
+                              }
+                              onChange={(e) =>
+                                isEditable &&
+                                updateFormData(
+                                  control.id,
+                                  "customizedApproach",
+                                  e.target.checked
+                                )
+                              }
+                            />
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
 
-                  {/* Description */}
-                  <div className={styles.descSection}>
-                    <p className={styles.descNote}>{control.assessmentDesc}</p>
-                    <textarea
-                      value={formData[control.id]?.assessmentFindingDesc || ""}
-                      onChange={(e) =>
-                        updateFormData(
-                          control.id,
-                          "assessmentFindingDesc",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Enter assessment finding description..."
-                      rows={4}
-                      className={styles.textarea}
-                    />
-                  </div>
+                    <div className={styles.descSection}>
+                      <p className={styles.descNote}>
+                        {control.assessmentDesc}
+                      </p>
+                      <textarea
+                        value={
+                          formData[control.id]?.assessmentFindingDesc || ""
+                        }
+                        onChange={(e) =>
+                          isEditable &&
+                          updateFormData(
+                            control.id,
+                            "assessmentFindingDesc",
+                            e.target.value
+                          )
+                        }
+                        placeholder="Enter assessment finding description..."
+                        rows={4}
+                        className={styles.textarea}
+                        disabled={!isEditable}
+                      />
+                    </div>
 
-                  <span className={styles.expandToggle}>
-                    Testing Procedures & Reporting Details
-                  </span>
+                    <span className={styles.expandToggle}>
+                      Testing Procedures & Reporting Details
+                    </span>
 
-                  {/* Expand Content */}
-                  {expandedControls && (
-                    <div className={styles.tableContainer}>
-                      <table className={styles.testingTable}>
-                        <thead>
-                          <tr>
-                            <th className={styles.headerProcedures}>
-                              Testing Procedures
-                            </th>
-                            <th className={styles.headerInstructions}>
-                              Reporting Instructions
-                            </th>
-                            <th className={styles.headerResponse}>
-                              Assessor's Response
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {control.testingProcedures &&
-                            control.testingProcedures
-                              .map((proc, procIndex) => {
-                                // Calculate the starting index for assessor responses for this procedure
-                                const prevProceduresInstrCount =
-                                  control.testingProcedures
-                                    ?.slice(0, procIndex)
-                                    .reduce(
-                                      (sum, p) =>
-                                        sum +
-                                        (p.reportingInstructions?.length || 0),
-                                      0
-                                    );
-
-                                return (
-                                  proc.reportingInstructions?.map(
-                                    (instr, instrIndex) => {
-                                      // Calculate the global index for this reporting instruction
-                                      const globalInstrIndex =
-                                        prevProceduresInstrCount ||
-                                        0 + instrIndex;
-
-                                      // Try to find response by reportingInstructionId first, then by global index
-                                      let correspondingResponse = formData[
-                                        control.id
-                                      ]?.assessorResponse?.find(
-                                        (response) =>
-                                          response.reportingInstructionId ===
-                                          proc.id
+                    {expandedControls && (
+                      <div className={styles.tableContainer}>
+                        <table className={styles.testingTable}>
+                          <thead>
+                            <tr>
+                              <th className={styles.headerProcedures}>
+                                Testing Procedures
+                              </th>
+                              <th className={styles.headerInstructions}>
+                                Reporting Instructions
+                              </th>
+                              <th className={styles.headerResponse}>
+                                Assessor's Response
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {control.testingProcedures &&
+                              control.testingProcedures
+                                .map((proc, procIndex) => {
+                                  const prevProceduresInstrCount =
+                                    control.testingProcedures
+                                      ?.slice(0, procIndex)
+                                      .reduce(
+                                        (sum, p) =>
+                                          sum +
+                                          (p.reportingInstructions?.length ||
+                                            0),
+                                        0
                                       );
 
-                                      // If multiple responses have same reportingInstructionId, use index to differentiate
-                                      if (correspondingResponse) {
-                                        const responsesWithSameId = formData[
+                                  return (
+                                    proc.reportingInstructions?.map(
+                                      (instr, instrIndex) => {
+                                        const globalInstrIndex =
+                                          (prevProceduresInstrCount || 0) +
+                                          instrIndex;
+
+                                        let correspondingResponse = formData[
                                           control.id
-                                        ]?.assessorResponse?.filter(
+                                        ]?.assessorResponse?.find(
                                           (response) =>
                                             response.reportingInstructionId ===
                                             proc.id
                                         );
 
-                                        if (
-                                          responsesWithSameId &&
-                                          responsesWithSameId.length > 1
-                                        ) {
-                                          // Use the instruction index to pick the right response
-                                          correspondingResponse =
-                                            responsesWithSameId[instrIndex];
+                                        if (correspondingResponse) {
+                                          const responsesWithSameId = formData[
+                                            control.id
+                                          ]?.assessorResponse?.filter(
+                                            (response) =>
+                                              response.reportingInstructionId ===
+                                              proc.id
+                                          );
+
+                                          if (
+                                            responsesWithSameId &&
+                                            responsesWithSameId.length > 1
+                                          ) {
+                                            correspondingResponse =
+                                              responsesWithSameId[instrIndex];
+                                          }
                                         }
-                                      }
 
-                                      // Fallback to global index if no reportingInstructionId match
-                                      if (!correspondingResponse) {
-                                        correspondingResponse =
-                                          formData[control.id]
-                                            ?.assessorResponse?.[
-                                            globalInstrIndex
-                                          ];
-                                      }
+                                        if (!correspondingResponse) {
+                                          correspondingResponse =
+                                            formData[control.id]
+                                              ?.assessorResponse?.[
+                                              globalInstrIndex
+                                            ];
+                                        }
 
-                                      return (
-                                        <tr
-                                          key={`${proc.id}-${instr.id}-${instrIndex}`}
-                                        >
-                                          {/* Testing Procedure - only show in first row for this procedure */}
-                                          {instrIndex === 0 && (
-                                            <td
-                                              className={styles.procedureCell}
-                                              rowSpan={
-                                                proc.reportingInstructions
-                                                  ?.length || 1
-                                              }
-                                            >
-                                              <strong>{proc.id}</strong> -{" "}
-                                              {proc.description}
-                                            </td>
-                                          )}
-
-                                          {/* Reporting Instruction */}
-                                          <td
-                                            className={styles.instructionCell}
+                                        return (
+                                          <tr
+                                            key={`${proc.id}-${instr.id}-${instrIndex}`}
                                           >
-                                            <div>
-                                              <p>{instr.description}</p>
-                                              {instr.sectionReference && (
-                                                <p>
-                                                  Ref: {instr.sectionReference}
-                                                </p>
-                                              )}
-                                            </div>
-                                          </td>
+                                            {instrIndex === 0 && (
+                                              <td
+                                                className={styles.procedureCell}
+                                                rowSpan={
+                                                  proc.reportingInstructions
+                                                    ?.length || 1
+                                                }
+                                              >
+                                                <strong>{proc.id}</strong> -{" "}
+                                                {proc.description}
+                                              </td>
+                                            )}
 
-                                          {/* Assessor Response */}
-                                          <td className={styles.responseCell}>
-                                            <div>
+                                            <td
+                                              className={styles.instructionCell}
+                                            >
                                               <div>
-                                                <strong>Comment:</strong>
-                                                <textarea
-                                                  value={
-                                                    correspondingResponse?.comment ||
-                                                    ""
-                                                  }
-                                                  onChange={(e) => {
-                                                    updateOrCreateAssessorResponse(
-                                                      control.id,
-                                                      proc.id,
-                                                      instrIndex,
-                                                      "comment",
-                                                      e.target.value
-                                                    );
-                                                  }}
-                                                  placeholder="Enter comment..."
-                                                  rows={2}
-                                                  className={styles.textarea}
-                                                />
+                                                <p>{instr.description}</p>
+                                                {instr.sectionReference && (
+                                                  <p>
+                                                    Ref:{" "}
+                                                    {instr.sectionReference}
+                                                  </p>
+                                                )}
                                               </div>
+                                            </td>
+
+                                            <td className={styles.responseCell}>
                                               <div>
                                                 <strong>Evidence No:</strong>
                                                 <input
@@ -310,67 +289,55 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                                     correspondingResponse?.evidenceNo ||
                                                     ""
                                                   }
-                                                  onChange={(e) => {
+                                                  onChange={(e) =>
+                                                    isEditable &&
                                                     updateOrCreateAssessorResponse(
                                                       control.id,
                                                       proc.id,
                                                       instrIndex,
                                                       "evidenceNo",
                                                       e.target.value
-                                                    );
-                                                  }}
+                                                    )
+                                                  }
                                                   placeholder="Enter evidence number..."
                                                   className={styles.textarea}
+                                                  disabled={!isEditable}
                                                 />
                                               </div>
-                                            </div>
-                                          </td>
-                                        </tr>
-                                      );
-                                    }
-                                  ) || []
-                                );
-                              })
-                              .flat()}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              ))}
+                                            </td>
+                                          </tr>
+                                        );
+                                      }
+                                    ) || []
+                                  );
+                                })
+                                .flat()}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           ))}
         </div>
       ))}
 
-      {/* Submit and Reset Buttons */}
-      {/* <div className={styles.buttonControls}>
-        
-        <PrimaryButton
-          children={"Reset Form Data"}
-          type="button"
-          onClick={resetForm}
-          disabled={!hasChanges}
-        />
-      </div> */}
-
-      {/* Snackbar */}
-      {snackbar.open && (
-        <div
-          className={`${styles.snackbar} ${
-            snackbar.type === "success"
-              ? styles.success
-              : snackbar.type === "error"
-              ? styles.error
-              : styles.info
-          }`}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={closeSnackbar}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={closeSnackbar}
+          severity={snackbar.type}
+          sx={{ width: "100%" }}
         >
-          <span>{snackbar.message}</span>
-          <button onClick={closeSnackbar} className={styles.closeButton}>
-            ×
-          </button>
-        </div>
-      )}
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };
