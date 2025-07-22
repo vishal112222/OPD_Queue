@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import { RootState, useAppSelector } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 import { createScopeOfWork, getTypeInfo } from "../../../../api/partOne";
+import { AlertColor } from "@mui/material";
 
 export interface ScopeOfWorkProduct {
   id: string;
@@ -67,6 +68,15 @@ export const useScopeOfWork = () => {
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: AlertColor;
+  }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
   const axiosInstance = useAxios();
 
   const handleInputChange = useCallback(
@@ -152,8 +162,18 @@ export const useScopeOfWork = () => {
             scopeOfWorkData: formData,
           };
           await createScopeOfWork(data, axiosInstance);
+          setSnackbar({
+            open: true,
+            message: "Data saved successfully!",
+            severity: "success",
+          });
         }
       } catch (error) {
+        setSnackbar({
+          open: true,
+          message: "Failed to save ContactInfo",
+          severity: "error",
+        });
         console.error("Submission error:", error);
       } finally {
         setIsSubmitting(false);
@@ -161,6 +181,10 @@ export const useScopeOfWork = () => {
     },
     [formData]
   );
+
+  const handleCloseSnackbar = () => {
+    setSnackbar((prev) => ({ ...prev, open: false }));
+  };
 
   return {
     formData,
@@ -170,5 +194,7 @@ export const useScopeOfWork = () => {
     updateProduct,
     addProduct,
     removeProduct,
+    snackbar,
+    handleCloseSnackbar
   };
 };

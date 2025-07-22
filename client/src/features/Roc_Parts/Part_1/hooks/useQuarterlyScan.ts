@@ -1,7 +1,8 @@
-import { useState, useCallback, useEffect } from 'react';
-import { RootState, useAppSelector } from '../../../../redux/store';
-import useAxios from '../../../../api/useAxios';
-import { createQuarterlyScanForm, getTypeInfo } from '../../../../api/partOne';
+import { useState, useCallback, useEffect } from "react";
+import { RootState, useAppSelector } from "../../../../redux/store";
+import useAxios from "../../../../api/useAxios";
+import { createQuarterlyScanForm, getTypeInfo } from "../../../../api/partOne";
+import { AlertColor } from "@mui/material";
 
 export interface ExternalScanResult {
   QuarterlyASVScanDates: string;
@@ -41,111 +42,141 @@ export interface QuarterlyScanFormData {
 const initialFormData: QuarterlyScanFormData = {
   externalScans: [
     {
-      QuarterlyASVScanDates: '',
-      ASVNamePerformingScan: '',
+      QuarterlyASVScanDates: "",
+      ASVNamePerformingScan: "",
       VulnerabilitiesFoundFailedInitialScan_Yes: false,
       VulnerabilitiesFoundFailedInitialScan_No: false,
-      RescanDatesAfterVulnerabilitiesCorrected: '',
+      RescanDatesAfterVulnerabilitiesCorrected: "",
     },
   ],
   internalScans: [
     {
-      QuarterlyInternalVulnerabilityScanDates: '',
+      QuarterlyInternalVulnerabilityScanDates: "",
       AuthenticatedScanPerformed_Yes: false,
       AuthenticatedScanPerformed_No: false,
       HighRiskCriticalVulnerabilitiesFound_Yes: false,
       HighRiskCriticalVulnerabilitiesFound_No: false,
-      RescanDates_CorrectedVulnerabilities: '',
+      RescanDates_CorrectedVulnerabilities: "",
     },
   ],
   Initial_Assessment_Yes: false,
   Initial_Assessment_No: false,
-  QuarterlyScanDocName: '',
-  External_Scan_AssessorComments: '',
+  QuarterlyScanDocName: "",
+  External_Scan_AssessorComments: "",
   isASVScanCompliant_Yes: false,
   isASVScanCompliant_No: false,
   Internal_InitialCompliant_Yes: false,
   Internal_InitialCompliant_No: false,
-  InternalScanPolicyDocName: '',
-  Internal_Scan_AssessorComments: '',
+  InternalScanPolicyDocName: "",
+  Internal_Scan_AssessorComments: "",
 };
 
 export const useQuarterlyScanForm = () => {
-  const [formData, setFormData] = useState<QuarterlyScanFormData>(initialFormData);
+  const [formData, setFormData] =
+    useState<QuarterlyScanFormData>(initialFormData);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const selectedProjectId = useAppSelector(
-      (state: RootState) => state.projectView.selectedProject?._id
-    );
-  
-    const axiosInstance = useAxios();
-  const updateExternalScanField = useCallback((index: number, field: keyof ExternalScanResult, value: string | boolean) => {
-    setFormData(prev => {
-      const updated = [...prev.externalScans];
-      updated[index] = { ...updated[index], [field]: value };
-      return { ...prev, externalScans: updated };
-    });
-  }, []);
+    (state: RootState) => state.projectView.selectedProject?._id
+  );
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: AlertColor;
+  }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+  const axiosInstance = useAxios();
+  const updateExternalScanField = useCallback(
+    (
+      index: number,
+      field: keyof ExternalScanResult,
+      value: string | boolean
+    ) => {
+      setFormData((prev) => {
+        const updated = [...prev.externalScans];
+        updated[index] = { ...updated[index], [field]: value };
+        return { ...prev, externalScans: updated };
+      });
+    },
+    []
+  );
 
-  const updateInternalScanField = useCallback((index: number, field: keyof InternalScanResult, value: string | boolean) => {
-    setFormData(prev => {
-      const updated = [...prev.internalScans];
-      updated[index] = { ...updated[index], [field]: value };
-      return { ...prev, internalScans: updated };
-    });
-  }, []);
+  const updateInternalScanField = useCallback(
+    (
+      index: number,
+      field: keyof InternalScanResult,
+      value: string | boolean
+    ) => {
+      setFormData((prev) => {
+        const updated = [...prev.internalScans];
+        updated[index] = { ...updated[index], [field]: value };
+        return { ...prev, internalScans: updated };
+      });
+    },
+    []
+  );
 
-  const handleInputChange = useCallback((name: keyof QuarterlyScanFormData, value: string | boolean) => {
-    setFormData(prev => ({
-      ...prev,
-      [name]: value,
-    }));
-    if (errors[name]) {
-      setErrors(prev => ({
+  const handleInputChange = useCallback(
+    (name: keyof QuarterlyScanFormData, value: string | boolean) => {
+      setFormData((prev) => ({
         ...prev,
-        [name]: '',
+        [name]: value,
       }));
-    }
-  }, [errors]);
+      if (errors[name]) {
+        setErrors((prev) => ({
+          ...prev,
+          [name]: "",
+        }));
+      }
+    },
+    [errors]
+  );
 
   useEffect(() => {
-      function fetchFormData() {
-        if (selectedProjectId) {
-          getTypeInfo("quarterlyScanForm", selectedProjectId, axiosInstance)
-            .then((response) => {
-              if (response.data) {
-                setFormData(response.data);
-              }
-            })
-            .catch((error) => {
-              console.error("Error fetching form data:", error);
-            });
-        }
+    function fetchFormData() {
+      if (selectedProjectId) {
+        getTypeInfo("quarterlyScanForm", selectedProjectId, axiosInstance)
+          .then((response) => {
+            if (response.data) {
+              setFormData(response.data);
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching form data:", error);
+          });
       }
-      fetchFormData();
-    }, []);
-
-  const handleCheckboxChange = useCallback((name: keyof QuarterlyScanFormData, checked: boolean) => {
-    setFormData(prev => ({ ...prev, [name]: checked }));
+    }
+    fetchFormData();
   }, []);
 
-  const addRow = useCallback((type: 'externalScans' | 'internalScans') => {
-    setFormData(prev => {
-      const newRow = type === 'externalScans'
-        ? {
-            QuarterlyASVScanDates: '',
-            ASVNamePerformingScan: '',
-            VulnerabilitiesFoundFailedInitialScan_Yes: false,
-            VulnerabilitiesFoundFailedInitialScan_No: false,
-            RescanDatesAfterVulnerabilitiesCorrected: '',
-          }
-        : {
-            QuarterlyInternalVulnerabilityScanDates: '',
-            AuthenticatedScanPerformed_Yes: false,
-            AuthenticatedScanPerformed_No: false,
-            HighRiskCriticalVulnerabilitiesFound_Yes: false,
-            HighRiskCriticalVulnerabilitiesFound_No: false,
-            RescanDates_CorrectedVulnerabilities: '',
-          };
+  const handleCheckboxChange = useCallback(
+    (name: keyof QuarterlyScanFormData, checked: boolean) => {
+      setFormData((prev) => ({ ...prev, [name]: checked }));
+    },
+    []
+  );
+
+  const addRow = useCallback((type: "externalScans" | "internalScans") => {
+    setFormData((prev) => {
+      const newRow =
+        type === "externalScans"
+          ? {
+              QuarterlyASVScanDates: "",
+              ASVNamePerformingScan: "",
+              VulnerabilitiesFoundFailedInitialScan_Yes: false,
+              VulnerabilitiesFoundFailedInitialScan_No: false,
+              RescanDatesAfterVulnerabilitiesCorrected: "",
+            }
+          : {
+              QuarterlyInternalVulnerabilityScanDates: "",
+              AuthenticatedScanPerformed_Yes: false,
+              AuthenticatedScanPerformed_No: false,
+              HighRiskCriticalVulnerabilitiesFound_Yes: false,
+              HighRiskCriticalVulnerabilitiesFound_No: false,
+              RescanDates_CorrectedVulnerabilities: "",
+            };
       return {
         ...prev,
         [type]: [...prev[type], newRow],
@@ -153,32 +184,52 @@ export const useQuarterlyScanForm = () => {
     });
   }, []);
 
-  const removeRow = useCallback((type: 'externalScans' | 'internalScans', index: number) => {
-    setFormData(prev => {
-      const updated = [...prev[type]];
-      if (updated.length > 1) updated.splice(index, 1);
-      return {
-        ...prev,
-        [type]: updated,
-      };
-    });
-  }, []);
+  const removeRow = useCallback(
+    (type: "externalScans" | "internalScans", index: number) => {
+      setFormData((prev) => {
+        const updated = [...prev[type]];
+        if (updated.length > 1) updated.splice(index, 1);
+        return {
+          ...prev,
+          [type]: updated,
+        };
+      });
+    },
+    []
+  );
 
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Form submitted:", formData);
-    try {
-            if (selectedProjectId) {
-              const data = {
-                projectId: selectedProjectId,
-                quarterlyScanFormData: formData,
-              };
-              await createQuarterlyScanForm(data, axiosInstance);
-            }
-          } catch (error) {
-            console.error("Submission error:", error);
-          } 
-    }, [formData])
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      console.log("Form submitted:", formData);
+      try {
+        if (selectedProjectId) {
+          const data = {
+            projectId: selectedProjectId,
+            quarterlyScanFormData: formData,
+          };
+          await createQuarterlyScanForm(data, axiosInstance);
+          setSnackbar({
+            open: true,
+            message: "Data saved successfully!",
+            severity: "success",
+          });
+        }
+      } catch (error) {
+        setSnackbar({
+          open: true,
+          message: "Failed to save ContactInfo",
+          severity: "error",
+        });
+        console.error("Submission error:", error);
+      }
+    },
+    [formData]
+  );
+
+  const handleCloseSnackbar = () => {
+    setSnackbar((prev) => ({ ...prev, open: false }));
+  };
 
   return {
     formData,
@@ -190,5 +241,7 @@ export const useQuarterlyScanForm = () => {
     addRow,
     removeRow,
     handleSubmit,
+    snackbar,
+    handleCloseSnackbar
   };
 };

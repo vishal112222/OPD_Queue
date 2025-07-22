@@ -1,6 +1,9 @@
 // hooks/usePCIFormData.ts
 import { useState, useEffect } from "react";
 import { assessorResponse, MergedPCIDSSData } from "../types";
+import { AppendixPayload, createAppendixA } from "../../../../api/partOne";
+import { RootState, useAppSelector } from "../../../../redux/store";
+import useAxios from "../../../../api/useAxios";
 
 export interface FormData {
   title: string;
@@ -44,7 +47,11 @@ interface UsePCIFormDataReturn {
   hasChanges: boolean;
   snackbar: SnackbarState;
   closeSnackbar: () => void;
-  createAssessorResponse: (controlId: string, procedureId: string, instructionIndex: number) => assessorResponse;
+  createAssessorResponse: (
+    controlId: string,
+    procedureId: string,
+    instructionIndex: number
+  ) => assessorResponse;
   updateOrCreateAssessorResponse: (
     controlId: number,
     procedureId: string,
@@ -69,6 +76,12 @@ export const usePCIFormData = (
     message: "",
     type: "info",
   });
+  const selectedProjectId = useAppSelector(
+    (state: RootState) => state.projectView.selectedProject?._id
+  );
+  const selectedControl = useAppSelector(
+    (state: RootState) => state.complianceReport.selectedControl
+  );
 
   // Helper function to create initial data
   const createInitialData = (): { [controlId: string]: FormData } => {
@@ -78,27 +91,33 @@ export const usePCIFormData = (
         subReq.controls.forEach((control) => {
           // Create initial assessor responses based on testing procedures
           const initialAssessorResponses = [];
-          
+
           if (control.assessorResponse && control.assessorResponse.length > 0) {
             // Use existing responses if available
             initialAssessorResponses.push(...control.assessorResponse);
-          } else if (control.testingProcedures && control.testingProcedures.length > 0) {
+          } else if (
+            control.testingProcedures &&
+            control.testingProcedures.length > 0
+          ) {
             // Create responses based on testing procedures and reporting instructions
             let responseId = 1;
             control.testingProcedures.forEach((proc) => {
-              if (proc.reportingInstructions && proc.reportingInstructions.length > 0) {
+              if (
+                proc.reportingInstructions &&
+                proc.reportingInstructions.length > 0
+              ) {
                 proc.reportingInstructions.forEach(() => {
                   initialAssessorResponses.push({
                     id: responseId++,
                     comment: "",
                     evidenceNo: "",
-                    reportingInstructionId: proc.id
+                    reportingInstructionId: proc.id,
                   });
                 });
               }
             });
           }
-          
+
           // If no testing procedures exist, create empty array (no default empty response)
           initialData[control.id] = {
             title: control.title,
@@ -121,6 +140,8 @@ export const usePCIFormData = (
     setInitialFormData(JSON.parse(JSON.stringify(initialData))); // Deep copy
     setHasChanges(false);
   }, [data]);
+
+  const axios  = useAxios();
 
   // Check if form has changes
   useEffect(() => {
@@ -167,36 +188,40 @@ export const usePCIFormData = (
     field: string,
     value: string
   ) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [controlId]: {
         ...prev[controlId],
-        assessorResponse: prev[controlId]?.assessorResponse?.map(response => 
-          response.id === responseId 
-            ? { ...response, [field]: value }
-            : response
-        ) || []
-      }
+        assessorResponse:
+          prev[controlId]?.assessorResponse?.map((response) =>
+            response.id === responseId
+              ? { ...response, [field]: value }
+              : response
+          ) || [],
+      },
     }));
   };
 
   // Create a new assessor response
-  const createAssessorResponse = (controlId: string, procedureId: string, ) => {
+  const createAssessorResponse = (controlId: string, procedureId: string) => {
     const newResponse = {
       id: Date.now() + Math.random(), // Better unique ID
-      comment: '',
-      evidenceNo: '',
-      reportingInstructionId: procedureId
+      comment: "",
+      evidenceNo: "",
+      reportingInstructionId: procedureId,
     };
-    
-    setFormData(prev => ({
+
+    setFormData((prev) => ({
       ...prev,
       [controlId]: {
         ...prev[controlId],
-        assessorResponse: [...(prev[controlId]?.assessorResponse || []), newResponse]
-      }
+        assessorResponse: [
+          ...(prev[controlId]?.assessorResponse || []),
+          newResponse,
+        ],
+      },
     }));
-    
+
     return newResponse;
   };
 
@@ -208,53 +233,53 @@ export const usePCIFormData = (
     field: string,
     value: string
   ) => {
-    setFormData(prev => {
+    setFormData((prev) => {
       const currentResponses = prev[controlId]?.assessorResponse || [];
-      
+
       // Try to find existing response by reportingInstructionId
       let existingResponse = currentResponses.find(
-        response => response.reportingInstructionId === procedureId
+        (response) => response.reportingInstructionId === procedureId
       );
-      
+
       // If multiple responses have the same reportingInstructionId, use index
       if (existingResponse) {
         const responsesWithSameId = currentResponses.filter(
-          response => response.reportingInstructionId === procedureId
+          (response) => response.reportingInstructionId === procedureId
         );
-        
+
         if (responsesWithSameId.length > 1) {
           existingResponse = responsesWithSameId[instructionIndex];
         }
       }
-      
+
       if (existingResponse) {
         // Update existing response
         return {
           ...prev,
           [controlId]: {
             ...prev[controlId],
-            assessorResponse: currentResponses.map(response => 
-              response.id === existingResponse.id 
+            assessorResponse: currentResponses.map((response) =>
+              response.id === existingResponse.id
                 ? { ...response, [field]: value }
                 : response
-            )
-          }
+            ),
+          },
         };
       } else {
         // Create new response
         const newResponse = {
           id: Date.now() + Math.random(),
-          comment: field === 'comment' ? value : '',
-          evidenceNo: field === 'evidenceNo' ? value : '',
-          reportingInstructionId: procedureId
+          comment: field === "comment" ? value : "",
+          evidenceNo: field === "evidenceNo" ? value : "",
+          reportingInstructionId: procedureId,
         };
-        
+
         return {
           ...prev,
           [controlId]: {
             ...prev[controlId],
-            assessorResponse: [...currentResponses, newResponse]
-          }
+            assessorResponse: [...currentResponses, newResponse],
+          },
         };
       }
     });
@@ -292,17 +317,37 @@ export const usePCIFormData = (
   };
 
   // Handle form submission
-  const handleSubmit = () => {
-    console.log("Form Data Collected:", formData);
-    // Log individual control data
-    Object.entries(formData).forEach(([controlId, data]) => {
-      console.log(`Control ${controlId}:`, data);
-    });
-    // Update initial form data to current state (so changes are considered "saved")
-    setInitialFormData(JSON.parse(JSON.stringify(formData)));
-    setHasChanges(false);
-    // Show success snackbar
-    showSnackbar("Data submitted successfully!", "success");
+  const handleSubmit = async () => {
+    if (!selectedProjectId || !selectedControl) {
+      showSnackbar("Missing project or control context", "error");
+      return;
+    }
+
+    const controlId = selectedControl.id;
+    const controlData = formData[controlId];
+
+    if (!controlData) {
+      showSnackbar("No data found for selected control", "error");
+      return;
+    }
+
+    const payload: AppendixPayload = {
+  projectId: selectedProjectId,
+  controls:[ controlData]
+}
+
+    try {
+      await createAppendixA(payload, axios);
+      console.log("Submitted control data:", payload);
+
+      // Mark as saved
+      setInitialFormData(JSON.parse(JSON.stringify(formData)));
+      setHasChanges(false);
+      showSnackbar("Data submitted successfully!", "success");
+    } catch (err) {
+      console.error("Error submitting data:", err);
+      showSnackbar("Failed to submit data", "error");
+    }
   };
 
   // Reset form to initial state

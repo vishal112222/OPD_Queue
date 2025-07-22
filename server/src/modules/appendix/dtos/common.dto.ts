@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 
 // Enums for validation
@@ -15,8 +15,8 @@ export class AppendixResponseDto extends BaseDTO {
   id: string;
 
   @IsString()
-  @IsNotEmpty()
-  appendixType: string;
+  @IsOptional()
+  appendixType?: string;
 
   @IsString()
   @IsNotEmpty()

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import { createContactInfo, getTypeInfo } from "../../../../api/partOne";
 import useAxios from "../../../../api/useAxios";
 import { RootState, useAppSelector } from "../../../../redux/store";
+import { AlertColor } from "@mui/material";
 
 export interface assessmentFinding {
   requirementId: string;
@@ -191,6 +192,15 @@ export const useContactInfo = () => {
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: AlertColor;
+  }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
   const axiosInstance = useAxios();
 
   const validateForm = useCallback((): boolean => {
@@ -229,15 +239,19 @@ export const useContactInfo = () => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }, [formData]);
-  
+
+  const handleCloseSnackbar = () => {
+    setSnackbar((prev) => ({ ...prev, open: false }));
+  };
+
   useEffect(() => {
     function fetchFormData() {
       if (selectedProjectId) {
         getTypeInfo("contactInfo", selectedProjectId, axiosInstance)
           .then((response) => {
-             if(response.data){
-                setFormData(response.data);
-              }
+            if (response.data) {
+              setFormData(response.data);
+            }
           })
           .catch((error) => {
             console.error("Error fetching form data:", error);
@@ -245,7 +259,7 @@ export const useContactInfo = () => {
       }
     }
     fetchFormData();
-  }, [])
+  }, []);
 
   const isValidUrl = (url: string): boolean => {
     try {
@@ -297,8 +311,18 @@ export const useContactInfo = () => {
             contactInfoData: formData,
           };
           await createContactInfo(data, axiosInstance);
+          setSnackbar({
+            open: true,
+            message: "Data saved successfully!",
+            severity: "success",
+          });
         }
       } catch (error) {
+        setSnackbar({
+          open: true,
+          message: "Failed to save ContactInfo",
+          severity: "error",
+        });
         console.error("Error submitting form:", error);
       } finally {
         setIsSubmitting(false);
@@ -334,5 +358,7 @@ export const useContactInfo = () => {
     resetForm,
     updateField,
     validateForm,
+    snackbar,
+    handleCloseSnackbar,
   };
 };

@@ -2,12 +2,14 @@ import React from "react";
 import { useContactInfo } from "../hooks/useContactInfo";
 import styles from "../styles/ContactInfo.module.css";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import { Alert, Snackbar } from "@mui/material";
 
 const ContactInfo: React.FC = () => {
-  const { formData, handleInputChange, handleSubmit, errors } =
+  const { formData, handleInputChange, handleSubmit, errors, snackbar, handleCloseSnackbar } =
     useContactInfo();
 
   return (
+    <React.Fragment>
     <form onSubmit={handleSubmit} className={styles.form}>
       <div className={styles.formHead}>
         <h3 className={styles.subsectionTitle}>
@@ -877,6 +879,23 @@ const ContactInfo: React.FC = () => {
         </div>
       </div>
     </form>
+    <Snackbar
+  open={snackbar.open}
+  autoHideDuration={3000}
+  onClose={handleCloseSnackbar}
+  anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+>
+  <Alert
+    onClose={handleCloseSnackbar}
+    severity={snackbar.severity}
+    elevation={6}
+  >
+    {snackbar.message}
+  </Alert>
+</Snackbar>
+
+
+    </React.Fragment>
   );
 };
 

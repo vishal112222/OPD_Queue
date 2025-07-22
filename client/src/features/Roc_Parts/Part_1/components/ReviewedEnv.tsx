@@ -3,6 +3,7 @@ import { X, FileText, Image } from "lucide-react";
 import styles from "../styles/ContactInfo.module.css";
 import { useReviewedEnv } from "../hooks/useReviewedEnv";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import { Alert, Snackbar } from "@mui/material";
 
 const ReviewedEnv: React.FC = () => {
   const {
@@ -20,6 +21,8 @@ const ReviewedEnv: React.FC = () => {
     formatFileSize,
     addRow,
     removeRow,
+    snackbar,
+    handleCloseSnackbar,
   } = useReviewedEnv();
 
   // Utility to show icon based on MIME type
@@ -102,16 +105,16 @@ const ReviewedEnv: React.FC = () => {
   );
 
   return (
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formHead}>
-            <h3 className={styles.subsectionTitle}>
-              4 Details About Reviewed Environments
-            </h3>
-            <PrimaryButton children={"Save"} type="submit" />
-          </div>
-    <div className={styles.container}>
-      <div className={styles.section}>
-
+    <React.Fragment>
+    <form onSubmit={handleSubmit} className={styles.form}>
+      <div className={styles.formHead}>
+        <h3 className={styles.subsectionTitle}>
+          4 Details About Reviewed Environments
+        </h3>
+        <PrimaryButton children={"Save"} type="submit" />
+      </div>
+      <div className={styles.container}>
+        <div className={styles.section}>
           <h3 className={styles.subsectionTitle}>4.1 Network Diagrams</h3>
           <p className={styles.info}>
             Provide one or more network diagrams that:
@@ -1217,9 +1220,24 @@ const ReviewedEnv: React.FC = () => {
             software, database, and so on.
             <br />2 How many system components of this type are in scope.
           </p>
+        </div>
       </div>
-    </div>
-        </form>
+    </form>
+    <Snackbar
+          open={snackbar.open}
+          autoHideDuration={3000}
+          onClose={handleCloseSnackbar}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        >
+          <Alert
+            onClose={handleCloseSnackbar}
+            severity={snackbar.severity}
+            elevation={6}
+          >
+            {snackbar.message}
+          </Alert>
+        </Snackbar>
+    </React.Fragment>
   );
 };
 
