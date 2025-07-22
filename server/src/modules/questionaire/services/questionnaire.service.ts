@@ -85,12 +85,13 @@ export class QuestionnaireService extends BaseService {
   return this.questionnaireDao.findScopingQuestionnaires(tenantId);
 }
 
-  async getQuestionnaireById(id: string): Promise<QuestionnaireDto> {
+  async  getQuestionnaireById(id: string): Promise<QuestionnaireDto> {
     const getSelect= [
       '_id',
       'id',
       'title',
       'tenantId',
+      "phase",
       'createdBy',
       'updatedBy',
       'createDtTime',

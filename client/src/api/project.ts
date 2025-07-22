@@ -3,7 +3,6 @@ import { NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
 import { EvidenceType } from "../features/AuditProjectFlow/phases/Assessment/components/useEvidenceUpload";
 
-
 export interface cdeDocument {
   fileName: string;
   fileType: FileType;
@@ -341,7 +340,7 @@ export const fetchAudittask = async (
   primaryAEStakeholderId: string
 ) => {
   try {
-  console.log("Fetching audit tasks for projectId:", projectId, "and primaryAEStakeholderId:", primaryAEStakeholderId);
+  
     const response = await axiosInstance.get(
       `/api/assesment-task/assesment-task-AEStakeholder/${projectId}/${primaryAEStakeholderId}`,
       { withCredentials: true }
@@ -354,6 +353,23 @@ export const fetchAudittask = async (
   } 
 }
 
+
+export const gapEvidence = async (
+  axiosInstance: AxiosInstance,
+  assesmentId: string
+)=>{
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/Gap-evidence/${assesmentId}`,
+      { withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  }
+}
 export const generateDocument = async (
   axiosInstance: AxiosInstance, 
   payload: GenerateDocumentPayload

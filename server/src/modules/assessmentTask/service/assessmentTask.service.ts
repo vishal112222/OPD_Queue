@@ -68,40 +68,75 @@ export class AssessmentTaskService extends BaseService {
     return await this.AssessmentTaskDAO.find(filter)
   }
 
-  async allAssesmentbyAEStakeholder(projectId:string,primaryAEStakeholderId:string){
-    const data = await this.AssessmentTaskDAO.aggregate([
-      {
-        $match: {
-          projectId,
-          primaryAEStakeholderId,
+ async allAssesmentbyAEStakeholder(projectId: string, primaryAEStakeholderId: string) {
+  const data = await this.AssessmentTaskDAO.aggregate([
+    {
+      $match: {
+        projectId,
+        primaryAEStakeholderId,
+      },
+    },
+    {
+      $addFields: {
+        totalQuestionCount: {
+          $size: {
+            $ifNull: ["$questionnaire.questions", []],
+          },
+        },
+        answeredQuestionCount: {
+          $size: {
+            $filter: {
+              input: "$questionnaire.questions",
+              as: "question",
+              cond: { 
+                $and: [
+                  { $ne: ["$$question.userResponse", null] },
+                  { $ne: ["$$question.userResponse", ""] },
+                  { $ne: ["$$question.userResponse", undefined] }
+                ]
+              },
+            },
+          },
         },
       },
-      {
-        $project: {
-          id: '$_id',
-          projectId:1,
-          department: 1,
-          deviceRefName: 1,
-          primaryAEStakeholderId: 1,
-          
-          createDtTime: 1,
-          'questionnaire.questions': { $slice: ['$questionnaire.questions', 1] },
+    },
+    {
+      $addFields: {
+        hasAllUserResponses: {
+          $eq: ["$totalQuestionCount", "$answeredQuestionCount"],
         },
       },
-    ]);
-    return data;
+    },
+    {
+      $project: {
+        id: '$_id',
+        projectId: 1,
+        department: 1,
+        deviceRefName: 1,
+        primaryAEStakeholderId: 1,
+        evidences: 1,
+        createDtTime: 1,
+        hasAllUserResponses: 1,
+        'questionnaire.questions': 1,
+        "questionnaire.currentQuestionTracker": 1
+      },
+    },
+  ]);
+  return data;
+}
+  async userResponse(updateDto: userResponseDto): Promise<AssessmentTaskDTO> {
+    const { questionId, choiceValue,assessmentId } = updateDto;
+
+    const assessment = await this.AssessmentTaskDAO.findById(assessmentId);
+  if (!assessment) throw new Error("Assessment not found");
+
+  const questionnaire = assessment.questionnaire as QuestionnaireDto;
+  if (!questionnaire || !questionnaire.questions) {
+    throw new Error("Questionnaire not found in assessment");
   }
 
-  async userResponse(updateDto: userResponseDto): Promise<AssessmentTaskDTO> {
-    const { questionId, choiceValue } = updateDto;
-  
-    const project = await this.AssessmentTaskDAO.findOne({ 'questionnaire.questions._id': questionId });
-    if (!project) throw new Error('Project not found');
-  
-    const currentScopingQSTRNR = (project.questionnaire || {}) as QuestionnaireDto;
-    const questions = currentScopingQSTRNR.questions || [];
-  
-    const updatedQuestions: QuestionDto[] = questions.map(question => {
+  questionnaire.currentQuestionTracker = questionId;
+    const updatedQuestions: QuestionDto[] = questionnaire.questions.map(question => {
       if (question._id === questionId) {
         let response: string;
   
@@ -122,21 +157,33 @@ export class AssessmentTaskService extends BaseService {
     });
   
     const updatedQuestionnaire: QuestionnaireDto = {
-      ...currentScopingQSTRNR,
+      ...questionnaire,
       questions: updatedQuestions
     };
   
-    return await this.AssessmentTaskDAO.update(project.id, {
+    return await this.AssessmentTaskDAO.update(assessmentId, {
       questionnaire: updatedQuestionnaire
     });
   }
   
+@Transactional()
+async uploadEvidence(id: string, evidenceDTO: EvidenceDto){
+  const existing = await this.AssessmentTaskDAO.findById(id);
+  if (!existing) {
+    throw new NotFoundException(`Assessment Task with id ${id} not found`);
+  }
+  const updatedEvidences = [...(existing.evidences || []), evidenceDTO];
+  const updated = await this.AssessmentTaskDAO.update(id, {
+    evidences: updatedEvidences,
+  });
+  
+  return updated;
+}
 
   async submitResponseRoc(projectId: string, assessmentId: string) {
     const data: AssessmentTaskDTO = await this.AssessmentTaskDAO.findById(assessmentId);
-    console.log("checking data of data ",data)
+
     const { questionnaire, deviceRefName, deviceType, primaryAEStakeholderId,evidences } = data;
-  console.log("questionair",questionnaire)
     for (const q of questionnaire.questions || []) {
       const isExisting = await this.rocAssetControl.getFilterData({
         projectId,
@@ -198,9 +245,7 @@ export class AssessmentTaskService extends BaseService {
       questionnaire = assessment;
     } else if (roles.includes('AEPoC')) {
       assessment = (await this.projectService.getProjectById(projectId)).scopingQSTRNRData;
-         questionnaire = assessment.find(q => q.id === questionnaireId);
-
-         
+         questionnaire = assessment.find(q => q.id === questionnaireId); 
     }
   
     if (!questionnaire) {
@@ -248,5 +293,47 @@ export class AssessmentTaskService extends BaseService {
   
     return nextQuestion;
   }
-  
+
+
+async getGapEvidence(assessmentId: string) {
+  const assessment = await this.AssessmentTaskDAO.findById(assessmentId);
+  if (!assessment) {
+    throw new NotFoundException(`Assessment with ID "${assessmentId}" not found`);
+  }
+
+  const questions = assessment.questionnaire?.questions || [];
+
+  const fileUploadGaps = questions.filter(
+    (q) =>
+      q.type === "file_type" &&
+      (!q.userResponse || q.userResponse.trim() === "")
+  );
+
+  return fileUploadGaps;
+}
+
+async deleteEvidence(assessmentId: string, questionId: string): Promise<{ success: boolean; message: string }> {
+  const assessment = await this.AssessmentTaskDAO.findById(assessmentId);
+  if (!assessment) {
+    throw new NotFoundException(`Assessment with ID ${assessmentId} not found.`);
+  }
+
+  const updatedEvidences = assessment.evidences.filter(
+    (evidence) => evidence.questionId !== questionId
+  );
+
+  await this.AssessmentTaskDAO.update(assessmentId, { evidences: updatedEvidences });
+
+  return { success: true, message: `Evidence for question ${questionId} deleted.` };
+}
+
+
+async getEvidenceUploaded(assessmentId: string) {
+  const assessment = await this.AssessmentTaskDAO.findById(assessmentId);
+  if (!assessment) {
+    throw new NotFoundException(`Assessment with ID "${assessmentId}" not found`);
+  }
+  return assessment.evidences;
+}
+
 }

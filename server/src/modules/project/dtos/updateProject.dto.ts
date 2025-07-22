@@ -123,6 +123,10 @@ export class userResponseDto {
   @IsOptional()
   choiceValue?: string[];  
 
+  @IsString()
+  @IsOptional()
+  assessmentId?: string;
+
 }
 
 

@@ -58,7 +58,6 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     if (dto.ipAddress !== undefined) auditModel.ipAddress = dto.ipAddress;
     if (dto.projectId !== undefined) auditModel.projectId = dto.projectId;
     if (dto.evidences) auditModel.evidences = dto.evidences;
-    console.log("auditModel testing", auditModel);
     return auditModel;
   }
 

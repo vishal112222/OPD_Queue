@@ -55,8 +55,18 @@ export interface scopingQSTRNR {
   status?: string;
   questions?: NextQuestion[];
   createdByName?: string;
+  phase?:string; // Added phase field
+  currentQuestionTracker?: string;
 }
 
+interface taskEvidence {
+   fileName: string;
+  fileType: string;
+  s3Path: string;
+  uploadedAt: Date;
+  uploadedBy: string;
+  questionId: string;
+}
 export interface device {
   deviceRefName?: string;
   deviceType?: string;
@@ -68,6 +78,8 @@ export interface device {
   projectId?: string;
   questionnaire?: scopingQSTRNR;
   createDtTime?: string;
+  evidences?: taskEvidence[];
+  hasAllUserResponses?: boolean;
   id?: string;
   _id?:string;
 }
@@ -124,7 +136,9 @@ interface ProjectFilter {
   deleteError: string | null;
   selectedQstnr?: scopingQSTRNR | null;
   draftStatus?: "" | "started" | "inprogress";
-  ScopeDocument?: object; // <-- Added this line
+  ScopeDocument?: object; 
+  selectedTask?: device; 
+
   
 }
 const initialState: ProjectFilter = {
@@ -273,6 +287,10 @@ const projectManagementSlice = createSlice({
     },
     setSelectedQSTNR: (state, action: PayloadAction<scopingQSTRNR | null>) => {
       state.selectedQstnr = action.payload;
+    },
+    setSelectedTask: (state, action: PayloadAction<device>) => {
+    
+      state.selectedTask = action.payload;
     },
     clearSelectedQSTNR: (state) => {
       state.selectedQstnr = null;
@@ -510,6 +528,7 @@ export const {
   setDraftStatus, 
   resetDraftStatus,
   setScope_document,
+  setSelectedTask,
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;

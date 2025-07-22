@@ -3,7 +3,7 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import styles from "../DigitalAvatar.module.css";
 import MicIcon from "@mui/icons-material/Mic";
 import UserRecorder from "./UserRecorder";
-import { useEffect, useState} from "react";
+import { useEffect} from "react";
 import useDigitalAvatar from "../useDigitalAvatar";
 import ChatIcon from "@mui/icons-material/Chat";
 import QuestionSection from "./QuestionSection";
@@ -23,8 +23,7 @@ const ApiResponseSection = () => {
     handlePlayPauseClick,
   } = useDigitalAvatar();
 
-   const [, setIsSubmitted] = useState(false);
-
+ 
   useEffect(() => {
     if (userSpeech !== "") {
       OpenAiResponse();
@@ -63,7 +62,7 @@ const ApiResponseSection = () => {
         {
           mobileView &&(
             
-      <div className={styles.questionSection}><QuestionSection onSubmit={() => setIsSubmitted(true)} /></div>
+      <div className={styles.questionSection}><QuestionSection  /></div>
           )
 }
       </div>

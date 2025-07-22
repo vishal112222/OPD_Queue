@@ -50,6 +50,7 @@ export interface NextQuestion {
   currentResponses?: string[];
   chatgptResponse?: string;
   userResponse?: string;
+  questionsCompleted?: boolean;
 }
 
 // Payload type for our thunk
@@ -107,6 +108,10 @@ const DigitalAvatarSlice = createSlice({
           state.currentResponses.push(action.payload);
         }
       },
+
+      setquestionsCompleted: (state, action: PayloadAction<boolean>) => {
+        state.questionsCompleted = action.payload;
+      },
       removeResponse: (state, action: PayloadAction<string>) => {
         state.currentResponses = (state.currentResponses ?? []).filter(
           response => response !== action.payload
@@ -142,6 +147,6 @@ const DigitalAvatarSlice = createSlice({
     });
   },
 });
-export const { setResponses, addResponse, removeResponse, clearResponses, setQuestion ,chatgptResponse} = DigitalAvatarSlice.actions;
+export const { setResponses,setquestionsCompleted, addResponse, removeResponse, clearResponses, setQuestion ,chatgptResponse} = DigitalAvatarSlice.actions;
 
 export default DigitalAvatarSlice.reducer;

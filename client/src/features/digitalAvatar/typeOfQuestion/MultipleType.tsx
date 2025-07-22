@@ -30,8 +30,6 @@ const MultipleType = () => {
         )
         .map((match) => match.value);
 
-      console.log("Matched values:", matched);
-
       if (matched.length > 0) {
         dispatch(setResponses(matched));
       }
