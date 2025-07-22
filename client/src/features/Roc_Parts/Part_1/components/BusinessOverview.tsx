@@ -2,6 +2,7 @@ import React from "react";
 import styles from "../styles/ContactInfo.module.css";
 import { useBusinessOverview } from "../hooks/useBusinessOverview"; // adjust the path as needed
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import { Alert, Snackbar } from "@mui/material";
 
 const BusinessOverview: React.FC = () => {
   const {
@@ -10,9 +11,12 @@ const BusinessOverview: React.FC = () => {
     handleInputChange,
     handleCheckboxChange,
     handleSubmit,
+    snackbar,
+    handleCloseSnackbar,
   } = useBusinessOverview();
 
   return (
+      <React.Fragment>
     <form onSubmit={handleSubmit} className={styles.form}>
       <div className={styles.formHead}>
         <h3 className={styles.subsectionTitle}>1. Business Overview</h3>
@@ -133,6 +137,22 @@ const BusinessOverview: React.FC = () => {
         </div>
       </div>
     </form>
+     <Snackbar
+      open={snackbar.open}
+      autoHideDuration={3000}
+      onClose={handleCloseSnackbar}
+      anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+    >
+      <Alert
+        onClose={handleCloseSnackbar}
+        severity={snackbar.severity}
+        elevation={6}
+      >
+        {snackbar.message}
+      </Alert>
+    </Snackbar>
+    
+    </React.Fragment>
   );
 };
 

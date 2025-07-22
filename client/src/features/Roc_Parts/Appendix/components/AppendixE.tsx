@@ -2,12 +2,20 @@ import React from "react";
 import styles from "../../Part_1/styles/ContactInfo.module.css";
 import { useAppendixEForm } from "../hooks/useAppendixEForm"; // Adjust path as needed
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import { Alert, Snackbar } from "@mui/material";
 
 const AppendixE: React.FC = () => {
-  const { formData, handleInputChange, handleSubmit, isFormValid } =
-    useAppendixEForm();
+  const {
+    formData,
+    handleInputChange,
+    handleSubmit,
+    isFormValid,
+    snackbar,
+    handleClose,
+  } = useAppendixEForm();
 
   return (
+    <React.Fragment>
     <form onSubmit={handleSubmit} className={styles.form}>
       <div className={styles.formHead}>
         <h3 className={styles.subsectionTitle}>
@@ -353,6 +361,17 @@ const AppendixE: React.FC = () => {
         </div>
       </div>
     </form>
+     <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={handleClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity={snackbar.severity} onClose={handleClose}>
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+      </React.Fragment>
   );
 };
 

@@ -46,7 +46,6 @@ export class AppendixCDTO extends BaseDTO {
 }
 
 export class AppendixCResponseDto extends AppendixResponseDto {
-  appendixType: string;
   @IsString()
   requirementNumber: string;
 

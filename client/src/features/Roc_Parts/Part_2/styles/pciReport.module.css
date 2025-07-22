@@ -1,20 +1,19 @@
 /* components/PCIDSSComplianceReport/pciReport.module.css */
 
 .wrapper {
-  width:100%;
+  width: 100%;
   padding: 0;
   font-family: Arial, sans-serif;
   margin-top: 1rem;
   height: 95vh;
   overflow: scroll;
-   scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
 .card {
   border: 1px solid #d1d5db;
   margin-bottom: 2rem;
-  overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
@@ -31,15 +30,29 @@
   font-size: 1rem;
 }
 
+.subsectionTitle {
+  color: rgb(0, 0, 0);
+  padding: 10px 16px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 0;
+}
+
 .subHeader {
   background: #f3f4f6;
   padding: 1rem;
   border-bottom: 1px solid #d1d5db;
 }
 
-.formHead{
+.formHead {
   display: flex;
   justify-content: space-between;
+  padding: 0.2rem;
+  position: sticky;
+  top: 0;
+  background-color: white;
+  z-index: 100;
 }
 
 .subHeader p {
@@ -69,13 +82,13 @@
   align-items: center;
 }
 
-.textarea{
-  width:100%;
-  padding:8px;
-  border:none;
+.textarea {
+  width: 100%;
+  padding: 8px;
+  border: none;
 }
 
-.textarea:focus{
+.textarea:focus {
   outline: none;
 }
 
@@ -174,7 +187,7 @@
   margin: 0.5rem 0;
   font-size: 0.8rem;
   min-width: 50%;
-  border-right: 1px solid #d1d5db
+  border-right: 1px solid #d1d5db;
 }
 
 .descSection p {
@@ -217,11 +230,10 @@
   border-collapse: collapse;
   background-color: white;
   border: 1px solid #ddd;
-  
 }
 
 .testingTable th {
-  width:72vw;
+  width: 72vw;
   background-color: #2d8a8a;
   color: white;
   text-align: left;
@@ -263,7 +275,6 @@
   font-size: 11px;
   line-height: 1.4;
   border-right: 1px solid #ccc;
-  
 }
 
 .responseCell {
@@ -271,9 +282,9 @@
   padding: 4px;
 }
 
-.buttonControls{
+.buttonControls {
   display: flex;
-  gap:10px;
+  gap: 10px;
   padding-bottom: 10px;
 }
 
@@ -315,6 +326,6 @@
   margin-left: auto;
 }
 
-.marginTop{
+.marginTop {
   margin-top: 10px;
 }

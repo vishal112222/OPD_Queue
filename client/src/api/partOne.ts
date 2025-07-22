@@ -4,6 +4,9 @@ import { BusinessOverviewData } from '../features/Roc_Parts/Part_1/hooks/useBusi
 import { ScopeOfWorkData } from '../features/Roc_Parts/Part_1/hooks/useScopeOfWork';
 import { ReviewedEnvData } from '../features/Roc_Parts/Part_1/hooks/useReviewedEnv';
 import { QuarterlyScanFormData } from '../features/Roc_Parts/Part_1/hooks/useQuarterlyScan';
+import { FormData } from '../features/Roc_Parts/Part_2/hooks/usePCIFormData';
+import { AppendixCFormData } from '../features/Roc_Parts/Appendix/hooks/useAppendixCForm';
+import { AppendixEFormData } from '../features/Roc_Parts/Appendix/hooks/useAppendixEForm';
 
 interface ContactInfoPayload{
   projectId: string,
@@ -29,6 +32,12 @@ interface QuarterlyScanPayload{
   projectId: string,
   "quarterlyScanFormData": QuarterlyScanFormData
 }
+
+export interface AppendixPayload{
+  projectId?: string,
+  controls: [FormData]
+}
+
 
 export const getTypeInfo = async (type:string, projectId:string, axiosInstance:AxiosInstance) => {
   try {
@@ -86,7 +95,57 @@ export const createQuarterlyScanForm = async (data: QuarterlyScanPayload, axiosI
   }
 };
 
+export const createAppendixA = async (data:AppendixPayload, axiosInstance:AxiosInstance) => {
+  try {
+    const response = await axiosInstance.post(`/api/appendix/upsert-a`, data, { withCredentials: true }); 
+    return response;
+  } catch (error) {
+    console.error('Error fetching info:', error);
+    throw error;
+  }
+};
 
+export const createAppendixC = async (data: AppendixCFormData , projectId: string, axiosInstance:AxiosInstance) => {
+  try {
+
+    const response = await axiosInstance.post(`/api/appendix/upsert-c`, {...data, "projectId": projectId}, { withCredentials: true }); 
+    return response;
+  } catch (error) {
+    console.error('Error fetching info:', error);
+    throw error;
+  }
+};
+export const createAppendixE = async (data: AppendixEFormData, projectId: string, axiosInstance:AxiosInstance) => {
+  try {
+    const response = await axiosInstance.post(`/api/appendix/upsert-e`, {...data, "projectId": projectId}, { withCredentials: true }); 
+    return response;
+  } catch (error) {
+    console.error('Error fetching info:', error);
+    throw error;
+  }
+};
+
+
+
+export const getAppendixAControl = async (projectId: string, title: string,axiosInstance:AxiosInstance) => {
+  try {
+    const response = await axiosInstance.get(`/api/appendix/${projectId}/appendix-a/control/${title}`, { withCredentials: true }); 
+    return response;
+  } catch (error) {
+    console.error('Error fetching info:', error);
+    throw error;
+  }
+};
+
+export const getAppendix = async (projectId: string, appendixType: string,axiosInstance:AxiosInstance) => {
+  try {
+    const response = await axiosInstance.get(`/api/appendix/get-appendix-by-type/${projectId}/${appendixType}`, { withCredentials: true }); 
+    return response;
+  } catch (error) {
+    console.error('Error fetching info:', error);
+    throw error;
+  }
+};
 
 
  

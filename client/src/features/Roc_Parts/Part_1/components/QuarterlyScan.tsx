@@ -2,6 +2,7 @@ import React from "react";
 import styles from "../styles/ContactInfo.module.css";
 import { useQuarterlyScanForm } from "../hooks/useQuarterlyScan";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import { Alert, Snackbar } from "@mui/material";
 
 const QuarterlyScan: React.FC = () => {
   const {
@@ -14,17 +15,19 @@ const QuarterlyScan: React.FC = () => {
     addRow,
     removeRow,
     handleSubmit,
+    snackbar,
+    handleCloseSnackbar,
   } = useQuarterlyScanForm();
 
   return (
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formHead}>
-            <h3 className={styles.subsectionTitle}>5 Quarterly Scan Results</h3>
-            <PrimaryButton children={"Save"} type="submit" />
-          </div>
-    <div className={styles.container}>
-      <div className={styles.section}>
-
+    <React.Fragment>
+    <form onSubmit={handleSubmit} className={styles.form}>
+      <div className={styles.formHead}>
+        <h3 className={styles.subsectionTitle}>5 Quarterly Scan Results</h3>
+        <PrimaryButton children={"Save"} type="submit" />
+      </div>
+      <div className={styles.container}>
+        <div className={styles.section}>
           <h3 className={styles.subsectionTitle}>
             5.1 Quarterly External Scan Results
           </h3>
@@ -508,9 +511,24 @@ const QuarterlyScan: React.FC = () => {
               />
             </div>
           </div>
+        </div>
       </div>
-    </div>
-        </form>
+    </form>
+    <Snackbar
+          open={snackbar.open}
+          autoHideDuration={3000}
+          onClose={handleCloseSnackbar}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        >
+          <Alert
+            onClose={handleCloseSnackbar}
+            severity={snackbar.severity}
+            elevation={6}
+          >
+            {snackbar.message}
+          </Alert>
+        </Snackbar>
+    </React.Fragment>
   );
 };
 
