@@ -1,27 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import ApiResponseSection from "./components/ApiResponseSection";
 import QuestionSection from "./components/QuestionSection";
 import styles from "./DigitalAvatar.module.css";
 import useDigitalAvatar from "./useDigitalAvatar";
-import ThankYouPage from "../../common/component/ThankYouPage";
-import useAssessor from "../ProjectLIstForAssessor/useAssessor";
 
-const DigitalAvatar = () => {
-  const { isMobile, mobileView, setMobileView } = useDigitalAvatar();
-  const {handleSubmit} = useAssessor();
-  const [isSubmitted, setIsSubmitted] = useState(false);
+const DigitalAvatar: React.FC = () => {
+  const { isMobile, mobileView, setMobileView ,questionsCompleted,navigate} = useDigitalAvatar();
 
   useEffect(() => {
     setMobileView(isMobile);
   }, [isMobile]);
 
-  if (isSubmitted) return <ThankYouPage />;
+  useEffect(() => {
+    if (questionsCompleted) {
+      navigate("/landing/pending-evidences-assessor");
+    }
+  }, [questionsCompleted, navigate]);
 
   return (
     <div className={styles.digitalAvatarcontainer}>
       {!mobileView && (
         <div className={styles.questionSection}>
-          <QuestionSection onSubmit={() => {setIsSubmitted(true) ;handleSubmit()}} />
+          <QuestionSection  />
         </div>
       )}
       <div className={styles.apiResponseSection}>

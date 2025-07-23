@@ -1,12 +1,12 @@
 
 import style from '../components/Assessor.module.css'
 import SearchBar from '../../../common/ui/SearchBar'
-import { Button, ButtonGroup, FormControl } from '@mui/material';
+import {  FormControl } from '@mui/material';
 import SelectDropdown from '../../../common/ui/SelectDropdown';
 import useAssessor from '../useAssessor';
 
 const AssessorHeader = () => {
-     const {setActiveTab,handleComplianceChange,activeTab ,complianceType} = useAssessor();
+     const {handleComplianceChange ,complianceType} = useAssessor();
   return (
      <div className={style.container}>
          <div className={style.PLHeader}>
@@ -35,24 +35,6 @@ const AssessorHeader = () => {
         />
         </FormControl>
 
-        <ButtonGroup className={style.tabGroup}>
-          <Button
-            className={`${style.tabButton} ${
-              activeTab === "Current" ? style.activeTab : style.inactiveTab
-            }`}
-            onClick={() => setActiveTab("Current")}
-          >
-            Current
-          </Button>
-          <Button
-            className={`${style.tabButton} ${
-              activeTab === "Prior" ? style.activeTab : style.inactiveTab
-            }`}
-            onClick={() => setActiveTab("Prior")}
-          >
-            Prior
-          </Button>
-        </ButtonGroup>
       </div>
    
       </div>

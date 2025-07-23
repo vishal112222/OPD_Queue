@@ -6,20 +6,18 @@ import {
   ButtonGroup,
   Card,
   CardContent,
+  Chip,
   FormControl,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import { device } from "../../../redux/projectManagementSlice";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import { useEffect, useState } from "react";
-import { fetchAudittask } from "../../../api/project";
-import useAxios from "../../../api/useAxios";
+import { useEffect } from "react";
 import useAssessor from "../useAssessor";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../redux/store";
+import { GalleryThumbnails, CircleCheckBig } from "lucide-react";
 const AssessorQstnr = () => {
-  const axiosInstance = useAxios();
   const {
     handleQstnrChange,
     complianceType,
@@ -27,20 +25,13 @@ const AssessorQstnr = () => {
     setCurrentTab,
     project,
     handleViewQSTNR,
+    auditTask,
+    auditTasks,
+    selectedProject,
+    navigate,
+    dispatch,
+    setSelectedAssesmentId,
   } = useAssessor();
-
-  const loginUser = useSelector((state: RootState) => state.login.user);
-  const [auditTasks, setAuditTasks] = useState([])
-  const auditTask = async () => {
-
-    const response = await fetchAudittask(
-      axiosInstance,
-      project?.id as string,
-      loginUser?.email as string
-    );
-    setAuditTasks(response);
-    console.log("Audit Task Response:", response);
-  };
   useEffect(() => {
     auditTask();
   }, []);
@@ -96,10 +87,41 @@ const AssessorQstnr = () => {
         </div>
       </div>
       <div className={style.questionnaireContainer}>
-        {auditTasks?.map((qstnr:device) => (
-          <Card className={style.questionnaireCard}>
+        {auditTasks?.map((qstnr: device) => (
+          <Card className={style.questionnaireCard} key={qstnr.id || qstnr._id}>
             <CardContent className={style.cardContentWrapper}>
-              <Typography className={style.titleText}>{qstnr?.deviceRefName}</Typography>
+              <Box>
+                <Typography className={style.titleText}>
+                  {qstnr?.deviceRefName}
+                  <div className={style.thumbnailContainer}>
+                    <Tooltip
+                      title="View Gallery"
+                      arrow
+                      placement="top"
+                      enterDelay={300}
+                    >
+                      <div>
+                        <GalleryThumbnails
+                          onClick={() => {
+                            dispatch(
+                              setSelectedAssesmentId(
+                                qstnr._id ?? qstnr.id ?? ""
+                              )
+                            );
+                            navigate("/landing/evidence-gallery");
+                          }}
+                        />
+                      </div>
+                    </Tooltip>
+
+                    <Chip
+                      label={selectedProject?.currentAuditStage}
+                      className={style.statusChip}
+                      size="small"
+                    />
+                  </div>
+                </Typography>
+              </Box>
               <div className={style.assignmentSection}>
                 <Typography className={style.assignmentInfo}>
                   Assigned On:{" "}
@@ -107,19 +129,29 @@ const AssessorQstnr = () => {
                     ? new Date(qstnr.createDtTime).toLocaleDateString()
                     : "N/A"}
                 </Typography>
-
+                <Typography className={style.assignmentInfo}>
+                  Device Id: {qstnr.id || qstnr._id || "N/A"}
+                </Typography>
                 <Box className={style.progressSection}>
-                  <Box className={style.progressBarWrapper}>
-                    <Box className={style.progressBar}>
-                      <Box className={style.progressFill}></Box>
-                    </Box>
-                    <Typography className={style.percentageText}>0%</Typography>
-                  </Box>
-
-                  <PrimaryButton
-                    children="Begin"
-                    onClick={() => handleViewQSTNR(qstnr)}
-                  />
+                  {qstnr.hasAllUserResponses ? (
+                    <CircleCheckBig className={style.progressIcon} />
+                  ) : (
+                    <PrimaryButton
+                      children={"Begin"}
+                      onClick={() =>
+                        qstnr.hasAllUserResponses
+                          ? (() => {
+                              dispatch(
+                                setSelectedAssesmentId(
+                                  qstnr._id ?? qstnr.id ?? ""
+                                )
+                              );
+                              navigate("/landing/pending-evidences-assessor");
+                            })()
+                          : handleViewQSTNR(qstnr)
+                      }
+                    />
+                  )}
                 </Box>
               </div>
             </CardContent>

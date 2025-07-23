@@ -1,28 +1,28 @@
-.PLHeader{
-    display: flex;
-    place-content: space-between;
-    margin-top: 2rem;
+.PLHeader {
+  display: flex;
+  place-content: space-between;
+  
 }
 
-.PLHeading{
-    font-size: 18px;
-    font-weight: 600;
+.PLHeading {
+  font-size: 18px;
+  font-weight: 600;
 }
 
-.PLDesc{
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 20px;
+.PLDesc {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
 }
 
-.PLSearch{
-    height: 32px;
+.PLSearch {
+  height: 32px;
 }
 
-.PLFilters{
-    display: flex;
-    gap:0.5rem;
-    margin-top: 2rem;
+.PLFilters {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 2rem;
 }
 .container {
   padding: 20px;
@@ -36,7 +36,6 @@
   margin-bottom: 24px;
   margin-top: 15px;
 }
-
 
 .tabGroup {
   border-radius: 6px;
@@ -65,7 +64,6 @@
   color: #666666 !important;
 }
 
-
 /* Card styling */
 
 .auditCard {
@@ -93,7 +91,7 @@
 .avatar {
   width: 40px !important;
   height: 40px !important;
-  background-color: #4CAF50 !important;
+  background-color: #4caf50 !important;
 }
 
 .avatarImage {
@@ -103,8 +101,8 @@
 }
 
 .titleInfo {
-display: flex !important;
-gap:3rem !important;
+  display: flex !important;
+  gap: 3rem !important;
 }
 
 .auditTitle {
@@ -169,6 +167,16 @@ gap:3rem !important;
   box-shadow: 0 2px 4px rgba(233, 30, 99, 0.3) !important;
 }
 
+
+.thumbnailContainer{
+  display: flex;
+  gap: 16px;
+}
+
+.progressIcon{
+  margin-top: 20px !important;
+  color: #2e7d32;
+}
 /* Responsive design */
 @media (max-width: 768px) {
   .header {
@@ -176,26 +184,33 @@ gap:3rem !important;
     gap: 16px;
     align-items: stretch;
   }
-  
+
   .auditCard {
     max-width: 100%;
   }
-  
+
   .dropdown {
     min-width: 100%;
   }
 }
 
-
 /* styles.css */
-.questionnaireContainer{
+.questionnaireContainer {
   display: flex;
- width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;  
+  height: 60vh;
+  gap: 16px; 
+  padding: 10px;
 }
- 
+
 .questionnaireCard {
-  min-width: 400px !important;
-  margin: 20px ;
+  flex: 0 0 25%; 
+  min-width: 250px;
+  max-width: 24%;
+  max-height: 50%;
+  box-sizing: border-box;
+  margin: 0; 
   border-radius: 8px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border: 1px solid #e0e0e0;
@@ -208,27 +223,28 @@ gap:3rem !important;
 .cardContentWrapper:last-child {
   padding-bottom: 24px;
 }
-.assignmentSection{
+.assignmentSection {
   height: 6rem !important;
- 
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
   justify-content: center !important;
+  margin-top: 1rem !important;
+  
 }
 .titleText {
+  display: flex;
+  justify-content: space-between !important;
   height: 3rem !important;
   font-size: 18px;
   font-weight: 600;
   color: #333;
-
-  border-bottom: #E7E7E7 1px solid;
+  border-bottom: #e7e7e7 1px solid;
 }
 
 .assignmentInfo {
   font-size: 14px;
   color: #666;
- 
 }
 
 .progressSection {

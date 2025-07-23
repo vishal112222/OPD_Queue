@@ -5,6 +5,8 @@ import { AssessmentTaskDTO, EvidenceDto } from "../dtos/assessmentTask.dto";
 import { AssessmentTaskService } from "../service/assessmentTask.service";
 import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
 import { EvaluateDto } from "src/modules/questionaire/dto/EvaluateDto.dto";
+import { console } from "inspector";
+
 
 @Controller("assesment-task") // This sets the base route for the controller
 export class AssessmentTaskController {
@@ -16,14 +18,16 @@ export class AssessmentTaskController {
     return await this.assesmentService.createAssesment(assesmentDTO);
   }
 
-  @Patch("updateassesment/:id")
-  @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async updateProject(
-    @Param("id") id: string, 
-    @Body() assesmentDTO: AssessmentTaskDTO
-  ) {
-    //return await this.assesmentService.updateProject(id, assesmentDTO);
-  }
+@Patch("updateassesment/:id")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async updateAssessmentEvidence(
+  @Param("id") id: string,
+  @Body() evidenceDTO: EvidenceDto // ensure this only contains the evidence
+) {
+  console.log("Updating evidence for assessment task with ID:", id, "Evidence DTO:", evidenceDTO);
+  return await this.assesmentService.uploadEvidence(id, evidenceDTO);
+}
+
 
   @Get("all-assesment-task/:projectid")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -50,6 +54,13 @@ export class AssessmentTaskController {
     return await this.assesmentService.userResponse(updateDto);
   }
 
+  @Get("Gap-evidence/:assessmentId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getGapEvidence(@Param("assessmentId") assessmentId: string) {
+    return await this.assesmentService.getGapEvidence(assessmentId);
+  }
+
+
   @Post("Submit-response/:projectid/:assessmentid")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async update(
@@ -65,4 +76,19 @@ export class AssessmentTaskController {
       const nextQuestion = await this.assesmentService.evaluateLogicTree(evaluateDto);
       return { data: nextQuestion };
   }
+
+ @Delete("delete-evidence/:assessmentId/:questionId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async deleteEvidence(
+  @Param("assessmentId") assessmentId: string,
+  @Param("questionId") questionId: string
+): Promise<{ success: boolean; message: string }> {
+  return await this.assesmentService.deleteEvidence(assessmentId, questionId);
+}
+
+@Get("get-Uploaded-evidence/:assessmentId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async getEvidence(@Param("assessmentId") assessmentId: string) {
+  return await this.assesmentService.getEvidenceUploaded(assessmentId);
+}
 }

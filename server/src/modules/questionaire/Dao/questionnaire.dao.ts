@@ -45,7 +45,8 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
       createdBy: model.createdBy,
       updatedBy: model.updatedBy,
       createDtTime: model.createDtTime,
-      updateDtTime: model.updateDtTime
+      updateDtTime: model.updateDtTime,
+      currentQuestionTracker: model.currentQuestionTracker
     };
   }
 
@@ -69,6 +70,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
     dto.updatedBy = model.updatedBy || "";
     dto.createDtTime = model.createDtTime;
     dto.updateDtTime = model.updateDtTime;
+    dto.currentQuestionTracker = model.currentQuestionTracker;
     dto.__v = model.__v;
   
     if (Array.isArray(model.questions)) {
@@ -123,6 +125,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
     if (dto.isDeleted !== undefined) modelObj.isDeleted = dto.isDeleted;
     if (dto.isPublished !== undefined) modelObj.isPublished = dto.isPublished;
     if (dto.status !== undefined) modelObj.status = dto.status;
+    if(dto.currentQuestionTracker !== undefined) modelObj.currentQuestionTracker = dto.currentQuestionTracker
   
     if (dto.questions && Array.isArray(dto.questions)) {
       modelObj.questions = dto.questions
