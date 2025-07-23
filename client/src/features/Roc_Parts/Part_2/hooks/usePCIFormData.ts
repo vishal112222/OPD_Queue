@@ -4,6 +4,8 @@ import { assessorResponse, MergedPCIDSSData } from "../types";
 import { AppendixPayload, createAppendixA } from "../../../../api/partOne";
 import { RootState, useAppSelector } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
+import { useDispatch } from "react-redux";
+import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
 export interface FormData {
   title: string;
@@ -137,17 +139,22 @@ export const usePCIFormData = (
   useEffect(() => {
     const initialData = createInitialData();
     setFormData(initialData);
-    setInitialFormData(JSON.parse(JSON.stringify(initialData))); // Deep copy
+    setInitialFormData(JSON.parse(JSON.stringify(initialData)));
     setHasChanges(false);
-  }, [data]);
+  }, []);
 
-  const axios  = useAxios();
+  const axios = useAxios();
+  const dispatch = useDispatch();
 
   // Check if form has changes
   useEffect(() => {
     const hasFormChanges =
       JSON.stringify(formData) !== JSON.stringify(initialFormData);
     setHasChanges(hasFormChanges);
+
+    if (hasFormChanges) {
+      dispatch(markAsDirty());
+    } else dispatch(markAsClean());
   }, [formData, initialFormData]);
 
   // Show snackbar
@@ -332,9 +339,9 @@ export const usePCIFormData = (
     }
 
     const payload: AppendixPayload = {
-  projectId: selectedProjectId,
-  controls:[ controlData]
-}
+      projectId: selectedProjectId,
+      controls: [controlData],
+    };
 
     try {
       await createAppendixA(payload, axios);

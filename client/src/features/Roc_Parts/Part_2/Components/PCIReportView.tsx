@@ -19,6 +19,7 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
     handleSubmit,
     snackbar,
     closeSnackbar,
+    hasChanges
   } = usePCIFormData(data);
 
   return (
@@ -43,6 +44,7 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                         <PrimaryButton
                           children={"Save"}
                           onClick={handleSubmit}
+                          disabled={!hasChanges}
                         />
                       )}
                     </div>

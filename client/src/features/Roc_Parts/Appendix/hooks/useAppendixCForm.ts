@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { RootState, useAppSelector } from '../../../../redux/store';
 import useAxios from '../../../../api/useAxios';
 import { createAppendixC, getAppendix } from '../../../../api/partOne';
+import { useDispatch } from "react-redux";
+import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
 export interface AppendixCFormData {
   requirementNumber: string;
@@ -15,7 +17,7 @@ export interface AppendixCFormData {
   maintenanceProcess: string;
 }
 
-const initialFormData: AppendixCFormData = {
+const initialData: AppendixCFormData = {
   requirementNumber: '',
   requirementDefinition: '',
   constraints: '',
@@ -28,13 +30,22 @@ const initialFormData: AppendixCFormData = {
 };
 
 export const useAppendixCForm = () => {
-  const [formData, setFormData] = useState(initialFormData);
+  const [formData, setFormData] = useState(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({ open: false, message: '', severity: 'success' });
 
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
+    const [initialFormData, setInitialFormData] =
+      useState<AppendixCFormData>(initialData);
+    const [isDirty, setIsDirty] = useState(false);
+  
+    const deepEqual = (
+      a: AppendixCFormData,
+      b: AppendixCFormData
+    ): boolean => JSON.stringify(a) === JSON.stringify(b);
+  
   const axiosInstance = useAxios();
 
   const handleInputChange = (field: keyof AppendixCFormData, value: string) => {
@@ -50,6 +61,7 @@ export const useAppendixCForm = () => {
         .then((response) => {
           if (response.data) {
             setFormData(response.data);
+            setInitialFormData(response.data);
           }
         })
         .catch((error) => {
@@ -69,6 +81,7 @@ export const useAppendixCForm = () => {
     try {
       if (selectedProjectId) {
         await createAppendixC(formData, selectedProjectId, axiosInstance);
+        setInitialFormData(formData);
         setSnackbar({ open: true, message: "Appendix C saved successfully!", severity: 'success' });
       }
     } catch (error) {
@@ -89,6 +102,20 @@ export const useAppendixCForm = () => {
            formData.compensatingControlsDefinition.trim() !== '';
   };
 
+  
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const dirty = !deepEqual(formData, initialFormData);
+    setIsDirty(dirty);
+
+    if (dirty) {
+      dispatch(markAsDirty());
+    } else {
+      dispatch(markAsClean());
+    }
+  }, [formData, initialFormData, dispatch]);
+
   const handleClose = () => {
     setSnackbar((prev) => ({ ...prev, open: false }));
   };
@@ -101,6 +128,7 @@ export const useAppendixCForm = () => {
     resetForm,
     isFormValid,
     snackbar,
-    handleClose
+    handleClose,
+    isDirty
   };
 };

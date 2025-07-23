@@ -1,3 +1,4 @@
+// useComplianceReportView.ts
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, useAppSelector } from "../../../../redux/store";
@@ -11,6 +12,7 @@ import {
   setIsChanged,
   SubRequirement,
 } from "../../../../redux/complianceReportSlice";
+import { markAsClean, markAsDirty } from "../../../../redux/rocSlice"; // Import ROC actions
 import data, { Requirement, Requirements } from "./reqConfig";
 import {
   ControlStructure,
@@ -67,6 +69,15 @@ export const useComplianceReportView = () => {
   // State for managing expanded requirements - MOVED FROM COMPONENT
   const [expandedReqs, setExpandedReqs] = useState<number[]>([]);
   const [expandedSubReqs, setExpandedSubReqs] = useState<number[]>([]);
+  
+  // NEW: Unsaved changes modal state
+  const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  
+  const hasUnsavedChanges = useSelector(
+    (state: RootState) => state.roc.hasUnsavedChanges
+  );
   const axios = useAxios();
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
@@ -89,6 +100,54 @@ export const useComplianceReportView = () => {
       console.error("Error fetching appendix control data:", error);
     }
     return null;
+  };
+
+  // NEW: Function to check if navigation should be blocked
+  const shouldBlockNavigation = () => {
+    return hasUnsavedChanges;
+  };
+
+  // NEW: Function to handle navigation with unsaved changes check
+  const handleNavigationWithCheck = (action: () => void) => {
+    if (shouldBlockNavigation()) {
+      setPendingAction(() => action);
+      setShowUnsavedModal(true);
+    } else {
+      action();
+    }
+  };
+
+  // NEW: Handle modal actions
+  const handleModalSave = async () => {
+    setIsSaving(true);
+    try {
+      await handleSave();
+      if (pendingAction) {
+        pendingAction();
+      }
+      setShowUnsavedModal(false);
+      setPendingAction(null);
+    } catch (error) {
+      console.error("Error saving changes:", error);
+      // You might want to show an error message here
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleModalDiscard = () => {
+    dispatch(markAsClean());
+    dispatch(resetChanges());
+    if (pendingAction) {
+      pendingAction();
+    }
+    setShowUnsavedModal(false);
+    setPendingAction(null);
+  };
+
+  const handleModalCancel = () => {
+    setShowUnsavedModal(false);
+    setPendingAction(null);
   };
 
   // Initialize the first part and requirement
@@ -194,31 +253,52 @@ export const useComplianceReportView = () => {
     );
   };
 
-  // Handle requirement click with expansion
+  // UPDATED: Handle requirement click with expansion and unsaved changes check
   const handleReqClickWithExpansion = (req: Requirement) => {
-    handleReqClick(req);
-
-    // Only toggle expansion if requirement has sub-requirements
-    if (hasSubRequirements(req)) {
-      toggleReqExpansion(req.id);
-    }
+    const action = () => {
+      handleReqClick(req);
+      // Only toggle expansion if requirement has sub-requirements
+      if (hasSubRequirements(req)) {
+        toggleReqExpansion(req.id);
+      }
+    };
+    
+    handleNavigationWithCheck(action);
   };
 
-  // Handle sub-requirement click with expansion
+  // UPDATED: Handle sub-requirement click with expansion and unsaved changes check
   const handleSubReqClickWithExpansion = (subReq: SubRequirement) => {
-    handleSubReqClick(subReq);
-    if (hasControls(subReq)) {
-      toggleSubReqExpansion(subReq.id);
-    }
+    const action = () => {
+      handleSubReqClick(subReq);
+      if (hasControls(subReq)) {
+        toggleSubReqExpansion(subReq.id);
+      }
+    };
+    
+    handleNavigationWithCheck(action);
   };
 
+  // UPDATED: Handle part click with unsaved changes check
   const handlePartClick = (partKey: string) => {
-    setSelectedPart(partKey);
-    dispatch(setSelectedReq(null));
-    dispatch(setSelectedSubReq(null));
-    dispatch(setSelectedControl(null));
-    setExpandedReqs([]);
-    setExpandedSubReqs([]);
+    const action = () => {
+      setSelectedPart(partKey);
+      dispatch(setSelectedReq(null));
+      dispatch(setSelectedSubReq(null));
+      dispatch(setSelectedControl(null));
+      setExpandedReqs([]);
+      setExpandedSubReqs([]);
+    };
+    
+    handleNavigationWithCheck(action);
+  };
+
+  // UPDATED: Handle control click with unsaved changes check
+  const handleControlClick = (control: ControlStructure) => {
+    const action = () => {
+      dispatch(setSelectedControl(control));
+    };
+    
+    handleNavigationWithCheck(action);
   };
 
   const handleSubReqClick = (sub: SubRequirement) => {
@@ -229,10 +309,6 @@ export const useComplianceReportView = () => {
       dispatch(setSelectedSubReq({ ...sub, controls: sub.controls ?? [] }));
       dispatch(setSelectedControl(null));
     }
-  };
-
-  const handleControlClick = (control: ControlStructure) => {
-    dispatch(setSelectedControl(control));
   };
 
   const handleReqClick = (req: Requirement) => {
@@ -269,6 +345,7 @@ export const useComplianceReportView = () => {
     dispatch(setSelectedReq(transformedReq));
   };
 
+  // UPDATED: Save function with ROC state management
   const handleSave = async () => {
     try {
       console.log("Saving variables:", variables);
@@ -281,7 +358,11 @@ export const useComplianceReportView = () => {
         console.log("Saving for req:", selectedReq.reqName);
       }
 
+      // Your actual save logic here
+      // await saveToAPI(variables);
+
       dispatch(resetChanges());
+      dispatch(markAsClean()); // Mark as clean after successful save
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
@@ -290,7 +371,15 @@ export const useComplianceReportView = () => {
         "Error updating variables:",
         axiosError.response?.data || errorMessage
       );
+      throw error; // Re-throw to handle in modal
     }
+  };
+
+  // NEW: Function to mark as dirty when variables change
+  const handleSetVariables = (vars: Record<string, string | number | boolean>) => {
+    dispatch(setVariables(vars));
+    dispatch(setIsChanged(true));
+    dispatch(markAsDirty()); // Mark as dirty when changes are made
   };
 
   // Helper function to check if requirement has sub-requirements
@@ -363,8 +452,13 @@ export const useComplianceReportView = () => {
     isChanged,
     mergedControl,
     data,
-    expandedReqs, // ADDED
-    expandedSubReqs, // ADDED
+    expandedReqs,
+    expandedSubReqs,
+    
+    // NEW: Unsaved changes modal state
+    showUnsavedModal,
+    hasUnsavedChanges,
+    isSaving,
 
     // Actions
     handleSubReqClick,
@@ -376,12 +470,14 @@ export const useComplianceReportView = () => {
     setSelectedReq: (req: Requirement) => dispatch(setSelectedReq(req)),
     setSelectedControl: (control: ControlStructure) =>
       dispatch(setSelectedControl(control)),
-    setVariables: (vars: Record<string, string | number | boolean>) => {
-      dispatch(setVariables(vars));
-      dispatch(setIsChanged(true));
-    },
+    setVariables: handleSetVariables, // UPDATED to use new function
 
-    // Expansion functions - ADDED
+    // NEW: Modal handlers
+    handleModalSave,
+    handleModalDiscard,
+    handleModalCancel,
+
+    // Expansion functions
     toggleReqExpansion,
     toggleSubReqExpansion,
     handleReqClickWithExpansion,

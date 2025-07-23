@@ -1,3 +1,4 @@
+// ComplianceReportView.tsx
 import React from "react";
 import {
   Box,
@@ -11,6 +12,7 @@ import {
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import styles from "./complianceReportView.module.css";
 import { useComplianceReportView } from "./useComplianceReportView";
+import UnsavedChangesModal from "./UnsavedChangesModal"; // Import the modal
 import ContactInfo from "../../../Roc_Parts/Part_1/components/ContactInfo";
 import BusinessOverview from "../../../Roc_Parts/Part_1/components/BusinessOverview";
 import ScopeOfWork from "../../../Roc_Parts/Part_1/components/ScopeOfWork";
@@ -48,6 +50,11 @@ const ComplianceReportView: React.FC = () => {
     getCurrentRequirements,
     handleReqClickWithExpansion,
     handleSubReqClickWithExpansion,
+    // NEW: Modal related props
+    showUnsavedModal,
+    isSaving,
+    handleModalDiscard,
+    handleModalCancel,
   } = useComplianceReportView();
 
   // Component mapping - now using the helper function from hook
@@ -120,6 +127,13 @@ const ComplianceReportView: React.FC = () => {
 
   return (
     <Box className={styles.container}>
+      {/* NEW: Unsaved Changes Modal */}
+      <UnsavedChangesModal
+        open={showUnsavedModal}
+        onDiscard={handleModalDiscard}
+        onCancel={handleModalCancel}
+        loading={isSaving}
+      />
 
       {/* Part Buttons - Only these remain as buttons */}
       <div className={styles.buttonContainer}>

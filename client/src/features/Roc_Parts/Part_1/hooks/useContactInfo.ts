@@ -3,6 +3,8 @@ import { createContactInfo, getTypeInfo } from "../../../../api/partOne";
 import useAxios from "../../../../api/useAxios";
 import { RootState, useAppSelector } from "../../../../redux/store";
 import { AlertColor } from "@mui/material";
+import { useDispatch } from "react-redux";
+import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
 export interface assessmentFinding {
   requirementId: string;
@@ -189,6 +191,10 @@ export const useContactInfo = () => {
   const [formData, setFormData] = useState<ContactInfoData>(initialData);
   const [errors, setErrors] = useState<ContactInfoErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [initialFormData, setInitialFormData] =
+    useState<ContactInfoData>(initialData);
+  const [isDirty, setIsDirty] = useState(false);
+
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
@@ -251,6 +257,7 @@ export const useContactInfo = () => {
           .then((response) => {
             if (response.data) {
               setFormData(response.data);
+              setInitialFormData(response.data);
             }
           })
           .catch((error) => {
@@ -261,6 +268,20 @@ export const useContactInfo = () => {
     fetchFormData();
   }, []);
 
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const dirty = JSON.stringify(formData) !== JSON.stringify(initialFormData);
+    setIsDirty(dirty);
+    console.log("Tracking changes: ✨✨✨✨✨✨✨", dirty);
+
+    if (dirty) {
+      dispatch(markAsDirty());
+    } else {
+      dispatch(markAsClean());
+    }
+  }, [formData, initialFormData, dispatch]);
+
   const isValidUrl = (url: string): boolean => {
     try {
       new URL(url);
@@ -270,22 +291,31 @@ export const useContactInfo = () => {
     }
   };
 
+  function updateNestedValue<T>(
+    obj: T,
+    path: string,
+    value: unknown
+  ): T {
+    const keys = path.split(".");
+    const updated = { ...obj } as Record<string, unknown>;
+    let ref: Record<string, unknown> = updated;
+
+    for (let i = 0; i < keys.length - 1; i++) {
+      const key = keys[i];
+      ref[key] = { ...(ref[key] as Record<string, unknown> || {}) };
+      ref = ref[key] as Record<string, unknown>;
+    }
+
+    ref[keys[keys.length - 1]] = value;
+    return updated as T;
+  }
+
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const { name, value, type, checked } = e.target;
-      const keys = name.split(".");
-      setFormData((prev) => {
-        const updated = { ...prev };
-        let ref: Record<string, unknown> = updated;
-        for (let i = 0; i < keys.length - 1; i++) {
-          if (!ref[keys[i]]) {
-            ref[keys[i]] = {};
-          }
-          ref = ref[keys[i]] as Record<string, unknown>;
-        }
-        ref[keys[keys.length - 1]] = type === "checkbox" ? checked : value;
-        return updated;
-      });
+      const newValue = type === "checkbox" ? checked : value;
+
+      setFormData((prev) => updateNestedValue(prev, name, newValue));
 
       if (errors[name]) {
         setErrors((prev) => ({
@@ -311,6 +341,7 @@ export const useContactInfo = () => {
             contactInfoData: formData,
           };
           await createContactInfo(data, axiosInstance);
+          setInitialFormData(formData);
           setSnackbar({
             open: true,
             message: "Data saved successfully!",
@@ -360,5 +391,6 @@ export const useContactInfo = () => {
     validateForm,
     snackbar,
     handleCloseSnackbar,
+    isDirty,
   };
 };
