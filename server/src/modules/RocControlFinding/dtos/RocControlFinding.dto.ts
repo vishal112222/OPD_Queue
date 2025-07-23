@@ -3,30 +3,34 @@ import {
   IsNotEmpty,
   IsEnum,
   ValidateNested,
+  IsOptional,
+  IsBoolean,
+  IsArray,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { BaseDTO } from 'src/core/dto/base-dto';
 import { ControlFinding, CustomizedEnum, ModeEnum } from '../model/RocControlFinding.model';
+import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto';
 
-export class ValidationMethodDTO {
-  @IsString()
-  @IsNotEmpty()
-  name: string;
+// export class ValidationMethodDTO {
+//   @IsString()
+//   @IsNotEmpty()
+//   name: string;
 
-  @IsEnum(CustomizedEnum)
-  customized: typeof CustomizedEnum[number];
+//   @IsEnum(CustomizedEnum)
+//   customized: typeof CustomizedEnum[number];
 
-  @IsString()
-  @IsNotEmpty()
-  customised_approach: string;
+//   @IsString()
+//   @IsNotEmpty()
+//   customised_approach: string;
 
-  @IsEnum(CustomizedEnum)
-  define: typeof CustomizedEnum[number];
+//   @IsEnum(CustomizedEnum)
+//   define: typeof CustomizedEnum[number];
 
-  @IsString()
-  @IsNotEmpty()
-  define_approach: string;
-}
+//   @IsString()
+//   @IsNotEmpty()
+//   define_approach: string;
+// }
 
 export class ModeOfAssessmentDTO {
   @IsEnum(ModeEnum)
@@ -57,9 +61,21 @@ export class RocControlFindingDTO extends BaseDTO {
   @IsNotEmpty()
   detailed_finding: string;
 
-  @ValidateNested()
-  @Type(() => ValidationMethodDTO)
-  validationMethod: ValidationMethodDTO;
+  // @ValidateNested()
+  // @Type(() => ValidationMethodDTO)
+  // validationMethod: ValidationMethodDTO;
+
+  @IsArray()
+  @IsOptional()
+  evidences: EvidenceDto[];
+
+  @IsBoolean()
+  @IsOptional()
+  compensatingControl: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  customizedApproach: boolean;
 
   @ValidateNested()
   @Type(() => ModeOfAssessmentDTO)

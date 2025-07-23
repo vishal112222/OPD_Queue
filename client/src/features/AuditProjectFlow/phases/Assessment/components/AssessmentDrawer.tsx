@@ -16,8 +16,14 @@ import style from "./AssessmentComponents.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { CustomRadioGroup } from "../../../../../common/component/CustomRadioGroup";
+import SelectDropdown from "../../../../../common/ui/SelectDropdown";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { Evidence } from "../../../../../redux/assessmentSlice";
+
 
 const AssessmentDrawer = () => {
+ 
   const {
     expanded,
     handleChange,
@@ -36,16 +42,32 @@ const AssessmentDrawer = () => {
     setCompensationText,
     options,
     modeOfAssessmentOptions,
+    selectedControl,
+    deviceRefKey,
+    evideceRef,
+    setEvideceRef,
   } = useAssessmentDrawer();
-
+  const [evideceNo, setEvideceNo] = useState<Evidence[]>([]);
+ 
+  useEffect(() => {
+    const getAllAssetEvidences = async () => {
+      const allAssetEvidences = await axios.get(
+        `http://localhost:8000/api/RocAssetControl/assessmntevidencesall/${
+          selectedControl?.title
+        }/${deviceRefKey.split("_")[1]}`,
+        { withCredentials: true }
+      );
+      setEvideceNo(allAssetEvidences.data);
+      console.log("getAllAssetEvidences", allAssetEvidences);
+    };
+    getAllAssetEvidences();
+  }, [deviceRefKey, selectedControl]);
   return (
     <div className={style.rightDrawer}>
       <Box className={styles.drawerContainer}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
           {/* Left: Text + tooltip inline */}
-          <Typography
-            variant="body1"
-          >
+          <Typography variant="body1">
             <span>
               Control assessment findings
               <Tooltip title="These are findings observed during control assessments.">
@@ -158,6 +180,23 @@ const AssessmentDrawer = () => {
             />
           </AccordionDetails>
         </Accordion>
+
+        <SelectDropdown
+          title="Evidence Reference Number(s)"
+          isMultiple={true}
+          options={evideceNo.map((row) => ({
+            label: row.name, // display
+            value: row.name, // selection returns only name
+          }))}
+          value={evideceRef.map((item) => item.name)} // must be string[]
+          onChange={(e) => {
+            const selectedNames = e.target.value; // array of names
+            const selectedObjects = evideceNo.filter((row) =>
+              selectedNames.includes(row.name)
+            );
+            setEvideceRef(selectedObjects);
+          }}
+        />
       </Box>
     </div>
   );

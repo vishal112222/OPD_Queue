@@ -21,6 +21,14 @@ interface RowData {
   name: string;
 }
 
+export type Evidence = {
+  name: string;
+  type: string;
+  url: string;
+  questionId: string;
+  evidenceNo: string;
+};
+
 interface AssessmentState {
   sortBy: string;
   requirementData: string;
@@ -75,13 +83,9 @@ const initialState: AssessmentState = {
     controlNo: "",
     controlAssessmentFinding: "In Place",
     detailed_finding: "",
-    validationMethod: {
-      name: "",
-      customized: "yes",
-      customised_approach: "",
-      define: "yes",
-      define_approach: ""
-    },
+    evidences: [],
+    compensatingControl: false,
+    customizedApproach: false,
     modeOfAssessment: {
       mode: "Remote",
       compensation: ""

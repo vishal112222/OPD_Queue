@@ -6,6 +6,7 @@ import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { IdentifiedGapDTO, RocAssetControlDTO } from "../dtos/rocAssetControl.dto";
 import { RocAssetControlDAO } from "../dao/rocAssetControl.DAO";
 import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
+import { v4 as uuidv4 } from 'uuid';
 import { compareSync } from "bcryptjs";
 @Injectable()
 export class RocAssetControlService extends BaseService {
@@ -314,7 +315,10 @@ export class RocAssetControlService extends BaseService {
 
     const mergedEvidences = [
       ...(assessment.evidences || []),
-      ...evidences
+       ...evidences.map(evidence => ({
+    ...evidence,
+    evidenceNo: evidence.evidenceNo ? evidence.evidenceNo : `EV-${uuidv4().slice(0, 8)}`
+  }))
     ];
 
     return await this.RocAssetControlDao.update(assessment.id, {

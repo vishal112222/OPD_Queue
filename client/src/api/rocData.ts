@@ -1,4 +1,5 @@
 import { AxiosInstance } from "axios";
+import { Evidence } from "../redux/assessmentSlice";
 
 export type CustomizedEnumType = 'yes' | 'no';
 export type ModeEnumType = 'Remote' | 'In Person' | 'Hybrid';
@@ -9,13 +10,9 @@ export interface RocControlFindingDTO {
   controlNo: string;
   controlAssessmentFinding: 'In Place' | 'Not in Place' | 'Not Tested' | 'Not Applicable';
   detailed_finding: string;
-  validationMethod: {
-    name: string;
-    customized: CustomizedEnumType;
-    customised_approach: string;
-    define: CustomizedEnumType;
-    define_approach: string;
-  };
+ evidences: Evidence[];
+ compensatingControl: boolean;
+ customizedApproach: boolean;
   modeOfAssessment: {
     mode: ModeEnumType;
     compensation: string;

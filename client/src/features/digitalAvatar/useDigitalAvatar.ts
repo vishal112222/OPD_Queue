@@ -311,7 +311,7 @@ const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
                 );
               }
         
-                 const newEvidence = {
+                const newEvidence = {
                 name: file.name,
                 type: file.type,
                 url: uploadedUrl,
