@@ -1,5 +1,6 @@
 import { Schema, SchemaFactory, Prop, raw } from "@nestjs/mongoose";
 import { TenantBaseModel } from "src/core/model/base-model";
+import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 
 export enum ControlFinding {
   IN_PLACE = 'In Place',
@@ -37,20 +38,29 @@ export class RocControlFinding extends TenantBaseModel {
   @Prop({ required: true, unique: false })
   public detailed_finding: string;
 
-  @Prop(raw({
-    name: { type: String, required: true },
-    customized: { type: String, enum: CustomizedEnum, required: true },
-    customised_approach: { type: String, required: true },
-    define: { type: String, enum: CustomizedEnum, required: true },
-    define_approach:  { type: String, required: true }
-  }))
-  public validationMethod: {
-    name: string;
-    customized: CustomizedEnumType;
-    customised_approach: string;
-    define:CustomizedEnumType;
-    define_approach: string
-  };
+  // @Prop(raw({
+  //   name: { type: String, required: true },
+  //   customized: { type: String, enum: CustomizedEnum, required: true },
+  //   customised_approach: { type: String, required: true },
+  //   define: { type: String, enum: CustomizedEnum, required: true },
+  //   define_approach:  { type: String, required: true }
+  // }))
+  // public validationMethod: {
+  //   name: string;
+  //   customized: CustomizedEnumType;
+  //   customised_approach: string;
+  //   define:CustomizedEnumType;
+  //   define_approach: string
+  // };
+
+  @Prop()
+  public compensatingControl: boolean;
+
+  @Prop()
+  public customizedApproach: boolean;
+
+  @Prop()
+  public evidences: EvidenceDto[];
 
   @Prop(raw({
     mode: { type: String, enum: ModeEnum, required: true },

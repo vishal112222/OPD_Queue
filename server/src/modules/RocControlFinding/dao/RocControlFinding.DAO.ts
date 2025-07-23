@@ -21,10 +21,12 @@ export class RocControlFindingDAO extends TenantDAO<RocControlFinding, RocContro
     rocControlFindingDTO.controlNo = model.controlNo;
     rocControlFindingDTO.controlAssessmentFinding = model.controlAssessmentFinding;
     rocControlFindingDTO.detailed_finding = model.detailed_finding;
-    rocControlFindingDTO.validationMethod = model.validationMethod;
+    rocControlFindingDTO.compensatingControl = model.compensatingControl;
+    rocControlFindingDTO.customizedApproach = model.customizedApproach;
     rocControlFindingDTO.modeOfAssessment = model.modeOfAssessment;
     rocControlFindingDTO.assessmentId = model.assessmentId;
     rocControlFindingDTO.id = model._id.toString();
+    rocControlFindingDTO.evidences = model.evidences;
     
     return rocControlFindingDTO;
   }
@@ -54,15 +56,22 @@ export class RocControlFindingDAO extends TenantDAO<RocControlFinding, RocContro
       RocControlFinding.detailed_finding = dto.detailed_finding;
     }
 
-    if (dto.validationMethod) {
-      RocControlFinding.validationMethod = dto.validationMethod;
-    }
+if (dto.customizedApproach !== undefined) {
+  RocControlFinding.customizedApproach = dto.customizedApproach;
+}
 
-    if (dto.modeOfAssessment) {
+if (dto.compensatingControl !== undefined) {
+  RocControlFinding.compensatingControl = dto.compensatingControl;
+}
+
+if (dto.evidences) {
+  RocControlFinding.evidences = dto.evidences;
+}
+if (dto.modeOfAssessment) {
       RocControlFinding.modeOfAssessment = dto.modeOfAssessment;
     }
 
-    if (dto.assessmentId) {
+if (dto.assessmentId) {
       RocControlFinding.assessmentId = dto.assessmentId;
     }
 

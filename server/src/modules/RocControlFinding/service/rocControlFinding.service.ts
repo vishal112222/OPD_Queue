@@ -17,7 +17,7 @@ export class RocControlFindingService extends BaseService {
   }
 
   async create(data: RocControlFindingDTO): Promise<RocControlFindingDTO> {
-    const { projectId, assessmentId, controlNo } = data;
+    const { projectId, assessmentId, controlNo } = data;   
   
     const existing = await this.rocControlFindingDao.findOne({
       projectId,

@@ -16,6 +16,7 @@ import { BranchingLogic } from "src/modules/questionaire/model/branching-logic.i
 import { EvaluateDto } from "src/modules/questionaire/dto/EvaluateDto.dto";
 import { BranchEvaluator } from "src/modules/questionaire/classes/branch-evaluator";
 import { UserContext } from "src/core/contexts/user.context";
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class AssessmentTaskService extends BaseService {
@@ -167,19 +168,25 @@ export class AssessmentTaskService extends BaseService {
   }
   
 @Transactional()
-async uploadEvidence(id: string, evidenceDTO: EvidenceDto){
+async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
   const existing = await this.AssessmentTaskDAO.findById(id);
   if (!existing) {
     throw new NotFoundException(`Assessment Task with id ${id} not found`);
   }
-  const updatedEvidences = [...(existing.evidences || []), evidenceDTO];
+
+  const evidenceWithNo = {
+    ...evidenceDTO,
+    evidenceNo: evidenceDTO.evidenceNo || `EV-${uuidv4().slice(0, 8)}`
+  };
+
+  const updatedEvidences = [...(existing.evidences || []), evidenceWithNo];
+
   const updated = await this.AssessmentTaskDAO.update(id, {
     evidences: updatedEvidences,
   });
-  
+
   return updated;
 }
-
   async submitResponseRoc(projectId: string, assessmentId: string) {
     const data: AssessmentTaskDTO = await this.AssessmentTaskDAO.findById(assessmentId);
 
