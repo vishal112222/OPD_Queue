@@ -14,9 +14,9 @@ import { useNavigate } from "react-router-dom";
 const useDigitalAvatar = () => {
   const navigate = useNavigate();
   const dispatch: AppDispatch = useDispatch();
-    const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const axiosInstance = useAxios();
-   const { onFileChange } = useDecDocuments();
+  const { onFileChange } = useDecDocuments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [userSpeech, setUserSpeech] = useState<string>("");
@@ -25,10 +25,10 @@ const useDigitalAvatar = () => {
   const [pendingNextQuestion, setPendingNextQuestion] = useState<boolean>(false);
   const [currentIntent, setCurrentIntent] = useState<string>("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
- const selectedTask = useSelector((state: RootState) => state.projectManagement.selectedTask);
+  const selectedTask = useSelector((state: RootState) => state.projectManagement.selectedTask);
  // Reference to the UserRecorder instance
- const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
-const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
+  const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
+  const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
   const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
   const currentResponses = useSelector((state: RootState) => state.digitalAvatar.currentResponses);
   const questionnaireId = useSelector((state: RootState) => state.digitalAvatar.questionnaireId);
