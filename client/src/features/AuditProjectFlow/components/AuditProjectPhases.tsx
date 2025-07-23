@@ -4,7 +4,7 @@ import styles from "../styles/AuditProjectPhases.module.css";
 import usePVHeader from "../hooks/useAuditProjectHeader";
 
 const AuditProjectPhases: React.FC = () => {
-  const { phases, selectedPhase, getStatusColor, handlePhaseClick } =
+  const { phases, selectedPhase, handlePhaseClick } =
     usePhaseBreadcrumbs();
 
     const {
@@ -24,8 +24,6 @@ const AuditProjectPhases: React.FC = () => {
       
       {phases.map((phase, index) => {
         const isSelected = selectedPhase === phase.phaseName;
-        const backgroundColor = getStatusColor(phase);
-        const isCompleted = backgroundColor === "#4b5563";
    
         return (
           <React.Fragment key={index}>
@@ -38,11 +36,6 @@ const AuditProjectPhases: React.FC = () => {
                 className={`${styles.phaseNumber} ${
                   isSelected ? styles.selectedPhase : ""
                 }`}
-                style={{
-                  backgroundColor,
-                  width: isSelected && !isCompleted ? "22px" : "22px",
-                  height: isSelected && !isCompleted ? "22px" : "22px",
-                }}
               >
                 {/* {phase.id} */}
               </div>
