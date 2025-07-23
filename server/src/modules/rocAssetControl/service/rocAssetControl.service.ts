@@ -333,7 +333,6 @@ export class RocAssetControlService extends BaseService {
       deviceRef
     }
 
-
     const assessment: RocAssetControlDTO = await this.RocAssetControlDao.findOne(filter);
     if (!assessment) throw new Error('Asssessment not found');
 
