@@ -22,7 +22,7 @@ const useAssessmentDrawer = () => {
   const [detailedFinding, setDetailedFinding] = useState("");
   const [validationCustomized, setValidationCustomized] = useState("");
   const [customisedApproach, setCustomisedApproach] = useState("");
-  const [validationDefined, setValidationDefined] = useState("");
+  const [validationCompensating, setvalidationCompensating] = useState("");
   const [defineApproach, setDefineApproach] = useState("");
   const [assessmentMode, setAssessmentMode] = useState("");
   const [compensationText, setCompensationText] = useState("");
@@ -58,7 +58,7 @@ const useAssessmentDrawer = () => {
       setDetailedFinding(findingData.detailed_finding || "");
       setValidationCustomized(findingData.validationMethod?.customized || "");
       setCustomisedApproach(findingData.validationMethod?.customised_approach || "");
-      setValidationDefined(findingData.validationMethod?.define || "");
+      setvalidationCompensating(findingData.validationMethod?.define || "");
       setDefineApproach(findingData.validationMethod?.define_approach || "");
       setAssessmentMode(findingData.modeOfAssessment?.mode || "");
       setCompensationText(findingData.modeOfAssessment?.compensation || "");
@@ -82,11 +82,6 @@ const useAssessmentDrawer = () => {
     { label: "Hybrid", value: "hybrid", color: "orange" },
   ];
 
-  const radioButtonOptions = [
-    { label: "Yes", value: "yes", color: "green" },
-    { label: "No", value: "no", color: "red" },
-  ];
-
   const submitControlFinding = async () => {
     const data: RocControlFindingDTO = {
       projectId: selectedProject?._id || "",
@@ -98,7 +93,7 @@ const useAssessmentDrawer = () => {
         name: "Validation Name",
         customized: validationCustomized as CustomizedEnumType,
         customised_approach: customisedApproach,
-        define: validationDefined as CustomizedEnumType,
+        define: validationCompensating as CustomizedEnumType,
         define_approach: defineApproach,
       },
       modeOfAssessment: {
@@ -130,8 +125,8 @@ const useAssessmentDrawer = () => {
     setValidationCustomized,
     customisedApproach,
     setCustomisedApproach,
-    validationDefined,
-    setValidationDefined,
+    validationCompensating,
+    setvalidationCompensating,
     defineApproach,
     setDefineApproach,
     assessmentMode,
@@ -140,7 +135,6 @@ const useAssessmentDrawer = () => {
     setCompensationText,
     options,
     modeOfAssessmentOptions,
-    radioButtonOptions,
     fetchControlFinding
   };
 };
