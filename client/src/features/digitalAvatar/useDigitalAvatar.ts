@@ -4,13 +4,17 @@ import { addResponse, chatgptResponse, evaluateQstnrThunk, removeResponse, setRe
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useMediaQuery } from "@mui/material";
-import { storeUserResponse} from "../../api/project";
+import { getSignedUrlAPI, storeUserResponse} from "../../api/project";
 import axios from "axios";
 import { selectAssessmentId } from "../../redux/assessmentSlice";
 import { useDecDocuments } from "../AuditProjectFlow/phases/Scoping/useDceDocuments";
+import { uploadEvidence } from "../../api/digitalAvatar";
+import { useNavigate } from "react-router-dom";
 
 const useDigitalAvatar = () => {
+  const navigate = useNavigate();
   const dispatch: AppDispatch = useDispatch();
+    const [isSubmitted, setIsSubmitted] = useState(false);
   const axiosInstance = useAxios();
    const { onFileChange } = useDecDocuments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -21,6 +25,7 @@ const useDigitalAvatar = () => {
   const [pendingNextQuestion, setPendingNextQuestion] = useState<boolean>(false);
   const [currentIntent, setCurrentIntent] = useState<string>("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
+ const selectedTask = useSelector((state: RootState) => state.projectManagement.selectedTask);
  // Reference to the UserRecorder instance
  const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
 const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
@@ -32,6 +37,8 @@ const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
   const selectedProject = useSelector(
     (state: RootState) => state.projectView.selectedProject
   );
+  const questionsCompleted = useSelector((state: RootState) => state.digitalAvatar.questionsCompleted); // Access the questionsCompleted
+
   // Effect to handle pending next question after responses are updated
   useEffect(() => {
     if (pendingNextQuestion && currentIntent === "Good Response" ) {
@@ -58,8 +65,6 @@ const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
       }
     };
   }, []);
-
-
   
   const OpenAiResponse = async () => {
     try {
@@ -140,10 +145,13 @@ const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
       console.error("User login is undefined");
       return;
     }
-  
+    
+  if((currentQuestion?.alwaysGoTo === "" || currentQuestion?.alwaysGoTo === null) && (currentQuestion?.branchingLogic === null || currentQuestion?.branchingLogic?.length === 0)){
+   navigate("/landing/pending-evidences-assessor");
+  }
     // Normalize choiceValue based on question type
     let choiceValue: string[] = [];
-
+    setPreviewUrl(null);
 if (currentQuestion.type === 'multiple_choice') {
   if (chatGptResponse) {
     choiceValue = chatGptResponse.split(',').map(option => option.trim());
@@ -153,7 +161,8 @@ if (currentQuestion.type === 'multiple_choice') {
 } else if (
   currentQuestion.type === 'single_choice' ||
   currentQuestion.type === 'short_text' ||
-  currentQuestion.type === 'long_text'
+  currentQuestion.type === 'long_text' ||
+  currentQuestion.type === 'file_type'
 ) {
   if (chatGptResponse) {
     choiceValue = [chatGptResponse];
@@ -164,13 +173,14 @@ if (currentQuestion.type === 'multiple_choice') {
 
   
     // Store response only for supported types
-    const supportedTypes = ['single_choice', 'short_text', 'long_text', 'multiple_choice'];
+    const supportedTypes = ['single_choice', 'short_text', 'long_text', 'multiple_choice','file_type'];
     if (supportedTypes.includes(currentQuestion.type)) {
       const userResponseToStore = {
         questionId: currentQuestion._id,
         choiceValue,
+        assessmentId,
       };
-  
+ 
       await storeUserResponse(userLogin, axiosInstance, userResponseToStore);
     }
   
@@ -272,15 +282,59 @@ const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
         setPreviewUrl(null); // or show PDF/doc icon etc.
       }
 
-      // Upload to server
-      await onFileChange(event);
+      if(currentQuestion.requirements !== null || currentQuestion.requirements !== undefined) {
+          const handleUpload = async (file: File) => {
+            try {
+              const response = await getSignedUrlAPI(
+                axiosInstance,
+                file.name,
+                file.type,
+                selectedProject?._id || ""
+              );
+        
+              const signedUrl = response.data?.signedUrl;
+              const uploadedUrl = response.data?.fileUrl;
+        
+              if (!signedUrl || !uploadedUrl) {
+                throw new Error("Missing signed URL or file URL from response.");
+              }
+        
+              const uploadResponse = await fetch(signedUrl, {
+                method: "PUT",
+                headers: { "Content-Type": file.type },
+                body: file,
+              });
+           
+              if (!uploadResponse.ok) {
+                throw new Error(
+                  `Failed to upload file to S3: ${uploadResponse.statusText}`
+                );
+              }
+        
+                 const newEvidence = {
+                name: file.name,
+                type: file.type,
+                url: uploadedUrl,
+                questionId: currentQuestion._id,
+              };
+             dispatch(setResponses([newEvidence.url]));
+             await uploadEvidence(axiosInstance, selectedTask?._id || "", newEvidence);
+            } catch (error) {
+              console.error("Upload failed:", error);
+            }
+          };
+          handleUpload(file);
+           }else {
 
+         await onFileChange(event)
+          }
       // Reset input so same file can be re-selected later if needed
       event.target.value = "";
     }
   };
   return { 
     currentQuestion, 
+    questionsCompleted,
     value: currentResponses,
     dispatch,
     setResponses,
@@ -309,6 +363,9 @@ const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     fileName,
     setFileName,
     onFileUpload,
+    isSubmitted,
+    setIsSubmitted,
+    navigate
   };
 };
 

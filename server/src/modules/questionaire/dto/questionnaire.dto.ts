@@ -126,6 +126,10 @@ export class QuestionnaireDto extends BaseDTO {
   @IsString()
   updatedBy?: string;
 
+  @IsOptional()
+  @IsString()
+  currentQuestionTracker?: string;
+
   // @IsOptional()
   // @IsString()
   // createDtTime?: string; // ISO string
@@ -174,6 +178,10 @@ export class QuestionnaireDto extends BaseDTO {
   @IsOptional()
   @IsString()
   updatedBy?: string;
+
+  @IsOptional()
+  @IsString()
+  currentQuestionTracker?: string;
 
   @IsOptional()
   @IsString()

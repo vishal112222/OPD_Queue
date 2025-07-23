@@ -143,7 +143,6 @@ export const useDecDocuments = () => {
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
-    console.log("file received:", file);
     if (file) {
       await handleUpload(file);
       event.target.value = "";

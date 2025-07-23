@@ -1,33 +1,71 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { device, scopingQSTRNR, setSelectedQSTNR } from "../../redux/projectManagementSlice";
+import { device, Project, scopingQSTRNR, setSelectedQSTNR, setSelectedTask } from "../../redux/projectManagementSlice";
 import { selectAssessmentId, setSelectedAssesmentId } from "../../redux/assessmentSlice";
-import { submitAssessmentResponse } from "../../api/project";
+import { fetchAudittask, getSignedUrlAPI, getSignedUrlAPIForRead, storeUserResponse, submitAssessmentResponse } from "../../api/project";
 import useAxios from "../../api/useAxios";
+import { uploadEvidence } from "../../api/digitalAvatar";
+import { deleteEvidenceGap } from "../../api/AssetControl";
+import { setSelectedProject } from "../../redux/projectViewSlice";
 
+// Interfaces
+export interface Question {
+  _id: string;
+  text: string;
+  subControl: string;
+  url: string;
+  name: string;
+}
+
+export interface UploadedFile {
+  id: number;
+  name: string;
+  size: number;
+  date: string;
+}
 const useAssessor = () => {
   const axiosInstance = useAxios();
   const [complianceType, setComplianceType] = useState("");
   const [activeTab, setActiveTab] = useState("Current");
   const [currentTab, setCurrentTab] = useState("In Progress");
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [uploadedFiles, setUploadedFiles] = useState<Record<string, UploadedFile[]>>({});
+  const [dragStates, setDragStates] = useState<Record<string, boolean>>({});
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
+  const selectedTask = useSelector((state: RootState) => state.projectManagement.selectedTask);
+   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImageName, setSelectedImageName] = useState<string>("");
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  
+  const [EvidenceUploaded, setEvidencesUploaded] = useState<Question[]>(
+    []
+  );
   const selectedProject = useSelector(  
     (state: RootState) => state.projectView.selectedProject
   );
+  const [submitted, setSubmitted] = useState(false);
   const navigate = useNavigate();
   const assessmentId = useSelector(selectAssessmentId);
   const dispatch = useDispatch<AppDispatch>();
   const project = useSelector((state: RootState) => state.projectView.selectedProject) 
     || JSON.parse(localStorage.getItem("selectedProject") || "null");
-
-    const handleComplianceChange = (event: React.ChangeEvent<{ value: unknown }>) => {
+  const loginUser = useSelector((state: RootState) => state.login.user);
+  const [auditTasks, setAuditTasks] = useState([])
+  const handleComplianceChange = (event: React.ChangeEvent<{ value: unknown }>) => {
   setComplianceType(event.target.value as string);
 };
   const handleQstnrChange = (event: React.ChangeEvent<{ value: unknown }>) => {
     setComplianceType(event.target.value as string);
   };
+  
+
   const handleViewQSTNR = (qstnr: device) => {
+    dispatch(setSelectedTask(qstnr ));
     dispatch(setSelectedQSTNR(qstnr.questionnaire as scopingQSTRNR));
     dispatch(setSelectedAssesmentId(qstnr._id ?? qstnr.id ?? ""));
     navigate("/landing/digital-avatar");
@@ -40,13 +78,188 @@ const handleSubmit = async ()=>{
       if(selectedProject?._id)
       {
         await submitAssessmentResponse(axiosInstance, selectedProject._id, assessmentId);
+         setSubmitted(true);
       }
     } 
     catch (error) {
       console.error("Error updating password:", error);
     }
   }
+ const auditTask = async () => {
 
+    const response = await fetchAudittask(
+      axiosInstance,
+      project?.id as string,
+      loginUser?.email as string
+    );
+    setAuditTasks(response);
+  };
+
+  const onFileUploadGaps = async (event: React.ChangeEvent<HTMLInputElement>,currentQuestionId: string) => {
+      const file = event.target.files?.[0];
+      if (file) {
+           
+            const handleUpload = async (file: File) => {
+              try {
+                const response = await getSignedUrlAPI(
+                  axiosInstance,
+                  file.name,
+                  file.type,
+                  selectedProject?._id || ""
+                );
+          
+                const signedUrl = response.data?.signedUrl;
+                const uploadedUrl = response.data?.fileUrl;
+          
+                if (!signedUrl || !uploadedUrl) {
+                  throw new Error("Missing signed URL or file URL from response.");
+                }
+          
+                const uploadResponse = await fetch(signedUrl, {
+                  method: "PUT",
+                  headers: { "Content-Type": file.type },
+                  body: file,
+                });
+             
+                if (!uploadResponse.ok) {
+                  throw new Error(
+                    `Failed to upload file to S3: ${uploadResponse.statusText}`
+                  );
+                }
+          
+                   const newEvidence = {
+                  name: file.name,
+                  type: file.type,
+                  url: uploadedUrl,
+                  questionId: currentQuestionId,
+                };
+                   await uploadEvidence(axiosInstance, selectedTask?._id || "", newEvidence);
+              } catch (error) {
+                console.error("Upload failed:", error);
+              }
+            };
+            handleUpload(file);
+
+              const userResponseToStore = {
+                    questionId: currentQuestionId,
+                    choiceValue: [file.name],
+                    assessmentId,
+                  };
+             
+                  await storeUserResponse(userLogin ?? "", axiosInstance, userResponseToStore);
+             }
+        // Reset input so same file can be re-selected later if needed
+        event.target.value = "";
+      }
+    
+
+      // PendingEvidences
+
+        const handleFileSelect = (questionId: string, files: FileList | null) => {
+          if (!files || files.length === 0) return;
+          const file = files[0];
+      
+          const dt = new DataTransfer();
+          dt.items.add(file);
+      
+          const inputEl = inputRefs.current[questionId];
+          if (inputEl) {
+            inputEl.files = dt.files;
+            const fakeEvent = {
+              target: inputEl,
+            } as unknown as React.ChangeEvent<HTMLInputElement>;
+            onFileUploadGaps(fakeEvent, questionId);
+          }
+      
+          const newFile: UploadedFile = {
+            id: Date.now() + Math.random(),
+            name: file.name,
+            size: file.size,
+            date: new Date().toLocaleDateString("en-GB"),
+          };
+      
+          setUploadedFiles((prev) => ({
+            ...prev,
+            [questionId]: [...(prev[questionId] || []), newFile],
+          }));
+        };
+
+          const handleFileRemove = async (questionId: string, fileId: number) => {
+            await deleteEvidenceGap(axiosInstance, assessmentId, questionId);
+        
+            setUploadedFiles((prev) => ({
+              ...prev,
+              [questionId]:
+                prev[questionId]?.filter((file) => file.id !== fileId) || [],
+            }));
+          };
+
+           const handleDragOver = (
+              e: React.DragEvent<HTMLDivElement>,
+              questionId: string
+            ) => {
+              e.preventDefault();
+              setDragStates((prev) => ({ ...prev, [questionId]: true }));
+            };
+          
+            const handleDragLeave = (
+              e: React.DragEvent<HTMLDivElement>,
+              questionId: string
+            ) => {
+              e.preventDefault();
+              setDragStates((prev) => ({ ...prev, [questionId]: false }));
+            };
+          
+            const handleDrop = (
+              e: React.DragEvent<HTMLDivElement>,
+              questionId: string
+            ) => {
+              e.preventDefault();
+              setDragStates((prev) => ({ ...prev, [questionId]: false }));
+              const files = e.dataTransfer.files;
+              handleFileSelect(questionId, files);
+            };
+
+              const formatFileSize = (bytes: number): string => {
+                if (bytes === 0) return "0 Bytes";
+                const k = 1024;
+                const sizes = ["Bytes", "KB", "MB", "GB"];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+              };
+            
+              const handleImagePreview = async (img: Question) => {
+                try {
+                  const res = await getSignedUrlAPIForRead(
+                    axiosInstance,
+                    img.name,
+                    project?._id as string
+                  );
+            
+                  console.log("res", res);
+                  const url = res?.data;
+                  if (url) {
+                    setSelectedImage(url);
+                    setSelectedImageName(img.name);
+                    setIsModalOpen(true);
+                    setPreviewImageUrl(url);
+                  }
+                } catch (err) {
+                  console.error("Preview fetch failed", err);
+                }
+              };
+            
+              const closeModal = () => {
+                setIsModalOpen(false);
+                setSelectedImage(null);
+                setSelectedImageName("");
+              };
+
+
+              const handleViewProject = (project: Project) => {
+    dispatch(setSelectedProject(project));
+    navigate("/landing/assessor-qstnr");
+  };
   return {
     complianceType,
     setComplianceType,
@@ -59,7 +272,46 @@ const handleSubmit = async ()=>{
     navigate,
     dispatch,
     handleViewQSTNR,
-    handleSubmit
+    handleSubmit,
+    loginUser,
+    auditTasks,
+    setAuditTasks,
+    auditTask,
+    selectedProject,
+    axiosInstance ,
+    onFileUploadGaps,
+    questions,
+    setQuestions,
+    uploadedFiles,
+    setUploadedFiles,
+    dragStates,
+    setDragStates,
+    isSubmitDisabled,
+    setIsSubmitDisabled,
+    previewImageUrl,
+    setPreviewImageUrl,
+    setSelectedAssesmentId,
+    submitted,
+    setSubmitted,
+    selectedImage,
+    setSelectedImage,
+    selectedImageName,
+    setSelectedImageName,
+    isModalOpen,
+    setIsModalOpen,
+    inputRefs,
+    EvidenceUploaded,
+    setEvidencesUploaded,
+    handleFileSelect,
+    handleFileRemove,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    formatFileSize,
+    handleImagePreview,
+    closeModal,
+    handleViewProject
+  
   };
 }
 

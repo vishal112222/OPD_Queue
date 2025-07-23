@@ -6,6 +6,7 @@ const FileType = () => {
   const { currentQuestion, previewUrl, fileName, onFileUpload } =
     useDigitalAvatar();
 
+
   return (
     <Card className={styles.qstnCard}>
       <CardContent className={styles.cardContent}>

@@ -12,7 +12,7 @@ export class EvidenceDto {
   @IsNotEmpty()
   type: string;
 
-  @IsUrl()
+  @IsString()
   @IsNotEmpty()
   url: string;
 

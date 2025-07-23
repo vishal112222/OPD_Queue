@@ -49,6 +49,9 @@ export class Questionnaire extends TenantBaseModel {
   @Prop()
   appID?: string;
 
+  @Prop({ default: null })
+  currentQuestionTracker?: string;
+
   @Prop({  default: null })
   parentId?: string;
 
