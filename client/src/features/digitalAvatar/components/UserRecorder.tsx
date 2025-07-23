@@ -162,7 +162,7 @@ const UserRecorder = forwardRef<
            
             console.log("Sending audio to API");
             const response = await axios.post(
-              "/python-model/speech-to-text", // ✅ no query param here
+              "/python-model/speech-to-text", 
               formData,
               {
                 headers: {
@@ -171,7 +171,6 @@ const UserRecorder = forwardRef<
               }
             );
 
-            console.log("API response:", response.data);
             audioChunksRef.current = [];
             if (response.data) {
               onTextCaptured(response.data);

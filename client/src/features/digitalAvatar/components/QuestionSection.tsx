@@ -32,7 +32,7 @@ useEffect(() => {
         }
 
         if (!question) {
-          question = questions[0]; // Fallback to first question if tracker not found
+          question = questions[0]; 
         }
 
         dispatch(setQuestion(question));
