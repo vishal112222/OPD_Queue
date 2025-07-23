@@ -15,7 +15,6 @@ export interface FormData {
   assessmentFindingDesc: string;
   assessorResponse: Array<{
     id: number;
-    comment: string;
     evidenceNo: string;
     reportingInstructionId?: string;
   }>;

@@ -13,7 +13,7 @@ interface PhaseState {
 }
 
 const initialState: PhaseState = {
-  selectedPhase: "preScoping",
+  selectedPhase: "",
   snackbar: {
     open: false,
     message: "",

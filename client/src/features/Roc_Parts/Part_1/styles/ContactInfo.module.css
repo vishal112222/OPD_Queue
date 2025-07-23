@@ -235,10 +235,11 @@
 .tableHeader {
   background-color: #2c7a7b;
   color: white;
-  padding: 8px 6px;
+  padding: 6px 6px;
   text-align: center;
   font-weight: bold;
   border: 1px solid #e2e8f0;
+  min-width:150px;
 }
 
 .tableCell {
