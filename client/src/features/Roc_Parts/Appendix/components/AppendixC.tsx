@@ -9,9 +9,9 @@ const AppendixC: React.FC = () => {
     formData,
     handleInputChange,
     handleSubmit,
-    isFormValid,
     snackbar,
-    handleClose
+    handleClose,
+    isDirty
   } = useAppendixCForm();
 
 
@@ -25,7 +25,7 @@ const AppendixC: React.FC = () => {
           <PrimaryButton
             children={"Save"}
             type="submit"
-            disabled={!isFormValid}
+            disabled={!isDirty}
           />
         </div>
         <div className={styles.container}>

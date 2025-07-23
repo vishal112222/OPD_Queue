@@ -3,6 +3,8 @@ import { RootState, useAppSelector } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 import { createQuarterlyScanForm, getTypeInfo } from "../../../../api/partOne";
 import { AlertColor } from "@mui/material";
+import { useDispatch } from "react-redux";
+import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
 export interface ExternalScanResult {
   QuarterlyASVScanDates: string;
@@ -39,7 +41,7 @@ export interface QuarterlyScanFormData {
   Internal_Scan_AssessorComments: string;
 }
 
-const initialFormData: QuarterlyScanFormData = {
+const initialData: QuarterlyScanFormData = {
   externalScans: [
     {
       QuarterlyASVScanDates: "",
@@ -72,12 +74,20 @@ const initialFormData: QuarterlyScanFormData = {
 };
 
 export const useQuarterlyScanForm = () => {
-  const [formData, setFormData] =
-    useState<QuarterlyScanFormData>(initialFormData);
+  const [formData, setFormData] = useState<QuarterlyScanFormData>(initialData);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
+  const [initialFormData, setInitialFormData] =
+    useState<QuarterlyScanFormData>(initialData);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const deepEqual = (
+    a: QuarterlyScanFormData,
+    b: QuarterlyScanFormData
+  ): boolean => JSON.stringify(a) === JSON.stringify(b);
+
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
     message: string;
@@ -141,6 +151,7 @@ export const useQuarterlyScanForm = () => {
           .then((response) => {
             if (response.data) {
               setFormData(response.data);
+              setInitialFormData(response.data);
             }
           })
           .catch((error) => {
@@ -157,6 +168,19 @@ export const useQuarterlyScanForm = () => {
     },
     []
   );
+
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const dirty = !deepEqual(formData, initialFormData);
+    setIsDirty(dirty);
+
+    if (dirty) {
+      dispatch(markAsDirty());
+    } else {
+      dispatch(markAsClean());
+    }
+  }, [formData, initialFormData, dispatch]);
 
   const addRow = useCallback((type: "externalScans" | "internalScans") => {
     setFormData((prev) => {
@@ -209,6 +233,7 @@ export const useQuarterlyScanForm = () => {
             quarterlyScanFormData: formData,
           };
           await createQuarterlyScanForm(data, axiosInstance);
+          setInitialFormData(formData);
           setSnackbar({
             open: true,
             message: "Data saved successfully!",
@@ -242,6 +267,7 @@ export const useQuarterlyScanForm = () => {
     removeRow,
     handleSubmit,
     snackbar,
-    handleCloseSnackbar
+    handleCloseSnackbar,
+    isDirty
   };
 };

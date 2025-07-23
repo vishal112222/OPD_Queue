@@ -3,6 +3,8 @@ import { RootState, useAppSelector } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 import { createReviewedEnv, getTypeInfo } from "../../../../api/partOne";
 import { AlertColor } from "@mui/material";
+import { useDispatch } from "react-redux";
+import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
 // === Interfaces ===
 export interface AccountDataFlow {
@@ -125,6 +127,15 @@ export const useReviewedEnv = () => {
   const [formData, setFormData] = useState<ReviewedEnvData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dragOver, setDragOver] = useState({ network: false, dataflow: false });
+   const [initialFormData, setInitialFormData] =
+      useState<ReviewedEnvData>(initialData);
+    const [isDirty, setIsDirty] = useState(false);
+  
+    const deepEqual = (
+      a: ReviewedEnvData,
+      b: ReviewedEnvData
+    ): boolean => JSON.stringify(a) === JSON.stringify(b);
+  
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
@@ -174,6 +185,7 @@ export const useReviewedEnv = () => {
             console.log(response.data);
             if (response.data) {
               setFormData(response.data);
+              setInitialFormData(response.data);
             }
           })
           .catch((error) => {
@@ -218,6 +230,19 @@ export const useReviewedEnv = () => {
     },
     []
   );
+
+    const dispatch = useDispatch();
+
+  useEffect(() => {
+    const dirty = !deepEqual(formData, initialFormData);
+    setIsDirty(dirty);
+
+    if (dirty) {
+      dispatch(markAsDirty());
+    } else {
+      dispatch(markAsClean());
+    }
+  }, [formData, initialFormData, dispatch]);
 
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -315,6 +340,7 @@ export const useReviewedEnv = () => {
             reviewedEnvData: formData,
           };
           await createReviewedEnv(data, axiosInstance);
+          setInitialFormData(formData);
           setSnackbar({
             open: true,
             message: "Data saved successfully!",
@@ -366,6 +392,7 @@ export const useReviewedEnv = () => {
     setFormData,
     formatFileSize,
     handleCloseSnackbar,
-    snackbar
+    snackbar,
+    isDirty
   };
 };

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { RootState, useAppSelector } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 import { createAppendixE, getAppendix } from "../../../../api/partOne";
+import { useDispatch } from "react-redux";
+import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
 // Form data interface (unchanged)
 export interface AppendixEFormData {
@@ -24,7 +26,7 @@ export interface AppendixEFormData {
 }
 
 // Initial form state (unchanged)
-const initialFormData: AppendixEFormData = {
+const initialData: AppendixEFormData = {
   requirementNumber: "",
   requirementDefinition: "",
   customizedControlName: "",
@@ -44,13 +46,23 @@ const initialFormData: AppendixEFormData = {
 };
 
 export const useAppendixEForm = () => {
-  const [formData, setFormData] = useState<AppendixEFormData>(initialFormData);
+  const [formData, setFormData] = useState<AppendixEFormData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: "success" | "error";
+  }>({
     open: false,
     message: "",
     severity: "success",
   });
+  const [initialFormData, setInitialFormData] =
+    useState<AppendixEFormData>(initialData);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const deepEqual = (a: AppendixEFormData, b: AppendixEFormData): boolean =>
+    JSON.stringify(a) === JSON.stringify(b);
 
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
@@ -70,6 +82,7 @@ export const useAppendixEForm = () => {
         .then((response) => {
           if (response.data) {
             setFormData(response.data);
+            setInitialFormData(response.data);
           }
         })
         .catch((error) => {
@@ -82,6 +95,20 @@ export const useAppendixEForm = () => {
     fetchFormData();
   }, []);
 
+  
+    const dispatch = useDispatch();
+  
+    useEffect(() => {
+      const dirty = !deepEqual(formData, initialFormData);
+      setIsDirty(dirty);
+  
+      if (dirty) {
+        dispatch(markAsDirty());
+      } else {
+        dispatch(markAsClean());
+      }
+    }, [formData, initialFormData, dispatch]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -89,6 +116,7 @@ export const useAppendixEForm = () => {
     try {
       if (selectedProjectId) {
         await createAppendixE(formData, selectedProjectId, axiosInstance);
+        setInitialFormData(formData);
         setSnackbar({
           open: true,
           message: "Appendix E saved successfully!",
@@ -132,5 +160,6 @@ export const useAppendixEForm = () => {
     isFormValid,
     snackbar,
     handleClose,
+    isDirty
   };
 };
