@@ -1,5 +1,21 @@
 import { ControlStructure } from "../../../Roc_Parts/Part_2/types";
 
+// {
+//                 id: 3,
+//                 title: "1.2.3",
+//                 desc: "",
+//                 assessmentDesc: "",
+//                 testingProcedures: [
+//                   {
+//                     id: "",
+//                     description: "",
+//                     reportingInstructions: [
+//                       { id: "", description: "", sectionReference: "" },
+//                     ],
+//                   },
+//                 ],
+//               },
+
 export interface SubRequirement {
   id: number;
   title: string;
@@ -68,10 +84,12 @@ const reqConfig: Requirements = {
   part2a: {
     id: 1,
     title: "ROC Part 2 - Sampling and Evidence",
-    requirements: [{
+    requirements: [
+      {
         id: 1,
         reqName: "Sampling and Evidences",
-      }],
+      },
+    ],
   },
   part2b: {
     id: 1,
@@ -161,16 +179,18 @@ const reqConfig: Requirements = {
                 id: 1,
                 title: "1.2.1",
                 desc: "Configuration standards for NSC rulesets are:\n•	Defined\n •	Implemented\n •	Maintained",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
                 testingProcedures: [
                   {
                     id: "1.2.1a",
                     description:
-                      "Examine the configuration standards for NSC rulesets...",
+                      "Examine the configuration standards for NSC rulesets to verify the standards are in accordance with all elements specified in this requirement.",
                     reportingInstructions: [
                       {
                         id: "1.2.1a",
                         description:
-                          "Identify the evidence reference number(s)...",
+                          "Identify the evidence reference number(s) from Section 6 for all configuration standards examined for this testing procedure.",
                         sectionReference: "Section 6",
                       },
                     ],
@@ -178,25 +198,89 @@ const reqConfig: Requirements = {
                   {
                     id: "1.2.1b",
                     description:
-                      "Examine configuration settings for NSC rulesets...",
+                      "Examine configuration settings for NSC rulesets to verify that rulesets are implemented according to the configuration standards.",
                     reportingInstructions: [
                       {
                         id: "1.2.1b",
                         description:
-                          "Identify all the evidence reference number(s)...",
+                          "Identify the evidence reference number(s) from Section 6 for all configuration settings examined for this testing procedure.",
                         sectionReference: "Section 6",
                       },
                     ],
                   },
                 ],
               },
-              { id: 2, title: "1.2.2" },
-              { id: 3, title: "1.2.3" },
-              { id: 4, title: "1.2.4" },
-              { id: 5, title: "1.2.5" },
-              { id: 6, title: "1.2.6" },
-              { id: 7, title: "1.2.7" },
-              { id: 8, title: "1.2.8" },
+              {
+                id: 2,
+                title: "1.2.2",
+                desc: "All changes to network connections and to configurations of NSCs are approved and managed in accordance with the change control process defined at Requirement 6.5.1. ",
+                assessmentDesc:
+                  "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
+                testingProcedures: [
+                  {
+                    id: "1.2.2.a",
+                    description:
+                      "Examine documented procedures to verify that changes to network connections and configurations of NSCs are included in the formal change control process in accordance with Requirement 6.5.1.",
+                    reportingInstructions: [
+                      {
+                        id: "1.2.2.a",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all documented procedures examined for this testing procedure.",
+                        sectionReference: "section 6",
+                      },
+                    ],
+                  },
+                  {
+                    id: "1.2.2.b",
+                    description:
+                      "Examine network configuration settings to identify changes made to network connections. Interview responsible personnel and examine change control records to verify that identified changes to network connections were approved and managed in accordance with Requirement 6.5.1",
+                    reportingInstructions: [
+                      {
+                        id: "1.2.2.b.i",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all network configuration settings examined for this testing procedure.",
+                        sectionReference: "section 6",
+                      },
+                      {
+                        id: "1.2.2.b.ii",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
+                        sectionReference: "section 6",
+                      },
+                      {
+                        id: "1.2.2.b.iii",
+                        description:
+                          "Identify the evidence reference number(s) from Section 6 for all change control records examined for this testing procedure.",
+                        sectionReference: "section 6",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 3,
+                title: "1.2.3",
+              },
+              {
+                id: 4,
+                title: "1.2.4",
+              },
+              {
+                id: 5,
+                title: "1.2.5",
+              },
+              {
+                id: 6,
+                title: "1.2.6",
+              },
+              {
+                id: 7,
+                title: "1.2.7",
+              },
+              {
+                id: 8,
+                title: "1.2.8",
+              },
             ],
           },
           {
@@ -856,7 +940,7 @@ const reqConfig: Requirements = {
             ],
           },
         ],
-      }
+      },
     ],
   },
   appendix: {
@@ -1009,7 +1093,7 @@ const reqConfig: Requirements = {
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
                         sectionReference: "Section 6",
-                      }
+                      },
                     ],
                   },
                 ],
@@ -1033,7 +1117,7 @@ const reqConfig: Requirements = {
                         sectionReference: "Section 6",
                       },
                     ],
-                  }
+                  },
                 ],
               },
               {
@@ -1059,37 +1143,37 @@ const reqConfig: Requirements = {
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
                         sectionReference: "Section 6",
-                      }
+                      },
                     ],
                   },
                 ],
-              }
+              },
             ],
           },
           {
             id: 3.1,
             title: "Appendix A3",
-          }
-        ]
-        },
-          {
-             id: 2,
-        reqName: "Appendix-B",
           },
-          {
-            id: 3,
-        reqName: "Appendix-C",
-          },
-          {
-            id: 4,
-        reqName: "Appendix-D",
-          },
-          {
-           id: 5,
-        reqName: "Appendix-E",
-  }
         ],
       },
-  }
+      {
+        id: 2,
+        reqName: "Appendix-B",
+      },
+      {
+        id: 3,
+        reqName: "Appendix-C",
+      },
+      {
+        id: 4,
+        reqName: "Appendix-D",
+      },
+      {
+        id: 5,
+        reqName: "Appendix-E",
+      },
+    ],
+  },
+};
 
 export default reqConfig;

@@ -13,17 +13,14 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import styles from "./AssessmentComponents.module.css";
 import useAssessmentDrawer from "../useAssessmentDrawer";
 import style from "./AssessmentComponents.module.css";
-import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { CustomRadioGroup } from "../../../../../common/component/CustomRadioGroup";
-import SelectDropdown from "../../../../../common/ui/SelectDropdown";
+import  EvidenceSelect from "./EvidenceSelect"; // Updated  EvidenceSelect
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Evidence } from "../../../../../redux/assessmentSlice";
 
-
 const AssessmentDrawer = () => {
- 
   const {
     expanded,
     handleChange,
@@ -47,8 +44,9 @@ const AssessmentDrawer = () => {
     evideceRef,
     setEvideceRef,
   } = useAssessmentDrawer();
+  
   const [evideceNo, setEvideceNo] = useState<Evidence[]>([]);
- 
+
   useEffect(() => {
     const getAllAssetEvidences = async () => {
       const allAssetEvidences = await axios.get(
@@ -62,12 +60,13 @@ const AssessmentDrawer = () => {
     };
     getAllAssetEvidences();
   }, [deviceRefKey, selectedControl]);
+
   return (
     <div className={style.rightDrawer}>
       <Box className={styles.drawerContainer}>
-        <Box display="flex" justifyContent="space-between" alignItems="center">
+        <Box className={styles.drawerHeader}>
           {/* Left: Text + tooltip inline */}
-          <Typography variant="body1">
+          <Typography variant="body2">
             <span>
               Control assessment findings
               <Tooltip title="These are findings observed during control assessments.">
@@ -79,7 +78,9 @@ const AssessmentDrawer = () => {
           </Typography>
 
           {/* Right: Save button */}
-          <PrimaryButton onClick={submitControlFinding}>Save</PrimaryButton>
+          <button onClick={submitControlFinding} className={styles.SaveButton}>
+            Save
+          </button>
         </Box>
 
         <CustomRadioGroup
@@ -95,9 +96,7 @@ const AssessmentDrawer = () => {
           onChange={handleChange("panel1")}
         >
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="body1" className={styles.sectionTitle}>
-              1. Detailed finding
-            </Typography>
+            <Typography variant="body1">1. Detailed finding</Typography>
           </AccordionSummary>
           <AccordionDetails>
             <TextField
@@ -119,9 +118,7 @@ const AssessmentDrawer = () => {
           onChange={handleChange("panel2")}
         >
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="body1" className={styles.sectionTitle}>
-              2. Validation method
-            </Typography>
+            <Typography variant="body1">2. Validation method</Typography>
           </AccordionSummary>
           <AccordionDetails>
             <Box className={styles.checkboxContainer}>
@@ -159,9 +156,7 @@ const AssessmentDrawer = () => {
           onChange={handleChange("panel3")}
         >
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="subtitle1" className={styles.sectionTitle}>
-              3. Mode of Assessment
-            </Typography>
+            <Typography variant="body1">3. Mode of Assessment</Typography>
           </AccordionSummary>
           <AccordionDetails>
             <CustomRadioGroup
@@ -174,29 +169,44 @@ const AssessmentDrawer = () => {
               placeholder="Compensating control was used when..."
               className={styles.customTextfield}
               multiline
-              sx={{ mt: 2 }}
+              sx={{ mt: 2, fontSize: "14px" }}
               value={compensationText}
               onChange={(e) => setCompensationText(e.target.value)}
             />
           </AccordionDetails>
         </Accordion>
-
-        <SelectDropdown
-          title="Evidence Reference Number(s)"
-          isMultiple={true}
-          options={evideceNo.map((row) => ({
-            label: row.name, // display
-            value: row.name, // selection returns only name
-          }))}
-          value={evideceRef.map((item) => item.name)} // must be string[]
-          onChange={(e) => {
-            const selectedNames = e.target.value; // array of names
-            const selectedObjects = evideceNo.filter((row) =>
-              selectedNames.includes(row.name)
-            );
-            setEvideceRef(selectedObjects);
-          }}
-        />
+        
+        <Divider className={styles.dashedDivider} />
+        
+        {/* Panel 4: Evidences Referred - Updated with new  EvidenceSelect */}
+        <Accordion
+          expanded={expanded === "panel4"}
+          onChange={handleChange("panel4")}
+        >
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="body1">4. Evidences Referred</Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            < EvidenceSelect
+              placeholder="Select Evidences"
+              isMultiple={true}
+              options={evideceNo.map((row) => ({
+                label: row.name, // display
+                value: row.name, // selection returns only name
+              }))}
+              value={evideceRef.map((item) => item.name)} // must be string[]
+              onChange={(e) => {
+                const selectedNames = e.target.value; // array of names
+                console.log("Selected evidence names:", selectedNames);
+                // Filter the original evidence objects based on selected names
+                const selectedObjects = evideceNo.filter((row) =>
+                  selectedNames.includes(row.name)
+                );
+                setEvideceRef(selectedObjects);
+              }}
+            />
+          </AccordionDetails>
+        </Accordion>
       </Box>
     </div>
   );
