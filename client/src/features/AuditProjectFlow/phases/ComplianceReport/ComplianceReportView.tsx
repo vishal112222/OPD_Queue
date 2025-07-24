@@ -12,7 +12,7 @@ import {
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import styles from "./complianceReportView.module.css";
 import { useComplianceReportView } from "./useComplianceReportView";
-import UnsavedChangesModal from "./UnsavedChangesModal"; // Import the modal
+import UnsavedChangesModal from "./UnsavedChangesModal";
 import ContactInfo from "../../../Roc_Parts/Part_1/components/ContactInfo";
 import BusinessOverview from "../../../Roc_Parts/Part_1/components/BusinessOverview";
 import ScopeOfWork from "../../../Roc_Parts/Part_1/components/ScopeOfWork";

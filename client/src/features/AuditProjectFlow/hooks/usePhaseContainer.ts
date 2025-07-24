@@ -22,19 +22,17 @@ const usePhaseView = () => {
   };
 
   const dispatch = useDispatch()
-
-  const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
-  const currentPhase = selectedProject?.currentAuditStage ?? "";
-  const PhaseComponent = phaseComponents[selectedProject?.currentAuditStage ?? ""] || (() => React.createElement("div", null, "No phase selected"));
+  const selectedPhase = useSelector((state: RootState) => state.phase.selectedPhase);
+  const PhaseComponent = phaseComponents[selectedPhase ?? ""] || (() => React.createElement("div", null, "No phase selected"));
   useEffect(() => {
     if (
-      ["preScoping", "scoping", "deviceIdentification"].includes(currentPhase)
+      ["preScoping", "scoping", "deviceIdentification"].includes(selectedPhase)
     ) {
       dispatch(setIsDetailsOpen(true));
     } else {
       dispatch(setIsDetailsOpen(false));
     }
-  }, [currentPhase, dispatch]);
+  }, [selectedPhase, dispatch]);
 
 
   return { PhaseComponent};

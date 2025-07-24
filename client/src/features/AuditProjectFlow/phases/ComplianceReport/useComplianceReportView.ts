@@ -257,6 +257,8 @@ export const useComplianceReportView = () => {
   const handleReqClickWithExpansion = (req: Requirement) => {
     const action = () => {
       handleReqClick(req);
+      setExpandedReqs([]);
+      setExpandedSubReqs([]);
       // Only toggle expansion if requirement has sub-requirements
       if (hasSubRequirements(req)) {
         toggleReqExpansion(req.id);

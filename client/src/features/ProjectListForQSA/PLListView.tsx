@@ -9,6 +9,7 @@ import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
 import { fetchProjectById, Project, selectPaginationState } from "../../redux/projectManagementSlice";
 import { setSelectedProject } from "../../redux/projectViewSlice";
 import { setCurrentPage } from "../../redux/userManagementSlice";
+import { setSelectedPhase } from "../../redux/phaseSlice";
 
 const PLListView: React.FC = () => {
   const columns = [
@@ -80,6 +81,7 @@ const PLListView: React.FC = () => {
         idField="id"
         getRowLink={(row) => {
           dispatch(setSelectedProject(row));
+          dispatch(setSelectedPhase(row.currentAuditStage));
           return "/landing/ProjectView";
         }}
       />

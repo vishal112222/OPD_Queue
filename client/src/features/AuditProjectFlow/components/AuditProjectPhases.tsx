@@ -4,7 +4,7 @@ import styles from "../styles/AuditProjectPhases.module.css";
 import usePVHeader from "../hooks/useAuditProjectHeader";
 
 const AuditProjectPhases: React.FC = () => {
-  const { phases, selectedPhase, handlePhaseClick } =
+  const { phases, selectedPhase, handlePhaseClick, getStatusColor } =
     usePhaseBreadcrumbs();
 
     const {
@@ -23,6 +23,7 @@ const AuditProjectPhases: React.FC = () => {
     <div className={styles.container}>
       
       {phases.map((phase, index) => {
+        const statusColor = getStatusColor(phase);
         const isSelected = selectedPhase === phase.phaseName;
    
         return (
@@ -33,7 +34,7 @@ const AuditProjectPhases: React.FC = () => {
             >
               {/* Phase Number Circle */}
               <div
-                className={`${styles.phaseNumber} ${
+                className={`${styles.phaseNumber} ${styles[statusColor]} ${
                   isSelected ? styles.selectedPhase : ""
                 }`}
               >
