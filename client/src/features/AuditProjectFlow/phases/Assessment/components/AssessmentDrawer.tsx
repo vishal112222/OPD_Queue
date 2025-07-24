@@ -48,18 +48,23 @@ const AssessmentDrawer = () => {
 
   const [evideceNo, setEvideceNo] = useState<Evidence[]>([]);
 
-  useEffect(() => {
-    if (selectedControl?.title) {
-      getAllAssestEvidences(
-        axios,
-        selectedControl?.title,
-        deviceRefKey.split("_")[1]
-      ).then((response) => {
-        setEvideceNo(response.data);
-        console.log("getAllAssetEvidences", response);
-      });
-    }
-  }, [deviceRefKey, selectedControl]);
+useEffect(() => {
+  if (selectedControl?.title) {
+    getAllAssestEvidences(
+      axios,
+      selectedControl.title,
+      deviceRefKey.split("_")[1]
+    ).then((allEvidences) => {
+      if (Array.isArray(allEvidences) && allEvidences.length > 0) {
+        setEvideceNo(allEvidences);
+        console.log("getAllAssetEvidences", allEvidences);
+      } else {
+        console.log("No evidences found for", selectedControl.title);
+      }
+    });
+  }
+}, [deviceRefKey, selectedControl]);
+
 
   return (
     <div className={style.rightDrawer}>
@@ -190,7 +195,7 @@ const AssessmentDrawer = () => {
             <EvidenceSelect
               placeholder="Select Evidences"
               isMultiple={true}
-              options={evideceNo.map((row) => ({
+              options={evideceNo?.map((row) => ({
                 label: row.name, // display
                 value: row.name, // selection returns only name
               }))}
