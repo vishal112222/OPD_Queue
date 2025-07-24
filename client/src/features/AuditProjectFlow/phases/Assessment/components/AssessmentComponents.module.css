@@ -15,6 +15,28 @@
   margin-top: -50vh;
 }
 
+.SaveButton{
+  border-radius: 25px;
+  padding:8px 10px 8px 10px;
+  cursor: pointer;
+  color:#d32f2f;
+  border: 2px solid #d32f2f;
+  background-color: white;
+}
+
+.SaveButton:hover{
+  color:white;
+  background-color: #d32f2f;
+
+}
+
+.drawerHeader{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+}
+
 .collapsedPanel {
   border: 1px solid #ccc;
   background: #fff;
@@ -85,10 +107,9 @@
 
 .drawerContainer {
   width: 100%;
-  padding: 20px 20px 80px 20px;
+  padding: 10px;
   background-color: #FBFBFB;
   overflow-y: auto;
-  flex: 1; 
   min-height: 0;
 }
 
@@ -258,12 +279,12 @@
   cursor: row-resize;
 }
 
-
 .rightDrawer1 {
-  width: 26%; /* adjust as needed */
+  width: 28%; /* adjust as needed */
   height: 100%;
   overflow: hidden; 
   background-color: #f4f4f4;
+  margin-right: -20px;
 }
 
 .rightDrawer {

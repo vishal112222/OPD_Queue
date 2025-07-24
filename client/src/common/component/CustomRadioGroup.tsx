@@ -50,29 +50,28 @@ export const CustomRadioGroup = ({
       row
       value={internalValue}
       onChange={handleChange}
-      sx={{ gap: 2 }}
+      sx={{ gap: 2, justifyContent: "space-between" }}
     >
       {options.map(({ label, value, color }) => (
         <Box
           key={value}
           display="flex"
           flexDirection="column"
-          alignItems="flex-start"
+          alignItems="center"
         >
           <StyledRadio
             value={value}
             checkedcolor={color}
             size="small"
             checked={internalValue === value}
-            sx={{ p: 0, mb: 0.5 }}
+            sx={{ p: 0, mb: 1 }}
           />
           <Typography
             sx={{
               color: "black",
-              whiteSpace: "pre-line",
-              fontSize: "0.75rem",
-              textAlign: "left",
-              lineHeight: 1.2,
+              fontSize: "0.6rem",
+              textAlign: "center",
+              p:0.5
             }}
           >
             {label}
