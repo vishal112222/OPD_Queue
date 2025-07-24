@@ -23,8 +23,8 @@
     border-radius: 9999px;
     transition: all 0.2s ease-in-out;
     color: white;
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     background: #AFAFAF;
   }
   
@@ -70,3 +70,33 @@
   .completedConnector {
     background-color: #22c55e; 
   }
+
+/* Dynamic Colors */
+.green {
+  background-color: green;
+}
+
+.yellow {
+  background-color: goldenrod;
+}
+
+.grey {
+  background-color: #afafaf;
+}
+
+.boldRed {
+  background-color: red;
+  font-weight: bold;
+}
+
+.selectedTitle {
+  color: red;
+  font-weight: bold;
+}
+
+.defaultTitle {
+  color: black;
+  font-weight: normal;
+}
+
+/* Add styles for phaseContainer, connector, etc., as needed */
