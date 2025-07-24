@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { CustomizedEnumType, fetchControlAssessment, ModeEnumType, RocControlFindingDTO, submitControlAssessment } from "../../../../api/rocData";
+import {
+  
+  fetchControlAssessment,
+  ModeEnumType,
+  RocControlFindingDTO,
+  submitControlAssessment,
+} from "../../../../api/rocData";
 import useAxios from "../../../../api/useAxios";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import {
@@ -8,7 +14,10 @@ import {
   selectAssessmentId,
   selectControlFinding,
   selectSelectedControl,
+  selectedDeviceKey,
+  Evidence,
 } from "../../../../redux/assessmentSlice";
+
 
 const useAssessmentDrawer = () => {
   const axiosInstance = useAxios();
@@ -16,7 +25,9 @@ const useAssessmentDrawer = () => {
   const selectedControl = useSelector(selectSelectedControl);
   const findingData = useSelector(selectControlFinding);
   const assessmentId = useSelector(selectAssessmentId);
-  const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
   const [expanded, setExpanded] = useState<string | false>("panel1");
   const [controlFinding, setControlFinding] = useState("");
   const [detailedFinding, setDetailedFinding] = useState("");
@@ -26,14 +37,15 @@ const useAssessmentDrawer = () => {
   const [defineApproach, setDefineApproach] = useState("");
   const [assessmentMode, setAssessmentMode] = useState("");
   const [compensationText, setCompensationText] = useState("");
-
+  const [evideceRef, setEvideceRef] = useState<Evidence[]>([]);
+  const deviceRefKey = useSelector(selectedDeviceKey);
   useEffect(() => {
     fetchControlFinding();
   }, [selectedControl]);
 
   const fetchControlFinding = useCallback(async () => {
     if (!selectedControl?.title || !assessmentId) return;
-  
+
     try {
       const response = await fetchControlAssessment(
         axiosInstance,
@@ -41,7 +53,7 @@ const useAssessmentDrawer = () => {
         assessmentId
       );
       const res = response.data;
-  
+
       if (!res.message) {
         dispatch(setSelectedControlFinding(res));
       } else {
@@ -56,18 +68,16 @@ const useAssessmentDrawer = () => {
     if (findingData) {
       setControlFinding(findingData.controlAssessmentFinding || "");
       setDetailedFinding(findingData.detailed_finding || "");
-      setValidationCustomized(findingData.validationMethod?.customized || "");
-      setCustomisedApproach(findingData.validationMethod?.customised_approach || "");
-      setvalidationCompensating(findingData.validationMethod?.define || "");
-      setDefineApproach(findingData.validationMethod?.define_approach || "");
+     
       setAssessmentMode(findingData.modeOfAssessment?.mode || "");
       setCompensationText(findingData.modeOfAssessment?.compensation || "");
     }
   }, [findingData]);
 
-  const handleChange = (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
-    setExpanded(newExpanded ? panel : false);
-  };
+  const handleChange =
+    (panel: string) => (_event: React.SyntheticEvent, newExpanded: boolean) => {
+      setExpanded(newExpanded ? panel : false);
+    };
 
   const options = [
     { label: "In\nPlace", value: "In Place", color: "green" },
@@ -87,15 +97,15 @@ const useAssessmentDrawer = () => {
       projectId: selectedProject?._id || "",
       assessmentId,
       controlNo: selectedControl?.title || "",
-      controlAssessmentFinding: controlFinding as 'In Place' | 'Not in Place' | 'Not Tested' | 'Not Applicable',
+      controlAssessmentFinding: controlFinding as
+        | "In Place"
+        | "Not in Place"
+        | "Not Tested"
+        | "Not Applicable",
       detailed_finding: detailedFinding,
-      validationMethod: {
-        name: "Validation Name",
-        customized: validationCustomized as CustomizedEnumType,
-        customised_approach: customisedApproach,
-        define: validationCompensating as CustomizedEnumType,
-        define_approach: defineApproach,
-      },
+      evidences: evideceRef,
+      compensatingControl:true,
+      customizedApproach: false,
       modeOfAssessment: {
         mode: assessmentMode as ModeEnumType,
         compensation: compensationText,
@@ -135,7 +145,11 @@ const useAssessmentDrawer = () => {
     setCompensationText,
     options,
     modeOfAssessmentOptions,
-    fetchControlFinding
+    fetchControlFinding,
+    selectedControl,
+    deviceRefKey,
+    evideceRef,
+    setEvideceRef,
   };
 };
 
