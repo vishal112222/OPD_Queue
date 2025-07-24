@@ -575,3 +575,22 @@ try {
     throw error;
 }
 };
+
+export const getAllAssestEvidences = async(
+  axiosInstance: AxiosInstance,
+  title: string,
+  device:string
+) => {
+try {
+    const response = await axiosInstance.get(
+        `api/RocAssetControl/assessmntevidencesall/${
+          title
+        }/${device}`,
+        { withCredentials: true }
+    );
+    return response.data;
+} catch (error) {
+    console.error('Error updating client:', error);
+    throw error;
+}
+};

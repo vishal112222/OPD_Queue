@@ -15,10 +15,11 @@ import useAssessmentDrawer from "../useAssessmentDrawer";
 import style from "./AssessmentComponents.module.css";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { CustomRadioGroup } from "../../../../../common/component/CustomRadioGroup";
-import  EvidenceSelect from "./EvidenceSelect"; // Updated  EvidenceSelect
+import EvidenceSelect from "./EvidenceSelect"; // Updated  EvidenceSelect
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Evidence } from "../../../../../redux/assessmentSlice";
+import { getAllAssestEvidences } from "../../../../../api/project";
 
 const AssessmentDrawer = () => {
   const {
@@ -44,21 +45,20 @@ const AssessmentDrawer = () => {
     evideceRef,
     setEvideceRef,
   } = useAssessmentDrawer();
-  
+
   const [evideceNo, setEvideceNo] = useState<Evidence[]>([]);
 
   useEffect(() => {
-    const getAllAssetEvidences = async () => {
-      const allAssetEvidences = await axios.get(
-        `http://localhost:8000/api/RocAssetControl/assessmntevidencesall/${
-          selectedControl?.title
-        }/${deviceRefKey.split("_")[1]}`,
-        { withCredentials: true }
-      );
-      setEvideceNo(allAssetEvidences.data);
-      console.log("getAllAssetEvidences", allAssetEvidences);
-    };
-    getAllAssetEvidences();
+    if (selectedControl?.title) {
+      getAllAssestEvidences(
+        axios,
+        selectedControl?.title,
+        deviceRefKey.split("_")[1]
+      ).then((response) => {
+        setEvideceNo(response.data);
+        console.log("getAllAssetEvidences", response);
+      });
+    }
   }, [deviceRefKey, selectedControl]);
 
   return (
@@ -175,9 +175,9 @@ const AssessmentDrawer = () => {
             />
           </AccordionDetails>
         </Accordion>
-        
+
         <Divider className={styles.dashedDivider} />
-        
+
         {/* Panel 4: Evidences Referred - Updated with new  EvidenceSelect */}
         <Accordion
           expanded={expanded === "panel4"}
@@ -187,7 +187,7 @@ const AssessmentDrawer = () => {
             <Typography variant="body1">4. Evidences Referred</Typography>
           </AccordionSummary>
           <AccordionDetails>
-            < EvidenceSelect
+            <EvidenceSelect
               placeholder="Select Evidences"
               isMultiple={true}
               options={evideceNo.map((row) => ({
