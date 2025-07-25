@@ -415,18 +415,27 @@ export const submitAssessmentResponse = async (
 
 export const fetchProjectDevices = async (
   axiosInstance: AxiosInstance,
-  projectId: string
+  projectId: string,
+  options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
 ) => {
   try {
+    const params: Record<string, unknown> = {};
+    if (options) {
+      if (options.page) params.page = options.page;
+      if (options.limit) params.limit = options.limit;
+      if (options.search) params.search = options.search;
+      if (options.deviceType) params.deviceType = options.deviceType;
+      if (options.department) params.department = options.department;
+    }
     const response = await axiosInstance.get(
       `/api/project/devices/${projectId}`,
-      { withCredentials: true }
+      { withCredentials: true, params }
     );
     return response.data;
   } catch (error) {
-    console.error("Error fetching audit tasks:", error);
-   return error;
-  } 
+    console.error("Error fetching project devices:", error);
+    throw error;
+  }
 }
 export const fetchProjectQuestionaire = async (
   axiosInstance: AxiosInstance,
@@ -447,12 +456,21 @@ export const fetchProjectQuestionaire = async (
 
 export const getDeviceIdentification = async (
   axiosInstance: AxiosInstance,
-  projectId: string
+  projectId: string,
+  options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
 ) => {
   try {
+    const params: Record<string, unknown> = {};
+    if (options) {
+      if (options.page) params.page = options.page;
+      if (options.limit) params.limit = options.limit;
+      if (options.search) params.search = options.search;
+      if (options.deviceType) params.deviceType = options.deviceType;
+      if (options.department) params.department = options.department;
+    }
     const response = await axiosInstance.get(
       `/api/project/${projectId}/devices`,
-      { withCredentials: true }
+      { withCredentials: true, params }
      
     );
     return response.data;
@@ -593,4 +611,21 @@ try {
     console.error('Error updating client:', error);
     throw error;
 }
+};
+
+export const deleteDeviceFromProject = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  deviceRefName: string
+) => {
+  try {
+    const response = await axiosInstance.delete(
+      `/api/project/${projectId}/device/${encodeURIComponent(deviceRefName)}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting device from project:", error);
+    throw error;
+  }
 };
