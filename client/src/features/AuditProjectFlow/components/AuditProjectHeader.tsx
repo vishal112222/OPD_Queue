@@ -102,7 +102,7 @@ const AuditProjectHeader: React.FC = () => {
               ))}
             </Select>
           </FormControl>
-          {project?.currentAuditStage === "assessment" && (
+          {selectedPhase === "assessment" && (
             <>
               <FormControl variant="outlined" sx={{ minWidth: 100 }}>
                 <Select
