@@ -1,4 +1,3 @@
-import { useState, useMemo } from "react";
 import {
   ChevronDown,
   ChevronRight,
@@ -12,278 +11,29 @@ import {
 } from "lucide-react";
 import styles from "./BranchingLogicGraph.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
-import { Question } from "../../../../../redux/qstnrQuestion";
+import { useScopingGraph, ScopeQuestion } from "../hooks/useScopingGraph";
 
 const ScopeGraph = () => {
-  const [selectedNode, setSelectedNode] = useState<string | null>(null);
-  const [expandedNodes, setExpandedNodes] = useState(new Set());
-  const [zoom, setZoom] = useState(1);
-  const [viewMode, setViewMode] = useState("tree");
-  const [dragOffset, setDragOffset] = useState({ x: 50, y: 50 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-
-  const zoomIn = () => setZoom((z) => Math.min(z + 0.1, 2));
-  const zoomOut = () => setZoom((z) => Math.max(z - 0.1, 0.3));
-  const resetView = () => {
-    setZoom(1);
-    setDragOffset({ x: 50, y: 50 });
-  };
-
-  // Complex branching data with multiple paths and circular references
-  const questionsData = [
-    {
-      _id: "start_question",
-      type: "multiple_choice",
-      text: "What kind of business do you have?",
-      choices: [{ value: "Online" }, { value: "Hybrid" }, { value: "Offline" }],
-      userResponse: "Hybrid",
-      branchingLogic: [
-        {
-          conditions: [
-            {
-              questionId: "start_question",
-              operator: "EQUALS",
-              value: ["Online"],
-            },
-          ],
-          next: "online_branch_1",
-        },
-        {
-          conditions: [
-            {
-              questionId: "start_question",
-              operator: "EQUALS",
-              value: ["Hybrid"],
-            },
-          ],
-          next: "hybrid_branch_1",
-        },
-        {
-          conditions: [
-            {
-              questionId: "start_question",
-              operator: "EQUALS",
-              value: ["Offline"],
-            },
-          ],
-          next: "offline_branch_1",
-        },
-      ],
-    },
-    {
-      _id: "online_branch_1",
-      type: "single_choice",
-      text: "Do you have an e-commerce platform?",
-      choices: [{ value: "Yes" }, { value: "No" }],
-      userResponse: "",
-      branchingLogic: [
-        {
-          conditions: [
-            {
-              questionId: "online_branch_1",
-              operator: "EQUALS",
-              value: ["Yes"],
-            },
-          ],
-          next: "ecommerce_details",
-        },
-        {
-          conditions: [
-            {
-              questionId: "online_branch_1",
-              operator: "EQUALS",
-              value: ["No"],
-            },
-          ],
-          next: "website_question",
-        },
-      ],
-    },
-    {
-      _id: "hybrid_branch_1",
-      type: "single_choice",
-      text: "Do you have anti-virus certificate?",
-      choices: [{ value: "Yes" }, { value: "No" }],
-      userResponse: "Yes",
-      branchingLogic: [
-        {
-          conditions: [
-            {
-              questionId: "hybrid_branch_1",
-              operator: "EQUALS",
-              value: ["Yes"],
-            },
-          ],
-          next: "certificate_upload",
-        },
-        {
-          conditions: [
-            {
-              questionId: "hybrid_branch_1",
-              operator: "EQUALS",
-              value: ["No"],
-            },
-          ],
-          next: "security_question",
-        },
-      ],
-    },
-    {
-      _id: "offline_branch_1",
-      type: "single_choice",
-      text: "Do you have a physical store?",
-      choices: [{ value: "Yes" }, { value: "No" }],
-      userResponse: "",
-      branchingLogic: [
-        {
-          conditions: [
-            {
-              questionId: "offline_branch_1",
-              operator: "EQUALS",
-              value: ["Yes"],
-            },
-          ],
-          next: "store_details",
-        },
-        {
-          conditions: [
-            {
-              questionId: "offline_branch_1",
-              operator: "EQUALS",
-              value: ["No"],
-            },
-          ],
-          next: "start_question", // Circular reference
-        },
-      ],
-    },
-    {
-      _id: "ecommerce_details",
-      type: "short_text",
-      text: "Please provide your e-commerce platform details",
-      choices: [],
-      userResponse: "",
-      alwaysGoTo: "final_step",
-      branchingLogic: [],
-    },
-    {
-      _id: "website_question",
-      type: "single_choice",
-      text: "Do you plan to create a website?",
-      choices: [{ value: "Yes" }, { value: "No" }],
-      userResponse: "",
-      branchingLogic: [
-        {
-          conditions: [
-            {
-              questionId: "website_question",
-              operator: "EQUALS",
-              value: ["Yes"],
-            },
-          ],
-          next: "website_details",
-        },
-        {
-          conditions: [
-            {
-              questionId: "website_question",
-              operator: "EQUALS",
-              value: ["No"],
-            },
-          ],
-          next: "final_step",
-        },
-      ],
-    },
-    {
-      _id: "certificate_upload",
-      type: "file_type",
-      text: "Upload your anti-virus certificate",
-      choices: [],
-      userResponse: "certificate.pdf",
-      alwaysGoTo: "additional_info",
-      branchingLogic: [],
-    },
-    {
-      _id: "security_question",
-      type: "multiple_choice",
-      text: "What security measures do you have?",
-      choices: [
-        { value: "Firewall" },
-        { value: "VPN" },
-        { value: "Encryption" },
-        { value: "None" },
-      ],
-      userResponse: "",
-      branchingLogic: [
-        {
-          conditions: [
-            {
-              questionId: "security_question",
-              operator: "CONTAINS",
-              value: ["None"],
-            },
-          ],
-          next: "security_recommendation",
-        },
-        {
-          conditions: [
-            {
-              questionId: "security_question",
-              operator: "NOT_CONTAINS",
-              value: ["None"],
-            },
-          ],
-          next: "additional_info",
-        },
-      ],
-    },
-    {
-      _id: "store_details",
-      type: "short_text",
-      text: "Provide your store address and details",
-      choices: [],
-      userResponse: "",
-      alwaysGoTo: "final_step",
-      branchingLogic: [],
-    },
-    {
-      _id: "website_details",
-      type: "short_text",
-      text: "Describe your website requirements",
-      choices: [],
-      userResponse: "",
-      alwaysGoTo: "final_step",
-      branchingLogic: [],
-    },
-    {
-      _id: "additional_info",
-      type: "short_text",
-      text: "Any additional information?",
-      choices: [],
-      userResponse: "",
-      alwaysGoTo: "final_step",
-      branchingLogic: [],
-    },
-    {
-      _id: "security_recommendation",
-      type: "short_text",
-      text: "We recommend implementing security measures. Please provide your plan.",
-      choices: [],
-      userResponse: "",
-      alwaysGoTo: "final_step",
-      branchingLogic: [],
-    },
-    {
-      _id: "final_step",
-      type: "short_text",
-      text: "Thank you for completing the questionnaire!",
-      choices: [],
-      userResponse: "",
-      branchingLogic: [],
-    },
-  ];
+  const {
+    selectedNode,
+    expandedNodes,
+    zoom,
+    viewMode,
+    dragOffset,
+    questionsData,
+    positions,
+    circularReferences,
+    setSelectedNode,
+    setViewMode,
+    zoomIn,
+    zoomOut,
+    resetView,
+    findNextQuestion,
+    toggleExpanded,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+  } = useScopingGraph();
 
   const getQuestionIcon = (type: string) => {
     switch (type) {
@@ -310,107 +60,6 @@ const ScopeGraph = () => {
         return styles.defaultType;
     }
   };
-
-  // Improved algorithm to handle complex branching with circular reference detection
-  const calculatePositions = useMemo(() => {
-    const positions = new Map();
-    const processedNodes = new Set();
-    const nodesByLevel = new Map();
-    const circularReferences = new Set();
-    let maxLevel = 0;
-
-    const findQuestion = (id: string) =>
-      questionsData.find((q) => q._id === id);
-
-    const processNode = (
-      questionId: string,
-      level = 0,
-      visited = new Set<string>(),
-      path: string[] = []
-    ) => {
-      if (visited.has(questionId)) {
-        // Detected circular reference
-        circularReferences.add(`${path[path.length - 1]}->${questionId}`);
-        return;
-      }
-
-      if (processedNodes.has(questionId)) {
-        return;
-      }
-
-      const question = findQuestion(questionId);
-      if (!question) return;
-
-      visited.add(questionId);
-      processedNodes.add(questionId);
-      path.push(questionId);
-
-      // Calculate position for this node
-      if (!nodesByLevel.has(level)) {
-        nodesByLevel.set(level, []);
-      }
-      nodesByLevel.get(level).push(questionId);
-
-      maxLevel = Math.max(maxLevel, level);
-
-      // Process all possible next nodes
-      const nextNodes = [];
-
-      // Handle branching logic
-      if (question.branchingLogic && question.branchingLogic.length > 0) {
-        question.branchingLogic.forEach((branch) => {
-          if (branch.next) {
-            nextNodes.push({
-              id: branch.next,
-              condition: branch.conditions?.[0]?.value?.join(", ") || "Default",
-            });
-          }
-        });
-      }
-
-      // Handle alwaysGoTo
-      if (question.alwaysGoTo) {
-        nextNodes.push({
-          id: question.alwaysGoTo,
-          condition: "Always",
-        });
-      }
-
-      // Process next nodes
-      nextNodes.forEach(({ id: nextId }) => {
-        processNode(nextId, level + 1, new Set(visited), [...path]);
-      });
-
-      visited.delete(questionId);
-      path.pop();
-    };
-
-    // Start processing from the first question
-    if (questionsData.length > 0) {
-      processNode(questionsData[0]._id);
-    }
-
-    // Calculate actual positions
-    const horizontalSpacing = 350;
-    const verticalSpacing = 150;
-
-    nodesByLevel.forEach((nodes, level) => {
-      nodes.forEach((nodeId: string, index: number) => {
-        const totalNodesAtLevel = nodes.length;
-        const startY = (-(totalNodesAtLevel - 1) * verticalSpacing) / 2;
-
-        positions.set(nodeId, {
-          x: level * horizontalSpacing,
-          y: startY + index * verticalSpacing,
-          level,
-        });
-      });
-    });
-
-    return { positions, circularReferences };
-  }, [questionsData]);
-
-  const { positions, circularReferences } = calculatePositions;
 
   const renderConnection = (
     startPos: { x: number; y: number },
@@ -460,46 +109,9 @@ const ScopeGraph = () => {
     );
   };
 
-  const findNextQuestion = (questionId: string) => {
-    return questionsData.find((q) => q._id === questionId);
-  };
-
-  const toggleExpanded = (nodeId: string) => {
-    const newExpanded = new Set(expandedNodes);
-    if (newExpanded.has(nodeId)) {
-      newExpanded.delete(nodeId);
-    } else {
-      newExpanded.add(nodeId);
-    }
-    setExpandedNodes(newExpanded);
-  };
-
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-    if (viewMode === "flowchart") {
-      setIsDragging(true);
-      setDragStart({
-        x: e.clientX - dragOffset.x,
-        y: e.clientY - dragOffset.y,
-      });
-    }
-  };
-
-  const handleMouseMove = (e) => {
-    if (isDragging && viewMode === "flowchart") {
-      setDragOffset({
-        x: e.clientX - dragStart.x,
-        y: e.clientY - dragStart.y,
-      });
-    }
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
   const renderFlowChart = () => {
     const connections: JSX.Element[] = [];
-    const nodes = [];
+    const nodes: JSX.Element[] = [];
 
     // Create all connections
     questionsData.forEach((question) => {
@@ -558,7 +170,7 @@ const ScopeGraph = () => {
             )} ${
               selectedNode === questionId ? styles.questionNodeSelected : ""
             }`}
-            onClick={() => setSelectedNode(questionId)}
+            onClick={() => setSelectedNode(questionId || null)}
           >
             <div className={styles.questionNodeHeader}>
               {getQuestionIcon(question.type)}
@@ -580,9 +192,9 @@ const ScopeGraph = () => {
 
   const renderTreeView = () => {
     const renderQuestion = (
-      question: Question,
+      question: ScopeQuestion,
       level = 0,
-      visited = new Set()
+      visited = new Set<string>()
     ) => {
       if (visited.has(question._id)) {
         return (
@@ -613,13 +225,15 @@ const ScopeGraph = () => {
               selectedNode === question._id ? styles.questionNodeSelected : ""
             }`}
             style={{ marginLeft: `${level * 20}px` }}
-            onClick={() => setSelectedNode(question._id)}
+            onClick={() => setSelectedNode(question._id || null)}
           >
             {hasChildren && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  toggleExpanded(question._id);
+                  if (question._id) {
+                    toggleExpanded(question._id);
+                  }
                 }}
                 className={styles.expandButton}
               >
@@ -785,7 +399,7 @@ const ScopeGraph = () => {
                   <div className={styles.circularWarning}>
                     <strong>Circular References Detected:</strong>
                     <ul>
-                      {Array.from(circularReferences).map((ref) => (
+                      {Array.from(circularReferences).map((ref: string) => (
                         <li key={ref}>{ref}</li>
                       ))}
                     </ul>
