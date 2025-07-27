@@ -24,6 +24,7 @@ import GapManagementComponent from "../AuditProjectFlow/phases/GapAndRemediation
 import AssessmentView from "../AuditProjectFlow/phases/Assessment/AssessmentView";
 import PendingEvidences from "../ProjectLIstForAssessor/components/PendingEvidences";
 import EvidencesGallery from "../ProjectLIstForAssessor/components/EvidencesGallery";
+import AssessorGaps from "../ProjectLIstForAssessor/components/AssessorGaps";
 
 const LandingPage: React.FC = () => {
   return (
@@ -50,6 +51,7 @@ const LandingPage: React.FC = () => {
               <Route path="/project-aepoc" element={<ProjectListForAEPoc/>} />
               <Route path= "/aepoc-qstnr" element={<AEPocQstnr/>} />
               <Route path= "/assessor-qstnr" element={<AssessorQstnr/>} />
+              <Route path= "/assessor-gaps" element={<AssessorGaps/>} />
               <Route path="/project-assessor" element={<ProjectListForAssessor />} />
               <Route path="/gap-remediation" element={<GapManagementComponent />} />
               <Route path="/assessment" element={<AssessmentView />} />

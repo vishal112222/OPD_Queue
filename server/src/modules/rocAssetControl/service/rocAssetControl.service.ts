@@ -289,19 +289,21 @@ export class RocAssetControlService extends BaseService {
   }
 
   async updateGaps(deviceRef: string,controlNo:string, data: Partial<RocAssetControlDTO>) {
+    console.log("data777777777777777777777",data.identifiedGaps)
+    const  {identifiedGaps} = data
     const filter:{deviceRef: string,controlNo: string} =  {
       deviceRef,
       controlNo
     }
-
+   
     const getData = await this.RocAssetControlDao.findOne(filter);
     if(!getData)
     {
       throw new Error("Roc Asset Controlo Not Found.");
     }
     
-    await this.RocAssetControlDao.update(getData.id, data);
-    return {message : "Identified Gaps Saved Succesfully."}
+    const dataa  = await this.RocAssetControlDao.update(getData.id,data);
+    return {message : "Identified Gaps Saved Succesfully.",dataa}
   }
 
   async updateAssessmentEvidences(deviceRef: string,controlNo: string,evidences: EvidenceDto[]){
@@ -338,7 +340,7 @@ export class RocAssetControlService extends BaseService {
 
     const fullAssessment = await this.RocAssetControlDao.findById(assessment.id);
     const evidences = fullAssessment?.evidences ?? [];
-  return evidences.filter(evidence => evidence.questionId === "new");
+  return evidences
 
   }
 

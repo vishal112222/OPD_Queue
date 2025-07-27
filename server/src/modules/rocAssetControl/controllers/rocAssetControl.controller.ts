@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@n
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { RocAssetControlService } from "../service/rocAssetControl.service";
-import { RocAssetControlDTO } from "../dtos/rocAssetControl.dto";
+import { IdentifiedGapDTO, RocAssetControlDTO } from "../dtos/rocAssetControl.dto";
 import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 
 @Controller("RocAssetControl")
@@ -99,8 +99,10 @@ export class RocAssetControlController {
   async saveIdentifiedGaps(
   @Param('deviceRef') deviceRef: string,
   @Param('controlNo') controlNo: string,
-  @Body() dto: {identifiedGaps: []}) {
-    return await this.rocAssetControlService.updateGaps(deviceRef,controlNo,dto);
+  @Body() dto: IdentifiedGapDTO[]) {
+    return await this.rocAssetControlService.updateGaps(deviceRef,controlNo,{
+    identifiedGaps: dto,
+    });
   }
 
   @Patch("evidenceresponse/:controlNo/:deviceRef")
@@ -155,7 +157,6 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.getDevicetypeGaps(projectId,deviceType);
   }
 
-
 //find-deviceRef-gaps based on refrence
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Get("find-deviceRef-gaps/:projectId/:deviceType")
@@ -165,6 +166,7 @@ export class RocAssetControlController {
  ) {
     return await this.rocAssetControlService.getDeviceRefGaps(projectId,deviceType);
   }
+
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Get("find-OnedeviceRef-gaps/:projectId/:deviceRef")
   async getOneDeviceRefGaps(
@@ -174,7 +176,6 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.getOneDeviceRefGaps(projectId,deviceRef);
   }
 
-
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Get("find-allreq-data/:projectId")
   async getreqData(
@@ -182,7 +183,6 @@ export class RocAssetControlController {
  ) {
     return await this.rocAssetControlService.getreqData(projectId);
   }
-
 
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Get("find-req-data/:reqNo/:projectId")
@@ -193,7 +193,6 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.getUniqueReqNo(projectId,reqNo);
   }
 
-  //find all gaps based on stakeholder
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Get("find-Allstakeholder-Gaps/:projectId")
   async getAllStakeholderGaps(
@@ -201,6 +200,7 @@ export class RocAssetControlController {
   ) {
     return await this.rocAssetControlService.getAllStakeholderGaps(projectId);
   }
+
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Get("find-Onestakeholder-Gaps/:projectId/:AEInternalAssessor")
   async getOneStakeholderGaps(

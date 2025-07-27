@@ -119,7 +119,8 @@ export class AssessmentTaskService extends BaseService {
         createDtTime: 1,
         hasAllUserResponses: 1,
         'questionnaire.questions': 1,
-        "questionnaire.currentQuestionTracker": 1
+        "questionnaire.currentQuestionTracker": 1,
+        
       },
     },
   ]);

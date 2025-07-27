@@ -15,10 +15,10 @@ export class IdentifiedGapDTO {
   status: string;
 
   @IsArray()
-  evidences?: string[];
+  evidences?: EvidenceDto[];
 
   @IsArray()
-  oldEvidence?: string[];
+  oldEvidence?: EvidenceDto[];
 
 
 }

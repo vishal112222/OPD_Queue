@@ -334,6 +334,24 @@ export const storeUserResponse = async (
 }
 
 
+export const fetchAssessorGaps = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  primaryAEStakeholderId: string
+) => {
+  try {
+  
+    const response = await axiosInstance.get(
+      `/api/RocAssetControl/find-Onestakeholder-Gaps/${projectId}/${primaryAEStakeholderId}`,
+      { withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
+}
 export const fetchAudittask = async (
   axiosInstance: AxiosInstance,
   projectId: string,

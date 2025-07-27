@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { device, Project, scopingQSTRNR, setSelectedQSTNR, setSelectedTask } from "../../redux/projectManagementSlice";
 import { selectAssessmentId, setSelectedAssesmentId } from "../../redux/assessmentSlice";
-import { fetchAudittask, getSignedUrlAPI, getSignedUrlAPIForRead, storeUserResponse, submitAssessmentResponse } from "../../api/project";
+import { fetchAssessorGaps, fetchAudittask, getSignedUrlAPI, getSignedUrlAPIForRead, storeUserResponse, submitAssessmentResponse } from "../../api/project";
 import useAxios from "../../api/useAxios";
 import { uploadEvidence } from "../../api/digitalAvatar";
 import { deleteEvidenceGap } from "../../api/AssetControl";
@@ -56,6 +56,7 @@ const useAssessor = () => {
     || JSON.parse(localStorage.getItem("selectedProject") || "null");
   const loginUser = useSelector((state: RootState) => state.login.user);
   const [auditTasks, setAuditTasks] = useState([])
+  const [assessorGaps, setAssessorGaps] = useState([])
   const handleComplianceChange = (event: React.ChangeEvent<{ value: unknown }>) => {
   setComplianceType(event.target.value as string);
 };
@@ -93,6 +94,15 @@ const handleSubmit = async ()=>{
       loginUser?.email as string
     );
     setAuditTasks(response);
+  };
+ const AssessorGaps = async () => {
+
+    const response = await fetchAssessorGaps(
+      axiosInstance,
+      project?.id as string,
+      loginUser?.email as string
+    );
+    setAssessorGaps(response);
   };
 
   const onFileUploadGaps = async (event: React.ChangeEvent<HTMLInputElement>,currentQuestionId: string) => {
@@ -256,10 +266,16 @@ const handleSubmit = async ()=>{
               };
 
 
-              const handleViewProject = (project: Project) => {
-    dispatch(setSelectedProject(project));
-    navigate("/landing/assessor-qstnr");
-  };
+      const handleViewProject = (project: Project) => {
+        dispatch(setSelectedProject(project));
+
+        if (project?.currentAuditStage == "assessment") {
+          navigate("/landing/assessor-qstnr");
+        } else if (project.currentAuditStage == "gapandRemediation") {
+          navigate("/landing/assessor-gaps");
+        }
+      };
+
   return {
     complianceType,
     setComplianceType,
@@ -310,8 +326,9 @@ const handleSubmit = async ()=>{
     formatFileSize,
     handleImagePreview,
     closeModal,
-    handleViewProject
-  
+    handleViewProject,
+    AssessorGaps,
+    assessorGaps
   };
 }
 

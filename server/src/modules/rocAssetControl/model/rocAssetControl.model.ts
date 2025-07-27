@@ -11,10 +11,10 @@ export class IdentifiedGap {
   status: string;
  
   @Prop({ required: false })
-  evidences?: string[];
+  evidences?: EvidenceDto[];
 
   @Prop({ required: false })
-  oldEvidence?: string[];
+  oldEvidence?: EvidenceDto[];
 }
 
 @Schema()
