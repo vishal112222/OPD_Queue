@@ -27,6 +27,8 @@ import {
 } from "../../../../../redux/GapsRemediationSlice";
 import {
   selectOpenSubReq,
+  clearAllSubReqs,
+  resetControlFinding,
 } from "../../../../../redux/assessmentSlice";
 const RequirementAssessment = () => {
   const {
@@ -37,6 +39,7 @@ const RequirementAssessment = () => {
     handleControlClick,
     reqConfig,
     header,
+    setHeader,
     dispatch,
     handleMouseDown,
     topHeight,
@@ -100,24 +103,30 @@ const RequirementAssessment = () => {
       <Box position="relative">
         <div className={style.reqHeader}>
           {reqConfig.map((req) => (
-            <div
-              key={req.reqName}
-              className={`${style.reqButton} ${
-                selectedReq === req.reqName ? style.selected : ""
-              }`}
-              onClick={() => setSelectedReq(req.reqName)}
-              style={{
-                cursor: "pointer",
-                borderRadius:
-                  req.reqName === "Req-1"
-                    ? "15px 0px 0px 0px"
-                    : req.reqName === "Req-12"
-                    ? "0px 15px 0px 0px"
-                    : "0px 0px 0px 0px",
-              }}
-            >
-              {req.reqName}
-            </div>
+                          <div
+                key={req.reqName}
+                className={`${style.reqButton} ${
+                  selectedReq === req.reqName ? style.selected : ""
+                }`}
+                onClick={() => {
+                  // Clear all data when requirement changes
+                  dispatch(clearAllSubReqs());
+                  dispatch(resetControlFinding());
+                  setHeader([]);
+                  setSelectedReq(req.reqName);
+                }}
+                style={{
+                  cursor: "pointer",
+                  borderRadius:
+                    req.reqName === "Req-1"
+                      ? "15px 0px 0px 0px"
+                      : req.reqName === "Req-12"
+                      ? "0px 15px 0px 0px"
+                      : "0px 0px 0px 0px",
+                }}
+              >
+                {req.reqName}
+              </div>
           ))}
         </div>
       </Box>
@@ -134,8 +143,23 @@ const RequirementAssessment = () => {
                   onClick={() =>
                     handleSubReqToggle(subReq.title.replace("Sub-req-", ""))
                   }
+                  sx={{
+                    backgroundColor: openSubReq[subReq.title.replace("Sub-req-", "")] ? "#f0f8ff" : "transparent",
+                    borderLeft: openSubReq[subReq.title.replace("Sub-req-", "")] ? "3px solid #1976d2" : "none",
+                    "&:hover": {
+                      backgroundColor: "#f5f5f5"
+                    }
+                  }}
                 >
-                  <Typography variant="body2">{subReq.title}</Typography>
+                  <Typography 
+                    variant="body2"
+                    sx={{
+                      color: openSubReq[subReq.title.replace("Sub-req-", "")] ? "#1976d2" : "inherit",
+                      fontWeight: openSubReq[subReq.title.replace("Sub-req-", "")] ? "bold" : "normal"
+                    }}
+                  >
+                    {subReq.title}
+                  </Typography>
 
                   {openSubReq[subReq.title.replace("Sub-req-", "")] ? (
                     <ExpandLess />
@@ -154,7 +178,14 @@ const RequirementAssessment = () => {
                       <ListItem
                         component="button"
                         key={control.title}
-                        sx={{ pl: 3 }}
+                        sx={{ 
+                          pl: 3,
+                          backgroundColor: control.title === selectedControl?.title ? "#fff3e0" : "transparent",
+                          borderLeft: control.title === selectedControl?.title ? "3px solid #ff9800" : "none",
+                          "&:hover": {
+                            backgroundColor: control.title === selectedControl?.title ? "#fff3e0" : "#f5f5f5"
+                          }
+                        }}
                         onClick={() => handleControlClick(control)}
                       >
                         <Typography
@@ -162,8 +193,9 @@ const RequirementAssessment = () => {
                           sx={{
                             color:
                               control.title === selectedControl?.title
-                                ? "red"
+                                ? "#ff9800"
                                 : "inherit",
+                            fontWeight: control.title === selectedControl?.title ? "bold" : "normal"
                           }}
                         >
                           {control.title}
@@ -191,7 +223,7 @@ const RequirementAssessment = () => {
                     }}
                   >
                     <Typography className={style.customTypographyButton}>
-                      {selectedControl.title.replace(/Control-/g, "")}
+                      {selectedControl.title?.replace(/Control-/g, "")}
                     </Typography>
                     <Typography className={style.customTypography}>
                       {DataControl[selectedControl.title]

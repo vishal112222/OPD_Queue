@@ -55,6 +55,7 @@ interface AssessmentState {
   evidences: EvidenceType[];
   oldEvidences: EvidenceType[];
   newEvidences: EvidenceType[];
+  tableLoading: boolean;
 }
 
 const initialState: AssessmentState = {
@@ -96,7 +97,7 @@ const initialState: AssessmentState = {
   evidences:[],
   oldEvidences: [],
   newEvidences: [],
-
+  tableLoading: false,
 };
 
 const assessmentSlice = createSlice({
@@ -182,6 +183,33 @@ const assessmentSlice = createSlice({
     },
     setSelectedNewEvidences: (state, action: PayloadAction<EvidenceType[]>) => {
       state.newEvidences = action.payload;
+    },
+    resetControlFinding: (state) => {
+      state.ControlFinding = {
+        projectId: "",
+        assessmentId: "",
+        controlNo: "",
+        controlAssessmentFinding: "In Place",
+        detailed_finding: "",
+        evidences: [],
+        compensatingControl: false,
+        customizedApproach: false,
+        modeOfAssessment: {
+          mode: "Remote",
+          compensation: ""
+        }
+      };
+    },
+    setTableLoading: (state, action: PayloadAction<boolean>) => {
+      state.tableLoading = action.payload;
+    },
+    clearAllSubReqs: (state) => {
+      state.openSubReq = {};
+    },
+    setSelectedSubReq: (state, action: PayloadAction<string>) => {
+      // Clear all other subreqs and set only the selected one
+      state.openSubReq = {};
+      state.openSubReq[action.payload] = true;
     }
   },
 });
@@ -210,7 +238,11 @@ export const {
   setSelectedDeviceKey,
   setSelectedEvidences,
   setSelectedOldEvidences,
-  setSelectedNewEvidences
+  setSelectedNewEvidences,
+  resetControlFinding,
+  setTableLoading,
+  clearAllSubReqs,
+  setSelectedSubReq
 } = assessmentSlice.actions;
 
 
@@ -232,6 +264,7 @@ export const selectedDeviceKey = (state: RootState) => state.assessment.selected
 export const selectedEvidences = (state: RootState) => state.assessment.evidences;
 export const selectedOldEvidences = (state: RootState) => state.assessment.oldEvidences;
 export const selectedNewEvidences = (state: RootState) => state.assessment.newEvidences;
+export const selectTableLoading = (state: RootState) => state.assessment.tableLoading;
 export const selectExpandablePanelState = (state: RootState) => ({
   height: state.assessment.expandablePanelHeight,
   isExpanded: state.assessment.isExpandablePanelExpanded,

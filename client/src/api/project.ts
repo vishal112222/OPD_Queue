@@ -613,6 +613,24 @@ try {
 }
 };
 
+export const getAllControlEvidences = async(
+  axiosInstance: AxiosInstance,
+  title: string
+) => {
+try {
+    const response = await axiosInstance.get(
+        `api/RocAssetControl/assessmnt-control-evidences/${
+          title
+        }`,
+        { withCredentials: true }
+    );
+    return response.data;
+} catch (error) {
+    console.error('Error updating client:', error);
+    throw error;
+}
+};
+
 export const deleteDeviceFromProject = async (
   axiosInstance: AxiosInstance,
   projectId: string,

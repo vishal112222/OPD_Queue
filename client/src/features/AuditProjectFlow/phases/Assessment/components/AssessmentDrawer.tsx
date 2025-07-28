@@ -8,6 +8,8 @@ import {
   AccordionDetails,
   Tooltip,
   IconButton,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import styles from "./AssessmentComponents.module.css";
@@ -17,9 +19,9 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { CustomRadioGroup } from "../../../../../common/component/CustomRadioGroup";
 import EvidenceSelect from "./EvidenceSelect"; // Updated  EvidenceSelect
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Evidence } from "../../../../../redux/assessmentSlice";
-import { getAllAssestEvidences } from "../../../../../api/project";
+import { getAllControlEvidences } from "../../../../../api/project";
+import useAxios from "../../../../../api/useAxios";
 
 const AssessmentDrawer = () => {
   const {
@@ -44,16 +46,52 @@ const AssessmentDrawer = () => {
     deviceRefKey,
     evideceRef,
     setEvideceRef,
+    hasChanges,
   } = useAssessmentDrawer();
 
+  // Snackbar state
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success" as "success" | "error" | "warning" | "info"
+  });
+
+  const handleSnackbarClose = () => {
+    setSnackbar({ ...snackbar, open: false });
+  };
+
+  const handleSave = async () => {
+    const result = await submitControlFinding();
+    if (result) {
+      setSnackbar({
+        open: true,
+        message: result.message,
+        severity: result.success ? "success" : "error"
+      });
+    }
+  };
+
   const [evideceNo, setEvideceNo] = useState<Evidence[]>([]);
+  const axios = useAxios();
+
+  // Debug current state values
+  useEffect(() => {
+    console.log("Current drawer state:", {
+      controlFinding,
+      detailedFinding,
+      validationCustomized,
+      validationCompensating,
+      assessmentMode,
+      compensationText,
+      evideceRef: evideceRef.length
+    });
+  }, [controlFinding, detailedFinding, validationCustomized, validationCompensating, assessmentMode, compensationText, evideceRef]);
 
 useEffect(() => {
   if (selectedControl?.title) {
-    getAllAssestEvidences(
+    getAllControlEvidences(
       axios,
-      selectedControl.title,
-      deviceRefKey.split("_")[1]
+      selectedControl.title
     ).then((allEvidences) => {
       if (Array.isArray(allEvidences) && allEvidences.length > 0) {
         setEvideceNo(allEvidences);
@@ -83,7 +121,15 @@ useEffect(() => {
           </Typography>
 
           {/* Right: Save button */}
-          <button onClick={submitControlFinding} className={styles.SaveButton}>
+          <button 
+            onClick={handleSave} 
+            className={styles.SaveButton}
+            disabled={!hasChanges}
+            style={{ 
+              opacity: hasChanges ? 1 : 0.5,
+              cursor: hasChanges ? 'pointer' : 'not-allowed'
+            }}
+          >
             Save
           </button>
         </Box>
@@ -136,7 +182,7 @@ useEffect(() => {
                   );
                 }}
               />
-              <span>Customized Approach</span>
+              <span>Customized Approach ({validationCustomized})</span>
             </Box>
             <Box className={styles.checkboxContainer}>
               <input
@@ -148,7 +194,7 @@ useEffect(() => {
                   );
                 }}
               />{" "}
-              <span>Compensating Control</span>
+              <span>Compensating Control ({validationCompensating})</span>
             </Box>
           </AccordionDetails>
         </Accordion>
@@ -213,6 +259,22 @@ useEffect(() => {
           </AccordionDetails>
         </Accordion>
       </Box>
+      
+      {/* Snackbar for notifications */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={handleSnackbarClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={handleSnackbarClose}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };

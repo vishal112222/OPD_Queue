@@ -3,7 +3,7 @@ import { fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData } 
 import useAxios from "../../../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
-import { selectOpenSubReq, selectPhaseType, selectSelectedControl, selectSelectedReq, selectSortBy, setPhaseType, setSelectedControl, setSelectedReq, toggleSubReq } from "../../../../redux/assessmentSlice";
+import { selectOpenSubReq, selectPhaseType, selectSelectedControl, selectSelectedReq, selectSortBy, setPhaseType, setSelectedControl, setSelectedReq, toggleSubReq, resetControlFinding, setTableLoading } from "../../../../redux/assessmentSlice";
 import { Control, SidebarItem } from "./useAssessmentView";
 import { SelectChangeEvent } from "@mui/material";
 
@@ -138,6 +138,7 @@ const useDevice = () => {
 
     const fetchDeviceControl = async (subReq:string,control:string) => {
         try {
+            dispatch(setTableLoading(true));
             const response = await fetchDeviceControlData(
             axiosInstance,
             selectedProject?._id || "",
@@ -154,6 +155,8 @@ const useDevice = () => {
             }
         } catch (err) {
             console.error("Failed to get signed URL for viewing", err);
+        } finally {
+            dispatch(setTableLoading(false));
         }
         };
 
@@ -164,11 +167,18 @@ const useDevice = () => {
         "Sub-req-" +
         (title.split("-")[1]?.split(".").slice(0, -1).join(".") || "");
         if (typeof control != "string") {
-        dispatch(setSelectedControl(control));
-
+            // Reset control finding when selecting a new control
+            dispatch(resetControlFinding());
+            dispatch(setSelectedControl(control));
+            // Clear table data immediately to prevent showing stale data
+            setAeIntial(undefined);
         }
         if (typeof control === "string") {
             if (sortBy === "Device") {
+                // Reset control finding when selecting a new control
+                dispatch(resetControlFinding());
+                // Clear table data immediately to prevent showing stale data
+                setAeIntial(undefined);
                 fetchDeviceControl(subReq, control);
             }
         }
@@ -180,6 +190,7 @@ const useDevice = () => {
     deviceDropDown,
     deviceSideBar,
     aeIntial,
+    setAeIntial,
     selectedReq,
     selectedControl,
     setSelectedReq,

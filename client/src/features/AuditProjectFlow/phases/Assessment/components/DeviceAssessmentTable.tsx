@@ -58,7 +58,16 @@ const DeviceAssessmentTable = ({ data = [] as AssessmentData[] }) => {
   };
 
   if (!Array.isArray(data) || data.length === 0) {
-    return <div>No data available</div>;
+    return (
+      <div style={{ 
+        padding: '20px', 
+        textAlign: 'center', 
+        color: '#666',
+        fontStyle: 'italic'
+      }}>
+        {data === undefined ? 'Loading device data...' : 'No device data available for this control'}
+      </div>
+    );
   }
 
   const tableData: TableRow[] = data.flatMap((item, rowIndex) => {

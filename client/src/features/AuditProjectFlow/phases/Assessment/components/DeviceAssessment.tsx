@@ -20,6 +20,7 @@ import AssessmentTable from "./AssessmentTable";
 import { DataControl } from "../../../../../common/config/controlData";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { resetSelectedReqNoGap, resetSelectedSubReqNoGap, resetSelectedControlNoGap, resetActiveFilterRedux, resetsetAEInternalAssesorGap } from "../../../../../redux/GapsRemediationSlice";
+import { clearAllSubReqs, resetControlFinding } from "../../../../../redux/assessmentSlice";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
@@ -37,6 +38,7 @@ const DeviceAssessment = () => {
     handleControlClick,
     phaseType,
     aeIntial,
+    setAeIntial,
     deviceDropDown,
     fetchDeviceSideBar,
     deviceSideBar,
@@ -135,8 +137,23 @@ const dispatch = useDispatch();
               <ListItem
                 component="button"
                 onClick={() => handleSubReqToggle(String(data.subReq))}
+                sx={{
+                  backgroundColor: openSubReq[data.subReq] ? "#f0f8ff" : "transparent",
+                  borderLeft: openSubReq[data.subReq] ? "3px solid #1976d2" : "none",
+                  "&:hover": {
+                    backgroundColor: "#f5f5f5"
+                  }
+                }}
               >
-                <Typography variant="body2">{data.subReq}</Typography>
+                <Typography 
+                  variant="body2"
+                  sx={{
+                    color: openSubReq[data.subReq] ? "#1976d2" : "inherit",
+                    fontWeight: openSubReq[data.subReq] ? "bold" : "normal"
+                  }}
+                >
+                  {data.subReq}
+                </Typography>
 
                 {openSubReq[data.subReq] ? <ExpandLess /> : <ExpandMore />}
               </ListItem>
@@ -151,9 +168,24 @@ const dispatch = useDispatch();
                     <ListItem
                       component="button"
                       key={control}
+                      sx={{
+                        backgroundColor: control === selectedControl?.title ? "#fff3e0" : "transparent",
+                        borderLeft: control === selectedControl?.title ? "3px solid #ff9800" : "none",
+                        "&:hover": {
+                          backgroundColor: control === selectedControl?.title ? "#fff3e0" : "#f5f5f5"
+                        }
+                      }}
                       onClick={() => handleControlClick(control)}
                     >
-                      <Typography variant="body2">{control}</Typography>
+                      <Typography 
+                        variant="body2"
+                        sx={{
+                          color: control === selectedControl?.title ? "#ff9800" : "inherit",
+                          fontWeight: control === selectedControl?.title ? "bold" : "normal"
+                        }}
+                      >
+                        {control}
+                      </Typography>
                     </ListItem>
                   ))}
                 </List>
@@ -173,6 +205,10 @@ const dispatch = useDispatch();
                   selectedReq === ref ? styles.selected : ""
                 }`}
                 onClick={() => {
+                  // Clear all data when device changes
+                  dispatch(clearAllSubReqs());
+                  dispatch(resetControlFinding());
+                  setAeIntial(undefined);
                   dispatch(setSelectedReq(ref));
                   fetchDeviceSideBar(ref);
                 }}
