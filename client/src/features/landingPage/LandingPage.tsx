@@ -25,6 +25,7 @@ import AssessmentView from "../AuditProjectFlow/phases/Assessment/AssessmentView
 import PendingEvidences from "../ProjectLIstForAssessor/components/PendingEvidences";
 import EvidencesGallery from "../ProjectLIstForAssessor/components/EvidencesGallery";
 import AssessorGaps from "../ProjectLIstForAssessor/components/AssessorGaps";
+import AsssessorRevise from "../ProjectLIstForAssessor/components/AsssessorRevise";
 
 const LandingPage: React.FC = () => {
   return (
@@ -57,6 +58,7 @@ const LandingPage: React.FC = () => {
               <Route path="/assessment" element={<AssessmentView />} />
               <Route path="/pending-evidences-assessor" element={<PendingEvidences />} />
               <Route path="/evidence-gallery" element={<EvidencesGallery />} />
+              <Route path="/AsssessorRevise" element={<AsssessorRevise />} />
           </Routes>
         </div>
       </div>

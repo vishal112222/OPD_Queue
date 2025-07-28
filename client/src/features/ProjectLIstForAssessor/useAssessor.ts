@@ -328,7 +328,8 @@ const handleSubmit = async ()=>{
     closeModal,
     handleViewProject,
     AssessorGaps,
-    assessorGaps
+    assessorGaps,
+    assessmentId
   };
 }
 

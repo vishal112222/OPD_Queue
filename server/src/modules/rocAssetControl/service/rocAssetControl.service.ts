@@ -8,12 +8,17 @@ import { RocAssetControlDAO } from "../dao/rocAssetControl.DAO";
 import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 import { v4 as uuidv4 } from 'uuid';
 import { compareSync } from "bcryptjs";
+import { RocAssetControlQstnService } from "src/modules/rocAssetControlQstn/service/rocAssetControlQstn.service";
+import { AssessmentTaskService } from "src/modules/assessmentTask/service/assessmentTask.service";
 @Injectable()
 export class RocAssetControlService extends BaseService {
   constructor(
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.RocAssetControl_DAO)
-    private readonly RocAssetControlDao: RocAssetControlDAO,
+     private readonly RocAssetControlDao: RocAssetControlDAO,
+    private readonly assessmentTaskService: AssessmentTaskService ,
+
+  
   ) {
     super(connection);
 
@@ -289,7 +294,6 @@ export class RocAssetControlService extends BaseService {
   }
 
   async updateGaps(deviceRef: string,controlNo:string, data: Partial<RocAssetControlDTO>) {
-    console.log("data777777777777777777777",data.identifiedGaps)
     const  {identifiedGaps} = data
     const filter:{deviceRef: string,controlNo: string} =  {
       deviceRef,
@@ -539,7 +543,6 @@ async getDeviceRefGaps(projectId: string, deviceType: string) {
   };
 }
 
-
 async getAllStakeholderGaps(projectId: string) {
   const filter = { projectId };
   const docs = await this.RocAssetControlDao.find(filter);
@@ -604,4 +607,15 @@ async getAssessmentGaps(controlNo: string,deviceRef: string ): Promise<Identifie
   return fullAssessment?.identifiedGaps ?? [];
 }
 
-}
+
+async getAsssessorRevise  (projectId, assessmentId,AEInternalAssessor){
+  const filter ={
+    projectId,assessmentId,AEInternalAssessor
+  }
+  const assessment: RocAssetControlDTO = await this.RocAssetControlDao.findOne(filter);
+  const { id}=assessment;
+  const assessmentTask = await this.assessmentTaskService.AssessmentTaskfindById(id);
+  console.log("assessment---------------",assessmentTask);
+return assessmentTask
+
+}}

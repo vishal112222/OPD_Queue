@@ -26,6 +26,6 @@ import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetContro
     },
     AssessmentTaskService,
   ],
-  exports: [AssessmentTaskService],
+  exports: [AssessmentTaskService,DATABASE_CONSTANTS.AUDIT_DAO],
 })
 export class AssessmentTaskModule {}

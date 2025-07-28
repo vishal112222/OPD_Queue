@@ -6,7 +6,6 @@ import {
   CardContent,
   Chip,
   FormControl,
-  Tooltip,
   Typography,
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
@@ -14,13 +13,12 @@ import { device } from "../../../redux/projectManagementSlice";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useEffect } from "react";
 import useAssessor from "../useAssessor";
-import { GalleryThumbnails, CircleCheckBig } from "lucide-react";
+import { CircleCheckBig } from "lucide-react";
 const AssessorGaps = () => {
   const {
     handleQstnrChange,
     complianceType,
     project,
-    handleViewQSTNR,
     AssessorGaps,
     assessorGaps,
     selectedProject,
@@ -71,7 +69,6 @@ const AssessorGaps = () => {
               onChange={handleQstnrChange}
             />
           </FormControl>
-
         </div>
       </div>
       <div className={style.questionnaireContainer}>
@@ -80,28 +77,8 @@ const AssessorGaps = () => {
             <CardContent className={style.cardContentWrapper}>
               <Box>
                 <Typography className={style.titleText}>
-                  {qstnr?.deviceRef ? qstnr?.deviceRef : "N/A"}
+                  {qstnr?.deviceType ? qstnr?.deviceType : "N/A"}
                   <div className={style.thumbnailContainer}>
-                    <Tooltip
-                      title="View Gallery"
-                      arrow
-                      placement="top"
-                      enterDelay={300}
-                    >
-                      <div>
-                        <GalleryThumbnails
-                          onClick={() => {
-                            dispatch(
-                              setSelectedAssesmentId(
-                                qstnr._id ?? qstnr.id ?? ""
-                              )
-                            );
-                            navigate("/landing/evidence-gallery");
-                          }}
-                        />
-                      </div>
-                    </Tooltip>
-
                     <Chip
                       label={selectedProject?.currentAuditStage}
                       className={style.statusChip}
@@ -112,16 +89,14 @@ const AssessorGaps = () => {
               </Box>
               <div className={style.assignmentSection}>
                 <Typography className={style.assignmentInfo}>
-                  Assigned On:{" "}
-                  {qstnr.createDtTime
-                    ? new Date(qstnr.createDtTime).toLocaleDateString()
-                    : "N/A"}
+                  Reference Name:{" "}
+                  {qstnr.deviceRefName ? qstnr.deviceRefName : "N/A"}
                 </Typography>
                 <Typography className={style.assignmentInfo}>
                   Device Id: {qstnr.id || qstnr._id || "N/A"}
                 </Typography>
                 <Typography className={style.assignmentInfo}>
-                  Total Gaps: {qstnr?.identifiedGaps?.length || "N/A"}
+                  Gap Identified: {qstnr?.identifiedGaps?.length || "N/A"}
                 </Typography>
                 <Box className={style.progressSection}>
                   {qstnr.hasAllUserResponses ? (
@@ -129,18 +104,14 @@ const AssessorGaps = () => {
                   ) : (
                     <PrimaryButton
                       children={"Begin"}
-                      onClick={() =>
-                        qstnr.hasAllUserResponses
-                          ? (() => {
-                              dispatch(
-                                setSelectedAssesmentId(
-                                  qstnr._id ?? qstnr.id ?? ""
-                                )
-                              );
-                              navigate("/landing/pending-evidences-assessor");
-                            })()
-                          : handleViewQSTNR(qstnr)
-                      }
+                      onClick={() => {
+                        dispatch(
+                          setSelectedAssesmentId(
+                            qstnr.assessmentId ?? qstnr.assessmentId ?? ""
+                          )
+                        );
+                        navigate("/landing/AsssessorRevise");
+                      }}
                     />
                   )}
                 </Box>

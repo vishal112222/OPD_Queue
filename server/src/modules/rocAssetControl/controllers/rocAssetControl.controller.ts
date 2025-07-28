@@ -217,4 +217,16 @@ export class RocAssetControlController {
   @Param("deviceRef") deviceRef: string,) {
     return await this.rocAssetControlService.getAssessmentGaps(controlNo,deviceRef);
   }
+
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Get('asssessorrevise/:projectId/:assessmentId/:AEInternalAssessor')
+  async getasssessorrevise(
+  @Param("projectId") projectId: string,
+  @Param("assessmentId") assessmentId: string,
+  @Param("AEInternalAssessor") AEInternalAssessor: string,
+  
+) {
+    return await this.rocAssetControlService.getAsssessorRevise(projectId,assessmentId,AEInternalAssessor);
+  }
 }
