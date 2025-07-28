@@ -162,11 +162,18 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
           </div>
           <div className={styles.inputWrapper}>
             <label>Department</label>
-            <input
-              type="text"
+            <SelectDropdown
+              options={[
+                { label: "IT", value: "IT" },
+                { label: "HR", value: "HR" },
+                { label: "Operation", value: "Operation" },
+                { label: "Applications & Development", value: "Applications & Development" },
+                { label: "Others", value: "Others" },
+              ]}
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className={styles.underlineInput}
+              placeholder="Select Department"
+              className={styles.noBorderDropdown}
             />
           </div>
         </div>

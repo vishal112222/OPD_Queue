@@ -54,6 +54,62 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
   return this.modelToDTOArrayForAdmin(projects);
 }
 
+  /**
+   * Fetch paginated, filtered, and searched devices for a project
+   */
+  async getPaginatedDevices(
+    projectId: string,
+    options: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
+  ): Promise<{ devices: any[]; currentPage: number; totalPages: number; totalCount: number }> {
+    const { page = 1, limit = 10, search = '', deviceType, department } = options;
+    const project = await this.model.findById(projectId).lean();
+    if (!project || !Array.isArray(project.device)) {
+      return { devices: [], currentPage: 1, totalPages: 0, totalCount: 0 };
+    }
+    let filtered = project.device;
+    // Filter by deviceType
+    if (deviceType && deviceType !== 'All') {
+      filtered = filtered.filter((d: any) => d.deviceType === deviceType);
+    }
+    // Filter by department
+    if (department) {
+      filtered = filtered.filter((d: any) => d.department === department);
+    }
+    // Search by deviceRefName (case-insensitive)
+    if (search) {
+      const s = search.toLowerCase();
+      filtered = filtered.filter((d: any) =>
+        (d.deviceRefName && d.deviceRefName.toLowerCase().includes(s)) ||
+        (d.deviceType && d.deviceType.toLowerCase().includes(s)) ||
+        (d.department && d.department.toLowerCase().includes(s))
+      );
+    }
+    const totalCount = filtered.length;
+    const totalPages = Math.ceil(totalCount / limit) || 1;
+    const start = (page - 1) * limit;
+    const end = start + limit;
+    const devices = filtered.slice(start, end);
+    return { devices, currentPage: page, totalPages, totalCount };
+  }
+
+  /**
+   * Delete a device from a project by projectId and deviceRefName
+   */
+  async deleteDeviceFromProject(projectId: string, deviceRefName: string): Promise<boolean> {
+    const project = await this.model.findById(projectId);
+    if (!project || !Array.isArray(project.device)) {
+      return false;
+    }
+    const originalLength = project.device.length;
+    project.device = project.device.filter((d: any) => d.deviceRefName !== deviceRefName);
+    if (project.device.length === originalLength) {
+      // No device was removed
+      return false;
+    }
+    await project.save();
+    return true;
+  }
+
   protected modelToDTO(model: Project | null): ProjectDTO | null {
     if (!model) return null;
   
