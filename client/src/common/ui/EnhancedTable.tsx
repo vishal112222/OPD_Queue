@@ -265,9 +265,10 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
                       justifyContent: "flex-start",
                     }}
                   >
-                    {column.render
-                      ? column.render(row[column.key], row)
-                      : row[column.key]}
+                     {row &&
+                      (column.render
+                        ? column.render(row[column.key as string], row)
+                        : (row[column.key as string] as React.ReactNode))}
 
                     {column.icons && (
                       <IconsCell>

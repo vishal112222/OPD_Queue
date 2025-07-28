@@ -711,6 +711,18 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
       throw new Error("Error updating project device");
     }
   }
+
+  /**
+   * Delete a device from a project by projectId and deviceRefName
+   */
+  async deleteDeviceFromProject(projectId: string, deviceRefName: string): Promise<{ message: string }> {
+    const deleted = await this.projectDao.deleteDeviceFromProject(projectId, deviceRefName);
+    if (deleted) {
+      return { message: "Device deleted successfully." };
+    } else {
+      throw new BadRequestException("Device not found or could not be deleted.");
+    }
+  }
   async updateDceDocx(
     id: string,
     newDoc: cdeDocument
@@ -953,9 +965,12 @@ async generateReportx(
     return projects.scopingQSTRNRData ?? [];
   }
 
-  async getProjectDevices(projectId: string) {
-    const projects = await this.projectDao.findById(projectId);
-    return projects.device ?? [];
+  async getProjectDevices(
+    projectId: string,
+    options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
+  ) {
+    // Use the new DAO method for paginated, filtered, searched devices
+    return await this.projectDao.getPaginatedDevices(projectId, options || {});
   }
 
   async getDeviceProjects(projectId: string) {

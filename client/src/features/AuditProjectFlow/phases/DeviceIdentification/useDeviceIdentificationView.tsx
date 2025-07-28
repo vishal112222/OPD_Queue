@@ -10,9 +10,9 @@ import {
   scopingQSTRNR,
 } from "../../../../redux/projectManagementSlice";
 import { RootState, useAppDispatch } from "../../../../redux/store";
-import { addDevice, deviceLookUp, fetchProjectDevices, getDeviceIdentification } from "../../../../api/project";
+import { addDevice, deviceLookUp, fetchProjectDevices, deleteDeviceFromProject } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
-import { createAEStakeHolder, getQuestionnaires } from "../../../../api/qstnr";
+import { createAEStakeHolder, getQuestionnaires, getQstnrQuestions } from "../../../../api/qstnr";
 import { showSnackbar } from "../../../../redux/phaseSlice";
 export interface DeviceOption {
   label: string;
@@ -33,6 +33,9 @@ export const useDeviceIdentification = () => {
   const [devices, setDevices] = useState<device[]>([]);
   const [filteredCategory, setFilteredCategory] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(4);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deviceRefName, setDeviceRefName] = useState("");
   const [deviceType, setdeviceType] = useState("");
@@ -47,18 +50,37 @@ export const useDeviceIdentification = () => {
     severity: 'success' as 'success' | 'error',
   });
 
+  // Questionnaire modal state and logic
+  const [openQstnModal, setOpenQstnModal] = useState(false);
+  const [qstnList, setQstnList] = useState<
+    { text: string; choices?: { value: string }[] }[]
+  >([]);
+  const [qstnLoading, setQstnLoading] = useState(false);
+  const [qstnError, setQstnError] = useState<string | null>(null);
+  const [qstnIndex, setQstnIndex] = useState(0);
+
   const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
 
+  // Fetch devices from backend with pagination, search, and filters
   const fetchDevices = async () => {
-    const res = await fetchProjectDevices(axiosInstance, selectedProject?._id as string);
-    setDevices(res);
+    if (!selectedProject?._id) return;
+    const res = await fetchProjectDevices(axiosInstance, selectedProject._id, {
+      page: currentPage,
+      limit: rowsPerPage,
+      search: searchTerm,
+      deviceType: filteredCategory,
+      // department: department, // Add if you want department filter
+    });
+    setDevices(res.devices);
+    setTotalPages(res.totalPages);
+    setTotalCount(res.totalCount);
     return res;
   };
 
   useEffect(() => {
     fetchDevices();
-  }, []);
+  }, [selectedProject?._id, currentPage, rowsPerPage, searchTerm, filteredCategory]);
   
   const addNewDevice = async (device: device) => {
     try {
@@ -70,7 +92,7 @@ export const useDeviceIdentification = () => {
         );
           dispatch(showSnackbar({ message: response.message, severity: "success" }));
           setDevices(prev => [...prev, response.audit]);
-          setFilteredDevices(prev => [...prev,  response.audit]);
+          // setFilteredDevices(prev => [...prev,  response.audit]); // Removed
         }
       }
     catch (error) {
@@ -89,41 +111,34 @@ export const useDeviceIdentification = () => {
     setDevices((prev) => prev.filter((d) => d.deviceRefName !== deviceRefName));
   };
 
-  const [filteredDevices, setFilteredDevices] = useState<device[]>(selectedProject?.device || []);
-
- useEffect(() => {
-  if (filteredCategory === "All") {
-    setFilteredDevices(devices);
-  } else {
-    setFilteredDevices(devices.filter((d) => d.deviceType === filteredCategory));
-  }
-  console.log("These are the devices and filtered category", filteredCategory, devices)
-}, [devices, filteredCategory]);
-
-useEffect(()=>{
-  const fetchDevices = async () => {
-    const response = await getDeviceIdentification(
-      axiosInstance,
-      selectedProject?._id || ""
-    );
-    setDevices(response);
-  };
-
-  fetchDevices();
-},[]);
-
   const handleCategoryChange = (value: string) => {
     setFilteredCategory(value);
+    setCurrentPage(1); // Reset to first page on filter change
   };
 
   const handleDeleteClick = (id: string) => {
     setDeleteId(id);
   };
 
-  const confirmDelete = () => {
-    if (deleteId) {
-      deleteDevice(deleteId);
-      setDeleteId(null);
+  const confirmDelete = async () => {
+    if (deleteId && selectedProject?._id) {
+      try {
+        await deleteDeviceFromProject(axiosInstance, selectedProject._id, deleteId);
+        setDevices((prev) => prev.filter((d) => d.deviceRefName !== deleteId));
+        setSnackbar({
+          open: true,
+          message: "Device deleted successfully.",
+          severity: "success",
+        });
+      } catch {
+        setSnackbar({
+          open: true,
+          message: "Failed to delete device.",
+          severity: "error",
+        });
+      } finally {
+        setDeleteId(null);
+      }
     }
   };
 
@@ -147,7 +162,7 @@ useEffect(()=>{
 
   useEffect(() => {
     fetchDeviceOptions();
-    setFilteredDevices(selectedProject?.device || []);
+    // setFilteredDevices(selectedProject?.device || []); // Removed
     setDevices(selectedProject?.device || [])
   }, [selectedProject?.device]);
 
@@ -174,11 +189,27 @@ useEffect(()=>{
     value: q.id,
   }));
 
+  const handlePlayClick = async (questionnaireId?: string) => {
+    if (!questionnaireId) return;
+    setQstnLoading(true);
+    setQstnError(null);
+    setOpenQstnModal(true);
+    try {
+      const res = await getQstnrQuestions(questionnaireId, axiosInstance);
+      setQstnList(res.questions || []);
+      setQstnIndex(0);
+    } catch {
+      setQstnError("Failed to load questionnaire");
+    } finally {
+      setQstnLoading(false);
+    }
+  };
+
   const handleSendClick = async ()=>{
     try {
-     const uniqueStakeholders: string[] = Array.isArray(filteredDevices)
+     const uniqueStakeholders: string[] = Array.isArray(devices)
         ? [...new Set(
-            filteredDevices
+            devices
               .map(device => device.primaryAEStakeholderId)
               .filter((id): id is string => typeof id === 'string' && id.trim() !== '')
           )]
@@ -217,6 +248,12 @@ useEffect(()=>{
     projectDevices,
     currentPage,
     setCurrentPage,
+    rowsPerPage,
+    setRowsPerPage,
+    totalPages,
+    totalCount,
+    filteredCategory,
+    handleCategoryChange,
     deleteId,
     setDeleteId,
     deviceRefName,
@@ -234,10 +271,6 @@ useEffect(()=>{
     devices,
     addNewDevice,
     deleteDevice,
-    filteredCategory,
-    setFilteredCategory,
-    filteredDevices,
-    handleCategoryChange,
     handleDeleteClick,
     confirmDelete,
     selectedProject,
@@ -248,6 +281,14 @@ useEffect(()=>{
     questionnaires,
     handleSendClick,
     snackbar, 
-    setSnackbar
+    setSnackbar,
+    handlePlayClick,
+    openQstnModal,
+    setOpenQstnModal,
+    qstnList,
+    qstnLoading,
+    qstnError,
+    qstnIndex,
+    setQstnIndex,
   };
 };

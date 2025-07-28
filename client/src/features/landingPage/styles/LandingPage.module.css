@@ -1,6 +1,9 @@
 .container {
   display: flex;
   flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+
 }
 
 .mainContent {
@@ -11,9 +14,9 @@
   .mainArea {
     height: 100vh;
     flex: 1; 
-    
     padding-inline: 1rem;
     padding-top: 1rem;
+    overflow-y: auto;
 }
 
   

@@ -3,10 +3,16 @@ import { useDecDocuments } from "../useDceDocuments";
 import styles1 from "../../DeviceIdentification/DeviceIdentificationView.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import useAxios from "../../../../../api/useAxios";
-import { cdeDocument, fetchCdeDocs, generateDocument } from "../../../../../api/project";
+import {
+  cdeDocument,
+  fetchCdeDocs,
+  generateDocument,
+} from "../../../../../api/project";
 import { useDispatch } from "react-redux";
 import { setScope_document } from "../../../../../redux/projectManagementSlice";
 import { useEffect, useState } from "react";
+import { useAppSelector } from "../../../../../redux/store";
+import { selectSelectedPhase } from "../../../../../redux/phaseSlice";
 
 const CDEDocuments = () => {
   const axiosInstance = useAxios();
@@ -19,10 +25,10 @@ const CDEDocuments = () => {
     selectedImageUrl,
     selectedProject,
   } = useDecDocuments();
- const [uploadedDocs, setUploadedDocs] = useState<cdeDocument[]>(
+  const [uploadedDocs, setUploadedDocs] = useState<cdeDocument[]>(
     selectedProject?.cdeDocs || []
   );
-  const genrateReport = async() => {
+  const genrateReport = async () => {
     if (!selectedProject?._id) {
       console.error("No project selected. Cannot generate report.");
       return;
@@ -47,9 +53,10 @@ const CDEDocuments = () => {
       }
     };
     getDocs();
-  }, [selectedProject?._id, axiosInstance ,]);
+  }, [selectedProject?._id, axiosInstance]);
 
   const isPDF = (fileName: string) => fileName.toLowerCase().endsWith(".pdf");
+  const selectedPhase = useAppSelector(selectSelectedPhase);
 
   return (
     <div className={styles.container}>
@@ -75,15 +82,16 @@ const CDEDocuments = () => {
             onChange={onFileChange}
             style={{ display: "none" }}
           />
-          <button
-            className={styles1.addDeviceButton}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            + Upload Document
-          </button>
+          {selectedPhase === "scoping" && (
+            <button
+              className={styles1.addDeviceButton}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              + Upload Document
+            </button>
+          )}
         </div>
-
-        {uploadedDocs.length > 0 && (
+        {selectedPhase === "scoping" && uploadedDocs.length > 0 && (
           <div style={{}}>
             <PrimaryButton
               children={"Generate report"}

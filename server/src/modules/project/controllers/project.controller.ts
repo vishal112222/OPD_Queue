@@ -151,8 +151,9 @@ export class ProjectController {
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getProjectDevices(
     @Param("projectId") projectId: string,
+    @Query() query: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
   ) {
-    return await this.projectService.getProjectDevices(projectId);
+    return await this.projectService.getProjectDevices(projectId, query);
   }
   
   @Permissions("MyProjects")
@@ -233,6 +234,16 @@ async getDceDocs(@Param("projectId") projectId: string) {
     @Param("projectId") projectId: string,
   ) {
     return await this.projectService.getAEProjects(projectId);
+  }
+
+  @Permissions("ProjectManagement")
+  @Delete(":projectId/device/:deviceRefName")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async deleteDeviceFromProject(
+    @Param("projectId") projectId: string,
+    @Param("deviceRefName") deviceRefName: string
+  ): Promise<{ message: string }> {
+    return await this.projectService.deleteDeviceFromProject(projectId, deviceRefName);
   }
 
 }
