@@ -82,6 +82,8 @@ export interface device {
   hasAllUserResponses?: boolean;
   id?: string;
   _id?:string;
+  identifiedGaps?: [];
+  assessmentId?:string
 }
 
 export interface Project {
@@ -127,6 +129,7 @@ interface ProjectFilter {
   totalPages: number;
   totalCount: number;
   selectedRows: string[];
+  selectedReviseQstnId: string;
   viewMode: "list" | "grid";
   projects: Project[];
   editingProject: Project | null;
@@ -162,6 +165,7 @@ const initialState: ProjectFilter = {
   deleteError: null,
   draftStatus: "",
   ScopeDocument: {}, // <-- Added this line
+  selectedReviseQstnId: "",
 };
 
 
@@ -323,6 +327,9 @@ const projectManagementSlice = createSlice({
     },
     setSelectedRows: (state, action: PayloadAction<string[]>) => {
       state.selectedRows = action.payload;
+    },
+    setSelectedReviseQstnId: (state, action: PayloadAction<string>) => {
+      state.selectedReviseQstnId = action.payload;
     },
     setEditingProject: (state, action: PayloadAction<Project | null>) => {
       state.editingProject = action.payload;
@@ -529,6 +536,7 @@ export const {
   resetDraftStatus,
   setScope_document,
   setSelectedTask,
+  setSelectedReviseQstnId
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;

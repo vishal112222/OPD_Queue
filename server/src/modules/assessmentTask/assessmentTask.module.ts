@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { QuestionnaireModule } from "../questionaire/questionnaire.module";
@@ -17,7 +17,7 @@ import { OutboxModule } from "src/core/outbox/outbox.module";
     MongooseModule.forFeature([{ name: AssessmentTask.name, schema: AssessmentTaskSchema }]),
     QuestionnaireModule,
     ProjectModule,
-    RocAssetControlModule,
+     forwardRef(() => RocAssetControlModule),
     RocAssetControlQstnModule,
     UserModule,
     OutboxModule
@@ -30,6 +30,6 @@ import { OutboxModule } from "src/core/outbox/outbox.module";
     },
     AssessmentTaskService,
   ],
-  exports: [AssessmentTaskService],
+  exports: [AssessmentTaskService,DATABASE_CONSTANTS.AUDIT_DAO],
 })
 export class AssessmentTaskModule {}

@@ -1,9 +1,9 @@
 import { AxiosInstance } from "axios";
 import { Evidence } from "../redux/assessmentSlice";
-
+ 
 export type CustomizedEnumType = 'yes' | 'no';
 export type ModeEnumType = 'Remote' | 'In Person' | 'Hybrid';
-
+ 
 export interface RocControlFindingDTO {
   projectId: string;
   assessmentId: string;
@@ -18,7 +18,7 @@ export interface RocControlFindingDTO {
     compensation: string;
   };
 }
-
+ 
 export const getSignedUrlAPI = async (
   axiosInstance: AxiosInstance,
   fileName: string,
@@ -43,7 +43,7 @@ export const getSignedUrlAPI = async (
     throw error;
   }
 };
-
+ 
 export const fetchRocData = async (
     axiosInstance: AxiosInstance,
     projectId: string,
@@ -58,14 +58,14 @@ export const fetchRocData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const fetchAEData = async (
     axiosInstance: AxiosInstance,
     projectId: string
@@ -77,14 +77,14 @@ export const fetchRocData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const fetchDeviceHeaderApi = async (
     axiosInstance: AxiosInstance,
     projectId: string
@@ -96,14 +96,14 @@ export const fetchRocData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const fetchAEDataControl = async (
     axiosInstance: AxiosInstance,
     projectId: string,
@@ -116,14 +116,14 @@ export const fetchRocData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const fetchAEDataSubControl = async (
     axiosInstance: AxiosInstance,
     projectId: string,
@@ -138,14 +138,14 @@ export const fetchRocData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const fetchDeviceSideBarData = async (
     axiosInstance: AxiosInstance,
     projectId: string,
@@ -159,14 +159,14 @@ export const fetchRocData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const fetchDeviceControlData = async (
     axiosInstance: AxiosInstance,
     projectId: string,
@@ -182,14 +182,14 @@ export const fetchRocData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
 export const fetchRocSideBarData = async (
     axiosInstance: AxiosInstance,
     projectId: string,
@@ -202,14 +202,14 @@ export const fetchRocSideBarData = async (
           withCredentials: true,
         }
       );
-      
+     
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const submitControlAssessment = async (
     axiosInstance: AxiosInstance,
     data: RocControlFindingDTO
@@ -221,14 +221,14 @@ export const fetchRocSideBarData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const fetchControlAssessment = async (
     axiosInstance: AxiosInstance,
     controlNo: string,
@@ -242,14 +242,14 @@ export const fetchRocSideBarData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const fetchControlQuestions = async (
     axiosInstance: AxiosInstance,
     controlNo: string,
@@ -262,14 +262,14 @@ export const fetchRocSideBarData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
   export const saveDeviceRefFinding = async (
     axiosInstance: AxiosInstance,
     deviceRefType: string,
@@ -283,37 +283,46 @@ export const fetchRocSideBarData = async (
           withCredentials: true,
         }
       );
-  
+ 
       return response;
     } catch (error) {
       console.error("Error fetching roc data", error);
       throw error;
     }
   };
-
+ 
+interface EvidenceDto {
+  name: string;
+  type: string;
+  url: string;
+  questionId: string;
+  qstnrId?: string;
+  evidenceNo?: string;
+}
+ 
 export const saveIdentifiedGaps = async (
   axiosInstance: AxiosInstance,
   deviceRefType: string,
   controlNo: string,
-  data: { identifiedGaps: { gapDesc: string, status: string,evidences:string[] }[] }
+  data: { identifiedGaps: { gapDesc: string, status: string, evidences: EvidenceDto[], oldEvidence?: EvidenceDto[] }[] }
 ) => {
   try {
     const response = await axiosInstance.post(
       `/api/RocAssetControl/identifiedGaps/${deviceRefType}/${controlNo}`,
-      data,
+      data.identifiedGaps,
       {
         withCredentials: true,
       }
     );
-
+ 
     return response;
   } catch (error) {
     console.error("Error saving identified gaps", error);
     throw error;
   }
 }
-
-
+ 
+ 
 export const getIdentifiedGaps = async (
   axiosInstance: AxiosInstance,
   deviceRefType: string,
@@ -326,12 +335,14 @@ export const getIdentifiedGaps = async (
         withCredentials: true,
       }
     );
-
+ 
     return response;
   } catch (error) {
     console.error("Error saving identified gaps", error);
     throw error;
   }
 }
-
-
+ 
+ 
+ 
+ 

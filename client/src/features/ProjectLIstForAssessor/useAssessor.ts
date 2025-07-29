@@ -4,11 +4,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { device, Project, scopingQSTRNR, setSelectedQSTNR, setSelectedTask } from "../../redux/projectManagementSlice";
 import { selectAssessmentId, setSelectedAssesmentId } from "../../redux/assessmentSlice";
-import { fetchAudittask, getSignedUrlAPI, getSignedUrlAPIForRead, storeUserResponse, submitAssessmentResponse } from "../../api/project";
+import { fetchAssessorGaps, fetchAudittask, getSignedUrlAPI, getSignedUrlAPIForRead, storeUserResponse, submitAssessmentResponse } from "../../api/project";
 import useAxios from "../../api/useAxios";
 import { uploadEvidence } from "../../api/digitalAvatar";
-import { deleteEvidenceGap } from "../../api/AssetControl";
+import { deleteEvidenceGap, fetchAssessorRevises, submitResolutionComment } from "../../api/AssetControl";
 import { setSelectedProject } from "../../redux/projectViewSlice";
+import { setReviseQstnObject } from "../../redux/GapsRemediationSlice";
 
 // Interfaces
 export interface Question {
@@ -24,6 +25,33 @@ export interface UploadedFile {
   name: string;
   size: number;
   date: string;
+}
+
+// Evidence Resolution Types
+export interface Evidence {
+  name: string;
+  type: string;
+  url: string;
+  questionId: string;
+}
+
+export interface IdentifiedGap {
+  _id: string;
+  gapDesc: string;
+  status: string;
+  evidences?: Evidence[];
+  oldEvidence?: Evidence[];
+}
+
+export interface ReviseQstnObject {
+  controlNo?: string;
+  matchedQuestions?: Question[];
+  identifiedGaps?: IdentifiedGap[];
+}
+
+export interface GapWithQuestion {
+  question: Question;
+  gap: IdentifiedGap;
 }
 const useAssessor = () => {
   const axiosInstance = useAxios();
@@ -41,7 +69,7 @@ const useAssessor = () => {
   const [selectedImageName, setSelectedImageName] = useState<string>("");
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
    const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
-  
+  const [reviseQstn, setReviseQstn] = useState<Question[]>([]);
   const [EvidenceUploaded, setEvidencesUploaded] = useState<Question[]>(
     []
   );
@@ -56,6 +84,7 @@ const useAssessor = () => {
     || JSON.parse(localStorage.getItem("selectedProject") || "null");
   const loginUser = useSelector((state: RootState) => state.login.user);
   const [auditTasks, setAuditTasks] = useState([])
+  const [assessorGaps, setAssessorGaps] = useState([])
   const handleComplianceChange = (event: React.ChangeEvent<{ value: unknown }>) => {
   setComplianceType(event.target.value as string);
 };
@@ -93,6 +122,15 @@ const handleSubmit = async ()=>{
       loginUser?.email as string
     );
     setAuditTasks(response);
+  };
+ const AssessorGaps = async () => {
+
+    const response = await fetchAssessorGaps(
+      axiosInstance,
+      project?.id as string,
+      loginUser?.email as string
+    );
+    setAssessorGaps(response);
   };
 
   const onFileUploadGaps = async (event: React.ChangeEvent<HTMLInputElement>,currentQuestionId: string) => {
@@ -256,10 +294,82 @@ const handleSubmit = async ()=>{
               };
 
 
-              const handleViewProject = (project: Project) => {
-    dispatch(setSelectedProject(project));
-    navigate("/landing/assessor-qstnr");
+      const handleViewProject = (project: Project) => {
+        dispatch(setSelectedProject(project));
+
+        if (project?.currentAuditStage == "assessment") {
+          navigate("/landing/assessor-qstnr");
+        } else if (project.currentAuditStage == "gapandRemediation") {
+          navigate("/landing/assessor-gaps");
+        }
+      };
+
+       const fetchRevise = async () => {            
+                  const response = await fetchAssessorRevises(axiosInstance,project.id,loginUser?.email as string); 
+                                   console.log("response11111111111111111", response);
+                                   dispatch(setReviseQstnObject(response[0]));
+                  setReviseQstn(response[0].matchedQuestions);
+              }
+
+  // Evidence Resolution Functions
+  const getGapWithMatchingQuestion = (data: ReviseQstnObject | null, selectedQuestionId: string): GapWithQuestion | null => {
+    if (!data || !selectedQuestionId) return null;
+
+    const matchedQuestion = data.matchedQuestions?.find(
+      (q: Question) => q._id === selectedQuestionId
+    );
+
+    if (!matchedQuestion) return null;
+
+    const matchedGap = data.identifiedGaps?.find((gap: IdentifiedGap) => {
+      const allEvidences = [
+        ...(gap.evidences || []),
+        ...(gap.oldEvidence || []),
+      ];
+      return allEvidences.some((ev: Evidence) => ev.questionId === selectedQuestionId);
+    });
+
+    if (!matchedGap) return null;
+
+    return {
+      question: matchedQuestion,
+      gap: matchedGap,
+    };
   };
+
+  const handleSubmitResolution = async (resolution: string, selectedReviseQstnId: string, reviseQstnObject: ReviseQstnObject | null) => {
+    try {
+      const response = await submitResolutionComment(
+        axiosInstance,
+        project?.id as string,
+        reviseQstnObject?.controlNo || "",
+        selectedReviseQstnId,
+        resolution
+      );
+      console.log("Resolution submitted:", response);
+      return response;
+    } catch (error) {
+      console.error("Error submitting resolution:", error);
+      throw error;
+    }
+  };
+
+  const handlePreviewEvidence = async (evidenceName: string) => {
+    try {
+      const url = await getSignedUrlAPIForRead(
+        axiosInstance,
+        project._id,
+        evidenceName
+      );
+      console.log("url", url);
+      if (url) {
+        window.open(url.data, "_blank", "noopener,noreferrer");
+      }
+    } catch (err) {
+      console.error("Failed to fetch signed URL", err);
+    }
+  };
+
   return {
     complianceType,
     setComplianceType,
@@ -310,8 +420,15 @@ const handleSubmit = async ()=>{
     formatFileSize,
     handleImagePreview,
     closeModal,
-    handleViewProject
-  
+    handleViewProject,
+    AssessorGaps,
+    assessorGaps,
+    assessmentId,
+    reviseQstn,
+    fetchRevise,
+    getGapWithMatchingQuestion,
+    handleSubmitResolution,
+    handlePreviewEvidence
   };
 }
 

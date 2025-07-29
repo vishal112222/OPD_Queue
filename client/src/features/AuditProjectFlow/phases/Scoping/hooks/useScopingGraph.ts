@@ -1,8 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
-import { useSelector } from "react-redux";
-import useAxios from "../../../../../api/useAxios";
-import { getAllControlEvidences } from "../../../../../api/project";
-import { selectSelectedControl } from "../../../../../redux/assessmentSlice";
+import { useState, useMemo } from "react";
 
 // Custom interface for the question data used in this component
 export interface ScopeQuestion {
@@ -22,18 +18,6 @@ export interface ScopeQuestion {
   alwaysGoTo?: string;
 }
 
-export interface AssessmentEvidence {
-  name: string;
-  type: string;
-  url: string;
-  questionId: string;
-  evidenceNo?: string;
-  qstnrId?: string;
-  deviceRef?: string;
-  controlNo?: string;
-  assessmentId?: string;
-}
-
 export const useScopingGraph = () => {
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [expandedNodes, setExpandedNodes] = useState(new Set<string>());
@@ -42,12 +26,6 @@ export const useScopingGraph = () => {
   const [dragOffset, setDragOffset] = useState({ x: 50, y: 50 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [allEvidences, setAllEvidences] = useState<AssessmentEvidence[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const axiosInstance = useAxios();
-  const selectedControl = useSelector(selectSelectedControl);
 
   // Complex branching data with multiple paths and circular references
   const questionsData: ScopeQuestion[] = [
@@ -304,64 +282,6 @@ export const useScopingGraph = () => {
     },
   ];
 
-  // Fetch evidences from all assessments with the same control title
-  const fetchAllEvidences = async () => {
-    if (!selectedControl?.title) {
-      setAllEvidences([]);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const evidences = await getAllControlEvidences(
-        axiosInstance,
-        selectedControl.title
-      );
-      setAllEvidences(evidences);
-    } catch (err) {
-      console.error("Failed to fetch evidences from all assessments:", err);
-      setError("Failed to fetch evidences from all assessments");
-      setAllEvidences([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Group evidences by device reference for better organization
-  const evidencesByDevice = useMemo(() => {
-    const grouped: Record<string, AssessmentEvidence[]> = {};
-    
-    allEvidences.forEach(evidence => {
-      const deviceRef = evidence.deviceRef || 'Unknown Device';
-      if (!grouped[deviceRef]) {
-        grouped[deviceRef] = [];
-      }
-      grouped[deviceRef].push(evidence);
-    });
-
-    return grouped;
-  }, [allEvidences]);
-
-  // Get unique evidence names across all assessments
-  const uniqueEvidenceNames = useMemo(() => {
-    const names = new Set<string>();
-    allEvidences.forEach(evidence => {
-      names.add(evidence.name);
-    });
-    return Array.from(names);
-  }, [allEvidences]);
-
-  // Get evidence count by device
-  const evidenceCountByDevice = useMemo(() => {
-    const counts: Record<string, number> = {};
-    Object.keys(evidencesByDevice).forEach(deviceRef => {
-      counts[deviceRef] = evidencesByDevice[deviceRef].length;
-    });
-    return counts;
-  }, [evidencesByDevice]);
-
   const zoomIn = () => setZoom((z) => Math.min(z + 0.1, 2));
   const zoomOut = () => setZoom((z) => Math.max(z - 0.1, 0.3));
   const resetView = () => {
@@ -507,11 +427,6 @@ export const useScopingGraph = () => {
     setIsDragging(false);
   };
 
-  // Fetch evidences when control changes
-  useEffect(() => {
-    fetchAllEvidences();
-  }, [selectedControl?.title]);
-
   return {
     // States
     selectedNode,
@@ -523,12 +438,6 @@ export const useScopingGraph = () => {
     questionsData,
     positions,
     circularReferences,
-    allEvidences,
-    evidencesByDevice,
-    uniqueEvidenceNames,
-    evidenceCountByDevice,
-    loading,
-    error,
     
     // Functions
     setSelectedNode,
@@ -541,6 +450,5 @@ export const useScopingGraph = () => {
     handleMouseDown,
     handleMouseMove,
     handleMouseUp,
-    fetchAllEvidences,
   };
-}; 
+};

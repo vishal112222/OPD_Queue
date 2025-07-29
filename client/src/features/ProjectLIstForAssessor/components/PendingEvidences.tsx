@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import styles from "./PendingEvidences.module.css";
+import styles from "./Styles/PendingEvidences.module.css";
 import { useSelector } from "react-redux";
 import { selectAssessmentId } from "../../../redux/assessmentSlice";
 import { gapEvidence } from "../../../api/project";

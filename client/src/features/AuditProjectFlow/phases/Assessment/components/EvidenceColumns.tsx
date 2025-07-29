@@ -3,7 +3,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { EvidenceType } from "./useEvidenceUpload";
 import styles from "./Evidence.module.css"
-
+ 
 export const gapEvidenceColumns = (
   onDeleteRow: (id: number) => void,
   handleAddDescription: (id: number) => void,
@@ -12,6 +12,7 @@ export const gapEvidenceColumns = (
     rowId: number,
     field: "evidence" | "oldEvidence"
   ) => void,
+
   handleOnChangeStatus: (
     event: React.ChangeEvent<{ value: unknown }>,
     rowId: number
@@ -20,20 +21,46 @@ export const gapEvidenceColumns = (
   oldEvidenceOptions: EvidenceType[],
   statusOptions: string[]
 ) => {
-
+ 
   const formatEvidenceOptions = (list: EvidenceType[]) =>
     list.map((item) => ({
       label: item.name,
-      value: item.name,
+      value: item.name, // Use the name as value for proper matching
     }));
-
+ 
   const formatStatusOptions = (statuses: string[]) =>
     statuses.map((status) => ({
       label: status,
       value: status,
     }));
+ 
+  // Helper function to get evidence names from stored evidence objects
+  const getEvidenceNames = (evidenceData: string | string[] | object[] | undefined): string[] => {
+    if (!evidenceData) return [];
+    const evidenceArray = Array.isArray(evidenceData) ? evidenceData : [evidenceData];
+    return evidenceArray.map(item => {
+     
+      if (typeof item === 'object' && item !== null && 'name' in item) {
+        return (item as { name: string }).name;
+      }
 
-    
+      if (typeof item === 'string') {
+        try {
+          const evidenceObj = JSON.parse(item);
+          return evidenceObj.name;
+        } catch {
+          
+          return item;
+        }
+      }
+      // Fallback
+      return String(item);
+    }).filter((name, index, arr) => arr.indexOf(name) === index);
+  };
+ 
+ 
+ 
+   
   return [
     {
       key: "controlNumber",
@@ -63,11 +90,11 @@ export const gapEvidenceColumns = (
     {
       key: "oldEvidence",
       header: "Previous evidence uploaded",
-      render: (_: unknown, row: { oldEvidence: string | string[] | undefined; id: number; }) => (
+      render: (_: unknown, row: { oldEvidence: string | string[] | object[] | undefined; id: number; }) => (
         <SelectDropdown
           isMultiple={true}
           options={formatEvidenceOptions(oldEvidenceOptions)}
-          value={Array.isArray(row.oldEvidence) ? row.oldEvidence : []}
+          value={getEvidenceNames(row.oldEvidence)}
           onChange={(e) => handleOnChange(e, row.id, "oldEvidence")}
           placeholder="Select previous evidence"
         />
@@ -76,11 +103,11 @@ export const gapEvidenceColumns = (
     {
       key: "currentEvidence",
       header: "Latest evidence uploaded",
-      render: (_: unknown, row: { evidence: string | string[] | undefined; id: number; }) => (
+      render: (_: unknown, row: { evidence: string | string[] | object[] | undefined; id: number; }) => (
         <SelectDropdown
           isMultiple={true}
           options={formatEvidenceOptions(newEvidenceOptions)}
-          value={Array.isArray(row.evidence) ? row.evidence : []}
+          value={getEvidenceNames(row.evidence)}
           onChange={(e) => handleOnChange(e, row.id, "evidence")}
           placeholder="Select latest evidence"
         />
@@ -114,3 +141,5 @@ export const gapEvidenceColumns = (
     },
   ];
 };
+ 
+ 
