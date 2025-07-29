@@ -342,7 +342,7 @@ export const fetchAssessorGaps = async (
   try {
   
     const response = await axiosInstance.get(
-      `/api/RocAssetControl/find-Onestakeholder-Gaps/${projectId}/${primaryAEStakeholderId}`,
+      `/api/RocAssetControl/find-revise-Gaps/${projectId}/${primaryAEStakeholderId}`,
       { withCredentials: true }
     );
  

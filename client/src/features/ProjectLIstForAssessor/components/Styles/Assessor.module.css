@@ -1,7 +1,6 @@
 .PLHeader {
   display: flex;
   place-content: space-between;
-  
 }
 
 .PLHeading {
@@ -167,13 +166,12 @@
   box-shadow: 0 2px 4px rgba(233, 30, 99, 0.3) !important;
 }
 
-
-.thumbnailContainer{
+.thumbnailContainer {
   display: flex;
   gap: 16px;
 }
 
-.progressIcon{
+.progressIcon {
   margin-top: 20px !important;
   color: #2e7d32;
 }
@@ -198,19 +196,19 @@
 .questionnaireContainer {
   display: flex;
   flex-wrap: nowrap;
-  overflow-x: auto;  
+  overflow-x: auto;
   height: 60vh;
-  gap: 16px; 
+  gap: 16px;
   padding: 10px;
 }
 
 .questionnaireCard {
-  flex: 0 0 25%; 
+  flex: 0 0 25%;
   min-width: 250px;
   max-width: 24%;
   max-height: 50%;
   box-sizing: border-box;
-  margin: 0; 
+  margin: 0;
   border-radius: 8px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border: 1px solid #e0e0e0;
@@ -230,7 +228,6 @@
   gap: 8px !important;
   justify-content: center !important;
   margin-top: 1rem !important;
-  
 }
 .titleText {
   display: flex;
@@ -298,4 +295,95 @@
 .beginButton:hover {
   background-color: #d32f2f;
   box-shadow: none;
+}
+
+.revisionCardContainer {
+  padding: 20px;
+  font-family: "Roboto", Arial, sans-serif;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+ 
+}
+
+.revisionCard {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 400px;
+  transition: box-shadow 0.3s ease;
+}
+
+.revisionCard:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.revisionCardContent {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.revisionCardHeader {
+  margin-bottom: 8px;
+}
+
+.revisionCardTitle {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #212121;
+  margin: 0;
+}
+
+.revisionCardMeta {
+  display: flex;
+  align-items: center;
+}
+
+.revisionCardChip {
+  background-color: #e0e0e0;
+  color: #616161;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.revisionCardActions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+
+.revisionCardButton {
+  background-color: #e53e3e;
+  color: white;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.revisionCardButton:hover {
+  background-color: #c53030;
+}
+
+.revisionCardButton:active {
+  background-color: #9c2626;
+}
+
+.revisionCardButton:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.3);
 }

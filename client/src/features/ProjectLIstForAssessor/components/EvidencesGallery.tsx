@@ -1,4 +1,4 @@
-import styles from "./PendingEvidences.module.css";
+import styles from "./Styles/PendingEvidences.module.css";
 import useAssessor, { Question } from "../useAssessor";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import ImageIcon from "@mui/icons-material/Image";

@@ -26,6 +26,7 @@ import PendingEvidences from "../ProjectLIstForAssessor/components/PendingEviden
 import EvidencesGallery from "../ProjectLIstForAssessor/components/EvidencesGallery";
 import AssessorGaps from "../ProjectLIstForAssessor/components/AssessorGaps";
 import AsssessorRevise from "../ProjectLIstForAssessor/components/AsssessorRevise";
+import EvidenceResolution from "../ProjectLIstForAssessor/components/EvidenceResolution";
 
 const LandingPage: React.FC = () => {
   return (
@@ -59,6 +60,7 @@ const LandingPage: React.FC = () => {
               <Route path="/pending-evidences-assessor" element={<PendingEvidences />} />
               <Route path="/evidence-gallery" element={<EvidencesGallery />} />
               <Route path="/AsssessorRevise" element={<AsssessorRevise />} />
+              <Route path="/Asssessor-log-Revise" element={<EvidenceResolution />} />
           </Routes>
         </div>
       </div>

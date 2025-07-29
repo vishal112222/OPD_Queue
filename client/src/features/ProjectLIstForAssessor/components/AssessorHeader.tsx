@@ -1,5 +1,5 @@
 
-import style from '../components/Assessor.module.css'
+import style from '../components/Styles/Assessor.module.css'
 import SearchBar from '../../../common/ui/SearchBar'
 import {  FormControl } from '@mui/material';
 import SelectDropdown from '../../../common/ui/SelectDropdown';

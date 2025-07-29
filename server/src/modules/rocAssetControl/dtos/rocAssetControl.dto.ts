@@ -20,6 +20,8 @@ export class IdentifiedGapDTO {
   @IsArray()
   oldEvidence?: EvidenceDto[];
 
+  @IsString()
+  resolutionComment?: string
 
 }
 

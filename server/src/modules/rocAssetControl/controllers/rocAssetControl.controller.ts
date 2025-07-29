@@ -209,6 +209,14 @@ export class RocAssetControlController {
   ) {
     return await this.rocAssetControlService.getOneStakeholderGaps(projectId,AEInternalAssessor);
   }
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-revise-Gaps/:projectId/:AEInternalAssessor")
+  async getOneStakeholderRevise(
+  @Param('projectId') projectId: string,
+  @Param('AEInternalAssessor') AEInternalAssessor: string
+  ) {
+    return await this.rocAssetControlService.getOneStakeholderRevise(projectId,AEInternalAssessor);
+  }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Get('getassessmntgaps/:controlNo/:deviceRef')
@@ -220,13 +228,31 @@ export class RocAssetControlController {
 
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @Get('asssessorrevise/:projectId/:assessmentId/:AEInternalAssessor')
+  @Get('asssessorrevise/:projectId/:AEInternalAssessor')
   async getasssessorrevise(
   @Param("projectId") projectId: string,
-  @Param("assessmentId") assessmentId: string,
   @Param("AEInternalAssessor") AEInternalAssessor: string,
   
 ) {
-    return await this.rocAssetControlService.getAsssessorRevise(projectId,assessmentId,AEInternalAssessor);
+    return await this.rocAssetControlService.getAsssessorRevise(projectId,AEInternalAssessor);
   }
+
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+@Post('submitresolutionComment/:projectId/:controlNo/:selectedReviseQstnId')
+async submitresolutionComment(
+  @Param("projectId") projectId: string,
+  @Param("controlNo") controlNo: string,
+  @Param("selectedReviseQstnId") selectedReviseQstnId: string,
+ @Body('resolution') resolution: string
+
+) {
+  return await this.rocAssetControlService.submitresolutionComment(
+    projectId,
+    controlNo,
+    selectedReviseQstnId,
+    resolution
+  );
+}
+
 }

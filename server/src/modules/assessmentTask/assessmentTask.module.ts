@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { QuestionnaireModule } from "../questionaire/questionnaire.module";
@@ -15,7 +15,7 @@ import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetContro
     MongooseModule.forFeature([{ name: AssessmentTask.name, schema: AssessmentTaskSchema }]),
     QuestionnaireModule,
     ProjectModule,
-    RocAssetControlModule,
+     forwardRef(() => RocAssetControlModule),
     RocAssetControlQstnModule
   ],
   controllers: [AssessmentTaskController],

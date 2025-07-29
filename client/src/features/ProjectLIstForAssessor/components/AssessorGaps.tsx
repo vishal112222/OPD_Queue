@@ -1,4 +1,4 @@
-import style from "../components/Assessor.module.css";
+import style from "../components/Styles/Assessor.module.css";
 import SearchBar from "../../../common/ui/SearchBar";
 import {
   Box,

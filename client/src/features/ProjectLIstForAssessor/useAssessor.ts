@@ -7,8 +7,9 @@ import { selectAssessmentId, setSelectedAssesmentId } from "../../redux/assessme
 import { fetchAssessorGaps, fetchAudittask, getSignedUrlAPI, getSignedUrlAPIForRead, storeUserResponse, submitAssessmentResponse } from "../../api/project";
 import useAxios from "../../api/useAxios";
 import { uploadEvidence } from "../../api/digitalAvatar";
-import { deleteEvidenceGap } from "../../api/AssetControl";
+import { deleteEvidenceGap, fetchAssessorRevises } from "../../api/AssetControl";
 import { setSelectedProject } from "../../redux/projectViewSlice";
+import { setReviseQstnObject } from "../../redux/GapsRemediationSlice";
 
 // Interfaces
 export interface Question {
@@ -41,7 +42,7 @@ const useAssessor = () => {
   const [selectedImageName, setSelectedImageName] = useState<string>("");
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
    const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
-  
+  const [reviseQstn, setReviseQstn] = useState<Question[]>([]);
   const [EvidenceUploaded, setEvidencesUploaded] = useState<Question[]>(
     []
   );
@@ -276,6 +277,13 @@ const handleSubmit = async ()=>{
         }
       };
 
+       const fetchRevise = async () => {            
+                  const response = await fetchAssessorRevises(axiosInstance,project.id,loginUser?.email as string); 
+                                   console.log("response11111111111111111", response);
+                                   dispatch(setReviseQstnObject(response[0]));
+                  setReviseQstn(response[0].matchedQuestions);
+              }
+
   return {
     complianceType,
     setComplianceType,
@@ -329,7 +337,9 @@ const handleSubmit = async ()=>{
     handleViewProject,
     AssessorGaps,
     assessorGaps,
-    assessmentId
+    assessmentId,
+    reviseQstn,
+    fetchRevise
   };
 }
 

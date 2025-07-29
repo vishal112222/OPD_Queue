@@ -1,5 +1,5 @@
 import { Avatar, Card, CardContent, Chip, Typography } from "@mui/material";
-import style from "../components/Assessor.module.css";
+import style from "../components/Styles/Assessor.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { RootState } from "../../../redux/store";
 import { useSelector } from "react-redux";
