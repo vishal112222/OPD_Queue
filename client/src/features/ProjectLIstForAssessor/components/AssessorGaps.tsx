@@ -6,18 +6,16 @@ import {
   CardContent,
   Chip,
   FormControl,
-  Typography,
+  Typography
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
-import { device } from "../../../redux/projectManagementSlice";
+
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useEffect } from "react";
-import useAssessor from "../useAssessor";
-import { CircleCheckBig } from "lucide-react";
+import useAssessor, { AssessorGap, AssessorIdentifiedGap } from "../useAssessor";
+
 const AssessorGaps = () => {
   const {
-    handleQstnrChange,
-    complianceType,
     project,
     AssessorGaps,
     assessorGaps,
@@ -25,10 +23,39 @@ const AssessorGaps = () => {
     navigate,
     dispatch,
     setSelectedAssesmentId,
+    searchTerm,
+    handleSearchChange,
+    deviceTypeFilter,
+    handleDeviceTypeChange,
+    gapStatusFilter,
+    handleGapStatusChange,
+    clearFilters,
+    filteredAssessorGaps,
   } = useAssessor();
+
+  console.log("assessorGaps", assessorGaps);
   useEffect(() => {
     AssessorGaps();
   }, []);
+
+  // Get unique device types for filter dropdown
+  const getUniqueDeviceTypes = () => {
+    const deviceTypes = assessorGaps.map((gap: AssessorGap) => gap.deviceType).filter(Boolean);
+    return [...new Set(deviceTypes)].map(type => ({ value: type, label: type }));
+  };
+
+  // Get unique gap statuses for filter dropdown
+  const getUniqueGapStatuses = () => {
+    const statuses: string[] = [];
+    assessorGaps.forEach((gap: AssessorGap) => {
+      gap.identifiedGaps?.forEach((identifiedGap: AssessorIdentifiedGap) => {
+        if (identifiedGap.status && !statuses.includes(identifiedGap.status)) {
+          statuses.push(identifiedGap.status);
+        }
+      });
+    });
+    return statuses.map(status => ({ value: status, label: status }));
+  };
 
   return (
     <>
@@ -38,42 +65,43 @@ const AssessorGaps = () => {
             <h1 className={style.PLHeading}>{project?.projectName}</h1>
           </div>
           <div className={style.PLSearch}>
-            <SearchBar value="search" onChange={() => {}} />
+            <SearchBar 
+              value={searchTerm} 
+              onChange={(event) => handleSearchChange(event.target.value)} 
+            />
           </div>
         </div>
-        {/* Header Section */}
-        <div className={style.header}>
+        
+        {/* Filter Section */}
           <FormControl className={style.dropdown}>
+        <div className={style.header}>
             <SelectDropdown
-              title="Compliance Type"
-              options={[
-                { value: "PCIDSS", label: "PCI DSS" },
-                { value: "ISO27001", label: "ISO 27001" },
-                { value: "SOC2", label: "SOC 2" },
-                { value: "HIPAA", label: "HIPAA" },
-                { value: "GDPR", label: "GDPR" },
-              ]}
-              value={complianceType}
-              onChange={handleQstnrChange}
+              title="Device Type"
+              options={getUniqueDeviceTypes()}
+              value={deviceTypeFilter}
+              onChange={(event) => handleDeviceTypeChange(event.target.value as string)}
             />
             <SelectDropdown
-              title="Compliance Type"
-              options={[
-                { value: "PCIDSS", label: "PCI DSS" },
-                { value: "ISO27001", label: "ISO 27001" },
-                { value: "SOC2", label: "SOC 2" },
-                { value: "HIPAA", label: "HIPAA" },
-                { value: "GDPR", label: "GDPR" },
-              ]}
-              value={complianceType}
-              onChange={handleQstnrChange}
+              title="Gap Status"
+              options={getUniqueGapStatuses()}
+              value={gapStatusFilter}
+              onChange={(event) => handleGapStatusChange(event.target.value as string)}
             />
-          </FormControl>
+            {(searchTerm || deviceTypeFilter || gapStatusFilter) && (
+              <button
+               className={style.clearButton}
+                onClick={clearFilters}
+              >
+               X Clear Filters
+              </button>
+            )}
         </div>
+          </FormControl>
       </div>
+      
       <div className={style.questionnaireContainer}>
-        {assessorGaps?.map((qstnr: device) => (
-          <Card className={style.questionnaireCard} key={qstnr.id || qstnr._id}>
+        {filteredAssessorGaps?.map((qstnr: AssessorGap) => (
+          <Card className={style.questionnaireCard} key={qstnr.assessmentId}>
             <CardContent className={style.cardContentWrapper}>
               <Box>
                 <Typography className={style.titleText}>
@@ -90,35 +118,38 @@ const AssessorGaps = () => {
               <div className={style.assignmentSection}>
                 <Typography className={style.assignmentInfo}>
                   Reference Name:{" "}
-                  {qstnr.deviceRefName ? qstnr.deviceRefName : "N/A"}
+                  {qstnr.deviceRef ? qstnr.deviceRef : "N/A"}
                 </Typography>
                 <Typography className={style.assignmentInfo}>
-                  Device Id: {qstnr.id || qstnr._id || "N/A"}
+                  Assessment Id: {qstnr.assessmentId || "N/A"}
                 </Typography>
                 <Typography className={style.assignmentInfo}>
                   Gap Identified: {qstnr?.identifiedGaps?.length || "N/A"}
                 </Typography>
                 <Box className={style.progressSection}>
-                  {qstnr.hasAllUserResponses ? (
-                    <CircleCheckBig className={style.progressIcon} />
-                  ) : (
-                    <PrimaryButton
-                      children={"Begin"}
-                      onClick={() => {
-                        dispatch(
-                          setSelectedAssesmentId(
-                            qstnr.assessmentId ?? qstnr.assessmentId ?? ""
-                          )
-                        );
-                        navigate("/landing/AsssessorRevise");
-                      }}
-                    />
-                  )}
+                  <PrimaryButton
+                    children={"Begin"}
+                    onClick={() => {
+                      dispatch(
+                        setSelectedAssesmentId(qstnr.assessmentId)
+                      );
+                      navigate("/landing/AsssessorRevise");
+                    }}
+                  />
                 </Box>
               </div>
             </CardContent>
           </Card>
         ))}
+        
+        {/* No results message */}
+        {filteredAssessorGaps?.length === 0 && assessorGaps?.length > 0 && (
+          <Box sx={{ textAlign: 'center', py: 4 }}>
+            <Typography variant="h3" color="text.secondary">
+              No gaps found matching your search criteria
+            </Typography>
+          </Box>
+        )}
       </div>
     </>
   );

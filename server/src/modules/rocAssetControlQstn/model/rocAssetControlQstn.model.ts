@@ -3,6 +3,12 @@ import { Document } from 'mongoose';
 import { TenantBaseModel } from 'src/core/model/base-model';
 import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto';
 
+export enum SectionReference {
+  DOCUMENTATION = 'documentation',
+  INTERVIEW = 'interview',
+  OTHERS = 'others',
+}
+
 @Schema()
 export class RocAssetControlQstn extends TenantBaseModel {
   @Prop({ required: true })
@@ -25,6 +31,9 @@ export class RocAssetControlQstn extends TenantBaseModel {
 
   @Prop({ required: false })
   evidences?: EvidenceDto[];
+
+  @Prop({ type: String, enum: SectionReference, required: false })
+  sectionReference?: SectionReference;
 }
 
 export type RocAssetControlQstnDocument = RocAssetControlQstn & Document;

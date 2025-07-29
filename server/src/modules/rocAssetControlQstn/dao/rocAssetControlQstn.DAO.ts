@@ -24,6 +24,7 @@ export class RocAssetControlQstnDAO extends TenantDAO<RocAssetControlQstn, RocAs
     rocAssetControlDTO.qstnDesc = model.qstnDesc;
     rocAssetControlDTO.response = model.response;
     rocAssetControlDTO.evidences = model.evidences;
+    rocAssetControlDTO.sectionReference = model.sectionReference;
 
     return rocAssetControlDTO;
   }
@@ -35,7 +36,7 @@ export class RocAssetControlQstnDAO extends TenantDAO<RocAssetControlQstn, RocAs
   protected dtoToModel(dto: Partial<RocAssetControlQstnDTO>): Partial<RocAssetControlQstn> {
     if (!dto) return {};
   
-    const rocAssetControl: Partial<RocAssetControlQstnDTO> = {};
+    const rocAssetControl: Partial<RocAssetControlQstn> = {};
 
     if (dto.projectId) {
       rocAssetControl.projectId = dto.projectId;
@@ -63,6 +64,10 @@ export class RocAssetControlQstnDAO extends TenantDAO<RocAssetControlQstn, RocAs
 
     if (dto.evidences) {
       rocAssetControl.evidences = dto.evidences;
+    }
+
+    if (dto.sectionReference) {
+      rocAssetControl.sectionReference = dto.sectionReference;
     }
     
     return rocAssetControl;

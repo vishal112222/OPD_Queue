@@ -124,6 +124,7 @@ interface ProjectFilter {
   projectStage: string;
   ongoingProjects: string;
   qsa: string;
+  complianceType: string;
   currentPage: number;
   rowsPerPage: number;
   totalPages: number;
@@ -142,7 +143,7 @@ interface ProjectFilter {
   ScopeDocument?: object; 
   selectedTask?: device; 
 
-  
+
 }
 const initialState: ProjectFilter = {
   search: "",
@@ -150,6 +151,7 @@ const initialState: ProjectFilter = {
   projectStage: "All",
   ongoingProjects: "",
   qsa: "All",
+  complianceType: "",
   currentPage: 1,
   rowsPerPage: 5,
   totalPages: 1,
@@ -319,6 +321,10 @@ const projectManagementSlice = createSlice({
       state.qsa = action.payload;
       state.currentPage = 1;
     },
+    setComplianceTypeFilter: (state, action: PayloadAction<string>) => {
+      state.complianceType = action.payload;
+      state.currentPage = 1;
+    },
     setCurrentPage: (state, action: PayloadAction<number>) => {
       state.currentPage = action.payload;
     },
@@ -340,6 +346,7 @@ const projectManagementSlice = createSlice({
       state.projectStage = "All";
       state.ongoingProjects = "";
       state.qsa = "All";
+      state.complianceType = "";
       state.currentPage = 1;
     },
     addProject: (state, action: PayloadAction<Project>) => {
@@ -481,6 +488,7 @@ export const selectFilteredProjects = (state: {
     projectStage,
     ongoingProjects,
     qsa,
+    complianceType,
     projects,
   } = state.projectManagement;
   return projects.filter((project) => {
@@ -495,6 +503,16 @@ export const selectFilteredProjects = (state: {
     const matchesQsa =
       qsa === "All" ||
       project.assignedTo?.find((entity) => entity.role === "QSA")?.id === qsa;
+    
+    // Filter by compliance type
+    const matchesComplianceType = complianceType
+      ? project.scopingQSTRNRData?.some(qstnr => 
+          qstnr.complianceType?.toLowerCase() === complianceType.toLowerCase()
+        ) || project.device?.some(device => 
+          device.questionnaire?.complianceType?.toLowerCase() === complianceType.toLowerCase()
+        )
+      : true;
+    
     const projectLastUpdated = new Date(project.updateDtTime).getTime();
 
     let matchesOngoing = true;
@@ -509,7 +527,8 @@ export const selectFilteredProjects = (state: {
       matchesStatus &&
       matchesStage &&
       matchesOngoing &&
-      matchesQsa
+      matchesQsa &&
+      matchesComplianceType
     );
   });
 };
@@ -521,6 +540,7 @@ export const {
   setProjectStageFilter,
   setOngoingProjectsFilter,
   setQsaFilter,
+  setComplianceTypeFilter,
   setCurrentPage,
   setRowsPerPage,
   setSelectedRows,

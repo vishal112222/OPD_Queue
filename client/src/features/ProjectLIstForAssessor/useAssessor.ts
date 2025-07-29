@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { device, Project, scopingQSTRNR, setSelectedQSTNR, setSelectedTask } from "../../redux/projectManagementSlice";
+import { device, Project, scopingQSTRNR, setSelectedQSTNR, setSelectedTask, setComplianceTypeFilter, resetProjectFilters } from "../../redux/projectManagementSlice";
 import { selectAssessmentId, setSelectedAssesmentId } from "../../redux/assessmentSlice";
 import { fetchAssessorGaps, fetchAudittask, getSignedUrlAPI, getSignedUrlAPIForRead, storeUserResponse, submitAssessmentResponse } from "../../api/project";
 import useAxios from "../../api/useAxios";
@@ -53,6 +53,33 @@ export interface GapWithQuestion {
   question: Question;
   gap: IdentifiedGap;
 }
+
+// Assessor Gaps Interfaces
+export interface AssessorGapEvidence {
+  name: string;
+  type: string;
+  url: string;
+  questionId: string;
+  evidenceNo: string;
+}
+
+export interface AssessorIdentifiedGap {
+  gapDesc: string;
+  status: string;
+  oldEvidence: AssessorGapEvidence[];
+  evidences: AssessorGapEvidence[];
+}
+
+export interface AssessorGap {
+  assessmentId: string;
+  deviceType: string;
+  deviceRef: string;
+  projectId: string;
+  qstnrId: string;
+  identifiedGaps: AssessorIdentifiedGap[];
+  evidences: AssessorGapEvidence[];
+}
+
 const useAssessor = () => {
   const axiosInstance = useAxios();
   const [complianceType, setComplianceType] = useState("");
@@ -84,17 +111,31 @@ const useAssessor = () => {
     || JSON.parse(localStorage.getItem("selectedProject") || "null");
   const loginUser = useSelector((state: RootState) => state.login.user);
   const [auditTasks, setAuditTasks] = useState([])
-  const [assessorGaps, setAssessorGaps] = useState([])
+  const [assessorGaps, setAssessorGaps] = useState<AssessorGap[]>([])
+  const [filteredAssessorGaps, setFilteredAssessorGaps] = useState<AssessorGap[]>([])
+  const [searchTerm, setSearchTerm] = useState("")
+  const [deviceTypeFilter, setDeviceTypeFilter] = useState("")
+  const [gapStatusFilter, setGapStatusFilter] = useState("")
   
   const handleComplianceChange = (event: React.ChangeEvent<{ value: unknown }>) => {
     const newComplianceType = event.target.value as string;
     setComplianceType(newComplianceType);
+    // Dispatch compliance type filter to Redux
+    dispatch(setComplianceTypeFilter(newComplianceType));
     // Trigger audit task with new compliance type
     auditTask("", newComplianceType);
+  };
+
+  const handleClearFilters = () => {
+    setComplianceType("");
+    dispatch(resetProjectFilters());
+    // Trigger audit task with cleared filters
+    auditTask("", "");
   };
   
   const handleQstnrChange = (event: React.ChangeEvent<{ value: unknown }>) => {
     const newComplianceType = event.target.value as string;
+    console.log("Selected compliance type:", newComplianceType);
     setComplianceType(newComplianceType);
     // Trigger audit task with new compliance type
     auditTask("", newComplianceType);
@@ -130,26 +171,48 @@ const handleSubmit = async ()=>{
         loginUser?.email as string
       );
       
+      console.log("API Response:", response);
+      console.log("Response length:", response?.length);
+      
       let filteredResponse = response;
       
       // Filter by search term if provided
       if (searchTerm && searchTerm.trim()) {
-        filteredResponse = filteredResponse.filter((task: device) =>
-          task.deviceRefName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          task.id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          task._id?.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+        filteredResponse = filteredResponse.filter((task: device) => {
+          const deviceName = task.deviceRefName?.toLowerCase() || "";
+          const taskId = task.id?.toLowerCase() || "";
+          const taskOid = typeof task._id === 'object' && task._id !== null ? 
+            (task._id as { $oid?: string }).$oid?.toLowerCase() || "" : 
+            task._id?.toLowerCase() || "";
+          
+          return deviceName.includes(searchTerm.toLowerCase()) ||
+                 taskId.includes(searchTerm.toLowerCase()) ||
+                 taskOid.includes(searchTerm.toLowerCase());
+        });
       }
       
       // Filter by compliance type if provided
       if (complianceTypeFilter && complianceTypeFilter.trim()) {
+        console.log("Filtering by compliance type:", complianceTypeFilter);
         filteredResponse = filteredResponse.filter((task: device) => {
           // Check if the task has compliance type information in the questionnaire
           const taskComplianceType = task.questionnaire?.complianceType;
-          return taskComplianceType?.toLowerCase() === complianceTypeFilter.toLowerCase();
+          console.log("Task compliance type:", taskComplianceType, "for task:", task.deviceRefName);
+          
+          // If complianceType is missing from questionnaire, log it for debugging
+          if (!taskComplianceType) {
+            console.log("No compliance type found for task:", task.deviceRefName);
+            return false; // Skip this task if no compliance type is available
+          }
+          
+          const matches = taskComplianceType?.toLowerCase() === complianceTypeFilter.toLowerCase();
+          console.log("Matches:", matches);
+          return matches;
         });
+        console.log("Filtered results count:", filteredResponse.length);
       }
       
+      console.log("Final filtered response:", filteredResponse);
       setAuditTasks(filteredResponse);
     } catch (error) {
       console.error("Error fetching audit tasks:", error);
@@ -164,7 +227,71 @@ const handleSubmit = async ()=>{
       loginUser?.email as string
     );
     setAssessorGaps(response);
+    setFilteredAssessorGaps(response);
   };
+
+  // Filter assessor gaps based on search term and filters
+  const filterAssessorGaps = () => {
+    let filtered = assessorGaps as AssessorGap[];
+
+    // Filter by search term
+    if (searchTerm.trim()) {
+      filtered = filtered.filter((gap: AssessorGap) => {
+        const deviceType = gap.deviceType?.toLowerCase() || "";
+        const deviceRef = gap.deviceRef?.toLowerCase() || "";
+        const assessmentId = gap.assessmentId?.toLowerCase() || "";
+        
+        return deviceType.includes(searchTerm.toLowerCase()) ||
+               deviceRef.includes(searchTerm.toLowerCase()) ||
+               assessmentId.includes(searchTerm.toLowerCase());
+      });
+    }
+
+    // Filter by device type
+    if (deviceTypeFilter) {
+      filtered = filtered.filter((gap: AssessorGap) => 
+        gap.deviceType?.toLowerCase() === deviceTypeFilter.toLowerCase()
+      );
+    }
+
+    // Filter by gap status
+    if (gapStatusFilter) {
+      filtered = filtered.filter((gap: AssessorGap) => {
+        return gap.identifiedGaps?.some((identifiedGap: AssessorIdentifiedGap) => 
+          identifiedGap.status?.toLowerCase() === gapStatusFilter.toLowerCase()
+        );
+      });
+    }
+
+    setFilteredAssessorGaps(filtered);
+  };
+
+  // Handle search term change
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+  };
+
+  // Handle device type filter change
+  const handleDeviceTypeChange = (value: string) => {
+    setDeviceTypeFilter(value);
+  };
+
+  // Handle gap status filter change
+  const handleGapStatusChange = (value: string) => {
+    setGapStatusFilter(value);
+  };
+
+  // Clear all filters
+  const clearFilters = () => {
+    setSearchTerm("");
+    setDeviceTypeFilter("");
+    setGapStatusFilter("");
+  };
+
+  // Apply filters whenever search term or filters change
+  useEffect(() => {
+    filterAssessorGaps();
+  }, [searchTerm, deviceTypeFilter, gapStatusFilter, assessorGaps]);
 
   const onFileUploadGaps = async (event: React.ChangeEvent<HTMLInputElement>,currentQuestionId: string) => {
       const file = event.target.files?.[0];
@@ -409,6 +536,7 @@ const handleSubmit = async ()=>{
     activeTab,
     setActiveTab,
     handleComplianceChange,
+    handleClearFilters,
     currentTab, setCurrentTab,
     handleQstnrChange,
     project,
@@ -461,7 +589,15 @@ const handleSubmit = async ()=>{
     fetchRevise,
     getGapWithMatchingQuestion,
     handleSubmitResolution,
-    handlePreviewEvidence
+    handlePreviewEvidence,
+    searchTerm,
+    handleSearchChange,
+    deviceTypeFilter,
+    handleDeviceTypeChange,
+    gapStatusFilter,
+    handleGapStatusChange,
+    clearFilters,
+    filteredAssessorGaps
   };
 }
 

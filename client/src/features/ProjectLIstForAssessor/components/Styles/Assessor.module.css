@@ -8,6 +8,18 @@
   font-weight: 600;
 }
 
+.clearButton{
+  border:none;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.filterClear{
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
 .PLDesc {
   font-size: 12px;
   font-weight: 400;
@@ -29,6 +41,15 @@
 }
 
 .header {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-bottom: 24px;
+  margin-top: 15px;
+  gap: 1rem;
+}
+
+.headerQstnr {
   display: flex;
   justify-content: space-between;
   align-items: center;

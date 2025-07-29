@@ -2,9 +2,12 @@ import {
   IsString,
   IsNotEmpty,
   IsArray,
+  IsOptional,
+  IsEnum,
 } from 'class-validator';
 import { BaseDTO } from 'src/core/dto/base-dto';
 import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto';
+import { SectionReference } from '../model/rocAssetControlQstn.model';
 
 export class RocAssetControlQstnDTO extends BaseDTO {
   @IsString()
@@ -34,4 +37,8 @@ export class RocAssetControlQstnDTO extends BaseDTO {
   @IsArray()
   @IsNotEmpty()
   evidences: EvidenceDto[]
+
+  @IsOptional()
+  @IsEnum(SectionReference)
+  sectionReference?: SectionReference;
 }

@@ -10,31 +10,26 @@ export interface Choice {
 
 export interface BranchingSectionProps {
   isOpen?: boolean;
-  onClose: () => void;
-}
-
-export interface AdditionalCondition {
-  operator: string;
-  values: Choice[];
+  onClose?: () => void;
 }
 
 export interface BranchingCondition {
-  questionId?: string;
+  questionId: string;
   operator: string;
-  value: string[];  // Always an array of Choice objects
+  value: string | string[] | Array<{ value: string }>;
 }
 
 export interface BranchingLogic {
   operation: string;
   conditions: BranchingCondition[];
   next: string;
-  alwaysGoto: string | null;
+  alwaysGoto?: string | null;
 }
 
 export interface FormBranchingCondition {
-  ChoiceId?: string;
+  ChoiceId: string;
   operator: string;
-  value: string[];  // Always an array of Choice objects
+  value: string | string[] | Array<{ value: string }>;
   logic: string;
 }
 
@@ -42,6 +37,11 @@ export interface FormBranchingLogic {
   operation: string;
   conditions: FormBranchingCondition[];
   next: string;
+}
+
+export interface AdditionalCondition {
+  operator: string;
+  values: Choice[];
 }
 
 export interface Question {
@@ -78,6 +78,7 @@ export interface Question {
     }>;
     nextQuestionId?: string;
   };
+  sectionReference?: 'documentation' | 'interview' | 'others';
 }
 
 interface UpdateQuestionPayload {
@@ -87,15 +88,10 @@ interface UpdateQuestionPayload {
   alwaysGoTo?: string | null;
   branchingLogic?: BranchingLogic[];
   formBranchingLogic?: FormBranchingLogic[];
-  selectedOperator?: string;
-  selectedNextQuestion?: string;
-  selectedOperation?: string;
-  selectedValue?: string;
-  selectedValueId?: string;
-  selectedReq?:string;
-  selectedSubReq?:string;
-  selectedSubControl?:string;
-
+  selectedReq?: string;
+  selectedSubReq?: string;
+  selectedSubControl?: string;
+  sectionReference?: 'documentation' | 'interview' | 'others';
 }
 
 interface BuildQstnrState {
@@ -118,6 +114,7 @@ interface BuildQstnrState {
   ErrorMessage?:string;
   newQuestion?:boolean;
   disableReq?:boolean;
+  selectedSectionReference?: 'documentation' | 'interview' | 'others';
 }
 
 interface DuplicateQstnParams {
@@ -178,6 +175,7 @@ export const createQuestionThunk = createAsyncThunk(
         requirements: state.qstnrQuestion.selectedReq,
         subRequirements: state.qstnrQuestion.selectedSubReq,
         subControl: state.qstnrQuestion.selectedSubControl,
+        sectionReference: state.qstnrQuestion.selectedSectionReference,
       }
       const createdQuestion: Question = await createQstn(qstnrId, newData, axiosInstance); 
       return createdQuestion;
@@ -266,6 +264,7 @@ const QstnrQuestionSlice = createSlice({
           requirements: action.payload.selectedReq ?? state.questions[questionIndex].requirements,
           subRequirements: action.payload.selectedSubReq ?? state.questions[questionIndex].subRequirements,
           subControl: action.payload.selectedSubControl ?? state.questions[questionIndex].subControl,
+          sectionReference: action.payload.sectionReference ?? state.questions[questionIndex].sectionReference,
         };
         state.questions[questionIndex] = updatedQuestion;
         if (state.selectedQuestion?._id === action.payload._id) {
@@ -289,6 +288,7 @@ const QstnrQuestionSlice = createSlice({
       state.selectedReq = "";
       state.selectedSubReq = "";
       state.selectedSubControl = "";
+      state.selectedSectionReference = undefined;
     },
     questionTypeValue: (state, action: PayloadAction<string>) => {
       state.type = action.payload;
@@ -316,11 +316,19 @@ const QstnrQuestionSlice = createSlice({
       state.selectedReq = "";
       state.selectedSubReq = "";
       state.selectedSubControl = "";
+      state.selectedSectionReference = undefined;
     },
     clearRequirements: (state) => {
       state.selectedReq = "";
       state.selectedSubReq = "";
       state.selectedSubControl = "";
+      state.selectedSectionReference = undefined;
+    },
+    clearRequirementsOnly: (state) => {
+      state.selectedReq = "";
+      state.selectedSubReq = "";
+      state.selectedSubControl = "";
+      // Don't clear sectionReference here
     },
     setNewQuestion: (state, action: PayloadAction<boolean>) => {
       state.newQuestion = action.payload;
@@ -348,6 +356,12 @@ const QstnrQuestionSlice = createSlice({
         state.selectedQuestion.subControl = action.payload;
       }
       state.selectedSubControl = action.payload;
+    },
+    setSectionReference:(state, action:PayloadAction<'documentation' | 'interview' | 'others'>)=>{
+      if (state.selectedQuestion) {
+        state.selectedQuestion.sectionReference = action.payload;
+      }
+      state.selectedSectionReference = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -404,9 +418,11 @@ export const {
   setSubControl,
   setErrorMessage,
   clearRequirements,
+  clearRequirementsOnly,
   setNewQuestion,
   setDisableReq,
-  setSelectedQstnrName
+  setSelectedQstnrName,
+  setSectionReference
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;

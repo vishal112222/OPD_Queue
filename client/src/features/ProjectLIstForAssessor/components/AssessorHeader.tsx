@@ -11,7 +11,7 @@ import { useCallback, useState } from 'react';
 import { createDebounce } from '../../../common/hooks/useDebouncedValue';
 
 const AssessorHeader = () => {
-     const {handleComplianceChange ,complianceType} = useAssessor();
+     const {handleComplianceChange, handleClearFilters, complianceType} = useAssessor();
      const dispatch = useDispatch();
      const search = useSelector(
        (state: RootState) => state.projectManagement.search
@@ -32,6 +32,11 @@ const AssessorHeader = () => {
        debouncedSearch(value);
      };
 
+     const handleClearAllFilters = () => {
+       setLocalSearchValue("");
+       handleClearFilters();
+     };
+
   return (
      <div className={style.container}>
          <div className={style.PLHeader}>
@@ -50,13 +55,17 @@ const AssessorHeader = () => {
         <SelectDropdown
        title='Compliance Type'
           options={[
-            { value: "PCIDSS", label: "PCI DSS" },
+            { value: "PCIDSS V4.0", label: "PCI DSS" },
             { value: "ISO27001", label: "ISO 27001" },
             { value: "HIPAA", label: "HIPAA" }]}
           value={complianceType}
           onChange={handleComplianceChange}
         />
         </FormControl>
+        
+        <button onClick={handleClearAllFilters} className={style.clearButton}>
+        X Clear All
+        </button>
 
       </div>
    

@@ -11,14 +11,12 @@ export const answersData: PCIDSSAnswers = {
       assessmentFindingDesc: "Configuration standards have been defined, implemented, and maintained.",
       assessorResponse: [
         {
-          id: 1, 
-          comment: "Reviewed all config standards documentation", 
+          id: 1,  
           evidenceNo: "EVID-001",
           reportingInstructionId: "1.1.1" // Maps to first reporting instruction
         },
         {
-          id: 2, 
-          comment: "Conducted interviews with relevant personnel", 
+          id: 2,
           evidenceNo: "EVID-002",
           reportingInstructionId: "1.1.1" // Maps to second reporting instruction (same ID but different index)
         }
@@ -32,14 +30,12 @@ export const answersData: PCIDSSAnswers = {
       assessmentFindingDesc: "Roles and responsibilities are properly documented and assigned.",
       assessorResponse: [
         {
-          id: 3, 
-          comment: "Examined documentation for roles and responsibilities", 
+          id: 3,
           evidenceNo: "EVID-003",
           reportingInstructionId: "1.1.2a" // Maps to first testing procedure
         },
         {
-          id: 4, 
-          comment: "Interviewed personnel to verify understanding", 
+          id: 4,
           evidenceNo: "EVID-004",
           reportingInstructionId: "1.1.2b" // Maps to second testing procedure
         }
@@ -54,13 +50,11 @@ export const answersData: PCIDSSAnswers = {
         "assessorResponse": [
             {
                 "id": 1,
-                "comment": "Comment 1",
                 "evidenceNo": "098",
                 "reportingInstructionId": "1.2.1a"
             },
             {
                 "id": 2,
-                "comment": "Comment 2",
                 "evidenceNo": "231",
                 "reportingInstructionId": "1.2.1b"
             }

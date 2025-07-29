@@ -173,6 +173,7 @@ if (Array.isArray(incoming.branchingLogic)) {
           ...incoming,
           _id: updatedQuestions[index]._id,
           formBranchingLogic,
+          sectionReference: incoming.sectionReference ?? updatedQuestions[index].sectionReference,
         };
       } else {
         updatedQuestions.push({
@@ -197,6 +198,7 @@ if (Array.isArray(incoming.branchingLogic)) {
           setting: incoming.setting ?? "",
           branchingLogic: incoming.branchingLogic ?? null,
           formBranchingLogic,
+          sectionReference: incoming.sectionReference ?? undefined,
         });
       }
     }

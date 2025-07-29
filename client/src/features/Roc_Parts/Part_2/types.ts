@@ -48,7 +48,6 @@ export interface PCIDSSStructure {
 
 export interface assessorResponse{
   id: number;
-  comment: string;
   evidenceNo: string;
   reportingInstructionId?: string;
 }

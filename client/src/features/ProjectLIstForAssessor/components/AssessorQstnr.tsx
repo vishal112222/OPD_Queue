@@ -24,6 +24,7 @@ import { createDebounce } from "../../../common/hooks/useDebouncedValue";
 const AssessorQstnr = () => {
   const {
     handleQstnrChange,
+    handleClearFilters,
     complianceType,
     currentTab,
     setCurrentTab,
@@ -53,6 +54,11 @@ const AssessorQstnr = () => {
     const value = e.target.value;
     setLocalSearchValue(value);
     debouncedSearch(value);
+  };
+
+  const handleClearAllFilters = () => {
+    setLocalSearchValue("");
+    handleClearFilters();
   };
 
   // Filter audit tasks based on current tab only (search and compliance type are handled by API)
@@ -86,19 +92,24 @@ const AssessorQstnr = () => {
           </div>
         </div>
         {/* Header Section */}
-        <div className={style.header}>
+        <div className={style.headerQstnr}>
+          <div className={style.filterClear}>
           <FormControl className={style.dropdown}>
             <SelectDropdown
               title="Compliance Type"
               options={[
-                { value: "PCIDSS", label: "PCI DSS" },
+                { value: "PCIDSS V4.0", label: "PCI DSS" },
                 { value: "ISO27001", label: "ISO 27001" },
                 { value: "HIPAA", label: "HIPAA" }
               ]}
               value={complianceType}
               onChange={handleQstnrChange}
-            />
+              />
           </FormControl>
+          <button onClick={handleClearAllFilters} className={style.clearButton}>
+           X Clear All
+          </button>
+          </div>
 
           <ButtonGroup className={style.tabGroup}>
             <Button

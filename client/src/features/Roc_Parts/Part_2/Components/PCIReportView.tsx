@@ -284,7 +284,6 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
 
                                             <td className={styles.responseCell}>
                                               <div>
-                                                <strong>Evidence No:</strong>
                                                 <input
                                                   type="text"
                                                   value={

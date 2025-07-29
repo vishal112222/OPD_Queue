@@ -121,12 +121,17 @@ export class AssessmentTaskService extends BaseService {
         projectId: 1,
         department: 1,
         deviceRefName: 1,
+        deviceType: 1,
         primaryAEStakeholderId: 1,
         evidences: 1,
         createDtTime: 1,
         hasAllUserResponses: 1,
         'questionnaire.questions': 1,
         "questionnaire.currentQuestionTracker": 1,
+        "questionnaire.complianceType": 1,
+        "questionnaire.title": 1,
+        "questionnaire.description": 1,
+        "questionnaire.id": 1,
         
       },
     },
@@ -228,6 +233,7 @@ async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
           AIResponseSummary: "",
           evidences,
           identifiedGaps: [],
+          sectionReference: q.sectionReference,
         });
       }
 
@@ -243,6 +249,7 @@ async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
         qstnDesc: q.text,
         response: q.userResponse || "NA",
         evidences: matchingEvidences.length > 0 ? matchingEvidences : [],
+        sectionReference: q.sectionReference,
       });
     }
   
