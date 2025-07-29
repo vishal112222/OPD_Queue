@@ -7,7 +7,7 @@ import { selectAssessmentId, setSelectedAssesmentId } from "../../redux/assessme
 import { fetchAssessorGaps, fetchAudittask, getSignedUrlAPI, getSignedUrlAPIForRead, storeUserResponse, submitAssessmentResponse } from "../../api/project";
 import useAxios from "../../api/useAxios";
 import { uploadEvidence } from "../../api/digitalAvatar";
-import { deleteEvidenceGap, fetchAssessorRevises } from "../../api/AssetControl";
+import { deleteEvidenceGap, fetchAssessorRevises, submitResolutionComment } from "../../api/AssetControl";
 import { setSelectedProject } from "../../redux/projectViewSlice";
 import { setReviseQstnObject } from "../../redux/GapsRemediationSlice";
 
@@ -25,6 +25,33 @@ export interface UploadedFile {
   name: string;
   size: number;
   date: string;
+}
+
+// Evidence Resolution Types
+export interface Evidence {
+  name: string;
+  type: string;
+  url: string;
+  questionId: string;
+}
+
+export interface IdentifiedGap {
+  _id: string;
+  gapDesc: string;
+  status: string;
+  evidences?: Evidence[];
+  oldEvidence?: Evidence[];
+}
+
+export interface ReviseQstnObject {
+  controlNo?: string;
+  matchedQuestions?: Question[];
+  identifiedGaps?: IdentifiedGap[];
+}
+
+export interface GapWithQuestion {
+  question: Question;
+  gap: IdentifiedGap;
 }
 const useAssessor = () => {
   const axiosInstance = useAxios();
@@ -284,6 +311,65 @@ const handleSubmit = async ()=>{
                   setReviseQstn(response[0].matchedQuestions);
               }
 
+  // Evidence Resolution Functions
+  const getGapWithMatchingQuestion = (data: ReviseQstnObject | null, selectedQuestionId: string): GapWithQuestion | null => {
+    if (!data || !selectedQuestionId) return null;
+
+    const matchedQuestion = data.matchedQuestions?.find(
+      (q: Question) => q._id === selectedQuestionId
+    );
+
+    if (!matchedQuestion) return null;
+
+    const matchedGap = data.identifiedGaps?.find((gap: IdentifiedGap) => {
+      const allEvidences = [
+        ...(gap.evidences || []),
+        ...(gap.oldEvidence || []),
+      ];
+      return allEvidences.some((ev: Evidence) => ev.questionId === selectedQuestionId);
+    });
+
+    if (!matchedGap) return null;
+
+    return {
+      question: matchedQuestion,
+      gap: matchedGap,
+    };
+  };
+
+  const handleSubmitResolution = async (resolution: string, selectedReviseQstnId: string, reviseQstnObject: ReviseQstnObject | null) => {
+    try {
+      const response = await submitResolutionComment(
+        axiosInstance,
+        project?.id as string,
+        reviseQstnObject?.controlNo || "",
+        selectedReviseQstnId,
+        resolution
+      );
+      console.log("Resolution submitted:", response);
+      return response;
+    } catch (error) {
+      console.error("Error submitting resolution:", error);
+      throw error;
+    }
+  };
+
+  const handlePreviewEvidence = async (evidenceName: string) => {
+    try {
+      const url = await getSignedUrlAPIForRead(
+        axiosInstance,
+        project._id,
+        evidenceName
+      );
+      console.log("url", url);
+      if (url) {
+        window.open(url.data, "_blank", "noopener,noreferrer");
+      }
+    } catch (err) {
+      console.error("Failed to fetch signed URL", err);
+    }
+  };
+
   return {
     complianceType,
     setComplianceType,
@@ -339,7 +425,10 @@ const handleSubmit = async ()=>{
     assessorGaps,
     assessmentId,
     reviseQstn,
-    fetchRevise
+    fetchRevise,
+    getGapWithMatchingQuestion,
+    handleSubmitResolution,
+    handlePreviewEvidence
   };
 }
 
