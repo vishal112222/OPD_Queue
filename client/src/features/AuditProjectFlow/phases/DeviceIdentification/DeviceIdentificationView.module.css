@@ -1,3 +1,7 @@
+.deviceContainer{
+    height: 90vh;
+    overflow-y: auto;
+}
 .ScopingtabContainer {
     display: flex;
     border-radius: 8px;
