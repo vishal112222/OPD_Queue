@@ -3,6 +3,7 @@ import { RootState } from "../../../redux/store";
 import useAssessor, { ReviseQstnObject } from "../useAssessor";
 import EvidenceResolution from "./EvidenceResolution";
 import { Typography } from "@mui/material";
+import { useEvidenceUpload } from "../../AuditProjectFlow/phases/Assessment/components/useEvidenceUpload";
 
 const EvidenceResolutionContainer = () => {
   const { 
@@ -11,7 +12,7 @@ const EvidenceResolutionContainer = () => {
     handlePreviewEvidence,
     loginUser 
   } = useAssessor();
-
+const {handleUpload} = useEvidenceUpload();
   const selectedReviseQstnId = useSelector(
     (state: RootState) => state.projectManagement.selectedReviseQstnId
   );
@@ -39,9 +40,11 @@ const EvidenceResolutionContainer = () => {
     <EvidenceResolution
       question={filteredData.question}
       gap={filteredData.gap}
+      reviseQstnObject={reviseQstnObject}
       onPreviewEvidence={handlePreviewEvidence}
       onSubmitResolution={handleSubmitResolutionWrapper}
       loginUserName={loginUser?.name || "Unknown User"}
+      handleUpload={handleUpload}
     />
   );
 };

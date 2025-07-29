@@ -168,5 +168,6 @@ export const useEvidenceUpload = () => {
     onFileChange,
     fileInputRef,
     fetchAndSetSignedUrlForDoc,
+    handleUpload
   };
 };

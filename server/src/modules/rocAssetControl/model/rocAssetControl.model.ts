@@ -15,6 +15,9 @@ export class IdentifiedGap {
 
   @Prop({ required: false })
   oldEvidence?: EvidenceDto[];
+
+  @Prop({ required: false })
+  resolutionComment?: string
 }
 
 @Schema()

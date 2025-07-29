@@ -8,8 +8,8 @@ import {
   Paper,
 } from "@mui/material";
 import { UploadCloud, FileText } from "lucide-react";
-import { useState } from "react";
-import { Question, Evidence, IdentifiedGap } from "../useAssessor";
+import { useRef, useState } from "react";
+import { Question, Evidence, IdentifiedGap, ReviseQstnObject } from "../useAssessor";
 
 interface EvidenceResolutionProps {
   question: Question;
@@ -17,7 +17,11 @@ interface EvidenceResolutionProps {
   onPreviewEvidence: (evidenceName: string) => Promise<void>;
   onSubmitResolution: (resolution: string) => Promise<void>;
   loginUserName: string;
+  handleUpload: (file: File) => Promise<void>;
+  reviseQstnObject: ReviseQstnObject;
+  
 }
+
 
 const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
   question,
@@ -25,19 +29,37 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
   onPreviewEvidence,
   onSubmitResolution,
   loginUserName,
+  handleUpload  ,
+  reviseQstnObject,
 }) => {
   const [resolution, setResolution] = useState<string>("");
+  console.log("filteredData////////////////////////", reviseQstnObject);
   const handleSubmitResolution = async () => {
     if (!resolution.trim()) {
       console.warn("Resolution comment is required");
       return;
-    }
-    
+    }    
     try {
       await onSubmitResolution(resolution);
       setResolution(""); 
     } catch (error) {
       console.error("Failed to submit resolution:", error);
+    }
+  };
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleBoxClick = () => {
+    fileInputRef.current?.click(); // Triggers the hidden input
+  };
+
+  const handleFileChange = async(event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // dispatch(setSelectedDeviceKey(/));
+    if (file) {
+     await handleUpload(file);
+      console.log("Selected file:", file);
+      // Add logic here: upload to server, preview, etc.
     }
   };
 
@@ -86,13 +108,22 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
         <Typography variant="subtitle1" fontWeight="medium">
           Revise Evidence
         </Typography>
-        <Box className={styles.uploadBox}>
-          <UploadCloud size={36} className={styles.uploadIcon} />
-          <Typography variant="body2">
-            Drop files here or click to upload
-          </Typography>
-          <Typography variant="caption">JPG, PNG (max 2MB)</Typography>
-        </Box>
+        <Box className={styles.uploadBox} onClick={handleBoxClick}>
+        <UploadCloud size={36} className={styles.uploadIcon} />
+        <Typography variant="body2">
+          Drop files here or click to upload
+        </Typography>
+        <Typography variant="caption">JPG, PNG (max 2MB)</Typography>
+      </Box>
+
+      {/* Hidden file input */}
+      <input
+        type="file"
+        accept="image/jpeg,image/png"
+        ref={fileInputRef}
+        style={{ display: "none" }}
+        onChange={handleFileChange}
+      />
       </Paper>
 
       {/* Resolution Comment */}

@@ -77,7 +77,7 @@ const AssessorGaps = () => {
             <CardContent className={style.cardContentWrapper}>
               <Box>
                 <Typography className={style.titleText}>
-                  {qstnr?.deviceType ? qstnr?.deviceType : "N/A"}
+                  {qstnr?.deviceRef ? qstnr?.deviceRef : "N/A"}
                   <div className={style.thumbnailContainer}>
                     <Chip
                       label={selectedProject?.currentAuditStage}

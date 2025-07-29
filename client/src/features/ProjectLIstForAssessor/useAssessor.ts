@@ -356,12 +356,12 @@ const handleSubmit = async ()=>{
 
   const handlePreviewEvidence = async (evidenceName: string) => {
     try {
+       
       const url = await getSignedUrlAPIForRead(
         axiosInstance,
+        evidenceName,
         project._id,
-        evidenceName
       );
-      console.log("url", url);
       if (url) {
         window.open(url.data, "_blank", "noopener,noreferrer");
       }
