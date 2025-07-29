@@ -4,9 +4,34 @@ import SearchBar from '../../../common/ui/SearchBar'
 import {  FormControl } from '@mui/material';
 import SelectDropdown from '../../../common/ui/SelectDropdown';
 import useAssessor from '../useAssessor';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../../redux/store';
+import { setSearchFilter } from '../../../redux/projectManagementSlice';
+import { useCallback, useState } from 'react';
+import { createDebounce } from '../../../common/hooks/useDebouncedValue';
 
 const AssessorHeader = () => {
      const {handleComplianceChange ,complianceType} = useAssessor();
+     const dispatch = useDispatch();
+     const search = useSelector(
+       (state: RootState) => state.projectManagement.search
+     );
+     const [localSearchValue, setLocalSearchValue] = useState(search);
+     
+     const debouncedSearch = useCallback(
+       createDebounce((...args: unknown[]) => {
+         const value = args[0] as string;
+         dispatch(setSearchFilter(value));
+       }, 1000),
+       [dispatch]
+     );
+
+     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+       const value = e.target.value;
+       setLocalSearchValue(value);
+       debouncedSearch(value);
+     };
+
   return (
      <div className={style.container}>
          <div className={style.PLHeader}>
@@ -14,7 +39,7 @@ const AssessorHeader = () => {
     <h1 className={style.PLHeading}>My Projects</h1>
     </div>
     <div className={style.PLSearch}> 
-        <SearchBar value='search' onChange={()=> {}} />
+        <SearchBar value={localSearchValue} onChange={handleSearchChange} />
     </div>
 
 
@@ -27,9 +52,7 @@ const AssessorHeader = () => {
           options={[
             { value: "PCIDSS", label: "PCI DSS" },
             { value: "ISO27001", label: "ISO 27001" },
-            { value: "SOC2", label: "SOC 2" },
-            { value: "HIPAA", label: "HIPAA" },
-            { value: "GDPR", label: "GDPR" },]}
+            { value: "HIPAA", label: "HIPAA" }]}
           value={complianceType}
           onChange={handleComplianceChange}
         />

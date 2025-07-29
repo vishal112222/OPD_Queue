@@ -429,8 +429,13 @@ async sendEmailsToStakeholders(
       aeStakeHolder = result.data;
     }
 
-    // Only add to project if this is a completely new user (not just new to project)
-    if (isNewUser) {
+    // Check if user is already assigned to the project
+    const isUserAlreadyAssigned = projectDetails.assignedTo?.some(
+      (assignedUser: any) => assignedUser.id === aeStakeHolder.id && assignedUser.role === UserRole.AEStakeholder
+    );
+
+    // Add to project if user is not already assigned (regardless of whether they are new to system or not)
+    if (!isUserAlreadyAssigned) {
       const aeStakeHolderAssignment = {
         id: aeStakeHolder.id,
         name: aeStakeHolder.name,
@@ -473,7 +478,7 @@ async sendEmailsToStakeholders(
   // Only update project if there are new users to add
   if (usersToAddToProject.size > 0) {
     await this.projectService.updateProject(projectId, {
-      ...projectDetails,
+      __v: projectDetails.__v,
       assignedTo: Array.isArray(projectDetails.assignedTo)
         ? projectDetails.assignedTo.filter(
             (entity, index, self) =>
@@ -487,7 +492,7 @@ async sendEmailsToStakeholders(
   }
 
   return {
-    message: `Emails have been sent to ${processedUsers.size} stakeholders regarding ${tasksToProcess.length} tasks.${usersToAddToProject.size > 0 ? ` ${usersToAddToProject.size} new users added to project.` : ''}`,
+    message: `Emails have been sent to ${processedUsers.size} stakeholders regarding ${tasksToProcess.length} tasks.${usersToAddToProject.size > 0 ? ` ${usersToAddToProject.size} users added to project assignment.` : ''}`,
     processedUsers: processedUsers.size,
     processedTasks: tasksToProcess.length,
     newUsersAdded: usersToAddToProject.size

@@ -17,6 +17,7 @@ const AssessorCard = () => {
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
   );
+  const { search } = useSelector((state: RootState) => state.projectManagement);
 
   useEffect(() => {
     dispatch(
@@ -26,9 +27,10 @@ const AssessorCard = () => {
         role: loginUser?.roles as string[],
         page: currentPage as number,
         limit: 5,
+        search,
       })
     );
-  }, [dispatch, axiosInstance, loginUser?.id, loginUser?.roles]);
+  }, [dispatch, axiosInstance, loginUser?.id, loginUser?.roles, currentPage, search]);
 
   return (
     <>

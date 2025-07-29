@@ -85,11 +85,19 @@ const useAssessor = () => {
   const loginUser = useSelector((state: RootState) => state.login.user);
   const [auditTasks, setAuditTasks] = useState([])
   const [assessorGaps, setAssessorGaps] = useState([])
+  
   const handleComplianceChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-  setComplianceType(event.target.value as string);
-};
+    const newComplianceType = event.target.value as string;
+    setComplianceType(newComplianceType);
+    // Trigger audit task with new compliance type
+    auditTask("", newComplianceType);
+  };
+  
   const handleQstnrChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-    setComplianceType(event.target.value as string);
+    const newComplianceType = event.target.value as string;
+    setComplianceType(newComplianceType);
+    // Trigger audit task with new compliance type
+    auditTask("", newComplianceType);
   };
   
 
@@ -114,14 +122,39 @@ const handleSubmit = async ()=>{
       console.error("Error updating password:", error);
     }
   }
- const auditTask = async () => {
-
-    const response = await fetchAudittask(
-      axiosInstance,
-      project?.id as string,
-      loginUser?.email as string
-    );
-    setAuditTasks(response);
+ const auditTask = async (searchTerm?: string, complianceTypeFilter?: string) => {
+    try {
+      const response = await fetchAudittask(
+        axiosInstance,
+        project?.id as string,
+        loginUser?.email as string
+      );
+      
+      let filteredResponse = response;
+      
+      // Filter by search term if provided
+      if (searchTerm && searchTerm.trim()) {
+        filteredResponse = filteredResponse.filter((task: device) =>
+          task.deviceRefName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          task.id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          task._id?.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+      }
+      
+      // Filter by compliance type if provided
+      if (complianceTypeFilter && complianceTypeFilter.trim()) {
+        filteredResponse = filteredResponse.filter((task: device) => {
+          // Check if the task has compliance type information in the questionnaire
+          const taskComplianceType = task.questionnaire?.complianceType;
+          return taskComplianceType?.toLowerCase() === complianceTypeFilter.toLowerCase();
+        });
+      }
+      
+      setAuditTasks(filteredResponse);
+    } catch (error) {
+      console.error("Error fetching audit tasks:", error);
+      setAuditTasks([]);
+    }
   };
  const AssessorGaps = async () => {
 
