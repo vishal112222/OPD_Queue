@@ -27,7 +27,11 @@ import {
 } from "../../../../../redux/GapsRemediationSlice";
 import {
   selectOpenSubReq,
+  clearAllSubReqs,
+  resetControlFinding,
+  setSelectedControl,
 } from "../../../../../redux/assessmentSlice";
+
 const RequirementAssessment = () => {
   const {
     selectedReq,
@@ -37,11 +41,12 @@ const RequirementAssessment = () => {
     handleControlClick,
     reqConfig,
     header,
+    setHeader,
     dispatch,
     handleMouseDown,
     topHeight,
-    
   } = useAssessment();
+  
   const {
     selectedControlNoGap,
     selectedSubReqNoGap,
@@ -51,19 +56,17 @@ const RequirementAssessment = () => {
   } = useSelector((state: RootState) => state.gapsRemediation);
   
   const openSubReq = useSelector(selectOpenSubReq);
-  useEffect(() => {
   
+  useEffect(() => {
     const reqNo = selectedReqNoGap;
     const controlNo = selectedControlNoGap;
     const subControlId = selectedSubReqNoGap;
     const selectedAEInternalAssessor = selectedAEInternalAssessorGap;
     if (!reqNo || !controlNo || !subControlId || !selectedAEInternalAssessor)
       return;
-
     setTimeout(() => {
         setSelectedReq(reqNo);
         handleSubReqToggle(subControlId.replace("Sub-req-", ""));
-
         handleControlClick({ title: controlNo });
       }, 100);
     return () => {
@@ -83,7 +86,7 @@ const RequirementAssessment = () => {
     ActiveFilter,
     handleSubReqToggle,
   ]);
-
+  
   useEffect(() => {
     return () => {
       dispatch(resetSelectedReqNoGap());
@@ -93,8 +96,7 @@ const RequirementAssessment = () => {
       dispatch(resetsetAEInternalAssesorGap());
     };
   }, [dispatch]);
-
-
+  
   return (
     <Box className={style.reqContainer}>
       <Box position="relative">
@@ -104,16 +106,18 @@ const RequirementAssessment = () => {
               key={req.reqName}
               className={`${style.reqButton} ${
                 selectedReq === req.reqName ? style.selected : ""
+              } ${
+                req.reqName === "Req-1" ? style.reqButtonFirst :
+                req.reqName === "Req-12" ? style.reqButtonLast : 
+                style.reqButtonMiddle
               }`}
-              onClick={() => setSelectedReq(req.reqName)}
-              style={{
-                cursor: "pointer",
-                borderRadius:
-                  req.reqName === "Req-1"
-                    ? "15px 0px 0px 0px"
-                    : req.reqName === "Req-12"
-                    ? "0px 15px 0px 0px"
-                    : "0px 0px 0px 0px",
+              onClick={() => {
+                // Clear all data when requirement changes
+                dispatch(clearAllSubReqs());
+                dispatch(resetControlFinding());
+                dispatch(setSelectedControl(null)); // Clear selected control
+                setHeader([]); // Clear table data
+                setSelectedReq(req.reqName);
               }}
             >
               {req.reqName}
@@ -121,6 +125,7 @@ const RequirementAssessment = () => {
           ))}
         </div>
       </Box>
+      
       {/* Content Area */}
       <Box className={style.reqContentArea}>
         {/* Sidebar */}
@@ -134,16 +139,24 @@ const RequirementAssessment = () => {
                   onClick={() =>
                     handleSubReqToggle(subReq.title.replace("Sub-req-", ""))
                   }
+                  className={`${style.subReqListItem} ${
+                    openSubReq[subReq.title.replace("Sub-req-", "")] ? style.subReqListItemActive : ""
+                  }`}
                 >
-                  <Typography variant="body2">{subReq.title}</Typography>
-
+                  <Typography 
+                    variant="body2"
+                    className={`${style.subReqTypography} ${
+                      openSubReq[subReq.title.replace("Sub-req-", "")] ? style.subReqTypographyActive : ""
+                    }`}
+                  >
+                    {subReq.title}
+                  </Typography>
                   {openSubReq[subReq.title.replace("Sub-req-", "")] ? (
                     <ExpandLess />
                   ) : (
                     <ExpandMore />
                   )}
                 </ListItem>
-
                 <Collapse
                   in={openSubReq[subReq.title.replace("Sub-req-", "")]}
                   timeout="auto"
@@ -154,17 +167,16 @@ const RequirementAssessment = () => {
                       <ListItem
                         component="button"
                         key={control.title}
-                        sx={{ pl: 3 }}
+                        className={`${style.controlListItem} ${
+                          control.title === selectedControl?.title ? style.controlListItemActive : ""
+                        }`}
                         onClick={() => handleControlClick(control)}
                       >
                         <Typography
                           variant="body2"
-                          sx={{
-                            color:
-                              control.title === selectedControl?.title
-                                ? "red"
-                                : "inherit",
-                          }}
+                          className={`${style.controlTypography} ${
+                            control.title === selectedControl?.title ? style.controlTypographyActive : ""
+                          }`}
                         >
                           {control.title}
                         </Typography>
@@ -175,6 +187,7 @@ const RequirementAssessment = () => {
               </Box>
             )) ?? []}
         </div>
+        
         <div className={style.reqControlDataContainer}>
           <div className={style.reqResizeableLayout}>
             <div className={style.leftBar}>
@@ -183,15 +196,9 @@ const RequirementAssessment = () => {
                 style={{ height: `${topHeight}%` }}
               >
                 {selectedControl ? (
-                  <pre
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                    }}
-                  >
+                  <pre className={style.controlPreContainer}>
                     <Typography className={style.customTypographyButton}>
-                      {selectedControl.title.replace(/Control-/g, "")}
+                      {selectedControl.title?.replace(/Control-/g, "")}
                     </Typography>
                     <Typography className={style.customTypography}>
                       {DataControl[selectedControl.title]
@@ -220,7 +227,6 @@ const RequirementAssessment = () => {
                 <AssessmentTable data={header} />
               </div>
               <div className={style.dragBar} onMouseDown={handleMouseDown} />
-
               <Box
                 className={style.expandablePanelContainer}
                 style={{ height: `${100 - topHeight}%` }}

@@ -20,7 +20,7 @@ const DeviceIdentificationView = () => {
   };
 
   return (
-    <div>
+    <div className={styles.deviceContainer}>
       
       <div className={styles.headerContainer}>
         <div className={styles.ScopingtabContainer}>

@@ -19,7 +19,10 @@ import {
   selectPhaseType,
   setSelectedOptions,
   setSelectedAssesmentId,
-  toggleSubReq,
+  resetControlFinding,
+  setTableLoading,
+  clearAllSubReqs,
+  setSelectedSubReq,
 } from "../../../../redux/assessmentSlice";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
@@ -72,12 +75,16 @@ const useAssessment = () => {
   const axiosInstance = useAxios();
 
   const handleSubReqToggle = (subReqId: string) => {
-    dispatch(toggleSubReq(subReqId));
+    // Clear all data when subrequirement changes
+    dispatch(resetControlFinding());
+    setHeader([]);
+    dispatch(setSelectedSubReq(subReqId));
   };
 
   const fetchUniqueRocHeader = useCallback(
     async (subReq: string, controlTitle: string) => {
       try {
+        dispatch(setTableLoading(true));
         const response = await fetchRocData(
           axiosInstance,
           selectedProject?._id || "",
@@ -94,6 +101,8 @@ const useAssessment = () => {
         }
       } catch (err) {
         console.error("Failed to get signed URL for viewing", err);
+      } finally {
+        dispatch(setTableLoading(false));
       }
     },
     [axiosInstance, selectedProject?._id, selectedReq, dispatch] // dependencies
@@ -124,7 +133,11 @@ const useAssessment = () => {
       "Sub-req-" +
       (title.split("-")[1]?.split(".").slice(0, -1).join(".") || "");
     if (typeof control != "string") {
+      // Reset control finding when selecting a new control
+      dispatch(resetControlFinding());
       dispatch(setSelectedControl(control));
+      // Clear header immediately to prevent showing stale data
+      setHeader([]);
       if (sortBy === "Requirement") {
         fetchUniqueRocHeader(subReq, control.title);
       }
@@ -144,6 +157,10 @@ const useAssessment = () => {
   };
 
   const setAeStakeHolderlgapsdetails = (details: { title: string }) => {
+    // Clear all data when requirement changes
+    dispatch(clearAllSubReqs());
+    dispatch(resetControlFinding());
+    setHeader([]);
     setSelectedReq(details.title); // details.title should be the device ref string
   };
 
@@ -195,6 +212,7 @@ const useAssessment = () => {
     setPhaseType: (type: string) => dispatch(setPhaseType(type)),
     handleOptionChange,
     header,
+    setHeader,
     dispatch,
     selectedAE,
     setSelectedAE,

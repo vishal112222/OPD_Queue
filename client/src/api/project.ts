@@ -631,6 +631,24 @@ try {
 }
 };
 
+export const getAllControlEvidences = async(
+  axiosInstance: AxiosInstance,
+  title: string
+) => {
+try {
+    const response = await axiosInstance.get(
+        `api/RocAssetControl/assessmnt-control-evidences/${
+          title
+        }`,
+        { withCredentials: true }
+    );
+    return response.data;
+} catch (error) {
+    console.error('Error updating client:', error);
+    throw error;
+}
+};
+
 export const deleteDeviceFromProject = async (
   axiosInstance: AxiosInstance,
   projectId: string,
@@ -638,12 +656,31 @@ export const deleteDeviceFromProject = async (
 ) => {
   try {
     const response = await axiosInstance.delete(
-      `/api/project/${projectId}/device/${encodeURIComponent(deviceRefName)}`,
+      `/api/project/${projectId}/device/${deviceRefName}`,
       { withCredentials: true }
     );
     return response.data;
   } catch (error) {
-    console.error("Error deleting device from project:", error);
+    console.error("Error deleting device:", error);
+    throw error;
+  }
+};
+
+export const sendAssessmentTaskEmails = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  sendType: 'latest' | 'all',
+  stakeholderEmails: string[]
+) => {
+  try {
+    const response = await axiosInstance.post(
+      `/api/assesment-task/send-emails/${projectId}`,
+      { sendType, stakeholderEmails },
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error sending assessment task emails:", error);
     throw error;
   }
 };

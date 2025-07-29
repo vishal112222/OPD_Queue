@@ -3,7 +3,7 @@ import { fetchAEData, fetchAEDataControl, fetchAEDataSubControl } from "../../..
 import useAxios from "../../../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
-import { selectOpenSubReq, selectSelectedControl, selectSelectedReq, selectSortBy, setSelectedControl, setSelectedReq, toggleSubReq } from "../../../../redux/assessmentSlice";
+import { selectOpenSubReq, selectSelectedControl, selectSelectedReq, selectSortBy, setSelectedControl, setSelectedReq, toggleSubReq, resetControlFinding, setTableLoading } from "../../../../redux/assessmentSlice";
 import { Control, SidebarItem } from "./useAssessmentView";
 import { resetSelectedReqNo } from "../../../../redux/GapsRemediationSlice";
 
@@ -121,19 +121,22 @@ const fetchUniqueAE = async () => {
 
     const fetchSubcontrolAE = async (subReq: string, controlNo: string) => {
         try {
-        const response = await fetchAEDataSubControl(
-            axiosInstance,
-            selectedProject?._id || "",
-            selectedReq,
-            subReq,
-            controlNo
-        );
-        const res = response.data;
-        if (res) {
-            setAeIntial(res[0]);
-        }
+            dispatch(setTableLoading(true));
+            const response = await fetchAEDataSubControl(
+                axiosInstance,
+                selectedProject?._id || "",
+                selectedReq,
+                subReq,
+                controlNo
+            );
+            const res = response.data;
+            if (res) {
+                setAeIntial(res[0]);
+            }
         } catch (err) {
-        console.error("Failed to get signed URL for viewing", err);
+            console.error("Failed to get signed URL for viewing", err);
+        } finally {
+            dispatch(setTableLoading(false));
         }
     };
 
@@ -144,7 +147,11 @@ const fetchUniqueAE = async () => {
             "Sub-req-" +
             (title.split("-")[1]?.split(".").slice(0, -1).join(".") || "");
         if (typeof control != "string") {
+            // Reset control finding when selecting a new control
+            dispatch(resetControlFinding());
             dispatch(setSelectedControl(control));
+            // Clear table data immediately to prevent showing stale data
+            setAeIntial(undefined);
             fetchSubcontrolAE(subReq, control.title);
         }
     };
@@ -158,6 +165,7 @@ const fetchUniqueAE = async () => {
     handleControlClick,
     aeStakeHolder,
     aeIntial,
+    setAeIntial,
     fetchcontrolAE,
     aeSidebar,
     dispatch,

@@ -25,6 +25,7 @@ import {
 import useAEInternal from "../useAEInternal";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
+import { clearAllSubReqs, resetControlFinding, setSelectedControl } from "../../../../../redux/assessmentSlice";
 
 const StakeholderAssessment = () => {
   const {
@@ -36,6 +37,7 @@ const StakeholderAssessment = () => {
     handleControlClick,
     aeStakeHolder,
     aeIntial,
+    setAeIntial,
     fetchcontrolAE,
     aeSidebar,
     handleMouseDown,
@@ -106,6 +108,11 @@ const StakeholderAssessment = () => {
                 selectedReq === req ? styles.selected : styles.unselected
               }`}
               onClick={() => {
+                // Clear all data when stakeholder changes
+                dispatch(clearAllSubReqs());
+                dispatch(resetControlFinding());
+                setAeIntial(undefined);
+                dispatch(setSelectedControl(null)); // Clear selected control
                 dispatch(setSelectedReq(req));
                 fetchcontrolAE(req);
               }}
@@ -125,8 +132,23 @@ const StakeholderAssessment = () => {
               <ListItem
                 component="button"
                 onClick={() => handleSubReqToggle(subReq.title)}
+                sx={{
+                  backgroundColor: openSubReq[subReq.title] ? "#f0f8ff" : "transparent",
+                  borderLeft: openSubReq[subReq.title] ? "3px solid #1976d2" : "none",
+                  "&:hover": {
+                    backgroundColor: "#f5f5f5"
+                  }
+                }}
               >
-                <Typography variant="body2">{subReq.title}</Typography>
+                <Typography 
+                  variant="body2"
+                  sx={{
+                    color: openSubReq[subReq.title] ? "#1976d2" : "inherit",
+                    fontWeight: openSubReq[subReq.title] ? "bold" : "normal"
+                  }}
+                >
+                  {subReq.title}
+                </Typography>
                 {openSubReq[subReq.title] ? <ExpandLess /> : <ExpandMore />}
               </ListItem>
 
@@ -140,9 +162,24 @@ const StakeholderAssessment = () => {
                     <ListItem
                       component="button"
                       key={idx}
+                      sx={{
+                        backgroundColor: control.title === selectedControl?.title ? "#fff3e0" : "transparent",
+                        borderLeft: control.title === selectedControl?.title ? "3px solid #ff9800" : "none",
+                        "&:hover": {
+                          backgroundColor: control.title === selectedControl?.title ? "#fff3e0" : "#f5f5f5"
+                        }
+                      }}
                       onClick={() => handleControlClick(control)}
                     >
-                      <Typography variant="body2">{control.title}</Typography>
+                      <Typography 
+                        variant="body2"
+                        sx={{
+                          color: control.title === selectedControl?.title ? "#ff9800" : "inherit",
+                          fontWeight: control.title === selectedControl?.title ? "bold" : "normal"
+                        }}
+                      >
+                        {control.title}
+                      </Typography>
                     </ListItem>
                   ))}
                 </List>

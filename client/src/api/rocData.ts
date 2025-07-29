@@ -233,10 +233,11 @@ export const fetchRocSideBarData = async (
     axiosInstance: AxiosInstance,
     controlNo: string,
     assessmentId: string,
+    projectId: string,
   ) => {
     try {
       const response = await axiosInstance.get(
-        `/api/rocControlFinding/getroc/${controlNo}/${assessmentId}`,
+        `/api/rocControlFinding/getroc/${controlNo}/${assessmentId}/${projectId}`,
         {
           withCredentials: true,
         }

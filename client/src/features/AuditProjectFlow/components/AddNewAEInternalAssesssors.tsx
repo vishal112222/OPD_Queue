@@ -47,17 +47,6 @@ const AddNewAEInternalAssesssors = ({
     };
   
     try {
-      const existingAssessors = project?.aeInternalAssessors || [];
-      
-      // Check for duplicate entries based on email
-      const isDuplicate = existingAssessors.some(
-        (assessor) => assessor.email === email
-      );
-      
-      if (isDuplicate) {
-        showSnackbarMessage("Duplicate stakeholder entry found. This email already exists.", "error");
-        return;
-      }
       
       const response = await updateProject(axiosInstance, project?._id || "", {
         aeInternalAssessors: [newAssessor],

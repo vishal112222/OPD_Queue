@@ -4,25 +4,55 @@ import {
   selectActiveTab,
   selectSearchTerm,
   selectIsModalOpen,
+  selectDevices,
+  selectDevicesLoading,
+  selectDevicesError,
+  selectCurrentPage,
+  selectRowsPerPage,
+  selectTotalPages,
+  selectTotalCount,
+  selectFilteredCategory,
+  fetchDevicesAsync,
+  addDeviceAsync,
+  deleteDeviceAsync,
+  setCurrentPage,
+  setRowsPerPage,
+  setFilteredCategory,
+  setSearchTerm,
+  setModalOpen,
+  clearError,
 } from "../../../../redux/deviceIdentificationSlice";
 import {
   device,
   scopingQSTRNR,
 } from "../../../../redux/projectManagementSlice";
 import { RootState, useAppDispatch } from "../../../../redux/store";
-import { addDevice, deviceLookUp, fetchProjectDevices, deleteDeviceFromProject } from "../../../../api/project";
+import { deviceLookUp, sendAssessmentTaskEmails } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
-import { createAEStakeHolder, getQuestionnaires, getQstnrQuestions } from "../../../../api/qstnr";
+import { getQuestionnaires, getQstnrQuestions } from "../../../../api/qstnr";
 import { showSnackbar } from "../../../../redux/phaseSlice";
+
 export interface DeviceOption {
   label: string;
   value: string;
 }
 
 export const useDeviceIdentification = () => {
+  const dispatch = useAppDispatch();
+  
+  // Redux selectors
   const activeTab = useSelector(selectActiveTab);
   const searchTerm = useSelector(selectSearchTerm);
   const isModalOpen = useSelector(selectIsModalOpen);
+  const devices = useSelector(selectDevices);
+  const loading = useSelector(selectDevicesLoading);
+  const error = useSelector(selectDevicesError);
+  const currentPage = useSelector(selectCurrentPage);
+  const rowsPerPage = useSelector(selectRowsPerPage);
+  const totalPages = useSelector(selectTotalPages);
+  const totalCount = useSelector(selectTotalCount);
+  const filteredCategory = useSelector(selectFilteredCategory);
+  
   const projectDevices = useSelector(
     (state: RootState) => state.projectView.selectedProject?.device ?? []
   );
@@ -30,12 +60,6 @@ export const useDeviceIdentification = () => {
     (state: RootState) => state.projectView.selectedProject
   );
 
-  const [devices, setDevices] = useState<device[]>([]);
-  const [filteredCategory, setFilteredCategory] = useState<string>("All");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(4);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deviceRefName, setDeviceRefName] = useState("");
   const [deviceType, setdeviceType] = useState("");
@@ -60,22 +84,20 @@ export const useDeviceIdentification = () => {
   const [qstnIndex, setQstnIndex] = useState(0);
 
   const axiosInstance = useAxios();
-  const dispatch = useAppDispatch();
 
   // Fetch devices from backend with pagination, search, and filters
   const fetchDevices = async () => {
     if (!selectedProject?._id) return;
-    const res = await fetchProjectDevices(axiosInstance, selectedProject._id, {
+    
+    const options = {
       page: currentPage,
       limit: rowsPerPage,
       search: searchTerm,
-      deviceType: filteredCategory,
+      deviceType: filteredCategory !== "All" ? filteredCategory : undefined,
       // department: department, // Add if you want department filter
-    });
-    setDevices(res.devices);
-    setTotalPages(res.totalPages);
-    setTotalCount(res.totalCount);
-    return res;
+    };
+    
+    await dispatch(fetchDevicesAsync({ projectId: selectedProject._id, options, axiosInstance }));
   };
 
   useEffect(() => {
@@ -85,18 +107,21 @@ export const useDeviceIdentification = () => {
   const addNewDevice = async (device: device) => {
     try {
       if (selectedProject?._id) {
-        device.projectId = selectedProject._id
-        const response = await addDevice(
-          axiosInstance,
-          device
-        );
-          dispatch(showSnackbar({ message: response.message, severity: "success" }));
-          setDevices(prev => [...prev, response.audit]);
-          // setFilteredDevices(prev => [...prev,  response.audit]); // Removed
+        device.projectId = selectedProject._id;
+        const response = await dispatch(addDeviceAsync({ device, projectId: selectedProject._id, axiosInstance }));
+        
+        if (addDeviceAsync.fulfilled.match(response)) {
+          dispatch(showSnackbar({ message: response.payload.message, severity: "success" }));
+          
+          // Refetch devices to update the list with proper pagination
+          await fetchDevices();
+        } else {
+          dispatch(showSnackbar({ message: "Failed to add device", severity: "error" }));
         }
       }
-    catch (error) {
+    } catch (error) {
       console.error("Error occurred while adding device", error);
+      dispatch(showSnackbar({ message: "Error occurred while adding device", severity: "error" }));
     }
 
     setDeviceRefName("");
@@ -108,12 +133,12 @@ export const useDeviceIdentification = () => {
   };
 
   const deleteDevice = (deviceRefName: string) => {
-    setDevices((prev) => prev.filter((d) => d.deviceRefName !== deviceRefName));
+    // This function is now handled by Redux, but keeping for backward compatibility
+    console.log("Delete device:", deviceRefName);
   };
 
   const handleCategoryChange = (value: string) => {
-    setFilteredCategory(value);
-    setCurrentPage(1); // Reset to first page on filter change
+    dispatch(setFilteredCategory(value));
   };
 
   const handleDeleteClick = (id: string) => {
@@ -123,13 +148,21 @@ export const useDeviceIdentification = () => {
   const confirmDelete = async () => {
     if (deleteId && selectedProject?._id) {
       try {
-        await deleteDeviceFromProject(axiosInstance, selectedProject._id, deleteId);
-        setDevices((prev) => prev.filter((d) => d.deviceRefName !== deleteId));
-        setSnackbar({
-          open: true,
-          message: "Device deleted successfully.",
-          severity: "success",
-        });
+        const response = await dispatch(deleteDeviceAsync({ projectId: selectedProject._id, deviceRefName: deleteId, axiosInstance }));
+        
+        if (deleteDeviceAsync.fulfilled.match(response)) {
+          setSnackbar({
+            open: true,
+            message: "Device deleted successfully.",
+            severity: "success",
+          });
+        } else {
+          setSnackbar({
+            open: true,
+            message: "Failed to delete device.",
+            severity: "error",
+          });
+        }
       } catch {
         setSnackbar({
           open: true,
@@ -162,9 +195,7 @@ export const useDeviceIdentification = () => {
 
   useEffect(() => {
     fetchDeviceOptions();
-    // setFilteredDevices(selectedProject?.device || []); // Removed
-    setDevices(selectedProject?.device || [])
-  }, [selectedProject?.device]);
+  }, []);
 
   const handleDeviceCategoryChange = (selected: string) => {
     fetchQuestionnaires(selected);
@@ -182,8 +213,6 @@ export const useDeviceIdentification = () => {
       console.error("Failed to fetch questionnaires", error);
     }
   };
-
-  console.log("These are the questionnaires", questionnaires)
   const questionnaireOptions = questionnaires.map((q: scopingQSTRNR) => ({
     label: q.title,
     value: q.id,
@@ -205,41 +234,53 @@ export const useDeviceIdentification = () => {
     }
   };
 
-  const handleSendClick = async ()=>{
+  const handleSendClick = async (sendType: 'latest' | 'all' = 'all') => {
     try {
-     const uniqueStakeholders: string[] = Array.isArray(devices)
+      const uniqueStakeholders: string[] = Array.isArray(devices)
         ? [...new Set(
             devices
               .map(device => device.primaryAEStakeholderId)
               .filter((id): id is string => typeof id === 'string' && id.trim() !== '')
           )]
         : [];
-      if(selectedProject?._id) {
-       
-        const response = await createAEStakeHolder(axiosInstance,uniqueStakeholders,selectedProject?._id);
-        if(response)
-        {
+
+      if (selectedProject?._id && uniqueStakeholders.length > 0) {
+        const response = await sendAssessmentTaskEmails(
+          axiosInstance,
+          selectedProject._id,
+          sendType,
+          uniqueStakeholders
+        );
+
+        if (response) {
           setSnackbar({
             open: true,
-            message: "Send Succesfully",
+            message: response.message || "Emails sent successfully",
             severity: "success",
           });
-        }
-        else {
+        } else {
           setSnackbar({
             open: true,
             message: "Please fill out all fields",
             severity: "error",
           });
         }
-       
+      } else {
+        setSnackbar({
+          open: true,
+          message: "No stakeholders found to send emails to",
+          severity: "error",
+        });
       }
-     
     } catch (error) {
-      console.error("Failed to fetch questionnaires", error);
+      console.error("Failed to send emails:", error);
+      setSnackbar({
+        open: true,
+        message: "Failed to send emails",
+        severity: "error",
+      });
     }
-
-  }
+  };
 
   return {
     activeTab,
@@ -247,9 +288,9 @@ export const useDeviceIdentification = () => {
     isModalOpen,
     projectDevices,
     currentPage,
-    setCurrentPage,
+    setCurrentPage: (page: number) => dispatch(setCurrentPage(page)),
     rowsPerPage,
-    setRowsPerPage,
+    setRowsPerPage: (rows: number) => dispatch(setRowsPerPage(rows)),
     totalPages,
     totalCount,
     filteredCategory,
@@ -269,6 +310,8 @@ export const useDeviceIdentification = () => {
     ipAddress,
     setIpAddress,
     devices,
+    loading,
+    error,
     addNewDevice,
     deleteDevice,
     handleDeleteClick,
@@ -290,5 +333,8 @@ export const useDeviceIdentification = () => {
     qstnError,
     qstnIndex,
     setQstnIndex,
+    setSearchTerm: (term: string) => dispatch(setSearchTerm(term)),
+    setModalOpen: (open: boolean) => dispatch(setModalOpen(open)),
+    clearError: () => dispatch(clearError()),
   };
 };

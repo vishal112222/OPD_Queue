@@ -1,5 +1,5 @@
 import { ReactNode, ReactPortal, useEffect } from "react";
-import { Typography, Box,} from "@mui/material";
+import { Typography, Box, CircularProgress,} from "@mui/material";
 import style from "./AssessmentComponents.module.css";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -8,6 +8,7 @@ import {
   selectedDeviceKey,
   setSelectedDeviceKey,
   selectSelectedControl,
+  selectTableLoading,
 } from "../../../../../redux/assessmentSlice";
 import { SidebarItem } from "../useAssessmentView";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
@@ -30,6 +31,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
 
   const { handleButtonSelect } = useExpandPanel();
   const deviceRefKey = useSelector(selectedDeviceKey);
+  const tableLoading = useSelector(selectTableLoading);
   useEffect(() => {
     if (data.length > 0) {
       dispatch(
@@ -46,7 +48,32 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
    },[selectedControl]);
 
   if (!Array.isArray(data) || data.length === 0) {
-    return <div>No data available</div>;
+    if (tableLoading) {
+      return (
+        <div style={{ 
+          padding: '20px', 
+          textAlign: 'center', 
+          color: '#666',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '10px'
+        }}>
+          <CircularProgress size={24} />
+          <span>Loading device data...</span>
+        </div>
+      );
+    }
+    return (
+      <div style={{ 
+        padding: '20px', 
+        textAlign: 'center', 
+        color: '#666',
+        fontStyle: 'italic'
+      }}>
+        {selectedControl ? 'No device data available for this control' : 'Select a control to view device data'}
+      </div>
+    );
   }
   const processedData = data.map((item, index) => ({
     id: `${index}`,

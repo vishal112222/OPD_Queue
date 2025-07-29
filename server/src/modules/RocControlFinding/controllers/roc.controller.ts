@@ -23,10 +23,11 @@ export class RocControlFindingController {
     return await this.rocService.update(id, dto);
   }
 
-  @Get("getroc/:controlNo/:assessmentId")
+  @Get("getroc/:controlNo/:assessmentId/:projectId")
   async getRoc(@Param('controlNo') controlNo: string,
-  @Param('assessmentId') assessmentId: string): Promise<RocControlFindingDTO  | { message: string }> {
-    const result = await this.rocService.getRoc(controlNo, assessmentId);
+  @Param('assessmentId') assessmentId: string,
+  @Param('projectId') projectId: string): Promise<RocControlFindingDTO  | { message: string }> {
+    const result = await this.rocService.getRoc(controlNo, assessmentId, projectId);
     return result;
   }
   

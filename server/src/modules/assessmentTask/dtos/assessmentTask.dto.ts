@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsArray, IsNotEmpty, IsObject, IsOptional, IsString, IsUrl, ValidateNested } from "class-validator";
+import { IsArray, IsBoolean, IsNotEmpty, IsObject, IsOptional, IsString, IsUrl, ValidateNested } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 
@@ -66,6 +66,10 @@ export class AssessmentTaskDTO extends BaseDTO{
   @IsString()
   @IsNotEmpty()
   projectId: string;
+
+  @IsBoolean()
+  @IsOptional()
+  emailSent?: boolean;
 
   @IsArray()
   @IsOptional()

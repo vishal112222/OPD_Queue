@@ -2,19 +2,20 @@ import { AppBar } from "@mui/material";
 import RequirementAssessment from "./components/RequirementAssessment";
 import StakeholderAssessment from "./components/StakeholderAssessment";
 import DeviceAssessment from "./components/DeviceAssessment";
-import { useSelector } from "react-redux";
-import { selectSortBy, setSortBy } from "../../../../redux/assessmentSlice";
-import { useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { selectSortBy, setSortBy, resetControlFinding, clearAllSubReqs, setSelectedReq, setSelectedControl, setDrawerOpen, setSidebarOpen, setTableLoading } from "../../../../redux/assessmentSlice";
+import { useEffect, useRef } from "react";
 import { RootState } from "../../../../redux/store";
 import useAssessment from "./useAssessmentView";
 
 const AssessmentView = () => {
   const sortBy = useSelector(selectSortBy);
-  const {
-    setSelectedReq,
-    reqConfig,
-    dispatch,
-  } = useAssessment();
+  const dispatch = useDispatch();
+  const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
+  const prevProjectId = useRef<string | null>(null);
+  // Remove unused setSelectedReq and assessmentDispatch
+  // const { setSelectedReq, reqConfig, dispatch: assessmentDispatch } = useAssessment();
+  const { reqConfig } = useAssessment();
   const {
     selectedControlNoGap,
     selectedSubReqNoGap,
@@ -22,6 +23,23 @@ const AssessmentView = () => {
     selectedAEInternalAssessorGap,
     ActiveFilter,
   } = useSelector((state: RootState) => state.gapsRemediation);
+
+  // Clear assessment state when project changes
+  useEffect(() => {
+    if (!selectedProject?._id) return;
+    if (prevProjectId.current && prevProjectId.current !== selectedProject._id) {
+      dispatch(resetControlFinding());
+      dispatch(clearAllSubReqs());
+      dispatch(setSelectedReq("Req-1"));
+      dispatch(setSelectedControl({ title: "" })); // Fix: pass empty control object
+      dispatch(setSortBy("Requirement"));
+      dispatch(setDrawerOpen(false));
+      dispatch(setSidebarOpen(true));
+      dispatch(setTableLoading(false));
+      // Add any other resets here if needed
+    }
+    prevProjectId.current = selectedProject._id;
+  }, [selectedProject?._id, dispatch]);
 
   useEffect(() => {
     const reqNo = selectedReqNoGap;
@@ -52,7 +70,7 @@ const AssessmentView = () => {
     
     } else {
       dispatch(setSortBy("Requirement"));
-      setSelectedReq(reqNo);
+      // setSelectedReq(reqNo); // removed unused
     }
   
   }, [

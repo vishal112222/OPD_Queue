@@ -2,6 +2,9 @@ import styles from "./Device.module.css";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import SendIcon from "@mui/icons-material/Send";
+import GroupIcon from "@mui/icons-material/Group";
+import PersonIcon from "@mui/icons-material/Person";
 import EnhancedTable from "../../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../../common/ui/Pagination";
 import { Tooltip, IconButton, Snackbar, Alert } from "@mui/material";
@@ -10,6 +13,7 @@ import { useDeviceIdentification } from "../useDeviceIdentificationView";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import { device } from "../../../../../redux/projectManagementSlice";
 import Modal from "@mui/material/Modal";
+import { useState } from "react";
 
 const Device: React.FC = () => {
   const {
@@ -39,6 +43,14 @@ const Device: React.FC = () => {
     selectedProject,
   } = useDeviceIdentification();
 
+  // State for send modal
+  const [openSendModal, setOpenSendModal] = useState(false);
+
+  const handleSendModalClick = (sendType: 'latest' | 'all') => {
+    handleSendClick(sendType);
+    setOpenSendModal(false);
+  };
+
   const columns = [
     {
       key: "deviceType",
@@ -61,17 +73,14 @@ const Device: React.FC = () => {
       render: (stakeholders: string | null | undefined = "N/A") => {
         const getInitials = (name: string) => {
           const parts = name.trim().split(" ");
-          console.log("parts", parts);
           return parts.length > 1
             ? parts[0][0].toUpperCase() + parts[1][0].toUpperCase()
             : parts[0][0].toUpperCase();
         };
-
         const stakeholderList =
           typeof stakeholders === "string" && stakeholders.trim() !== ""
             ? stakeholders.split(",").map((s) => s.trim())
             : [];
-
         return (
           <div className={styles.stakeholders}>
             {stakeholderList.length > 0 ? (
@@ -133,8 +142,7 @@ const Device: React.FC = () => {
         onRowSelect={() => {}}
         idField="id"
       />
-
-      {totalPages > 1 && (
+      {totalCount > 4 && (
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -143,7 +151,8 @@ const Device: React.FC = () => {
           onPageChange={setCurrentPage}
         />
       )}
-
+      
+      {/* Delete Confirmation Modal */}
       {deleteId && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
@@ -160,31 +169,66 @@ const Device: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Single Send Button */}
       <div className={styles.sendButton}>
-
-      <PrimaryButton
-        children="Send"
-        onClick={() => {
-          handleSendClick();
-        }}
-        className={styles.addDeviceButton}
+        <PrimaryButton
+          children="Send"
+          onClick={() => setOpenSendModal(true)}
         />
-        </div>
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={3000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
-          severity={snackbar.severity}
-          sx={{ width: "100%" }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
+      </div>
 
+      {/* Send Options Modal */}
+      <Modal open={openSendModal} onClose={() => setOpenSendModal(false)}>
+        <div className={styles.sendModalContent}>
+          <div className={styles.sendModalHeader}>
+            <h3>
+              <SendIcon style={{ color: "#1976d2", marginRight: "8px" }} />
+              Send Task Assigned
+            </h3>
+          </div>
+          <div className={styles.sendModalBody}>
+            <p className={styles.sendModalDescription}>
+              Choose how you would like to send the questionnaire:
+            </p>
+            <div className={styles.sendOptionsContainer}>
+              <div
+                className={styles.sendOption}
+                onClick={() => handleSendModalClick('latest')}
+              >
+                <div className={styles.sendOptionIcon}>
+                  <PersonIcon />
+                </div>
+                <div className={styles.sendOptionContent}>
+                  <h4>Send to Newly Added</h4>
+                  <p>Send an email of the newly added tasks to the stakeholders</p>
+                </div>
+              </div>
+              <div
+                className={styles.sendOption}
+                onClick={() => handleSendModalClick('all')}
+              >
+                <div className={styles.sendOptionIcon}>
+                  <GroupIcon />
+                </div>
+                <div className={styles.sendOptionContent}>
+                  <h4>Send to All</h4>
+                  <p>Send an email of all tasks to the stakeholders</p>
+                </div>
+              </div>
+            </div>
+            <div className={styles.sendModalActions}>
+              <PrimaryButton
+                children="Cancel"
+                onClick={() => setOpenSendModal(false)}
+                className={styles.sendCancelButton}
+              />
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Questionnaire Modal */}
       <Modal open={openQstnModal} onClose={() => setOpenQstnModal(false)}>
         <div className={styles.qstnModalContent}>
           <div className={styles.qstnModalHeader}>
@@ -193,7 +237,6 @@ const Device: React.FC = () => {
               Questionnaire Flow
             </h3>
           </div>
-
           <div className={styles.qstnModalBody}>
             {qstnLoading ? (
               <div className={styles.qstnLoadingState}>
@@ -213,7 +256,6 @@ const Device: React.FC = () => {
                     </span>{" "}
                     {qstnList[qstnIndex].text}
                   </p>
-
                   {/* Render choices if available */}
                   {qstnList[qstnIndex].choices &&
                     qstnList[qstnIndex].choices.length > 0 && (
@@ -228,7 +270,6 @@ const Device: React.FC = () => {
                       </ul>
                     )}
                 </div>
-
                 <div className={styles.qstnNavigationControls}>
                   <button
                     className={`${styles.qstnNavButton} ${styles.secondary}`}
@@ -237,7 +278,6 @@ const Device: React.FC = () => {
                   >
                     Previous
                   </button>
-
                   <div className={styles.qstnProgress}>
                     <span>
                       {qstnIndex + 1} of {qstnList.length}
@@ -253,7 +293,6 @@ const Device: React.FC = () => {
                       ></div>
                     </div>
                   </div>
-
                   <button
                     className={styles.qstnNavButton}
                     onClick={() =>
@@ -273,6 +312,22 @@ const Device: React.FC = () => {
           </div>
         </div>
       </Modal>
+
+      {/* Snackbar for notifications */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };
