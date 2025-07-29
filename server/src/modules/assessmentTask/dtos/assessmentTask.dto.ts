@@ -24,6 +24,10 @@ export class EvidenceDto {
   @IsOptional()
   evidenceNo: string;
 
+  @IsString()
+  @IsOptional()
+  qstnrId: string;  
+
 }
 
 export class AssessmentTaskDTO extends BaseDTO{

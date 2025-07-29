@@ -283,6 +283,7 @@ const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
       }
 
       if(currentQuestion.requirements !== null || currentQuestion.requirements !== undefined) {
+        console.log("currentQuestion.requirements", selectedTask);
           const handleUpload = async (file: File) => {
             try {
               const response = await getSignedUrlAPI(
@@ -316,6 +317,7 @@ const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
                 type: file.type,
                 url: uploadedUrl,
                 questionId: currentQuestion._id,
+                qstnrId : currentQuestion.questionnaireId,
               };
              dispatch(setResponses([newEvidence.url]));
              await uploadEvidence(axiosInstance, selectedTask?._id || "", newEvidence);

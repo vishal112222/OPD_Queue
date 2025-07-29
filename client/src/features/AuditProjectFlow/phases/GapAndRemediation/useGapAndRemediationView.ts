@@ -39,6 +39,7 @@ export type IdentifiedGap = {
   status: string;
   evidences: string[];
   oldEvidence: string[];
+
   // add other properties if needed
 };
 

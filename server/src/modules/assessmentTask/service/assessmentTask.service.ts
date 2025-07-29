@@ -119,7 +119,8 @@ export class AssessmentTaskService extends BaseService {
         createDtTime: 1,
         hasAllUserResponses: 1,
         'questionnaire.questions': 1,
-        "questionnaire.currentQuestionTracker": 1
+        "questionnaire.currentQuestionTracker": 1,
+        
       },
     },
   ]);
@@ -343,4 +344,13 @@ async getEvidenceUploaded(assessmentId: string) {
   return assessment.evidences;
 }
 
+
+async AssessmentTaskfindById(assessmentId: string) {
+  const assessment = await this.AssessmentTaskDAO.findById(assessmentId);
+  if (!assessment) {
+    throw new NotFoundException(`Assessment with ID "${assessmentId}" not found`);
+  }
+  return assessment;
+
+}
 }

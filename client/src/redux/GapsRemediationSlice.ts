@@ -64,6 +64,7 @@ interface GapsRemediationState {
   selectedReqNoGap: string | null;
   selectedAEInternalAssessorGap: string | null
   isGapremediation: boolean;
+  reviseQstnObject: object;
   gapRemediationDropdown: {
     title: string;
     options: string[];
@@ -85,6 +86,7 @@ const initialState: GapsRemediationState = {
   selectedSubReqNoGap: null,
   selectedAEInternalAssessorGap: null,
   isGapremediation: false,
+  reviseQstnObject: {},
   gapRemediationDropdown: {
     title: "",
     options: []
@@ -220,6 +222,10 @@ const gapsRemediationSlice = createSlice({
     setIsGapRemediation: (state, action: PayloadAction<boolean>) => {
       state.isGapremediation = action.payload;
     },
+
+    setReviseQstnObject: (state, action: PayloadAction<object>) => {
+      state.reviseQstnObject = action.payload;
+    },
    setGapRemediationDropdown: (
   state,
   action: PayloadAction<{ title: string; options: string[] }>
@@ -346,6 +352,6 @@ resetSelectedControlNoGap(state) {
       });
   },
 });
-export const {setGapRemediationDropdown,setIsGapRemediation,resetIsGapremediation,resetSelectedReqNo,resetActiveFilterRedux,resetsetAEInternalAssesorGap,setsetAEInternalAssesorGap,resetSelectedSubReqNoGap,resetSelectedControlNoGap, setSelectedReqNo,resetSelectedReqNoGap ,setActiveFilterRedux, setSelectedReqNoGap, setSelectedControlNoGap, setSelectedSubReqNoGap} = gapsRemediationSlice.actions;
+export const {setReviseQstnObject,setGapRemediationDropdown,setIsGapRemediation,resetIsGapremediation,resetSelectedReqNo,resetActiveFilterRedux,resetsetAEInternalAssesorGap,setsetAEInternalAssesorGap,resetSelectedSubReqNoGap,resetSelectedControlNoGap, setSelectedReqNo,resetSelectedReqNoGap ,setActiveFilterRedux, setSelectedReqNoGap, setSelectedControlNoGap, setSelectedSubReqNoGap} = gapsRemediationSlice.actions;
 
 export default gapsRemediationSlice.reducer;

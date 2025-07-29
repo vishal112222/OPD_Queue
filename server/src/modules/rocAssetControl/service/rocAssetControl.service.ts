@@ -1,4 +1,4 @@
-import { Injectable, Inject, ForbiddenException } from "@nestjs/common";
+import { Injectable, Inject, ForbiddenException, forwardRef } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
@@ -8,12 +8,17 @@ import { RocAssetControlDAO } from "../dao/rocAssetControl.DAO";
 import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 import { v4 as uuidv4 } from 'uuid';
 import { compareSync } from "bcryptjs";
+import { RocAssetControlQstnService } from "src/modules/rocAssetControlQstn/service/rocAssetControlQstn.service";
+import { AssessmentTaskService } from "src/modules/assessmentTask/service/assessmentTask.service";
 @Injectable()
 export class RocAssetControlService extends BaseService {
   constructor(
     @InjectConnection() connection: Connection,
     @Inject(DATABASE_CONSTANTS.RocAssetControl_DAO)
-    private readonly RocAssetControlDao: RocAssetControlDAO,
+     private readonly RocAssetControlDao: RocAssetControlDAO,
+    @Inject(forwardRef(() => AssessmentTaskService)) private readonly assessmentTaskService: AssessmentTaskService ,
+
+  
   ) {
     super(connection);
 
@@ -289,19 +294,20 @@ export class RocAssetControlService extends BaseService {
   }
 
   async updateGaps(deviceRef: string,controlNo:string, data: Partial<RocAssetControlDTO>) {
+    const  {identifiedGaps} = data
     const filter:{deviceRef: string,controlNo: string} =  {
       deviceRef,
       controlNo
     }
-
+   
     const getData = await this.RocAssetControlDao.findOne(filter);
     if(!getData)
     {
       throw new Error("Roc Asset Controlo Not Found.");
     }
     
-    await this.RocAssetControlDao.update(getData.id, data);
-    return {message : "Identified Gaps Saved Succesfully."}
+    const dataa  = await this.RocAssetControlDao.update(getData.id,data);
+    return {message : "Identified Gaps Saved Succesfully.",dataa}
   }
 
   async updateAssessmentEvidences(deviceRef: string,controlNo: string,evidences: EvidenceDto[]){
@@ -338,7 +344,7 @@ export class RocAssetControlService extends BaseService {
 
     const fullAssessment = await this.RocAssetControlDao.findById(assessment.id);
     const evidences = fullAssessment?.evidences ?? [];
-  return evidences.filter(evidence => evidence.questionId === "new");
+  return evidences
 
   }
 
@@ -537,7 +543,6 @@ async getDeviceRefGaps(projectId: string, deviceType: string) {
   };
 }
 
-
 async getAllStakeholderGaps(projectId: string) {
   const filter = { projectId };
   const docs = await this.RocAssetControlDao.find(filter);
@@ -579,6 +584,42 @@ async getAllStakeholderGaps(projectId: string) {
   };
 }
 
+async getOneStakeholderRevise(projectId: string, AEInternalAssessor: string) {
+  const filter = { projectId, AEInternalAssessor };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+  // Filter docs with at least one identifiedGap
+  const filteredDocs = docs.filter(
+    doc => Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
+
+  // Group by assessmentId + deviceType + deviceRef
+  const grouped = new Map<string, any>();
+
+  for (const doc of filteredDocs) {
+    const key = `${doc.assessmentId}__${doc.deviceType}__${doc.deviceRef}`;
+
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        assessmentId: doc.assessmentId,
+        deviceType: doc.deviceType,
+        deviceRef: doc.deviceRef,
+        projectId: doc.projectId,
+        qstnrId: doc.qstnrID,
+        identifiedGaps: [],
+        evidences: [],
+      });
+    }
+
+    const group = grouped.get(key);
+    group.identifiedGaps.push(...(doc.identifiedGaps || []));
+    group.evidences.push(...(doc.evidences || []));
+  }
+
+  // Convert map values to array
+  return Array.from(grouped.values());
+}
+
 async getOneStakeholderGaps(projectId: string, AEInternalAssessor: string) {
   const filter = { projectId,AEInternalAssessor };
   const docs = await this.RocAssetControlDao.find(filter);
@@ -601,5 +642,122 @@ async getAssessmentGaps(controlNo: string,deviceRef: string ): Promise<Identifie
   const fullAssessment = await this.RocAssetControlDao.findById(assessment.id);
   return fullAssessment?.identifiedGaps ?? [];
 }
+
+
+async getAsssessorRevise(projectId: string, AEInternalAssessor: string) {
+  const filter = { projectId, AEInternalAssessor };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+  const filteredDocs = docs.filter(
+    doc => Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
+
+  const grouped = new Map<string, any>();
+
+  
+  for (const doc of filteredDocs) {
+    const key = `${doc.assessmentId}__${doc.deviceType}__${doc.deviceRef}`;
+
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        assessmentId: doc.assessmentId,
+        deviceType: doc.deviceType,
+        deviceRef: doc.deviceRef,
+        projectId: doc.projectId,
+        qstnrId: doc.qstnrID,
+        controlNo: doc.controlNo,
+        identifiedGaps: [],
+        evidences: [],
+      });
+    }
+
+    const group = grouped.get(key);
+    group.identifiedGaps.push(...(doc.identifiedGaps || []));
+    group.evidences.push(...(doc.evidences || []));
+  }
+
+  const results = [];
+
+  // Step 2: For each group, fetch assessmentTask and match questions
+  for (const group of grouped.values()) {
+    const assessmentTask = await this.assessmentTaskService.AssessmentTaskfindById(group.assessmentId);
+    const allQuestions = assessmentTask?.questionnaire?.questions || [];
+
+    const matchedQuestionIds = new Set<string>();
+
+    for (const gap of group.identifiedGaps) {
+      const allEvidence = [...(gap.evidences || []), ...(gap.oldEvidence || [])];
+
+      for (const ev of allEvidence) {
+        const matched = allQuestions.find(
+          q => q._id === ev.questionId && q.questionnaireId === ev.qstnrId
+        );
+        if (matched) {
+          matchedQuestionIds.add(matched._id);
+        }
+      }
+    }
+
+    const matchedQuestions = allQuestions.filter(q => matchedQuestionIds.has(q._id));
+
+    results.push({
+      ...group,
+      matchedQuestions,
+    });
+  }
+
+  return results;
+}
+
+async submitresolutionComment(
+  projectId: string,
+  controlNo: string,
+  selectedReviseQstnId: string,
+  resolution: string
+) {
+
+
+  console.log("Found Docs:", resolution);
+  const docs = await this.RocAssetControlDao.find({ projectId, controlNo });
+
+  for (const doc of docs) {
+    let modified = false;
+
+    for (const gap of doc.identifiedGaps || []) {
+      const hasMatchingEvidence = (gap.oldEvidence || []).some(
+        (evidence) => evidence.questionId === selectedReviseQstnId
+      );
+
+      console.log("hasMatchingEvidence:", hasMatchingEvidence);
+
+      if (hasMatchingEvidence) {
+        // Set or update resolutionComment
+        gap.resolutionComment = resolution
+;
+        modified = true;
+      }
+    }
+
+    if (modified) {
+      // Normalize the ID for updating
+      const normalizedId =
+        (doc._id as any)?.$oid ?? doc._id?.toString?.() ?? doc.id;
+
+      if (!normalizedId) {
+        console.warn('Skipping update: Invalid document ID', doc);
+        continue;
+      }
+
+      const updatedDoc = await this.RocAssetControlDao.update(normalizedId, {
+        identifiedGaps: doc.identifiedGaps,
+      });
+
+      console.log('Updated document:', updatedDoc);
+    }
+  }
+
+  return { message: "Resolution comment updated successfully" };
+}
+
 
 }
