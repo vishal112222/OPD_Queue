@@ -3,7 +3,7 @@ import { fetchDeviceControlData, fetchDeviceHeaderApi, fetchDeviceSideBarData } 
 import useAxios from "../../../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
-import { selectOpenSubReq, selectPhaseType, selectSelectedControl, selectSelectedReq, selectSortBy, setPhaseType, setSelectedControl, setSelectedReq, toggleSubReq, resetControlFinding, setTableLoading } from "../../../../redux/assessmentSlice";
+import { selectOpenSubReq, selectPhaseType, selectSelectedControl, selectSelectedReq, selectSortBy, setPhaseType, setSelectedControl, setSelectedReq, toggleSubReq, resetControlFinding, setTableLoading, clearAllSubReqs } from "../../../../redux/assessmentSlice";
 import { Control, SidebarItem } from "./useAssessmentView";
 import { SelectChangeEvent } from "@mui/material";
 
@@ -65,6 +65,11 @@ const useDevice = () => {
         (item) => item.category === event.target.value
       );
       dispatch(setPhaseType(event.target.value));
+      // Clear all data when device changes
+      dispatch(clearAllSubReqs());
+      dispatch(resetControlFinding());
+      dispatch(setSelectedControl(null));
+      setAeIntial(undefined);
       if (f1?.deviceRef[0]) {
         dispatch(setSelectedReq(f1?.deviceRef[0]));
         

@@ -141,7 +141,7 @@ const assessmentSlice = createSlice({
     setSelectedReq: (state, action: PayloadAction<string>) => {
       state.selectedReq = action.payload;
     },
-    setSelectedControl: (state, action: PayloadAction<Control>) => {
+    setSelectedControl: (state, action: PayloadAction<Control | null>) => {
       state.selectedControl = action.payload;
     },
     toggleSubReq: (state, action: PayloadAction<string>) => {

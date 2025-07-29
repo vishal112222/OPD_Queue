@@ -31,9 +31,9 @@ const useAssessmentDrawer = () => {
   const [expanded, setExpanded] = useState<string | false>("panel1");
   const [controlFinding, setControlFinding] = useState("");
   const [detailedFinding, setDetailedFinding] = useState("");
-  const [validationCustomized, setValidationCustomized] = useState("");
+  const [validationCustomized, setValidationCustomized] = useState("no");
   const [customisedApproach, setCustomisedApproach] = useState("");
-  const [validationCompensating, setvalidationCompensating] = useState("");
+  const [validationCompensating, setvalidationCompensating] = useState("no");
   const [defineApproach, setDefineApproach] = useState("");
   const [assessmentMode, setAssessmentMode] = useState("");
   const [compensationText, setCompensationText] = useState("");
@@ -44,8 +44,8 @@ const useAssessmentDrawer = () => {
   const initialValuesRef = useRef({
     controlFinding: "",
     detailedFinding: "",
-    validationCustomized: "",
-    validationCompensating: "",
+    validationCustomized: "no",
+    validationCompensating: "no",
     assessmentMode: "",
     compensationText: "",
     evideceRef: [] as Evidence[]
@@ -53,47 +53,60 @@ const useAssessmentDrawer = () => {
 
   // Track if there are unsaved changes
   const [hasChanges, setHasChanges] = useState(false);
+  
+  // Track the current control to detect changes
+  const [currentControlKey, setCurrentControlKey] = useState<string>("");
 
-  useEffect(() => {
-    fetchControlFinding();
-  }, [selectedControl]);
+  // Clear drawer state function
+  const clearDrawerState = useCallback(() => {
+    setControlFinding("");
+    setDetailedFinding("");
+    setValidationCustomized("no");
+    setvalidationCompensating("no");
+    setAssessmentMode("");
+    setCompensationText("");
+    setEvideceRef([]);
+    setHasChanges(false);
+    
+    // Reset initial values
+    initialValuesRef.current = {
+      controlFinding: "",
+      detailedFinding: "",
+      validationCustomized: "no",
+      validationCompensating: "no",
+      assessmentMode: "",
+      compensationText: "",
+      evideceRef: []
+    };
+  }, []);
 
-  // Clear drawer state when no control is selected
+  // Detect control changes and clear state
   useEffect(() => {
-    if (!selectedControl || !selectedControl.title) {
-      setControlFinding("");
-      setDetailedFinding("");
-      setValidationCustomized("no");
-      setvalidationCompensating("no");
-      setAssessmentMode("");
-      setCompensationText("");
-      setEvideceRef([]);
-      setHasChanges(false);
-      
-      // Reset initial values
-      initialValuesRef.current = {
-        controlFinding: "",
-        detailedFinding: "",
-        validationCustomized: "no",
-        validationCompensating: "no",
-        assessmentMode: "",
-        compensationText: "",
-        evideceRef: []
-      };
+    const newControlKey = selectedControl?.title || "";
+    
+    // If control has changed, clear the drawer
+    if (newControlKey !== currentControlKey) {
+      console.log("Control changed from", currentControlKey, "to", newControlKey);
+      clearDrawerState();
+      setCurrentControlKey(newControlKey);
     }
-  }, [selectedControl]);
+    
+    // If no control is selected, ensure drawer is cleared
+    if (!newControlKey) {
+      clearDrawerState();
+      setCurrentControlKey("");
+    }
+  }, [selectedControl?.title, currentControlKey, clearDrawerState]);
+
+  // Fetch control finding when control changes
+  useEffect(() => {
+    if (selectedControl?.title && assessmentId && selectedProject?._id) {
+      fetchControlFinding();
+    }
+  }, [selectedControl?.title, assessmentId, selectedProject?._id]);
 
   const fetchControlFinding = useCallback(async () => {
     if (!selectedControl?.title || !assessmentId || !selectedProject?._id) {
-      // Clear state if no valid control is selected
-      setControlFinding("");
-      setDetailedFinding("");
-      setValidationCustomized("no");
-      setvalidationCompensating("no");
-      setAssessmentMode("");
-      setCompensationText("");
-      setEvideceRef([]);
-      setHasChanges(false);
       return;
     }
 
@@ -114,13 +127,14 @@ const useAssessmentDrawer = () => {
     } catch (err) {
       console.error("Failed to fetch control finding:", err);
     }
-  }, [selectedControl?.title, assessmentId, selectedProject?._id]);
+  }, [selectedControl?.title, assessmentId, selectedProject?._id, axiosInstance, dispatch]);
 
+  // Load data into drawer when finding data is available
   useEffect(() => {
     if (findingData && selectedControl?.title && selectedProject?._id && 
         findingData.controlNo === selectedControl.title && 
         findingData.projectId === selectedProject._id) {
-      console.log("Mapping finding data:", findingData);
+      console.log("Loading finding data for control:", selectedControl.title);
       
       setControlFinding(findingData.controlAssessmentFinding || "");
       setDetailedFinding(findingData.detailed_finding || "");
@@ -154,26 +168,6 @@ const useAssessmentDrawer = () => {
         assessmentMode: findingData.modeOfAssessment?.mode || "",
         compensationText: findingData.modeOfAssessment?.compensation || "",
         evideceRef: findingData.evidences || []
-      };
-      setHasChanges(false);
-    } else if (!selectedControl?.title || !selectedProject?._id) {
-      // Reset all values when no control is selected or project changed
-      setControlFinding("");
-      setDetailedFinding("");
-      setValidationCustomized("no");
-      setvalidationCompensating("no");
-      setAssessmentMode("");
-      setCompensationText("");
-      setEvideceRef([]);
-      
-      initialValuesRef.current = {
-        controlFinding: "",
-        detailedFinding: "",
-        validationCustomized: "no",
-        validationCompensating: "no",
-        assessmentMode: "",
-        compensationText: "",
-        evideceRef: []
       };
       setHasChanges(false);
     }

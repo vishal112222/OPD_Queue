@@ -84,11 +84,48 @@ useEffect(() => {
         setEvideceNo(allEvidences);
       } else {
         console.log("No evidences found for", selectedControl.title);
+        setEvideceNo([]);
       }
     });
+  } else {
+    // Clear evidences when no control is selected
+    setEvideceNo([]);
   }
 }, [deviceRefKey, selectedControl]);
 
+  // Show message when no control is selected
+  if (!selectedControl?.title) {
+    return (
+      <div className={style.rightDrawer}>
+        <Box className={styles.drawerContainer}>
+          <Box className={styles.drawerHeader}>
+            <Typography variant="body2">
+              <span>
+                Control assessment findings
+                <Tooltip title="These are findings observed during control assessments.">
+                  <IconButton size="small" sx={{ p: 0.4 }}>
+                    <InfoOutlinedIcon fontSize="inherit" />
+                  </IconButton>
+                </Tooltip>
+              </span>
+            </Typography>
+          </Box>
+          
+          <Box sx={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            height: '200px',
+            color: 'text.secondary'
+          }}>
+            <Typography variant="body1">
+              Please select a control to view or edit assessment findings
+            </Typography>
+          </Box>
+        </Box>
+      </div>
+    );
+  }
 
   return (
     <div className={style.rightDrawer}>

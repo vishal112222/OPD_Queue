@@ -25,7 +25,7 @@ import {
 import useAEInternal from "../useAEInternal";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
-import { clearAllSubReqs, resetControlFinding } from "../../../../../redux/assessmentSlice";
+import { clearAllSubReqs, resetControlFinding, setSelectedControl } from "../../../../../redux/assessmentSlice";
 
 const StakeholderAssessment = () => {
   const {
@@ -112,6 +112,7 @@ const StakeholderAssessment = () => {
                 dispatch(clearAllSubReqs());
                 dispatch(resetControlFinding());
                 setAeIntial(undefined);
+                dispatch(setSelectedControl(null)); // Clear selected control
                 dispatch(setSelectedReq(req));
                 fetchcontrolAE(req);
               }}
