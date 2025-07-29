@@ -27,7 +27,6 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
   loginUserName,
 }) => {
   const [resolution, setResolution] = useState<string>("");
-
   const handleSubmitResolution = async () => {
     if (!resolution.trim()) {
       console.warn("Resolution comment is required");
@@ -36,7 +35,7 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
     
     try {
       await onSubmitResolution(resolution);
-      setResolution(""); // Clear the form after successful submission
+      setResolution(""); 
     } catch (error) {
       console.error("Failed to submit resolution:", error);
     }
@@ -45,7 +44,7 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
   return (
     <Box className={styles.container}>
       <Typography variant="h3" fontWeight="bold" className={styles.title}>
-        {question.text}
+        {question?.text}
       </Typography>
       
       {/* Gap Details */}
