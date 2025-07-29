@@ -244,7 +244,7 @@ async submitresolutionComment(
   @Param("projectId") projectId: string,
   @Param("controlNo") controlNo: string,
   @Param("selectedReviseQstnId") selectedReviseQstnId: string,
- @Body('resolution') resolution: string
+  @Body('resolution') resolution: string
 
 ) {
   return await this.rocAssetControlService.submitresolutionComment(
