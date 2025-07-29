@@ -17,6 +17,11 @@ import { EvaluateDto } from "src/modules/questionaire/dto/EvaluateDto.dto";
 import { BranchEvaluator } from "src/modules/questionaire/classes/branch-evaluator";
 import { UserContext } from "src/core/contexts/user.context";
 import { v4 as uuidv4 } from 'uuid';
+import { UserService } from "src/modules/user/services/user.service";
+import { OutboxService } from "src/core/outbox/services/outbox.service";
+import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
+import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
+import { UserRole, UserStatus } from "src/modules/authentication/Constant";
 
 @Injectable()
 export class AssessmentTaskService extends BaseService {
@@ -27,7 +32,9 @@ export class AssessmentTaskService extends BaseService {
     private readonly questionairService: QuestionnaireService,
     private readonly projectService: ProjectService,
     private readonly rocAssetControl: RocAssetControlService,
-    private readonly rocAssetControlQstn: RocAssetControlQstnService
+    private readonly rocAssetControlQstn: RocAssetControlQstnService,
+    private readonly userService: UserService,
+    private readonly outBoxService: OutboxService
   ) {
     super(connection);
   }
@@ -341,6 +348,149 @@ async getEvidenceUploaded(assessmentId: string) {
     throw new NotFoundException(`Assessment with ID "${assessmentId}" not found`);
   }
   return assessment.evidences;
+}
+
+async sendEmailsToStakeholders(
+  projectId: string,
+  sendType: 'latest' | 'all',
+  stakeholderEmails: string[]
+) {
+  const projectDetails = await this.projectService.getProjectById(projectId);
+  if (!projectDetails) {
+    throw new Error(`Project with ID ${projectId} not found`);
+  }
+
+  let tasksToProcess: AssessmentTaskDTO[] = [];
+
+  if (sendType === 'latest') {
+    // Get the latest task for each stakeholder that hasn't had emails sent
+    for (const email of stakeholderEmails) {
+      const tasks = await this.AssessmentTaskDAO.find({
+        projectId,
+        primaryAEStakeholderId: email,
+        emailSent: false
+      });
+      
+      if (tasks.length > 0) {
+        // Get the latest task (most recently created)
+        const latestTask = tasks.sort((a, b) => 
+          new Date(b.createDtTime).getTime() - new Date(a.createDtTime).getTime()
+        )[0];
+        tasksToProcess.push(latestTask);
+      }
+    }
+  } else {
+    // Get all tasks that haven't had emails sent
+    tasksToProcess = await this.AssessmentTaskDAO.find({
+      projectId,
+      emailSent: false
+    });
+  }
+
+  const processedUsers = new Set<string>();
+  const processedTasks = new Set<string>();
+  const usersToAddToProject = new Set<string>(); // Track users that need to be added to project
+
+  for (const task of tasksToProcess) {
+    const email = task.primaryAEStakeholderId;
+    if (!email || processedUsers.has(email)) continue;
+
+    // Check if aeInternalAssessors exists and find the assessor details
+    const assessorDetails = projectDetails.aeInternalAssessors?.find(
+      (assessor: any) => assessor.email === email
+    );
+    
+    if (!assessorDetails) {
+      console.log(`Assessor details not found for email: ${email}`);
+      continue;
+    }
+
+    let aeStakeHolder = await this.userService.findUserByEmail(email);
+    let isNewUser = false;
+
+    if (!aeStakeHolder) {
+      isNewUser = true;
+
+      const newUser: any = {
+        username: assessorDetails.email,
+        email: assessorDetails.email,
+        password: "Test@123",
+        name: assessorDetails.name,
+        roles: [UserRole.AEStakeholder],
+        countryCode: 91,
+        mobileNumber: Number(assessorDetails.mobileNumber),
+        status: UserStatus.Active,
+        createdBy: "system",
+        defaultPasswordchange: true,
+      };
+
+      const result = await this.userService.createUser(newUser);
+      aeStakeHolder = result.data;
+    }
+
+    // Only add to project if this is a completely new user (not just new to project)
+    if (isNewUser) {
+      const aeStakeHolderAssignment = {
+        id: aeStakeHolder.id,
+        name: aeStakeHolder.name,
+        role: UserRole.AEStakeholder,
+      };
+
+      if (!projectDetails.assignedTo) {
+        projectDetails.assignedTo = [];
+      }
+      projectDetails.assignedTo.push(aeStakeHolderAssignment);
+      usersToAddToProject.add(email);
+    }
+
+    // Send appropriate email events
+    if (isNewUser) {
+      await this.outBoxService.publishDomainEvent(
+        new AepocCreated([aeStakeHolder.id])
+      );
+    }
+
+    // Always send task assignment email (for both new and existing users)
+    await this.outBoxService.publishDomainEvent(
+      new AssignTaskEvent([aeStakeHolder.id])
+    );
+
+    // Mark tasks as email sent
+    const tasksForThisUser = await this.AssessmentTaskDAO.find({
+      projectId,
+      primaryAEStakeholderId: email,
+      emailSent: false
+    });
+
+    for (const taskToUpdate of tasksForThisUser) {
+      await this.AssessmentTaskDAO.update(taskToUpdate.id, { emailSent: true });
+    }
+
+    processedUsers.add(email);
+  }
+
+  // Only update project if there are new users to add
+  if (usersToAddToProject.size > 0) {
+    await this.projectService.updateProject(projectId, {
+      ...projectDetails,
+      assignedTo: Array.isArray(projectDetails.assignedTo)
+        ? projectDetails.assignedTo.filter(
+            (entity, index, self) =>
+              index === self.findIndex(
+                (e) => e.id === entity.id && e.role === entity.role
+              )
+          )
+        : [],
+    });
+    await this.projectService.projectStageChange(projectId);
+  }
+
+  return {
+    message: `Emails have been sent to ${processedUsers.size} stakeholders regarding ${tasksToProcess.length} tasks.${usersToAddToProject.size > 0 ? ` ${usersToAddToProject.size} new users added to project.` : ''}`,
+    processedUsers: processedUsers.size,
+    processedTasks: tasksToProcess.length,
+    newUsersAdded: usersToAddToProject.size
+  };
 }
 
 }

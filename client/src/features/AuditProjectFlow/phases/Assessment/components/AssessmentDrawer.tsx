@@ -74,19 +74,6 @@ const AssessmentDrawer = () => {
   const [evideceNo, setEvideceNo] = useState<Evidence[]>([]);
   const axios = useAxios();
 
-  // Debug current state values
-  useEffect(() => {
-    console.log("Current drawer state:", {
-      controlFinding,
-      detailedFinding,
-      validationCustomized,
-      validationCompensating,
-      assessmentMode,
-      compensationText,
-      evideceRef: evideceRef.length
-    });
-  }, [controlFinding, detailedFinding, validationCustomized, validationCompensating, assessmentMode, compensationText, evideceRef]);
-
 useEffect(() => {
   if (selectedControl?.title) {
     getAllControlEvidences(
@@ -95,7 +82,6 @@ useEffect(() => {
     ).then((allEvidences) => {
       if (Array.isArray(allEvidences) && allEvidences.length > 0) {
         setEvideceNo(allEvidences);
-        console.log("getAllAssetEvidences", allEvidences);
       } else {
         console.log("No evidences found for", selectedControl.title);
       }
@@ -248,7 +234,6 @@ useEffect(() => {
               value={evideceRef.map((item) => item.name)} // must be string[]
               onChange={(e) => {
                 const selectedNames = e.target.value; // array of names
-                console.log("Selected evidence names:", selectedNames);
                 // Filter the original evidence objects based on selected names
                 const selectedObjects = evideceNo.filter((row) =>
                   selectedNames.includes(row.name)

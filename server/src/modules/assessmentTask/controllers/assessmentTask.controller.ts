@@ -91,4 +91,13 @@ async deleteEvidence(
 async getEvidence(@Param("assessmentId") assessmentId: string) {
   return await this.assesmentService.getEvidenceUploaded(assessmentId);
 }
+
+@Post("send-emails/:projectId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async sendEmails(
+  @Param("projectId") projectId: string,
+  @Body() body: { sendType: 'latest' | 'all'; stakeholderEmails: string[] }
+) {
+  return await this.assesmentService.sendEmailsToStakeholders(projectId, body.sendType, body.stakeholderEmails);
+}
 }

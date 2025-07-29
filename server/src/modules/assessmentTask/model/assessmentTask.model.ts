@@ -31,6 +31,9 @@ export class AssessmentTask extends TenantBaseModel {
   @Prop({ required: true })
   public projectId: string;
 
+  @Prop({ default: false })
+  public emailSent?: boolean;
+
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => EvidenceDto)

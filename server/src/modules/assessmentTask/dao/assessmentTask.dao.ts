@@ -31,6 +31,7 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     auditDTO.__v = model.__v;
     auditDTO.projectId = model.projectId;
     auditDTO.evidences = model.evidences;
+    auditDTO.emailSent = model.emailSent;
     return auditDTO;
   }
   
@@ -58,6 +59,7 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     if (dto.ipAddress !== undefined) auditModel.ipAddress = dto.ipAddress;
     if (dto.projectId !== undefined) auditModel.projectId = dto.projectId;
     if (dto.evidences) auditModel.evidences = dto.evidences;
+    if (dto.emailSent !== undefined) auditModel.emailSent = dto.emailSent;
     return auditModel;
   }
 

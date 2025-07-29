@@ -9,6 +9,8 @@ import { AssessmentTaskDAO } from "./dao/assessmentTask.dao";
 import { AssessmentTaskService } from "./service/assessmentTask.service";
 import { RocAssetControlModule } from "../rocAssetControl/rocAssetControl.module";
 import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetControlQstn.module";
+import { UserModule } from "../user/user.module";
+import { OutboxModule } from "src/core/outbox/outbox.module";
 
 @Module({
   imports: [
@@ -16,7 +18,9 @@ import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetContro
     QuestionnaireModule,
     ProjectModule,
     RocAssetControlModule,
-    RocAssetControlQstnModule
+    RocAssetControlQstnModule,
+    UserModule,
+    OutboxModule
   ],
   controllers: [AssessmentTaskController],
   providers: [
