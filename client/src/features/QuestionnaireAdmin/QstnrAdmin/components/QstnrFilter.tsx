@@ -1,3 +1,4 @@
+import React from "react";
 import ListIcon from "@mui/icons-material/List";
 import AppsIcon from "@mui/icons-material/Apps";
 import {
@@ -6,10 +7,8 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Box,
+  TextField,
 } from "@mui/material";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
 import { useQstnrAdmin } from "../useQstnrAdmin";
 import dayjs from "dayjs";
@@ -41,11 +40,9 @@ const QstnrFilter = () => {
     async function fetchData() {
       try {
         const categories = ["QuestionnaireType", "Industry", "Size","ComplianceType", "QstnrStatus"];
-
         const responses = await Promise.all(
           categories.map((category) => getLookup(category, axiosInstance))
         );
-
         setQuestionnaireTypeOptions(responses[0]);
         setIndustryOptions(responses[1]);
         setIndustrySizeOptions(responses[2]);
@@ -55,9 +52,26 @@ const QstnrFilter = () => {
         console.error("Error fetching lookup data:", error);
       }
     }
-
     fetchData();
   }, [axiosInstance]);
+
+  // Format date for display in input (YYYY-MM-DD format)
+  const formatDateForInput = (dateString: string | null | undefined): string => {
+    if (!dateString) return "";
+    return dayjs(dateString).format("YYYY-MM-DD");
+  };
+
+  // Handle date change
+  const handleDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const dateValue = event.target.value;
+    if (dateValue) {
+      // Convert to ISO string for consistency with your existing logic
+      const isoDate = dayjs(dateValue).toISOString();
+      updateFilter("datePublished", isoDate);
+    } else {
+      updateFilter("datePublished", "");
+    }
+  };
 
   return (
     <Stack
@@ -91,37 +105,52 @@ const QstnrFilter = () => {
           options={complianceOptions}
           title="Compliance"
         />
-
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DatePicker
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <Box sx={{ 
+            fontSize: "14px", 
+            color: "#666", 
+            fontWeight: 500,
+            minWidth: "100px",
+            textAlign: "left"
+          }}>
+            Date Published
+          </Box>
+          <TextField
+            type="date"
+            value={formatDateForInput(filters.datePublished)}
+            onChange={handleDateChange}
+            variant="outlined"
             sx={{
-              width: "200px",
-              height: "40px",
+              width: "160px",
               bgcolor: "white",
               borderRadius: "24px",
-            }}
-            label="Date Published"
-            value={filters.datePublished ? dayjs(filters.datePublished) : null}
-            onChange={(newDate) =>
-              updateFilter(
-                "datePublished",
-                newDate ? newDate.toISOString() : ""
-              )
-            }
-            slotProps={{
-              textField: {
-                variant: "outlined",
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "24px",
+                height: "40px",
+                border: "1px solid #e0e0e0",
+                "&:hover": {
+                  borderColor: "#b0b0b0",
+                },
+                "&.Mui-focused": {
+                  borderColor: "#1976d2",
+                },
+              },
+              "& .MuiInputBase-input": {
+                padding: "8px 14px",
+                fontSize: "14px",
+              },
+              "& .MuiOutlinedInput-notchedOutline": {
+                display: "none",
               },
             }}
           />
-        </LocalizationProvider>
+        </Box>
         <SelectDropdown
           value={filters.status}
           onChange={(e) => updateFilter("status", e.target.value)}
           options={statusOptions}
           title="Status"
         />
-
         <Button
           variant="outlined"
           onClick={clearFilters}
@@ -135,7 +164,6 @@ const QstnrFilter = () => {
           Clear all
         </Button>
       </Box>
-
       <Box>
         <ToggleButtonGroup
           value={viewMode}

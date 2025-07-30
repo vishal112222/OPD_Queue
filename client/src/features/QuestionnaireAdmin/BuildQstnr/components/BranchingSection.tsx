@@ -156,7 +156,7 @@ const BranchingSection = ({
                 typeof v === "string"
                   ? { _id: Date.now().toString(), value: v }
                   : {
-                      _id: (v as { _id: string })._id || Date.now().toString(),
+                      _id: (v as { _id?: string })._id || Date.now().toString(),
                       value: (v as { value: string }).value,
                     }
               )
@@ -184,14 +184,14 @@ const BranchingSection = ({
     }
     // Create the primary condition
     const primaryCondition = {
-      questionId: selectedQuestion._id,
+      questionId: selectedQuestion._id || "",
       operator: selectedOperator,
       value: selectedValues,
     };
     // Create additional conditions if any
     const additionalConditionsList =
       additionalConditions?.map((cond) => ({
-        questionId: selectedQuestion._id,
+        questionId: selectedQuestion._id || "",
         operator: cond.operator,
         value: cond.values,
       })) || [];
@@ -241,7 +241,7 @@ const BranchingSection = ({
     // Call the original handlePublish from useBuildQstnr
     handlePublish();
     // Close the branching section
-    onClose();
+    onClose?.();
   };
 
   return (

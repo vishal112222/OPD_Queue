@@ -14,29 +14,22 @@ import {
   setErrorMessage,
   setNewQuestion,
   setDisableReq,
-} from "../../../redux/qstnrQuestion";
-import store, { AppDispatch, RootState } from "../../../redux/store";
-import {
   clearSelectedQuestion,
   questionTypeValue,
   setSelectedNextQuestion,
   setSelectedOperation,
   setSelectedOperator,
   setSelectedValueAndIdOfOption,
-} from "../../../redux/qstnrQuestion";
-
-import {
+  deleteQstnThunk,
+  duplicateQstnThunk,
   AdditionalCondition,
   BranchingCondition,
   BranchingLogic,
   FormBranchingLogic,
   Question,
 } from "../../../redux/qstnrQuestion";
+import store, { AppDispatch, RootState } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
-import {
-  deleteQstnThunk,
-  duplicateQstnThunk,
-} from "../../../redux/qstnrQuestion";
 
 const useBuildQstnr = () => {
   const axiosInstance = useAxios();
@@ -284,8 +277,10 @@ const validatePCIDSSMapping = () => {
   const requirement = store.getState().qstnrQuestion.selectedReq;
   const subRequirement = store.getState().qstnrQuestion.selectedSubReq;
   const subControl = store.getState().qstnrQuestion.selectedSubControl;
+  const evidenceReference = store.getState().qstnrQuestion.selectedEvidenceReference;
+  const questionType = store.getState().qstnrQuestion.type;
   
-  console.log("These are the values", requirement, subRequirement, subControl);
+  console.log("These are the values", requirement, subRequirement, subControl, evidenceReference, questionType);
   
   // Be more specific about what's missing
   if (!requirement) {
@@ -300,6 +295,12 @@ const validatePCIDSSMapping = () => {
   
   if (!subControl) {
     dispatch(setErrorMessage("Please select a sub-control"));
+    return false;
+  }
+
+  // For file upload questions, evidence reference is mandatory
+  if (questionType === "file_type" && !evidenceReference) {
+    dispatch(setErrorMessage("Please select an evidence reference for file upload questions"));
     return false;
   }
   
@@ -323,6 +324,7 @@ const validateAndAddQuestion = async () => {
       isDeleted: false,
       alwaysGoTo: null,
       setting: {},
+      ...(questionType === "file_type" && { evidenceReference: store.getState().qstnrQuestion.selectedEvidenceReference }),
     };
     
     dispatch(addQuestion(newQuestion));
@@ -351,7 +353,20 @@ const addQuestionInList = async () => {
   if (isAdded) {
     const newQuestion = store.getState().qstnrQuestion.questions.slice(-1)[0];
     console.log("New question added:", newQuestion);
+    
+    // Preserve the evidence reference when selecting the new question
+    const currentEvidenceReference = store.getState().qstnrQuestion.selectedEvidenceReference;
+    
     dispatch(selectQuestion(newQuestion._id ?? null));
+    
+    // If this was a file upload question and we have an evidence reference, update the question
+    if (questionType === "file_type" && currentEvidenceReference) {
+      dispatch(updateQuestion({
+        _id: newQuestion._id,
+        evidenceReference: currentEvidenceReference,
+      }));
+    }
+    
     console.log("Selected question at the moment", store.getState().qstnrQuestion.selectedQuestion);
   }
   dispatch(setNewQuestion(false));
@@ -447,7 +462,7 @@ const addQuestionInList = async () => {
     // Get conditions from event or create a single condition
     const conditions = event?.target.value.conditions || [
       {
-        questionId: selectedQuestion._id,
+        questionId: selectedQuestion._id as string,
         operator: selectedOperator,
         value: selectedValues.map((v) => ({
           _id: Date.now().toString(),
@@ -460,7 +475,7 @@ const addQuestionInList = async () => {
     const newRule: BranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "",
       conditions: conditions.map((condition) => ({
-        questionId: selectedQuestion._id,
+        questionId: condition.questionId || selectedQuestion._id as string,
         operator: condition.operator,
         value: Array.isArray(condition.value)
           ? condition.value.map((v) =>
@@ -544,7 +559,7 @@ const addQuestionInList = async () => {
     // Get conditions from event or create a single condition
     const conditions = event?.target.value.conditions || [
       {
-        questionId: selectedQuestion._id,
+        questionId: selectedQuestion._id as string,
         operator: selectedOperator,
         value: selectedValues.map((v) => ({ value: v.value })),
       },
@@ -554,7 +569,7 @@ const addQuestionInList = async () => {
     const updatedRule: BranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "", // Use AND when there are multiple conditions
       conditions: conditions.map((condition) => ({
-        questionId: selectedQuestion._id,
+        questionId: condition.questionId || selectedQuestion._id as string,
         operator: condition.operator,
         value: Array.isArray(condition.value)
           ? condition.value.map((v) =>
@@ -574,7 +589,7 @@ const addQuestionInList = async () => {
     const updatedFormRule: FormBranchingLogic = {
       operation: conditions.length > 1 ? "AND" : "", // Use AND when there are multiple conditions
       conditions: conditions.map((condition) => ({
-        ChoiceId: selectedQuestion._id,
+        ChoiceId: condition.questionId || selectedQuestion._id as string,
         operator: condition.operator,
         value: Array.isArray(condition.value)
           ? condition.value.map((v) => (typeof v === "string" ? v : v.value))

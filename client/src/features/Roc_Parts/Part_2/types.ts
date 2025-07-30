@@ -9,8 +9,8 @@ export interface TestingProcedure {
 export interface ReportingInstruction {
   id: string;
   description: string;
-  sectionReference?: string;
-  evidenceReference?: string[];
+  evidenceReference?: string;
+  evidenceReferences?: string[];
 }
 
 export interface AssessmentEvidenceRow {
@@ -48,8 +48,8 @@ export interface PCIDSSStructure {
 
 export interface assessorResponse{
   id: number;
-  comment: string;
-  evidenceNo: string;
+  evidenceCategory: 'document' | 'interview' | 'others';
+  refName: string;
   reportingInstructionId?: string;
 }
 // Answers-only control

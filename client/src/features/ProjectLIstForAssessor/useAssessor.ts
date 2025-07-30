@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -8,6 +8,8 @@ import {
   scopingQSTRNR,
   setSelectedQSTNR,
   setSelectedTask,
+  setComplianceTypeFilter,
+  resetProjectFilters,
 } from "../../redux/projectManagementSlice";
 import {
   selectAssessmentId,
@@ -23,6 +25,7 @@ import {
   storeUserResponse,
   submitAssessmentResponse,
 } from "../../api/project";
+
 import useAxios from "../../api/useAxios";
 import { uploadEvidence } from "../../api/digitalAvatar";
 import {
@@ -48,6 +51,7 @@ export interface Question {
   subControl: string;
   url: string;
   name: string;
+  evidenceReference?: 'document' | 'interview' | 'others';
 }
 
 export interface UploadedFile {
@@ -63,6 +67,8 @@ export interface Evidence {
   type: string;
   url: string;
   questionId: string;
+  evidenceCategory: 'document' | 'interview' | 'others';
+  refName: string;
 }
 
 export interface IdentifiedGap {
@@ -85,6 +91,32 @@ export interface GapWithQuestion {
   gap: IdentifiedGap;
 }
 
+// Assessor Gaps Interfaces
+export interface AssessorGapEvidence {
+  name: string;
+  type: string;
+  url: string;
+  questionId: string;
+  evidenceNo: string;
+}
+
+export interface AssessorIdentifiedGap {
+  gapDesc: string;
+  status: string;
+  oldEvidence: AssessorGapEvidence[];
+  evidences: AssessorGapEvidence[];
+}
+
+export interface AssessorGap {
+  assessmentId: string;
+  deviceType: string;
+  deviceRef: string;
+  projectId: string;
+  qstnrId: string;
+  identifiedGaps: AssessorIdentifiedGap[];
+  evidences: AssessorGapEvidence[];
+}
+
 export interface EvidenceResolutionProps {
   question: Question;
   gap: IdentifiedGap;
@@ -105,7 +137,7 @@ const useAssessor = () => {
   >({});
   const [dragStates, setDragStates] = useState<Record<string, boolean>>({});
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
-  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);  
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const userLogin = useSelector(
     (state: RootState) => state.login.user?.roles[0]
   );
@@ -131,7 +163,31 @@ const useAssessor = () => {
     JSON.parse(localStorage.getItem("selectedProject") || "null");
   const loginUser = useSelector((state: RootState) => state.login.user);
   const [auditTasks, setAuditTasks] = useState([]);
-  const [assessorGaps, setAssessorGaps] = useState([]);
+  const [assessorGaps, setAssessorGaps] = useState<AssessorGap[]>([]);
+  const [filteredAssessorGaps, setFilteredAssessorGaps] = useState<
+    AssessorGap[]
+  >([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [deviceTypeFilter, setDeviceTypeFilter] = useState("");
+  const [gapStatusFilter, setGapStatusFilter] = useState("");
+
+  const handleComplianceChange = (
+    event: React.ChangeEvent<{ value: unknown }>
+  ) => {
+    const newComplianceType = event.target.value as string;
+    setComplianceType(newComplianceType);
+    // Dispatch compliance type filter to Redux
+    dispatch(setComplianceTypeFilter(newComplianceType));
+    // Trigger audit task with new compliance type
+    auditTask("", newComplianceType);
+  };
+
+  const handleClearFilters = () => {
+    setComplianceType("");
+    dispatch(resetProjectFilters());
+    // Trigger audit task with cleared filters
+    auditTask("", "");
+  };
 
   // Evidence Resolution
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -143,13 +199,12 @@ const useAssessor = () => {
   const [isUploading, setIsUploading] = useState(false);
   //end Evidence Resolution
 
-  const handleComplianceChange = (
-    event: React.ChangeEvent<{ value: unknown }>
-  ) => {
-    setComplianceType(event.target.value as string);
-  };
   const handleQstnrChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-    setComplianceType(event.target.value as string);
+    const newComplianceType = event.target.value as string;
+    console.log("Selected compliance type:", newComplianceType);
+    setComplianceType(newComplianceType);
+    // Trigger audit task with new compliance type
+    auditTask("", newComplianceType);
   };
 
   const handleViewQSTNR = (qstnr: device) => {
@@ -173,13 +228,77 @@ const useAssessor = () => {
       console.error("Error updating password:", error);
     }
   };
-  const auditTask = async () => {
-    const response = await fetchAudittask(
-      axiosInstance,
-      project?.id as string,
-      loginUser?.email as string
-    );
-    setAuditTasks(response);
+  const auditTask = async (
+    searchTerm?: string,
+    complianceTypeFilter?: string
+  ) => {
+    try {
+      const response = await fetchAudittask(
+        axiosInstance,
+        project?.id as string,
+        loginUser?.email as string
+      );
+
+      console.log("API Response:", response);
+      console.log("Response length:", response?.length);
+
+      let filteredResponse = response;
+
+      // Filter by search term if provided
+      if (searchTerm && searchTerm.trim()) {
+        filteredResponse = filteredResponse.filter((task: device) => {
+          const deviceName = task.deviceRefName?.toLowerCase() || "";
+          const taskId = task.id?.toLowerCase() || "";
+          const taskOid =
+            typeof task._id === "object" && task._id !== null
+              ? (task._id as { $oid?: string }).$oid?.toLowerCase() || ""
+              : task._id?.toLowerCase() || "";
+
+          return (
+            deviceName.includes(searchTerm.toLowerCase()) ||
+            taskId.includes(searchTerm.toLowerCase()) ||
+            taskOid.includes(searchTerm.toLowerCase())
+          );
+        });
+      }
+
+      // Filter by compliance type if provided
+      if (complianceTypeFilter && complianceTypeFilter.trim()) {
+        console.log("Filtering by compliance type:", complianceTypeFilter);
+        filteredResponse = filteredResponse.filter((task: device) => {
+          // Check if the task has compliance type information in the questionnaire
+          const taskComplianceType = task.questionnaire?.complianceType;
+          console.log(
+            "Task compliance type:",
+            taskComplianceType,
+            "for task:",
+            task.deviceRefName
+          );
+
+          // If complianceType is missing from questionnaire, log it for debugging
+          if (!taskComplianceType) {
+            console.log(
+              "No compliance type found for task:",
+              task.deviceRefName
+            );
+            return false; // Skip this task if no compliance type is available
+          }
+
+          const matches =
+            taskComplianceType?.toLowerCase() ===
+            complianceTypeFilter.toLowerCase();
+          console.log("Matches:", matches);
+          return matches;
+        });
+        console.log("Filtered results count:", filteredResponse.length);
+      }
+
+      console.log("Final filtered response:", filteredResponse);
+      setAuditTasks(filteredResponse);
+    } catch (error) {
+      console.error("Error fetching audit tasks:", error);
+      setAuditTasks([]);
+    }
   };
   const AssessorGaps = async () => {
     const response = await fetchAssessorGaps(
@@ -188,7 +307,76 @@ const useAssessor = () => {
       loginUser?.email as string
     );
     setAssessorGaps(response);
+    setFilteredAssessorGaps(response);
   };
+
+  // Filter assessor gaps based on search term and filters
+  const filterAssessorGaps = () => {
+    let filtered = assessorGaps as AssessorGap[];
+
+    // Filter by search term
+    if (searchTerm.trim()) {
+      filtered = filtered.filter((gap: AssessorGap) => {
+        const deviceType = gap.deviceType?.toLowerCase() || "";
+        const deviceRef = gap.deviceRef?.toLowerCase() || "";
+        const assessmentId = gap.assessmentId?.toLowerCase() || "";
+
+        return (
+          deviceType.includes(searchTerm.toLowerCase()) ||
+          deviceRef.includes(searchTerm.toLowerCase()) ||
+          assessmentId.includes(searchTerm.toLowerCase())
+        );
+      });
+    }
+
+    // Filter by device type
+    if (deviceTypeFilter) {
+      filtered = filtered.filter(
+        (gap: AssessorGap) =>
+          gap.deviceType?.toLowerCase() === deviceTypeFilter.toLowerCase()
+      );
+    }
+
+    // Filter by gap status
+    if (gapStatusFilter) {
+      filtered = filtered.filter((gap: AssessorGap) => {
+        return gap.identifiedGaps?.some(
+          (identifiedGap: AssessorIdentifiedGap) =>
+            identifiedGap.status?.toLowerCase() ===
+            gapStatusFilter.toLowerCase()
+        );
+      });
+    }
+
+    setFilteredAssessorGaps(filtered);
+  };
+
+  // Handle search term change
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+  };
+
+  // Handle device type filter change
+  const handleDeviceTypeChange = (value: string) => {
+    setDeviceTypeFilter(value);
+  };
+
+  // Handle gap status filter change
+  const handleGapStatusChange = (value: string) => {
+    setGapStatusFilter(value);
+  };
+
+  // Clear all filters
+  const clearFilters = () => {
+    setSearchTerm("");
+    setDeviceTypeFilter("");
+    setGapStatusFilter("");
+  };
+
+  // Apply filters whenever search term or filters change
+  useEffect(() => {
+    filterAssessorGaps();
+  }, [searchTerm, deviceTypeFilter, gapStatusFilter, assessorGaps]);
 
   const onFileUploadGaps = async (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -224,11 +412,16 @@ const useAssessor = () => {
             );
           }
 
+          // Find the question to get its evidenceReference
+          const currentQuestion = questions.find(q => q._id === currentQuestionId);
+          const evidenceCategory = currentQuestion?.evidenceReference || 'document';
+
           const newEvidence = {
             name: file.name,
             type: file.type,
             url: uploadedUrl,
             questionId: currentQuestionId,
+            evidenceCategory,
           };
           await uploadEvidence(
             axiosInstance,
@@ -502,11 +695,17 @@ const useAssessor = () => {
         );
       }
 
+      // Get evidence category from the first matched question's evidence reference
+      const firstQuestion = reviseQstnObject?.matchedQuestions?.[0];
+      const evidenceCategory = firstQuestion?.evidenceReference || 'document';
+
       const data: EvidenceType = {
         name: selectedFile.name,
         type: selectedFile.type,
         url: uploadedUrl,
         questionId: "new",
+        evidenceCategory,
+        refName: "",
       };
 
       const res = await uploadNewEvidence(
@@ -569,6 +768,7 @@ const useAssessor = () => {
     activeTab,
     setActiveTab,
     handleComplianceChange,
+    handleClearFilters,
     currentTab,
     setCurrentTab,
     handleQstnrChange,
@@ -623,6 +823,14 @@ const useAssessor = () => {
     getGapWithMatchingQuestion,
     handleSubmitResolution,
     handlePreviewEvidence,
+    searchTerm,
+    handleSearchChange,
+    deviceTypeFilter,
+    handleDeviceTypeChange,
+    gapStatusFilter,
+    handleGapStatusChange,
+    clearFilters,
+    filteredAssessorGaps,
     handleSave,
     resolution,
     setResolution,
@@ -634,5 +842,4 @@ const useAssessor = () => {
     handleBoxClick,
   };
 };
-
 export default useAssessor;

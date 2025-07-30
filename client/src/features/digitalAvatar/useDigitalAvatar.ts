@@ -312,12 +312,16 @@ const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
                 );
               }
         
+                const evidenceCategory = currentQuestion.evidenceReference;
+
                 const newEvidence = {
                 name: file.name,
                 type: file.type,
                 url: uploadedUrl,
                 questionId: currentQuestion._id,
                 qstnrId : currentQuestion.questionnaireId,
+                evidenceCategory,
+                refName: ""
               };
              dispatch(setResponses([newEvidence.url]));
              await uploadEvidence(axiosInstance, selectedTask?._id || "", newEvidence);

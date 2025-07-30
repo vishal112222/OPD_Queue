@@ -121,12 +121,17 @@ export class AssessmentTaskService extends BaseService {
         projectId: 1,
         department: 1,
         deviceRefName: 1,
+        deviceType: 1,
         primaryAEStakeholderId: 1,
         evidences: 1,
         createDtTime: 1,
         hasAllUserResponses: 1,
         'questionnaire.questions': 1,
         "questionnaire.currentQuestionTracker": 1,
+        "questionnaire.complianceType": 1,
+        "questionnaire.title": 1,
+        "questionnaire.description": 1,
+        "questionnaire.id": 1,
         
       },
     },
@@ -182,12 +187,13 @@ async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
     throw new NotFoundException(`Assessment Task with id ${id} not found`);
   }
 
-  const evidenceWithNo = {
+  const evidenceWithCategory = {
     ...evidenceDTO,
-    evidenceNo: evidenceDTO.evidenceNo || `EV-${uuidv4().slice(0, 8)}`
+    evidenceCategory: evidenceDTO.evidenceCategory || 'document',
+    refName: evidenceDTO.refName || ""
   };
 
-  const updatedEvidences = [...(existing.evidences || []), evidenceWithNo];
+  const updatedEvidences = [...(existing.evidences || []), evidenceWithCategory];
 
   const updated = await this.AssessmentTaskDAO.update(id, {
     evidences: updatedEvidences,
@@ -228,6 +234,7 @@ async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
           AIResponseSummary: "",
           evidences,
           identifiedGaps: [],
+          evidenceReference: q.evidenceReference,
         });
       }
 
@@ -243,6 +250,7 @@ async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
         qstnDesc: q.text,
         response: q.userResponse || "NA",
         evidences: matchingEvidences.length > 0 ? matchingEvidences : [],
+                  evidenceReference: q.evidenceReference,
       });
     }
   
@@ -429,8 +437,13 @@ async sendEmailsToStakeholders(
       aeStakeHolder = result.data;
     }
 
-    // Only add to project if this is a completely new user (not just new to project)
-    if (isNewUser) {
+    // Check if user is already assigned to the project
+    const isUserAlreadyAssigned = projectDetails.assignedTo?.some(
+      (assignedUser: any) => assignedUser.id === aeStakeHolder.id && assignedUser.role === UserRole.AEStakeholder
+    );
+
+    // Add to project if user is not already assigned (regardless of whether they are new to system or not)
+    if (!isUserAlreadyAssigned) {
       const aeStakeHolderAssignment = {
         id: aeStakeHolder.id,
         name: aeStakeHolder.name,
@@ -473,7 +486,7 @@ async sendEmailsToStakeholders(
   // Only update project if there are new users to add
   if (usersToAddToProject.size > 0) {
     await this.projectService.updateProject(projectId, {
-      ...projectDetails,
+      __v: projectDetails.__v,
       assignedTo: Array.isArray(projectDetails.assignedTo)
         ? projectDetails.assignedTo.filter(
             (entity, index, self) =>
@@ -487,7 +500,7 @@ async sendEmailsToStakeholders(
   }
 
   return {
-    message: `Emails have been sent to ${processedUsers.size} stakeholders regarding ${tasksToProcess.length} tasks.${usersToAddToProject.size > 0 ? ` ${usersToAddToProject.size} new users added to project.` : ''}`,
+    message: `Emails have been sent to ${processedUsers.size} stakeholders regarding ${tasksToProcess.length} tasks.${usersToAddToProject.size > 0 ? ` ${usersToAddToProject.size} users added to project assignment.` : ''}`,
     processedUsers: processedUsers.size,
     processedTasks: tasksToProcess.length,
     newUsersAdded: usersToAddToProject.size

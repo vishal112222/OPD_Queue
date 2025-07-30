@@ -90,12 +90,21 @@ export class QuestionnaireService extends BaseService {
       '_id',
       'id',
       'title',
+      'description',
+      'complianceType',
+      'industrySize',
+      'industryType',
+      'deviceType',
+      'status',
+      'isDeleted',
+      'isPublished',
       'tenantId',
       "phase",
       'createdBy',
       'updatedBy',
       'createDtTime',
       'updateDtTime',
+      'currentQuestionTracker',
       'questions',
       '__v'
     ]
@@ -164,6 +173,7 @@ if (Array.isArray(incoming.branchingLogic)) {
           ...incoming,
           _id: updatedQuestions[index]._id,
           formBranchingLogic,
+          evidenceReference: incoming.evidenceReference ?? updatedQuestions[index].evidenceReference,
         };
       } else {
         updatedQuestions.push({
@@ -188,6 +198,7 @@ if (Array.isArray(incoming.branchingLogic)) {
           setting: incoming.setting ?? "",
           branchingLogic: incoming.branchingLogic ?? null,
           formBranchingLogic,
+          evidenceReference: incoming.evidenceReference ?? undefined,
         });
       }
     }

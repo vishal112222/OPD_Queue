@@ -297,7 +297,8 @@ interface EvidenceDto {
   url: string;
   questionId: string;
   qstnrId?: string;
-  evidenceNo?: string;
+  evidenceCategory?: 'document' | 'interview' | 'others';
+  refName?: string;
 }
  
 export const saveIdentifiedGaps = async (

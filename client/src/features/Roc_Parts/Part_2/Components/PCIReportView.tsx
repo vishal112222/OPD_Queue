@@ -273,10 +273,10 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                             >
                                               <div>
                                                 <p>{instr.description}</p>
-                                                {instr.sectionReference && (
+                                                {instr.evidenceReference && (
                                                   <p>
                                                     Ref:{" "}
-                                                    {instr.sectionReference}
+                                                    {instr.evidenceReference}
                                                   </p>
                                                 )}
                                               </div>
@@ -284,11 +284,10 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
 
                                             <td className={styles.responseCell}>
                                               <div>
-                                                <strong>Evidence No:</strong>
                                                 <input
                                                   type="text"
                                                   value={
-                                                    correspondingResponse?.evidenceNo ||
+                                                    correspondingResponse?.refName ||
                                                     ""
                                                   }
                                                   onChange={(e) =>
@@ -297,11 +296,11 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                                       control.id,
                                                       proc.id,
                                                       instrIndex,
-                                                      "evidenceNo",
+                                                      "refName",
                                                       e.target.value
                                                     )
                                                   }
-                                                  placeholder="Enter evidence number..."
+                                                  placeholder="Enter evidence reference..."
                                                   className={styles.textarea}
                                                   disabled={!isEditable}
                                                 />

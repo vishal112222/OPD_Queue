@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import {
   fetchProjectById,
   selectPaginationState,
+  selectFilteredProjects,
 } from "../../../redux/projectManagementSlice";
 import useAssessor from "../useAssessor";
 
@@ -14,9 +15,8 @@ const AssessorCard = () => {
   const { dispatch, handleViewProject, axiosInstance, loginUser } =
     useAssessor();
   const { currentPage } = useSelector(selectPaginationState);
-  const projects = useSelector(
-    (state: RootState) => state.projectManagement.projects
-  );
+  const projects = useSelector(selectFilteredProjects);
+  const { search, complianceType } = useSelector((state: RootState) => state.projectManagement);
 
   useEffect(() => {
     dispatch(
@@ -26,9 +26,10 @@ const AssessorCard = () => {
         role: loginUser?.roles as string[],
         page: currentPage as number,
         limit: 5,
+        search,
       })
     );
-  }, [dispatch, axiosInstance, loginUser?.id, loginUser?.roles]);
+  }, [dispatch, axiosInstance, loginUser?.id, loginUser?.roles, currentPage, search, complianceType]);
 
   return (
     <>
@@ -53,7 +54,7 @@ const AssessorCard = () => {
                     </div>
                     <div>
                       <Chip
-                        label={project.status}
+                        label={project.currentAuditStage}
                         className={style.statusChip}
                         size="small"
                       />

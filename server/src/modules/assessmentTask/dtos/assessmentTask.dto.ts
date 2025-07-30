@@ -22,11 +22,15 @@ export class EvidenceDto {
 
   @IsString()
   @IsOptional()
-  evidenceNo: string;
+  evidenceCategory?: 'document' | 'interview' | 'others';
 
   @IsString()
   @IsOptional()
   qstnrId: string;  
+
+  @IsString()
+  @IsOptional()
+  refName?: string; 
 
 }
 

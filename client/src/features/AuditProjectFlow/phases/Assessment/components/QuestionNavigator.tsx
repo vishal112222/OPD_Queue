@@ -1,27 +1,39 @@
-import { useState } from "react";
-import {
-  Box,
-  Typography,
-  IconButton,
-} from "@mui/material";
-import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import { AssessmentQuestion } from "../useExpandPanel";
+import { useState, useEffect } from "react";
+import { Box, Typography, IconButton } from "@mui/material";
+import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+import { useDispatch } from "react-redux";
+import { setCurrentQuestionIndex } from "../../../../../redux/assessmentSlice";
+import { AssessmentQuestion } from "../../../../../features/AuditProjectFlow/phases/Assessment/useExpandPanel";
 
 type QuestionNavigatorProps = {
-    assessmentQuestions: AssessmentQuestion[];
-  };
+  assessmentQuestions: AssessmentQuestion[];
+};
+
 const QuestionNavigator = ({ assessmentQuestions }: QuestionNavigatorProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const dispatch = useDispatch();
 
   const handlePrev = () => {
-    if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
+    if (currentIndex > 0) {
+      const newIndex = currentIndex - 1;
+      setCurrentIndex(newIndex);
+      dispatch(setCurrentQuestionIndex(newIndex));
+    }
   };
 
   const handleNext = () => {
-    if (currentIndex < assessmentQuestions.length - 1)
-      setCurrentIndex(currentIndex + 1);
+    if (currentIndex < assessmentQuestions.length - 1) {
+      const newIndex = currentIndex + 1;
+      setCurrentIndex(newIndex);
+      dispatch(setCurrentQuestionIndex(newIndex));
+    }
   };
+
+  // Update Redux store when component mounts or currentIndex changes
+  useEffect(() => {
+    dispatch(setCurrentQuestionIndex(currentIndex));
+  }, [currentIndex, dispatch]);
 
   const currentQuestion = assessmentQuestions[currentIndex];
 

@@ -10,6 +10,12 @@ export enum QuestionType {
   FILE_TYPE = 'file_type',
 }
 
+export enum EvidenceReference {
+  DOCUMENT = 'document',
+  INTERVIEW = 'interview',
+  OTHERS = 'others',
+}
+
 @Schema({ _id: false })
 export class Question {
     @Prop({ type: Types.ObjectId, auto: true })
@@ -52,7 +58,10 @@ export class Question {
   subRequirements?: any;
 
   @Prop({ type: Object, required: false })
-  subControl?: any; 
+  subControl?: any;
+
+  @Prop({ type: String, enum: EvidenceReference, required: false })
+  evidenceReference?: EvidenceReference;
 }
 
 export type QuestionDocument = Question & Document;
