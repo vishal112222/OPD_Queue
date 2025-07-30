@@ -25,7 +25,6 @@ const {handleUpload} = useEvidenceUpload();
     selectedReviseQstnId
   );
 
-  console.log("Filtered Data:", filteredData);
   if (!filteredData?.gap || !filteredData?.question) {
     return (
       <Typography>No data available for the selected question.</Typography>

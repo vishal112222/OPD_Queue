@@ -22,15 +22,19 @@ export const UploadedEvidence = async ( axiosInstance: AxiosInstance, assessment
     }
 };
 
-export const fetchAssessorRevises = async ( axiosInstance: AxiosInstance, projectId: string,assessorId: string) => {
+export const fetchAssessorRevises = async ( axiosInstance: AxiosInstance, projectId: string, assessorId: string, assessmentId?: string) => {
     try {
-        const response = await axiosInstance.get(`/api/RocAssetControl/asssessorrevise/${projectId}/${assessorId}`, { withCredentials: true });
+        const url = assessmentId
+            ? `/api/RocAssetControl/asssessorrevise/${projectId}/${assessorId}/${assessmentId}`
+            : `/api/RocAssetControl/asssessorrevise/${projectId}/${assessorId}`;
+        const response = await axiosInstance.get(url, { withCredentials: true });
         return response.data;
     } catch (error) {
-        console.error("Error deleting evidence:", error);
+        console.error("Error fetching assessor revises:", error);
         throw error;
     }
 };
+ 
 
 export const submitResolutionComment = async ( axiosInstance: AxiosInstance, projectId: string, controlNo: string,selectedReviseQstnId: string, resolution: string) => {
     try {

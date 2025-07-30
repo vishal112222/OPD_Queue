@@ -244,7 +244,17 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.getAsssessorRevise(projectId,AEInternalAssessor);
   }
 
-
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Get('asssessorrevise/:projectId/:AEInternalAssessor/:assessmentId')
+  async getasssessorreviseByAssessment(
+  @Param("projectId") projectId: string,
+  @Param("AEInternalAssessor") AEInternalAssessor: string,
+  @Param("assessmentId") assessmentId: string,
+ 
+) {
+    return await this.rocAssetControlService.getAsssessorReviseByAssessment(projectId, AEInternalAssessor, assessmentId);
+  }
+  
   @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Post('submitresolutionComment/:projectId/:controlNo/:selectedReviseQstnId')
 async submitresolutionComment(

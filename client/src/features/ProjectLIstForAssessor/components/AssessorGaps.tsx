@@ -29,7 +29,6 @@ const AssessorGaps = () => {
   useEffect(() => {
     AssessorGaps();
   }, []);
-
   return (
     <>
       <div className={style.container}>
@@ -107,7 +106,7 @@ const AssessorGaps = () => {
                       onClick={() => {
                         dispatch(
                           setSelectedAssesmentId(
-                            qstnr.assessmentId ?? qstnr.assessmentId ?? ""
+                            qstnr.assessmentId ?? ""
                           )
                         );
                         navigate("/landing/AsssessorRevise");

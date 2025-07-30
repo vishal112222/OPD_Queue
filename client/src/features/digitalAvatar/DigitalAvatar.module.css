@@ -15,6 +15,10 @@
   padding: 20px 40px 0px 40px;
 }
 
+
+
+
+
 .apiResponsebottomSection {
   display: flex;
   justify-content: center;
@@ -550,3 +554,34 @@
   
 }
 
+
+
+
+/* ToggleButton.module.css */
+.ManualAvatarcontainer {
+  display: inline-flex;
+  background-color: #f0f0f0;
+  border-radius: 25px;
+  padding: 2px;
+}
+
+.ManualAvatarbutton {
+  padding: 8px 20px;
+  border: none;
+  background: transparent;
+  border-radius: 23px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.2s ease;
+}
+
+.ManualAvatarbutton.ManualAvataractive {
+  background-color: #555;
+  color: white;
+}
+
+.ManualAvatarbutton:hover:not(.active) {
+  background-color: rgba(0, 0, 0, 0.05);
+}
