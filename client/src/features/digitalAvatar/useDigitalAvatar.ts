@@ -39,6 +39,7 @@ const useDigitalAvatar = () => {
   );
   const questionsCompleted = useSelector((state: RootState) => state.digitalAvatar.questionsCompleted); // Access the questionsCompleted
 
+  const [selectedAvatar, setSelectedAvatar] = useState<"avatar" | "manual">("avatar");
   // Effect to handle pending next question after responses are updated
   useEffect(() => {
     if (pendingNextQuestion && currentIntent === "Good Response" ) {
@@ -258,6 +259,7 @@ if (currentQuestion.type === 'multiple_choice') {
 
   // Handle play/pause button click
  const handlePlayPauseClick = () => {
+
   const newPlayingState = !isPlayingIcon;
   setIsPlayingIcon(newPlayingState);
   
@@ -371,7 +373,9 @@ const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     onFileUpload,
     isSubmitted,
     setIsSubmitted,
-    navigate
+    navigate,
+    selectedAvatar,
+    setSelectedAvatar
   };
 };
 

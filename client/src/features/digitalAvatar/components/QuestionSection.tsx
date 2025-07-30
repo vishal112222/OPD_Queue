@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import styles from "../DigitalAvatar.module.css";
@@ -12,15 +12,21 @@ import { setQuestion } from "../../../redux/DigitalAvatarSlice";
 import { RootState, useAppSelector } from "../../../redux/store";
 import { Typography } from "@mui/material";
 import useAssessor from "../../ProjectLIstForAssessor/useAssessor";
-
 const QuestionSection = () => {
-  const { currentQuestion, fetchNextQuestion, dispatch, speakQuestion } =
-    useDigitalAvatar();
+  const {
+    currentQuestion,
+    fetchNextQuestion,
+    dispatch,
+    speakQuestion,
+    selectedAvatar,
+    setSelectedAvatar,
+
+    handlePlayPauseClick,
+  } = useDigitalAvatar();
   const { project } = useAssessor();
   const selectedQSTNR = useAppSelector(
     (state: RootState) => state.projectManagement.selectedQstnr
   );
-  const [selected, setSelected] = useState<"avatar" | "manual">("avatar");
 
   useEffect(() => {
     const fetchQuestion = async () => {
@@ -51,53 +57,70 @@ const QuestionSection = () => {
   }, []);
 
   return (
-    <div>
-      <Typography
-        variant="h3"
-        className={styles.questionText}
-        sx={{ mt: 2, mb: 2 }}
-      >
-        {project?.projectName}
-      </Typography>
+    <div
+    className={styles.questionSectionAvatar}
+    
+    >
+      {/* TOP SECTION */}
+      <div style={{ alignSelf: "flex-start" }}>
+        <Typography
+          variant="h3"
+          className={styles.questionText}
+          sx={{ mt: 2, mb: 2 }}
+        >
+          {project?.projectName}
+        </Typography>
 
-      <div className={styles.ManualAvatarcontainer}>
-        <button
-          className={`${styles.ManualAvatarbutton} ${
-            selected === "avatar" ? styles.ManualAvataractive : ""
-          }`}
-          onClick={() => setSelected("avatar")}
-        >
-          Avatar
-        </button>
-        <button
-          className={`${styles.ManualAvatarbutton} ${
-            selected === "manual" ? styles.ManualAvataractive : ""
-          }`}
-          onClick={() => setSelected("manual")}
-        >
-          Manual
-        </button>
+        <div className={styles.ManualAvatarcontainer}>
+          <button
+            className={`${styles.ManualAvatarbutton} ${
+              selectedAvatar === "avatar" ? styles.ManualAvataractive : ""
+            }`}
+            onClick={() => {
+              setSelectedAvatar("avatar");
+              handlePlayPauseClick();
+            }}
+          >
+            Avatar
+          </button>
+
+          <button
+            className={`${styles.ManualAvatarbutton} ${
+              selectedAvatar === "manual" ? styles.ManualAvataractive : ""
+            }`}
+            onClick={() => {
+              setSelectedAvatar("manual");
+              handlePlayPauseClick();
+            }}
+          >
+            Manual
+          </button>
+        </div>
       </div>
-      {currentQuestion?.type === "single_choice" && <SingleType />}
-      {currentQuestion?.type === "multiple_choice" && <MultipleType />}
-      {(currentQuestion?.type === "short_text" ||
-        currentQuestion?.type === "long_text") && <LongAndShortType />}
-      {currentQuestion?.type === "file_type" && <FileType />}
 
-      <div className={styles.navigationButtons}>
-        <PrimaryButton
-          className={styles.prevButton}
-          startIcon={<ArrowBackIosNewIcon className={styles.buttonIcon} />}
-        >
-          Previous
-        </PrimaryButton>
-        <PrimaryButton
-          className={styles.nextButton}
-          endIcon={<ArrowForwardIosIcon className={styles.buttonIcon} />}
-          onClick={fetchNextQuestion}
-        >
-          Next
-        </PrimaryButton>
+      {/* CENTERED CONTENT SECTION */}
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        {currentQuestion?.type === "single_choice" && <SingleType />}
+        {currentQuestion?.type === "multiple_choice" && <MultipleType />}
+        {(currentQuestion?.type === "short_text" ||
+          currentQuestion?.type === "long_text") && <LongAndShortType />}
+        {currentQuestion?.type === "file_type" && <FileType />}
+
+        <div className={styles.navigationButtons}>
+          <PrimaryButton
+            className={styles.prevButton}
+            startIcon={<ArrowBackIosNewIcon className={styles.buttonIcon} />}
+          >
+            Previous
+          </PrimaryButton>
+          <PrimaryButton
+            className={styles.nextButton}
+            endIcon={<ArrowForwardIosIcon className={styles.buttonIcon} />}
+            onClick={fetchNextQuestion}
+          >
+            Next
+          </PrimaryButton>
+        </div>
       </div>
     </div>
   );
