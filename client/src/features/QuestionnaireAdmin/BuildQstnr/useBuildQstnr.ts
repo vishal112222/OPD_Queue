@@ -277,10 +277,10 @@ const validatePCIDSSMapping = () => {
   const requirement = store.getState().qstnrQuestion.selectedReq;
   const subRequirement = store.getState().qstnrQuestion.selectedSubReq;
   const subControl = store.getState().qstnrQuestion.selectedSubControl;
-  const sectionReference = store.getState().qstnrQuestion.selectedSectionReference;
+  const evidenceReference = store.getState().qstnrQuestion.selectedEvidenceReference;
   const questionType = store.getState().qstnrQuestion.type;
   
-  console.log("These are the values", requirement, subRequirement, subControl, sectionReference, questionType);
+  console.log("These are the values", requirement, subRequirement, subControl, evidenceReference, questionType);
   
   // Be more specific about what's missing
   if (!requirement) {
@@ -298,9 +298,9 @@ const validatePCIDSSMapping = () => {
     return false;
   }
 
-  // For file upload questions, section reference is mandatory
-  if (questionType === "file_type" && !sectionReference) {
-    dispatch(setErrorMessage("Please select a section reference for file upload questions"));
+  // For file upload questions, evidence reference is mandatory
+  if (questionType === "file_type" && !evidenceReference) {
+    dispatch(setErrorMessage("Please select an evidence reference for file upload questions"));
     return false;
   }
   
@@ -324,7 +324,7 @@ const validateAndAddQuestion = async () => {
       isDeleted: false,
       alwaysGoTo: null,
       setting: {},
-      ...(questionType === "file_type" && { sectionReference: store.getState().qstnrQuestion.selectedSectionReference }),
+      ...(questionType === "file_type" && { evidenceReference: store.getState().qstnrQuestion.selectedEvidenceReference }),
     };
     
     dispatch(addQuestion(newQuestion));
@@ -354,16 +354,16 @@ const addQuestionInList = async () => {
     const newQuestion = store.getState().qstnrQuestion.questions.slice(-1)[0];
     console.log("New question added:", newQuestion);
     
-    // Preserve the section reference when selecting the new question
-    const currentSectionReference = store.getState().qstnrQuestion.selectedSectionReference;
+    // Preserve the evidence reference when selecting the new question
+    const currentEvidenceReference = store.getState().qstnrQuestion.selectedEvidenceReference;
     
     dispatch(selectQuestion(newQuestion._id ?? null));
     
-    // If this was a file upload question and we have a section reference, update the question
-    if (questionType === "file_type" && currentSectionReference) {
+    // If this was a file upload question and we have an evidence reference, update the question
+    if (questionType === "file_type" && currentEvidenceReference) {
       dispatch(updateQuestion({
         _id: newQuestion._id,
-        sectionReference: currentSectionReference,
+        evidenceReference: currentEvidenceReference,
       }));
     }
     

@@ -10,7 +10,7 @@ import { ControlStructure } from "../../../Roc_Parts/Part_2/types";
 //                     id: "",
 //                     description: "",
 //                     reportingInstructions: [
-//                       { id: "", description: "", sectionReference: "" },
+//                       { id: "", description: "", evidenceReference: "" },
 //                     ],
 //                   },
 //                 ],
@@ -121,13 +121,13 @@ const reqConfig: Requirements = {
                         id: "1.1.1",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
-                        sectionReference: "documentation",
+                        evidenceReference: "document",
                       },
                       {
                         id: "1.1.1",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
-                        sectionReference: "interview",
+                        evidenceReference: "interview",
                       },
                     ],
                   },
@@ -149,7 +149,7 @@ const reqConfig: Requirements = {
                         id: "1.1.2a",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
-                        sectionReference: "documentation",
+                        evidenceReference: "document",
                       },
                     ],
                   },
@@ -162,7 +162,7 @@ const reqConfig: Requirements = {
                         id: "1.1.2b",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
-                        sectionReference: "interview",
+                        evidenceReference: "interview",
                       },
                     ],
                   },
@@ -191,7 +191,7 @@ const reqConfig: Requirements = {
                         id: "1.2.1a",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all configuration standards examined for this testing procedure.",
-                        sectionReference: "others",
+                        evidenceReference: "others",
                       },
                     ],
                   },
@@ -204,7 +204,7 @@ const reqConfig: Requirements = {
                         id: "1.2.1b",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all configuration settings examined for this testing procedure.",
-                        sectionReference: "others",
+                        evidenceReference: "others",
                       },
                     ],
                   },
@@ -226,7 +226,7 @@ const reqConfig: Requirements = {
                         id: "1.2.2.a",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all documented procedures examined for this testing procedure.",
-                        sectionReference: "documentation",
+                        evidenceReference: "document",
                       },
                     ],
                   },
@@ -239,19 +239,19 @@ const reqConfig: Requirements = {
                         id: "1.2.2.b.i",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all network configuration settings examined for this testing procedure.",
-                        sectionReference: "others",
+                        evidenceReference: "others",
                       },
                       {
                         id: "1.2.2.b.ii",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
-                        sectionReference: "interview",
+                        evidenceReference: "interview",
                       },
                       {
                         id: "1.2.2.b.iii",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all change control records examined for this testing procedure.",
-                        sectionReference: "others",
+                        evidenceReference: "others",
                       },
                     ],
                   },
@@ -467,12 +467,12 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.1.1",
                   "description": "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
-                  "sectionReference": "documentation"
+                  "evidenceReference": "document"
                 },
                 {
                   "id": "5.1.1",
                   "description": "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
-                  "sectionReference": "interview"
+                  "evidenceReference": "interview"
                 }
               ]
             }
@@ -491,7 +491,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.1.2a",
                   "description": "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
-                  "sectionReference": "documentation"
+                  "evidenceReference": "document"
                 }
               ]
             },
@@ -502,7 +502,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.1.2b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
-                  "sectionReference": "interview"
+                  "evidenceReference": "interview"
                 }
               ]
             }
@@ -528,7 +528,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.2.1a",
                   "description": "Identify the evidence reference number(s) from Section 6 for all system components examined.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             },
@@ -539,7 +539,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.2.1b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all periodic evaluations examined.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             }
@@ -558,12 +558,12 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.2.2",
                   "description": "Identify the evidence reference number(s) from Section 6 for all vendor documentation examined.",
-                  "sectionReference": "documentation"
+                  "evidenceReference": "document"
                 },
                 {
                   "id": "5.2.2",
                   "description": "Identify the evidence reference number(s) from Section 6 for all configurations examined.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             }
@@ -582,7 +582,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.2.3a",
                   "description": "Identify the evidence reference number(s) from Section 6 for all documented policies and procedures.",
-                  "sectionReference": "documentation"
+                  "evidenceReference": "document"
                 }
               ]
             },
@@ -593,7 +593,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.2.3b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all interviews conducted.",
-                  "sectionReference": "interview"
+                  "evidenceReference": "interview"
                 }
               ]
             },
@@ -604,7 +604,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.2.3c",
                   "description": "Identify the evidence reference number(s) from Section 6 for all lists of system components examined.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             }
@@ -623,7 +623,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.2.3.1a",
                   "description": "Identify the evidence reference number(s) from Section 6 for the targeted risk analysis examined.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             },
@@ -634,12 +634,12 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.2.3.1b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all documented results of periodic evaluations of system components examined for this testing procedure.",
-                  "sectionReference": "documentation"
+                  "evidenceReference": "document"
                 },
                 {
                   "id": "5.2.3.1b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
-                  "sectionReference": "interview"
+                  "evidenceReference": "interview"
                 }
               ]
             }
@@ -665,7 +665,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.1a",
                   "description": "Identify the evidence reference number(s) from Section 6 for all anti-malware solution(s) configurations examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             },
@@ -676,12 +676,12 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.1b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all system components examined.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 },
                 {
                   "id": "5.3.1b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all logs examined.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             }
@@ -700,7 +700,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.2a",
                   "description": "Identify the evidence reference number(s) from Section 6 for all anti-malware solution(s) configurations examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             },
@@ -711,7 +711,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.2b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all system components examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             },
@@ -722,12 +722,12 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.2c",
                   "description": "Identify the evidence reference number(s) from Section 6 for all logs examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 },
                 {
                   "id": "5.3.2c",
                   "description": "Identify the evidence reference number(s) from Section 6 for all scan results examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             }
@@ -746,7 +746,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.2.1a",
                   "description": "Identify the evidence reference number(s) from Section 6 for the risk analysis examined.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             },
@@ -757,12 +757,12 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.2.1b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all documented results of periodic malware scans examined for this testing procedure.",
-                  "sectionReference": "documentation"
+                  "evidenceReference": "document"
                 },
                 {
                   "id": "5.3.2.1b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all documented results of periodic malware scans examined for this testing procedure.",
-                  "sectionReference": "documentation"
+                  "evidenceReference": "document"
                 }
               ]
             }
@@ -781,7 +781,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.3a",
                   "description": "Identify the evidence reference number(s) from Section 6 for all anti-malware solution(s) configurations examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             },
@@ -792,7 +792,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.3b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all system components examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             },
@@ -803,12 +803,12 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.3c",
                   "description": "Identify the evidence reference number(s) from Section 6 for all logs examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 },
                 {
                   "id": "5.3.3c",
                   "description": "Identify the evidence reference number(s) from Section 6 for all scan results examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             }
@@ -827,7 +827,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.4",
                   "description": "Identify the evidence reference number(s) from Section 6 for all anti-malware solution(s) configurations examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             }
@@ -846,7 +846,7 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.5a",
                   "description": "Identify the evidence reference number(s) from Section 6 for all anti-malware solution configurations examined for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             },
@@ -857,12 +857,12 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.3.5b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
-                  "sectionReference": "interview"
+                  "evidenceReference": "interview"
                 },
                 {
                   "id": "5.3.5b",
                   "description": "Identify the evidence reference number(s) from Section 6 for all observation(s) of processes for this testing procedure.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             }
@@ -888,12 +888,12 @@ const reqConfig: Requirements = {
                 {
                   "id": "5.4.1",
                   "description": "Identify the evidence reference number(s) from Section 6 for all observation(s) of implemented processes.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 },
                 {
                   "id": "5.4.1",
                   "description": "Identify the evidence reference number(s) from Section 6 for all mechanisms examined.",
-                  "sectionReference": "others"
+                  "evidenceReference": "others"
                 }
               ]
             }
@@ -1390,19 +1390,19 @@ const reqConfig: Requirements = {
                         id: "A1.1.1a",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
-                        sectionReference: "documentation",
+                        evidenceReference: "document",
                       },
                       {
                         id: "A1.1.1b",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all system and network configurations examined for this testing procedure.",
-                        sectionReference: "others",
+                        evidenceReference: "others",
                       },
                       {
                         id: "A1.1.1c",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.",
-                        sectionReference: "interview",
+                        evidenceReference: "interview",
                       },
                     ],
                   },
@@ -1424,7 +1424,7 @@ const reqConfig: Requirements = {
                         id: "A1.1.2.a",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
-                        sectionReference: "documentation",
+                        evidenceReference: "document",
                       },
                     ],
                   },
@@ -1437,7 +1437,7 @@ const reqConfig: Requirements = {
                         id: "A1.1.2.b",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all system configurations examined for this testing procedure.",
-                        sectionReference: "others",
+                        evidenceReference: "others",
                       },
                     ],
                   },
@@ -1459,7 +1459,7 @@ const reqConfig: Requirements = {
                         id: "A1.1.3",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all customer privileges examined for this testing procedure.",
-                        sectionReference: "others",
+                        evidenceReference: "others",
                       },
                     ],
                   },
@@ -1481,7 +1481,7 @@ const reqConfig: Requirements = {
                         id: "A1.1.4",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for the results from the most recent penetration test examined for this testing procedure.",
-                        sectionReference: "others",
+                        evidenceReference: "others",
                       },
                     ],
                   },
@@ -1510,7 +1510,7 @@ const reqConfig: Requirements = {
                         id: "A2.1.1",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
-                        sectionReference: "documentation",
+                        evidenceReference: "document",
                       },
                     ],
                   },
@@ -1532,7 +1532,7 @@ const reqConfig: Requirements = {
                         id: "A2.1.2",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for the documented Risk Mitigation and Migration Plan examined for this testing procedure.",
-                        sectionReference: "documentation",
+                        evidenceReference: "document",
                       },
                     ],
                   },
@@ -1554,13 +1554,13 @@ const reqConfig: Requirements = {
                         id: "A2.1.3",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all system configurations examined for this testing procedure.",
-                        sectionReference: "others",
+                        evidenceReference: "others",
                       },
                       {
                         id: "A2.1.3",
                         description:
                           "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.",
-                        sectionReference: "documentation",
+                        evidenceReference: "document",
                       },
                     ],
                   },

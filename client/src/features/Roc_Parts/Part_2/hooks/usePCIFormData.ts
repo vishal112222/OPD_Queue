@@ -15,7 +15,8 @@ export interface FormData {
   assessmentFindingDesc: string;
   assessorResponse: Array<{
     id: number;
-    evidenceNo: string;
+    evidenceCategory: 'document' | 'interview' | 'others';
+    refName: string;
     reportingInstructionId?: string;
   }>;
 }
@@ -212,8 +213,8 @@ export const usePCIFormData = (
   const createAssessorResponse = (controlId: string, procedureId: string) => {
     const newResponse = {
       id: Date.now() + Math.random(), // Better unique ID
-      comment: "",
-      evidenceNo: "",
+      evidenceCategory: "document" as const,
+      refName: "",
       reportingInstructionId: procedureId,
     };
 
@@ -275,8 +276,8 @@ export const usePCIFormData = (
         // Create new response
         const newResponse = {
           id: Date.now() + Math.random(),
-          comment: field === "comment" ? value : "",
-          evidenceNo: field === "evidenceNo" ? value : "",
+          evidenceCategory: "document" as const,
+          refName: field === "refName" ? value : "",
           reportingInstructionId: procedureId,
         };
 
@@ -302,7 +303,7 @@ export const usePCIFormData = (
           ...prev[controlId],
           assessorResponse: [
             ...currentResponses,
-            { id: newId, comment: "", evidenceNo: "" },
+            { id: newId, evidenceCategory: "document" as const, refName: "" },
           ],
         },
       };

@@ -51,6 +51,7 @@ export interface NextQuestion {
   chatgptResponse?: string;
   userResponse?: string;
   questionsCompleted?: boolean;
+  evidenceReference?:string;
 }
 
 // Payload type for our thunk

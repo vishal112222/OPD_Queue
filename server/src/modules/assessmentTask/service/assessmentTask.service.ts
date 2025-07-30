@@ -187,12 +187,13 @@ async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
     throw new NotFoundException(`Assessment Task with id ${id} not found`);
   }
 
-  const evidenceWithNo = {
+  const evidenceWithCategory = {
     ...evidenceDTO,
-    evidenceNo: evidenceDTO.evidenceNo || `EV-${uuidv4().slice(0, 8)}`
+    evidenceCategory: evidenceDTO.evidenceCategory || 'document',
+    refName: evidenceDTO.refName || ""
   };
 
-  const updatedEvidences = [...(existing.evidences || []), evidenceWithNo];
+  const updatedEvidences = [...(existing.evidences || []), evidenceWithCategory];
 
   const updated = await this.AssessmentTaskDAO.update(id, {
     evidences: updatedEvidences,
@@ -233,7 +234,7 @@ async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
           AIResponseSummary: "",
           evidences,
           identifiedGaps: [],
-          sectionReference: q.sectionReference,
+          evidenceReference: q.evidenceReference,
         });
       }
 
@@ -249,7 +250,7 @@ async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
         qstnDesc: q.text,
         response: q.userResponse || "NA",
         evidences: matchingEvidences.length > 0 ? matchingEvidences : [],
-        sectionReference: q.sectionReference,
+                  evidenceReference: q.evidenceReference,
       });
     }
   

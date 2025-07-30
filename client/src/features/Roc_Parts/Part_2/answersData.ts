@@ -12,12 +12,14 @@ export const answersData: PCIDSSAnswers = {
       assessorResponse: [
         {
           id: 1,  
-          evidenceNo: "EVID-001",
+          evidenceCategory: "document",
+          refName: "EVID-001",
           reportingInstructionId: "1.1.1" // Maps to first reporting instruction
         },
         {
           id: 2,
-          evidenceNo: "EVID-002",
+          evidenceCategory: "interview",
+          refName: "EVID-002",
           reportingInstructionId: "1.1.1" // Maps to second reporting instruction (same ID but different index)
         }
       ],
@@ -31,12 +33,14 @@ export const answersData: PCIDSSAnswers = {
       assessorResponse: [
         {
           id: 3,
-          evidenceNo: "EVID-003",
+          evidenceCategory: "document",
+          refName: "EVID-003",
           reportingInstructionId: "1.1.2a" // Maps to first testing procedure
         },
         {
           id: 4,
-          evidenceNo: "EVID-004",
+          evidenceCategory: "others",
+          refName: "EVID-004",
           reportingInstructionId: "1.1.2b" // Maps to second testing procedure
         }
       ],
@@ -50,12 +54,14 @@ export const answersData: PCIDSSAnswers = {
         "assessorResponse": [
             {
                 "id": 1,
-                "evidenceNo": "098",
+                "evidenceCategory": "document",
+                "refName": "098",
                 "reportingInstructionId": "1.2.1a"
             },
             {
                 "id": 2,
-                "evidenceNo": "231",
+                "evidenceCategory": "interview",
+                "refName": "231",
                 "reportingInstructionId": "1.2.1b"
             }
         ]

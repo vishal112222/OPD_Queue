@@ -30,6 +30,8 @@ export interface Evidence {
   type: string;
   url: string;
   questionId: string;
+  evidenceCategory: 'document' | 'interview' | 'others';
+  refName: string;
 }
 export interface GapsRemediation {
   projectId: string;

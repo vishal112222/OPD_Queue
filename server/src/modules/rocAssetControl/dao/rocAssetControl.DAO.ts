@@ -31,7 +31,7 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
     rocAssetControlDTO.assessmentId = model.assessmentId;
     rocAssetControlDTO.identifiedGaps = model.identifiedGaps;
     rocAssetControlDTO.evidences = model.evidences;
-    rocAssetControlDTO.sectionReference = model.sectionReference;
+    rocAssetControlDTO.evidenceReference = model.evidenceReference;
 
     if (model.deviceRefFinding) {
       rocAssetControlDTO.deviceRefFinding = model.deviceRefFinding;
@@ -110,8 +110,8 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
       rocAssetControl.assessmentId = dto.assessmentId;
     }
 
-    if (dto.sectionReference) {
-      rocAssetControl.sectionReference = dto.sectionReference;
+    if (dto.evidenceReference) {
+      rocAssetControl.evidenceReference = dto.evidenceReference;
     }
     
     return rocAssetControl;

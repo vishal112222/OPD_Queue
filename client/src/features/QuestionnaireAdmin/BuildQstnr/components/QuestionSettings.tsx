@@ -26,7 +26,7 @@ import {
   clearRequirements,
   clearRequirementsOnly,
   setDisableReq,
-  setSectionReference
+  setEvidenceReference
 } from "../../../../redux/qstnrQuestion";
 import store, { RootState, useAppSelector } from "../../../../redux/store";
 import React from "react";
@@ -44,13 +44,13 @@ const QuestionSettings = () => {
   
   const dispatch = useDispatch();
   const { phase } = useAppSelector((state: RootState) => state.defineQstnr);
-  const { selectedReq, selectedSubReq, selectedSubControl, selectedSectionReference, type: questionType } = useAppSelector((state: RootState) => state.qstnrQuestion);
+  const { selectedReq, selectedSubReq, selectedSubControl, selectedEvidenceReference, type: questionType } = useAppSelector((state: RootState) => state.qstnrQuestion);
   
   // Using Redux state values instead of local state
   const [selectedRequirement, setSelectedRequirement] = useState("");
   const [selectedSubRequirement, setSelectedSubRequirement] = useState("");
   const [selectedControl, setSelectedControl] = useState("");
-  const [selectedSectionRef, setSelectedSectionRef] = useState<"documentation" | "interview" | "others" | "">("");
+  const [selectedSectionRef, setSelectedSectionRef] = useState<"document" | "interview" | "others" | "">("");
   
   const [availableSubRequirements, setAvailableSubRequirements] = useState<{ id: number; title: string; controls: { title: string }[] }[]>([]);
   const [availableControls, setAvailableControls] = useState<{ title: string }[]>([]);
@@ -72,20 +72,20 @@ const QuestionSettings = () => {
       const reqValue = selectedQuestion.requirements || "";
       const subReqValue = selectedQuestion.subRequirements || "";
       const controlValue = selectedQuestion.subControl || "";
-      const sectionRefValue = selectedQuestion.sectionReference || "";
+      const sectionRefValue = selectedQuestion.evidenceReference || "";
       
       // Update local state
       setSelectedRequirement(reqValue);
       setSelectedSubRequirement(subReqValue);
       setSelectedControl(controlValue);
-      setSelectedSectionRef(sectionRefValue as "documentation" | "interview" | "others" | "");
+      setSelectedSectionRef(sectionRefValue as "document" | "interview" | "others" | "");
       
       // Update Redux state
       dispatch(setReq(reqValue));
       dispatch(setSubReq(subReqValue));
       dispatch(setSubControl(controlValue));
       if (sectionRefValue) {
-        dispatch(setSectionReference(sectionRefValue as "documentation" | "interview" | "others"));
+        dispatch(setEvidenceReference(sectionRefValue as "document" | "interview" | "others"));
       }
     } else {
       // Clear values when no question is selected, but preserve section reference for file upload questions
@@ -103,8 +103,8 @@ const QuestionSettings = () => {
     setSelectedRequirement(selectedReq || "");
     setSelectedSubRequirement(selectedSubReq || "");
     setSelectedControl(selectedSubControl || "");
-    setSelectedSectionRef(selectedSectionReference || "");
-  }, [selectedReq, selectedSubReq, selectedSubControl, selectedSectionReference]);
+    setSelectedSectionRef(selectedEvidenceReference || "");
+  }, [selectedReq, selectedSubReq, selectedSubControl, selectedEvidenceReference]);
   
   // Update available sub-requirements when requirement changes
   useEffect(() => {
@@ -214,15 +214,15 @@ const QuestionSettings = () => {
     }
   };
 
-  const handleSectionReferenceChange = (event: { target: { value: string; }; }) => {
-    const value = event.target.value as "documentation" | "interview" | "others";
+  const handleEvidenceReferenceChange = (event: { target: { value: string; }; }) => {
+    const value = event.target.value as "document" | "interview" | "others";
     setSelectedSectionRef(value);
-    dispatch(setSectionReference(value));
+    dispatch(setEvidenceReference(value));
     if (selectedQuestion && selectedQuestion._id) {
       dispatch(
         updateQuestion({
           _id: selectedQuestion._id,
-          sectionReference: value,
+          evidenceReference: value,
         })
       );
     }
@@ -310,12 +310,12 @@ const QuestionSettings = () => {
            (questionType === "file_type" && !selectedQuestion) ? (
             <FormControl fullWidth sx={{ mb: 2 }}>
               <SelectDropdown
-                title="Section Reference"
+                title="Evidence Reference"
                 placeholder="Select Evidence Type"
                 value={selectedSectionRef}
-                onChange={handleSectionReferenceChange}
+                onChange={handleEvidenceReferenceChange}
                 options={[
-                  { label: "Documentation", value: "documentation" },
+                  { label: "Document", value: "document" },
                   { label: "Interview", value: "interview" },
                   { label: "Others", value: "others" },
                 ]}

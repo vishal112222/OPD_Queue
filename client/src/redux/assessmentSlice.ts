@@ -26,7 +26,8 @@ export type Evidence = {
   type: string;
   url: string;
   questionId: string;
-  evidenceNo: string;
+  evidenceCategory: 'document' | 'interview' | 'others';
+  refName: string;
 };
 
 interface AssessmentState {
@@ -56,6 +57,7 @@ interface AssessmentState {
   oldEvidences: EvidenceType[];
   newEvidences: EvidenceType[];
   tableLoading: boolean;
+  currentQuestionIndex: number;
 }
 
 const initialState: AssessmentState = {
@@ -98,6 +100,7 @@ const initialState: AssessmentState = {
   oldEvidences: [],
   newEvidences: [],
   tableLoading: false,
+  currentQuestionIndex: 0,
 };
 
 const assessmentSlice = createSlice({
@@ -209,6 +212,9 @@ const assessmentSlice = createSlice({
     setSelectedSubReq: (state, action: PayloadAction<string>) => {
       state.openSubReq = {};
       state.openSubReq[action.payload] = true;
+    },
+    setCurrentQuestionIndex: (state, action: PayloadAction<number>) => {
+      state.currentQuestionIndex = action.payload;
     }
   },
 });
@@ -241,7 +247,8 @@ export const {
   resetControlFinding,
   setTableLoading,
   clearAllSubReqs,
-  setSelectedSubReq
+  setSelectedSubReq,
+  setCurrentQuestionIndex
 } = assessmentSlice.actions;
 
 
@@ -269,5 +276,6 @@ export const selectExpandablePanelState = (state: RootState) => ({
   isExpanded: state.assessment.isExpandablePanelExpanded,
   selectedButton: state.assessment.selectedExpandableButton
 });
+export const selectCurrentQuestionIndex = (state: RootState) => state.assessment.currentQuestionIndex;
 
 export default assessmentSlice.reducer;

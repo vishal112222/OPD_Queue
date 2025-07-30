@@ -10,8 +10,8 @@ export enum QuestionType {
   FILE_TYPE = 'file_type',
 }
 
-export enum SectionReference {
-  DOCUMENTATION = 'documentation',
+export enum EvidenceReference {
+  DOCUMENT = 'document',
   INTERVIEW = 'interview',
   OTHERS = 'others',
 }
@@ -60,8 +60,8 @@ export class Question {
   @Prop({ type: Object, required: false })
   subControl?: any;
 
-  @Prop({ type: String, enum: SectionReference, required: false })
-  sectionReference?: SectionReference;
+  @Prop({ type: String, enum: EvidenceReference, required: false })
+  evidenceReference?: EvidenceReference;
 }
 
 export type QuestionDocument = Question & Document;

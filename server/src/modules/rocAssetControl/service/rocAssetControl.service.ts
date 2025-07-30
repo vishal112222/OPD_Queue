@@ -323,7 +323,8 @@ export class RocAssetControlService extends BaseService {
       ...(assessment.evidences || []),
        ...evidences.map(evidence => ({
     ...evidence,
-    evidenceNo: evidence.evidenceNo ? evidence.evidenceNo : `EV-${uuidv4().slice(0, 8)}`
+    evidenceCategory: evidence.evidenceCategory || 'document',
+    refName: evidence.refName || ""
   }))
     ];
  

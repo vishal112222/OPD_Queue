@@ -1,17 +1,23 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
 import { useEvidenceUpload } from "./useEvidenceUpload";
+import { useSelector } from "react-redux";
+import { SelectedControlQuestions, selectCurrentQuestionIndex } from "../../../../../redux/assessmentSlice";
 import styles from "./Evidence.module.css";
 import styles1 from "../../DeviceIdentification/DeviceIdentificationView.module.css";
 
 const Evidence: React.FC = () => {
+  const assessmentQuestions = useSelector(SelectedControlQuestions);
+  const currentQuestionIndex = useSelector(selectCurrentQuestionIndex);
+  const currentQuestion = assessmentQuestions[currentQuestionIndex];
+  
   const {
     selectedDocument,
     documents,
     onFileChange,
     fileInputRef,
     fetchAndSetSignedUrlForDoc,
-  } = useEvidenceUpload();
+  } = useEvidenceUpload(currentQuestion?.qstnID);
 
   return (
     <div className={styles.container}>

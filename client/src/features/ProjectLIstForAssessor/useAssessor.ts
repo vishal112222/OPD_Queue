@@ -51,6 +51,7 @@ export interface Question {
   subControl: string;
   url: string;
   name: string;
+  evidenceReference?: 'document' | 'interview' | 'others';
 }
 
 export interface UploadedFile {
@@ -66,6 +67,8 @@ export interface Evidence {
   type: string;
   url: string;
   questionId: string;
+  evidenceCategory: 'document' | 'interview' | 'others';
+  refName: string;
 }
 
 export interface IdentifiedGap {
@@ -409,11 +412,16 @@ const useAssessor = () => {
             );
           }
 
+          // Find the question to get its evidenceReference
+          const currentQuestion = questions.find(q => q._id === currentQuestionId);
+          const evidenceCategory = currentQuestion?.evidenceReference || 'document';
+
           const newEvidence = {
             name: file.name,
             type: file.type,
             url: uploadedUrl,
             questionId: currentQuestionId,
+            evidenceCategory,
           };
           await uploadEvidence(
             axiosInstance,
@@ -687,11 +695,17 @@ const useAssessor = () => {
         );
       }
 
+      // Get evidence category from the first matched question's evidence reference
+      const firstQuestion = reviseQstnObject?.matchedQuestions?.[0];
+      const evidenceCategory = firstQuestion?.evidenceReference || 'document';
+
       const data: EvidenceType = {
         name: selectedFile.name,
         type: selectedFile.type,
         url: uploadedUrl,
         questionId: "new",
+        evidenceCategory,
+        refName: "",
       };
 
       const res = await uploadNewEvidence(

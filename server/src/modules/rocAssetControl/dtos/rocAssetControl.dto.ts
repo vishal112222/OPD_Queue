@@ -7,7 +7,7 @@ import {
 } from 'class-validator';
 import { BaseDTO } from 'src/core/dto/base-dto';
 import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto';
-import { SectionReference } from '../model/rocAssetControl.model';
+import { EvidenceReference } from '../model/rocAssetControl.model';
 
 export class IdentifiedGapDTO {
   @IsString()
@@ -87,6 +87,6 @@ export class RocAssetControlDTO extends BaseDTO {
   assessmentId?: string;
 
   @IsOptional()
-  @IsEnum(SectionReference)
-  sectionReference?: SectionReference;
+  @IsEnum(EvidenceReference)
+  evidenceReference?: EvidenceReference;
 }

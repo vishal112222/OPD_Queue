@@ -14,8 +14,12 @@ export class AssessorResponseDto {
   comment?: string;
 
   @IsString()
-  @IsNotEmpty()
-  evidenceNo: string;
+  @IsOptional()
+  evidenceCategory?: 'document' | 'interview' | 'others';
+
+  @IsString()
+  @IsOptional()
+  refName?: string;
 
   @IsString()
   @IsNotEmpty()

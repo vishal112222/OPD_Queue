@@ -78,7 +78,7 @@ export interface Question {
     }>;
     nextQuestionId?: string;
   };
-  sectionReference?: 'documentation' | 'interview' | 'others';
+  evidenceReference?: 'document' | 'interview' | 'others';
 }
 
 interface UpdateQuestionPayload {
@@ -91,7 +91,7 @@ interface UpdateQuestionPayload {
   selectedReq?: string;
   selectedSubReq?: string;
   selectedSubControl?: string;
-  sectionReference?: 'documentation' | 'interview' | 'others';
+  evidenceReference?: 'document' | 'interview' | 'others';
 }
 
 interface BuildQstnrState {
@@ -114,7 +114,7 @@ interface BuildQstnrState {
   ErrorMessage?:string;
   newQuestion?:boolean;
   disableReq?:boolean;
-  selectedSectionReference?: 'documentation' | 'interview' | 'others';
+  selectedEvidenceReference?: 'document' | 'interview' | 'others';
 }
 
 interface DuplicateQstnParams {
@@ -175,7 +175,7 @@ export const createQuestionThunk = createAsyncThunk(
         requirements: state.qstnrQuestion.selectedReq,
         subRequirements: state.qstnrQuestion.selectedSubReq,
         subControl: state.qstnrQuestion.selectedSubControl,
-        sectionReference: state.qstnrQuestion.selectedSectionReference,
+        evidenceReference: state.qstnrQuestion.selectedEvidenceReference,
       }
       const createdQuestion: Question = await createQstn(qstnrId, newData, axiosInstance); 
       return createdQuestion;
@@ -264,7 +264,7 @@ const QstnrQuestionSlice = createSlice({
           requirements: action.payload.selectedReq ?? state.questions[questionIndex].requirements,
           subRequirements: action.payload.selectedSubReq ?? state.questions[questionIndex].subRequirements,
           subControl: action.payload.selectedSubControl ?? state.questions[questionIndex].subControl,
-          sectionReference: action.payload.sectionReference ?? state.questions[questionIndex].sectionReference,
+          evidenceReference: action.payload.evidenceReference ?? state.questions[questionIndex].evidenceReference,
         };
         state.questions[questionIndex] = updatedQuestion;
         if (state.selectedQuestion?._id === action.payload._id) {
@@ -288,7 +288,7 @@ const QstnrQuestionSlice = createSlice({
       state.selectedReq = "";
       state.selectedSubReq = "";
       state.selectedSubControl = "";
-      state.selectedSectionReference = undefined;
+      state.selectedEvidenceReference = undefined;
     },
     questionTypeValue: (state, action: PayloadAction<string>) => {
       state.type = action.payload;
@@ -316,13 +316,13 @@ const QstnrQuestionSlice = createSlice({
       state.selectedReq = "";
       state.selectedSubReq = "";
       state.selectedSubControl = "";
-      state.selectedSectionReference = undefined;
+      state.selectedEvidenceReference = undefined;
     },
     clearRequirements: (state) => {
       state.selectedReq = "";
       state.selectedSubReq = "";
       state.selectedSubControl = "";
-      state.selectedSectionReference = undefined;
+      state.selectedEvidenceReference = undefined;
     },
     clearRequirementsOnly: (state) => {
       state.selectedReq = "";
@@ -357,11 +357,11 @@ const QstnrQuestionSlice = createSlice({
       }
       state.selectedSubControl = action.payload;
     },
-    setSectionReference:(state, action:PayloadAction<'documentation' | 'interview' | 'others'>)=>{
+    setEvidenceReference:(state, action:PayloadAction<'document' | 'interview' | 'others'>)=>{
       if (state.selectedQuestion) {
-        state.selectedQuestion.sectionReference = action.payload;
+        state.selectedQuestion.evidenceReference = action.payload;
       }
-      state.selectedSectionReference = action.payload;
+      state.selectedEvidenceReference = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -422,7 +422,7 @@ export const {
   setNewQuestion,
   setDisableReq,
   setSelectedQstnrName,
-  setSectionReference
+  setEvidenceReference
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;

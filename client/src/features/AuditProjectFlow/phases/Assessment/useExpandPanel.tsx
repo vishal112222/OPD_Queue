@@ -12,6 +12,7 @@ export interface AssessmentQuestion {
   qstnDesc: string;
   response: string;
   evidences: string[];
+  evidenceReference?: 'document' | 'interview' | 'others';
 }
  
 export interface gapRow {
@@ -216,18 +217,19 @@ const useExpandPanel = () => {
     }
  
     // Helper function to convert evidence data back to evidence objects
-    const convertEvidenceData = (evidenceData: string[] | object[]): { name: string; type: string; url: string; questionId: string; qstnrId?: string; evidenceNo?: string }[] => {
+    const convertEvidenceData = (evidenceData: string[] | object[]): { name: string; type: string; url: string; questionId: string; qstnrId?: string; evidenceCategory?: 'document' | 'interview' | 'others'; refName?: string }[] => {
       return evidenceData.map(item => {
         // If item is already an object (from server), use it directly
         if (typeof item === 'object' && item !== null && 'name' in item) {
-          const evidenceObj = item as { name: string; type: string; url: string; questionId: string; qstnrId?: string; evidenceNo?: string };
+          const evidenceObj = item as { name: string; type: string; url: string; questionId: string; qstnrId?: string; evidenceCategory?: 'document' | 'interview' | 'others'; refName?: string };
           return {
             name: evidenceObj.name,
             type: evidenceObj.type,
             url: evidenceObj.url,
             questionId: evidenceObj.questionId,
             qstnrId: evidenceObj.qstnrId,
-            evidenceNo: evidenceObj.evidenceNo
+            evidenceCategory: evidenceObj.evidenceCategory || 'document',
+            refName: evidenceObj.refName || ""
           };
         }
         // If item is a string, try to parse as JSON
@@ -240,15 +242,16 @@ const useExpandPanel = () => {
               url: parsed.url,
               questionId: parsed.questionId,
               qstnrId: parsed.qstnrId,
-              evidenceNo: parsed.evidenceNo
+              evidenceCategory: parsed.evidenceCategory || 'document',
+              refName: parsed.refName || ""
             };
           } catch {
             // If parsing fails, return a default object
-            return { name: item, type: '', url: '', questionId: '' };
+            return { name: item, type: '', url: '', questionId: '', evidenceCategory: 'document', refName: "" };
           }
         }
         // Fallback
-        return { name: String(item), type: '', url: '', questionId: '' };
+        return { name: String(item), type: '', url: '', questionId: '', evidenceCategory: 'document', refName: "" };
       });
     };
  

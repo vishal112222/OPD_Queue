@@ -5,6 +5,8 @@ import {
   selectedEvidences,
   selectSelectedControl,
   setSelectedEvidences as setSelectedEvidencesAction,
+  SelectedControlQuestions,
+  selectCurrentQuestionIndex,
 } from "../../../../../redux/assessmentSlice";
 import {
   getAssessmentSignedUploadUrl,
@@ -20,16 +22,40 @@ export type EvidenceType = {
   type: string;
   url: string;
   questionId: string;
+  evidenceCategory: 'document' | 'interview' | 'others';
+  refName: string;
 };
 
-export const useEvidenceUpload = () => {
+export const useEvidenceUpload = (questionId?: string) => {
   const [selectedDocument, setSelectedDocument] = useState<EvidenceType | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const axiosInstance = useAxios();
   const documents = useSelector(selectedEvidences);
   const selectedControl = useSelector(selectSelectedControl)?.title || "";
   const deviceRefKey = useSelector(selectedDeviceKey);
+  const assessmentQuestions = useSelector(SelectedControlQuestions);
+  const currentQuestionIndex = useSelector(selectCurrentQuestionIndex);
   const dispatch = useDispatch();
+
+  // Function to get the current question's evidenceReference
+  const getCurrentQuestionEvidenceReference = (): 'document' | 'interview' | 'others' => {
+    // If a specific questionId is provided, find that question
+    if (questionId) {
+      const targetQuestion = assessmentQuestions.find(q => q.qstnID === questionId);
+      console.log('Debug - Looking for question with ID:', questionId);
+      console.log('Debug - Found question:', targetQuestion);
+      console.log('Debug - Question evidenceReference:', targetQuestion?.evidenceReference);
+      return targetQuestion?.evidenceReference || 'document';
+    }
+    
+    // Otherwise use the current question index
+    const currentQuestion = assessmentQuestions[currentQuestionIndex];
+    console.log('Debug - Current question index:', currentQuestionIndex);
+    console.log('Debug - Assessment questions:', assessmentQuestions);
+    console.log('Debug - Current question:', currentQuestion);
+    console.log('Debug - Current question evidenceReference:', currentQuestion?.evidenceReference);
+    return currentQuestion?.evidenceReference || 'document';
+  };
 
   const fetchNewEvidence = async () => {
     if (!deviceRefKey || !selectedControl) {
@@ -79,11 +105,16 @@ export const useEvidenceUpload = () => {
         throw new Error(`Failed to upload file to S3: ${uploadResponse.statusText}`);
       }
 
+      // Get the evidenceReference from the current question
+      const evidenceCategory = getCurrentQuestionEvidenceReference();
+
       const data: EvidenceType = {
         name: file.name,
         type: file.type,
         url: uploadedUrl,
         questionId: "new",
+        evidenceCategory,
+        refName: "", // Empty string as requested
       };
 console.log("deviceRefKey.split[1],",   deviceRefKey)
       const res = await uploadNewEvidence(

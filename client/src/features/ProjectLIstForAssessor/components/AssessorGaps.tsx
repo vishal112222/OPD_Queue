@@ -1,4 +1,4 @@
-import style from "../components/Styles/Assessor.module.css";
+import style from "./Styles/Assessor.module.css";
 import SearchBar from "../../../common/ui/SearchBar";
 import {
   Box,
@@ -17,7 +17,7 @@ import useAssessor, { AssessorGap, AssessorIdentifiedGap } from "../useAssessor"
 const AssessorGaps = () => {
   const {
     project,
-    AssessorGaps,
+    AssessorGaps: fetchAssessorGaps,
     assessorGaps,
     selectedProject,
     navigate,
@@ -35,7 +35,7 @@ const AssessorGaps = () => {
 
   console.log("assessorGaps", assessorGaps);
   useEffect(() => {
-    AssessorGaps();
+    fetchAssessorGaps();
   }, []);
 
   // Get unique device types for filter dropdown
@@ -100,12 +100,12 @@ const AssessorGaps = () => {
       </div>
       
       <div className={style.questionnaireContainer}>
-        {filteredAssessorGaps?.map((qstnr: AssessorGap) => (
-          <Card className={style.questionnaireCard} key={qstnr.assessmentId}>
+        {filteredAssessorGaps?.map((gap: AssessorGap) => (
+          <Card className={style.questionnaireCard} key={gap.assessmentId}>
             <CardContent className={style.cardContentWrapper}>
               <Box>
                 <Typography className={style.titleText}>
-                  {qstnr?.deviceRef ? qstnr?.deviceRef : "N/A"}
+                  {gap?.deviceRef ? gap?.deviceRef : "N/A"}
                   <div className={style.thumbnailContainer}>
                     <Chip
                       label={selectedProject?.currentAuditStage}
@@ -118,30 +118,26 @@ const AssessorGaps = () => {
               <div className={style.assignmentSection}>
                 <Typography className={style.assignmentInfo}>
                   Reference Name:{" "}
-                  {qstnr.deviceRef ? qstnr.deviceRef : "N/A"}
+                  {gap.deviceRef ? gap.deviceRef : "N/A"}
                 </Typography>
                 <Typography className={style.assignmentInfo}>
-                  Assessment Id: {qstnr.assessmentId || "N/A"}
+                  Assessment Id: {gap.assessmentId || "N/A"}
                 </Typography>
                 <Typography className={style.assignmentInfo}>
-                  Gap Identified: {qstnr?.identifiedGaps?.length || "N/A"}
+                  Gap Identified: {gap?.identifiedGaps?.length || "N/A"}
                 </Typography>
                 <Box className={style.progressSection}>
-                  {qstnr.hasAllUserResponses ? (
-                    <CircleCheckBig className={style.progressIcon} />
-                  ) : (
-                    <PrimaryButton
-                      children={"Begin"}
-                      onClick={() => {
-                        dispatch(
-                          setSelectedAssesmentId(
-                            qstnr.assessmentId ?? ""
-                          )
-                        );
-                        navigate("/landing/AsssessorRevise");
-                      }}
-                    />
-                  )}
+                  <PrimaryButton
+                    children={"Begin"}
+                    onClick={() => {
+                      dispatch(
+                        setSelectedAssesmentId(
+                          gap.assessmentId ?? ""
+                        )
+                      );
+                      navigate("/landing/AsssessorRevise");
+                    }}
+                  />
                 </Box>
               </div>
             </CardContent>
