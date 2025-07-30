@@ -85,7 +85,7 @@ export const useEvidenceUpload = () => {
         url: uploadedUrl,
         questionId: "new",
       };
-
+console.log("deviceRefKey.split[1],",   deviceRefKey)
       const res = await uploadNewEvidence(
         axiosInstance,
         selectedControl,
@@ -168,5 +168,6 @@ export const useEvidenceUpload = () => {
     onFileChange,
     fileInputRef,
     fetchAndSetSignedUrlForDoc,
+    handleUpload
   };
 };

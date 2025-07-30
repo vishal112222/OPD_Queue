@@ -8,17 +8,9 @@ import {
   Paper,
 } from "@mui/material";
 import { UploadCloud, FileText } from "lucide-react";
-import { useState } from "react";
-import { Question, Evidence, IdentifiedGap } from "../useAssessor";
-
-interface EvidenceResolutionProps {
-  question: Question;
-  gap: IdentifiedGap;
-  onPreviewEvidence: (evidenceName: string) => Promise<void>;
-  onSubmitResolution: (resolution: string) => Promise<void>;
-  loginUserName: string;
-}
-
+import useAssessor, { Evidence, EvidenceResolutionProps } from "../useAssessor";
+import PrimaryButton from "../../../common/ui/PrimaryButton";
+import { ArrowLeft } from 'lucide-react';
 const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
   question,
   gap,
@@ -26,27 +18,44 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
   onSubmitResolution,
   loginUserName,
 }) => {
-  const [resolution, setResolution] = useState<string>("");
+  const {
+    handleSave,
+    resolution,
+    setResolution,
+    selectedFile,
+    handleFileChange,
+    isUploading,
+    fileInputRef,
+    handleBoxClick,
+    navigate  
+  } = useAssessor();
+
   const handleSubmitResolution = async () => {
     if (!resolution.trim()) {
       console.warn("Resolution comment is required");
       return;
     }
-    
     try {
       await onSubmitResolution(resolution);
-      setResolution(""); 
+      setResolution("");
     } catch (error) {
       console.error("Failed to submit resolution:", error);
     }
   };
-
+ 
   return (
-    <Box className={styles.container}>
-      <Typography variant="h3" fontWeight="bold" className={styles.title}>
+    <>
+    <Typography variant="h3" className={styles.myRemediation} onClick={() => navigate("/landing/AsssessorRevise")}>
+      <ArrowLeft /> Back
+      </Typography>
+     <Typography variant="h3" fontWeight="bold" className={styles.questionTitle}>
         {question?.text}
       </Typography>
-      
+    <Box className={styles.container}>
+      <Typography variant="h3" fontWeight="bold" >
+        Gaps Details
+      </Typography>
+
       {/* Gap Details */}
       <Alert severity="error" className={styles.alertBox}>
         <Typography variant="subtitle2" fontWeight="bold">
@@ -70,10 +79,7 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
               </Typography>
             </Box>
             <Box className={styles.actionButtons}>
-              <Button
-                size="small"
-                onClick={() => onPreviewEvidence(ev.name)}
-              >
+              <Button size="small" onClick={() => onPreviewEvidence(ev.name)}>
                 Preview
               </Button>
             </Box>
@@ -86,13 +92,35 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
         <Typography variant="subtitle1" fontWeight="medium">
           Revise Evidence
         </Typography>
-        <Box className={styles.uploadBox}>
+        <Box className={styles.uploadBox} onClick={handleBoxClick}>
           <UploadCloud size={36} className={styles.uploadIcon} />
           <Typography variant="body2">
             Drop files here or click to upload
           </Typography>
           <Typography variant="caption">JPG, PNG (max 2MB)</Typography>
         </Box>
+
+        {/* Show selected file name */}
+        {selectedFile && (
+          <Box className={styles.fileRow} style={{ marginTop: "16px" }}>
+            <FileText size={20} className={styles.icon} />
+            <Box className={styles.fileInfo}>
+              <Typography>{selectedFile.name}</Typography>
+              <Typography variant="caption" color="primary">
+                Ready to upload
+              </Typography>
+            </Box>
+          </Box>
+        )}
+
+        {/* Hidden file input */}
+        <input
+          type="file"
+          accept="image/jpeg,image/png"
+          ref={fileInputRef}
+          style={{ display: "none" }}
+          onChange={handleFileChange}
+        />
       </Paper>
 
       {/* Resolution Comment */}
@@ -114,8 +142,8 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
           />
         </Box>
         <Box textAlign="right" marginTop={1}>
-          <Button 
-            variant="contained" 
+          <Button
+            variant="contained"
             onClick={handleSubmitResolution}
             disabled={!resolution.trim()}
           >
@@ -123,7 +151,14 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
           </Button>
         </Box>
       </Paper>
+
+      <PrimaryButton
+        children="Save"
+        onClick={handleSave}
+        disabled={!selectedFile || isUploading}
+      />
     </Box>
+    </>
   );
 };
 

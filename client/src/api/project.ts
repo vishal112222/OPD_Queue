@@ -565,6 +565,7 @@ export const uploadNewEvidence = async(
     deviceRef: string,
     data: EvidenceType[]
 ) => {
+  console.log("data", data,controlNo,deviceRef);
   try {
       const response = await axiosInstance.patch(
           `/api/RocAssetControl/evidenceresponse/${controlNo}/${deviceRef}`,

@@ -318,6 +318,16 @@
   box-shadow: none;
 }
 
+.myRemediation{
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  height: 1px;
+  /* justify-content: center; */
+}
+
 .revisionCardContainer {
   padding: 20px;
   font-family: "Roboto", Arial, sans-serif;
@@ -327,6 +337,10 @@
   gap: 16px;
   align-items: flex-start;
  
+}
+
+.myRevision{
+  padding: 20px 0px 0px 20px !important;
 }
 
 .revisionCard {

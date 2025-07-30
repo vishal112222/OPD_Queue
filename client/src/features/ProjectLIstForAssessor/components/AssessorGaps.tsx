@@ -105,7 +105,7 @@ const AssessorGaps = () => {
             <CardContent className={style.cardContentWrapper}>
               <Box>
                 <Typography className={style.titleText}>
-                  {qstnr?.deviceType ? qstnr?.deviceType : "N/A"}
+                  {qstnr?.deviceRef ? qstnr?.deviceRef : "N/A"}
                   <div className={style.thumbnailContainer}>
                     <Chip
                       label={selectedProject?.currentAuditStage}
@@ -127,15 +127,21 @@ const AssessorGaps = () => {
                   Gap Identified: {qstnr?.identifiedGaps?.length || "N/A"}
                 </Typography>
                 <Box className={style.progressSection}>
-                  <PrimaryButton
-                    children={"Begin"}
-                    onClick={() => {
-                      dispatch(
-                        setSelectedAssesmentId(qstnr.assessmentId)
-                      );
-                      navigate("/landing/AsssessorRevise");
-                    }}
-                  />
+                  {qstnr.hasAllUserResponses ? (
+                    <CircleCheckBig className={style.progressIcon} />
+                  ) : (
+                    <PrimaryButton
+                      children={"Begin"}
+                      onClick={() => {
+                        dispatch(
+                          setSelectedAssesmentId(
+                            qstnr.assessmentId ?? ""
+                          )
+                        );
+                        navigate("/landing/AsssessorRevise");
+                      }}
+                    />
+                  )}
                 </Box>
               </div>
             </CardContent>

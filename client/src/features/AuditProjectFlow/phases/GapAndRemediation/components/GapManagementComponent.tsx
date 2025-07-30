@@ -33,6 +33,8 @@ const GapManagementComponent = () => {
     axiosInstance,
     dispatch,
   } = useGapAndRemediationView();
+
+
   useEffect(() => {
     if (
       Array.from({ length: 12 }, (_, i) => `Req-${i + 1}`).includes(
@@ -243,11 +245,11 @@ const GapManagementComponent = () => {
                           <div
                             key={idx}
                             className={styles.evidenceLink}
-                            onClick={() => handleEvidenceClick(evidence)}
+                            onClick={() => handleEvidenceClick(evidence.name)}
                           >
                             <Eye className={styles.viewIcon} />
                             <span className={styles.evidenceText}>
-                              {evidence}
+                              {evidence.name}
                             </span>
                           </div>
                         ))
@@ -261,9 +263,9 @@ const GapManagementComponent = () => {
 
                   <td className={styles.tableCell}>
                     <div className={styles.resolutionContainer}>
-                      {gap.resolutionComments && (
+                      {gap.resolutionComment && (
                         <div className={styles.resolutionText}>
-                          {gap.resolutionComments}
+                          {gap.resolutionComment}
                         </div>
                       )}
                       <div className={styles.resolutionBy}>

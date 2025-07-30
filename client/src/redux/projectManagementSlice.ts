@@ -84,6 +84,7 @@ export interface device {
   _id?:string;
   identifiedGaps?: [];
   assessmentId?:string
+  deviceRef?:string
 }
 
 export interface Project {
