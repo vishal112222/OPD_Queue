@@ -29,7 +29,6 @@ const AssessorGaps = () => {
   useEffect(() => {
     AssessorGaps();
   }, []);
-
   return (
     <>
       <div className={style.container}>
@@ -77,7 +76,7 @@ const AssessorGaps = () => {
             <CardContent className={style.cardContentWrapper}>
               <Box>
                 <Typography className={style.titleText}>
-                  {qstnr?.deviceType ? qstnr?.deviceType : "N/A"}
+                  {qstnr?.deviceRef ? qstnr?.deviceRef : "N/A"}
                   <div className={style.thumbnailContainer}>
                     <Chip
                       label={selectedProject?.currentAuditStage}
@@ -107,7 +106,7 @@ const AssessorGaps = () => {
                       onClick={() => {
                         dispatch(
                           setSelectedAssesmentId(
-                            qstnr.assessmentId ?? qstnr.assessmentId ?? ""
+                            qstnr.assessmentId ?? ""
                           )
                         );
                         navigate("/landing/AsssessorRevise");

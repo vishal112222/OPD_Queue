@@ -47,6 +47,7 @@ export interface GapsRemediation {
   identifiedGaps: string[];
   status: string;
   evidences?: Evidence[];
+  resolutionComment?: string;
 }
 
 interface GapsRemediationState {

@@ -207,7 +207,6 @@ const assessmentSlice = createSlice({
       state.openSubReq = {};
     },
     setSelectedSubReq: (state, action: PayloadAction<string>) => {
-      // Clear all other subreqs and set only the selected one
       state.openSubReq = {};
       state.openSubReq[action.payload] = true;
     }

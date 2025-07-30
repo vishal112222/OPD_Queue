@@ -14,6 +14,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import useAxios from '../../../../api/useAxios';
 import { getSignedUrlAssessment } from '../../../../api/project';
+import { Evidence } from '../../../../redux/assessmentSlice';
 interface HoverData {
   color: string | undefined;
   percentage: number;
@@ -37,9 +38,9 @@ export type IdentifiedGap = {
   _id: string;
   gapDesc: string;
   status: string;
-  evidences: string[];
-  oldEvidence: string[];
-
+  evidences: Evidence[];
+  oldEvidence: Evidence[];
+  resolutionComment?: string;
   // add other properties if needed
 };
 
@@ -74,7 +75,7 @@ const useGapAndRemediationView = () => {
   const selectedProject = useSelector(
     (state: RootState) => state.projectView.selectedProject
   );
-
+console.log("gapRemediationData", gapRemediationData);
   const { handlePhaseClick } = usePhaseBreadcrumbs();
   const [activeFilter, setActiveFilter] = useState<{
   type: "tab" | "device" | null;
@@ -166,11 +167,11 @@ const matchesStatus =
             controlReference: item.controlNo || "N/A",
             AEInternalAssessor: item.AEInternalAssessor || "N/A",
             Status: gap.status,
-            previousEvidence: previousEvidences,
+            previousEvidence: previousEvidences.map((evidence) => evidence.name),
             previousDate: "",
             latestEvidence: latestEvidences,
             latestDate: "",
-            resolutionComments: "",
+            resolutionComment:gap.resolutionComment || "",
             resolutionDate: "",
             originalId: gap._id,
             ReqNo: item.reqNo,
@@ -188,7 +189,7 @@ const matchesStatus =
             previousDate: "",
             latestEvidence: [],
             latestDate: "",
-            resolutionComments: "",
+            resolutionComment: "",
             resolutionDate: "",
             originalId: item.id,
             ReqNo: item.reqNo,

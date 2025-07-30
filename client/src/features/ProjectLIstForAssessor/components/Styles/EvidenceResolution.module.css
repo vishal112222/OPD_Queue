@@ -4,8 +4,13 @@
   gap: 24px;
   padding: 24px;
   background-color: #fafafa;
+  margin-bottom: 100px;
+  border-radius: 30px;
 }
 
+.questionTitle{
+ margin: 50px 0px 20px 0px !important;
+}
 .alertBox {
   padding: 16px;
 }
@@ -16,7 +21,14 @@
   border-radius: 8px;
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.05);
 }
-
+.myRemediation{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  height: 1px;
+  margin: 20px 0px 20px 0px !important;
+}
 .fileRow {
   display: flex;
   align-items: center;
