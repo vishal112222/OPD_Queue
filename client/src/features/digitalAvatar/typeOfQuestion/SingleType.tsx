@@ -65,7 +65,6 @@ const SingleType = () => {
             name="antivirus-subscription"
             value={value}
             onChange={handleChange}
-            disabled={isRecording}
           >
             {currentQuestion &&
               currentQuestion?.choices?.map((option, index) => (
@@ -75,6 +74,7 @@ const SingleType = () => {
                   value={option.value}
                   control={<Radio className={styles.radioButton} disabled={isRecording} />}
                   label={option.value}
+                  disabled={isRecording}
                 />
               ))}
           </RadioGroup>
