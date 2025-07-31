@@ -18,6 +18,7 @@ const SingleType = () => {
     chatGptResponse,
     dispatch,
     setResponses,
+    isRecording,
   } = useDigitalAvatar();
 
   useEffect(() => {
@@ -44,7 +45,7 @@ const SingleType = () => {
   }, [chatGptResponse]);
 
   return (
-    <Card className={styles.qstnCard}>
+    <Card className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ''}`}>
     <CardContent className={styles.cardContent}>
       <Typography
         component="div"
@@ -54,11 +55,17 @@ const SingleType = () => {
       </Typography>
 
         <FormControl component="fieldset" className={styles.formControl}>
+          {isRecording && (
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 2, fontStyle: 'italic' }}>
+              Please use voice commands while recording is active
+            </Typography>
+          )}
           <RadioGroup
             aria-label="antivirus-subscription"
             name="antivirus-subscription"
             value={value}
             onChange={handleChange}
+            disabled={isRecording}
           >
             {currentQuestion &&
               currentQuestion?.choices?.map((option, index) => (
@@ -66,7 +73,7 @@ const SingleType = () => {
                   key={index}
                   className={styles.radioOption}
                   value={option.value}
-                  control={<Radio className={styles.radioButton} />}
+                  control={<Radio className={styles.radioButton} disabled={isRecording} />}
                   label={option.value}
                 />
               ))}

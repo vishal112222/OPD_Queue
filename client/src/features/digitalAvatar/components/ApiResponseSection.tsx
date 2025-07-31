@@ -13,7 +13,6 @@ const ApiResponseSection = () => {
     setUserSpeech,
     chatGptResponse,
     OpenAiResponse,
-    isPlayingIcon,
     isChatOpen,
     mobileView,
     isMobile,
@@ -21,6 +20,7 @@ const ApiResponseSection = () => {
     toggleChatWindow,
     recorderRef,
     handlePlayPauseClick,
+    isRecording,
   } = useDigitalAvatar();
 
  
@@ -39,9 +39,9 @@ const ApiResponseSection = () => {
       {/* Top Section */}
       <div className={styles.apiResponsetopSection}>
         <div className={styles.imageContainer}>
-          <div className={isPlayingIcon ? styles.circleEffect2 : ""}></div>
-          <div className={isPlayingIcon ? styles.circleEffect3: ""}></div>
-          <div className={isPlayingIcon ? styles.circleEffect4 : ""}></div>
+          <div className={isRecording ? styles.circleEffect2 : ""}></div>
+          <div className={isRecording ? styles.circleEffect3 : ""}></div>
+          <div className={isRecording ? styles.circleEffect4 : ""}></div>
           <img
             width={"70%"}
             src="/Images/DaIcon.png"
@@ -50,7 +50,7 @@ const ApiResponseSection = () => {
           />
         </div>
         <div className={styles.playButton} onClick={handlePlayPauseClick}>
-          {isPlayingIcon ? <PauseIcon /> : <PlayArrowIcon />}
+          {isRecording ? <PauseIcon /> : <PlayArrowIcon />}
         </div>
         {!mobileView && (
           <p className={styles.apiResponseText}>
@@ -74,11 +74,17 @@ const ApiResponseSection = () => {
           {userSpeech || "Your speech will appear here..."}
         </p>
         <div className={styles.micButtonContainer}>
-          <div className={styles.animatedCircle}></div>
-          <div className={styles.animatedCircle1}></div>
-          {isPlayingIcon && (
-            <UserRecorder onTextCaptured={setUserSpeech} ref={recorderRef} />
+          {isRecording && (
+            <>
+              <div className={styles.animatedCircle}></div>
+              <div className={styles.animatedCircle1}></div>
+            </>
           )}
+          <UserRecorder 
+            onTextCaptured={setUserSpeech} 
+            ref={recorderRef} 
+            isRecording={isRecording}
+          />
           <button className={styles.micButton}>
             <MicIcon className={styles.micIcon} />
           </button>

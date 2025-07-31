@@ -8,7 +8,7 @@ import SingleType from "../typeOfQuestion/SingleType";
 import MultipleType from "../typeOfQuestion/MultipleType";
 import LongAndShortType from "../typeOfQuestion/LongAndShortType";
 import FileType from "../typeOfQuestion/FileType";
-import { setQuestion } from "../../../redux/DigitalAvatarSlice";
+import { setQuestion, setSelectedAvatar } from "../../../redux/DigitalAvatarSlice";
 import { RootState, useAppSelector } from "../../../redux/store";
 import { Typography } from "@mui/material";
 import useAssessor from "../../ProjectLIstForAssessor/useAssessor";
@@ -19,9 +19,6 @@ const QuestionSection = () => {
     dispatch,
     speakQuestion,
     selectedAvatar,
-    setSelectedAvatar,
-
-    handlePlayPauseClick,
   } = useDigitalAvatar();
   const { project } = useAssessor();
   const selectedQSTNR = useAppSelector(
@@ -56,6 +53,14 @@ const QuestionSection = () => {
     fetchQuestion();
   }, []);
 
+  const handleAvatarClick = () => {
+    dispatch(setSelectedAvatar("avatar"));
+  };
+
+  const handleManualClick = () => {
+    dispatch(setSelectedAvatar("manual"));
+  };
+
   return (
     <div
     className={styles.questionSectionAvatar}
@@ -76,10 +81,7 @@ const QuestionSection = () => {
             className={`${styles.ManualAvatarbutton} ${
               selectedAvatar === "avatar" ? styles.ManualAvataractive : ""
             }`}
-            onClick={() => {
-              setSelectedAvatar("avatar");
-              handlePlayPauseClick();
-            }}
+            onClick={handleAvatarClick}
           >
             Avatar
           </button>
@@ -88,10 +90,7 @@ const QuestionSection = () => {
             className={`${styles.ManualAvatarbutton} ${
               selectedAvatar === "manual" ? styles.ManualAvataractive : ""
             }`}
-            onClick={() => {
-              setSelectedAvatar("manual");
-              handlePlayPauseClick();
-            }}
+            onClick={handleManualClick}
           >
             Manual
           </button>

@@ -51,7 +51,9 @@ export interface NextQuestion {
   chatgptResponse?: string;
   userResponse?: string;
   questionsCompleted?: boolean;
-  evidenceReference?:string;
+  evidenceReference?: string;
+  isRecording?: boolean;
+  selectedAvatar?: 'avatar' | 'manual';
 }
 
 // Payload type for our thunk
@@ -79,6 +81,8 @@ const initialState: NextQuestion = {
   alwaysGoTo: null,
   currentResponses: [],
   chatgptResponse: '',
+  isRecording: true,
+  selectedAvatar: 'avatar' as 'avatar' | 'manual',
 };
 
 export const evaluateQstnrThunk = createAsyncThunk(
@@ -129,6 +133,17 @@ const DigitalAvatarSlice = createSlice({
       },
       chatgptResponse: (state, action: PayloadAction<string>) => {
         state.chatgptResponse = action.payload;
+      },
+      setRecordingState: (state, action: PayloadAction<boolean>) => {
+        state.isRecording = action.payload;
+      },
+      setSelectedAvatar: (state, action: PayloadAction<'avatar' | 'manual'>) => {
+        state.selectedAvatar = action.payload;
+        state.isRecording = action.payload === 'avatar';
+      },
+      toggleRecording: (state) => {
+        state.isRecording = !state.isRecording;
+        state.selectedAvatar = state.isRecording ? 'avatar' : 'manual';
       }
   },
   extraReducers: (builder) => {
@@ -148,6 +163,17 @@ const DigitalAvatarSlice = createSlice({
     });
   },
 });
-export const { setResponses,setquestionsCompleted, addResponse, removeResponse, clearResponses, setQuestion ,chatgptResponse} = DigitalAvatarSlice.actions;
+export const { 
+  setResponses,
+  setquestionsCompleted, 
+  addResponse, 
+  removeResponse, 
+  clearResponses, 
+  setQuestion,
+  chatgptResponse,
+  setRecordingState,
+  setSelectedAvatar,
+  toggleRecording
+} = DigitalAvatarSlice.actions;
 
 export default DigitalAvatarSlice.reducer;
