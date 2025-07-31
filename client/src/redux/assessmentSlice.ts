@@ -26,7 +26,7 @@ export type Evidence = {
   type: string;
   url: string;
   questionId: string;
-  evidenceCategory: 'document' | 'interview' | 'others';
+  evidenceCategory: string;
   refName: string;
 };
 

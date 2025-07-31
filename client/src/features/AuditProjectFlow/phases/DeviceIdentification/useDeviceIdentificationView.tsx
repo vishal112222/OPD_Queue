@@ -65,7 +65,7 @@ export const useDeviceIdentification = () => {
   const [deviceType, setdeviceType] = useState("");
   const [primaryAEStakeholder, setPrimaryAEStakeholder] = useState<string[]>([]);
   const [department, setDepartment] = useState("");
-  const [ipAddress, setIpAddress] = useState("");
+  // const [ipAddress, setIpAddress] = useState("");
   const [questionnaires, setQuestionnaires] = useState<scopingQSTRNR[]>([]);
   const [questionnaire, setQuestionnaire] = useState<scopingQSTRNR>();
   const [snackbar, setSnackbar] = useState({
@@ -129,7 +129,7 @@ export const useDeviceIdentification = () => {
     setQuestionnaire(undefined);
     setDepartment("");
     setPrimaryAEStakeholder([]);
-    setIpAddress("");
+    // setIpAddress("");
   };
 
   const deleteDevice = (deviceRefName: string) => {
@@ -307,8 +307,8 @@ export const useDeviceIdentification = () => {
     setPrimaryAEStakeholder,
     department,
     setDepartment,
-    ipAddress,
-    setIpAddress,
+    // ipAddress,
+    // setIpAddress,
     devices,
     loading,
     error,

@@ -7,15 +7,15 @@ const reqConfig = [
             id: 1,
             title: 'Sub-req-1.1',
             controls: [
-              { title: 'Control-1.1.1' },
-              { title: 'Control-1.1.2' }
+              { title: 'Control-1.1.1', testingProcedure:["1.1.1"] },
+              { title: 'Control-1.1.2', testingProcedure:["1.1.2a", "1.1.2b"] },
             ]
           },
           {
             id: 2,
             title: 'Sub-req-1.2',
             controls: [
-              { title: 'Control-1.2.1' },
+              { title: 'Control-1.2.1', testingProcedure:["1.2.1a", "1.2.1b"] },
               { title: 'Control-1.2.2' },
               { title: 'Control-1.2.3' },
               { title: 'Control-1.2.4' },

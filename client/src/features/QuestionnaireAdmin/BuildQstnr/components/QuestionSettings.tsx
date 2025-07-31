@@ -26,7 +26,8 @@ import {
   clearRequirements,
   clearRequirementsOnly,
   setDisableReq,
-  setEvidenceReference
+  setEvidenceReference,
+  setTestingProcedure
 } from "../../../../redux/qstnrQuestion";
 import store, { RootState, useAppSelector } from "../../../../redux/store";
 import React from "react";
@@ -44,16 +45,18 @@ const QuestionSettings = () => {
   
   const dispatch = useDispatch();
   const { phase } = useAppSelector((state: RootState) => state.defineQstnr);
-  const { selectedReq, selectedSubReq, selectedSubControl, selectedEvidenceReference, type: questionType } = useAppSelector((state: RootState) => state.qstnrQuestion);
+  const { selectedReq, selectedSubReq, selectedSubControl, selectedEvidenceReference, selectedTestingProcedure, type: questionType } = useAppSelector((state: RootState) => state.qstnrQuestion);
   
   // Using Redux state values instead of local state
   const [selectedRequirement, setSelectedRequirement] = useState("");
   const [selectedSubRequirement, setSelectedSubRequirement] = useState("");
   const [selectedControl, setSelectedControl] = useState("");
-  const [selectedSectionRef, setSelectedSectionRef] = useState<"document" | "interview" | "others" | "">("");
+  const [selectedSectionRef, setSelectedSectionRef] = useState<string>("");
+  const [selectedTestingProc, setSelectedTestingProc] = useState<string>("");
   
   const [availableSubRequirements, setAvailableSubRequirements] = useState<{ id: number; title: string; controls: { title: string }[] }[]>([]);
   const [availableControls, setAvailableControls] = useState<{ title: string }[]>([]);
+  const [availableTestingProcedures, setAvailableTestingProcedures] = useState<string[]>([]);
   
   // Initialize and clear values
   useEffect(() => {
@@ -63,6 +66,7 @@ const QuestionSettings = () => {
     setSelectedSubRequirement("");
     setSelectedControl("");
     setSelectedSectionRef("");
+    setSelectedTestingProc("");
     dispatch(clearRequirements());
   }, []);
   
@@ -73,12 +77,14 @@ const QuestionSettings = () => {
       const subReqValue = selectedQuestion.subRequirements || "";
       const controlValue = selectedQuestion.subControl || "";
       const sectionRefValue = selectedQuestion.evidenceReference || "";
+      const testingProcValue = selectedQuestion.testingProcedure || "";
       
       // Update local state
       setSelectedRequirement(reqValue);
       setSelectedSubRequirement(subReqValue);
       setSelectedControl(controlValue);
       setSelectedSectionRef(sectionRefValue as "document" | "interview" | "others" | "");
+      setSelectedTestingProc(testingProcValue);
       
       // Update Redux state
       dispatch(setReq(reqValue));
@@ -87,12 +93,16 @@ const QuestionSettings = () => {
       if (sectionRefValue) {
         dispatch(setEvidenceReference(sectionRefValue as "document" | "interview" | "others"));
       }
+      if (testingProcValue) {
+        dispatch(setTestingProcedure(testingProcValue));
+      }
     } else {
       // Clear values when no question is selected, but preserve section reference for file upload questions
       setSelectedRequirement("");
       setSelectedSubRequirement("");
       setSelectedControl("");
       setSelectedSectionRef("");
+      setSelectedTestingProc("");
       // Only clear requirements, not section reference
       dispatch(clearRequirementsOnly());
     }
@@ -104,7 +114,8 @@ const QuestionSettings = () => {
     setSelectedSubRequirement(selectedSubReq || "");
     setSelectedControl(selectedSubControl || "");
     setSelectedSectionRef(selectedEvidenceReference || "");
-  }, [selectedReq, selectedSubReq, selectedSubControl, selectedEvidenceReference]);
+    setSelectedTestingProc(selectedTestingProcedure || "");
+  }, [selectedReq, selectedSubReq, selectedSubControl, selectedEvidenceReference, selectedTestingProcedure]);
   
   // Update available sub-requirements when requirement changes
   useEffect(() => {
@@ -121,9 +132,12 @@ const QuestionSettings = () => {
         ) {
           setSelectedSubRequirement("");
           setSelectedControl("");
+          setSelectedTestingProc("");
           dispatch(setSubReq(""));
           dispatch(setSubControl(""));
+          dispatch(setTestingProcedure(""));
           setAvailableControls([]);
+          setAvailableTestingProcedures([]);
         } else {
           const subReq = requirement.subReq.find(
             (sub) => sub.title === selectedSubRequirement
@@ -137,9 +151,12 @@ const QuestionSettings = () => {
       setAvailableSubRequirements([]);
       setSelectedSubRequirement("");
       setSelectedControl("");
+      setSelectedTestingProc("");
       dispatch(setSubReq(""));
       dispatch(setSubControl(""));
+      dispatch(setTestingProcedure(""));
       setAvailableControls([]);
+      setAvailableTestingProcedures([]);
     }
   }, [selectedRequirement, selectedSubRequirement, dispatch]);
   
@@ -161,16 +178,48 @@ const QuestionSettings = () => {
             )
           ) {
             setSelectedControl("");
+            setSelectedTestingProc("");
             dispatch(setSubControl(""));
+            dispatch(setTestingProcedure(""));
+            setAvailableTestingProcedures([]);
           }
         }
       }
     } else {
       setAvailableControls([]);
       setSelectedControl("");
+      setSelectedTestingProc("");
       dispatch(setSubControl(""));
+      dispatch(setTestingProcedure(""));
+      setAvailableTestingProcedures([]);
     }
   }, [selectedRequirement, selectedSubRequirement, selectedControl, dispatch]);
+
+  // Update available testing procedures when control changes
+  useEffect(() => {
+    if (selectedRequirement && selectedSubRequirement && selectedControl) {
+      const requirement = reqConfig.find(
+        (req) => req.reqName === selectedRequirement
+      );
+      if (requirement) {
+        const subReq = requirement.subReq.find(
+          (sub) => sub.title === selectedSubRequirement
+        );
+        if (subReq) {
+          const control = subReq.controls.find(
+            (ctrl) => ctrl.title === selectedControl
+          );
+          if (control && 'testingProcedure' in control && control.testingProcedure) {
+            setAvailableTestingProcedures(control.testingProcedure);
+          } else {
+            setAvailableTestingProcedures([]);
+          }
+        }
+      }
+    } else {
+      setAvailableTestingProcedures([]);
+    }
+  }, [selectedRequirement, selectedSubRequirement, selectedControl]);
   
   const handleRequirementChange = (event: { target: { value: string; }; }) => {
     const value = event.target.value;
@@ -209,6 +258,20 @@ const QuestionSettings = () => {
         updateQuestion({
           _id: selectedQuestion._id,
           selectedSubControl: value,
+        })
+      );
+    }
+  };
+
+  const handleTestingProcedureChange = (event: { target: { value: string; }; }) => {
+    const value = event.target.value;
+    setSelectedTestingProc(value);
+    dispatch(setTestingProcedure(value));
+    if (selectedQuestion && selectedQuestion._id) {
+      dispatch(
+        updateQuestion({
+          _id: selectedQuestion._id,
+          testingProcedure: value,
         })
       );
     }
@@ -308,19 +371,34 @@ const QuestionSettings = () => {
           </FormControl>
           {(selectedQuestion && selectedQuestion.type === "file_type") || 
            (questionType === "file_type" && !selectedQuestion) ? (
-            <FormControl fullWidth sx={{ mb: 2 }}>
-              <SelectDropdown
-                title="Evidence Reference"
-                placeholder="Select Evidence Type"
-                value={selectedSectionRef}
-                onChange={handleEvidenceReferenceChange}
-                options={[
-                  { label: "Document", value: "document" },
-                  { label: "Interview", value: "interview" },
-                  { label: "Others", value: "others" },
-                ]}
-              />
-            </FormControl>
+            <>
+              <FormControl fullWidth sx={{ mb: 0.5 }}>
+                <SelectDropdown
+                  title="Testing Procedure"
+                  placeholder="Select Testing Procedure"
+                  disabled={!selectedControl}
+                  value={selectedTestingProc}
+                  onChange={handleTestingProcedureChange}
+                  options={availableTestingProcedures.map((proc) => ({
+                    label: proc,
+                    value: proc,
+                  }))}
+                />
+              </FormControl>
+              <FormControl fullWidth sx={{ mb: 2 }}>
+                <SelectDropdown
+                  title="Evidence Reference"
+                  placeholder="Select Evidence Type"
+                  value={selectedSectionRef}
+                  onChange={handleEvidenceReferenceChange}
+                  options={[
+                    { label: "Document", value: "document" },
+                    { label: "Interview", value: "interview" },
+                    { label: "Others", value: "others" },
+                  ]}
+                />
+              </FormControl>
+            </>
           ) : null}
           <Divider sx={{ mb: 2 }} />
           <FormControlLabel

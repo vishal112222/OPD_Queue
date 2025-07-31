@@ -1,25 +1,14 @@
 // hooks/usePCIFormData.ts
 import { useState, useEffect } from "react";
-import { assessorResponse, MergedPCIDSSData } from "../types";
+import { evidence, ControlAnswer, MergedPCIDSSData, ReportingInstruction } from "../types";
 import { AppendixPayload, createAppendixA } from "../../../../api/partOne";
 import { RootState, useAppSelector } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 import { useDispatch } from "react-redux";
 import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
-export interface FormData {
-  title: string;
-  assessmentFinding: string;
-  compensatingControl: boolean;
-  customizedApproach: boolean;
-  assessmentFindingDesc: string;
-  assessorResponse: Array<{
-    id: number;
-    evidenceCategory: 'document' | 'interview' | 'others';
-    refName: string;
-    reportingInstructionId?: string;
-  }>;
-}
+// Export FormData type for use in other files
+export type FormData = ControlAnswer;
 
 export interface SnackbarState {
   open: boolean;
@@ -28,36 +17,34 @@ export interface SnackbarState {
 }
 
 interface UsePCIFormDataReturn {
-  formData: { [controlId: string]: FormData };
+  formData: { [controlTitle: string]: ControlAnswer };
   updateFormData: (
-    controlId: number,
+    controlTitle: string,
     field: string,
     value: string | boolean
   ) => void;
-  updateAssessorResponse: (
-    controlId: number,
+  updateEvidence: (
+    controlTitle: string,
     responseId: number,
     field: string,
     value: string
   ) => void;
-  addAssessorResponse: (controlId: number) => void;
-  removeAssessorResponse: (controlId: number, responseId: number) => void;
+  addevidence: (controlTitle: string) => void;
+  removeEvidence: (controlTitle: string, responseId: number) => void;
   handleSubmit: () => void;
   resetForm: () => void;
-  getControlFormData: (controlId: string) => FormData | undefined;
-  setControlFormData: (controlId: string, data: Partial<FormData>) => void;
+  getControlFormData: (controlTitle: string) => ControlAnswer | undefined;
+  setControlFormData: (controlTitle: string, data: Partial<ControlAnswer>) => void;
   hasChanges: boolean;
   snackbar: SnackbarState;
   closeSnackbar: () => void;
-  createAssessorResponse: (
-    controlId: string,
-    procedureId: string,
-    instructionIndex: number
-  ) => assessorResponse;
+  createEvidence: (
+    controlTitle: string,
+    evidenceCategory: string
+  ) => evidence;
   updateOrCreateAssessorResponse: (
-    controlId: number,
-    procedureId: string,
-    instructionIndex: number,
+    controlTitle: string,
+    reportingInstructionId: string,
     field: string,
     value: string
   ) => void;
@@ -66,11 +53,11 @@ interface UsePCIFormDataReturn {
 export const usePCIFormData = (
   data: MergedPCIDSSData
 ): UsePCIFormDataReturn => {
-  const [formData, setFormData] = useState<{ [controlId: string]: FormData }>(
+  const [formData, setFormData] = useState<{ [controlTitle: string]: ControlAnswer }>(
     {}
   );
   const [initialFormData, setInitialFormData] = useState<{
-    [controlId: string]: FormData;
+    [controlTitle: string]: ControlAnswer;
   }>({});
   const [hasChanges, setHasChanges] = useState(false);
   const [snackbar, setSnackbar] = useState<SnackbarState>({
@@ -86,48 +73,47 @@ export const usePCIFormData = (
   );
 
   // Helper function to create initial data
-  const createInitialData = (): { [controlId: string]: FormData } => {
-    const initialData: { [controlId: string]: FormData } = {};
+  const createInitialData = (): { [controlTitle: string]: ControlAnswer } => {
+    const initialData: { [controlTitle: string]: ControlAnswer } = {};
     data.requirements.forEach((requirement) => {
       requirement.subReq.forEach((subReq) => {
         subReq.controls.forEach((control) => {
-          // Create initial assessor responses based on testing procedures
-          const initialAssessorResponses = [];
+          // Create initial evidences based on testing procedures
+          const initialevidences: evidence[] = [];
 
-          if (control.assessorResponse && control.assessorResponse.length > 0) {
-            // Use existing responses if available
-            initialAssessorResponses.push(...control.assessorResponse);
+          if (control.evidences && control.evidences.length > 0) {
+            // Use existing evidences if available
+            initialevidences.push(...control.evidences);
           } else if (
             control.testingProcedures &&
             control.testingProcedures.length > 0
           ) {
-            // Create responses based on testing procedures and reporting instructions
-            let responseId = 1;
+            // Create evidences based on testing procedures and reporting instructions
             control.testingProcedures.forEach((proc) => {
               if (
                 proc.reportingInstructions &&
                 proc.reportingInstructions.length > 0
               ) {
-                proc.reportingInstructions.forEach(() => {
-                  initialAssessorResponses.push({
-                    id: responseId++,
-                    comment: "",
-                    evidenceNo: "",
-                    reportingInstructionId: proc.id,
+                proc.reportingInstructions.forEach((instruction) => {
+                  initialevidences.push({
+                    name: "",
+                    url: "",
+                    evidenceCategory: instruction.evidenceReference || 'document',
+                    refName: "",
+                    testingProcedure: instruction.id
                   });
                 });
               }
             });
           }
 
-          // If no testing procedures exist, create empty array (no default empty response)
-          initialData[control.id] = {
-            title: control.title,
-            assessmentFinding: control.assessmentFinding || "inPlace",
+          initialData[control.title] = {
+            controlNo: control.controlNo || control.title,
+            controlAssessmentFinding: control.controlAssessmentFinding || "In Place",
             compensatingControl: control.compensatingControl || false,
             customizedApproach: control.customizedApproach || false,
-            assessmentFindingDesc: control.assessmentFindingDesc || "",
-            assessorResponse: initialAssessorResponses,
+            detailed_finding: control.detailed_finding || "",
+            evidences: initialevidences,
           };
         });
       });
@@ -175,150 +161,178 @@ export const usePCIFormData = (
 
   // Update form data for a specific control
   const updateFormData = (
-    controlId: number,
+    controlTitle: string,
     field: string,
     value: string | boolean
   ) => {
     setFormData((prev) => ({
       ...prev,
-      [controlId]: {
-        ...prev[controlId],
+      [controlTitle]: {
+        ...prev[controlTitle],
         [field]: value,
       },
     }));
   };
 
-  // Update assessor response for a specific control
-  const updateAssessorResponse = (
-    controlId: number,
+  // Update evidence for a specific control
+  const updateEvidence = (
+    controlTitle: string,
     responseId: number,
     field: string,
     value: string
   ) => {
     setFormData((prev) => ({
       ...prev,
-      [controlId]: {
-        ...prev[controlId],
-        assessorResponse:
-          prev[controlId]?.assessorResponse?.map((response) =>
-            response.id === responseId
-              ? { ...response, [field]: value }
-              : response
-          ) || [],
+      [controlTitle]: {
+        ...prev[controlTitle],
+        evidences: prev[controlTitle]?.evidences?.map((evidence) =>
+          evidence.name === responseId.toString() // Using name as ID for now
+            ? { ...evidence, [field]: value }
+            : evidence
+        ) || [],
       },
     }));
   };
 
-  // Create a new assessor response
-  const createAssessorResponse = (controlId: string, procedureId: string) => {
-    const newResponse = {
-      id: Date.now() + Math.random(), // Better unique ID
-      evidenceCategory: "document" as const,
+  // Create a new evidence
+  const createEvidence = (
+    controlTitle: string, 
+    evidenceCategory: string
+  ): evidence => {
+    const newEvidence: evidence = {
+      name: "",
+      url: "",
+      evidenceCategory: evidenceCategory,
       refName: "",
-      reportingInstructionId: procedureId,
+      testingProcedure: ""
     };
 
     setFormData((prev) => ({
       ...prev,
-      [controlId]: {
-        ...prev[controlId],
-        assessorResponse: [
-          ...(prev[controlId]?.assessorResponse || []),
-          newResponse,
+      [controlTitle]: {
+        ...prev[controlTitle],
+        evidences: [
+          ...(prev[controlTitle]?.evidences || []),
+          newEvidence,
         ],
       },
     }));
 
-    return newResponse;
+    return newEvidence;
   };
 
-  // Update or create assessor response - this is the key function you need
+  // Update or create assessor response based on evidenceReference and evidenceCategory
   const updateOrCreateAssessorResponse = (
-    controlId: number,
-    procedureId: string,
-    instructionIndex: number,
+    controlTitle: string,
+    reportingInstructionId: string,
     field: string,
     value: string
   ) => {
     setFormData((prev) => {
-      const currentResponses = prev[controlId]?.assessorResponse || [];
+      const currentEvidences = prev[controlTitle]?.evidences || [];
+      
+             // Find the control to get the testing procedures
+       const control = data.requirements
+         .flatMap(req => req.subReq)
+         .flatMap(subReq => subReq.controls)
+         .find(c => c.title === controlTitle);
 
-      // Try to find existing response by reportingInstructionId
-      let existingResponse = currentResponses.find(
-        (response) => response.reportingInstructionId === procedureId
-      );
+      if (!control?.testingProcedures) {
+        return prev;
+      }
 
-      // If multiple responses have the same reportingInstructionId, use index
-      if (existingResponse) {
-        const responsesWithSameId = currentResponses.filter(
-          (response) => response.reportingInstructionId === procedureId
-        );
-
-        if (responsesWithSameId.length > 1) {
-          existingResponse = responsesWithSameId[instructionIndex];
+      // Find the specific reporting instruction
+      let targetInstruction: ReportingInstruction | null = null;
+      
+      for (const proc of control.testingProcedures) {
+        if (proc.reportingInstructions) {
+          for (const instruction of proc.reportingInstructions) {
+            if (instruction.id === reportingInstructionId) {
+              targetInstruction = instruction;
+              break;
+            }
+          }
         }
       }
 
-      if (existingResponse) {
-        // Update existing response
-        return {
-          ...prev,
-          [controlId]: {
-            ...prev[controlId],
-            assessorResponse: currentResponses.map((response) =>
-              response.id === existingResponse.id
-                ? { ...response, [field]: value }
-                : response
-            ),
-          },
-        };
-      } else {
-        // Create new response
-        const newResponse = {
-          id: Date.now() + Math.random(),
-          evidenceCategory: "document" as const,
-          refName: field === "refName" ? value : "",
-          reportingInstructionId: procedureId,
+      if (!targetInstruction) {
+        return prev;
+      }
+
+      // Find existing evidence with matching evidenceReference and evidenceCategory
+      const existingEvidenceIndex = currentEvidences.findIndex(
+        (evidence) => 
+          evidence.evidenceCategory === targetInstruction.evidenceReference &&
+          evidence.refName === "" // Only match if refName is empty (not yet filled)
+      );
+
+      if (existingEvidenceIndex !== -1) {
+        // Update existing evidence
+        const updatedEvidences = [...currentEvidences];
+        updatedEvidences[existingEvidenceIndex] = {
+          ...updatedEvidences[existingEvidenceIndex],
+          [field]: value,
         };
 
         return {
           ...prev,
-          [controlId]: {
-            ...prev[controlId],
-            assessorResponse: [...currentResponses, newResponse],
+          [controlTitle]: {
+            ...prev[controlTitle],
+            evidences: updatedEvidences,
+          },
+        };
+      } else {
+        // Create new evidence
+        const newEvidence: evidence = {
+          name: "",
+          url: "",
+          evidenceCategory: targetInstruction.evidenceReference || 'document',
+          refName: field === "refName" ? value : "",
+          testingProcedure: targetInstruction.testingProcedure || ""
+        };
+
+        return {
+          ...prev,
+          [controlTitle]: {
+            ...prev[controlTitle],
+            evidences: [...currentEvidences, newEvidence],
           },
         };
       }
     });
   };
 
-  // Add new assessor response
-  const addAssessorResponse = (controlId: number) => {
+  // Add new evidence
+  const addevidence = (controlTitle: string) => {
     setFormData((prev) => {
-      const currentResponses = prev[controlId].assessorResponse;
-      const newId = Math.max(...currentResponses.map((r) => r.id), 0) + 1;
+      const currentEvidences = prev[controlTitle]?.evidences || [];
+      const newEvidence: evidence = {
+        name: "",
+        url: "",
+        evidenceCategory: "document",
+        refName: "",
+        testingProcedure: ""
+      };
+      
       return {
         ...prev,
-        [controlId]: {
-          ...prev[controlId],
-          assessorResponse: [
-            ...currentResponses,
-            { id: newId, evidenceCategory: "document" as const, refName: "" },
-          ],
+        [controlTitle]: {
+          ...prev[controlTitle],
+          evidences: [...currentEvidences, newEvidence],
         },
       };
     });
   };
 
-  // Remove assessor response
-  const removeAssessorResponse = (controlId: number, responseId: number) => {
+  // Remove evidence
+  const removeEvidence = (controlTitle: string, responseId: number) => {
     setFormData((prev) => ({
       ...prev,
-      [controlId]: {
-        ...prev[controlId],
-        assessorResponse: prev[controlId].assessorResponse.filter(
-          (response) => response.id !== responseId
-        ),
+      [controlTitle]: {
+        ...prev[controlTitle],
+        evidences: prev[controlTitle]?.evidences?.filter(
+          (_, index) => index !== responseId
+        ) || [],
       },
     }));
   };
@@ -330,8 +344,8 @@ export const usePCIFormData = (
       return;
     }
 
-    const controlId = selectedControl.id;
-    const controlData = formData[controlId];
+    const controlTitle = selectedControl.id;
+    const controlData = formData[controlTitle];
 
     if (!controlData) {
       showSnackbar("No data found for selected control", "error");
@@ -368,16 +382,16 @@ export const usePCIFormData = (
   };
 
   // Get form data for a specific control
-  const getControlFormData = (controlId: string): FormData | undefined => {
-    return formData[controlId];
+  const getControlFormData = (controlTitle: string): ControlAnswer | undefined => {
+    return formData[controlTitle];
   };
 
   // Set form data for a specific control
-  const setControlFormData = (controlId: string, data: Partial<FormData>) => {
+  const setControlFormData = (controlTitle: string, data: Partial<ControlAnswer>) => {
     setFormData((prev) => ({
       ...prev,
-      [controlId]: {
-        ...prev[controlId],
+      [controlTitle]: {
+        ...prev[controlTitle],
         ...data,
       },
     }));
@@ -386,9 +400,9 @@ export const usePCIFormData = (
   return {
     formData,
     updateFormData,
-    updateAssessorResponse,
-    addAssessorResponse,
-    removeAssessorResponse,
+    updateEvidence,
+    addevidence,
+    removeEvidence,
     handleSubmit,
     resetForm,
     getControlFormData,
@@ -396,7 +410,7 @@ export const usePCIFormData = (
     hasChanges,
     snackbar,
     closeSnackbar,
-    createAssessorResponse,
+    createEvidence,
     updateOrCreateAssessorResponse,
   };
 };

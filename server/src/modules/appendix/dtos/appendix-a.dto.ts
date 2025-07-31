@@ -15,7 +15,7 @@ export class AssessorResponseDto {
 
   @IsString()
   @IsOptional()
-  evidenceCategory?: 'document' | 'interview' | 'others';
+  evidenceCategory?: string;
 
   @IsString()
   @IsOptional()

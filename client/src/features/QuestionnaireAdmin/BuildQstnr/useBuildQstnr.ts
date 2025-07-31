@@ -278,9 +278,10 @@ const validatePCIDSSMapping = () => {
   const subRequirement = store.getState().qstnrQuestion.selectedSubReq;
   const subControl = store.getState().qstnrQuestion.selectedSubControl;
   const evidenceReference = store.getState().qstnrQuestion.selectedEvidenceReference;
+  const testingProcedure = store.getState().qstnrQuestion.selectedTestingProcedure;
   const questionType = store.getState().qstnrQuestion.type;
   
-  console.log("These are the values", requirement, subRequirement, subControl, evidenceReference, questionType);
+  console.log("These are the values", requirement, subRequirement, subControl, evidenceReference, testingProcedure, questionType);
   
   // Be more specific about what's missing
   if (!requirement) {
@@ -298,10 +299,16 @@ const validatePCIDSSMapping = () => {
     return false;
   }
 
-  // For file upload questions, evidence reference is mandatory
-  if (questionType === "file_type" && !evidenceReference) {
-    dispatch(setErrorMessage("Please select an evidence reference for file upload questions"));
-    return false;
+  // For file upload questions, testing procedure and evidence reference are mandatory
+  if (questionType === "file_type") {
+    if (!testingProcedure) {
+      dispatch(setErrorMessage("Please select a testing procedure for file upload questions"));
+      return false;
+    }
+    if (!evidenceReference) {
+      dispatch(setErrorMessage("Please select an evidence reference for file upload questions"));
+      return false;
+    }
   }
   
   return true;
@@ -324,7 +331,10 @@ const validateAndAddQuestion = async () => {
       isDeleted: false,
       alwaysGoTo: null,
       setting: {},
-      ...(questionType === "file_type" && { evidenceReference: store.getState().qstnrQuestion.selectedEvidenceReference }),
+      ...(questionType === "file_type" && { 
+        evidenceReference: store.getState().qstnrQuestion.selectedEvidenceReference,
+        testingProcedure: store.getState().qstnrQuestion.selectedTestingProcedure 
+      }),
     };
     
     dispatch(addQuestion(newQuestion));
@@ -354,16 +364,18 @@ const addQuestionInList = async () => {
     const newQuestion = store.getState().qstnrQuestion.questions.slice(-1)[0];
     console.log("New question added:", newQuestion);
     
-    // Preserve the evidence reference when selecting the new question
+    // Preserve the evidence reference and testing procedure when selecting the new question
     const currentEvidenceReference = store.getState().qstnrQuestion.selectedEvidenceReference;
+    const currentTestingProcedure = store.getState().qstnrQuestion.selectedTestingProcedure;
     
     dispatch(selectQuestion(newQuestion._id ?? null));
     
-    // If this was a file upload question and we have an evidence reference, update the question
-    if (questionType === "file_type" && currentEvidenceReference) {
+    // If this was a file upload question and we have evidence reference and testing procedure, update the question
+    if (questionType === "file_type" && currentEvidenceReference && currentTestingProcedure) {
       dispatch(updateQuestion({
         _id: newQuestion._id,
         evidenceReference: currentEvidenceReference,
+        testingProcedure: currentTestingProcedure,
       }));
     }
     

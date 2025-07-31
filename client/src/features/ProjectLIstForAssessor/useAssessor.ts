@@ -51,7 +51,8 @@ export interface Question {
   subControl: string;
   url: string;
   name: string;
-  evidenceReference?: 'document' | 'interview' | 'others';
+  evidenceReference?: string;
+  testingProcedure?: string;
 }
 
 export interface UploadedFile {
@@ -67,7 +68,7 @@ export interface Evidence {
   type: string;
   url: string;
   questionId: string;
-  evidenceCategory: 'document' | 'interview' | 'others';
+  evidenceCategory: string;
   refName: string;
 }
 
@@ -415,6 +416,7 @@ const useAssessor = () => {
           // Find the question to get its evidenceReference
           const currentQuestion = questions.find(q => q._id === currentQuestionId);
           const evidenceCategory = currentQuestion?.evidenceReference || 'document';
+          const testingProcedure = currentQuestion?.testingProcedure || '';
 
           const newEvidence = {
             name: file.name,
@@ -422,6 +424,7 @@ const useAssessor = () => {
             url: uploadedUrl,
             questionId: currentQuestionId,
             evidenceCategory,
+            testingProcedure
           };
           await uploadEvidence(
             axiosInstance,

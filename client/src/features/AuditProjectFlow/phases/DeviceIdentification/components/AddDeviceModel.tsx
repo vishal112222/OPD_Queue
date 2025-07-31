@@ -24,8 +24,8 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     setPrimaryAEStakeholder,
     department,
     setDepartment,
-    ipAddress,
-    setIpAddress,
+    // ipAddress,
+    // setIpAddress,
     addNewDevice,
     selectedProject,
     deviceOptions,
@@ -54,7 +54,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       setQuestionnaire(undefined);
       setDepartment("");
       setPrimaryAEStakeholder([]);
-      setIpAddress("");
+      // setIpAddress("");
       setError("");
     }
   }, [isOpen]);
@@ -80,7 +80,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       questionnaireId: questionnaire?.id,
       department,
       primaryAEStakeholderId: primaryAEStakeholder[0],
-      ipAddress,
+      // ipAddress,
     };
 
     addNewDevice(newDeviceObj);
@@ -198,7 +198,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
               }}
             />
           </div>
-          <div className={styles.inputWrapper}>
+          {/* <div className={styles.inputWrapper}>
             <label>IP Address</label>
             <input
               type="text"
@@ -206,7 +206,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
               onChange={(e) => setIpAddress(e.target.value)}
               className={styles.underlineInput}
             />
-          </div>
+          </div> */}
         </div>
         <div style={{ display: "flex", justifyContent: "flex-start" }}>
           <button className={styles.addButton} onClick={handleAddDevice}>

@@ -90,24 +90,24 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                       <tbody>
                         <tr>
                           {[
-                            "inPlace",
-                            "notApplicable",
-                            "notTested",
-                            "notInPlace",
+                            "In Place",
+                            "Not Applicable",
+                            "Not Tested",
+                            "Not in Place",
                           ].map((status) => (
                             <td key={status}>
                               <input
                                 type="radio"
-                                name={`assessmentFinding-${control.id}`}
+                                name={`assessmentFinding-${control.title}`}
                                 checked={
-                                  formData[control.id]?.assessmentFinding ===
+                                  formData[control.title]?.controlAssessmentFinding ===
                                   status
                                 }
                                 onChange={() =>
                                   isEditable &&
                                   updateFormData(
-                                    control.id,
-                                    "assessmentFinding",
+                                    control.title,
+                                    "controlAssessmentFinding",
                                     status
                                   )
                                 }
@@ -124,7 +124,7 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                               onChange={(e) =>
                                 isEditable &&
                                 updateFormData(
-                                  control.id,
+                                  control.title,
                                   "compensatingControl",
                                   e.target.checked
                                 )
@@ -141,7 +141,7 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                               onChange={(e) =>
                                 isEditable &&
                                 updateFormData(
-                                  control.id,
+                                  control.title,
                                   "customizedApproach",
                                   e.target.checked
                                 )
@@ -158,13 +158,13 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                       </p>
                       <textarea
                         value={
-                          formData[control.id]?.assessmentFindingDesc || ""
+                          formData[control.title]?.detailed_finding || ""
                         }
                         onChange={(e) =>
                           isEditable &&
                           updateFormData(
-                            control.id,
-                            "assessmentFindingDesc",
+                            control.title,
+                            "detailed_finding",
                             e.target.value
                           )
                         }
@@ -198,58 +198,17 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                           <tbody>
                             {control.testingProcedures &&
                               control.testingProcedures
-                                .map((proc, procIndex) => {
-                                  const prevProceduresInstrCount =
-                                    control.testingProcedures
-                                      ?.slice(0, procIndex)
-                                      .reduce(
-                                        (sum, p) =>
-                                          sum +
-                                          (p.reportingInstructions?.length ||
-                                            0),
-                                        0
-                                      );
-
+                                .map((proc) => {
                                   return (
                                     proc.reportingInstructions?.map(
                                       (instr, instrIndex) => {
-                                        const globalInstrIndex =
-                                          (prevProceduresInstrCount || 0) +
-                                          instrIndex;
-
-                                        let correspondingResponse = formData[
-                                          control.id
-                                        ]?.assessorResponse?.find(
-                                          (response) =>
-                                            response.reportingInstructionId ===
-                                            proc.id
+                                        // Find corresponding evidence based on evidenceReference and evidenceCategory
+                                        const correspondingEvidence = formData[
+                                          control.title
+                                        ]?.evidences?.find(
+                                          (evidence) =>
+                                            evidence.evidenceCategory === instr.evidenceReference && instr.id === evidence.testingProcedure
                                         );
-
-                                        if (correspondingResponse) {
-                                          const responsesWithSameId = formData[
-                                            control.id
-                                          ]?.assessorResponse?.filter(
-                                            (response) =>
-                                              response.reportingInstructionId ===
-                                              proc.id
-                                          );
-
-                                          if (
-                                            responsesWithSameId &&
-                                            responsesWithSameId.length > 1
-                                          ) {
-                                            correspondingResponse =
-                                              responsesWithSameId[instrIndex];
-                                          }
-                                        }
-
-                                        if (!correspondingResponse) {
-                                          correspondingResponse =
-                                            formData[control.id]
-                                              ?.assessorResponse?.[
-                                              globalInstrIndex
-                                            ];
-                                        }
 
                                         return (
                                           <tr
@@ -287,15 +246,14 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                                 <input
                                                   type="text"
                                                   value={
-                                                    correspondingResponse?.refName ||
+                                                    correspondingEvidence?.refName ||
                                                     ""
                                                   }
                                                   onChange={(e) =>
                                                     isEditable &&
                                                     updateOrCreateAssessorResponse(
-                                                      control.id,
-                                                      proc.id,
-                                                      instrIndex,
+                                                      control.title,
+                                                      instr.id,
                                                       "refName",
                                                       e.target.value
                                                     )
