@@ -7,6 +7,9 @@ import useAxios from "../../../../api/useAxios";
 import { useDispatch } from "react-redux";
 import { markAsClean, markAsDirty } from "../../../../redux/rocSlice";
 
+// Export FormData type for use in other files
+export type FormData = ControlAnswer;
+
 export interface SnackbarState {
   open: boolean;
   message: string;
@@ -42,7 +45,6 @@ interface UsePCIFormDataReturn {
   updateOrCreateAssessorResponse: (
     controlTitle: string,
     reportingInstructionId: string,
-    instructionIndex: number,
     field: string,
     value: string
   ) => void;
@@ -98,6 +100,7 @@ export const usePCIFormData = (
                     url: "",
                     evidenceCategory: instruction.evidenceReference || 'document',
                     refName: "",
+                    testingProcedure: instruction.id
                   });
                 });
               }
@@ -201,6 +204,7 @@ export const usePCIFormData = (
       url: "",
       evidenceCategory: evidenceCategory,
       refName: "",
+      testingProcedure: ""
     };
 
     setFormData((prev) => ({
@@ -221,7 +225,6 @@ export const usePCIFormData = (
   const updateOrCreateAssessorResponse = (
     controlTitle: string,
     reportingInstructionId: string,
-    instructionIndex: number,
     field: string,
     value: string
   ) => {
@@ -285,6 +288,7 @@ export const usePCIFormData = (
           url: "",
           evidenceCategory: targetInstruction.evidenceReference || 'document',
           refName: field === "refName" ? value : "",
+          testingProcedure: targetInstruction.testingProcedure || ""
         };
 
         return {
@@ -307,6 +311,7 @@ export const usePCIFormData = (
         url: "",
         evidenceCategory: "document",
         refName: "",
+        testingProcedure: ""
       };
       
       return {
@@ -326,7 +331,7 @@ export const usePCIFormData = (
       [controlTitle]: {
         ...prev[controlTitle],
         evidences: prev[controlTitle]?.evidences?.filter(
-          (evidence, index) => index !== responseId
+          (_, index) => index !== responseId
         ) || [],
       },
     }));

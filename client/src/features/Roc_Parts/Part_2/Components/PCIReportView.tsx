@@ -253,8 +253,7 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                                     isEditable &&
                                                     updateOrCreateAssessorResponse(
                                                       control.title,
-                                                      proc.id,
-                                                      instrIndex,
+                                                      instr.id,
                                                       "refName",
                                                       e.target.value
                                                     )

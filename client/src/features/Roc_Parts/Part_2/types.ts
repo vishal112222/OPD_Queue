@@ -10,7 +10,7 @@ export interface ReportingInstruction {
   id: string;
   description: string;
   evidenceReference?: string;
-  evidenceReferences?: string[];
+  testingProcedure?: string;
 }
 
 export interface AssessmentEvidenceRow {
