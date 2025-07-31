@@ -29,7 +29,7 @@ const fetchAnswersFromDB = async (
 ): Promise<ControlAnswer | null> => {
   try {
     const res =
-      answersData.findings.find((finding) => finding.title === controlId) ||
+      answersData.findings.find((finding) => finding.controlNo === controlId) ||
       null;
     return res;
   } catch (err) {
@@ -43,11 +43,11 @@ const mergeControlData = (
   answer: ControlAnswer | null
 ): MergedControl => ({
   ...structure,
-  assessmentFinding: answer?.assessmentFinding ?? "inPlace",
+  controlAssessmentFinding: answer?.controlAssessmentFinding ?? "In Place",
   compensatingControl: answer?.compensatingControl ?? false,
   customizedApproach: answer?.customizedApproach ?? false,
-  assessmentFindingDesc: answer?.assessmentFindingDesc ?? "To be filled",
-  assessorResponse: answer?.assessorResponse ?? [],
+  detailed_finding: answer?.detailed_finding ?? "To be filled",
+  evidences: answer?.evidences ?? [],
 });
 
 export const useComplianceReportView = () => {

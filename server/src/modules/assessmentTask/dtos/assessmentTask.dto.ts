@@ -22,7 +22,7 @@ export class EvidenceDto {
 
   @IsString()
   @IsOptional()
-  evidenceCategory?: 'document' | 'interview' | 'others';
+  evidenceCategory?: string;
 
   @IsString()
   @IsOptional()
@@ -30,8 +30,11 @@ export class EvidenceDto {
 
   @IsString()
   @IsOptional()
-  refName?: string; 
+  refName?: string;
 
+  @IsString()
+  @IsOptional()
+  testingProcedure?: string;
 }
 
 export class AssessmentTaskDTO extends BaseDTO{

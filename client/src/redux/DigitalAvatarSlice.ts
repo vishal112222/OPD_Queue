@@ -54,6 +54,7 @@ export interface NextQuestion {
   evidenceReference?: string;
   isRecording?: boolean;
   selectedAvatar?: 'avatar' | 'manual';
+  testingProcedure?: string;
 }
 
 // Payload type for our thunk

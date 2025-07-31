@@ -71,7 +71,7 @@ const AssessmentDrawer = () => {
     }
   };
 
-  const [evideceNo, setEvideceNo] = useState<Evidence[]>([]);
+  const [evidenceNo, setEvidenceNo] = useState<Evidence[]>([]);
   const axios = useAxios();
 
 useEffect(() => {
@@ -81,15 +81,15 @@ useEffect(() => {
       selectedControl.title
     ).then((allEvidences) => {
       if (Array.isArray(allEvidences) && allEvidences.length > 0) {
-        setEvideceNo(allEvidences);
+        setEvidenceNo(allEvidences);
       } else {
         console.log("No evidences found for", selectedControl.title);
-        setEvideceNo([]);
+        setEvidenceNo([]);
       }
     });
   } else {
     // Clear evidences when no control is selected
-    setEvideceNo([]);
+    setEvidenceNo([]);
   }
 }, [deviceRefKey, selectedControl]);
 
@@ -264,15 +264,14 @@ useEffect(() => {
             <EvidenceSelect
               placeholder="Select Evidences"
               isMultiple={true}
-              options={evideceNo?.map((row) => ({
-                label: row.name, // display
-                value: row.name, // selection returns only name
+              options={evidenceNo?.map((row) => ({
+                label: row.name, 
+                value: row.name, 
               }))}
-              value={evideceRef.map((item) => item.name)} // must be string[]
+              value={evideceRef.map((item) => item.name)} 
               onChange={(e) => {
-                const selectedNames = e.target.value; // array of names
-                // Filter the original evidence objects based on selected names
-                const selectedObjects = evideceNo.filter((row) =>
+                const selectedNames = e.target.value; 
+                const selectedObjects = evidenceNo.filter((row) =>
                   selectedNames.includes(row.name)
                 );
                 setEvideceRef(selectedObjects);

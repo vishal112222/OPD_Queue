@@ -190,7 +190,8 @@ async uploadEvidence(id: string, evidenceDTO: EvidenceDto) {
   const evidenceWithCategory = {
     ...evidenceDTO,
     evidenceCategory: evidenceDTO.evidenceCategory || 'document',
-    refName: evidenceDTO.refName || ""
+    refName: evidenceDTO.refName || "",
+    testingProcedure: evidenceDTO.testingProcedure || ""
   };
 
   const updatedEvidences = [...(existing.evidences || []), evidenceWithCategory];

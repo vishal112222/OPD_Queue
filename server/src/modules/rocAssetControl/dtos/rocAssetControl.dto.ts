@@ -3,11 +3,9 @@ import {
   IsNotEmpty,
   IsOptional,
   IsArray,
-  IsEnum,
 } from 'class-validator';
 import { BaseDTO } from 'src/core/dto/base-dto';
 import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto';
-import { EvidenceReference } from '../model/rocAssetControl.model';
 
 export class IdentifiedGapDTO {
   @IsString()
@@ -87,6 +85,6 @@ export class RocAssetControlDTO extends BaseDTO {
   assessmentId?: string;
 
   @IsOptional()
-  @IsEnum(EvidenceReference)
-  evidenceReference?: EvidenceReference;
+  @IsString()
+  evidenceReference?: string;
 }

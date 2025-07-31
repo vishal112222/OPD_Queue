@@ -1,70 +1,78 @@
 // answersData.ts
-import { PCIDSSAnswers } from './types';
+import { PCIDSSAnswers } from "./types";
 
 export const answersData: PCIDSSAnswers = {
-    findings: [
+  findings: [
     {
-      title: "1.1.1",
-      assessmentFinding: "inPlace",
+      controlNo: "1.1.1",
+      controlAssessmentFinding: "In Place",
       compensatingControl: false,
       customizedApproach: false,
-      assessmentFindingDesc: "Configuration standards have been defined, implemented, and maintained.",
-      assessorResponse: [
+      detailed_finding:
+        "Configuration standards have been defined, implemented, and maintained.",
+      evidences: [
         {
-          id: 1,  
+          name: "image1.jpg",
+          url: "PI-dev-temp/680725c1dc81c92ab815af8c/6858ed8a800fc9af94ca83c2/cde/scope/image1.jpg",
           evidenceCategory: "document",
-          refName: "EVID-001",
-          reportingInstructionId: "1.1.1" // Maps to first reporting instruction
+          testingProcedure: "1.1.1",
+          refName: "Doc-1",
         },
         {
-          id: 2,
+          name: "image2.jpg",
+          url: "PI-dev-temp/680725c1dc81c92ab815af8c/6858ed8a800fc9af94ca83c2/cde/scope/image2.jpg",
           evidenceCategory: "interview",
-          refName: "EVID-002",
-          reportingInstructionId: "1.1.1" // Maps to second reporting instruction (same ID but different index)
-        }
+          refName: "Int-01",
+          testingProcedure: "1.1.1",
+        },
       ],
     },
     {
-      title: "1.1.2",
-      assessmentFinding: "inPlace",
+      controlNo: "1.1.2",
+      controlAssessmentFinding: "In Place",
       compensatingControl: false,
       customizedApproach: false,
-      assessmentFindingDesc: "Roles and responsibilities are properly documented and assigned.",
-      assessorResponse: [
+      detailed_finding:
+        "Roles and responsibilities are properly documented and assigned.",
+      evidences: [
         {
-          id: 3,
+          name: "image3.jpg",
+          url: "PI-dev-temp/680725c1dc81c92ab815af8c/6858ed8a800fc9af94ca83c2/cde/scope/image3.jpg",
           evidenceCategory: "document",
-          refName: "EVID-003",
-          reportingInstructionId: "1.1.2a" // Maps to first testing procedure
+          refName: "Doc-2",
+          testingProcedure: "1.1.2a",
         },
         {
-          id: 4,
-          evidenceCategory: "others",
-          refName: "EVID-004",
-          reportingInstructionId: "1.1.2b" // Maps to second testing procedure
-        }
+          name: "image4.jpg",
+          url: "PI-dev-temp/680725c1dc81c92ab815af8c/6858ed8a800fc9af94ca83c2/cde/scope/image4.jpg",
+          evidenceCategory: "interview",
+          refName: "Int-02",
+          testingProcedure: "1.1.2b",
+        },
       ],
     },
     {
-        "title": "1.2.1",
-        "assessmentFinding": "notApplicable",
-        "compensatingControl": false,
-        "customizedApproach": false,
-        "assessmentFindingDesc": "Desc",
-        "assessorResponse": [
-            {
-                "id": 1,
-                "evidenceCategory": "document",
-                "refName": "098",
-                "reportingInstructionId": "1.2.1a"
-            },
-            {
-                "id": 2,
-                "evidenceCategory": "interview",
-                "refName": "231",
-                "reportingInstructionId": "1.2.1b"
-            }
-        ]
-    }
-  ]
+      controlNo: "1.2.1",
+      controlAssessmentFinding: "Not Applicable",
+      compensatingControl: false,
+      customizedApproach: false,
+      detailed_finding: "Desc",
+      evidences: [
+        {
+          name: "image5.jpg",
+          url: "PI-dev-temp/680725c1dc81c92ab815af8c/6858ed8a800fc9af94ca83c2/cde/scope/image5.jpg",
+          evidenceCategory: "others",
+          refName: "Evidence-1",
+          testingProcedure: "1.2.1a",
+        },
+        {
+          name: "image6.jpg",
+          url: "PI-dev-temp/680725c1dc81c92ab815af8c/6858ed8a800fc9af94ca83c2/cde/scope/image6.jpg",
+          evidenceCategory: "others",
+          refName: "Evidence-2",
+          testingProcedure: "1.2.1b",
+        },
+      ],
+    },
+  ],
 };

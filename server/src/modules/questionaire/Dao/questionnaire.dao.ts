@@ -93,6 +93,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
         branchingLogic: q?.branchingLogic || null,
         formBranchingLogic: q?.formBranchingLogic || null,
         evidenceReference: q?.evidenceReference || undefined,
+        testingProcedure: q?.testingProcedure || undefined,
       }));
     }
   
@@ -154,6 +155,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
           branchingLogic: q.branchingLogic ?? null,
           formBranchingLogic: q.formBranchingLogic ?? null,
           evidenceReference: q.evidenceReference ?? undefined,
+          testingProcedure: q.testingProcedure ?? undefined,
         }));
     } else {
       modelObj.questions = [];

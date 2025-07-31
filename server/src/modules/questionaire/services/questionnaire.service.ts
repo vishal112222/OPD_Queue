@@ -174,6 +174,7 @@ if (Array.isArray(incoming.branchingLogic)) {
           _id: updatedQuestions[index]._id,
           formBranchingLogic,
           evidenceReference: incoming.evidenceReference ?? updatedQuestions[index].evidenceReference,
+          testingProcedure: incoming.testingProcedure ?? updatedQuestions[index].testingProcedure,
         };
       } else {
         updatedQuestions.push({
@@ -199,6 +200,7 @@ if (Array.isArray(incoming.branchingLogic)) {
           branchingLogic: incoming.branchingLogic ?? null,
           formBranchingLogic,
           evidenceReference: incoming.evidenceReference ?? undefined,
+          testingProcedure: incoming.testingProcedure ?? undefined,
         });
       }
     }

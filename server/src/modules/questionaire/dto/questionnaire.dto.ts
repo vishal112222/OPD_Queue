@@ -1,6 +1,6 @@
 import { IsString, IsOptional, IsBoolean, IsArray, ValidateNested, isString } from 'class-validator';
 import { Type } from 'class-transformer';
-import { QuestionType, EvidenceReference } from '../model/Question.type';
+import { QuestionType } from '../model/Question.type';
 import { BaseDTO } from 'src/core/dto/base-dto';
 import { BranchingLogic } from '../model/branching-logic.interface';
 
@@ -65,7 +65,11 @@ export class QuestionDto {
 
     @IsOptional()
     @IsString()
-    evidenceReference?: EvidenceReference;
+    evidenceReference?: string;
+
+    @IsOptional()
+    @IsString()
+    testingProcedure?: string;
 }
 
 export class QuestionnaireDto extends BaseDTO {

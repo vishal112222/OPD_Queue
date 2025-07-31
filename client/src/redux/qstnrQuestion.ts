@@ -78,7 +78,8 @@ export interface Question {
     }>;
     nextQuestionId?: string;
   };
-  evidenceReference?: 'document' | 'interview' | 'others';
+  evidenceReference?: string;
+  testingProcedure?: string;
 }
 
 interface UpdateQuestionPayload {
@@ -91,7 +92,8 @@ interface UpdateQuestionPayload {
   selectedReq?: string;
   selectedSubReq?: string;
   selectedSubControl?: string;
-  evidenceReference?: 'document' | 'interview' | 'others';
+  evidenceReference?: string;
+  testingProcedure?: string;
 }
 
 interface BuildQstnrState {
@@ -114,7 +116,8 @@ interface BuildQstnrState {
   ErrorMessage?:string;
   newQuestion?:boolean;
   disableReq?:boolean;
-  selectedEvidenceReference?: 'document' | 'interview' | 'others';
+  selectedEvidenceReference?: string;
+  selectedTestingProcedure?: string;
 }
 
 interface DuplicateQstnParams {
@@ -176,6 +179,7 @@ export const createQuestionThunk = createAsyncThunk(
         subRequirements: state.qstnrQuestion.selectedSubReq,
         subControl: state.qstnrQuestion.selectedSubControl,
         evidenceReference: state.qstnrQuestion.selectedEvidenceReference,
+        testingProcedure: state.qstnrQuestion.selectedTestingProcedure,
       }
       const createdQuestion: Question = await createQstn(qstnrId, newData, axiosInstance); 
       return createdQuestion;
@@ -265,6 +269,7 @@ const QstnrQuestionSlice = createSlice({
           subRequirements: action.payload.selectedSubReq ?? state.questions[questionIndex].subRequirements,
           subControl: action.payload.selectedSubControl ?? state.questions[questionIndex].subControl,
           evidenceReference: action.payload.evidenceReference ?? state.questions[questionIndex].evidenceReference,
+          testingProcedure: action.payload.testingProcedure ?? state.questions[questionIndex].testingProcedure,
         };
         state.questions[questionIndex] = updatedQuestion;
         if (state.selectedQuestion?._id === action.payload._id) {
@@ -289,6 +294,7 @@ const QstnrQuestionSlice = createSlice({
       state.selectedSubReq = "";
       state.selectedSubControl = "";
       state.selectedEvidenceReference = undefined;
+      state.selectedTestingProcedure = "";
     },
     questionTypeValue: (state, action: PayloadAction<string>) => {
       state.type = action.payload;
@@ -317,17 +323,20 @@ const QstnrQuestionSlice = createSlice({
       state.selectedSubReq = "";
       state.selectedSubControl = "";
       state.selectedEvidenceReference = undefined;
+      state.selectedTestingProcedure = "";
     },
     clearRequirements: (state) => {
       state.selectedReq = "";
       state.selectedSubReq = "";
       state.selectedSubControl = "";
       state.selectedEvidenceReference = undefined;
+      state.selectedTestingProcedure = "";
     },
     clearRequirementsOnly: (state) => {
       state.selectedReq = "";
       state.selectedSubReq = "";
       state.selectedSubControl = "";
+      state.selectedTestingProcedure = "";
       // Don't clear sectionReference here
     },
     setNewQuestion: (state, action: PayloadAction<boolean>) => {
@@ -357,11 +366,17 @@ const QstnrQuestionSlice = createSlice({
       }
       state.selectedSubControl = action.payload;
     },
-    setEvidenceReference:(state, action:PayloadAction<'document' | 'interview' | 'others'>)=>{
+    setEvidenceReference:(state, action:PayloadAction<string>)=>{
       if (state.selectedQuestion) {
         state.selectedQuestion.evidenceReference = action.payload;
       }
       state.selectedEvidenceReference = action.payload;
+    },
+    setTestingProcedure:(state, action:PayloadAction<string>)=>{
+      if (state.selectedQuestion) {
+        state.selectedQuestion.testingProcedure = action.payload;
+      }
+      state.selectedTestingProcedure = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -422,7 +437,8 @@ export const {
   setNewQuestion,
   setDisableReq,
   setSelectedQstnrName,
-  setEvidenceReference
+  setEvidenceReference,
+  setTestingProcedure
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;

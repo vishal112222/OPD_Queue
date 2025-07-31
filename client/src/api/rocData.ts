@@ -297,7 +297,7 @@ interface EvidenceDto {
   url: string;
   questionId: string;
   qstnrId?: string;
-  evidenceCategory?: 'document' | 'interview' | 'others';
+  evidenceCategory?: string;
   refName?: string;
 }
  

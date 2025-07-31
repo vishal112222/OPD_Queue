@@ -46,20 +46,21 @@ export interface PCIDSSStructure {
   requirements: Requirement[];
 }
 
-export interface assessorResponse{
-  id: number;
-  evidenceCategory: 'document' | 'interview' | 'others';
+export interface evidence{
+  name: string;
+  url: string;
+  evidenceCategory: string;
   refName: string;
-  reportingInstructionId?: string;
+  testingProcedure: string;
 }
 // Answers-only control
 export interface ControlAnswer {
-  title: string;
-  assessmentFinding: 'inPlace' | 'notApplicable' | 'notTested' | 'notInPlace';
+  controlNo?: string;
+  controlAssessmentFinding: 'In Place' | 'Not Applicable' | 'Not Tested' | 'Not in Place';
   compensatingControl: boolean;
   customizedApproach: boolean;
-  assessmentFindingDesc: string;
-  assessorResponse: assessorResponse[];
+  detailed_finding: string;
+  evidences: evidence[];
 }
 
 export interface PCIDSSAnswers {
