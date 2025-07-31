@@ -9,12 +9,13 @@ import {
 
 interface UserRecorderProps {
   onTextCaptured?: (text: string) => void;
+  isRecording?: boolean;
 }
 
 const UserRecorder = forwardRef<
   { startRecording: () => Promise<void>; stopRecording: () => void },
   UserRecorderProps
->(({ onTextCaptured = () => {} }, ref) => {
+>(({ onTextCaptured = () => {}, isRecording = false }, ref) => {
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -24,6 +25,8 @@ const UserRecorder = forwardRef<
   const animationFrameRef = useRef<number | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isCurrentlyRecording, setIsCurrentlyRecording] = useState(false);
+  const isRecordingRef = useRef(false);
   const ttsFrequencySignature = [500, 1000, 1500]; // Example frequencies of TTS output
   const threshold = 150; // Sensitivity threshold for frequency matching
 
@@ -98,7 +101,17 @@ const UserRecorder = forwardRef<
   };
 
   const startRecording = async () => {
+    // Prevent multiple simultaneous recordings
+    if (isCurrentlyRecording) {
+      console.log("Already recording, skipping start request");
+      return;
+    }
+
     try {
+      console.log("Starting recording...");
+      setIsCurrentlyRecording(true);
+      isRecordingRef.current = true;
+      
       const audioStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           noiseSuppression: true,
@@ -184,6 +197,8 @@ const UserRecorder = forwardRef<
       // Start monitoring audio
       animationFrameRef.current = requestAnimationFrame(processAudioData);
     } catch (error) {
+      setIsCurrentlyRecording(false);
+      isRecordingRef.current = false;
       if (error instanceof Error) handleAudioError(error);
     }
   };
@@ -207,6 +222,15 @@ const UserRecorder = forwardRef<
   };
 
   const stopRecording = () => {
+    if (!isCurrentlyRecording) {
+      console.log("Not currently recording, skipping stop request");
+      return;
+    }
+
+    console.log("Stopping recording...");
+    setIsCurrentlyRecording(false);
+    isRecordingRef.current = false;
+
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
       animationFrameRef.current = null;
@@ -241,14 +265,35 @@ const UserRecorder = forwardRef<
   };
 
   useEffect(() => {
-    console.log("UserRecorder component mounted");
-    startRecording();
+    if (isRecording) {
+      startRecording();
+    }
 
     return () => {
-      console.log("UserRecorder component unmounting");
       stopRecording();
     };
   }, []);
+
+  // Effect to respond to isRecording prop changes
+  useEffect(() => {
+    
+    if (isRecording && !isCurrentlyRecording) {
+      isRecordingRef.current = true;
+      startRecording();
+    } else if (!isRecording && isCurrentlyRecording) {
+      isRecordingRef.current = false;
+      stopRecording();
+    } else {
+      console.log("No action needed - isRecording:", isRecording, "isCurrentlyRecording:", isCurrentlyRecording);
+    }
+  }, [isRecording]);
+
+  // Additional effect to ensure recording state is properly managed
+  useEffect(() => {
+    if (!isRecording && isCurrentlyRecording) {
+      stopRecording();
+    }
+  }, [isRecording]);
 
   if (errorMessage) {
     alert(errorMessage);

@@ -13,7 +13,7 @@ import { useEffect } from "react";
 
 const MultipleType = () => {
   
-  const { currentQuestion, value, handleMultipleChange,dispatch,setResponses ,chatGptResponse} = useDigitalAvatar();
+  const { currentQuestion, value, handleMultipleChange,dispatch,setResponses ,chatGptResponse, isRecording} = useDigitalAvatar();
   
   useEffect(() => {
     if (currentQuestion?.choices && chatGptResponse) {
@@ -37,7 +37,7 @@ const MultipleType = () => {
   }, [chatGptResponse]);
 
   return (
-    <Card className={styles.qstnCard}>
+    <Card className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ''}`}>
       <CardContent className={styles.cardContent}>
         <Typography
           variant="h3"
@@ -48,6 +48,11 @@ const MultipleType = () => {
         </Typography>
 
         <FormControl component="fieldset" className={styles.formControl}>
+          {isRecording && (
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 2, fontStyle: 'italic' }}>
+              Please use voice commands while recording is active
+            </Typography>
+          )}
           <FormGroup>
             {currentQuestion && currentQuestion?.choices?.map((option, index) => (
               <FormControlLabel
@@ -63,6 +68,7 @@ const MultipleType = () => {
                     checked={value?.includes(option.value)}
                     value={option.value}
                     onChange={handleMultipleChange}
+                    disabled={isRecording}
                   />
                 }
                 label={option.value}

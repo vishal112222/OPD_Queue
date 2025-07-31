@@ -1,6 +1,6 @@
 import { useState, useEffect ,useRef} from "react";
 import useAxios from "../../api/useAxios";
-import { addResponse, chatgptResponse, evaluateQstnrThunk, removeResponse, setResponses } from "../../redux/DigitalAvatarSlice";
+import { addResponse, chatgptResponse, evaluateQstnrThunk, removeResponse, setResponses, toggleRecording } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useMediaQuery } from "@mui/material";
@@ -19,14 +19,13 @@ const useDigitalAvatar = () => {
   const { onFileChange } = useDecDocuments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [userSpeech, setUserSpeech] = useState<string>("");
-  const [isPlayingIcon, setIsPlayingIcon] = useState<boolean>(true);
+    const [userSpeech, setUserSpeech] = useState<string>("");
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [pendingNextQuestion, setPendingNextQuestion] = useState<boolean>(false);
   const [currentIntent, setCurrentIntent] = useState<string>("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const selectedTask = useSelector((state: RootState) => state.projectManagement.selectedTask);
- // Reference to the UserRecorder instance
+  // Reference to the UserRecorder instance
   const recorderRef = useRef<{ startRecording: () => Promise<void>; stopRecording: () => void } | null>(null);
   const userLogin = useSelector((state: RootState) => state.login.user?.roles[0]);
   const currentQuestion = useSelector((state: RootState) => state.digitalAvatar);
@@ -37,8 +36,10 @@ const useDigitalAvatar = () => {
   const selectedProject = useSelector(
     (state: RootState) => state.projectView.selectedProject
   );
-  const questionsCompleted = useSelector((state: RootState) => state.digitalAvatar.questionsCompleted); // Access the questionsCompleted
-
+  const questionsCompleted = useSelector((state: RootState) => state.digitalAvatar.questionsCompleted);
+  const isRecording = useSelector((state: RootState) => state.digitalAvatar.isRecording);
+  const selectedAvatar = useSelector((state: RootState) => state.digitalAvatar.selectedAvatar);
+  
   // Effect to handle pending next question after responses are updated
   useEffect(() => {
     if (pendingNextQuestion && currentIntent === "Good Response" ) {
@@ -48,6 +49,7 @@ const useDigitalAvatar = () => {
       }, 1000);
     }
   }, [currentResponses, pendingNextQuestion]);
+
 
   const isMobile = useMediaQuery("(max-width:768px)");
   const [mobileView, setMobileView] = useState(false);
@@ -258,15 +260,9 @@ if (currentQuestion.type === 'multiple_choice') {
 
   // Handle play/pause button click
  const handlePlayPauseClick = () => {
-  const newPlayingState = !isPlayingIcon;
-  setIsPlayingIcon(newPlayingState);
-  
-  if (newPlayingState) {
-    recorderRef.current?.startRecording();
-  } else {
-    recorderRef.current?.stopRecording();
-  }
-};
+  // Toggle between avatar and manual modes
+  dispatch(toggleRecording());
+ };
  
 
 const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -354,8 +350,6 @@ const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     chatGptResponse,
     setUserSpeech,
     OpenAiResponse,
-    isPlayingIcon,
-    setIsPlayingIcon,
     handleMultipleChange,
     classifyIntent,
     speakQuestion,
@@ -371,7 +365,9 @@ const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     onFileUpload,
     isSubmitted,
     setIsSubmitted,
-    navigate
+    navigate,
+    selectedAvatar,
+    isRecording
   };
 };
 
