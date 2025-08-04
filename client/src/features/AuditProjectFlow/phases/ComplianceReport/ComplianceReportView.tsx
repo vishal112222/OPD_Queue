@@ -8,6 +8,8 @@ import {
   ListItem,
   ListItemButton,
   Collapse,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import styles from "./complianceReportView.module.css";
@@ -50,11 +52,14 @@ const ComplianceReportView: React.FC = () => {
     getCurrentRequirements,
     handleReqClickWithExpansion,
     handleSubReqClickWithExpansion,
-    // NEW: Modal related props
+    // Modal related props
     showUnsavedModal,
     isSaving,
     handleModalDiscard,
     handleModalCancel,
+    // NEW: Snackbar related props
+    snackbar,
+    hideSnackbar,
   } = useComplianceReportView();
 
   // Component mapping - now using the helper function from hook
@@ -134,13 +139,29 @@ const ComplianceReportView: React.FC = () => {
 
   return (
     <Box className={styles.container}>
-      {/* NEW: Unsaved Changes Modal */}
+      {/* Unsaved Changes Modal */}
       <UnsavedChangesModal
         open={showUnsavedModal}
         onDiscard={handleModalDiscard}
         onCancel={handleModalCancel}
         loading={isSaving}
       />
+
+      {/* NEW: Snackbar for error messages */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={hideSnackbar}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      >
+        <Alert 
+          onClose={hideSnackbar} 
+          severity={snackbar.severity}
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
 
       {/* Part Buttons - Only these remain as buttons */}
       <div className={styles.buttonContainer}>

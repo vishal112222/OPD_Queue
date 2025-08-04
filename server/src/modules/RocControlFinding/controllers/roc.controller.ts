@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, U
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { RocControlFindingService } from "../service/rocControlFinding.service";
-import { RocControlFindingDTO } from "../dtos/RocControlFinding.dto";
+import { RocControlDataResponse, RocControlFindingDTO } from "../dtos/RocControlFinding.dto";
 
 @Controller("rocControlFinding")
 export class RocControlFindingController {
@@ -28,6 +28,13 @@ export class RocControlFindingController {
   @Param('assessmentId') assessmentId: string,
   @Param('projectId') projectId: string): Promise<RocControlFindingDTO  | { message: string }> {
     const result = await this.rocService.getRoc(controlNo, assessmentId, projectId);
+    return result;
+  }
+
+  @Get("getcontrolData/:projectId/:controlNo")
+  async getControlData(@Param('controlNo') controlNo: string,
+  @Param('projectId') projectId: string): Promise<RocControlDataResponse> {
+    const result = await this.rocService.getControlData(projectId, controlNo);
     return result;
   }
   

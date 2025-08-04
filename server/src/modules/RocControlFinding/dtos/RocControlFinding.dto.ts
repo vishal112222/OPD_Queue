@@ -81,3 +81,30 @@ export class RocControlFindingDTO extends BaseDTO {
   @Type(() => ModeOfAssessmentDTO)
   modeOfAssessment: ModeOfAssessmentDTO;
 }
+
+
+export class RocControlDataResponse extends BaseDTO {
+  
+  @IsString()
+  @IsOptional()
+  controlNo: string;
+
+  @IsEnum(ControlFinding)
+  controlAssessmentFinding: ControlFinding;
+
+  @IsString()
+  @IsOptional()
+  detailed_finding: string;
+
+  @IsArray()
+  @IsOptional()
+  evidences: EvidenceDto[];
+
+  @IsBoolean()
+  @IsOptional()
+  compensatingControl: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  customizedApproach: boolean;
+}
