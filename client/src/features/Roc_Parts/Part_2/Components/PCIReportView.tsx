@@ -1,10 +1,7 @@
 // components/PCIDSSComplianceReport/PCIReportView.tsx
 import React from "react";
 import { MergedControl, MergedPCIDSSData } from "../types";
-import { usePCIFormData } from "../hooks/usePCIFormData";
 import styles from "../styles/pciReport.module.css";
-import PrimaryButton from "../../../../common/ui/PrimaryButton";
-import { Alert, Snackbar } from "@mui/material";
 
 interface Props {
   data: MergedPCIDSSData;
@@ -12,15 +9,6 @@ interface Props {
 }
 
 const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
-  const {
-    formData,
-    updateFormData,
-    updateOrCreateAssessorResponse,
-    handleSubmit,
-    snackbar,
-    closeSnackbar,
-    hasChanges
-  } = usePCIFormData(data);
 
   return (
     <div className={styles.wrapper}>
@@ -29,8 +17,6 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
           {requirement.subReq.map((subReq) => (
             <div key={subReq.subReqId}>
               {subReq.controls.map((control) => {
-                const isEditable = control.title?.toUpperCase().startsWith("A");
-
                 return (
                   <div key={control.id}>
                     <div className={styles.header}>
@@ -40,13 +26,6 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                       <h3 className={styles.subsectionTitle}>
                         <strong>{subReq.subReqId}:</strong> {subReq.subReqDesc}
                       </h3>
-                      {isEditable && (
-                        <PrimaryButton
-                          children={"Save"}
-                          onClick={handleSubmit}
-                          disabled={!hasChanges}
-                        />
-                      )}
                     </div>
 
                     <div className={styles.header}>
@@ -71,9 +50,9 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                     </div>
 
                     <div className={styles.findingHeader}>
-                      <h3>Assessment Findings (select one)</h3>
+                      <h3>Assessment Findings</h3>
                       <span className={styles.methodLabel}>
-                        Select If Below Method(s) Was Used
+                        Methods Used
                       </span>
                     </div>
                     <table className={styles.findingTable}>
@@ -99,53 +78,23 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                               <input
                                 type="radio"
                                 name={`assessmentFinding-${control.title}`}
-                                checked={
-                                  formData[control.title]?.controlAssessmentFinding ===
-                                  status
-                                }
-                                onChange={() =>
-                                  isEditable &&
-                                  updateFormData(
-                                    control.title,
-                                    "controlAssessmentFinding",
-                                    status
-                                  )
-                                }
+                                checked={control.controlAssessmentFinding === status}
+                                readOnly
                               />
                             </td>
                           ))}
                           <td>
                             <input
                               type="checkbox"
-                              checked={
-                                formData[control.id]?.compensatingControl ||
-                                false
-                              }
-                              onChange={(e) =>
-                                isEditable &&
-                                updateFormData(
-                                  control.title,
-                                  "compensatingControl",
-                                  e.target.checked
-                                )
-                              }
+                              checked={control.compensatingControl || false}
+                              readOnly
                             />
                           </td>
                           <td>
                             <input
                               type="checkbox"
-                              checked={
-                                formData[control.id]?.customizedApproach ||
-                                false
-                              }
-                              onChange={(e) =>
-                                isEditable &&
-                                updateFormData(
-                                  control.title,
-                                  "customizedApproach",
-                                  e.target.checked
-                                )
-                              }
+                              checked={control.customizedApproach || false}
+                              readOnly
                             />
                           </td>
                         </tr>
@@ -157,21 +106,11 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                         {control.assessmentDesc}
                       </p>
                       <textarea
-                        value={
-                          formData[control.title]?.detailed_finding || ""
-                        }
-                        onChange={(e) =>
-                          isEditable &&
-                          updateFormData(
-                            control.title,
-                            "detailed_finding",
-                            e.target.value
-                          )
-                        }
-                        placeholder="Enter assessment finding description..."
+                        value={control.detailed_finding || ""}
+                        placeholder="Assessment finding description..."
                         rows={4}
                         className={styles.textarea}
-                        disabled={!isEditable}
+                        readOnly
                       />
                     </div>
 
@@ -203,11 +142,10 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                     proc.reportingInstructions?.map(
                                       (instr, instrIndex) => {
                                         // Find corresponding evidence based on evidenceReference and evidenceCategory
-                                        const correspondingEvidence = formData[
-                                          control.title
-                                        ]?.evidences?.find(
+                                        const correspondingEvidence = control.evidences?.find(
                                           (evidence) =>
-                                            evidence.evidenceCategory === instr.evidenceReference && instr.id === evidence.testingProcedure
+                                            evidence.evidenceCategory === instr.evidenceReference && 
+                                            instr.id === evidence.testingProcedure
                                         );
 
                                         return (
@@ -245,22 +183,10 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                               <div>
                                                 <input
                                                   type="text"
-                                                  value={
-                                                    correspondingEvidence?.refName ||
-                                                    ""
-                                                  }
-                                                  onChange={(e) =>
-                                                    isEditable &&
-                                                    updateOrCreateAssessorResponse(
-                                                      control.title,
-                                                      instr.id,
-                                                      "refName",
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                  placeholder="Enter evidence reference..."
+                                                  value={correspondingEvidence?.refName || ""}
+                                                  placeholder="Evidence reference..."
                                                   className={styles.textarea}
-                                                  disabled={!isEditable}
+                                                  readOnly
                                                 />
                                               </div>
                                             </td>
@@ -282,21 +208,6 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
           ))}
         </div>
       ))}
-
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={4000}
-        onClose={closeSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
-          onClose={closeSnackbar}
-          severity={snackbar.type}
-          sx={{ width: "100%" }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
     </div>
   );
 };

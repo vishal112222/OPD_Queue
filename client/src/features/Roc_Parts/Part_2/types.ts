@@ -56,11 +56,28 @@ export interface evidence{
 // Answers-only control
 export interface ControlAnswer {
   controlNo?: string;
-  controlAssessmentFinding: 'In Place' | 'Not Applicable' | 'Not Tested' | 'Not in Place';
-  compensatingControl: boolean;
-  customizedApproach: boolean;
-  detailed_finding: string;
-  evidences: evidence[];
+  controlAssessmentFinding?: 'In Place' | 'Not Applicable' | 'Not Tested' | 'Not in Place';
+  compensatingControl?: boolean;
+  customizedApproach?: boolean;
+  detailed_finding?: string;
+  evidences?: evidence[];
+}
+
+export interface AssessorResponseDto{
+  id: number;
+  comment?: string;
+  evidenceCategory?: string;
+  refName?: string;
+  reportingInstructionId: string;
+}
+
+export interface AppendixA{
+  title?: string;
+  assessmentFinding?: 'In Place' | 'Not Applicable' | 'Not Tested' | 'Not in Place';
+  compensatingControl?: boolean;
+  customizedApproach?: boolean;
+  assessmentFindingDesc?: string;
+  assessorResponse?: AssessorResponseDto[];
 }
 
 export interface PCIDSSAnswers {
@@ -69,6 +86,8 @@ export interface PCIDSSAnswers {
 
 // Merged version (for rendering)
 export type MergedControl = ControlStructure & ControlAnswer;
+
+export type AppendixMergedControl = ControlStructure & AppendixA
 
 export interface MergedSubRequirement {
   subReqId: number;

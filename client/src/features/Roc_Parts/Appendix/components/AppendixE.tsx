@@ -36,6 +36,7 @@ const AppendixE: React.FC = () => {
         </p>
 
         <div style={{ marginBottom: "20px" }}>
+          <span className={styles.flex}>
           <p>
             <strong>Requirement Number and Definition:</strong>
           </p>
@@ -57,6 +58,7 @@ const AppendixE: React.FC = () => {
               handleInputChange("requirementDefinition", e.target.value)
             }
           />
+          </span>
         </div>
 
         <div className={styles.tableContainer}>
@@ -69,7 +71,7 @@ const AppendixE: React.FC = () => {
                   use the Customized Control name from the assessed entity's
                   controls matrix)
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -87,10 +89,10 @@ const AppendixE: React.FC = () => {
                   Security Standard (PCI DSS) Requirements and Testing
                   Procedures for the Customized Approach Objective)
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
-                    className={styles.input}
+                    className={styles.textarea}
                     value={formData.controlDescription}
                     onChange={(e) =>
                       handleInputChange("controlDescription", e.target.value)
@@ -103,7 +105,7 @@ const AppendixE: React.FC = () => {
                   Describe how the control(s) meet the Customized Approach
                   Objective.
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -119,7 +121,7 @@ const AppendixE: React.FC = () => {
                   Identify the Controls Matrix documentation reviewed that
                   supports a customized approach for this requirement.
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -138,7 +140,7 @@ const AppendixE: React.FC = () => {
                   Identify the Targeted Risk Analysis documentation reviewed
                   that supports the customized approach for this requirement.
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -171,7 +173,7 @@ const AppendixE: React.FC = () => {
                     </li>
                   </ul>
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -207,26 +209,26 @@ const AppendixE: React.FC = () => {
         <div className={styles.tableContainer}>
           <table className={styles.assessmentTable}>
             <tbody>
-              <tr>
-                <td className={styles.EtableCell}>
+                <td className={styles.FirstEtableCell}>
                   Enter assessor-derived testing procedure here:
                   <input
                     type="text"
+                    placeholder="Enter your response here"
                     className={styles.input}
                     value={formData.testingProcedure1}
                     onChange={(e) =>
                       handleInputChange("testingProcedure1", e.target.value)
                     }
-                  />
+                    />
                 </td>
-              </tr>
-              <tr>
+                <td>                
+                <tr>
                 <td className={styles.Enote}>
                   Identify what was tested (for example, individuals
                   interviewed, system components reviewed, processes observed,
                   etc.) Note: all items tested must be uniquely identified.
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -241,7 +243,7 @@ const AppendixE: React.FC = () => {
                 <td className={styles.Enote}>
                   Identify all evidence examined for this testing procedure.
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -258,7 +260,7 @@ const AppendixE: React.FC = () => {
                   for this testing procedure and how these results verify the
                   implemented controls meet the Customized Approach Objective.
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -269,6 +271,7 @@ const AppendixE: React.FC = () => {
                   />
                 </td>
               </tr>
+              </td>
             </tbody>
           </table>
         </div>
@@ -293,8 +296,7 @@ const AppendixE: React.FC = () => {
         <div className={styles.tableContainer}>
           <table className={styles.assessmentTable}>
             <tbody>
-              <tr>
-                <td className={styles.EtableCell}>
+                <td className={styles.FirstEtableCell}>
                   Enter assessor-derived testing procedure here:
                   <input
                     type="text"
@@ -305,14 +307,14 @@ const AppendixE: React.FC = () => {
                     }
                   />
                 </td>
-              </tr>
+                <td>
               <tr>
                 <td className={styles.Enote}>
                   Identify what was tested (for example, individuals
                   interviewed, system components reviewed, processes observed,
                   etc.) Note: all items tested must be uniquely identified.
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -327,7 +329,7 @@ const AppendixE: React.FC = () => {
                 <td className={styles.Enote}>
                   Identify all evidence examined for this testing procedure.
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -345,7 +347,7 @@ const AppendixE: React.FC = () => {
                   implemented controls are maintained to ensure ongoing
                   effectiveness.
                 </td>
-                <td className={styles.tabelCell}>
+                <td className={styles.EtableCell}>
                   <input
                     type="text"
                     className={styles.input}
@@ -356,6 +358,7 @@ const AppendixE: React.FC = () => {
                   />
                 </td>
               </tr>
+              </td>
             </tbody>
           </table>
         </div>

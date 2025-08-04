@@ -15,6 +15,15 @@
   display: none; /* Chrome, Safari, Edge */
 }
 
+.FirstEtableCell{
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: middle;
+  width: 30%;
+  border-bottom: 2px solid #e2e8f0;
+}
+
 .form {
   display: grid;
   gap: 0;
@@ -107,6 +116,11 @@
   background-color: #f7fafc;
   flex-shrink: 0;
   box-sizing: border-box;
+}
+
+.flex{
+  display: flex;
+  gap:1rem;
 }
 
 .input {
@@ -564,3 +578,4 @@
 .addButton:hover {
   background-color: #218838;
 }
+

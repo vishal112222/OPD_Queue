@@ -88,6 +88,10 @@
   border: none;
 }
 
+input {
+  border: none;
+}
+
 .textarea:focus {
   outline: none;
 }

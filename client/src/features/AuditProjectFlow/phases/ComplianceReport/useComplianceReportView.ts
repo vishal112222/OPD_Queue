@@ -18,6 +18,8 @@ import {
   ControlStructure,
   ControlAnswer,
   MergedControl,
+  AppendixA,
+  AppendixMergedControl,
 } from "../../../Roc_Parts/Part_2/types";
 import { answersData } from "../../../Roc_Parts/Part_2/answersData";
 import { getAppendixAControl } from "../../../../api/partOne";
@@ -38,17 +40,36 @@ const fetchAnswersFromDB = async (
   return null;
 };
 
+const mergeAppendixControlData = (structure: ControlStructure, answer: AppendixA | null): AppendixMergedControl => {
+  console.log("Merging appendix control data:", { structure, answer });
+  
+  const merged = {
+    ...structure,
+    assessmentFinding: answer?.assessmentFinding,
+    compensatingControl: answer?.compensatingControl,
+    customizedApproach: answer?.customizedApproach,
+    assessmentFindingDesc: answer?.assessmentFindingDesc,
+    assessorResponse: answer?.assessorResponse || [],
+  };
+  
+  console.log("Merged result:", merged);
+  return merged;
+};
+
 const mergeControlData = (
   structure: ControlStructure,
   answer: ControlAnswer | null
-): MergedControl => ({
-  ...structure,
-  controlAssessmentFinding: answer?.controlAssessmentFinding ?? "In Place",
-  compensatingControl: answer?.compensatingControl ?? false,
-  customizedApproach: answer?.customizedApproach ?? false,
-  detailed_finding: answer?.detailed_finding ?? "To be filled",
-  evidences: answer?.evidences ?? [],
-});
+): MergedControl  => {
+  
+    return {
+      ...structure,
+      controlAssessmentFinding: answer?.controlAssessmentFinding,
+      compensatingControl: answer?.compensatingControl,
+      customizedApproach: answer?.customizedApproach,
+      detailed_finding: answer?.detailed_finding,
+      evidences: answer?.evidences,
+    };
+  }
 
 export const useComplianceReportView = () => {
   const dispatch = useDispatch();
@@ -61,7 +82,7 @@ export const useComplianceReportView = () => {
     isChanged,
   } = useSelector((state: RootState) => state.complianceReport);
 
-  const [mergedControl, setMergedControl] = useState<MergedControl | null>(
+  const [mergedControl, setMergedControl] = useState<MergedControl | AppendixMergedControl | null>(
     null
   );
   const [selectedPart, setSelectedPart] = useState<string | null>(null);
@@ -75,9 +96,17 @@ export const useComplianceReportView = () => {
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   
-  const hasUnsavedChanges = useSelector(
+  // Get both types of unsaved changes
+  const rocHasUnsavedChanges = useAppSelector(
     (state: RootState) => state.roc.hasUnsavedChanges
   );
+  const complianceReportHasChanges = useSelector(
+    (state: RootState) => state.complianceReport.isChanged
+  );
+  
+  // Unified change detection - check both states
+  const hasUnsavedChanges = rocHasUnsavedChanges || complianceReportHasChanges;
+  
   const axios = useAxios();
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
@@ -85,7 +114,7 @@ export const useComplianceReportView = () => {
 
   const getAppendixControlData = async (
     selectedControl: ControlStructure
-  ): Promise<ControlAnswer | null> => {
+  ): Promise<AppendixA | null> => {
     try {
       if (selectedProjectId && selectedControl?.title) {
         const response = await getAppendixAControl(
@@ -94,7 +123,22 @@ export const useComplianceReportView = () => {
           axios
         );
         console.log("Fetched appendix control ✨", response);
-        return response.data || null;
+        
+        // If response.data exists, map it to AppendixA format
+        if (response.data) {
+          const apiData = response.data;
+          console.log("API Data:", apiData);
+          console.log("Assessor Response:", apiData.assessorResponse);
+          
+          return {
+            title: selectedControl.title,
+            assessmentFinding: apiData.assessmentFinding || "In Place",
+            compensatingControl: apiData.compensatingControl || false,
+            customizedApproach: apiData.customizedApproach || false,
+            assessmentFindingDesc: apiData.assessmentFindingDesc || "",
+            assessorResponse: apiData.assessorResponse || []
+          };
+        }
       }
     } catch (error) {
       console.error("Error fetching appendix control data:", error);
@@ -129,15 +173,15 @@ export const useComplianceReportView = () => {
       setPendingAction(null);
     } catch (error) {
       console.error("Error saving changes:", error);
-      // You might want to show an error message here
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleModalDiscard = () => {
-    dispatch(markAsClean());
-    dispatch(resetChanges());
+    // Clear both types of changes
+    dispatch(markAsClean()); // Clear ROC changes
+    dispatch(resetChanges()); // Clear compliance report changes
     if (pendingAction) {
       pendingAction();
     }
@@ -153,7 +197,7 @@ export const useComplianceReportView = () => {
   // Initialize the first part and requirement
   useEffect(() => {
     // Set the first part (part1) as default
-    const firstPartKey = Object.keys(data)[0]; // 'part1'
+    const firstPartKey = Object.keys(data)[0]; 
     setSelectedPart(firstPartKey);
 
     // Set the first requirement from part1
@@ -213,7 +257,7 @@ export const useComplianceReportView = () => {
 
       if (selectedControl.title.startsWith("A")) {
         const answer = await getAppendixControlData(selectedControl);
-        const merged = mergeControlData(structure, answer);
+        const merged = mergeAppendixControlData(structure, answer);
         setMergedControl(merged);
         return;
       } else {
@@ -224,9 +268,9 @@ export const useComplianceReportView = () => {
     };
 
     getMergedControl();
-  }, [selectedControl]);
+  }, [selectedControl, selectedProjectId, axios]);
 
-  // Get current requirements based on selected part - MOVED FROM COMPONENT
+  // Get current requirements based on selected part
   const getCurrentRequirements = () => {
     if (!selectedPart) return [];
     const partKey = selectedPart;
@@ -235,7 +279,7 @@ export const useComplianceReportView = () => {
     );
   };
 
-  // Toggle requirement expansion - MOVED FROM COMPONENT
+  // Toggle requirement expansion 
   const toggleReqExpansion = (reqId: number) => {
     setExpandedReqs((prev) =>
       prev.includes(reqId)
@@ -244,7 +288,7 @@ export const useComplianceReportView = () => {
     );
   };
 
-  // Toggle sub-requirement expansion - MOVED FROM COMPONENT
+  // Toggle sub-requirement expansion 
   const toggleSubReqExpansion = (subReqId: number) => {
     setExpandedSubReqs((prev) =>
       prev.includes(subReqId)
@@ -253,7 +297,7 @@ export const useComplianceReportView = () => {
     );
   };
 
-  // UPDATED: Handle requirement click with expansion and unsaved changes check
+  // Handle requirement click with expansion and unsaved changes check
   const handleReqClickWithExpansion = (req: Requirement) => {
     const action = () => {
       handleReqClick(req);
@@ -268,7 +312,7 @@ export const useComplianceReportView = () => {
     handleNavigationWithCheck(action);
   };
 
-  // UPDATED: Handle sub-requirement click with expansion and unsaved changes check
+  // Handle sub-requirement click with expansion and unsaved changes check
   const handleSubReqClickWithExpansion = (subReq: SubRequirement) => {
     const action = () => {
       handleSubReqClick(subReq);
@@ -294,7 +338,7 @@ export const useComplianceReportView = () => {
     handleNavigationWithCheck(action);
   };
 
-  // UPDATED: Handle control click with unsaved changes check
+  // Handle control click with unsaved changes check
   const handleControlClick = (control: ControlStructure) => {
     const action = () => {
       dispatch(setSelectedControl(control));
@@ -340,14 +384,14 @@ export const useComplianceReportView = () => {
         id: sub.id,
         controls: (sub.controls ?? []).map((control: ControlStructure) => ({
           ...control,
-          id: Number(control.id), // Keep as number for ControlStructure
+          id: Number(control.id), 
         })),
       })),
     };
     dispatch(setSelectedReq(transformedReq));
   };
 
-  // UPDATED: Save function with ROC state management
+  // UPDATED: Save function with both ROC and compliance report state management
   const handleSave = async () => {
     try {
       console.log("Saving variables:", variables);
@@ -360,11 +404,8 @@ export const useComplianceReportView = () => {
         console.log("Saving for req:", selectedReq.reqName);
       }
 
-      // Your actual save logic here
-      // await saveToAPI(variables);
-
-      dispatch(resetChanges());
-      dispatch(markAsClean()); // Mark as clean after successful save
+      dispatch(resetChanges()); // Clear compliance report changes
+      dispatch(markAsClean()); // Clear ROC changes
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
@@ -373,7 +414,7 @@ export const useComplianceReportView = () => {
         "Error updating variables:",
         axiosError.response?.data || errorMessage
       );
-      throw error; // Re-throw to handle in modal
+      throw error; 
     }
   };
 
@@ -472,7 +513,7 @@ export const useComplianceReportView = () => {
     setSelectedReq: (req: Requirement) => dispatch(setSelectedReq(req)),
     setSelectedControl: (control: ControlStructure) =>
       dispatch(setSelectedControl(control)),
-    setVariables: handleSetVariables, // UPDATED to use new function
+    setVariables: handleSetVariables,
 
     // NEW: Modal handlers
     handleModalSave,

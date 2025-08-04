@@ -25,6 +25,7 @@ import AppendixB from "../../../Roc_Parts/Appendix/components/AppendixB";
 import AppendixD from "../../../Roc_Parts/Appendix/components/AppendixD";
 import AppendixC from "../../../Roc_Parts/Appendix/components/AppendixC";
 import AppendixE from "../../../Roc_Parts/Appendix/components/AppendixE";
+import AppendixA from "../../../Roc_Parts/Appendix/components/AppendixA";
 
 const ComplianceReportView: React.FC = () => {
   const {
@@ -38,7 +39,6 @@ const ComplianceReportView: React.FC = () => {
     expandedSubReqs,
     handleControlClick,
     handlePartClick,
-    setSelectedControl,
     hasControls,
     hasSubRequirements,
     isReqActive,
@@ -114,12 +114,19 @@ const ComplianceReportView: React.FC = () => {
       const pciData = getPCIReportData();
       if (!pciData) return null;
 
-      return (
-        <PCIReportView
+      if (/^A/.test(selectedControl.title)){
+      return(
+        <AppendixA data={pciData} expandedControls={mergedControl} />
+      )
+      }
+      else{
+        return(
+          <PCIReportView
           data={pciData}
           expandedControls={mergedControl}
         />
-      );
+        )
+      }
     }
 
     return getComponentFromMap(selectedSubReq.title);
@@ -222,7 +229,6 @@ const ComplianceReportView: React.FC = () => {
                                       selected={isControlActive(control.title)}
                                       onClick={() => {
                                         handleControlClick(control);
-                                        setSelectedControl(control);
                                       }}
                                       className={`${styles.listItem} ${
                                         isControlActive(control.title) ? styles.activeListItem : ""
