@@ -4,9 +4,9 @@ import { BusinessOverviewData } from '../features/Roc_Parts/Part_1/hooks/useBusi
 import { ScopeOfWorkData } from '../features/Roc_Parts/Part_1/hooks/useScopeOfWork';
 import { ReviewedEnvData } from '../features/Roc_Parts/Part_1/hooks/useReviewedEnv';
 import { QuarterlyScanFormData } from '../features/Roc_Parts/Part_1/hooks/useQuarterlyScan';
-import { FormData } from '../features/Roc_Parts/Part_2/hooks/usePCIFormData';
 import { AppendixCFormData } from '../features/Roc_Parts/Appendix/hooks/useAppendixCForm';
 import { AppendixEFormData } from '../features/Roc_Parts/Appendix/hooks/useAppendixEForm';
+import { AppendixA } from '../features/Roc_Parts/Part_2/types';
 
 interface ContactInfoPayload{
   projectId: string,
@@ -35,7 +35,7 @@ interface QuarterlyScanPayload{
 
 export interface AppendixPayload{
   projectId?: string,
-  controls: [FormData]
+  controls: AppendixA[];
 }
 
 
