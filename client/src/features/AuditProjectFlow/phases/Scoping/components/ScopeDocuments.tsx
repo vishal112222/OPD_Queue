@@ -6,11 +6,51 @@ import { RootState } from "../../../../../redux/store";
 
 const ScopeDocuments: React.FC = () => {
   const { activeTab, handleTabClick, headings} = useScopeDocument();
-  const object = useSelector((state: RootState) => state.projectManagement.ScopeDocument) ||{};
+  const scopeDocumentData = useSelector((state: RootState) => state.projectManagement.ScopeDocument);
+  const parseScopeDocument = (content: string) => {
+    const sections: { [key: string]: string } = {};
+    
+    // Split by ## headers (section headers)
+    const parts = content.split(/^## /gm);
+    
+    for (let i = 1; i < parts.length; i++) {
+      const part = parts[i];
+      const lines = part.split('\n');
+      const title = lines[0].trim();
+      const sectionContent = lines.slice(1).join('\n').trim();
+      
+      // Map section titles to your heading names
+      const sectionMapping: { [key: string]: string } = {
+        'Objective': 'Objective',
+        'Business Overview': 'Business Overview',
+        'Cardholder Data Environment': 'Cardholder Data Environment',
+        'Connected Systems': 'Connected Systems',
+        'Third-Party Services': 'Third Parties',
+        'Out-of-Scope Systems': 'Out-of-Scope Systems',
+        'Data Flows': 'Data Flows',
+        'Risk Assessment Summary': 'Risk Assessment'
+      };
+      
+      const mappedTitle = sectionMapping[title] || title;
+      sections[mappedTitle] = sectionContent;
+    }
+    
+    return sections;
+  };
 
+  // Get parsed sections from the scope document
+  const getSections = () => {
+    // scopeDocumentData is a string, not an object
+    if (!scopeDocumentData || typeof scopeDocumentData !== 'string') {
+      return {};
+    }
+    return parseScopeDocument(scopeDocumentData);
+  };
 
   // Function to convert markdown-like text to HTML
   const formatContent = (content: string) => {
+    if (!content) return '<p>No content available for this section.</p>';
+
     return content
       .replace(/### (.*?)(?=\n|$)/g, '<h3>$1</h3>')
       .replace(/## (.*?)(?=\n|$)/g, '<h2>$1</h2>')
@@ -25,8 +65,9 @@ const ScopeDocuments: React.FC = () => {
 
   // Get the content for the active tab
   const getActiveContent = () => {
-    const content = object[activeTab as keyof typeof object];
-    return content ? formatContent(content) : '<p>No content available for this section.</p>';
+    const sections = getSections();
+    const content = sections[activeTab];
+    return formatContent(content || '');
   };
 
   return (
