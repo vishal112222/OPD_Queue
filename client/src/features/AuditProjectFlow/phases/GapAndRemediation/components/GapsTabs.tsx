@@ -2,7 +2,7 @@ import { Typography, Box } from "@mui/material";
 import DescriptionIcon from "@mui/icons-material/Description";
 import { ClockFading } from "lucide-react";
 import styles from "./styles/gapAndRemediationView.module.css";
-import useGapAndRemediationView from "../useGapAndRemediationView";
+import {useGapAndRemediationView} from "../useGapAndRemediationView";
 const GapsTabs = () => {
   const { statusData } = useGapAndRemediationView();
   return (

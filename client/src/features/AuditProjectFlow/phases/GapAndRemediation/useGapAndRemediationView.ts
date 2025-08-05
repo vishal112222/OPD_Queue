@@ -58,7 +58,7 @@ type DeviceGap = {
   totalGaps: number;
   completedGaps: number;
 };
-const useGapAndRemediationView = () => {
+export const useGapAndRemediationView = () => {
   const axiosInstance = useAxios();
   const dispatch: AppDispatch = useDispatch();
   const navigate = useNavigate();
@@ -173,7 +173,7 @@ const matchesAssessor =
             controlReference: item.controlNo || "N/A",
             AEInternalAssessor: item.AEInternalAssessor || "N/A",
             Status: gap.status,
-            previousEvidence: previousEvidences.map((evidence) => evidence.name),
+            previousEvidence: previousEvidences,
             previousDate: "",
             latestEvidence: latestEvidences,
             latestDate: "",
@@ -246,4 +246,3 @@ statusData
   };
 };
 
-export default useGapAndRemediationView;

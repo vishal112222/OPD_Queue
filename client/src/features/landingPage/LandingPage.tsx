@@ -57,6 +57,7 @@ const LandingPage: React.FC = () => {
               <Route path= "/assessor-gaps" element={<AssessorGaps/>} />
               <Route path="/project-assessor" element={<ProjectListForAssessor />} />
               <Route path="/gap-remediation" element={<GapManagementComponent />} />
+              
               <Route path="/assessment" element={<AssessmentView />} />
               <Route path="/pending-evidences-assessor" element={<PendingEvidences />} />
               <Route path="/evidence-gallery" element={<EvidencesGallery />} />

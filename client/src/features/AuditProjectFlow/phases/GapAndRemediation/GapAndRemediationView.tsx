@@ -1,7 +1,8 @@
 import { Typography, Box, Grid, Select, MenuItem } from "@mui/material";
 import styles from "./components/styles/gapAndRemediationView.module.css";
 import StatusBar from "./components/StatusBar";
-import useGapAndRemediationView, {
+import { useGapAndRemediationView } from "./useGapAndRemediationView";
+import {
   GapRemediationDropdown,
 } from "./useGapAndRemediationView";
 import GapsTabs from "./components/GapsTabs";
@@ -164,7 +165,7 @@ const GapAndRemediationView = () => {
                       completedGaps={req.completedGaps}
                       onClick={() => {
                         dispatch(setSelectedReqNo(req.reqNo));
-                        navigate("/landing/gap-remediation");
+                        navigate("/landing/ProjectView/gap-remediation");
                       }}
                     />
                   </Grid>
@@ -194,7 +195,7 @@ const GapAndRemediationView = () => {
                         dispatch(
                           setSelectedReqNo(req.deviceType || req.deviceRef)
                         );
-                        navigate("/landing/gap-remediation");
+                        navigate("/landing/ProjectView/gap-remediation");
                       }}
                     />
                   </Grid>
@@ -224,7 +225,7 @@ const GapAndRemediationView = () => {
                       onClick={() => {
                         console.log(selectedReqNo);
                         dispatch(setSelectedReqNo(req.AEInternalAssessor));
-                        navigate("/landing/gap-remediation");
+                        navigate("/landing/ProjectView/gap-remediation");
                       }}
                     />
                   </Grid>
@@ -241,13 +242,9 @@ const GapAndRemediationView = () => {
     <div className={styles.container}>
       <Box>
         <nav className={styles.breadcrumb}>
-          <span className={`${styles.crumb} ${styles.active}`}>Gap overview</span>
-          {/* <span className={styles.separator}>/</span>
-          <span className={styles.crumb}>Identified gaps</span>
-          <span className={styles.separator}>/</span>
           <span className={`${styles.crumb} ${styles.active}`}>
-            Gap remediation
-          </span> */}
+            Gap overview
+          </span>
         </nav>
         <GapsTabs />
 
