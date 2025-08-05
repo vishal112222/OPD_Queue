@@ -67,6 +67,7 @@ const useGapAndRemediationView = () => {
   const [allStakeholderGaps, setAllStakeholderGaps] = useState<StakeholderGap[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
+  const [assessorFilter, setAssessorFilter] = useState("All Assessors");
   const [requirementFilter, setRequirementFilter] = useState("Req 1");
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const [hoverData, setHoverData] = useState<HoverData | null>(null);
@@ -151,7 +152,12 @@ const matchesStatus =
   normalizedStatusFilter === "all status" ||
   ((gap.identifiedGaps[0] as unknown) as GapsRemediation).status?.toLowerCase() === normalizedStatusFilter;
 
-  return matchesSearch && matchesStatus;
+const normalizedAssessorFilter = assessorFilter.trim().toLowerCase();
+const matchesAssessor =
+  normalizedAssessorFilter === "all assessors" ||
+  (gap.AEInternalAssessor?.toLowerCase() ?? "").includes(normalizedAssessorFilter);
+
+  return matchesSearch && matchesStatus && matchesAssessor;
 });
 
   let globalGapCounter = 1;
@@ -206,6 +212,8 @@ const matchesStatus =
     setSearchTerm,
     statusFilter,
     setStatusFilter,
+    assessorFilter,
+    setAssessorFilter,
     requirementFilter,
     setRequirementFilter,
     selectedRow,

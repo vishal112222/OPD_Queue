@@ -27,6 +27,7 @@ import EvidencesGallery from "../ProjectLIstForAssessor/components/EvidencesGall
 import AssessorGaps from "../ProjectLIstForAssessor/components/AssessorGaps";
 import AsssessorRevise from "../ProjectLIstForAssessor/components/AsssessorRevise";
 import EvidenceResolutionContainer from "../ProjectLIstForAssessor/components/EvidenceResolutionContainer";
+import AssessmentEvidenceTracker from "../AuditProjectFlow/phases/Assessment/components/AssessmentEvidenceTracker";
 
 const LandingPage: React.FC = () => {
   return (
@@ -61,6 +62,7 @@ const LandingPage: React.FC = () => {
               <Route path="/evidence-gallery" element={<EvidencesGallery />} />
               <Route path="/AsssessorRevise" element={<AsssessorRevise />} />
               <Route path="/Asssessor-log-Revise" element={<EvidenceResolutionContainer />} />
+              <Route path="/AssessmentEvidencetracker" element={<AssessmentEvidenceTracker />} />
           </Routes>
         </div>
       </div>

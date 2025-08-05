@@ -59,6 +59,8 @@ export class Question {
 
   @Prop({ type: String, required: false })
   testingProcedure?: string;
+
+
 }
 
 export type QuestionDocument = Question & Document;

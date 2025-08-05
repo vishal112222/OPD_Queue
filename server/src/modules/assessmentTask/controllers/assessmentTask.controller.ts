@@ -100,4 +100,11 @@ async sendEmails(
 ) {
   return await this.assesmentService.sendEmailsToStakeholders(projectId, body.sendType, body.stakeholderEmails);
 }
+
+
+@Get("evidenceTracker/:projectId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async assessmentEvidenceTracker(@Param("projectId") projectId: string) {
+  return await this.assesmentService.assessmentEvidenceTracker(projectId);
+}
 }

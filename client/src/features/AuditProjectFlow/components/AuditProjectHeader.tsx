@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import usePVHeader from "../hooks/useAuditProjectHeader";
 import styles from "../styles/PV360.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
@@ -15,18 +15,16 @@ import {
   Typography,
   Select,
   MenuItem,
-  Checkbox,
-  FormControlLabel,
-  Box,
+
 } from "@mui/material";
 import usePhaseBreadcrumbs from "../hooks/useAuditProjectPhases";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  selectSortBy,
-  setSortBy,
-} from "../../../redux/assessmentSlice";
+import { selectSortBy, setSortBy } from "../../../redux/assessmentSlice";
 import { resetIsGapremediation } from "../../../redux/GapsRemediationSlice";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
+import { FileText } from "lucide-react";
+import { Users } from "lucide-react";
+
 const AuditProjectHeader: React.FC = () => {
   const {
     project,
@@ -37,15 +35,13 @@ const AuditProjectHeader: React.FC = () => {
     snackbar,
     handleSnackbarClose,
     AEListView,
+    AssessmentEvidencetracker,
+    navigate,
   } = usePVHeader();
   const { isGapremediation } = useSelector(
     (state: RootState) => state.gapsRemediation
   );
-  const [showAll, setShowAll] = useState(true);
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setShowAll(event.target.checked);
-    // Optional: trigger your logic here
-  };
+ 
 
   const dispatch = useDispatch<AppDispatch>();
   const sortBy = useSelector(selectSortBy);
@@ -77,9 +73,9 @@ const AuditProjectHeader: React.FC = () => {
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          {selectedPhase ==="complianceReport" && (
-            <PrimaryButton children={"Publish"} onClick={() => {}} />)
-            }
+          {selectedPhase === "complianceReport" && (
+            <PrimaryButton children={"Publish"} onClick={() => {}} />
+          )}
           <FormControl variant="outlined" sx={{ minWidth: 100 }}>
             <Select
               value={selectedPhase}
@@ -128,28 +124,26 @@ const AuditProjectHeader: React.FC = () => {
                   ))}
                 </Select>
               </FormControl>
-              <PrimaryButton children={"Send Gap Report"} onClick={() => {}} />
+              <FileText
+                onClick={AssessmentEvidencetracker}
+                className={styles.aeButton}
+              />
             </>
           )}
 
-          <PrimaryButton
-            children={"AE Internal Assessors"}
-            onClick={AEListView}
-            className={styles.button}
+          {/* Ae internal assessor button */}
+          <Users onClick={AEListView} className={styles.aeButton} />
+          <ArrowRightAltIcon
+            sx={{
+              bgcolor: "#E4E4E4",
+              color: "black",
+              borderRadius: "10%",
+              cursor: "pointer",
+              height: "35px",
+              width: "35px",
+            }}
           />
-          {isGapremediation ? (
-            <ArrowRightAltIcon
-              sx={{
-                bgcolor: "#E4E4E4",
-                color: "black",
-                borderRadius: "10%",
-                cursor: "pointer",
-                height: "35px",
-                width: "35px",
-              }}
-              onClick={() => handlePhaseClick("gapandRemediation")}
-            />
-          ) : null}
+      
         </div>
 
         {showAEInternalAssesssorsModal && (
@@ -169,32 +163,15 @@ const AuditProjectHeader: React.FC = () => {
       />
 
       {isGapremediation ? (
-        <Box
-          sx={{
-            width: "100%",
-            display: "grid",
-            alignItems: "right",
-            justifyContent: "end",
-          }}
-        >
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={showAll}
-                onChange={handleChange}
-                sx={{
-                  color: "#2E7D32", // green check
-                  "&.Mui-checked": {
-                    color: "#2E7D32",
-                  },
-                  "& .MuiSvgIcon-root": { fontSize: 20 },
-                }}
-              />
-            }
-            label="Show all gaps"
-            sx={{ fontSize: 14 }}
-          />
-        </Box>
+        <nav className={styles.breadcrumb}>
+          <span className={styles.crumb} onClick={() => navigate("/landing/ProjectView")}>Gap overview</span>
+          <span className={styles.separator} >/</span>
+          <span className={styles.crumb} onClick={() => navigate("/landing/gap-remediation")}>Identified gaps</span>
+          <span className={styles.separator}>/</span>
+          <span className={`${styles.crumb} ${styles.activeCrumb}`}>
+            Gap remediation
+          </span>
+        </nav>
       ) : null}
     </>
   );

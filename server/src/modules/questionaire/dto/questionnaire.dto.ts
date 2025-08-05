@@ -1,8 +1,15 @@
-import { IsString, IsOptional, IsBoolean, IsArray, ValidateNested, isString } from 'class-validator';
-import { Type } from 'class-transformer';
-import { QuestionType } from '../model/Question.type';
-import { BaseDTO } from 'src/core/dto/base-dto';
-import { BranchingLogic } from '../model/branching-logic.interface';
+import {
+  IsString,
+  IsOptional,
+  IsBoolean,
+  IsArray,
+  ValidateNested,
+  isString,
+} from "class-validator";
+import { Type } from "class-transformer";
+import { QuestionType } from "../model/Question.type";
+import { BaseDTO } from "src/core/dto/base-dto";
+import { BranchingLogic } from "../model/branching-logic.interface";
 
 export class ChoiceDto {
   @IsString()
@@ -10,70 +17,70 @@ export class ChoiceDto {
 }
 
 export class QuestionDto {
-    @IsString()
-    questionnaireId!: string; // Required to associate with a questionnaire
-  
-    @IsString()
-    type!: QuestionType;
-  
-    @IsOptional()
-    @IsString()
-    id?: string; // Mapped from _id
-  
-    @IsOptional()
-    _id?: string;
-  
-    @IsString()
-    text!: string;
-  
-    @IsString()
-    userResponse!: string;
-  
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => ChoiceDto)
-    choices!: ChoiceDto[]; // Allow simple strings as choices instead of objects
-  
-    @IsBoolean()
-    @IsOptional()
-    isEditing?: boolean;
-  
-    @IsBoolean()
-    @IsOptional()
-    isDeleted?: boolean;
+  @IsString()
+  questionnaireId!: string; // Required to associate with a questionnaire
 
-    @IsOptional()
-    requirements?: string;
-  
-    @IsOptional()
-    subRequirements?: string;
-  
-    @IsOptional()
-    subControl?: string;
-  
-    @IsOptional()
-    alwaysGoTo?: string;
-  
-    @IsOptional()
-    setting?: string;
-  
-    @IsOptional()
-    branchingLogic?: BranchingLogic;
-  
-    @IsOptional()
-    formBranchingLogic?: BranchingLogic[];
+  @IsString()
+  type!: QuestionType;
 
-    @IsOptional()
-    @IsString()
-    evidenceReference?: string;
+  @IsOptional()
+  @IsString()
+  id?: string; // Mapped from _id
 
-    @IsOptional()
-    @IsString()
-    testingProcedure?: string;
+  @IsOptional()
+  _id?: string;
+
+  @IsString()
+  text!: string;
+
+  @IsString()
+  userResponse!: string;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ChoiceDto)
+  choices!: ChoiceDto[]; // Allow simple strings as choices instead of objects
+
+  @IsBoolean()
+  @IsOptional()
+  isEditing?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  isDeleted?: boolean;
+
+  @IsOptional()
+  requirements?: string;
+
+  @IsOptional()
+  subRequirements?: string;
+
+  @IsOptional()
+  subControl?: string;
+
+  @IsOptional()
+  alwaysGoTo?: string;
+
+  @IsOptional()
+  setting?: string;
+
+  @IsOptional()
+  branchingLogic?: BranchingLogic;
+
+  @IsOptional()
+  formBranchingLogic?: BranchingLogic[];
+
+  @IsOptional()
+  @IsString()
+  evidenceReference?: string;
+
+  @IsOptional()
+  @IsString()
+  testingProcedure?: string;
 }
 
 export class QuestionnaireDto extends BaseDTO {
-    @IsOptional()
+  @IsOptional()
   @IsString()
   id?: string;
 
@@ -138,6 +145,9 @@ export class QuestionnaireDto extends BaseDTO {
   @IsString()
   currentQuestionTracker?: string;
 
+  @IsOptional()
+  @IsBoolean()
+  isCompletedAllQuestions?: boolean;
   // @IsOptional()
   // @IsString()
   // createDtTime?: string; // ISO string
@@ -150,20 +160,19 @@ export class QuestionnaireDto extends BaseDTO {
   @ValidateNested({ each: true })
   @Type(() => QuestionDto)
   questions!: QuestionDto[];
-  }
+}
 
-  export class AddQuestionsDto {
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => QuestionDto)
-    questions!: QuestionDto[];
-  }
+export class AddQuestionsDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => QuestionDto)
+  questions!: QuestionDto[];
+}
 
-  export class ScopingQstnrDTO extends BaseDTO {
+export class ScopingQstnrDTO extends BaseDTO {
   @IsOptional()
   @IsString()
   id?: string;
-
 
   @IsString()
   title!: string;
@@ -192,10 +201,14 @@ export class QuestionnaireDto extends BaseDTO {
   currentQuestionTracker?: string;
 
   @IsOptional()
+  @IsBoolean()
+  isCompletedAllQuestions?: boolean;
+
+  @IsOptional()
   @IsString()
   createDtTime?: Date; // ISO string
 
   @IsOptional()
   @IsString()
   updateDtTime?: Date;
-  }
+}

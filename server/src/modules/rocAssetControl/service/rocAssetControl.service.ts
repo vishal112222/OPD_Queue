@@ -324,7 +324,8 @@ export class RocAssetControlService extends BaseService {
        ...evidences.map(evidence => ({
     ...evidence,
     evidenceCategory: evidence.evidenceCategory || 'document',
-    refName: evidence.refName || ""
+    refName: evidence.refName || "",
+    uploadedAt: evidence.uploadedAt || new Date()
   }))
     ];
  
@@ -847,7 +848,6 @@ async submitresolutionComment(
         (evidence) => evidence.questionId === selectedReviseQstnId
       );
  
-      console.log("hasMatchingEvidence:", hasMatchingEvidence);
  
       if (hasMatchingEvidence) {
         // Set or update resolutionComment

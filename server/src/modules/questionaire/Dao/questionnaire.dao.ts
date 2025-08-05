@@ -46,7 +46,8 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
       updatedBy: model.updatedBy,
       createDtTime: model.createDtTime,
       updateDtTime: model.updateDtTime,
-      currentQuestionTracker: model.currentQuestionTracker
+      currentQuestionTracker: model.currentQuestionTracker,
+      isCompletedAllQuestions: model.isCompletedAllQuestions
     };
   }
 
@@ -71,6 +72,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
     dto.createDtTime = model.createDtTime;
     dto.updateDtTime = model.updateDtTime;
     dto.currentQuestionTracker = model.currentQuestionTracker;
+    dto.isCompletedAllQuestions = model.isCompletedAllQuestions
     dto.__v = model.__v;
   
     if (Array.isArray(model.questions)) {
@@ -128,7 +130,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
     if (dto.isPublished !== undefined) modelObj.isPublished = dto.isPublished;
     if (dto.status !== undefined) modelObj.status = dto.status;
     if(dto.currentQuestionTracker !== undefined) modelObj.currentQuestionTracker = dto.currentQuestionTracker
-  
+    if(dto.isCompletedAllQuestions !== undefined) modelObj.isCompletedAllQuestions = dto.isCompletedAllQuestions
     if (dto.questions && Array.isArray(dto.questions)) {
       modelObj.questions = dto.questions
         .filter(q => q !== null && q !== undefined)

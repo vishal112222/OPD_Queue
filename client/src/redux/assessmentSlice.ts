@@ -26,8 +26,11 @@ export type Evidence = {
   type: string;
   url: string;
   questionId: string;
+  qstnrId: string;
   evidenceCategory: string;
   refName: string;
+  testingProcedure: string;
+  uploadedAt: string;
 };
 
 interface AssessmentState {
