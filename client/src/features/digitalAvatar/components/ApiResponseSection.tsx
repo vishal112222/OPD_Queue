@@ -35,6 +35,8 @@ const ApiResponseSection = () => {
     setMobileView(isMobile);
   }, [isMobile]);
 
+
+  
   return (
     <div className={styles.apiResponseSectionContainer}>
       {/* Top Section */}
