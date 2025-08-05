@@ -3,9 +3,10 @@ import { BaseDTO } from "src/core/dto/base-dto";
 
 // Enums for validation
 export enum AssessmentFindingEnum {
-  NOT_APPLICABLE = 'notApplicable',
-  IN_PLACE = 'inPlace',
-  NOT_IN_PLACE = 'notInPlace'
+  NOT_APPLICABLE = 'Not Applicable',
+  IN_PLACE = 'In Place',
+  NOT_IN_PLACE = 'Not in Place',
+  NOT_TESTED = 'Not Tested'
 }
 
 // Base response DTO

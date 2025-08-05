@@ -16,7 +16,9 @@ echo "🚀🚀🚀 Starting Deployment..."
 
 echo "😶‍🌫️😶‍🌫️ Installing node-module in Server 😶‍🌫️😶‍🌫️"
 cd /home/ubuntu/server
-time npm install || exit 1
+# time npm install || exit 1
+# time npm install --legacy-peer-deps || exit 1
+npm install --verbose || exit 1
 
 echo "😶‍🌫️😶‍🌫️ Installing node-module in CLient 😶‍🌫️😶‍🌫️"
 cd /home/ubuntu/client

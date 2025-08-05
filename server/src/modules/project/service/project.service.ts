@@ -465,59 +465,59 @@ export class ProjectService extends BaseService {
     await this.updateProject(projectId, projectUpdateDetails);
     return { success: true, message: "Successfully Questionair Added." };
   }
-async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
-  const { questionId, choiceValue } = updateDto;
+  async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
+    const { questionId, choiceValue } = updateDto;
 
-  const project = await this.projectDao.findOne({
-    "scopingQSTRNR.questions._id": questionId,
-  });
-
-  if (!project) {
-    throw new Error("Project not found");
-  }
-
-  const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map((questionnaire:QuestionnaireDto) => {
-    const questions = questionnaire.questions || [];
-
-    // Check if this questionnaire contains the questionId
-    const containsQuestion = questions.some(q => q._id === questionId);
-
-    if (!containsQuestion) return questionnaire;
-
-    const updatedQuestions = questions.map((question) => {
-      if (question._id === questionId) {
-        const isArray = Array.isArray(choiceValue);
-        let userResponse;
-
-        switch (question.type) {
-          case "short_text":
-          case "long_text":
-          case "single_choice":
-            userResponse = isArray ? choiceValue[0] : choiceValue;
-            break;
-          case "multiple_choice":
-            userResponse = isArray ? choiceValue : [choiceValue];
-            break;
-          default:
-            userResponse = question.userResponse;
-        }
-
-        return { ...question, userResponse };
-      }
-
-      return question;
+    const project = await this.projectDao.findOne({
+      "scopingQSTRNR.questions._id": questionId,
     });
 
-    return {
-      ...questionnaire,
-      questions: updatedQuestions,
-    };
-  });
+    if (!project) {
+      throw new Error("Project not found");
+    }
 
-  return await this.projectDao.update(project.id, {
-    scopingQSTRNRData: updatedScopingQSTRNRData,
-  });
-}
+    const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map((questionnaire: QuestionnaireDto) => {
+      const questions = questionnaire.questions || [];
+
+      // Check if this questionnaire contains the questionId
+      const containsQuestion = questions.some(q => q._id === questionId);
+
+      if (!containsQuestion) return questionnaire;
+
+      const updatedQuestions = questions.map((question) => {
+        if (question._id === questionId) {
+          const isArray = Array.isArray(choiceValue);
+          let userResponse;
+
+          switch (question.type) {
+            case "short_text":
+            case "long_text":
+            case "single_choice":
+              userResponse = isArray ? choiceValue[0] : choiceValue;
+              break;
+            case "multiple_choice":
+              userResponse = isArray ? choiceValue : [choiceValue];
+              break;
+            default:
+              userResponse = question.userResponse;
+          }
+
+          return { ...question, userResponse };
+        }
+
+        return question;
+      });
+
+      return {
+        ...questionnaire,
+        questions: updatedQuestions,
+      };
+    });
+
+    return await this.projectDao.update(project.id, {
+      scopingQSTRNRData: updatedScopingQSTRNRData,
+    });
+  }
 
   async getProjects(
     id: string,
@@ -525,7 +525,7 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
     options?: QueryOptions & {
       projectStatus?: string;
       ongoingProjects?: string;
-      projectName?:string;
+      projectName?: string;
     }
   ): Promise<{
     projects: ProjectDTO[];
@@ -744,22 +744,22 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
 
     return { message: "Project details updated successfully" };
   }
-  
-async getDceDocs(projectId: string) {
-  // Fetch the project by ID
-  const project = await this.projectDao.findById(projectId);
 
-  if (!project) {
-    throw new Error("Project not found");
+  async getDceDocs(projectId: string) {
+    // Fetch the project by ID
+    const project = await this.projectDao.findById(projectId);
+
+    if (!project) {
+      throw new Error("Project not found");
+    }
+
+    // Return only the cdeDocs array (or an empty array if not present)
+    return {
+      success: true,
+      data: project.cdeDocs ?? []
+    };
   }
-
-  // Return only the cdeDocs array (or an empty array if not present)
-  return {
-    success: true,
-    data: project.cdeDocs ?? []
-  };
-}
-async generateReportx(
+  async generateReportx(
     cdeDocument: cdeDocx
   ): Promise<ProjectUpdateResponseDTO> {
     const { projectId, fileNames } = cdeDocument;
@@ -770,7 +770,7 @@ async generateReportx(
     try {
       // Create FormData to send files to Python service
       const form = new FormData();
-
+      let array = []
       // Fetch each file from S3 and add to FormData
       for (const fileName of fileNames) {
         try {
@@ -779,7 +779,6 @@ async generateReportx(
             fileName,
             projectId
           );
-          console.log(`Fetching file from S3: ${fileName}`);
 
           const fileResponse = await fetch(signedUrl);
           if (!fileResponse.ok) {
@@ -787,7 +786,7 @@ async generateReportx(
               `Failed to fetch file ${fileName}: ${fileResponse.statusText}`
             );
           }
-
+          array.push(fileResponse.url)
           // Get file buffer
           const fileBuffer = await fileResponse.arrayBuffer();
           const buffer = Buffer.from(fileBuffer);
@@ -800,21 +799,9 @@ async generateReportx(
           // Continue with other files
         }
       }
-
+      console.log("Array of files:", { "s3_urls": array });
       const response = await this.httpService.axiosRef.post(
-        "https://pi-audit-app.radpretation.ai/python-model/upload_files",
-        form,
-        {
-          headers: {
-            ...form.getHeaders(),
-            Connection: "keep-alive",
-          },
-          timeout: 300000,
-          maxContentLength: Infinity,
-          maxBodyLength: Infinity,
-
-          validateStatus: (status) => status < 500,
-        }
+        "https://pi-audit-app.radpretation.ai/python-model/upload_files", { "s3_urls": array }
       );
 
       console.log("File upload response:", response.data);
