@@ -426,7 +426,6 @@
 
 .viewButton {
   padding: 10px 20px;
-  border: 2px solid #e2e8f0;
   background: white;
   border-radius: 6px;
   cursor: pointer;
@@ -436,13 +435,11 @@
 
 .viewButton:hover {
   border-color: #3b82f6;
-  background-color: #eff6ff;
 }
 
 .viewButton.active {
-  background-color: #3b82f6;
+  background-color: #db3039 !important;
   color: white;
-  border-color: #3b82f6;
 }
 
 .controls {

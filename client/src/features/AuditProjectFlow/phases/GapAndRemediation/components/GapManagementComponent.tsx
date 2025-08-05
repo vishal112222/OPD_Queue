@@ -11,8 +11,12 @@ import {
   fetchOnestakeholderGaps,
   setIsGapRemediation,
 } from "../../../../../redux/GapsRemediationSlice";
-import useGapAndRemediationView from "../useGapAndRemediationView";
+import {useGapAndRemediationView} from "../useGapAndRemediationView";
 
+interface Evidence {
+  name: string;
+  uploadedAt: string;
+}
 // Define the type for the flattened gap object
 interface FlattenedGap {
   id: string;
@@ -20,9 +24,9 @@ interface FlattenedGap {
   controlReference: string;
   AEInternalAssessor: string;
   Status: string;
-  previousEvidence: string[];
+  previousEvidence: Evidence[];
   previousDate: string;
-  latestEvidence: Array<{ name: string }>;
+  latestEvidence: Evidence[];
   latestDate: string;
   resolutionComment: string;
   resolutionDate: string;
@@ -141,7 +145,7 @@ const GapManagementComponent = () => {
 
   // Get unique assessors from the data
   const uniqueAssessors = Array.from(
-    new Set(flattenedGaps.map(gap => gap.AEInternalAssessor).filter(Boolean))
+    new Set(flattenedGaps.map((gap) => gap.AEInternalAssessor).filter(Boolean))
   ).sort();
 
   const getStatusChip = (status: string) => {
@@ -217,7 +221,7 @@ const GapManagementComponent = () => {
           />
         </div>
         <div className={styles.controls}>
-            <div className={styles.dropdown}>
+          <div className={styles.dropdown}>
             <select
               value={assessorFilter}
               onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
@@ -250,7 +254,6 @@ const GapManagementComponent = () => {
             </select>
             <ChevronDown className={styles.dropdownIcon} />
           </div>
-        
         </div>
       </div>
 
@@ -313,26 +316,36 @@ const GapManagementComponent = () => {
                         gap.previousEvidence.length > 0 ? (
                           <>
                             {gap.previousEvidence.map(
-                              (evidence: string, idx: number) => (
-                                <div
-                                  key={idx}
-                                  className={styles.evidenceLink}
-                                  onClick={(e: React.MouseEvent) => {
-                                    e.stopPropagation();
-                                    handleEvidenceClick(evidence);
-                                  }}
-                                >
-                                  <FileText className={styles.viewIcon} />
-                                  <span className={styles.evidenceText}>
-                                    {evidence}
-                                  </span>
-                                </div>
+                              (evidence: Evidence, idx: number) => (
+                                <>
+                                  <div
+                                    key={idx}
+                                    className={styles.evidenceLink}
+                                    onClick={(e: React.MouseEvent) => {
+                                      e.stopPropagation();
+                                      handleEvidenceClick(evidence.name);
+                                    }}
+                                  >
+                                    <FileText className={styles.viewIcon} />
+                                    <span className={styles.evidenceText}>
+                                      {evidence.name}
+                                    </span>
+                                  </div>
+                                  <div>
+                                    Submitted:{" "}
+                                    {new Date(
+                                      evidence.uploadedAt
+                                    ).toLocaleString("en-GB", {
+                                      day: "2-digit",
+                                      month: "short",
+                                      year: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                      hour12: true,
+                                    })}
+                                  </div>
+                                </>
                               )
-                            )}
-                            {gap.previousDate && (
-                              <div className={styles.dateText}>
-                                Submitted: {gap.uploadedAt}
-                              </div>
                             )}
                           </>
                         ) : (
@@ -350,23 +363,40 @@ const GapManagementComponent = () => {
                       <div className={styles.evidenceContainer}>
                         {Array.isArray(gap.latestEvidence) &&
                         gap.latestEvidence.length > 0 ? (
-                          gap.latestEvidence.map(
-                            (evidence: { name: string }, idx: number) => (
-                              <div
-                                key={idx}
-                                className={styles.evidenceLink}
-                                onClick={(e: React.MouseEvent) => {
-                                  e.stopPropagation();
-                                  handleEvidenceClick(evidence.name);
-                                }}
-                              >
-                                <FileText className={styles.viewIcon} />
-                                <span className={styles.evidenceText}>
-                                  {evidence.name}
-                                </span>
-                              </div>
-                            )
-                          )
+                          <>
+                            {gap.latestEvidence.map(
+                              (evidence: Evidence, idx: number) => (
+                                <>
+                                  <div
+                                    key={idx}
+                                    className={styles.evidenceLink}
+                                    onClick={(e: React.MouseEvent) => {
+                                      e.stopPropagation();
+                                      handleEvidenceClick(evidence.name);
+                                    }}
+                                  >
+                                    <FileText className={styles.viewIcon} />
+                                    <span className={styles.evidenceText}>
+                                      {evidence.name}
+                                    </span>
+                                  </div>
+                                  <div>
+                                    Submitted:{" "}
+                                    {new Date(
+                                      evidence.uploadedAt
+                                    ).toLocaleString("en-GB", {
+                                      day: "2-digit",
+                                      month: "short",
+                                      year: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                      hour12: true,
+                                    })}
+                                  </div>
+                                </>
+                              )
+                            )}
+                          </>
                         ) : (
                           <div className={styles.noEvidenceText}>
                             No evidence submitted

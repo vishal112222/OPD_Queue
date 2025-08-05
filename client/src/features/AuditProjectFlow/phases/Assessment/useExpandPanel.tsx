@@ -167,24 +167,24 @@ const useExpandPanel = () => {
     field: "evidence" | "oldEvidence"
   ) => {
     const selectedNames = event.target.value as string[];
-   
     // Get the evidence options based on the field
     const evidenceOptions = field === "evidence" ? newEvidenceOptions : oldEvidenceOptions;
-   
+    
     // Convert selected names back to full evidence objects and remove duplicates
     const selectedEvidenceObjects = selectedNames
-      .map(name => {
-        const evidenceObj = evidenceOptions.find(option => option.name === name);
-        return evidenceObj ? JSON.stringify(evidenceObj) : null;
-      })
-      .filter(Boolean) // Remove null values
-      .filter((item, index, arr) => arr.indexOf(item) === index); // Remove duplicates
- 
+    .map(name => {
+      const evidenceObj = evidenceOptions.find(option => option.name === name);
+      return evidenceObj ? JSON.stringify(evidenceObj) : null;
+    })
+    .filter(Boolean) // Remove null values
+    .filter((item, index, arr) => arr.indexOf(item) === index); // Remove duplicates
+    
     setGapRows((prev) =>
       prev.map((row) =>
         row.id === rowId ? { ...row, [field]: selectedEvidenceObjects } : row
-      )
-    );
+  )
+);
+console.log("selectedNames-------------------->>>",gapRows)
   };
  
   const handleOnChangeStatus = (
@@ -244,7 +244,8 @@ const useExpandPanel = () => {
               questionId: parsed.questionId,
               qstnrId: parsed.qstnrId,
               evidenceCategory: parsed.evidenceCategory || 'document',
-              refName: parsed.refName || ""
+              refName: parsed.refName || "",
+              uploadedAt: parsed.uploadedAt
               
 
             };
