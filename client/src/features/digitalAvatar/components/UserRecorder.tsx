@@ -5,7 +5,10 @@ import {
   useRef,
   forwardRef,
   useImperativeHandle,
+  useCallback,
 } from "react";
+import { setSelectedAvatar } from "../../../redux/DigitalAvatarSlice";
+import useDigitalAvatar from "../useDigitalAvatar";
 interface UserRecorderProps {
   onTextCaptured?: (text: string) => void;
   isRecording?: boolean;
@@ -27,6 +30,7 @@ const UserRecorder = forwardRef<
   const isRecordingRef = useRef(false);
   const ttsFrequencySignature = [500, 1000, 1500]; // Example frequencies of TTS output
   const threshold = 150;
+  const { dispatch } = useDigitalAvatar();
   useImperativeHandle(ref, () => ({
     startRecording,
     stopRecording,
@@ -87,7 +91,7 @@ const UserRecorder = forwardRef<
     // Continue monitoring audio
     animationFrameRef.current = requestAnimationFrame(processAudioData);
   };
-  const startRecording = async () => {
+  const startRecording = useCallback(async () => {
     // Prevent multiple simultaneous recordings
     if (isCurrentlyRecording) {
       console.log("Already recording, skipping start request");
@@ -175,7 +179,7 @@ const UserRecorder = forwardRef<
       isRecordingRef.current = false;
       if (error instanceof Error) handleAudioError(error);
     }
-  };
+  }, [isCurrentlyRecording, onTextCaptured]);
   const handleAudioError = (error: Error) => {
     console.error("Audio error:", error);
     if (
@@ -193,7 +197,7 @@ const UserRecorder = forwardRef<
       );
     }
   };
-  const stopRecording = () => {
+  const stopRecording = useCallback(() => {
     if (!isCurrentlyRecording) {
       console.log("Not currently recording, skipping stop request");
       return;
@@ -227,7 +231,7 @@ const UserRecorder = forwardRef<
       audioContextRef.current.close();
       audioContextRef.current = null;
     }
-  };
+  }, [isCurrentlyRecording]);
   // Effect: handle `isRecording` prop
   useEffect(() => {
     if (isRecording && !isCurrentlyRecording) {
@@ -239,9 +243,47 @@ const UserRecorder = forwardRef<
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      stopRecording();
+      dispatch(setSelectedAvatar("manual"));
+      
+      // Force stop recording regardless of current state
+      if (isRecordingRef.current) {
+        isRecordingRef.current = false;
+      }
+      
+      // Clean up all resources
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+      
+      if (silenceTimeoutRef.current) {
+        clearTimeout(silenceTimeoutRef.current);
+        silenceTimeoutRef.current = null;
+      }
+      
+      if (sourceRef.current) {
+        sourceRef.current.disconnect();
+        sourceRef.current = null;
+      }
+      
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        mediaRecorderRef.current.stop();
+      }
+      
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+      }
+      
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+        audioContextRef.current = null;
+      }
+      
+      // Clear audio chunks
+      audioChunksRef.current = [];
     };
-  }, []);
+  }, [dispatch]);
   if (errorMessage) {
     alert(errorMessage);
   }
