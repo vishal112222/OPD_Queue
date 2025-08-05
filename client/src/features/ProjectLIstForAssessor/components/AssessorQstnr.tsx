@@ -181,7 +181,12 @@ const AssessorQstnr = () => {
                 </Typography>
                 <Box className={style.progressSection}>
                   {qstnr.hasAllUserResponses ? (
-                    <CircleCheckBig className={style.progressIcon} />
+                    <CircleCheckBig className={style.progressIcon}  onClick={() =>
+                    {
+                      handleViewQSTNR(qstnr)
+                    }
+                      }/>
+                    
                   ) : (
                     <PrimaryButton
                       children={"Begin"}

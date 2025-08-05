@@ -21,6 +21,7 @@ const ApiResponseSection = () => {
     recorderRef,
     handlePlayPauseClick,
     isRecording,
+    selectedQSTNR
   } = useDigitalAvatar();
 
  
@@ -49,9 +50,17 @@ const ApiResponseSection = () => {
             className={styles.daIcon}
           />
         </div>
-        <div className={styles.playButton} onClick={handlePlayPauseClick}>
-          {isRecording ? <PauseIcon /> : <PlayArrowIcon />}
-        </div>
+      <div
+  className={`${styles.playButton} ${
+    selectedQSTNR?.isCompletedAllQuestions ? styles.disabledPlayButton : ""
+  }`}
+  onClick={
+    selectedQSTNR?.isCompletedAllQuestions ? undefined : handlePlayPauseClick
+  }
+>
+  {isRecording ? <PauseIcon /> : <PlayArrowIcon />}
+</div>
+
         {!mobileView && (
           <p className={styles.apiResponseText}>
           {chatGptResponse || "Chatgpt's response..."}

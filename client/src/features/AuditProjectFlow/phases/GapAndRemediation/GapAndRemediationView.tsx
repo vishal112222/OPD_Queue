@@ -240,6 +240,15 @@ const GapAndRemediationView = () => {
   return (
     <div className={styles.container}>
       <Box>
+        <nav className={styles.breadcrumb}>
+          <span className={`${styles.crumb} ${styles.active}`}>Gap overview</span>
+          {/* <span className={styles.separator}>/</span>
+          <span className={styles.crumb}>Identified gaps</span>
+          <span className={styles.separator}>/</span>
+          <span className={`${styles.crumb} ${styles.active}`}>
+            Gap remediation
+          </span> */}
+        </nav>
         <GapsTabs />
 
         <Box className={styles.filterBar}>

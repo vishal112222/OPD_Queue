@@ -684,4 +684,23 @@ export const sendAssessmentTaskEmails = async (
     console.error("Error sending assessment task emails:", error);
     throw error;
   }
+
+
+};
+
+export const getEvidenceTracker = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/evidenceTracker/${projectId}`,
+      { withCredentials: true }
+    );
+    
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching evidence tracker data:", error);
+    throw error;
+  }
 };

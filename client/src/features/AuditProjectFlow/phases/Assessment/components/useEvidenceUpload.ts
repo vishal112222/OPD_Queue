@@ -42,18 +42,11 @@ export const useEvidenceUpload = (questionId?: string) => {
     // If a specific questionId is provided, find that question
     if (questionId) {
       const targetQuestion = assessmentQuestions.find(q => q.qstnID === questionId);
-      console.log('Debug - Looking for question with ID:', questionId);
-      console.log('Debug - Found question:', targetQuestion);
-      console.log('Debug - Question evidenceReference:', targetQuestion?.evidenceReference);
       return targetQuestion?.evidenceReference || 'document';
     }
     
     // Otherwise use the current question index
     const currentQuestion = assessmentQuestions[currentQuestionIndex];
-    console.log('Debug - Current question index:', currentQuestionIndex);
-    console.log('Debug - Assessment questions:', assessmentQuestions);
-    console.log('Debug - Current question:', currentQuestion);
-    console.log('Debug - Current question evidenceReference:', currentQuestion?.evidenceReference);
     return currentQuestion?.evidenceReference || 'document';
   };
 
@@ -114,9 +107,9 @@ export const useEvidenceUpload = (questionId?: string) => {
         url: uploadedUrl,
         questionId: "new",
         evidenceCategory,
-        refName: "", // Empty string as requested
+        refName: "", 
+        
       };
-console.log("deviceRefKey.split[1],",   deviceRefKey)
       const res = await uploadNewEvidence(
         axiosInstance,
         selectedControl,

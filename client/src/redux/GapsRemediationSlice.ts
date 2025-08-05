@@ -5,6 +5,9 @@ export interface IdentifiedGapDTO {
   gapDesc: string;
   status: string;
   evidences: string[];
+  oldEvidence: string[];
+  resolutionComment?: string;
+  
 }
 
 // interface ProjectState {

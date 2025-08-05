@@ -4,6 +4,7 @@ import { Document, Types } from 'mongoose';
 import { ObjectId } from 'mongoose';
 import { Setting } from './setting';
 import { Question, QuestionSchema } from './Question.type';
+import { flatten } from '@nestjs/common';
 
 @Schema({ timestamps: true, collection: 'questionnaires' })
 export class Questionnaire extends TenantBaseModel {
@@ -51,6 +52,10 @@ export class Questionnaire extends TenantBaseModel {
 
   @Prop({ default: null })
   currentQuestionTracker?: string;
+
+
+  @Prop({ default: false })
+  isCompletedAllQuestions?: boolean;
 
   @Prop({  default: null })
   parentId?: string;

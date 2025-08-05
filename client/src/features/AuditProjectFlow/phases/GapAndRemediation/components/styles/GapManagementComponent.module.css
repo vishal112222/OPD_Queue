@@ -2,14 +2,14 @@
   padding: 20px !important;
   background-color: transparent !important;
   min-height: 100vh !important;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 
 .cardHeading {
   display: flex !important;
   align-items: center !important;
   gap: 12px !important;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
   margin-bottom: 20px !important;
 }
 
@@ -40,14 +40,15 @@
   color: #4b5563 !important;
 }
 
-
-
 .header {
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
   margin-bottom: 20px !important;
   padding: 0 10px !important;
+  height: 70px !important;
+  background-color: white;
+  border-radius: 5px;
 }
 
 .title {
@@ -141,7 +142,7 @@
 
 .table {
   width: 100% !important;
-   table-layout: fixed !important;
+  table-layout: fixed !important;
   border-collapse: collapse !important;
 }
 
@@ -150,7 +151,7 @@
   border-bottom: 1px solid #e5e7eb !important;
 }
 
-.headerContent{
+.headerContent {
   display: flex !important;
   align-items: center !important;
   gap: 16px !important;
@@ -182,7 +183,7 @@
 }
 
 .selectedRow {
-  background-color: #eff6ff !important;
+  /* background-color: #dfe4eb !important; */
   border-left: 3px solid #3b82f6 !important;
 }
 
@@ -233,25 +234,6 @@
   color: #1f2937 !important;
 }
 
-.evidenceContainer {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 4px !important;
-}
-
-.evidenceLink {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  color: #3b82f6 !important;
-  text-decoration: none !important;
-  cursor: pointer !important;
-}
-
-.evidenceLink:hover {
-  color: #2563eb !important;
-}
-
 .viewIcon {
   width: 14px !important;
   height: 14px !important;
@@ -269,6 +251,12 @@
 
 .evidenceLink .evidenceText {
   color: #3b82f6 !important;
+}
+
+.evidenceLink {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
 }
 
 .dateText {
@@ -337,7 +325,6 @@
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2) !important;
 }
 
-
 .statusChip {
   padding: 4px 8px;
   border-radius: 12px;
@@ -370,4 +357,78 @@
 .statusDefault {
   background-color: #e0e0e0;
   color: #424242;
+}
+
+.breadcrumb {
+  font-size: 14px;
+  color: #999;
+  display: flex;
+  gap: 6px;
+  font-family: sans-serif;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.crumb {
+  color: #999;
+  cursor: pointer;
+}
+
+.crumb:hover {
+  color: #000;
+}
+
+.active {
+  color: #000;
+  font-weight: 600;
+}
+
+.separator {
+  color: #ccc;
+}
+
+.evidenceLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.viewIcon {
+  width: 14px;
+  height: 14px;
+  color: #3b82f6;
+  flex-shrink: 0;
+}
+
+.evidenceSection {
+  border: 1px solid #b5caf3;
+  background-color: #f3f4f6;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0px;
+}
+.assessorContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.assessorAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #3b82f6;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  color: white;
+  font-weight: 500;
+  font-size: 14px;
+  text-transform: uppercase;
 }

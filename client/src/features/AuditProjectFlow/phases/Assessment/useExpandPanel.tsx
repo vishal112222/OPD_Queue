@@ -221,7 +221,7 @@ const useExpandPanel = () => {
       return evidenceData.map(item => {
         // If item is already an object (from server), use it directly
         if (typeof item === 'object' && item !== null && 'name' in item) {
-          const evidenceObj = item as { name: string; type: string; url: string; questionId: string; qstnrId?: string; evidenceCategory?: 'document' | 'interview' | 'others'; refName?: string };
+          const evidenceObj = item as { name: string; type: string; url: string; questionId: string; qstnrId?: string; evidenceCategory?: 'document' | 'interview' | 'others'; refName?: string , uploadedAt?: Date };
           return {
             name: evidenceObj.name,
             type: evidenceObj.type,
@@ -229,7 +229,8 @@ const useExpandPanel = () => {
             questionId: evidenceObj.questionId,
             qstnrId: evidenceObj.qstnrId,
             evidenceCategory: evidenceObj.evidenceCategory || 'document',
-            refName: evidenceObj.refName || ""
+            refName: evidenceObj.refName || "",
+            uploadedAt: evidenceObj.uploadedAt
           };
         }
         // If item is a string, try to parse as JSON
@@ -244,6 +245,8 @@ const useExpandPanel = () => {
               qstnrId: parsed.qstnrId,
               evidenceCategory: parsed.evidenceCategory || 'document',
               refName: parsed.refName || ""
+              
+
             };
           } catch {
             // If parsing fails, return a default object

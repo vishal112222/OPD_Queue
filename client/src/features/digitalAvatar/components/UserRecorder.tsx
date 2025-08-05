@@ -6,12 +6,10 @@ import {
   forwardRef,
   useImperativeHandle,
 } from "react";
-
 interface UserRecorderProps {
   onTextCaptured?: (text: string) => void;
   isRecording?: boolean;
 }
-
 const UserRecorder = forwardRef<
   { startRecording: () => Promise<void>; stopRecording: () => void },
   UserRecorderProps
@@ -28,8 +26,7 @@ const UserRecorder = forwardRef<
   const [isCurrentlyRecording, setIsCurrentlyRecording] = useState(false);
   const isRecordingRef = useRef(false);
   const ttsFrequencySignature = [500, 1000, 1500]; // Example frequencies of TTS output
-  const threshold = 150; // Sensitivity threshold for frequency matching
-
+  const threshold = 150;
   useImperativeHandle(ref, () => ({
     startRecording,
     stopRecording,
@@ -45,20 +42,16 @@ const UserRecorder = forwardRef<
       (sum, sample) => sum + sample * sample,
       0
     );
-    const rms = Math.sqrt(sumSquares / channelData.length); // Root mean square
+    const rms = Math.sqrt(sumSquares / channelData.length);
     audioContext.close();
-
-    const minRmsThreshold = 0.02; // Adjust based on your needs
+    const minRmsThreshold = 0.02;
     return rms > minRmsThreshold;
   };
-
   const processAudioData = () => {
     if (!analyserRef.current) return;
-
     const bufferLength = analyserRef.current.frequencyBinCount;
     const dataArray = new Uint8Array(bufferLength);
     analyserRef.current.getByteFrequencyData(dataArray);
-
     // Check if audio matches TTS signature
     const isTTSDetected = ttsFrequencySignature.some((freq) => {
       const index = Math.round(
@@ -66,15 +59,12 @@ const UserRecorder = forwardRef<
       );
       return dataArray[index] > threshold;
     });
-
     // Check for silence
     const isSilent = dataArray.every((value) => value < threshold - 50);
-
     if (isTTSDetected) {
       // console.log("TTS audio detected, ignoring microphone input.");
     } else if (!isSilent) {
       clearTimeout(silenceTimeoutRef.current!);
-
       if (
         mediaRecorderRef.current &&
         mediaRecorderRef.current.state === "inactive"
@@ -90,28 +80,24 @@ const UserRecorder = forwardRef<
     ) {
       silenceTimeoutRef.current = setTimeout(() => {
         if (mediaRecorderRef.current) {
-          // console.log("Stopping recording due to silence");
           mediaRecorderRef.current.stop();
         }
       }, 1000);
     }
-
     // Continue monitoring audio
     animationFrameRef.current = requestAnimationFrame(processAudioData);
   };
-
   const startRecording = async () => {
     // Prevent multiple simultaneous recordings
     if (isCurrentlyRecording) {
       console.log("Already recording, skipping start request");
       return;
     }
-
     try {
       console.log("Starting recording...");
       setIsCurrentlyRecording(true);
       isRecordingRef.current = true;
-      
+
       const audioStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           noiseSuppression: true,
@@ -120,28 +106,22 @@ const UserRecorder = forwardRef<
           channelCount: 1,
         },
       });
-
       streamRef.current = audioStream;
-
       // Create audio context and analyzer
       audioContextRef.current = new (window.AudioContext ??
         (window as unknown as { webkitAudioContext: typeof AudioContext })
           .webkitAudioContext)();
       analyserRef.current = audioContextRef.current.createAnalyser();
       analyserRef.current.fftSize = 2048;
-
       // Connect audio source
       sourceRef.current =
         audioContextRef.current.createMediaStreamSource(audioStream);
       sourceRef.current.connect(analyserRef.current);
-
       // Create media recorder
       mediaRecorderRef.current = new MediaRecorder(audioStream, {
         mimeType: "audio/webm;codecs=opus",
       });
-
       audioChunksRef.current = [];
-
       // Set up data handler
       mediaRecorderRef.current.ondataavailable = (event) => {
         console.log("Data available event triggered, size:", event.data.size);
@@ -149,19 +129,16 @@ const UserRecorder = forwardRef<
           audioChunksRef.current.push(event.data);
         }
       };
-
       // Set up stop handler
       mediaRecorderRef.current.onstop = async () => {
         console.log(
           "MediaRecorder stopped, chunks:",
           audioChunksRef.current.length
         );
-
         if (audioChunksRef.current.length > 0) {
           const audioBlob = new Blob(audioChunksRef.current, {
             type: "audio/wav",
           });
-
           try {
             const isValidAudio = await validateAudioBuffer(audioBlob);
             if (!isValidAudio) {
@@ -169,13 +146,12 @@ const UserRecorder = forwardRef<
               audioChunksRef.current = [];
               return;
             }
-
             const formData = new FormData();
             formData.append("file", audioBlob, "recording.wav");
-           
+
             console.log("Sending audio to API");
             const response = await axios.post(
-              "/python-model/speech-to-text", 
+              "/python-model/speech-to-text",
               formData,
               {
                 headers: {
@@ -183,7 +159,6 @@ const UserRecorder = forwardRef<
                 },
               }
             );
-
             audioChunksRef.current = [];
             if (response.data) {
               onTextCaptured(response.data);
@@ -193,7 +168,6 @@ const UserRecorder = forwardRef<
           }
         }
       };
-
       // Start monitoring audio
       animationFrameRef.current = requestAnimationFrame(processAudioData);
     } catch (error) {
@@ -202,7 +176,6 @@ const UserRecorder = forwardRef<
       if (error instanceof Error) handleAudioError(error);
     }
   };
-
   const handleAudioError = (error: Error) => {
     console.error("Audio error:", error);
     if (
@@ -220,86 +193,58 @@ const UserRecorder = forwardRef<
       );
     }
   };
-
   const stopRecording = () => {
     if (!isCurrentlyRecording) {
       console.log("Not currently recording, skipping stop request");
       return;
     }
-
     console.log("Stopping recording...");
     setIsCurrentlyRecording(false);
     isRecordingRef.current = false;
-
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
       animationFrameRef.current = null;
     }
-
     if (silenceTimeoutRef.current) {
       clearTimeout(silenceTimeoutRef.current);
       silenceTimeoutRef.current = null;
     }
-
     if (sourceRef.current) {
       sourceRef.current.disconnect();
       sourceRef.current = null;
     }
-
     if (
       mediaRecorderRef.current &&
       mediaRecorderRef.current.state !== "inactive"
     ) {
       mediaRecorderRef.current.stop();
     }
-
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
-
     if (audioContextRef.current) {
       audioContextRef.current.close();
       audioContextRef.current = null;
     }
   };
-
+  // Effect: handle `isRecording` prop
   useEffect(() => {
-    if (isRecording) {
+    if (isRecording && !isCurrentlyRecording) {
       startRecording();
+    } else if (!isRecording && isCurrentlyRecording) {
+      stopRecording();
     }
-
+  }, [isRecording, isCurrentlyRecording]);
+  // Cleanup on unmount
+  useEffect(() => {
     return () => {
       stopRecording();
     };
   }, []);
-
-  // Effect to respond to isRecording prop changes
-  useEffect(() => {
-    
-    if (isRecording && !isCurrentlyRecording) {
-      isRecordingRef.current = true;
-      startRecording();
-    } else if (!isRecording && isCurrentlyRecording) {
-      isRecordingRef.current = false;
-      stopRecording();
-    } else {
-      console.log("No action needed - isRecording:", isRecording, "isCurrentlyRecording:", isCurrentlyRecording);
-    }
-  }, [isRecording]);
-
-  // Additional effect to ensure recording state is properly managed
-  useEffect(() => {
-    if (!isRecording && isCurrentlyRecording) {
-      stopRecording();
-    }
-  }, [isRecording]);
-
   if (errorMessage) {
     alert(errorMessage);
   }
-
   return null;
 });
-
 export default UserRecorder;

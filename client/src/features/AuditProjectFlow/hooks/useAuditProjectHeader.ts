@@ -19,6 +19,10 @@ const usePVHeader = () => {
     navigate("/landing/ProjectView/aelist");
   }
 
+  const AssessmentEvidencetracker = () => {
+    navigate("/landing/ProjectView/AssessmentEvidenceTracker");
+  };
+
   const openAEInternalAssesssorsModal = () => {
     setShowAEInternalAssesssorsModal(true);
   };
@@ -59,7 +63,9 @@ const usePVHeader = () => {
     handleSnackbarClose,
     snackbar,
     showSnackbarMessage,
-    AEListView
+    AEListView,
+    AssessmentEvidencetracker,
+    navigate
   };
 };
 
