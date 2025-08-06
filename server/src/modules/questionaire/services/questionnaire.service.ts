@@ -81,8 +81,12 @@ export class QuestionnaireService extends BaseService {
     };
   }
 
-  async getScopingQuestionnaires(tenantId?: string): Promise<ScopingQstnrDTO[]> {
-  return this.questionnaireDao.findScopingQuestionnaires(tenantId);
+  async getScopingQuestionnaires(): Promise<ScopingQstnrDTO[]> {
+       const filter: any = { 
+      phase: 'Scoping', 
+      isDeleted: false 
+    };
+  return this.questionnaireDao.find(filter);
 }
 
   async  getQuestionnaireById(id: string): Promise<QuestionnaireDto> {

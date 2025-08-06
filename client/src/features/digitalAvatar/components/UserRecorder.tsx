@@ -153,7 +153,6 @@ const UserRecorder = forwardRef<
             const formData = new FormData();
             formData.append("file", audioBlob, "recording.wav");
 
-            console.log("Sending audio to API");
             const response = await axios.post(
               "/python-model/speech-to-text",
               formData,
@@ -244,8 +243,6 @@ const UserRecorder = forwardRef<
   useEffect(() => {
     return () => {
       dispatch(setSelectedAvatar("manual"));
-      
-      // Force stop recording regardless of current state
       if (isRecordingRef.current) {
         isRecordingRef.current = false;
       }

@@ -19,16 +19,16 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
 
   
   // New method for getting scoping questionnaires
-  async findScopingQuestionnaires(tenantId?: string): Promise<ScopingQstnrDTO[]> {
+  async findScopingQuestionnaires(): Promise<ScopingQstnrDTO[]> {
     const filter: any = { 
       phase: 'Scoping', 
       isDeleted: false 
     };
     
     // Add tenant filter if this is a tenant entity
-    if (this.isTenantEntity() && tenantId) {
-      filter.tenantId = tenantId;
-    }
+    // if (this.isTenantEntity() && tenantId) {
+    //   filter.tenantId = tenantId;
+    // }
 
     const questionnaires = await this.model.find(filter).lean().exec();
     return questionnaires.map(q => this.modelToScopingDTO(q));

@@ -108,6 +108,7 @@ export const useProjectManagementTable = () => {
             dispatch(setCurrentPage(validPage));
           }
         };
+        
 
     return {
         projects: filteredProjects,
