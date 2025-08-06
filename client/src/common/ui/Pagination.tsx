@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { styled } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -80,6 +80,28 @@ export const Pagination: React.FC<PaginationProps> = ({
 }) => {
 
   currentPage = Number(currentPage);
+  
+  // Ref to track last click time to prevent rapid clicks
+  const lastClickTimeRef = useRef<number>(0);
+  const [isThrottled, setIsThrottled] = useState(false);
+
+  // Throttled page change handler to prevent rapid API calls
+  const handlePageChange = (page: number) => {
+    const now = Date.now();
+    const timeSinceLastClick = now - lastClickTimeRef.current;
+    
+    // Prevent clicks within 300ms of each other
+    if (timeSinceLastClick < 300) {
+      setIsThrottled(true);
+      // Reset throttled state after a short delay
+      setTimeout(() => setIsThrottled(false), 100);
+      return;
+    }
+    
+    lastClickTimeRef.current = now;
+    onPageChange(page);
+  };
+
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
     
@@ -130,8 +152,8 @@ export const Pagination: React.FC<PaginationProps> = ({
 
       <PaginationControls>
         <NavigationButton
-          onClick={() => onPageChange(currentPage - 1)}
-          disabled={currentPage === 1}
+          onClick={() => handlePageChange(currentPage - 1)}
+          disabled={currentPage === 1 || isThrottled}
         >
           <ChevronLeftIcon />
         </NavigationButton>
@@ -143,7 +165,8 @@ export const Pagination: React.FC<PaginationProps> = ({
             <PageButton
               key={pageNum}
               active={currentPage === pageNum}
-              onClick={() => onPageChange(Number(pageNum))}
+              onClick={() => handlePageChange(Number(pageNum))}
+              disabled={isThrottled}
             >
               {pageNum}
             </PageButton>
@@ -151,8 +174,8 @@ export const Pagination: React.FC<PaginationProps> = ({
         ))}
 
         <NavigationButton
-          onClick={() => onPageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
+          onClick={() => handlePageChange(currentPage + 1)}
+          disabled={currentPage === totalPages || isThrottled}
         >
           <ChevronRightIcon />
         </NavigationButton>
