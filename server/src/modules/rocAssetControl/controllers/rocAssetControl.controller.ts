@@ -208,6 +208,16 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.getAllStakeholderGaps(projectId);
   }
 
+
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-stakeholder-Gaps/:projectId")
+  async getStakeholderGaps(
+  @Param('projectId') projectId: string,
+  ) {
+    return await this.rocAssetControlService.getStakeholderGaps(projectId);
+  }
+
+
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Get("find-Onestakeholder-Gaps/:projectId/:AEInternalAssessor")
   async getOneStakeholderGaps(

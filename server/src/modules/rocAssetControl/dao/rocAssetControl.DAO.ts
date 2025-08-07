@@ -32,6 +32,8 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
     rocAssetControlDTO.identifiedGaps = model.identifiedGaps;
     rocAssetControlDTO.evidences = model.evidences;
     rocAssetControlDTO.evidenceReference = model.evidenceReference;
+    rocAssetControlDTO.createDtTime = model.createDtTime;
+    rocAssetControlDTO.updateDtTime = model.updateDtTime;
 
     if (model.deviceRefFinding) {
       rocAssetControlDTO.deviceRefFinding = model.deviceRefFinding;

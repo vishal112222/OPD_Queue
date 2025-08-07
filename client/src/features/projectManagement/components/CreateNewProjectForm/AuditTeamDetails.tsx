@@ -27,6 +27,7 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
       try {
         const responseOfQSA = await getUserByRole(axiosInstance, "QSA");
         const responseofQA = await getUserByRole(axiosInstance, "QA");
+        const responseAELeadership = await getUserByRole(axiosInstance, "AELeadership");
 
         const QSAvalues = responseOfQSA.map((user: User) => ({
           label: `${user.name} (${user.email})`,
@@ -36,6 +37,32 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
           label: `${user.name} (${user.email})`,
           value: user.id,
         }));
+
+
+         const leadershipEmail = formData.auditEntity?.leadershipEmailId?.trim();
+    if (leadershipEmail) {
+      const matchedLeadership = responseAELeadership.find(
+        (user: User) => user.email.trim().toLowerCase() === leadershipEmail.toLowerCase()
+      );
+
+      if (matchedLeadership) {
+        const alreadyAssigned = formData.assignedTo?.some(
+          (entity) => entity.role === "AELeadership"
+        );
+
+        if (!alreadyAssigned) {
+          const updatedAssignedEntities = [
+            ...(formData.assignedTo || []),
+            {
+              id: matchedLeadership.id,
+              role: "AELeadership",
+              name: matchedLeadership.name,
+            },
+          ];
+          handleChange("assignedTo", updatedAssignedEntities);
+        }
+      }
+    }
 
         setQSA(QSAvalues);
         setQA(QAvalues);

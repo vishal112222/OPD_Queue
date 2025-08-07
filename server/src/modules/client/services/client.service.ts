@@ -15,6 +15,7 @@ import {
   QueryOptions,
 } from "src/core/database/query-options.interface";
 import { ClienResponsetDTO } from "../dto/responseClient.dto";
+import { UserService } from "src/modules/user/services/user.service";
 @Injectable()
 export class ClientService
   extends BaseService
@@ -22,7 +23,9 @@ export class ClientService
 {
   constructor(
     @InjectConnection() connection: Connection,
-    @Inject(DATABASE_CONSTANTS.CLIENT_DAO) private readonly clientDao: ClientDAO
+    @Inject(DATABASE_CONSTANTS.CLIENT_DAO) 
+    private readonly clientDao: ClientDAO,
+     private readonly userService: UserService,
   ) {
     super(connection);
   }
@@ -34,6 +37,15 @@ export class ClientService
     if (!clientData.status) {
       clientData.status = UserStatus.Active;
     }
+    const leadershipData = {
+      "email": clientData.leadershipEmailId,
+      "name": clientData.leadershipName,
+      "mobileNumber": Number(clientData.leadershipContactNo),
+      "roles": ["AELeadership"],
+      "username": clientData.leadershipEmailId,
+      "countryCode": 91,
+    }
+await this.userService.createUser(leadershipData)
     await this.clientDao.create(clientData);
 
     return { message: "Client Created Succesfully" , success: true};
@@ -69,6 +81,9 @@ export class ClientService
     status?:string;
     createDtTime?:string
     clientName?:string
+    leadershipContactNo?: string;
+    leadershipName?:string;
+    leadershipEmailId?:string;
   }> {
     console.log("options",options);
     const isPaginated = options.limit !== undefined || options.page !== undefined;
@@ -131,6 +146,9 @@ if (options.createDtTime === 'lastWeek') {
       'pocContactNumber',
       'createDtTime',      
       'updateDtTime',
+      'leadershipName',
+      'leadershipContactNo',
+      'leadershipEmailId',
     ],
     };
   
@@ -144,7 +162,6 @@ if (options.createDtTime === 'lastWeek') {
     }
   
     const totalPages = Math.ceil(totalCount / limit);
-  
     return {
       clients,
       currentPage: page,

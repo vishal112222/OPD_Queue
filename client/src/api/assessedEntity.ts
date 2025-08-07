@@ -6,6 +6,9 @@ export interface AssessedEntity {
   pocName: string;
   pocPhoneNumber: string;
   pocEmail: string;
+  leadershipName?:string;
+  leadershipContactNo?: string;
+  leadershipEmailId?:string;
 }
 
 export const getAssessedEntities = async (clientId:string, axiosInstance:AxiosInstance): Promise<AssessedEntity[]> => {

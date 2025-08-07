@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
-import Dashboard from "../Dashboard";
+import Dashboard from "../../AELeadership/Dashboard";
 
 const componentMap: { [key: string]: { component: React.FC; displayName: string } } = {
   dashboard: { component: Dashboard, displayName: "Dashboard" },

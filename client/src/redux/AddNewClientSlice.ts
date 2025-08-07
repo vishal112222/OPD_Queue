@@ -16,6 +16,9 @@ export interface Client {
     pocName: string;
     pocContactNumber: string;
     pocEmailId: string;
+    leadershipContactNo: string;
+    leadershipEmailId: string;
+    leadershipName: string;
     
 }
  

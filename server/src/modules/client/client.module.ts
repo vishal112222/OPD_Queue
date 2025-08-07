@@ -8,11 +8,13 @@ import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { RoleDAO } from "src/core/dao/role.dao";
 import { ClientController } from "./controllers/client.controller";
 import { ClientDAO } from "./dao/Client.dao";
+import { UserModule } from "../user/user.module";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: Client.name, schema: ClientSchema }]),
-    AuthModule
+    AuthModule,
+    UserModule,
   ],
   controllers: [ClientController],
   providers: [

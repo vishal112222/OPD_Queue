@@ -41,6 +41,9 @@ interface SelectedClient {
   pocContactNumber?: string;
   pocName?: string;
   websiteLink?: string;
+  leadershipName?:string;
+  leadershipContactNo?: string;
+  leadershipEmailId?:string;
 }
 
 export interface scopingQSTRNR {

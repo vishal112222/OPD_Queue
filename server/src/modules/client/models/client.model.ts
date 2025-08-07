@@ -45,6 +45,15 @@ export class Client extends TenantBaseModel {
 
    @Prop({type:Object })
     public auditEntity: AuditEntity;
+
+   @Prop({required: true, unique: true})
+    public leadershipName: string;
+    
+   @Prop({required: true, unique: true})
+    public leadershipContactNo: string;
+    
+    @Prop({required: true, unique: true})
+    public leadershipEmailId: string;
 }
 
 export type ClientDocument = Client & Document;
