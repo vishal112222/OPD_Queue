@@ -257,8 +257,8 @@ jobs:
           fi
           
           echo "${{ env.ACTIVITY_SUBTITLE }}"
+          echo "This is the Sonar URL ${{ secrets.SONAR_HOST_URL }}"
 
-  
       - name: Generate Microsoft Teams Notification JSON
         run: |
           cat <<EOF > teams_payload.json
@@ -267,6 +267,7 @@ jobs:
             "@context": "http://schema.org/extensions",
             "themeColor": "0076D7",
             "summary": "GitHub Actions Continuous Integration Notification",
+            echo  This is the Sonar URL : ${{ secrets.SONAR_HOST_URL }}",
             "sections": [{
                 "activityTitle": "**GitHub Actions Continuous Integration Notification**",
                 "activitySubtitle": "${{ env.ACTIVITY_SUBTITLE }}",
@@ -276,6 +277,7 @@ jobs:
                     { "name": "Author", "value": "${{ needs.build.outputs.author }}" },
                     { "name": "View Logs", "value": "[🔗 View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" },
                     { "name": "SonarQube Report", "value": "[🔗 SonarQube Dashboard](${{ secrets.SONAR_HOST_URL }})" },
+
                     ],
                 "markdown": true
             }]
