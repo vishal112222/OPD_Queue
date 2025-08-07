@@ -44,7 +44,15 @@ import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
     @IsString()
     pocContactNumber: string;
 
-   
+    @IsString()
+    leadershipName: string;
+
+    @IsString()
+    leadershipContactNo: string;
+
+    @IsString()
+    @IsEmail()
+    leadershipEmailId: string;
 //    @IsString()
 //   createDtTime: Date;
 

@@ -24,6 +24,9 @@ export interface Client {
   pocContactNumber: string;
   updateDtTime: string;
   createDtTime: string;
+  leadershipContactNo: string;
+  leadershipEmailId: string;
+  leadershipName: string;
 }
 
 interface PaginatedClientResponse{

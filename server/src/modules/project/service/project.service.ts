@@ -700,6 +700,16 @@ export class ProjectService extends BaseService {
   async getProjectById(projectId: string) {
     return await this.projectDao.findById(projectId);
   }
+
+async getProjectByAELeadership(projectId: string) {
+  const project = await this.projectDao.findById(projectId);
+  return {
+    project,
+  };
+}
+
+
+
   async updateProjectDevice(
     id: string,
     projectData: UpdateProjectDto | ProjectDTO

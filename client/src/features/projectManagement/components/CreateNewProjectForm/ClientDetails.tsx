@@ -18,6 +18,10 @@ interface Client {
   pocName: string;
   pocContactNumber: string;
   pocEmailId: string;
+  leadershipName: string;
+  leadershipEmailId: string;
+  leadershipContactNo: string;
+
 }
 
 interface ProjectDetailsProps {
@@ -67,6 +71,9 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
         clientContactNumber: value.pocContactNumber,
         clientPocName: value.pocName,
         clientWebsiteLink: value.websiteLink,
+        leadershipContactNo: value.leadershipContactNo,
+        leadershipEmailId: value.leadershipEmailId,
+        leadershipName: value.leadershipName 
       }));
     }
   };
@@ -167,6 +174,38 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
               onChange={() => {}}
               disabled
               placeholder="Enter POC's email address"
+            />
+          </div>
+        </div>
+        <div className={styles.formRow}>
+          <div>
+            <Typography variant="body2">AELeadership Name</Typography>
+            <TextInput
+              className={styles.clientTextInput}
+              value={selectedClientData?.leadershipName|| ""}
+              onChange={() => {}}
+              disabled
+              placeholder="Write AELeadership's name"
+            />
+          </div>
+          <div>
+            <Typography variant="body2">AELeadership Contact number</Typography>
+            <TextInput
+              className={styles.clientTextInput}
+              value={selectedClientData?.leadershipContactNo || ""}
+              onChange={() => {}}
+              disabled
+              placeholder="Enter AELeadership's contact number"
+            />
+          </div>
+          <div>
+            <Typography variant="body2">AELeaderShip Email address</Typography>
+            <TextInput
+              className={styles.clientTextInput}
+              value={selectedClientData?.leadershipEmailId || ""}
+              onChange={() => {}}
+              disabled
+              placeholder="Enter AELeadership's email address"
             />
           </div>
         </div>

@@ -11,6 +11,9 @@ export interface auditEntity{
   pocPhoneNumber?:string;
   pocName?:string;
   assessedWebsiteLink?:string;
+  leadershipName?:string;
+  leadershipContactNo?: string;
+  leadershipEmailId?:string;
 }
 
 export interface assignedEntity{
@@ -27,6 +30,9 @@ export interface SelectedClient{
   clientContactNumber?:string;
   clientPocName?:string;
   clientWebsiteLink?:string;
+  leadershipName?:string;
+  leadershipContactNo?: string;
+  leadershipEmailId?:string;
 }
 
 export interface NewProject{
@@ -75,6 +81,9 @@ const initialState: createNewProjectState = {
     clientContactNumber: "",
     clientPocName: "",
     clientWebsiteLink: "",
+    leadershipName: "",
+    leadershipContactNo: "",
+    leadershipEmailId: "",
   },
   formType:"add",
 };
@@ -165,7 +174,7 @@ const createNewProjectSlice = createSlice({
       action: PayloadAction<SelectedClient>
     ) => {
       state.client = { ...action.payload };
-    },
+    }, 
     setProjectId: (state, action: PayloadAction<string>) => {
       state.ProjectId = action.payload;
     },

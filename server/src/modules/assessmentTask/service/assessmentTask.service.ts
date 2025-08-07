@@ -37,7 +37,8 @@ export class AssessmentTaskService extends BaseService {
     private readonly rocAssetControl: RocAssetControlService,
     private readonly rocAssetControlQstn: RocAssetControlQstnService,
     private readonly userService: UserService,
-    private readonly outBoxService: OutboxService
+    private readonly outBoxService: OutboxService,
+    private readonly RocAssetControlService : RocAssetControlService
   ) {
     super(connection);
   }
@@ -149,6 +150,41 @@ export class AssessmentTaskService extends BaseService {
     ]);
     return data;
   }
+  
+async allAssesmentStakeholders(id: string) {
+  const filter = {
+    projectId: id
+  };
+
+  const projectDetails = await this.projectService.getProjectById(id);
+  const devices = await this.AssessmentTaskDAO.find(filter);
+  const gaps = await this.RocAssetControlService.getStakeholderGaps(id);
+
+  const assessorList = projectDetails?.aeInternalAssessors || [];
+
+  // Add department to each filteredGap based on AEInternalAssessor
+  const enrichedFilteredGaps = gaps?.filteredGaps?.map((gap) => {
+    const assessor = assessorList.find(
+      (a) => a.email.toLowerCase() === gap.AEInternalAssessor.toLowerCase()
+    );
+
+    return {
+      ...gap,
+      department: assessor?.department || null
+    };
+  }) || [];
+
+  return {
+    devices,
+    projectDetails,
+    gaps: {
+      ...gaps,
+      filteredGaps: enrichedFilteredGaps
+    }
+  };
+}
+
+
   async userResponse(updateDto: userResponseDto): Promise<AssessmentTaskDTO> {
     const { questionId, choiceValue, assessmentId } = updateDto;
 

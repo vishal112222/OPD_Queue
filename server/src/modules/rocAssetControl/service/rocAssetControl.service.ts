@@ -638,7 +638,53 @@ async getOneStakeholderRevise(projectId: string, AEInternalAssessor: string) {
   // Convert map values to array
   return Array.from(grouped.values());
 }
+ async getStakeholderGaps(projectId: string) {
+  const filter = { projectId };
+  const docs = await this.RocAssetControlDao.find(filter);
+
+  const filteredDocs = docs.filter(
+    doc =>
+      doc.AEInternalAssessor &&
+      Array.isArray(doc.identifiedGaps) &&
+      doc.identifiedGaps.length > 0
+  );
+
+   const filteredGaps = docs.filter(doc =>
+    Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
+
  
+  const deviceSummary: Record<string, { AEInternalAssessor: string; totalGaps: number; completedGaps: number }> = {};
+  let totalNoOfGaps = 0;
+
+  for (const doc of filteredDocs) {
+    const { AEInternalAssessor, identifiedGaps } = doc;
+
+    if (!deviceSummary[AEInternalAssessor]) {
+      deviceSummary[AEInternalAssessor] = {
+        AEInternalAssessor,
+        totalGaps: 0,
+        completedGaps: 0,
+      };
+    }
+
+    const gapCount = identifiedGaps.length;
+    const completedCount = identifiedGaps.filter(
+      g => g.status?.toLowerCase() === "completed"
+    ).length;
+
+    deviceSummary[AEInternalAssessor].totalGaps += gapCount;
+    deviceSummary[AEInternalAssessor].completedGaps += completedCount;
+    totalNoOfGaps += gapCount;
+  }
+
+  return {
+    totalNoOfGaps,
+    data: Object.values(deviceSummary),
+    filteredGaps,
+  };
+}
+
 async getOneStakeholderGaps(projectId: string, AEInternalAssessor: string) {
   const filter = { projectId,AEInternalAssessor };
   const docs = await this.RocAssetControlDao.find(filter);

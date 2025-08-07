@@ -1,9 +1,7 @@
 import {
     IsString,
-    IsDateString,
     IsOptional,
     IsEmail,
-    isString,
     IsObject,
   } from "class-validator";
   import { BaseDTO } from "src/core/dto/base-dto";
@@ -52,6 +50,16 @@ import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
     @IsString()
     pocContactNumber: string;
 
+    @IsString()
+    leadershipName: string;
+
+    @IsString()
+    leadershipContactNo: string;
+
+    @IsString()
+    @IsEmail()
+    leadershipEmailId: string;
+    
     @IsOptional()
     tenantId?: string;
 
