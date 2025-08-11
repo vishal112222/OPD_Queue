@@ -169,10 +169,16 @@ export class ReviewedEnvDataDTO {
   dataStorage: DataStorageDTO[];
 
   @IsBoolean()
-  sadStoredPostAuth: boolean;
+  sadStoredPostAuth_Yes: boolean;
 
   @IsBoolean()
-  sadStoredAsIssuer: boolean;
+  sadStoredPostAuth_No: boolean;
+
+  @IsBoolean()
+  sadStoredAsIssuer_Yes: boolean;
+
+  @IsBoolean()
+  sadStoredAsIssuer_No: boolean;
 
   @IsArray()
   @ValidateNested({ each: true })

@@ -60,8 +60,10 @@ export interface ReviewedEnvData {
   accountFlowOptions: Record<string, boolean>; // authorization, capture...
 
   dataStorage: DataStorage[];
-  sadStoredPostAuth: boolean;
-  sadStoredAsIssuer: boolean;
+  sadStoredPostAuth_Yes: boolean;
+  sadStoredPostAuth_No: boolean;
+  sadStoredAsIssuer_Yes: boolean;
+  sadStoredAsIssuer_No: boolean;
 
   serviceProviders: ServiceProvider[];
 
@@ -96,8 +98,10 @@ const initialData: ReviewedEnvData = {
       loggingDescription: "",
     },
   ],
-  sadStoredPostAuth: false,
-  sadStoredAsIssuer: false,
+  sadStoredPostAuth_Yes: false,
+  sadStoredPostAuth_No: false,
+  sadStoredAsIssuer_Yes: false,
+  sadStoredAsIssuer_No: false,
 
   serviceProviders: [
     {

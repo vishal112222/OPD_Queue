@@ -8,6 +8,8 @@ const ContactInfo: React.FC = () => {
   const { formData, handleInputChange, handleSubmit, errors, snackbar, handleCloseSnackbar, isDirty } =
     useContactInfo();
 
+    console.log("Form Data:", formData.associateQSA);
+
   return (
     <React.Fragment>
     <form onSubmit={handleSubmit} className={styles.form}>
@@ -238,12 +240,42 @@ const ContactInfo: React.FC = () => {
           <div className={styles.fieldGroup}>
             <h5 className={styles.groupTitle}>Additional Assessors</h5>
             <p className={styles.note}>
-              Identify all Associate QSAs involved in the assessment. If there
-              were none, mark as Not Applicable. (Add rows as needed)
+             Identify all Associate QSAs involved in the assessment. If there were none, mark as Not Applicable. (Add rows as needed)
             </p>
+              <div className={styles.inputverticalContainer}>
 
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Associate QSA name:</label>
+            <div className={styles.inputGroupVertical}>
+              <label className={styles.fullLabel}>Associate QSA name:</label>
+              <input
+                type="text"
+                name="associateQSA.name"
+                value={formData.associateQSA.name}
+                onChange={handleInputChange}
+                className={styles.input}
+                />
+            </div>
+
+            <div className={styles.inputGroupVertical}>
+              <label className={styles.fullLabel}>
+                Associate QSA (mentor name):
+              </label>
+              <input
+                type="text"
+                name="associateQSA.mentorName"
+                value={formData.associateQSA.mentorName}
+                onChange={handleInputChange}
+                className={styles.input}
+                />
+            </div>
+                </div>
+
+            <p className={styles.note}>
+             Identify all other assessors involved in the assessment. If there were none, mark as Not Applicable. (Add rows as needed)
+            </p>
+<div className={styles.inputverticalContainer}>
+
+            <div className={styles.inputGroupVertical}>
+              <label className={styles.fullLabel}>Assessor name:</label>
               <input
                 type="text"
                 name="associateAssessor.name"
@@ -253,22 +285,9 @@ const ContactInfo: React.FC = () => {
               />
             </div>
 
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>
-                Associate QSA (mentor name):
-              </label>
-              <input
-                type="text"
-                name="associateAssessor.mentorName"
-                value={formData.associateAssessor.mentorName}
-                onChange={handleInputChange}
-                className={styles.input}
-              />
-            </div>
-
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>
-                Assessor certificate number:
+            <div className={styles.inputGroupVertical}>
+              <label className={styles.fullLabel}>
+                Assessor certificate number: 
               </label>
               <input
                 type="text"
@@ -278,13 +297,24 @@ const ContactInfo: React.FC = () => {
                 className={styles.input}
               />
             </div>
+</div>
           </div>
 
           <div className={styles.fieldGroup}>
             <h5 className={styles.groupTitle}>
-              Qualified Security Assessor (QSA) Company
+              Assessor Quality Assurance (QA) Primary Reviewer for this specific report (not the general QA contact for the QSA Company)
             </h5>
 
+            <div className={styles.inputGroup}>
+              <label className={styles.label}>QA reviewer name:</label>
+              <input
+                type="tel"
+                name="qaReviewer.name"
+                value={formData.qaReviewer.name}
+                onChange={handleInputChange}
+                className={styles.input}
+              />
+            </div>
             <div className={styles.inputGroup}>
               <label className={styles.label}>QA reviewer phone number:</label>
               <input
@@ -309,7 +339,7 @@ const ContactInfo: React.FC = () => {
 
             <div className={styles.inputGroup}>
               <label className={styles.label}>
-                QA reviewer's PCI credentials or certificate number:
+                QA reviewer’s PCI credentials or certificate number: (See the current QSA Qualification Requirements for acceptable credentials)
               </label>
               <input
                 type="text"

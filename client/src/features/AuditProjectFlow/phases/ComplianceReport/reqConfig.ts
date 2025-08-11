@@ -1451,7 +1451,7 @@ const reqConfig: Requirements = {
                   "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
                 testingProcedures: [
                   {
-                    id: "A1.1.3 ",
+                    id: "A1.1.3",
                     description:
                       "Examine customer privileges to verify each customer can only access resources allocated to them.",
                     reportingInstructions: [
@@ -1473,7 +1473,7 @@ const reqConfig: Requirements = {
                   "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
                 testingProcedures: [
                   {
-                    id: "A1.1.4 ",
+                    id: "A1.1.4",
                     description:
                       "Examine the results from the most recent penetration test to verify that testing confirmed the effectiveness of logical separation controls used to separate customer environments.",
                     reportingInstructions: [
@@ -1546,7 +1546,7 @@ const reqConfig: Requirements = {
                   "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. * As applicable, complete and attach Appendix C to support this method.",
                 testingProcedures: [
                   {
-                    id: "A2.1.3 ",
+                    id: "A2.1.3",
                     description:
                       "Additional testing procedure for service provider assessments only: Examine system configurations and supporting documentation to verify the service provider offers a secure protocol option for its service.",
                     reportingInstructions: [

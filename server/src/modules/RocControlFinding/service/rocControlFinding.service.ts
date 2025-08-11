@@ -64,4 +64,9 @@ export class RocControlFindingService extends BaseService {
     }
     return object;
   }
+
+  async getAllControlData(projectId): Promise<RocControlDataResponse[]> {
+    const result = await this.rocControlFindingDao.find({ projectId });
+    return result;
+  }
 }
