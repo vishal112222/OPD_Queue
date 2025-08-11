@@ -21,23 +21,55 @@ import {
   AppendixA,
   AppendixMergedControl,
 } from "../../../Roc_Parts/Part_2/types";
-import { answersData } from "../../../Roc_Parts/Part_2/answersData";
 import { getAppendixAControl } from "../../../../api/partOne";
 import useAxios from "../../../../api/useAxios";
+import { getControlData } from "../../../../api/partTwo";
+import { AxiosInstance, AxiosError } from "axios";
+
+// Snackbar state interface
+interface SnackbarState {
+  open: boolean;
+  message: string;
+  severity: 'error' | 'warning' | 'info' | 'success';
+}
 
 // Move these utility functions to the hook
+
+// Utility function to check if error is an AxiosError
+const isAxiosError = (error: unknown): error is AxiosError => {
+  return (error as AxiosError)?.isAxiosError === true;
+};
+
+// Utility function to get error message from unknown error
+const getErrorMessage = (error: unknown): string => {
+  if (isAxiosError(error)) {
+    if (error.response?.status === 500) {
+      return "No data found for this control.";
+    } else if (error.response?.status === 404 || !error.response) {
+      return "Server error occurred. Please try again later.";
+    } else {
+      return "Failed to fetch control data. Please try again.";
+    }
+  } else if (error instanceof Error) {
+    return error.message;
+  } else {
+    return "An unexpected error occurred. Please try again.";
+  }
+};
+
 const fetchAnswersFromDB = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
   controlId: string
 ): Promise<ControlAnswer | null> => {
   try {
-    const res =
-      answersData.findings.find((finding) => finding.controlNo === controlId) ||
-      null;
+    const res = await getControlData(axiosInstance, projectId, controlId);
+    console.log("vvvvvvvvvvvvvv", res);
     return res;
-  } catch (err) {
+  } catch (err: unknown) {
     console.error("DB fetch error:", err);
+    throw new Error(getErrorMessage(err));
   }
-  return null;
 };
 
 const mergeAppendixControlData = (structure: ControlStructure, answer: AppendixA | null): AppendixMergedControl => {
@@ -59,17 +91,16 @@ const mergeAppendixControlData = (structure: ControlStructure, answer: AppendixA
 const mergeControlData = (
   structure: ControlStructure,
   answer: ControlAnswer | null
-): MergedControl  => {
-  
-    return {
-      ...structure,
-      controlAssessmentFinding: answer?.controlAssessmentFinding,
-      compensatingControl: answer?.compensatingControl,
-      customizedApproach: answer?.customizedApproach,
-      detailed_finding: answer?.detailed_finding,
-      evidences: answer?.evidences,
-    };
-  }
+): MergedControl => {
+  return {
+    ...structure,
+    controlAssessmentFinding: answer?.controlAssessmentFinding,
+    compensatingControl: answer?.compensatingControl,
+    customizedApproach: answer?.customizedApproach,
+    detailed_finding: answer?.detailed_finding,
+    evidences: answer?.evidences,
+  };
+};
 
 export const useComplianceReportView = () => {
   const dispatch = useDispatch();
@@ -96,6 +127,13 @@ export const useComplianceReportView = () => {
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   
+  // NEW: Snackbar state
+  const [snackbar, setSnackbar] = useState<SnackbarState>({
+    open: false,
+    message: '',
+    severity: 'info'
+  });
+  
   // Get both types of unsaved changes
   const rocHasUnsavedChanges = useAppSelector(
     (state: RootState) => state.roc.hasUnsavedChanges
@@ -111,6 +149,22 @@ export const useComplianceReportView = () => {
   const selectedProjectId = useAppSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
+
+  // NEW: Snackbar helper functions
+  const showSnackbar = (message: string, severity: 'error' | 'warning' | 'info' | 'success' = 'info') => {
+    setSnackbar({
+      open: true,
+      message,
+      severity
+    });
+  };
+
+  const hideSnackbar = () => {
+    setSnackbar(prev => ({
+      ...prev,
+      open: false
+    }));
+  };
 
   const getAppendixControlData = async (
     selectedControl: ControlStructure
@@ -140,8 +194,21 @@ export const useComplianceReportView = () => {
           };
         }
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error fetching appendix control data:", error);
+      
+      // Handle specific error cases
+      if (isAxiosError(error)) {
+        if (error.response?.status === 500) {
+          showSnackbar("Server error occurred while fetching appendix data. Please try again later.", 'error');
+        } else if (error.response?.status === 404 || !error.response) {
+          showSnackbar("No data found for this appendix control.", 'warning');
+        } else {
+          showSnackbar("Failed to fetch appendix control data. Please try again.", 'error');
+        }
+      } else {
+        showSnackbar("An unexpected error occurred while fetching appendix data.", 'error');
+      }
     }
     return null;
   };
@@ -171,8 +238,10 @@ export const useComplianceReportView = () => {
       }
       setShowUnsavedModal(false);
       setPendingAction(null);
+      showSnackbar("Changes saved successfully!", 'success');
     } catch (error) {
       console.error("Error saving changes:", error);
+      showSnackbar("Failed to save changes. Please try again.", 'error');
     } finally {
       setIsSaving(false);
     }
@@ -187,6 +256,7 @@ export const useComplianceReportView = () => {
     }
     setShowUnsavedModal(false);
     setPendingAction(null);
+    showSnackbar("Changes discarded", 'info');
   };
 
   const handleModalCancel = () => {
@@ -255,15 +325,25 @@ export const useComplianceReportView = () => {
         return;
       }
 
-      if (selectedControl.title.startsWith("A")) {
-        const answer = await getAppendixControlData(selectedControl);
-        const merged = mergeAppendixControlData(structure, answer);
-        setMergedControl(merged);
-        return;
-      } else {
-        const answer = await fetchAnswersFromDB(selectedControl.title);
-        const merged = mergeControlData(structure, answer);
-        setMergedControl(merged);
+      try {
+        if (selectedControl.title.startsWith("A")) {
+          const answer = await getAppendixControlData(selectedControl);
+          const merged = mergeAppendixControlData(structure, answer);
+          setMergedControl(merged);
+          return;
+        } else {
+          if (selectedProjectId) {
+            const answer = await fetchAnswersFromDB(axios, selectedProjectId, selectedControl.title);
+            const merged = mergeControlData(structure, answer);
+            setMergedControl(merged);
+          }
+        }
+      } catch (error: unknown) {
+        console.error("Error in getMergedControl:", error);
+        if (error instanceof Error) 
+        showSnackbar(error.message || "Failed to load control data", 'error');
+        // Set merged control with structure only, without API data
+        setMergedControl(structure as MergedControl);
       }
     };
 
@@ -502,6 +582,11 @@ export const useComplianceReportView = () => {
     showUnsavedModal,
     hasUnsavedChanges,
     isSaving,
+
+    // NEW: Snackbar state and functions
+    snackbar,
+    showSnackbar,
+    hideSnackbar,
 
     // Actions
     handleSubReqClick,

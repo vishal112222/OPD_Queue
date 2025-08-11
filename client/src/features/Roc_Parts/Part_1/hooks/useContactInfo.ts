@@ -49,12 +49,17 @@ export interface ContactInfoData {
     email: string;
     certificateId: string;
   };
+  associateQSA: {
+    name: string;
+    mentorName: string;
+  },
   associateAssessor: {
     name: string;
     mentorName: string;
     certificateId: string;
   };
   qaReviewer: {
+    name: string;
     phone: string;
     email: string;
     credentials: string;
@@ -130,12 +135,17 @@ const initialData: ContactInfoData = {
     email: "",
     certificateId: "",
   },
+  associateQSA: {
+    name: "",
+    mentorName: "",
+  },
   associateAssessor: {
     name: "",
     mentorName: "",
     certificateId: "",
   },
   qaReviewer: {
+    name:"",
     phone: "",
     email: "",
     credentials: "",
@@ -273,7 +283,6 @@ export const useContactInfo = () => {
   useEffect(() => {
     const dirty = JSON.stringify(formData) !== JSON.stringify(initialFormData);
     setIsDirty(dirty);
-    console.log("Tracking changes: ✨✨✨✨✨✨✨", dirty);
 
     if (dirty) {
       dispatch(markAsDirty());
@@ -291,24 +300,29 @@ export const useContactInfo = () => {
     }
   };
 
-  function updateNestedValue<T>(
-    obj: T,
-    path: string,
-    value: unknown
-  ): T {
-    const keys = path.split(".");
-    const updated = { ...obj } as Record<string, unknown>;
-    let ref: Record<string, unknown> = updated;
+ function updateNestedValue<T>(
+  obj: T,
+  path: string,
+  value: unknown
+): T {
+  const keys = path.split(".");
+  const updated = { ...obj } as Record<string, unknown>;
+  let ref: Record<string, unknown> = updated;
 
-    for (let i = 0; i < keys.length - 1; i++) {
-      const key = keys[i];
-      ref[key] = { ...(ref[key] as Record<string, unknown> || {}) };
-      ref = ref[key] as Record<string, unknown>;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const key = keys[i];
+    // Ensure we have a proper object at this level
+    if (!ref[key] || typeof ref[key] !== 'object') {
+      ref[key] = {};
+    } else {
+      ref[key] = { ...(ref[key] as Record<string, unknown>) };
     }
-
-    ref[keys[keys.length - 1]] = value;
-    return updated as T;
+    ref = ref[key] as Record<string, unknown>;
   }
+
+  ref[keys[keys.length - 1]] = value;
+  return updated as T;
+}
 
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {

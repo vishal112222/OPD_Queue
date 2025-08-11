@@ -17,7 +17,6 @@ const ReviewedEnv: React.FC = () => {
     dragOver,
     updateTableRow,
     handleCheckboxChange,
-    setFormData,
     formatFileSize,
     addRow,
     removeRow,
@@ -475,7 +474,7 @@ const ReviewedEnv: React.FC = () => {
               <input
                 type="checkbox"
                 name="sadStoredPostAuth"
-                checked={formData.sadStoredPostAuth}
+                checked={formData.sadStoredPostAuth_Yes}
                 onChange={handleCheckboxChange}
                 className={styles.input}
               />{" "}
@@ -483,13 +482,8 @@ const ReviewedEnv: React.FC = () => {
               <input
                 type="checkbox"
                 name="sadStoredPostAuth"
-                checked={!formData.sadStoredPostAuth}
-                onChange={() =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sadStoredPostAuth: !prev.sadStoredPostAuth,
-                  }))
-                }
+                checked={!formData.sadStoredPostAuth_No}
+                onChange={handleCheckboxChange}
                 className={styles.input}
               />{" "}
               <span className={styles.checkboxLabel}>No</span>
@@ -504,7 +498,7 @@ const ReviewedEnv: React.FC = () => {
               <input
                 type="checkbox"
                 name="sadStoredAsIssuer"
-                checked={formData.sadStoredAsIssuer}
+                checked={formData.sadStoredAsIssuer_Yes}
                 onChange={handleCheckboxChange}
                 className={styles.input}
               />{" "}
@@ -512,13 +506,8 @@ const ReviewedEnv: React.FC = () => {
               <input
                 type="checkbox"
                 name="sadStoredAsIssuer"
-                checked={!formData.sadStoredAsIssuer}
-                onChange={() =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sadStoredAsIssuer: !prev.sadStoredAsIssuer,
-                  }))
-                }
+                checked={!formData.sadStoredAsIssuer_No}
+                onChange={handleCheckboxChange}
                 className={styles.input}
               />{" "}
               <span className={styles.checkboxLabel}>No</span>

@@ -32,6 +32,11 @@ export class LeadAssessorDTO {
   @IsOptional() @IsString() certificateId?: string;
 }
 
+export class AssociateQSADTO{
+  @IsOptional() @IsString() name?: string;
+  @IsOptional() @IsString() certificateId?: string;
+}
+
 export class AssociateAssessorDTO {
   @IsOptional() @IsString() name?: string;
   @IsOptional() @IsString() mentorName?: string;
@@ -39,6 +44,7 @@ export class AssociateAssessorDTO {
 }
 
 export class QaReviewerDTO {
+  @IsOptional() @IsString() name?: string;
   @IsOptional() @IsString() phone?: string;
   @IsOptional() @IsEmail() email?: string;
   @IsOptional() @IsString() credentials?: string;
@@ -108,6 +114,7 @@ export class ContactInfoDataDTO {
   @ValidateNested() @Type(() => InternalSecurityAssessorDTO) internalSecurityAssessor: InternalSecurityAssessorDTO;
   @ValidateNested() @Type(() => QsaCompanyDTO) qsaCompany: QsaCompanyDTO;
   @ValidateNested() @Type(() => LeadAssessorDTO) leadAssessor: LeadAssessorDTO;
+  @ValidateNested() @Type(() => AssociateQSADTO) associateQSA: AssociateQSADTO;
   @ValidateNested() @Type(() => AssociateAssessorDTO) associateAssessor: AssociateAssessorDTO;
   @ValidateNested() @Type(() => QaReviewerDTO) qaReviewer: QaReviewerDTO;
   @ValidateNested() @Type(() => AssessmentDatesDTO) assessmentDates: AssessmentDatesDTO;

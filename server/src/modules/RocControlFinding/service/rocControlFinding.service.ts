@@ -4,7 +4,7 @@ import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { RocControlFindingDAO } from "../dao/RocControlFinding.DAO";
-import { RocControlFindingDTO } from "../dtos/RocControlFinding.dto";
+import { RocControlDataResponse, RocControlFindingDTO } from "../dtos/RocControlFinding.dto";
 
 @Injectable()
 export class RocControlFindingService extends BaseService {
@@ -50,5 +50,23 @@ export class RocControlFindingService extends BaseService {
     };
     const result = await this.rocControlFindingDao.findOne(filter);
     return result || { "message": "Not Found" };
+  }
+
+  async getControlData(projectId, controlNo): Promise<RocControlDataResponse> {
+    const result = await this.rocControlFindingDao.find({ projectId, controlNo });
+    const object = {
+      controlNo:result[0].controlNo,
+      controlAssessmentFinding: result[0].controlAssessmentFinding,
+      detailed_finding: result[0].detailed_finding,
+      compensatingControl: result[0].compensatingControl,
+      customizedApproach: result[0].customizedApproach,
+      evidences: result[0].evidences
+    }
+    return object;
+  }
+
+  async getAllControlData(projectId): Promise<RocControlDataResponse[]> {
+    const result = await this.rocControlFindingDao.find({ projectId });
+    return result;
   }
 }

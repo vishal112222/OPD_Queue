@@ -18,6 +18,7 @@ import { RocControlFindingModule } from "./modules/RocControlFinding/rocControlF
 import { RocAssetControlQstnModule } from "./modules/rocAssetControlQstn/rocAssetControlQstn.module";
 import { RocDataPartOneModule } from "./modules/part-I-assessment-overview/roc-data-part-one.module";
 import { AppendixModule } from "./modules/appendix/appendix.module";
+import { GenerateRocModule } from "./modules/generateRoc/generateRoc.module";
 
 @Module({
   imports: [
@@ -39,7 +40,8 @@ import { AppendixModule } from "./modules/appendix/appendix.module";
     RocControlFindingModule,
     RocAssetControlQstnModule,
     RocDataPartOneModule,
-    AppendixModule
+    AppendixModule,
+    GenerateRocModule
   ],
 })
 export class AppModule {

@@ -9,7 +9,6 @@ interface Props {
 }
 
 const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
-
   return (
     <div className={styles.wrapper}>
       {data.requirements.map((requirement) => (
@@ -51,9 +50,7 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
 
                     <div className={styles.findingHeader}>
                       <h3>Assessment Findings</h3>
-                      <span className={styles.methodLabel}>
-                        Methods Used
-                      </span>
+                      <span className={styles.methodLabel}>Methods Used</span>
                     </div>
                     <table className={styles.findingTable}>
                       <thead>
@@ -78,7 +75,9 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                               <input
                                 type="radio"
                                 name={`assessmentFinding-${control.title}`}
-                                checked={control.controlAssessmentFinding === status}
+                                checked={
+                                  control.controlAssessmentFinding === status
+                                }
                                 readOnly
                               />
                             </td>
@@ -142,11 +141,19 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                     proc.reportingInstructions?.map(
                                       (instr, instrIndex) => {
                                         // Find corresponding evidence based on evidenceReference and evidenceCategory
-                                        const correspondingEvidence = control.evidences?.find(
-                                          (evidence) =>
-                                            evidence.evidenceCategory === instr.evidenceReference && 
-                                            instr.id === evidence.testingProcedure
-                                        );
+                                        const correspondingEvidences =
+                                          control.evidences?.filter(
+                                            (evidence) =>
+                                              evidence.evidenceCategory ===
+                                                instr.evidenceReference &&
+                                              instr.id ===
+                                                evidence.testingProcedure
+                                          );
+
+                                        const joinedEvidenceRefs =
+                                          correspondingEvidences
+                                            ?.map((ev) => ev.refName)
+                                            .join(" , ") || "";
 
                                         return (
                                           <tr
@@ -183,7 +190,7 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                               <div>
                                                 <input
                                                   type="text"
-                                                  value={correspondingEvidence?.refName || ""}
+                                                  value={joinedEvidenceRefs}
                                                   placeholder="Evidence reference..."
                                                   className={styles.textarea}
                                                   readOnly
