@@ -19,7 +19,6 @@ import { BranchingLogic } from "src/modules/questionaire/model/branching-logic.i
 import { EvaluateDto } from "src/modules/questionaire/dto/EvaluateDto.dto";
 import { BranchEvaluator } from "src/modules/questionaire/classes/branch-evaluator";
 import { UserContext } from "src/core/contexts/user.context";
-import { v4 as uuidv4 } from "uuid";
 import { UserService } from "src/modules/user/services/user.service";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
@@ -666,19 +665,5 @@ async allAssesmentStakeholders(id: string) {
     return result;
   }
 
-
-async getQuestionnaireById(
-  questionnaireId: string,
-  deviceRefName: string
-): Promise<AssessmentTaskDTO> {
-  const filter = { deviceRefName, 'questionnaire.id': questionnaireId };
-  const questionnaire = await this.AssessmentTaskDAO.findOne(filter);
-
-  if (!questionnaire) {
-    throw new NotFoundException(`Questionnaire with ID "${questionnaireId}" not found`);
-  }
-
-  return questionnaire;
-}
 
 }

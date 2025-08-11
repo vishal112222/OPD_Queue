@@ -7,13 +7,17 @@ import { RocAssetControl, RocAssetControlSchema } from "./model/rocAssetControl.
 import { RocAssetControlController } from "./controllers/rocAssetControl.controller";
 import { AssessmentTaskService } from "../assessmentTask/service/assessmentTask.service";
 import { AssessmentTaskModule } from "../assessmentTask/assessmentTask.module";
+import { HttpModule } from "@nestjs/axios";
 import { QuestionnaireModule } from "../questionaire/questionnaire.module";
+import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetControlQstn.module";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: RocAssetControl.name, schema: RocAssetControlSchema }]),
+    HttpModule,
     forwardRef(() => AssessmentTaskModule),
-    QuestionnaireModule
+    QuestionnaireModule,
+    RocAssetControlQstnModule
   ],
   controllers: [RocAssetControlController],
   providers: [

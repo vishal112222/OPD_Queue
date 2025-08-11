@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
+import { HttpService } from "@nestjs/axios";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection } from "mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
@@ -17,6 +18,7 @@ import { RocAssetControlDAO } from "../dao/rocAssetControl.DAO";
 import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 import { AssessmentTaskService } from "src/modules/assessmentTask/service/assessmentTask.service";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
+import { RocAssetControlQstnService } from "src/modules/rocAssetControlQstn/service/rocAssetControlQstn.service";
 @Injectable()
 export class RocAssetControlService extends BaseService {
   constructor(
@@ -26,7 +28,8 @@ export class RocAssetControlService extends BaseService {
 
     @Inject(forwardRef(() => AssessmentTaskService))
     private readonly assessmentTaskService: AssessmentTaskService,
-    private readonly questionnaireService: QuestionnaireService
+    private readonly rocAssetControlQstnService: RocAssetControlQstnService,
+    private readonly httpService: HttpService
   ) {
     super(connection);
   }
@@ -1041,7 +1044,7 @@ export class RocAssetControlService extends BaseService {
     return { message: "Resolution comment updated successfully" };
   }
 
- async GenerateAIResponse(
+async GenerateAIResponse(
   projectId: string,
   controlNo: string,
   deviceRef: string
@@ -1049,30 +1052,38 @@ export class RocAssetControlService extends BaseService {
   const filter = { projectId, controlNo, deviceRef };
   const response = await this.RocAssetControlDao.findOne(filter);
 
-  if (response.AIResponseSummary === null || response.AIResponseSummary === '') {
+  // Case 1: Already generated — just return it
+  if (response?.AIResponseSummary && response.AIResponseSummary.trim() !== "") {
+    return response.AIResponseSummary;
+  }
+
+
     const questionnaire =
-      await this.assessmentTaskService.getQuestionnaireById(
-        response?.qstnrID,
+      await this.rocAssetControlQstnService.getQuestionnaireById(
+        projectId,
+        controlNo,
         deviceRef
       );
 
-    const filteredQuestions = questionnaire.questionnaire.questions
-      .filter((q) => q.type !== "file_type")
-      .map((q) => ({
-        text: q.text,
-        userResponse: q.userResponse,
-      }));
-
-    // Save filteredQuestions into RocAssetControl
+    try {
+    // Call Python FastAPI service
+    const aiRes = await this.httpService.axiosRef.post(
+      "http://127.0.0.1:8000/generate_summary",
+      JSON.stringify(questionnaire),
+      { headers: { "Content-Type": "application/json" } }
+    );
+     const aiSummary = aiRes.data.summary;
+    // Save AI response in DB for future calls
      await this.RocAssetControlDao.update(response.id, {
-      AIResponseSummary: JSON.stringify(filteredQuestions),
+      AIResponseSummary: aiSummary,
     });
 
-    return filteredQuestions;
-  }else{
-    return response.AIResponseSummary
+    return aiSummary;
+} catch (err) {
+  console.error("Error calling Python AI service:", err.message);
+  throw new Error("Failed to generate AI response");
   }
 
 }
-
+ 
 }
