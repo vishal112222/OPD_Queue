@@ -34,6 +34,7 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
     rocAssetControlDTO.evidenceReference = model.evidenceReference;
     rocAssetControlDTO.createDtTime = model.createDtTime;
     rocAssetControlDTO.updateDtTime = model.updateDtTime;
+    rocAssetControlDTO.AIResponseSummary = model.AIResponseSummary;
 
     if (model.deviceRefFinding) {
       rocAssetControlDTO.deviceRefFinding = model.deviceRefFinding;
@@ -116,6 +117,9 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
       rocAssetControl.evidenceReference = dto.evidenceReference;
     }
     
+    if(dto.AIResponseSummary) {
+      rocAssetControl.AIResponseSummary = dto.AIResponseSummary
+    }
     return rocAssetControl;
   }
 

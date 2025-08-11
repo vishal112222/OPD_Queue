@@ -209,6 +209,7 @@ const useAssessmentDrawer = () => {
     uniqueCategories,
     uniqueAssessors,
     completionPercentage,
+    axiosInstance,
   };
 };
 

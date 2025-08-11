@@ -19,6 +19,9 @@ import IconLabel from "../../../../../common/component/IconLable";
 import useAssessmentTable from "../useAssessmentTable";
 import { RadioButtons} from "./renderRadioButton";
 import useExpandPanel from "../useExpandPanel";
+import { RootState } from "../../../../../redux/store";
+import { GenerateAIResponse } from "../../../../../api/AssetControl";
+import useAxios from "../../../../../api/useAxios";
 
 const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
 
@@ -26,9 +29,10 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
     handleRowClick,
     selectedRow
   } = useAssessmentTable();
+  const axiosInstance = useAxios();
   const dispatch = useDispatch();
   const selectedControl = useSelector(selectSelectedControl);
-
+const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
   const { handleButtonSelect } = useExpandPanel();
   const deviceRefKey = useSelector(selectedDeviceKey);
   const tableLoading = useSelector(selectTableLoading);
@@ -178,7 +182,14 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
                   {
                     icon: <AutoAwesomeIcon fontSize="small" />,
                     label: 'Generate AI response',
-                    onClick: () => console.log('Generate clicked', row),
+                    onClick: () => {console.log('Generate clicked',row,)
+                       GenerateAIResponse(
+                         axiosInstance,
+                         selectedProject?._id || "",
+                         selectedControl?.title || "",
+                         deviceRefKey.split("_")[1]
+                       )
+                    },
                   },
                 ]}
               />

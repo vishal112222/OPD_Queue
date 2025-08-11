@@ -140,7 +140,7 @@ const useClientManagement = () => {
       clientName,
       businessName,
       demography,
-      industry,
+      industry,  
       businessEntity,
       entitySize,
       websiteLink,

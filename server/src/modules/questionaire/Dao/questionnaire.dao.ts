@@ -17,39 +17,6 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
     super(model,QuestionnaireDto);
   }
 
-  
-  // New method for getting scoping questionnaires
-  async findScopingQuestionnaires(): Promise<ScopingQstnrDTO[]> {
-    const filter: any = { 
-      phase: 'Scoping', 
-      isDeleted: false 
-    };
-    
-    // Add tenant filter if this is a tenant entity
-    // if (this.isTenantEntity() && tenantId) {
-    //   filter.tenantId = tenantId;
-    // }
-
-    const questionnaires = await this.model.find(filter).lean().exec();
-    return questionnaires.map(q => this.modelToScopingDTO(q));
-  }
-
-  // Helper method to convert model to ScopingQstnrDTO
-  private modelToScopingDTO(model: Questionnaire): ScopingQstnrDTO {
-    return {
-      id: model._id?.toString(),
-      title: model.title,
-      isDeleted: model.isDeleted,
-      status: model.status,
-      isPublished: model.isPublished,
-      createdBy: model.createdBy,
-      updatedBy: model.updatedBy,
-      createDtTime: model.createDtTime,
-      updateDtTime: model.updateDtTime,
-      currentQuestionTracker: model.currentQuestionTracker,
-      isCompletedAllQuestions: model.isCompletedAllQuestions
-    };
-  }
 
   protected modelToDTO(model: Questionnaire | null): QuestionnaireDto | null {
     if (!model) return null;

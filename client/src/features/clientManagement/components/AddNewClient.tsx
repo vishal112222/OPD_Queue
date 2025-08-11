@@ -254,7 +254,10 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={pocName}
-              onChange={(e) => setPocName(e.target.value)}
+              onChange={(e) => {setPocName(e.target.value)
+                handleFieldChange("pocName", e.target.value);
+              }}
+              
             />
           </Box>
 
@@ -264,7 +267,9 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={pocContactNumber}
-              onChange={(e) => setPocContactNumber(e.target.value)}
+              onChange={(e) => {setPocContactNumber(e.target.value)
+                handleFieldChange("pocContactNumber", e.target.value);
+              }}
             />
           </Box>
 
@@ -274,7 +279,9 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={pocEmailId}
-              onChange={(e) => setPocEmailId(e.target.value)}
+              onChange={(e) => {setPocEmailId(e.target.value)
+                handleFieldChange("pocEmailId", e.target.value);
+              }}
             />
           </Box>
 
