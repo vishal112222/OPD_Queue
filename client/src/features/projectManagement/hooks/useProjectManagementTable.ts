@@ -74,6 +74,10 @@ export const useProjectManagementTable = () => {
                 clientContactNumber: project.clientInfo?.pocContactNumber || "",
                 clientPocName: project.clientInfo?.pocName || "",
                 clientWebsiteLink: project.clientInfo?.websiteLink || "",
+                leadershipContactNo: project.clientInfo?.leadershipContactNo || "",
+                leadershipEmailId: project.clientInfo?.leadershipEmailId || "",
+                leadershipName: project.clientInfo?.leadershipName || "",
+
             }));
         }
 
@@ -108,6 +112,7 @@ export const useProjectManagementTable = () => {
             dispatch(setCurrentPage(validPage));
           }
         };
+        
 
     return {
         projects: filteredProjects,

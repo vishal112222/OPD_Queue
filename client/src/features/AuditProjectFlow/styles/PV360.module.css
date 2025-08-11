@@ -57,7 +57,15 @@
     background-color: #007bff;
   }
 
-
+.aeButton{
+  color: #DB1F42 !important;
+  background-color: white;
+  height: 40px;
+  padding: 5px;
+  width: 40px;
+  border-radius: 10px;
+  cursor: pointer;
+}
   /* ----------------------------------Phaseview styles------------------------- */
 
   .phaseView {
@@ -74,4 +82,30 @@
     height: 40px;
   }
   
-  
+  .breadcrumb {
+  font-size: 14px;
+  color: #999;
+  display: flex;
+  gap: 6px;
+  font-family: sans-serif;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.crumb {
+  color: #999;
+  cursor: pointer;
+}
+
+.crumb:hover {
+  color: #000;
+}
+
+.activeCrumb {
+  color: #000;
+  font-weight: 600;
+}
+
+.separator {
+  color: #ccc;
+}

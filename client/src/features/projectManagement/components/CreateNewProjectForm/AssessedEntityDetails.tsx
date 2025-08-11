@@ -66,6 +66,9 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
         pocName: clientData.clientPocName,
         pocPhoneNumber: clientData.clientContactNumber,
         pocEmail: clientData.clientEmailAddress,
+        leadershipContactNo: clientData.leadershipContactNo,
+        leadershipEmailId: clientData.leadershipEmailId,
+        leadershipName: clientData.leadershipName,
       });
     } else if (formData.client) {
       const fetchEntities = async () => {
@@ -97,6 +100,9 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
         pocName: value.pocName,
         pocPhoneNumber: value.pocPhoneNumber,
         pocEmail: value.pocEmail,
+        leadershipContactNo: value.leadershipContactNo,
+        leadershipEmailId: value.leadershipEmailId,
+        leadershipName: value.leadershipName,
       });
     } else {
       setSelectedEntity(null);
@@ -254,6 +260,44 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                 onChange={(e) => updateAuditEntity("pocEmail", e.target.value)}
                 disabled={!!selectedEntity && !manualEntryMode}
                 placeholder="Enter POC’s email address"
+              />
+            </div>
+          </div>
+          <div className={styles.formRow}>
+            <div>
+              <Typography variant="body2">Leadership name</Typography>
+              <TextInput
+                className={styles.clientTextInput}
+                value={formData.auditEntity?.leadershipName ?? ""}
+                onChange={(e) => updateAuditEntity("leadershipName", e.target.value)}
+                disabled={!!selectedEntity && !manualEntryMode}
+                placeholder="Write AELeadership’s name"
+              />
+            </div>
+            <div>
+              <Typography variant="body2">Leadership Contact number</Typography>
+              <TextInput
+                className={styles.clientTextInput}
+                value={formData.auditEntity?.leadershipContactNo?.toString() ?? ""}
+                onChange={(e) =>
+                  updateAuditEntity(
+                    "leadershipContactNo",
+                    e.target.value ? String(e.target.value) : undefined
+                  )
+                }
+                disabled={!!selectedEntity && !manualEntryMode}
+                placeholder="Enter AELeadership’s contact number"
+              />
+            </div>
+            <div>
+              <Typography variant="body2">Leadership Email address</Typography>
+              <TextInput
+                required
+                className={styles.clientTextInput}
+                value={formData.auditEntity?.leadershipEmailId ?? ""}
+                onChange={(e) => updateAuditEntity("leadershipEmailId", e.target.value)}
+                disabled={!!selectedEntity && !manualEntryMode}
+                placeholder="Enter AELeadership’s email address"
               />
             </div>
           </div>

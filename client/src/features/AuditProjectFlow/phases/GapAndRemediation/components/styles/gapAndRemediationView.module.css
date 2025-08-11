@@ -254,3 +254,27 @@
     flex-direction: column;
   }
 }
+
+
+.breadcrumb {
+  font-size: 14px;
+  color: #999;
+  display: flex;
+  gap: 6px;
+  font-family: sans-serif;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.crumb {
+  color: #999;
+}
+
+.active {
+  color: #000;
+  font-weight: 600;
+}
+
+.separator {
+  color: #ccc;
+}

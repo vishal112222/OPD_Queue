@@ -84,6 +84,7 @@ const initialState: NextQuestion = {
   chatgptResponse: '',
   isRecording: true,
   selectedAvatar: 'avatar' as 'avatar' | 'manual',
+  
 };
 
 export const evaluateQstnrThunk = createAsyncThunk(
@@ -142,6 +143,8 @@ const DigitalAvatarSlice = createSlice({
         state.selectedAvatar = action.payload;
         state.isRecording = action.payload === 'avatar';
       },
+
+     
       toggleRecording: (state) => {
         state.isRecording = !state.isRecording;
         state.selectedAvatar = state.isRecording ? 'avatar' : 'manual';
@@ -174,7 +177,8 @@ export const {
   chatgptResponse,
   setRecordingState,
   setSelectedAvatar,
-  toggleRecording
+  toggleRecording,
+
 } = DigitalAvatarSlice.actions;
 
 export default DigitalAvatarSlice.reducer;

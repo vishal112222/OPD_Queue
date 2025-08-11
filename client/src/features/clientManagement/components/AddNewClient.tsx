@@ -57,6 +57,12 @@ const AddNewClient = () => {
     industryOptions,
     setIndustryOptions,
     handleFieldChange,
+    leadershipContactNo,
+    leadershipEmailId,
+    leadershipName,
+    setLeadershipContactNo,
+    setLeadershipEmailId,
+    setLeadershipName,
   } = useClientManagement();
 
   const axiosInstance = useAxios();
@@ -248,7 +254,10 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={pocName}
-              onChange={(e) => setPocName(e.target.value)}
+              onChange={(e) => {setPocName(e.target.value)
+                handleFieldChange("pocName", e.target.value);
+              }}
+              
             />
           </Box>
 
@@ -258,7 +267,9 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={pocContactNumber}
-              onChange={(e) => setPocContactNumber(e.target.value)}
+              onChange={(e) => {setPocContactNumber(e.target.value)
+                handleFieldChange("pocContactNumber", e.target.value);
+              }}
             />
           </Box>
 
@@ -268,9 +279,46 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={pocEmailId}
-              onChange={(e) => setPocEmailId(e.target.value)}
+              onChange={(e) => {setPocEmailId(e.target.value)
+                handleFieldChange("pocEmailId", e.target.value);
+              }}
             />
           </Box>
+
+          {/* AE LeaderShip  */}
+
+          <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              AELeadership name
+            </Typography>
+            <TextInput
+              value={leadershipName}
+              onChange={(e) => setLeadershipName(e.target.value)}
+            />
+          </Box>
+
+
+           <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              AELeadership email id
+            </Typography>
+            <TextInput
+              value={leadershipEmailId}
+              onChange={(e) => setLeadershipEmailId(e.target.value)}
+            />
+          </Box>
+
+ <Box className={styles.formField}>
+            <Typography variant="body1" className={styles.formFieldLabel}>
+              AELeadership Contact number
+            </Typography>
+            <TextInput
+              value={leadershipContactNo}
+              onChange={(e) => setLeadershipContactNo(e.target.value)}
+            />
+          </Box>
+
+
         </Box>
 
         <Box className={styles.addButtonWrapper}>

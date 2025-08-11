@@ -63,8 +63,11 @@ const useClientManagement = () => {
   const [websiteLink, setWebsiteLink] = useState("");
   const [companyLogo, setCompanyLogo] = useState("");
   const [pocName, setPocName] = useState("");
+  const [leadershipName, setLeadershipName] = useState("");
   const [pocContactNumber, setPocContactNumber] = useState("");
+  const [leadershipContactNo, setLeadershipContactNo] = useState("");
   const [pocEmailId, setPocEmailId] = useState("");
+  const [leadershipEmailId, setLeadershipEmailId] = useState("");
   const axiosInstance = useAxios();
   const [demographyOptions, setDemographyOptions] = useState<string[]>([]);
   const [industryOptions, setIndustryOptions] = useState<string[]>([]);
@@ -102,6 +105,9 @@ const useClientManagement = () => {
     setCompanyLogo("");
     setPocName("");
     setPocContactNumber("");
+    setLeadershipContactNo("");
+    setLeadershipEmailId("");
+    setLeadershipName("");
     setPocEmailId("");
     resetFilters();
     dispatch(closeAddNewClientModal());
@@ -134,7 +140,7 @@ const useClientManagement = () => {
       clientName,
       businessName,
       demography,
-      industry,
+      industry,  
       businessEntity,
       entitySize,
       websiteLink,
@@ -142,6 +148,9 @@ const useClientManagement = () => {
       pocName,
       pocContactNumber,
       pocEmailId,
+      leadershipContactNo,
+      leadershipEmailId,
+      leadershipName,
     };
 
     try {
@@ -184,6 +193,9 @@ const useClientManagement = () => {
       setPocName("");
       setPocContactNumber("");
       setPocEmailId("");
+      setLeadershipContactNo("");
+      setLeadershipEmailId("");
+      setLeadershipName("");
       
       handleClose();
     } catch (error) {
@@ -212,6 +224,10 @@ const useClientManagement = () => {
       setPocName(editingClient.pocName || "");
       setPocContactNumber(editingClient.pocContactNumber || "");
       setPocEmailId(editingClient.pocEmailId || "");
+      setLeadershipContactNo(editingClient.leadershipContactNo || "");
+      setLeadershipEmailId(editingClient.leadershipEmailId || "");
+      setLeadershipName(editingClient.leadershipName || "");
+
     }
   }, [editingClient, isEditMode]);
 
@@ -259,6 +275,12 @@ const useClientManagement = () => {
     industryOptions,
     setIndustryOptions,
     handleFieldChange,
+    leadershipContactNo,
+    leadershipEmailId,
+    leadershipName,
+    setLeadershipContactNo,
+    setLeadershipEmailId,
+    setLeadershipName,
   };
 };
 

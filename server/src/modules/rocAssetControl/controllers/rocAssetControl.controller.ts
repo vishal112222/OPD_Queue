@@ -208,6 +208,16 @@ export class RocAssetControlController {
     return await this.rocAssetControlService.getAllStakeholderGaps(projectId);
   }
 
+
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  @Get("find-stakeholder-Gaps/:projectId")
+  async getStakeholderGaps(
+  @Param('projectId') projectId: string,
+  ) {
+    return await this.rocAssetControlService.getStakeholderGaps(projectId);
+  }
+
+
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Get("find-Onestakeholder-Gaps/:projectId/:AEInternalAssessor")
   async getOneStakeholderGaps(
@@ -271,5 +281,24 @@ async submitresolutionComment(
     resolution
   );
 }
+
+
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@Get('GenerateAIResponse/:projectId/:controlNo/:deviceRef')
+async GenerateAIResponse(
+  @Param("projectId") projectId: string,
+  @Param("controlNo") controlNo: string,
+  @Param("deviceRef") deviceRef: string,
+
+
+) {
+  return await this.rocAssetControlService.GenerateAIResponse(
+    projectId,
+    controlNo,
+    deviceRef    
+  );
+}
+
+
 
 }

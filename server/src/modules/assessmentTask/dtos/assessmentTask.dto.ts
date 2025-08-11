@@ -1,5 +1,4 @@
-import { Type } from "class-transformer";
-import { IsArray, IsBoolean, IsNotEmpty, IsObject, IsOptional, IsString, IsUrl, ValidateNested } from "class-validator";
+import { IsArray, IsBoolean, IsDate, IsNotEmpty, IsObject, IsOptional, IsString} from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 
@@ -31,6 +30,10 @@ export class EvidenceDto {
   @IsString()
   @IsOptional()
   refName?: string;
+
+  @IsDate()
+  @IsOptional()
+  uploadedAt?: Date;
 
   @IsString()
   @IsOptional()

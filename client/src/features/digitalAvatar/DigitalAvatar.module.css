@@ -15,6 +15,21 @@
   padding: 20px 40px 0px 40px;
 }
 
+.questionCardWrapper[disabled] {
+  opacity: 0.6;
+  pointer-events: none;
+  border: none;
+}
+.questionCardWrapper {
+ 
+  border: none;
+}
+.disabledPlayButton {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
 .questionSectionAvatar {
   display: flex !important;
   flex-direction: column !important;

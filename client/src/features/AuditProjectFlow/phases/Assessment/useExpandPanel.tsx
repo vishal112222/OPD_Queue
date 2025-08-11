@@ -167,24 +167,24 @@ const useExpandPanel = () => {
     field: "evidence" | "oldEvidence"
   ) => {
     const selectedNames = event.target.value as string[];
-   
     // Get the evidence options based on the field
     const evidenceOptions = field === "evidence" ? newEvidenceOptions : oldEvidenceOptions;
-   
+    
     // Convert selected names back to full evidence objects and remove duplicates
     const selectedEvidenceObjects = selectedNames
-      .map(name => {
-        const evidenceObj = evidenceOptions.find(option => option.name === name);
-        return evidenceObj ? JSON.stringify(evidenceObj) : null;
-      })
-      .filter(Boolean) // Remove null values
-      .filter((item, index, arr) => arr.indexOf(item) === index); // Remove duplicates
- 
+    .map(name => {
+      const evidenceObj = evidenceOptions.find(option => option.name === name);
+      return evidenceObj ? JSON.stringify(evidenceObj) : null;
+    })
+    .filter(Boolean) // Remove null values
+    .filter((item, index, arr) => arr.indexOf(item) === index); // Remove duplicates
+    
     setGapRows((prev) =>
       prev.map((row) =>
         row.id === rowId ? { ...row, [field]: selectedEvidenceObjects } : row
-      )
-    );
+  )
+);
+console.log("selectedNames-------------------->>>",gapRows)
   };
  
   const handleOnChangeStatus = (
@@ -221,7 +221,7 @@ const useExpandPanel = () => {
       return evidenceData.map(item => {
         // If item is already an object (from server), use it directly
         if (typeof item === 'object' && item !== null && 'name' in item) {
-          const evidenceObj = item as { name: string; type: string; url: string; questionId: string; qstnrId?: string; evidenceCategory?: 'document' | 'interview' | 'others'; refName?: string };
+          const evidenceObj = item as { name: string; type: string; url: string; questionId: string; qstnrId?: string; evidenceCategory?: 'document' | 'interview' | 'others'; refName?: string , uploadedAt?: Date };
           return {
             name: evidenceObj.name,
             type: evidenceObj.type,
@@ -229,7 +229,8 @@ const useExpandPanel = () => {
             questionId: evidenceObj.questionId,
             qstnrId: evidenceObj.qstnrId,
             evidenceCategory: evidenceObj.evidenceCategory || 'document',
-            refName: evidenceObj.refName || ""
+            refName: evidenceObj.refName || "",
+            uploadedAt: evidenceObj.uploadedAt
           };
         }
         // If item is a string, try to parse as JSON
@@ -243,7 +244,10 @@ const useExpandPanel = () => {
               questionId: parsed.questionId,
               qstnrId: parsed.qstnrId,
               evidenceCategory: parsed.evidenceCategory || 'document',
-              refName: parsed.refName || ""
+              refName: parsed.refName || "",
+              uploadedAt: parsed.uploadedAt
+              
+
             };
           } catch {
             // If parsing fails, return a default object

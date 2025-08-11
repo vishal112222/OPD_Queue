@@ -4,7 +4,6 @@ import styles from "./styles/LandingPage.module.css";
 import LPHeader from "./LPHeader";
 import LPSideMenuBar from "./LPSideMenuBar";
 import LPMainAreaContainer from "./LPMainAreaContainer";
-import Dashboard from "./Dashboard"; 
 import UserManagement from "../userManagement/UserManagement";
 import ClientManagement from "../clientManagement/ClientManagement";
 import QstnrAdmin from "../QuestionnaireAdmin/QstnrAdmin/QstnrAdmin";
@@ -27,6 +26,8 @@ import EvidencesGallery from "../ProjectLIstForAssessor/components/EvidencesGall
 import AssessorGaps from "../ProjectLIstForAssessor/components/AssessorGaps";
 import AsssessorRevise from "../ProjectLIstForAssessor/components/AsssessorRevise";
 import EvidenceResolutionContainer from "../ProjectLIstForAssessor/components/EvidenceResolutionContainer";
+import AssessmentEvidenceTracker from "../AuditProjectFlow/phases/Assessment/components/AssessmentEvidenceTracker";
+import DashboardRoute from "./DashboardRoute";
 
 const LandingPage: React.FC = () => {
   return (
@@ -37,7 +38,7 @@ const LandingPage: React.FC = () => {
         <div className={styles.mainArea}>
           <Routes>
             <Route path="/" element={<LPMainAreaContainer />}/>
-              <Route index element={<Dashboard />} />
+              <Route index element={<DashboardRoute />} />
               <Route path='/users' element={<UserManagement />} />
               <Route path="/questionnaire" element={<QstnrAdmin />} />
               <Route path="/add-question" element={<BuildQstnr />} />
@@ -47,7 +48,7 @@ const LandingPage: React.FC = () => {
               <Route path='/ProjectView/*' element={<AuditProject />} />
               <Route path='/aelist' element={<AEInternalAssessorsList />} />
               <Route path="/project-management" element={<ProjectManagement/>}/>
-              <Route path="/dashboard" element={<Dashboard/>}/>
+              <Route path="/dashboard" element={<DashboardRoute/>}/>
               <Route path="/createNewProject" element={<CreateNewProject/>} />
               <Route path="/digital-avatar" element={<DigitalAvatar/>} />
               <Route path="/project-aepoc" element={<ProjectListForAEPoc/>} />
@@ -56,11 +57,13 @@ const LandingPage: React.FC = () => {
               <Route path= "/assessor-gaps" element={<AssessorGaps/>} />
               <Route path="/project-assessor" element={<ProjectListForAssessor />} />
               <Route path="/gap-remediation" element={<GapManagementComponent />} />
+              
               <Route path="/assessment" element={<AssessmentView />} />
               <Route path="/pending-evidences-assessor" element={<PendingEvidences />} />
               <Route path="/evidence-gallery" element={<EvidencesGallery />} />
               <Route path="/AsssessorRevise" element={<AsssessorRevise />} />
               <Route path="/Asssessor-log-Revise" element={<EvidenceResolutionContainer />} />
+              <Route path="/AssessmentEvidencetracker" element={<AssessmentEvidenceTracker />} />
           </Routes>
         </div>
       </div>

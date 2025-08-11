@@ -39,6 +39,9 @@ export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDA
     clientDTO.updateDtTime=model.updateDtTime
     clientDTO.createDtTime= model.createDtTime;
     clientDTO.auditEntity = model.auditEntity;
+    clientDTO.leadershipContactNo = model.leadershipContactNo;
+    clientDTO.leadershipEmailId = model.leadershipEmailId;
+    clientDTO.leadershipName = model.leadershipName;
     clientDTO.__v = model.__v;
   
     return clientDTO;
@@ -63,6 +66,9 @@ export class ClientDAO extends TenantDAO<Client, ClientDTO> implements IClientDA
     if (dto.entitySize !== undefined) clientModel.entitySize = dto.entitySize;
     if (dto.websiteLink !== undefined) clientModel.websiteLink = dto.websiteLink;
     if (dto.pocName !== undefined) clientModel.pocName = dto.pocName;
+    if (dto.leadershipEmailId !== undefined) clientModel.leadershipEmailId = dto.leadershipEmailId;
+    if (dto.leadershipName !== undefined) clientModel.leadershipName = dto.leadershipName;
+    if (dto.leadershipContactNo !== undefined) clientModel.leadershipContactNo = dto.leadershipContactNo;
     if (dto.pocContactNumber !== undefined) clientModel.pocContactNumber = dto.pocContactNumber;
     if (dto.companyLogo !== undefined) clientModel.companyLogo = dto.companyLogo;
     if (dto.auditEntity !== undefined) {

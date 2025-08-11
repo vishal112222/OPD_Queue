@@ -41,6 +41,9 @@ interface SelectedClient {
   pocContactNumber?: string;
   pocName?: string;
   websiteLink?: string;
+  leadershipName?:string;
+  leadershipContactNo?: string;
+  leadershipEmailId?:string;
 }
 
 export interface scopingQSTRNR {
@@ -57,6 +60,8 @@ export interface scopingQSTRNR {
   createdByName?: string;
   phase?:string; // Added phase field
   currentQuestionTracker?: string;
+  hasAllUserResponses?: boolean;
+  isCompletedAllQuestions?: boolean;
 }
 
 interface taskEvidence {
@@ -143,6 +148,7 @@ interface ProjectFilter {
   draftStatus?: "" | "started" | "inprogress";
   ScopeDocument?: object; 
   selectedTask?: device; 
+  readOnlyViewQuestion?: NextQuestion[]
 
 
 }
@@ -169,6 +175,7 @@ const initialState: ProjectFilter = {
   draftStatus: "",
   ScopeDocument: {}, // <-- Added this line
   selectedReviseQstnId: "",
+  readOnlyViewQuestion: []
 };
 
 
@@ -299,6 +306,10 @@ const projectManagementSlice = createSlice({
     
       state.selectedTask = action.payload;
     },
+    
+   setReadOnlyViewQuestion: (state, action: PayloadAction<NextQuestion[]>) => {
+        state.readOnlyViewQuestion = action.payload;
+      },
     clearSelectedQSTNR: (state) => {
       state.selectedQstnr = null;
     },
@@ -557,7 +568,8 @@ export const {
   resetDraftStatus,
   setScope_document,
   setSelectedTask,
-  setSelectedReviseQstnId
+  setSelectedReviseQstnId,
+    setReadOnlyViewQuestion
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;

@@ -1,9 +1,23 @@
 import { Card, CardContent, FormControl, Typography } from "@mui/material";
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
+import { useEffect } from "react";
+
 const LongAndShortType = () => {
   const { currentQuestion, userSpeech, dispatch, setResponses, setUserSpeech, isRecording } =
     useDigitalAvatar();
+
+  useEffect(() => {
+    if (currentQuestion?.userResponse && !userSpeech) {
+      if (typeof currentQuestion.userResponse === "string") {
+        setUserSpeech(currentQuestion.userResponse);
+        dispatch(setResponses([currentQuestion.userResponse]));
+      } 
+    }
+  }, [currentQuestion?.userResponse, userSpeech, dispatch, setResponses, setUserSpeech]);
+
+  const textValue = userSpeech || (typeof currentQuestion?.userResponse === 'string' ? currentQuestion.userResponse : '') || "";
+
   return (
     <Card className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ''}`}>
       <CardContent className={styles.cardContent}>
@@ -23,7 +37,7 @@ const LongAndShortType = () => {
           )}
           <textarea
             className={styles.textarea}
-            value={userSpeech}
+            value={textValue}
             onChange={(e) => {
               const val = e.target.value;
               setUserSpeech(val);

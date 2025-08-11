@@ -95,8 +95,11 @@ const useProjectManagement = () => {
       pocPhoneNumber: "",
       assessedEntityname: "",
       assessedDba: "",
-      assessedWebsiteLink: ""
-    },
+      assessedWebsiteLink: "",
+      leadershipName: "",
+      leadershipContactNo: "",
+      leadershipEmailId:"",
+        },
     QSAInfo:{},
     updateDtTime: "",
 

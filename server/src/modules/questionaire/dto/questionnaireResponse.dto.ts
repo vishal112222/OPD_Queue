@@ -43,4 +43,8 @@ export class QuestionnaireResponseDto extends BaseDTO {
   @IsOptional()
   @IsString()
   updatedBy?: string;
+  
+  @IsOptional()
+  @IsString()
+  isCompletedAllQuestions?: boolean
   }

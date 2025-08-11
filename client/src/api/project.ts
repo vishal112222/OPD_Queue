@@ -206,6 +206,21 @@ export const fetchAuditDevices = async (
     throw error;
   }
 };
+export const getProject = async (
+  axiosInstance: AxiosInstance,
+  projectId: string| undefined,
+) => {
+  try { 
+    const response = await axiosInstance.get(
+      `/api/project/project-leadership/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching projects:", error);
+    throw error;
+  }
+};
 
 export const getSignedUrlAPI = async (
   axiosInstance: AxiosInstance,
@@ -364,6 +379,22 @@ export const fetchAudittask = async (
       { withCredentials: true }
     );
  
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
+}
+
+export const fetchAllAudittask = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/all-assesment-task-AEStakeholder/${projectId}`,
+      { withCredentials: true }
+    );
     return response.data;
   } catch (error) {
     console.error("Error fetching audit tasks:", error);
@@ -682,6 +713,25 @@ export const sendAssessmentTaskEmails = async (
     return response.data;
   } catch (error) {
     console.error("Error sending assessment task emails:", error);
+    throw error;
+  }
+
+
+};
+
+export const getEvidenceTracker = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/evidenceTracker/${projectId}`,
+      { withCredentials: true }
+    );
+    
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching evidence tracker data:", error);
     throw error;
   }
 };

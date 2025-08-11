@@ -10,6 +10,7 @@ import {
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
 import { useEffect } from "react";
+
 const SingleType = () => {
   const {
     currentQuestion,
@@ -44,6 +45,12 @@ const SingleType = () => {
     }
   }, [chatGptResponse]);
 
+  const radioValue =
+  value && value.length > 0
+    ? value
+    : typeof currentQuestion?.userResponse === "string"
+      ? currentQuestion.userResponse
+      : "";
   return (
     <Card className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ''}`}>
     <CardContent className={styles.cardContent}>
@@ -63,7 +70,7 @@ const SingleType = () => {
           <RadioGroup
             aria-label="antivirus-subscription"
             name="antivirus-subscription"
-            value={value}
+            value={radioValue}
             onChange={handleChange}
           >
             {currentQuestion &&
@@ -71,7 +78,7 @@ const SingleType = () => {
                 <FormControlLabel
                   key={index}
                   className={styles.radioOption}
-                  value={option.value}
+                  value={option.value }
                   control={<Radio className={styles.radioButton} disabled={isRecording} />}
                   label={option.value}
                   disabled={isRecording}

@@ -147,6 +147,15 @@ export class ProjectController {
   }
 
   @Permissions("MyProjects")
+  @Get("project-leadership/:projectId")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getProjectByAELeadership(
+    @Param("projectId") projectId: string,
+  ) {
+    return await this.projectService.getProjectByAELeadership(projectId);
+  }
+
+  @Permissions("MyProjects")
   @Get("devices/:projectId")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getProjectDevices(

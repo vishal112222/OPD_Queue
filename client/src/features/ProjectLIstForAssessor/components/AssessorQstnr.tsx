@@ -20,6 +20,7 @@ import { GalleryThumbnails, CircleCheckBig } from "lucide-react";
 import { setSearchFilter } from "../../../redux/projectManagementSlice";
 import { useCallback } from "react";
 import { createDebounce } from "../../../common/hooks/useDebouncedValue";
+import { setSelectedAvatar } from "../../../redux/DigitalAvatarSlice";
 
 const AssessorQstnr = () => {
   const {
@@ -181,7 +182,13 @@ const AssessorQstnr = () => {
                 </Typography>
                 <Box className={style.progressSection}>
                   {qstnr.hasAllUserResponses ? (
-                    <CircleCheckBig className={style.progressIcon} />
+                    <CircleCheckBig className={style.progressIcon}  onClick={() =>
+                    {
+                      handleViewQSTNR(qstnr)
+                      dispatch(setSelectedAvatar("manual"));
+                    }
+                      }/>
+                    
                   ) : (
                     <PrimaryButton
                       children={"Begin"}

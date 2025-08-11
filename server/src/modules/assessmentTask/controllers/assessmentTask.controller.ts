@@ -45,6 +45,13 @@ async updateAssessmentEvidence(
   ) {
     return await this.assesmentService.allAssesmentbyAEStakeholder(projectid,AEStakeholder);
   }
+  @Get("all-assesment-task-AEStakeholder/:projectid")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async allAssesmentStakeholders(
+    @Param("projectid") projectid: string,
+  ) {
+    return await this.assesmentService.allAssesmentStakeholders(projectid);
+  }
 
   @Patch("userresponse")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -100,4 +107,13 @@ async sendEmails(
 ) {
   return await this.assesmentService.sendEmailsToStakeholders(projectId, body.sendType, body.stakeholderEmails);
 }
+
+
+@Get("evidenceTracker/:projectId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async assessmentEvidenceTracker(@Param("projectId") projectId: string) {
+  return await this.assesmentService.assessmentEvidenceTracker(projectId);
+}
+
+
 }
