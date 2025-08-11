@@ -62,14 +62,15 @@ const EVIDENCE_CATEGORIES = {
 
 @Injectable()
 export class GenerateRocService {
-  private readonly mappingPath = path.resolve(
-    process.cwd(),
-    "src/modules/generateRoc/wordTemplateMapping.json"
+  private readonly mappingPath = path.join(
+    __dirname,
+    "../wordTemplateMapping.json"
   );
 
-  private readonly templatePath = path.resolve(
-    process.cwd(),
-    "src/modules/generateRoc/templates/roc_template.docx"
+  private readonly templatePath = path.join(
+    __dirname,
+    "../templates",
+    "roc_template.docx"
   );
 
   constructor(
@@ -358,7 +359,7 @@ export class GenerateRocService {
       context[`${templateVar}-evidence-interview`] =
         evidencesByCategory.interview.join(", ");
       context[`${templateVar}-evidence-other`] =
-        evidencesByCategory.others.join(", "); 
+        evidencesByCategory.others.join(", ");
     }
   }
 

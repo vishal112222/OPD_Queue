@@ -3,6 +3,16 @@
   "collection": "@nestjs/schematics",
   "sourceRoot": "src",
   "compilerOptions": {
-    "deleteOutDir": true
+    "deleteOutDir": true,
+     "assets": [
+      {
+        "include": "modules/generateRoc/**/*.json",
+        "outDir": "dist"
+      },
+      {
+        "include": "modules/generateRoc/templates/**/*",
+        "outDir": "dist"
+      }
+    ]
   }
 }
