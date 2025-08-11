@@ -7,11 +7,13 @@ import { RocAssetControl, RocAssetControlSchema } from "./model/rocAssetControl.
 import { RocAssetControlController } from "./controllers/rocAssetControl.controller";
 import { AssessmentTaskService } from "../assessmentTask/service/assessmentTask.service";
 import { AssessmentTaskModule } from "../assessmentTask/assessmentTask.module";
+import { QuestionnaireModule } from "../questionaire/questionnaire.module";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: RocAssetControl.name, schema: RocAssetControlSchema }]),
-    forwardRef(() => AssessmentTaskModule)
+    forwardRef(() => AssessmentTaskModule),
+    QuestionnaireModule
   ],
   controllers: [RocAssetControlController],
   providers: [

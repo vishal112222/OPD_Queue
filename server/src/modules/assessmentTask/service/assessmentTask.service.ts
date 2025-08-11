@@ -665,4 +665,20 @@ async allAssesmentStakeholders(id: string) {
 
     return result;
   }
+
+
+async getQuestionnaireById(
+  questionnaireId: string,
+  deviceRefName: string
+): Promise<AssessmentTaskDTO> {
+  const filter = { deviceRefName, 'questionnaire.id': questionnaireId };
+  const questionnaire = await this.AssessmentTaskDAO.findOne(filter);
+
+  if (!questionnaire) {
+    throw new NotFoundException(`Questionnaire with ID "${questionnaireId}" not found`);
+  }
+
+  return questionnaire;
+}
+
 }

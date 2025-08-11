@@ -282,4 +282,23 @@ async submitresolutionComment(
   );
 }
 
+
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@Get('GenerateAIResponse/:projectId/:controlNo/:deviceRef')
+async GenerateAIResponse(
+  @Param("projectId") projectId: string,
+  @Param("controlNo") controlNo: string,
+  @Param("deviceRef") deviceRef: string,
+
+
+) {
+  return await this.rocAssetControlService.GenerateAIResponse(
+    projectId,
+    controlNo,
+    deviceRef    
+  );
+}
+
+
+
 }

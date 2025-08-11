@@ -45,3 +45,13 @@ export const submitResolutionComment = async ( axiosInstance: AxiosInstance, pro
         throw error;
     }
 };
+
+export const  GenerateAIResponse = async ( axiosInstance: AxiosInstance, projectId: string, controlNo: string, deviceRef: string) => {
+    try {
+        const response = await axiosInstance.get(`/api/RocAssetControl/GenerateAIResponse/${projectId}/${controlNo}/${deviceRef}`, { withCredentials: true }); 
+        return response.data;
+    } catch (error) {
+        console.error('Error deleting users:', error);
+        throw error;
+    }
+};
