@@ -7,6 +7,8 @@ export class EmailService  {
 
   constructor(private readonly configService: ConfigService,) {
     this.transporter = nodemailer.createTransport({
+      host: this.configService.get<string>("EMAIL_HOST"),     // e.g., email-smtp.ap-south-1.amazonaws.com
+      port: this.configService.get<number>("EMAIL_PORT"), 
       service: this.configService.get<string>("EMAIL_TYPE"), // Use your email provider "gmail"
       auth: {
         user: this.configService.get<string>("EMAIL_USER"), // Your email address  "kartik.bhargava@bigsteptech.com"
@@ -20,7 +22,7 @@ export class EmailService  {
     resetLink: string,
   ): Promise<void> {
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: this.configService.get<string>("FROM_EMAIL"),
       to: email,
       subject: "Password Reset Request",
       text: `You requested a password reset. Click the link to reset your password: ${resetLink}`,
