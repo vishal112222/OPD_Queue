@@ -1068,7 +1068,7 @@ async GenerateAIResponse(
     try {
     // Call Python FastAPI service
     const aiRes = await this.httpService.axiosRef.post(
-      "http://127.0.0.1:8000/generate_summary",
+      "https://pi-audit-app.radpretation.ai/python-model/generate_summary",
       JSON.stringify(questionnaire),
       { headers: { "Content-Type": "application/json" } }
     );

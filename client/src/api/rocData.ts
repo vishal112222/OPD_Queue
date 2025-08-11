@@ -254,10 +254,12 @@ export const fetchRocSideBarData = async (
     axiosInstance: AxiosInstance,
     controlNo: string,
     projectId: string,
+    deviceRef: string
   ) => {
+    console.log(controlNo, projectId, deviceRef);
     try {
       const response = await axiosInstance.get(
-        `/api/rocAssetControlQstn/rocAssetControlget/${projectId}/${controlNo}`,
+        `/api/rocAssetControlQstn/rocAssetControlget/${projectId}/${controlNo}/${deviceRef}`,
         {
           withCredentials: true,
         }
