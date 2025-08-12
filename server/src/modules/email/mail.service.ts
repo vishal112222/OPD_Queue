@@ -22,7 +22,7 @@ export class EmailService  {
     resetLink: string,
   ): Promise<void> {
     const mailOptions = {
-      from: this.configService.get<string>("FROM_EMAIL"),
+      from: process.env.FROM_EMAIL,
       to: email,
       subject: "Password Reset Request",
       text: `You requested a password reset. Click the link to reset your password: ${resetLink}`,
@@ -39,7 +39,7 @@ export class EmailService  {
 
   async sendOtpEmail(email: string, otp: string): Promise<void> {
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: process.env.FROM_EMAIL,
       to: email,
       subject: "Your OTP Code",
       text: `Your OTP code is: ${otp}. Please use it to complete your verification.`,
@@ -74,7 +74,7 @@ export class EmailService  {
   ): Promise<{ success: boolean; message: string }> {
     try {
       const mailOptions = {
-        from: process.env.EMAIL_USER,
+        from: process.env.FROM_EMAIL,
         to,
         subject,
         text: body,

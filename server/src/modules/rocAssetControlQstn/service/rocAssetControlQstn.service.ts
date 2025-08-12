@@ -31,10 +31,11 @@ export class RocAssetControlQstnService extends BaseService {
     return { success: true, message: 'RocData entry deleted successfully' };
   }
 
-  async getQuestions(projectId,controlNo): Promise<RocAssetControlQstnDTO[]> {
+  async getQuestions(projectId,controlNo,deviceRef): Promise<RocAssetControlQstnDTO[]> {
     const filter ={
       projectId,
-      controlNo
+      controlNo,
+      deviceRef
     }
     console.log(projectId,"projectid")
     console.log(controlNo,"controlNo")
