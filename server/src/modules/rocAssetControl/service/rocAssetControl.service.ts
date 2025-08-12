@@ -879,10 +879,7 @@ export class RocAssetControlService extends BaseService {
       const matchedQuestions = allQuestions.filter((q) =>
         matchedQuestionIds.has(q._id)
       );
-      console.log(
-        `Final matched questions count: ${matchedQuestions.length} for assessment ${group.assessmentId}`
-      );
-
+     
       results.push({
         ...group,
         matchedQuestions,
