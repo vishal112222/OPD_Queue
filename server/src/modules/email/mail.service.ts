@@ -13,15 +13,20 @@ export class EmailService {
   };
 
   constructor(private readonly configService: ConfigService) {
-    this.transporter = nodemailer.createTransport({
-      host: this.configService.get<string>("EMAIL_HOST"),
-      port: this.configService.get<number>("EMAIL_PORT"),
-      secure: this.configService.get<string>("EMAIL_SECURE") === "true",
-      auth: {
-        user: this.configService.get<string>("EMAIL_USER"),
-        pass: this.configService.get<string>("EMAIL_PASS"),
-      },
-    });
+  this.transporter = nodemailer.createTransport({
+ host: process.env.EMAIL_HOST, // email-smtp.ap-south-1.amazonaws.com
+  port: Number(process.env.EMAIL_PORT), // 587
+  secure: process.env.EMAIL_SECURE === "true", // false for 587
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+  tls: {
+    ciphers: "SSLv3", // sometimes needed for SES
+    rejectUnauthorized: false, // optional for local testing
+  },
+});
+
   }
 
   async sendPasswordResetEmail(

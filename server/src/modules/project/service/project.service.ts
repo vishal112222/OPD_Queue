@@ -635,6 +635,7 @@ export class ProjectService extends BaseService {
   }
 
   async sendTaskEmailToAEPOC(userId: string, recipientEmailId: string) {
+    console.log("userId checking bro", userId);
     const event = new AssignTaskEvent([userId]);
 
     await this.outBoxService.publishDomainEvent(event);
