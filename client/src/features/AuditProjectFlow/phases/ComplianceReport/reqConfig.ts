@@ -1487,6 +1487,53 @@ const reqConfig: Requirements = {
                   },
                 ],
               },
+              {
+                id: 5,
+                title: "A1.2.1",
+                desc: "Audit log capability is enabled for each customer's environment that is consistent with PCI DSS Requirement 10, including:\n•	Logs are enabled for common third-party applications.\n•	Logs are active by default.\n•	Logs are available for review only by the owning customer.\n•	Log locations are clearly communicated to the owning customer.\n•	Log data and availability is consistent with PCI DSS Requirement 10.\n",
+                assessmentDesc: "Describe why the assessment finding was selected.Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
+                testingProcedures: [
+                  {
+                    id: "A1.2.1",
+                    description: "Examine documentation and system configuration settings to verify the provider has enabled audit log capability for each customer environment in accordance with all elements specified in this requirement.",
+                    reportingInstructions: [
+                      { id: "A1.2.1", description: "Identify the evidence reference number(s) from Section 6 for all documentation examined for this testing procedure.", evidenceReference: "document" },
+                      { id: "A1.2.1", description: "Identify the evidence reference number(s) from Section 6 for all system configuration settings examined for this testing procedure.", evidenceReference: "others" },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 6,
+                title: "A1.2.2",
+                desc: "Processes or mechanisms are implemented to support and/or facilitate prompt forensic investigations in the event of a suspected or confirmed security incident for any customer.",
+                assessmentDesc: "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
+                testingProcedures: [
+                  {
+                    id: "A1.2.2",
+                    description: "Examine documented procedures to verify that the provider has processes or mechanisms to support and/or facilitate a prompt forensic investigation of related servers in the event of a suspected or confirmed security incident for any customer.",
+                    reportingInstructions: [
+                      { id: "A1.2.2", description: "Identify the evidence reference number(s) from Section 6 for the documented procedures examined for this testing procedure.", evidenceReference: "document" },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 7,
+                title: "A1.2.3",
+                desc: "Processes or mechanisms are implemented for reporting and addressing suspected or confirmed security incidents and vulnerabilities, including:\n•	Customers can securely report security incidents and vulnerabilities to the provider. \n•	The provider addresses and remediates suspected or confirmed security incidents and vulnerabilities according to Requirement 6.3.1.\nNote: This requirement is a best practice until 31 March 2025, after which it will be required and must be fully considered during a PCI DSS assessment.\n",
+                assessmentDesc: "Describe why the assessment finding was selected. Note: Include all details as noted in the “Required Reporting” column of the table in Assessment Findings in the ROC Template Instructions. *As applicable, complete and attach the corresponding documentation (Appendix C, Appendix E, or both) to support the method(s) used.",
+                testingProcedures: [
+                  {
+                    id: "A1.2.3",
+                    description: "Examine documented procedures and interview personnel to verify that the provider has a mechanism for reporting and addressing suspected or confirmed security incidents and vulnerabilities, in accordance with all elements specified in this requirement.",
+                    reportingInstructions: [
+                      { id: "A1.2.3", description: "Identify the evidence reference number(s) from Section 6 for the documented procedures examined for this testing procedure.", evidenceReference: "document" },
+                      { id: "A1.2.3", description: "Identify the evidence reference number(s) from Section 6 for all interviews conducted for this testing procedure.", evidenceReference: "interview" },
+                    ],
+                  },
+                ],
+              },
             ],
           },
           {

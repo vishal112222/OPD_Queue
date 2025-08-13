@@ -323,7 +323,26 @@ export const saveIdentifiedGaps = async (
   }
 }
  
- 
+
+export const downloadRoc = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/generate-roc/download/${projectId}`,
+      {
+        withCredentials: true,
+        responseType: "blob", 
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching roc data", error);
+    throw error;
+  }
+};
+
 export const getIdentifiedGaps = async (
   axiosInstance: AxiosInstance,
   deviceRefType: string,
@@ -342,8 +361,7 @@ export const getIdentifiedGaps = async (
     console.error("Error saving identified gaps", error);
     throw error;
   }
+
 }
- 
- 
  
  

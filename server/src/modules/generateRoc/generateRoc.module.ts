@@ -6,6 +6,9 @@ import { RocDataPartOneModule } from '../part-I-assessment-overview/roc-data-par
 import { RocControlFindingModule } from '../RocControlFinding/rocControlFinding.module';
 import { GenerateRocController } from './controllers/generateRoc.controller';
 import { GenerateRocService } from './service/generateRoc.service';
+import { RocDataFetcher } from './service/rocDataFetcher';
+import { TemplateContextBuilder } from './service/templateContextBuilder';
+import { WordDocumentRenderer } from './service/wordDocumentRenderer';
 
 @Module({
   imports: [
@@ -16,7 +19,7 @@ import { GenerateRocService } from './service/generateRoc.service';
     UserModule,
   ],
   controllers: [GenerateRocController],
-  providers: [GenerateRocService],
+  providers: [GenerateRocService, RocDataFetcher, TemplateContextBuilder, WordDocumentRenderer],
   exports: [GenerateRocService],
 })
 export class GenerateRocModule {}
