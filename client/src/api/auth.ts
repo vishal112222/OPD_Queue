@@ -6,7 +6,6 @@ interface RegisterData {
   password: string;
   tenantPhone: number;
   tenantPhoneCountryCode: number;
-  status: string;
 }
 
 export const login = async (axiosInstance: AxiosInstance, credentials: { userEmail: string; password: string }) => {
