@@ -37,6 +37,7 @@ const AuditProjectHeader: React.FC = () => {
     AEListView,
     AssessmentEvidencetracker,
     navigate,
+    handlePublish
   } = usePVHeader();
   const { isGapremediation } = useSelector(
     (state: RootState) => state.gapsRemediation
@@ -74,7 +75,7 @@ const AuditProjectHeader: React.FC = () => {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           {selectedPhase === "complianceReport" && (
-            <PrimaryButton children={"Publish"} onClick={() => {}} />
+            <PrimaryButton children={"Publish"} onClick={handlePublish} />
           )}
           <FormControl variant="outlined" sx={{ minWidth: 100 }}>
             <Select
