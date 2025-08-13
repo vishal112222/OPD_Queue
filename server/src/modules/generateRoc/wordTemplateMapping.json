@@ -245,6 +245,8 @@
   "identifiedRisk": "appendixData[1].identifiedRisk",
   "validationMethod": "appendixData[1].validationMethod",
   "maintenanceProcess": "appendixData[1].maintenanceProcess",
+  "requirementNumber": "appendixData[1].requirementNumber",
+  "requirementDefinition": "appendixData[1].requirementDefinition",
   "customizedControlName": "appendixData[2].customizedControlName",
   "controlDescription": "appendixData[2].controlDescription",
   "objectiveMeeting": "appendixData[2].objectiveMeeting",
