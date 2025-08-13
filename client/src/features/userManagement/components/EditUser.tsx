@@ -74,8 +74,9 @@ const EditUser = () => {
       hasError = true;
     }
     if (hasError) return;
+    const updatedUser = { name: formData.name, email: formData.email, countryCode: formData.countryCode, mobileNumber: formData.mobileNumber, __v: formData.__v };
     console.log("Updating user:", formData);
-    await updateUsers(axiosInstance, formData, editUserID);
+    await updateUsers(axiosInstance, updatedUser, editUserID);
 
     // Show snackbar on success
     dispatch(

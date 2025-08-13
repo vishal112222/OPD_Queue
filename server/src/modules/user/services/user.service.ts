@@ -70,17 +70,34 @@ export class UserService extends BaseService implements UserServiceInterface {
     return this.userDAO.findByEmail(email);
   }
 
-  async updateUser(id: string,userData: UpdateUserDto): Promise<{message:string}> {
+async updateUser(id: string, userData: UpdateUserDto): Promise<{ message: string }> {
+    // Fetch existing user
+    const existingUser = await this.userDAO.findById(id);
+    if (!existingUser) {
+        throw new Error('User not found');
+    }
 
-    const getRolesIDs: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
-    userData.roles =  getRolesIDs.map(role => role.id);
-    const response =  await this.userDAO.update(id, userData);
-    const getRoles: RoleDTO[] = await this.roleService.findRoleNameById(response.roles)
-    response.roles =  getRoles.map(role => role.name);
+    // Handle roles update only if sent from frontend
+    if (userData.roles && userData.roles.length > 0) {
+        const getRolesIDs: RoleDTO[] = await this.roleService.findRoleByName(userData.roles);
+        userData.roles = getRolesIDs.map(role => role.id);
+    } else {
+        userData.roles = existingUser.roles; // keep old roles if not provided
+    }
 
-    const {password,...result} = response
-    return {message:"User Updated Sucessfully"};
-  }
+    // Merge only provided fields (userData) into existingUser
+    const updatedUserData = { ...existingUser, ...userData };
+
+    const response = await this.userDAO.update(id, updatedUserData);
+
+    const getRoles: RoleDTO[] = await this.roleService.findRoleNameById(response.roles);
+    response.roles = getRoles.map(role => role.name);
+
+    const { password, ...result } = response;
+
+    return { message: 'User Updated Successfully' };
+}
+
 
 
   async createSuperAdmin(userCreate: UserDTO): Promise<UserDTO> {
