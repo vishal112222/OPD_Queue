@@ -8,8 +8,6 @@ const ContactInfo: React.FC = () => {
   const { formData, handleInputChange, handleSubmit, errors, snackbar, handleCloseSnackbar, isDirty } =
     useContactInfo();
 
-    console.log("Form Data:", formData.associateQSA);
-
   return (
     <React.Fragment>
     <form onSubmit={handleSubmit} className={styles.form}>

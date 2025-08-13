@@ -34,7 +34,7 @@ export class LeadAssessorDTO {
 
 export class AssociateQSADTO{
   @IsOptional() @IsString() name?: string;
-  @IsOptional() @IsString() certificateId?: string;
+  @IsOptional() @IsString() mentorName?: string;
 }
 
 export class AssociateAssessorDTO {
