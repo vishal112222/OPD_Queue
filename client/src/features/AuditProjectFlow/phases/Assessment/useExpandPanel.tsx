@@ -54,6 +54,7 @@ const useExpandPanel = () => {
               axiosInstance,
               selectedControl?.title || "",
               selectedProject?._id || "",
+              deviceRefKey.split("_")[1] || "",
           );
          
           const res = response.data;

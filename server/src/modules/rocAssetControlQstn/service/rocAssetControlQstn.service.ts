@@ -31,13 +31,34 @@ export class RocAssetControlQstnService extends BaseService {
     return { success: true, message: 'RocData entry deleted successfully' };
   }
 
-  async getQuestions(projectId,controlNo): Promise<RocAssetControlQstnDTO[]> {
+  async getQuestions(projectId,controlNo,deviceRef): Promise<RocAssetControlQstnDTO[]> {
     const filter ={
       projectId,
-      controlNo
+      controlNo,
+      deviceRef
     }
     console.log(projectId,"projectid")
     console.log(controlNo,"controlNo")
     return await this.rocDataDao.find(filter);
   }
+
+async getQuestionnaireById(
+  projectId: string,
+  controlNo: string,
+  deviceRef: string
+): Promise<{ qstnDesc: string; response: string }[]> {
+  const filter = {
+    projectId,
+    controlNo,
+    deviceRef
+  };
+
+  const data = await this.rocDataDao.find(filter);
+
+  return data.map(item => ({
+    qstnDesc: item.qstnDesc,
+    response: item.response
+  }));
+}
+
 }

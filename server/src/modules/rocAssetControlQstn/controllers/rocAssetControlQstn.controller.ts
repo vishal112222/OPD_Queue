@@ -6,19 +6,26 @@ import { RocAssetControlQstnDTO } from "../dtos/rocAssetControlQstn.dto";
 
 @Controller("rocAssetControlQstn")
 export class RocAssetControlQstnController {
-  constructor(private readonly rocAssetControlService: RocAssetControlQstnService) {}
+  constructor(private readonly rocAssetControlQstnService: RocAssetControlQstnService) {}
 
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   @Post("RocAssetControl-create")
   async createRocAssetControl(@Body() dto: RocAssetControlQstnDTO): Promise<RocAssetControlQstnDTO> {
-    return await this.rocAssetControlService.create(dto);
+    return await this.rocAssetControlQstnService.create(dto);
   }
 
+
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  @Get("rocAssetControlget/:projectId/:controlNo")
+  @Get("rocAssetControlget/:projectId/:controlNo/:deviceRef")
   async getRocQuestions( @Param('projectId') projectId: string,
-  @Param('controlNo') controlNo: string, ): Promise<RocAssetControlQstnDTO[]> {
-    return await this.rocAssetControlService.getQuestions(projectId,controlNo);
+  @Param('controlNo') controlNo: string, 
+  @Param('deviceRef') deviceRef: string
+): Promise<RocAssetControlQstnDTO[]> {
+    return await this.rocAssetControlQstnService.getQuestions(projectId,controlNo,deviceRef);
   }
+
+
+  
+
 
 }
