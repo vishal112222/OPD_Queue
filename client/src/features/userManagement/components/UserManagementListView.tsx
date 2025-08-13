@@ -108,7 +108,7 @@ const UserManagementListView = () => {
               : styles.activeStatus
           }
         >
-          {row.status === "inActive" ? "Inactive" : "Active"}
+          {row.status === "Inactive" ? "Inactive" : "Active"}
         </div>
       ),
     },
