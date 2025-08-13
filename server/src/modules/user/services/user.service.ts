@@ -77,14 +77,6 @@ async updateUser(id: string, userData: UpdateUserDto): Promise<{ message: string
         throw new Error('User not found');
     }
 
-    // Handle roles update only if sent from frontend
-    if (userData.roles && userData.roles.length > 0) {
-        const getRolesIDs: RoleDTO[] = await this.roleService.findRoleByName(userData.roles);
-        userData.roles = getRolesIDs.map(role => role.id);
-    } else {
-        userData.roles = existingUser.roles; // keep old roles if not provided
-    }
-
     // Merge only provided fields (userData) into existingUser
     const updatedUserData = { ...existingUser, ...userData };
 
