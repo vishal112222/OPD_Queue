@@ -497,7 +497,7 @@ const ReviewedEnv: React.FC = () => {
             <div className={styles.checkboxContainer}>
               <input
                 type="checkbox"
-                name="sadStoredAsIssuer"
+                name="sadStoredAsIssuer_Yes"
                 checked={formData.sadStoredAsIssuer_Yes}
                 onChange={handleCheckboxChange}
                 className={styles.input}
@@ -505,7 +505,7 @@ const ReviewedEnv: React.FC = () => {
               <span className={styles.checkboxLabel}>Yes</span>
               <input
                 type="checkbox"
-                name="sadStoredAsIssuer"
+                name="sadStoredAsIssuer_No"
                 checked={!formData.sadStoredAsIssuer_No}
                 onChange={handleCheckboxChange}
                 className={styles.input}
