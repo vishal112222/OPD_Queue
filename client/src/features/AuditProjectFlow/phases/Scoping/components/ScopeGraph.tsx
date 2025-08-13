@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   ChevronDown,
   ChevronRight,
@@ -12,15 +13,82 @@ import {
 import styles from "./BranchingLogicGraph.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import { useScopingGraph, ScopeQuestion } from "../hooks/useScopingGraph";
+import { useScopeDocument } from "../hooks/useScopeDocuments";
 
+// Accept dynamic questionnaire data in dependency
 const ScopeGraph = () => {
+  const { scopingDataArray } = useScopeDocument();
+  const [activeSetIndex, setActiveSetIndex] = useState(0);
+  type ScopingSet = {
+    questions?: Array<{
+      _id: string;
+      type: string;
+      text: string;
+      choices?: { value: string }[];
+      userResponse?: string | string[];
+      branchingLogic?: { conditions?: { value?: string[] }[]; next: string }[];
+      alwaysGoTo?: string;
+    }>;
+  };
+
+  const currentSet = scopingDataArray[activeSetIndex] as ScopingSet | undefined;
+  const currentQuestions: ScopeQuestion[] = Array.isArray(currentSet?.questions)
+    ? currentSet!.questions!.map((q) => {
+        type BranchCond = {
+          questionId?: string;
+          operator?: string;
+          value?: string[];
+        };
+        const branching: ScopeQuestion["branchingLogic"] = Array.isArray(
+          q.branchingLogic
+        )
+          ? q.branchingLogic.map(
+              (b: { next: string; conditions?: BranchCond[] }) => ({
+                next: String(b.next),
+                conditions: Array.isArray(b.conditions)
+                  ? b.conditions.map((c: BranchCond) => ({
+                      questionId: String(c.questionId ?? q._id),
+                      operator: String(c.operator ?? "EQUALS"),
+                      value: Array.isArray(c.value) ? c.value.map(String) : [],
+                    }))
+                  : [],
+              })
+            )
+          : [];
+
+        return {
+          _id: String(q._id),
+          type: String(q.type),
+          text: String(q.text),
+          choices: Array.isArray(q.choices) ? q.choices : [],
+          userResponse:
+            typeof q.userResponse === "string"
+              ? q.userResponse
+              : Array.isArray(q.userResponse)
+              ? (q.userResponse[0] as string | undefined)
+              : undefined,
+          branchingLogic: branching,
+          alwaysGoTo:
+            typeof q.alwaysGoTo === "string" ? q.alwaysGoTo : undefined,
+        } as ScopeQuestion;
+      })
+    : [];
+
+  const getSetQuestionCount = (set: unknown): number => {
+    if (typeof set === "object" && set !== null) {
+      const maybe = set as { questions?: unknown };
+      if (Array.isArray(maybe.questions)) return maybe.questions.length;
+    }
+    return 0;
+  };
+
+  // Adjust custom hooks to use current set
   const {
     selectedNode,
     expandedNodes,
     zoom,
     viewMode,
     dragOffset,
-    questionsData,
     positions,
     circularReferences,
     setSelectedNode,
@@ -33,8 +101,12 @@ const ScopeGraph = () => {
     handleMouseDown,
     handleMouseMove,
     handleMouseUp,
-  } = useScopingGraph();
+  } = useScopingGraph(currentQuestions);
+  useEffect(() => {
+    setSelectedNode(null);
+  }, [activeSetIndex, setSelectedNode]);
 
+  // --- Helper icon/color functions (unchanged)
   const getQuestionIcon = (type: string) => {
     switch (type) {
       case "file_type":
@@ -45,7 +117,6 @@ const ScopeGraph = () => {
         return <MessageSquare className="w-4 h-4" />;
     }
   };
-
   const getQuestionColorClass = (type: string) => {
     switch (type) {
       case "multiple_choice":
@@ -61,25 +132,23 @@ const ScopeGraph = () => {
     }
   };
 
+  // --- Drawing Connections (unchanged)
   const renderConnection = (
     startPos: { x: number; y: number },
     endPos: { x: number; y: number },
-    condition = "",
-    isCircular = false
+    condition: string = "",
+    isCircular: boolean = false
   ) => {
     const startX = startPos.x + 300;
     const startY = startPos.y + 50;
     const endX = endPos.x;
     const endY = endPos.y + 50;
-
     let path;
     if (isCircular) {
-      // Create a curved path for circular references
       const midX = startX + 100;
       const midY = Math.min(startY, endY) - 100;
       path = `M${startX},${startY} Q${midX},${midY} ${endX},${endY}`;
     } else {
-      // Normal curved connection
       const controlX1 = startX + 75;
       const controlX2 = endX - 75;
       path = `M${startX},${startY} C${controlX1},${startY} ${controlX2},${endY} ${endX},${endY}`;
@@ -109,16 +178,16 @@ const ScopeGraph = () => {
     );
   };
 
+  // --- Flowchart Rendering
   const renderFlowChart = () => {
     const connections: JSX.Element[] = [];
     const nodes: JSX.Element[] = [];
 
-    // Create all connections
-    questionsData.forEach((question) => {
+    // Use only questions for active set
+    currentQuestions.forEach((question: ScopeQuestion) => {
       const startPos = positions.get(question._id);
       if (!startPos) return;
 
-      // Handle branching logic connections
       if (question.branchingLogic && question.branchingLogic.length > 0) {
         question.branchingLogic.forEach((branch) => {
           if (branch.next) {
@@ -136,8 +205,6 @@ const ScopeGraph = () => {
           }
         });
       }
-
-      // Handle alwaysGoTo connections
       if (question.alwaysGoTo) {
         const endPos = positions.get(question.alwaysGoTo);
         if (endPos) {
@@ -151,50 +218,54 @@ const ScopeGraph = () => {
       }
     });
 
-    // Create all nodes
-    Array.from(positions.entries()).forEach(([questionId, pos]) => {
-      const question = questionsData.find((q) => q._id === questionId);
-      if (!question) return;
-
-      nodes.push(
-        <foreignObject
-          key={questionId}
-          x={pos.x}
-          y={pos.y}
-          width="300"
-          height="500"
-        >
-          <div
-            className={`${styles.questionNode} ${getQuestionColorClass(
-              question.type
-            )} ${
-              selectedNode === questionId ? styles.questionNodeSelected : ""
-            }`}
-            onClick={() => setSelectedNode(questionId || null)}
+    Array.from(positions.entries()).forEach(
+      ([questionId, pos]: [
+        string,
+        { x: number; y: number; level: number }
+      ]) => {
+        const question = currentQuestions.find((q) => q._id === questionId);
+        if (!question) return;
+        nodes.push(
+          <foreignObject
+            key={questionId}
+            x={pos.x}
+            y={pos.y}
+            width="300"
+            height="500"
           >
-            <div className={styles.questionNodeHeader}>
-              {getQuestionIcon(question.type)}
-              <span className={styles.questionType}>{question.type}</span>
-            </div>
-            <div className={styles.questionText}>{question.text}</div>
-            {question.userResponse && (
-              <div className={styles.userResponse}>
-                Response: {question.userResponse}
+            <div
+              className={`${styles.questionNode} ${getQuestionColorClass(
+                question.type
+              )} ${
+                selectedNode === questionId ? styles.questionNodeSelected : ""
+              }`}
+              onClick={() => setSelectedNode(questionId || null)}
+            >
+              <div className={styles.questionNodeHeader}>
+                {getQuestionIcon(question.type)}
+                <span className={styles.questionType}>{question.type}</span>
               </div>
-            )}
-          </div>
-        </foreignObject>
-      );
-    });
+              <div className={styles.questionText}>{question.text}</div>
+              {question.userResponse && (
+                <div className={styles.userResponse}>
+                  Response: {question.userResponse}
+                </div>
+              )}
+            </div>
+          </foreignObject>
+        );
+      }
+    );
 
     return [...connections, ...nodes];
   };
 
+  // --- TreeView Rendering
   const renderTreeView = () => {
     const renderQuestion = (
       question: ScopeQuestion,
-      level = 0,
-      visited = new Set<string>()
+      level: number = 0,
+      visited: Set<string> = new Set()
     ) => {
       if (visited.has(question._id)) {
         return (
@@ -207,7 +278,6 @@ const ScopeGraph = () => {
           </div>
         );
       }
-
       const isExpanded = expandedNodes.has(question._id);
       const hasChildren =
         (question.branchingLogic && question.branchingLogic.length > 0) ||
@@ -263,26 +333,30 @@ const ScopeGraph = () => {
 
           {isExpanded && hasChildren && (
             <div className={styles.treeChildren}>
-              {question.branchingLogic?.map((branch, idx) => {
-                if (branch.next) {
-                  const nextQuestion = findNextQuestion(branch.next);
-                  if (nextQuestion) {
-                    return (
-                      <div key={idx} className={styles.treeBranch}>
-                        <div className={styles.conditionInfo}>
-                          <ArrowRight className="w-3 h-3" />
-                          Condition:{" "}
-                          {branch.conditions?.[0]?.value?.join(", ") ||
-                            "Always"}
+              {question.branchingLogic?.map(
+                (
+                  branch: { next: string; conditions?: { value?: string[] }[] },
+                  idx: number
+                ) => {
+                  if (branch.next) {
+                    const nextQuestion = findNextQuestion(branch.next);
+                    if (nextQuestion) {
+                      return (
+                        <div key={idx} className={styles.treeBranch}>
+                          <div className={styles.conditionInfo}>
+                            <ArrowRight className="w-3 h-3" />
+                            Condition:{" "}
+                            {branch.conditions?.[0]?.value?.join(", ") ||
+                              "Always"}
+                          </div>
+                          {renderQuestion(nextQuestion, level + 1, newVisited)}
                         </div>
-                        {renderQuestion(nextQuestion, level + 1, newVisited)}
-                      </div>
-                    );
+                      );
+                    }
                   }
+                  return null;
                 }
-                return null;
-              })}
-
+              )}
               {question.alwaysGoTo && (
                 <div className={styles.treeBranch}>
                   <div className={styles.conditionInfo}>
@@ -302,14 +376,35 @@ const ScopeGraph = () => {
         </div>
       );
     };
-
-    return questionsData.length > 0 ? renderQuestion(questionsData[0]) : null;
+    // Show only current questionnaire
+    return currentQuestions.length > 0
+      ? renderQuestion(currentQuestions[0] as ScopeQuestion)
+      : null;
   };
 
+  // --- Main Return Block
   return (
     <div className={styles.container}>
       <div className={styles.maxWidthContainer}>
         <div className={styles.header}>
+          {/* Questionnaire set selector */}
+          {scopingDataArray.length > 1 && (
+            <div className={styles.selector}>
+              <label htmlFor="qn-set">Questionnaire set:&nbsp;</label>
+              <select
+                id="qn-set"
+                value={activeSetIndex}
+                onChange={(e) => setActiveSetIndex(Number(e.target.value))}
+              >
+                {scopingDataArray.map((set, idx: number) => (
+                  <option key={idx} value={idx}>
+                    {set.title} ({getSetQuestionCount(set)} questions)
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className={styles.buttonGroup}>
             <PrimaryButton
               children={"Tree View"}
@@ -318,7 +413,6 @@ const ScopeGraph = () => {
                 viewMode === "tree" ? styles.active : ""
               }`}
             />
-
             <PrimaryButton
               children={"Flow Chart"}
               onClick={() => setViewMode("flowchart")}
@@ -352,16 +446,10 @@ const ScopeGraph = () => {
           <div className={styles.leftPanel}>
             {viewMode === "tree" ? (
               <div>
-                {/* <h2 className={styles.sectionTitle}>
-                  Question Flow (Tree View)
-                </h2> */}
                 <div className={styles.treeContainer}>{renderTreeView()}</div>
               </div>
             ) : (
               <div>
-                {/* <h2 className={styles.sectionTitle}>
-                  Question Flow (Chart View)
-                </h2> */}
                 <div
                   className={styles.chartWrapper}
                   onMouseDown={handleMouseDown}
@@ -386,7 +474,6 @@ const ScopeGraph = () => {
                         <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280" />
                       </marker>
                     </defs>
-
                     <g
                       transform={`translate(${dragOffset.x}, ${dragOffset.y}) scale(${zoom})`}
                     >
@@ -394,12 +481,11 @@ const ScopeGraph = () => {
                     </g>
                   </svg>
                 </div>
-
                 {circularReferences.size > 0 && (
                   <div className={styles.circularWarning}>
                     <strong>Circular References Detected:</strong>
                     <ul>
-                      {Array.from(circularReferences).map((ref: string) => (
+                      {Array.from(circularReferences).map((ref) => (
                         <li key={ref}>{ref}</li>
                       ))}
                     </ul>

@@ -202,7 +202,7 @@ const useSignup = () => {
         password: password,
         tenantPhone: Number(tenantPhone),
         tenantPhoneCountryCode: Number(tenantPhoneCountryCode),
-        status: "Active",
+
       };
 
       const response = await register(axiosInstance, registrationData);
