@@ -1062,11 +1062,16 @@ async GenerateAIResponse(
         deviceRef
       );
 
+    const questionnaireForAI = questionnaire.map(q => ({
+    text: q.qstnDesc,
+    userResponse: q.response
+    }));
+
     try {
     // Call Python FastAPI service
     const aiRes = await this.httpService.axiosRef.post(
       "https://pi-audit-app.radpretation.ai/python-model/generate_summary",
-      JSON.stringify(questionnaire),
+       questionnaireForAI,
       { headers: { "Content-Type": "application/json" } }
     );
      const aiSummary = aiRes.data.summary;
