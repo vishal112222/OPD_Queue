@@ -18,7 +18,7 @@ export interface ScopeQuestion {
   alwaysGoTo?: string;
 }
 
-export const useScopingGraph = () => {
+export const useScopingGraph = (questions?: ScopeQuestion[]) => {
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [expandedNodes, setExpandedNodes] = useState(new Set<string>());
   const [zoom, setZoom] = useState(1);
@@ -28,7 +28,7 @@ export const useScopingGraph = () => {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
   // Complex branching data with multiple paths and circular references
-  const questionsData: ScopeQuestion[] = [
+  const questionsData: ScopeQuestion[] = questions ?? [
     {
       _id: "start_question",
       type: "multiple_choice",

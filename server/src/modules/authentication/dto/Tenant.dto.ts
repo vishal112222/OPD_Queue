@@ -15,6 +15,7 @@ export class TenantDTO extends BaseDTO {
   @IsOptional()
   createDtTime?: Date;
 
+  @IsOptional()
   @IsString()
   status?: string;
 
