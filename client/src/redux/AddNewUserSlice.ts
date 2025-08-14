@@ -8,7 +8,7 @@ export interface User {
     email: string;
     password?: string;
     username?: string;
-    roles: string[];
+    roles?: string[];
     countryCode: number;
     mobileNumber: number;
     __v: number;

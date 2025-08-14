@@ -64,7 +64,6 @@ export const addUsers = async (axiosInstance: AxiosInstance, user: User) => {
 
 export const updateUsers = async (axiosInstance: AxiosInstance, user: User, id: string) => {
     try {
-        console.log("update user details",user);
         const response = await axiosInstance.patch(`/api/users/updateuser/${id}`, user, 
             { withCredentials: true }); 
         return response.data;

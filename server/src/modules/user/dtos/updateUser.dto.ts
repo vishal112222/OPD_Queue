@@ -18,9 +18,6 @@ export class UpdateUserDto {
   @IsOptional()
   email: string;
 
-  @IsArray()
-  @IsOptional()
-  roles?: string[];
 
   @IsString()
   @IsOptional()
@@ -29,9 +26,6 @@ export class UpdateUserDto {
   @IsNotEmpty()
   @IsDefined()
   __v: number;
-
-  @IsOptional()
-  status: string;
 
   @IsNumber()
   @IsOptional()
