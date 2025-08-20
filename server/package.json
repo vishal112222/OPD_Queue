@@ -48,6 +48,7 @@
     "handlebars": "^4.7.8",
     "helmet": "^8.0.0",
     "ioredis": "^5.4.1",
+    "isomorphic-dompurify": "^2.26.0",
     "mongoose": "^8.9.5",
     "nodemailer": "^6.9.15",
     "os": "^0.1.2",
