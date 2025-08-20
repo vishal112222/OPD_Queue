@@ -26,7 +26,6 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                         <strong>{subReq.subReqId}:</strong> {subReq.subReqDesc}
                       </h3>
                     </div>
-
                     <div className={styles.header}>
                       <h3>PCI DSS Requirement</h3>
                     </div>
@@ -47,7 +46,6 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                           ))}
                       </ul>
                     </div>
-
                     <div className={styles.findingHeader}>
                       <h3>Assessment Findings</h3>
                       <span className={styles.methodLabel}>Methods Used</span>
@@ -99,7 +97,6 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                         </tr>
                       </tbody>
                     </table>
-
                     <div className={styles.descSection}>
                       <p className={styles.descNote}>
                         {control.assessmentDesc}
@@ -112,11 +109,9 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                         readOnly
                       />
                     </div>
-
                     <span className={styles.expandToggle}>
                       Testing Procedures & Reporting Details
                     </span>
-
                     {expandedControls && (
                       <div className={styles.tableContainer}>
                         <table className={styles.testingTable}>
@@ -149,12 +144,10 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                               instr.id ===
                                                 evidence.testingProcedure
                                           );
-
                                         const joinedEvidenceRefs =
                                           correspondingEvidences
                                             ?.map((ev) => ev.refName)
                                             .join(" , ") || "";
-
                                         return (
                                           <tr
                                             key={`${proc.id}-${instr.id}-${instrIndex}`}
@@ -168,24 +161,21 @@ const PCIReportView: React.FC<Props> = ({ data, expandedControls }) => {
                                                 }
                                               >
                                                 <strong>{proc.id}</strong> -{" "}
-                                                {proc.description}
+                                                {proc.description?.split("\n").map((line, idx) => (
+                                                  <React.Fragment key={idx}>
+                                                    {line}
+                                                    {idx < proc.description.split("\n").length - 1 && <br />}
+                                                  </React.Fragment>
+                                                ))}
                                               </td>
                                             )}
-
                                             <td
                                               className={styles.instructionCell}
                                             >
                                               <div>
                                                 <p>{instr.description}</p>
-                                                {instr.evidenceReference && (
-                                                  <p>
-                                                    Ref:{" "}
-                                                    {instr.evidenceReference}
-                                                  </p>
-                                                )}
                                               </div>
                                             </td>
-
                                             <td className={styles.responseCell}>
                                               <div>
                                                 <input
