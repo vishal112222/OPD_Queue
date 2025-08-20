@@ -62,6 +62,19 @@ import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
     @IsOptional()
     pocContactNumber?: string;
 
+    @IsString()
+    @IsOptional()
+    leadershipName?: string;
+
+    @IsString()
+    @IsOptional()
+    leadershipContactNo?: string;
+
+    @IsString()
+    @IsEmail()
+    @IsOptional()
+    leadershipEmailId?: string;
+
     @IsOptional()
     tenantId?: string;
 
