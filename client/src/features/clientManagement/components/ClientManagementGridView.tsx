@@ -40,11 +40,6 @@ const ClientManagementGridView = () => {
     const { handleSnackbarClose } = useClientManagement();
     const snackbar = useSelector((state: RootState) => state.clientManagement.snackbar);
     
-
-  // useEffect(() => {
-  //   loadClients();
-  // }, []);
-
   if (loading) {
     return (
       <Box className={style.loadingContainer}>

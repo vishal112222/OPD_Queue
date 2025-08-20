@@ -2,7 +2,6 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Uploaded
 import { ClientService } from "../services/client.service";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
-import { AuthenticatedRequest } from "src/modules/user/customTypes";
 import { Permissions } from "src/core/guards/permissions.guards";
 import { ClientDTO } from "../dto/client.dto";
 import { UpdateClientDTO } from "../dto/updateClient.dto";
@@ -52,7 +51,7 @@ export class ClientController {
     return await this.clientService.allClient(query);
   }
 
-  @Permissions("ClientManagement")
+  @Permissions("ClientManagement") 
   @Get("assessed-entity/:clientId")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getAssessedEntity(@Param("clientId") clientId: string) {

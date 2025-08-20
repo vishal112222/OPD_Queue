@@ -19,6 +19,7 @@ import { RocAssetControlQstnModule } from "./modules/rocAssetControlQstn/rocAsse
 import { RocDataPartOneModule } from "./modules/part-I-assessment-overview/roc-data-part-one.module";
 import { AppendixModule } from "./modules/appendix/appendix.module";
 import { GenerateRocModule } from "./modules/generateRoc/generateRoc.module";
+import { SanitizeMiddleware } from "./core/guards/sanitize.middleware";
 
 @Module({
   imports: [
@@ -48,7 +49,7 @@ export class AppModule {
 
   configure(consumer: MiddlewareConsumer) {
     consumer
-      .apply(RequestContextMiddleware, AuthContextMiddleware)
+      .apply(RequestContextMiddleware, AuthContextMiddleware,SanitizeMiddleware)
       .forRoutes('*');  // Apply to all routes
   }
 }
