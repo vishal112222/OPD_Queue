@@ -1,5 +1,5 @@
 // useComplianceReportView.ts
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, useAppSelector } from "../../../../redux/store";
 import {
@@ -151,13 +151,13 @@ export const useComplianceReportView = () => {
   );
 
   // NEW: Snackbar helper functions
-  const showSnackbar = (message: string, severity: 'error' | 'warning' | 'info' | 'success' = 'info') => {
+  const showSnackbar = useCallback((message: string, severity: 'error' | 'warning' | 'info' | 'success' = 'info') => {
     setSnackbar({
       open: true,
       message,
       severity
     });
-  };
+  }, []);
 
   const hideSnackbar = () => {
     setSnackbar(prev => ({
@@ -166,7 +166,7 @@ export const useComplianceReportView = () => {
     }));
   };
 
-  const getAppendixControlData = async (
+  const getAppendixControlData = useCallback(async (
     selectedControl: ControlStructure
   ): Promise<AppendixA | null> => {
     try {
@@ -211,7 +211,7 @@ export const useComplianceReportView = () => {
       }
     }
     return null;
-  };
+  }, [selectedProjectId, axios, showSnackbar]);
 
   // NEW: Function to check if navigation should be blocked
   const shouldBlockNavigation = () => {
@@ -348,7 +348,7 @@ export const useComplianceReportView = () => {
     };
 
     getMergedControl();
-  }, [selectedControl, selectedProjectId, axios]);
+  }, [selectedControl, selectedProjectId, axios, getAppendixControlData, showSnackbar]);
 
   // Get current requirements based on selected part
   const getCurrentRequirements = () => {
@@ -381,6 +381,8 @@ export const useComplianceReportView = () => {
   const handleReqClickWithExpansion = (req: Requirement) => {
     const action = () => {
       handleReqClick(req);
+      dispatch(setSelectedSubReq(null));
+      dispatch(setSelectedControl(null));
       setExpandedReqs([]);
       setExpandedSubReqs([]);
       // Only toggle expansion if requirement has sub-requirements
@@ -397,7 +399,9 @@ export const useComplianceReportView = () => {
     const action = () => {
       handleSubReqClick(subReq);
       if (hasControls(subReq)) {
-        toggleSubReqExpansion(subReq.id);
+        setExpandedSubReqs((prev) => (prev.includes(subReq.id) ? [] : [subReq.id]));
+      } else {
+        setExpandedSubReqs([]);
       }
     };
     
