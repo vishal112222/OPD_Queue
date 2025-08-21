@@ -57,6 +57,7 @@ const QuestionSettings = () => {
   const [availableSubRequirements, setAvailableSubRequirements] = useState<{ id: number; title: string; controls: { title: string }[] }[]>([]);
   const [availableControls, setAvailableControls] = useState<{ title: string }[]>([]);
   const [availableTestingProcedures, setAvailableTestingProcedures] = useState<string[]>([]);
+  const [availableEvidenceReferences, setAvailableEvidenceReferences] = useState<string[]>([]);
   
   // Initialize and clear values
   useEffect(() => {
@@ -83,7 +84,7 @@ const QuestionSettings = () => {
       setSelectedRequirement(reqValue);
       setSelectedSubRequirement(subReqValue);
       setSelectedControl(controlValue);
-      setSelectedSectionRef(sectionRefValue as "document" | "interview" | "others" | "");
+      setSelectedSectionRef(sectionRefValue);
       setSelectedTestingProc(testingProcValue);
       
       // Update Redux state
@@ -91,7 +92,7 @@ const QuestionSettings = () => {
       dispatch(setSubReq(subReqValue));
       dispatch(setSubControl(controlValue));
       if (sectionRefValue) {
-        dispatch(setEvidenceReference(sectionRefValue as "document" | "interview" | "others"));
+        dispatch(setEvidenceReference(sectionRefValue));
       }
       if (testingProcValue) {
         dispatch(setTestingProcedure(testingProcValue));
@@ -133,11 +134,14 @@ const QuestionSettings = () => {
           setSelectedSubRequirement("");
           setSelectedControl("");
           setSelectedTestingProc("");
+          setSelectedSectionRef("");
           dispatch(setSubReq(""));
           dispatch(setSubControl(""));
           dispatch(setTestingProcedure(""));
+          dispatch(setEvidenceReference(""));
           setAvailableControls([]);
           setAvailableTestingProcedures([]);
+          setAvailableEvidenceReferences([]);
         } else {
           const subReq = requirement.subReq.find(
             (sub) => sub.title === selectedSubRequirement
@@ -152,11 +156,14 @@ const QuestionSettings = () => {
       setSelectedSubRequirement("");
       setSelectedControl("");
       setSelectedTestingProc("");
+      setSelectedSectionRef("");
       dispatch(setSubReq(""));
       dispatch(setSubControl(""));
       dispatch(setTestingProcedure(""));
+      dispatch(setEvidenceReference(""));
       setAvailableControls([]);
       setAvailableTestingProcedures([]);
+      setAvailableEvidenceReferences([]);
     }
   }, [selectedRequirement, selectedSubRequirement, dispatch]);
   
@@ -179,9 +186,12 @@ const QuestionSettings = () => {
           ) {
             setSelectedControl("");
             setSelectedTestingProc("");
+            setSelectedSectionRef("");
             dispatch(setSubControl(""));
             dispatch(setTestingProcedure(""));
+            dispatch(setEvidenceReference(""));
             setAvailableTestingProcedures([]);
+            setAvailableEvidenceReferences([]);
           }
         }
       }
@@ -189,13 +199,16 @@ const QuestionSettings = () => {
       setAvailableControls([]);
       setSelectedControl("");
       setSelectedTestingProc("");
+      setSelectedSectionRef("");
       dispatch(setSubControl(""));
       dispatch(setTestingProcedure(""));
+      dispatch(setEvidenceReference(""));
       setAvailableTestingProcedures([]);
+      setAvailableEvidenceReferences([]);
     }
   }, [selectedRequirement, selectedSubRequirement, selectedControl, dispatch]);
-
-  // Update available testing procedures when control changes
+  
+  // Update available testing procedures and evidence references when control changes
   useEffect(() => {
     if (selectedRequirement && selectedSubRequirement && selectedControl) {
       const requirement = reqConfig.find(
@@ -209,15 +222,29 @@ const QuestionSettings = () => {
           const control = subReq.controls.find(
             (ctrl) => ctrl.title === selectedControl
           );
-          if (control && 'testingProcedure' in control && control.testingProcedure) {
-            setAvailableTestingProcedures(control.testingProcedure);
-          } else {
-            setAvailableTestingProcedures([]);
+          if (control) {
+            // Set testing procedures
+            if ('testingProcedure' in control && control.testingProcedure) {
+              setAvailableTestingProcedures(control.testingProcedure);
+            } else {
+              setAvailableTestingProcedures([]);
+            }
+            
+            // Set evidence references - clean up the values by removing commas and extra spaces
+            if ('evidenceReference' in control && control.evidenceReference) {
+              const cleanedEvidenceRefs = control.evidenceReference
+                .map(ref => ref.replace(/,$/, '').trim()) // Remove trailing commas and trim spaces
+                .filter(ref => ref.length > 0); // Remove empty strings
+              setAvailableEvidenceReferences(cleanedEvidenceRefs);
+            } else {
+              setAvailableEvidenceReferences([]);
+            }
           }
         }
       }
     } else {
       setAvailableTestingProcedures([]);
+      setAvailableEvidenceReferences([]);
     }
   }, [selectedRequirement, selectedSubRequirement, selectedControl]);
   
@@ -262,7 +289,7 @@ const QuestionSettings = () => {
       );
     }
   };
-
+  
   const handleTestingProcedureChange = (event: { target: { value: string; }; }) => {
     const value = event.target.value;
     setSelectedTestingProc(value);
@@ -276,9 +303,9 @@ const QuestionSettings = () => {
       );
     }
   };
-
+  
   const handleEvidenceReferenceChange = (event: { target: { value: string; }; }) => {
-    const value = event.target.value as "document" | "interview" | "others";
+    const value = event.target.value;
     setSelectedSectionRef(value);
     dispatch(setEvidenceReference(value));
     if (selectedQuestion && selectedQuestion._id) {
@@ -290,7 +317,7 @@ const QuestionSettings = () => {
       );
     }
   };
-
+  
   return (
     <>
       <Paper
@@ -388,14 +415,14 @@ const QuestionSettings = () => {
               <FormControl fullWidth sx={{ mb: 2 }}>
                 <SelectDropdown
                   title="Evidence Reference"
-                  placeholder="Select Evidence Type"
+                  placeholder="Select Evidence Reference"
+                  disabled={!selectedControl}
                   value={selectedSectionRef}
                   onChange={handleEvidenceReferenceChange}
-                  options={[
-                    { label: "Document", value: "document" },
-                    { label: "Interview", value: "interview" },
-                    { label: "Others", value: "others" },
-                  ]}
+                  options={availableEvidenceReferences.map((ref) => ({
+                    label: ref,
+                    value: ref,
+                  }))}
                 />
               </FormControl>
             </>
