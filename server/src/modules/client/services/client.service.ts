@@ -132,6 +132,7 @@ if (options.createDtTime === 'lastWeek') {
       ...options,
       limit: isPaginated ? limit : undefined,
       skip: isPaginated ? skip : undefined,
+      sort: { createDtTime: -1, _id: -1 },
        select: [
       'clientName',
       'status',
@@ -156,7 +157,6 @@ if (options.createDtTime === 'lastWeek') {
       this.clientDao.find(filter,mergedOptions),
     this.clientDao.count(filter), 
     ]);
- // console.log("client data",clients)
     if (!isPaginated) {
       return { clients };
     }

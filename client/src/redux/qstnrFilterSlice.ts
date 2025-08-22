@@ -10,6 +10,7 @@ export interface QstnrFilters {
   status?: string;
   datePublished?: string;
   deviceType?:string;
+  search?: string;
 }
 
 interface FilterState {
@@ -17,6 +18,7 @@ interface FilterState {
   status: string;
   industry: string;
   industrySize: string;
+  search: string;
   compliance: string;
   datePublished: string;
   viewMode: "list" | "grid";  
@@ -29,7 +31,9 @@ const initialState: FilterState = {
   industrySize: "",
   compliance: "",
   datePublished: "",
-  viewMode: "list", 
+  viewMode: "list",
+  search: ""
+
 };
 
 const qstnrFilterSlice = createSlice({
@@ -52,8 +56,12 @@ const qstnrFilterSlice = createSlice({
     setViewMode: (state, action: PayloadAction<"list" | "grid">) => {
       state.viewMode = action.payload;
     },
+
+      setSearchFilter: (state, action: PayloadAction<string>) => {
+      state.search = action.payload;
+    },
   },
 });
 
-export const { setFilter, resetFilters, setViewMode } = qstnrFilterSlice.actions;
+export const { setFilter, resetFilters, setViewMode, setSearchFilter } = qstnrFilterSlice.actions;
 export default qstnrFilterSlice.reducer;

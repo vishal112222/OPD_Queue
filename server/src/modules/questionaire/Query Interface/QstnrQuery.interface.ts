@@ -1,3 +1,4 @@
+import { title } from "process";
 import { QueryOptions } from "src/core/database/query-options.interface";
 
 export interface QstnrQueryOptions extends QueryOptions{
@@ -18,7 +19,7 @@ export interface QstnrQueryOptions extends QueryOptions{
     const filter: Record<string, any> = {
       isDeleted: options.isDeleted ?? false,
     };
-  
+
     if (options.industrySize) filter.industrySize = options.industrySize;
     if (options.complianceType) filter.complianceType = options.complianceType;
     if (options.industryType) filter.industryType = options.industryType;
@@ -37,13 +38,11 @@ export interface QstnrQueryOptions extends QueryOptions{
       }
     }
   
-    if (options.search) {
-      const regex = new RegExp(options.search, 'i');
-      filter.$or = [
-        { title: regex },
-        { description: regex },
-      ];
-    }
+   if (options.search) {
+    filter.$or = [
+      { title: { $regex: options.search, $options: 'i' } },
+    ];
+  }
   
     return filter;
   }

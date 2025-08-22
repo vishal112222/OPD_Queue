@@ -8,6 +8,7 @@ import {
   Typography,
   CircularProgress,
   Divider,
+  
 } from "@mui/material";
 import { MoreHoriz, Edit, Delete } from "@mui/icons-material";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
@@ -19,7 +20,8 @@ import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
 import useClientManagement from "../useClientManagement";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
-
+import Pagination from "../../../common/ui/Pagination";
+import { useEffect } from "react";
 const ClientManagementGridView = () => {
   const {
     filteredClientData,
@@ -34,12 +36,22 @@ const ClientManagementGridView = () => {
     handleEditClient,
     handleDeleteClient,
     handleCloseDeleteModal,
-    // loadClients
+    currentPage,
+    totalPages,
+    rowsPerPage,
+    totalCount,
+    handlePageChange,
+    loadClients,
+    industrySize,
+    onboarding,search, industry
   } = useClientManagementTable();
 
     const { handleSnackbarClose } = useClientManagement();
     const snackbar = useSelector((state: RootState) => state.clientManagement.snackbar);
-    
+     useEffect(() => {
+        loadClients();
+      }, [industry, industrySize, status,currentPage,onboarding,search]);
+      
   if (loading) {
     return (
       <Box className={style.loadingContainer}>
@@ -57,6 +69,8 @@ const ClientManagementGridView = () => {
   }
   
   return (
+
+    <>
     <Grid container spacing={2} className={style.gridContainer}>
       {filteredClientData.map((client: Client) => (
         <Grid item xs={12} sm={6} md={3} key={client.clientId}>
@@ -138,6 +152,16 @@ const ClientManagementGridView = () => {
               onClose={handleSnackbarClose}
             />
     </Grid>
+
+     <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={rowsPerPage}
+            totalItems={totalCount}
+            onPageChange={handlePageChange}
+          />
+
+          </>
   );
 };
 
