@@ -251,7 +251,7 @@ const reqConfig: Requirements = {
                   {
                     "id": "1.2.2c",
                     "description": "Identify the evidence reference number(s) from Section 6 for all change control records examined for this testing procedure.",
-                    "evidenceReference": "document"
+                    "evidenceReference": "others-changeControl"
                   }
                 ]
               }
@@ -270,7 +270,7 @@ const reqConfig: Requirements = {
                   {
                     "id": "1.2.3a",
                     "description": "Identify the evidence reference number(s) from Section 6 for all diagrams examined for this testing procedure.",
-                    "evidenceReference": "others-networkConfig"
+                    "evidenceReference": "others-diagrams"
                   },
                   {
                     "id": "1.2.3a",
@@ -361,7 +361,7 @@ const reqConfig: Requirements = {
                   {
                     "id": "1.2.5b",
                     "description": "Identify the evidence reference number(s) from Section 6 for all configuration settings examined for this testing procedure.",
-                    "evidenceReference": "configSt"
+                    "evidenceReference": "others-configSt"
                   }
                 ]
               }
@@ -391,7 +391,7 @@ const reqConfig: Requirements = {
                   {
                     "id": "1.2.6b",
                     "description": "Identify the evidence reference number(s) from Section 6 for all configuration settings examined for this testing procedure.",
-                    "evidenceReference": "configSt"
+                    "evidenceReference": "others-configSt"
                   }
                 ]
               }
@@ -848,7 +848,7 @@ const reqConfig: Requirements = {
                   {
                     "id": "2.2.1a",
                     "description": "Identify the evidence reference number(s) from Section 6 for all system configuration standards examined for this testing procedure.",
-                    "evidenceReference": "document"
+                    "evidenceReference": "others-systemConfigSt"
                   }
                 ]
               },
@@ -859,7 +859,7 @@ const reqConfig: Requirements = {
                   {
                     "id": "2.2.1b",
                     "description": "Identify the evidence reference number(s) from Section 6 for all policies and procedures examined for this testing procedure.",
-                    "evidenceReference": "document"
+                    "evidenceReference": "others-policies&Procedures"
                   },
                   {
                     "id": "2.2.1b",
@@ -899,7 +899,7 @@ const reqConfig: Requirements = {
                   {
                     "id": "2.2.2a",
                     "description": "Identify the evidence reference number(s) from Section 6 for all system configuration standards examined for this testing procedure.",
-                    "evidenceReference": "document"
+                    "evidenceReference": "others-systemConfigSt"
                   }
                 ]
               },
@@ -2046,7 +2046,7 @@ const reqConfig: Requirements = {
                   {
                     "id": "3.7.3b",
                     "description": "Identify the evidence reference number(s) from Section 6 for all observations of the method for storing keys for this testing procedure.",
-                    "evidenceReference": "keyStoringMethodObservations"
+                    "evidenceReference": "others-keyStoringMethodObservations"
                   }
                 ]
               }
@@ -4610,7 +4610,7 @@ const reqConfig: Requirements = {
                   {
                     "id": "8.3.9",
                     "description": "Identify the evidence reference number(s) from Section 6 for all system configuration settings examined for this testing procedure.",
-                    "evidenceReference": "other-systemConfigSettings"
+                    "evidenceReference": "others-systemConfigSettings"
                   }
                 ]
               }
@@ -8590,7 +8590,7 @@ const reqConfig: Requirements = {
         ]
       },
       {
-        "id": 12.1,
+        "id": 12.10,
         "title": "Sub-req 12.10",
         "desc": "Suspected and confirmed security incidents that could impact the CDE are responded to immediately.",
         "controls": [
