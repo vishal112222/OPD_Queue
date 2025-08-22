@@ -161,7 +161,7 @@ const QstnrListView = () => {
               e.stopPropagation();
               dispatch(addQstnrId(row.id));
               setTimeout(() => {
-                navigate("/landing/qstn-preview");
+                navigate(`/landing/qstn-preview?questionnaireId=${row.id}`);
               }, 100);
             }}
             style={{ cursor: "pointer", marginRight: 8 }}

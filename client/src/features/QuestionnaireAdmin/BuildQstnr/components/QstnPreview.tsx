@@ -30,21 +30,39 @@ const QstnPreview = () => {
   console.log("questionList", qstnrId);
   const axiosInstance = useAxios();
 
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
+  const [selectedValue, setSelectedValue] = useState("");
+  const [selectedValues, setSelectedValues] = useState<string[]>([]);
+  const [textValue, setTextValue] = useState("");
+
   useEffect(() => {
     if (qstnrId) {
       dispatch(fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance }));
     }
   }, [qstnrId, dispatch, axiosInstance]);
   
+  // Update currentQuestion when questionList changes
   useEffect(() => {
     console.log("Fetched questionList in preview:", questionList);
-  }, [questionList]);
+    if (questionList && questionList.length > 0 && !currentQuestion) {
+      setCurrentQuestion(questionList[0]);
+      setCurrentIndex(0);
+    }
+  }, [questionList]); // Remove currentQuestion dependency to avoid infinite loop
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [currentQuestion, setCurrentQuestion] = useState(questionList[0]);
-  const [selectedValue, setSelectedValue] = useState("");
-  const [selectedValues, setSelectedValues] = useState<string[]>([]);
-  const [textValue, setTextValue] = useState("");
+  // Show loading state if no current question
+  if (!currentQuestion) {
+    return (
+      <div className={styles.previewContainer}>
+        <Card className={styles.previewCard}>
+          <Typography variant="h4" sx={{ mb: 2 }}>
+            {questionList && questionList.length > 0 ? "Loading..." : "No questions available"}
+          </Typography>
+        </Card>
+      </div>
+    );
+  }
 
   const handleSingleChoiceChange = (
     event: React.ChangeEvent<HTMLInputElement>
