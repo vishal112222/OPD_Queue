@@ -25,7 +25,6 @@ export const useClientManagementTable = () => {
   } = useSelector((state: RootState) => state.clientManagement);
 
   const filteredClientData = useAppSelector(selectFilteredClients);
-  console.log("filteredClientData", filteredClientData);
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.clientDeleteModal.isDeleteModalOpen
   );

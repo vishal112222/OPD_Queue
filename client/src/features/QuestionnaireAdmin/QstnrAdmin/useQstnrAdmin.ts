@@ -1,17 +1,18 @@
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../redux/store"; 
 import { setFilter, resetFilters ,setViewMode} from "../../../redux/qstnrFilterSlice";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAxios from "../../../api/useAxios";
 import { clearQstnr, deleteQstnrThunk, duplicateQstnrThunk, getQstnrThunk,setCurrentPage } from "../../../redux/defineQstnrSlice";
+import { createDebounce } from "../../../common/hooks/useDebouncedValue";
+import { setSearchFilter } from "../../../redux/qstnrFilterSlice";
 
 export const useQstnrAdmin = () => {
   const axiosInstance = useAxios();
   const filtersState = useSelector((state: RootState) => state.filters);
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
-  const [searchTerm, setSearchTerm] = useState("");
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   // const [currentPage, setCurrentPage] = useState(1);
   const [open, setOpen] = useState(false); 
@@ -23,6 +24,21 @@ export const useQstnrAdmin = () => {
   const [statusOptions, setStatusOptions]= useState<string[]>([]);
   const [deviceOptions, setDeviceOptions]= useState<string[]>([]);
 
+const [localSearch, setLocalSearch] = useState(filtersState.search);
+
+ const debouncedSearch = useCallback(
+    createDebounce((...args: unknown[]) => {
+      const value = args[0] as string;
+      dispatch(setSearchFilter(value));
+    }, 1000),
+    [dispatch]
+  );
+
+   const setSearchValue = (value:string) => {
+    setLocalSearch(value);
+   debouncedSearch(value);
+   
+  };
   const handleNewQuestionnaire = () => {
     setOpen(true);
   };
@@ -73,7 +89,6 @@ export const useQstnrAdmin = () => {
 const handleDelete = async(id:string) =>{
     try {
       await dispatch(deleteQstnrThunk({ id, axiosInstance }));
-      console.log("Questionnaire deleted successfully");
       dispatch(clearQstnr());
       dispatch(getQstnrThunk({ filters: filtersState, axiosInstance }));
     } catch (error) {
@@ -83,9 +98,8 @@ const handleDelete = async(id:string) =>{
 const handleDuplicate = async(id:string) =>{
     try {
       await dispatch(duplicateQstnrThunk({ id , axiosInstance }));
-      console.log("Questionnaire duplicated successfully");
       dispatch(clearQstnr());
-      dispatch(getQstnrThunk({ filters: filtersState, axiosInstance }));
+     dispatch(getQstnrThunk({ filters: filtersState, axiosInstance, currentPage, limit: 5 }));
     } catch (error) {
       console.error("Error duplicating questionnaire:", error);
     }
@@ -98,10 +112,8 @@ const handleDuplicate = async(id:string) =>{
     handleNewQuestionnaire, 
     handleClose, 
     open, 
-    searchTerm,
     handleDelete,
     handleDuplicate, 
-    setSearchTerm ,
     handleViewChange,
     viewMode: filtersState.viewMode,
     handleEdit,
@@ -123,6 +135,10 @@ const handleDuplicate = async(id:string) =>{
     setDeviceOptions,
     currentPage,
     totalPages,
-    totalCount
+    totalCount,
+    localSearch,
+    setLocalSearch,
+    debouncedSearch,
+    setSearchValue,
   };
 };

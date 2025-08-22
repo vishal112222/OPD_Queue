@@ -24,10 +24,10 @@ const QstnPreview = () => {
   const questionList = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
   );
-  console.log("questionList", questionList);
   const qstnrId = useSelector(
     (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
   );
+  console.log("questionList", qstnrId);
   const axiosInstance = useAxios();
 
   useEffect(() => {
@@ -129,9 +129,6 @@ const handlePrevious = () => {
   if (currentIndex > 0) {
     const newIndex = currentIndex - 1;
     const newQuestion = questionList[newIndex];
-    console.log("questionList", questionList);
-    console.log("newQuestion", newQuestion);
-    console.log("Setting question to index", newIndex, newQuestion);
     setCurrentIndex(newIndex);
     setCurrentQuestion(newQuestion);
   }

@@ -10,12 +10,21 @@ import {
 import { MoreVert as MoreVertIcon } from "@mui/icons-material";
 import styles from "../QstnrAdmin.module.css";
 import { useQstnrAdmin } from "../useQstnrAdmin";
+import { Pagination } from "../../../../common/ui/Pagination";
 
 const QstnrGridView = () => {
+
+    const {
+      handlePageChange,
+      currentPage,
+      totalPages,
+      totalCount,
+    } = useQstnrAdmin();
   const { qstnrList }: { qstnrList: { title: string; icon: string; complianceType: string; createDtTime: string; updateDtTime: string; status: string }[] } = useQstnrAdmin();
   const rows = qstnrList;
 
   return (
+    <>
     <Grid container spacing={2} sx={{ mt: 2 }}>
       {rows.map((row, index) => (
         <Grid item xs={12} sm={6} md={3} key={index}>
@@ -65,6 +74,15 @@ const QstnrGridView = () => {
         </Grid>
       ))}
     </Grid>
+
+      <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={5}
+            totalItems={totalCount}
+            onPageChange={handlePageChange}
+          />
+          </>
   );
 };
 

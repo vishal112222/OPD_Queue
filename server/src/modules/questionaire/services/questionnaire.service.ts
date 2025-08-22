@@ -70,7 +70,6 @@ export class QuestionnaireService extends BaseService {
       this.questionnaireDao.find(filter, mergedOptions),
       this.questionnaireDao.count(filter),
     ]);
-    console.log("checking data online", questionnaires)
 
     const totalPages = Math.ceil(totalCount / limit);
     return {

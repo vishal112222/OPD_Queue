@@ -16,7 +16,7 @@ import {
 } from "../../../../redux/qstnrQuestion";
 import useAxios from "../../../../api/useAxios";
 import { useDispatch, useSelector } from "react-redux";
-import store, { AppDispatch, RootState } from "../../../../redux/store";
+import  { AppDispatch, RootState } from "../../../../redux/store";
 
 const QstnrHeader = () => {
   const { handlePublish, handleQstnDelete, handleQstnDuplicate } = useBuildQstnr();
@@ -34,6 +34,11 @@ const QstnrHeader = () => {
   );
   const isPublished = useSelector(
     (state: RootState) => state.qstnrQuestion.isPublished
+  );
+  
+
+  const selectedQuestionnaireName = useSelector(
+    (state: RootState) => state.defineQstnr.selectedQuestionnaire
   );
 
   const handleOpenModal = (type: "delete" | "duplicate") => {
@@ -72,7 +77,7 @@ const QstnrHeader = () => {
     <>
       <div className={styles.QstnrHeader}>
         <div className={styles.titleSection}>
-          <Typography variant="h2">{store.getState().qstnrQuestion.selectedQuestionnaire}</Typography>
+          <Typography variant="h2">{selectedQuestionnaireName}</Typography>
           <SettingsIcon className={styles.settingsIcon} />
         </div>
 
