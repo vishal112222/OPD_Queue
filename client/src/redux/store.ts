@@ -38,7 +38,7 @@ import { persistReducer, persistStore } from "redux-persist";
 const persistConfig = {
   key: "root",
   storage,
-  whitelist: ["login","projectView","gapsRemediation","projectManagement","assessment", "phase","defineQstnr"], 
+  whitelist: ["login","projectView","gapsRemediation","projectManagement","assessment", "phase","defineQstnr","qstnrQuestion"], 
 };
 
 
