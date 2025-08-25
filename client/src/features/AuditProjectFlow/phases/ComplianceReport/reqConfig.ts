@@ -7736,7 +7736,7 @@ const reqConfig: Requirements = {
     "reqDesc": "Support Information Security with Organizational Policies and Programs",
     "subReq": [
       {
-        "id": 12.1,
+        "id": 12.01,
         "title": "Sub-req 12.1",
         "desc": "A comprehensive information security policy that governs and provides direction for protection of the entity's information assets is known and current.",
         "controls": [
