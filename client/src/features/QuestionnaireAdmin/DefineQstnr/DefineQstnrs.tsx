@@ -16,9 +16,8 @@ import { useQstnrAdmin } from "../QstnrAdmin/useQstnrAdmin";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
 import { useDispatch } from "react-redux";
-import { setQstnrPhase } from "../../../redux/defineQstnrSlice";
+import { setQstnrPhase, setSelectedQstnrName } from "../../../redux/defineQstnrSlice";
 import { AppDispatch } from "../../../redux/store";
-import { setSelectedQstnrName } from "../../../redux/qstnrQuestion";
 
 const DefineQstr = ({
   open,

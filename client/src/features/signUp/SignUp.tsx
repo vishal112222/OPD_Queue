@@ -5,7 +5,7 @@ import TextInput from "../../common/ui/TextInput";
 import PrimaryButton from "../../common/ui/PrimaryButton";
 import logo from "../../common/assets/logo.png";
 import styles from "./styles/Signup.module.css";
-import ReplayIcon from '@mui/icons-material/Replay';
+import ReplayIcon from "@mui/icons-material/Replay";
 import { Alert, Snackbar } from "@mui/material";
 
 const Signup = () => {
@@ -75,7 +75,8 @@ const Signup = () => {
               />
               {!validation.tenantEmail && (
                 <p className={styles.errorMessage}>
-                  Please enter a valid business email address. Free email services (like Gmail, Outlook, etc.) are not allowed.
+                  Please enter a valid business email address. Free email
+                  services (like Gmail, Outlook, etc.) are not allowed.
                 </p>
               )}
               {successMessages.email && (
@@ -97,12 +98,14 @@ const Signup = () => {
               />
               {!validation.password && (
                 <p className={styles.errorMessage}>
-                  Password must contain uppercase, lowercase, numbers, and special characters.
+                  Password must contain uppercase, lowercase, numbers, and
+                  special characters.
                 </p>
               )}
               {successMessages.password && (
                 <p className={styles.successMessage}>
-                  Password meets the criteria of lowercase, uppercase, numbers and special characters.
+                  Password meets the criteria of lowercase, uppercase, numbers
+                  and special characters.
                 </p>
               )}
             </label>
@@ -143,7 +146,9 @@ const Signup = () => {
                 />
               </div>
               {!validation.tenantPhone && (
-                <p className={styles.errorMessage}>Enter a valid 10-digit phone number.</p>
+                <p className={styles.errorMessage}>
+                  Enter a valid 10-digit phone number.
+                </p>
               )}
             </label>
 
@@ -158,7 +163,13 @@ const Signup = () => {
                   required
                 />
 
-                <div className={styles.captchaText}>{captchaText}</div>
+                <div
+                  className={styles.captchaText}
+                  onCopy={(e) => e.preventDefault()}
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  {captchaText}
+                </div>
 
                 <button
                   type="button"
@@ -170,7 +181,8 @@ const Signup = () => {
               </div>
               {!validation.captcha && (
                 <p className={styles.errorMessage}>
-                  Please complete the Captcha correctly to verify you are not a robot.
+                  Please complete the Captcha correctly to verify you are not a
+                  robot.
                 </p>
               )}
             </label>
@@ -198,7 +210,6 @@ const Signup = () => {
           {snackbar.message}
         </Alert>
       </Snackbar>
-
     </div>
   );
 };

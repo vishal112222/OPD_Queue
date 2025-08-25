@@ -7,10 +7,16 @@ import styles from "../QstnrAdmin.module.css";
 import { useState } from "react";
 import QstnrActionModal from "./QstnrActionModal";
 import { useDispatch, useSelector } from "react-redux";
-import { clearQstnr, getQstnrThunk, setQstnrPhase } from "../../../../redux/defineQstnrSlice";
+import {
+  addQstnrId,
+  clearQstnr,
+  getQstnrThunk,
+  setQstnrPhase,
+  setSelectedQstnrName,
+} from "../../../../redux/defineQstnrSlice";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
-import { setSelectedQstnrName } from "../../../../redux/qstnrQuestion";
+import { useNavigate } from "react-router-dom";
 const QstnrListView = () => {
   const {
     qstnrList,
@@ -24,8 +30,7 @@ const QstnrListView = () => {
     totalPages,
     totalCount,
   } = useQstnrAdmin();
-  // const rowsPerPage = 5;
-  // const totalPages = Math.ceil(qstnrList?.length / rowsPerPage);
+  const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [actionType, setActionType] = useState<"delete" | "duplicate">(
     "delete"
@@ -36,8 +41,6 @@ const QstnrListView = () => {
   const filtersState = useSelector((state: RootState) => state.filters);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
-
-
 
   const openModal = (type: "delete" | "duplicate", id: string) => {
     setSelectedQstnrId(id);
@@ -59,7 +62,14 @@ const QstnrListView = () => {
       setModalOpen(false);
       setSnackbarOpen(true);
       dispatch(clearQstnr());
-      dispatch(getQstnrThunk({ filters: filtersState, axiosInstance }));
+      dispatch(
+        getQstnrThunk({
+          filters: filtersState,
+          axiosInstance,
+          currentPage,
+          limit: 5,
+        })
+      );
     } catch (error) {
       setSnackbarMessage(`Failed to ${actionType} questionnaire`);
       setSnackbarOpen(true);
@@ -81,7 +91,7 @@ const QstnrListView = () => {
     },
     {
       key: "phase",
-      header: "Questionnaire type"
+      header: "Questionnaire type",
     },
     {
       key: "createDtTime",
@@ -126,14 +136,16 @@ const QstnrListView = () => {
     },
     {
       key: "status",
-      header: "Status"
+      header: "Status",
     },
     // { key: "__v", header: "Version" },
     {
       key: "actions",
       header: "Actions",
-      render: (_: unknown, row: {id:string, phase:string, title:string}) => (
-        
+      render: (
+        _: unknown,
+        row: { id: string; phase: string; title: string }
+      ) => (
         <>
           <Edit
             onClick={(e) => {
@@ -147,7 +159,10 @@ const QstnrListView = () => {
           <PlayArrow
             onClick={(e) => {
               e.stopPropagation();
-              console.log("Play clicked");
+              dispatch(addQstnrId(row.id));
+              setTimeout(() => {
+                navigate(`/landing/qstn-preview?questionnaireId=${row.id}`);
+              }, 100);
             }}
             style={{ cursor: "pointer", marginRight: 8 }}
           />

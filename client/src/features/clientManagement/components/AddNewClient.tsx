@@ -254,10 +254,10 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={pocName}
-              onChange={(e) => {setPocName(e.target.value)
+              onChange={(e) => {
+                setPocName(e.target.value);
                 handleFieldChange("pocName", e.target.value);
               }}
-              
             />
           </Box>
 
@@ -267,9 +267,14 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={pocContactNumber}
-              onChange={(e) => {setPocContactNumber(e.target.value)
-                handleFieldChange("pocContactNumber", e.target.value);
+              onChange={(e) => {
+                const value = e.target.value.replace(/\D/g, ""); 
+                if (value.length <= 10) {
+                  setPocContactNumber(value);
+                  handleFieldChange("pocContactNumber", value);
+                }
               }}
+              maxLength={10}
             />
           </Box>
 
@@ -279,7 +284,8 @@ const AddNewClient = () => {
             </Typography>
             <TextInput
               value={pocEmailId}
-              onChange={(e) => {setPocEmailId(e.target.value)
+              onChange={(e) => {
+                setPocEmailId(e.target.value);
                 handleFieldChange("pocEmailId", e.target.value);
               }}
             />
@@ -297,8 +303,7 @@ const AddNewClient = () => {
             />
           </Box>
 
-
-           <Box className={styles.formField}>
+          <Box className={styles.formField}>
             <Typography variant="body1" className={styles.formFieldLabel}>
               AELeadership email id
             </Typography>
@@ -308,17 +313,22 @@ const AddNewClient = () => {
             />
           </Box>
 
- <Box className={styles.formField}>
+          <Box className={styles.formField}>
             <Typography variant="body1" className={styles.formFieldLabel}>
               AELeadership Contact number
             </Typography>
             <TextInput
               value={leadershipContactNo}
-              onChange={(e) => setLeadershipContactNo(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value.replace(/\D/g, ""); 
+                if (value.length <= 10) {
+                  setLeadershipContactNo(value);
+                  handleFieldChange("leadershipContactNo", value);
+                }
+              }}
+              maxLength={10}
             />
           </Box>
-
-
         </Box>
 
         <Box className={styles.addButtonWrapper}>

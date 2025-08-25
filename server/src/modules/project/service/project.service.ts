@@ -312,13 +312,13 @@ export class ProjectService extends BaseService {
       filter.createDtTime = { $gte: fromDate, $lte: now };
     }
 
-    console.log("filter", filter);
 
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
       limit: isPaginated ? limit : undefined,
       skip: isPaginated ? skip : undefined,
+      sort: { createDtTime: -1, _id: -1 },
     };
 
     const [projects, totalCount] = await Promise.all([

@@ -38,7 +38,7 @@ import { persistReducer, persistStore } from "redux-persist";
 const persistConfig = {
   key: "root",
   storage,
-  whitelist: ["login","projectView","gapsRemediation","projectManagement","assessment", "phase"], 
+  whitelist: ["login","projectView","gapsRemediation","projectManagement","assessment", "phase","defineQstnr","qstnrQuestion"], 
 };
 
 
@@ -74,8 +74,6 @@ const rootReducer = combineReducers({
   gapsRemediation: gapRemedaitionReducer,
   roc: rocReducer,
   forbidden: forbiddenReducer
-
-
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

@@ -43,7 +43,8 @@ export interface DefineQstnrState {
   nextQuestionData: Record<string, unknown>;
   totalPages: number;
   totalCount: number;
-  currentPage: number
+  currentPage: number;
+  selectedQuestionnaire?: string;
 }
 
 // Initial state
@@ -68,6 +69,7 @@ const initialState: DefineQstnrState = {
   totalPages: 1,      // <-- add this
   totalCount: 0, 
   currentPage: 1,
+  selectedQuestionnaire: "",
 };
 interface CreateQstnrThunkPayload {
   data: object;
@@ -188,6 +190,10 @@ const defineQstnrSlice = createSlice({
     setQstnrPhase:(state, action:PayloadAction<string>)=>{
           state.phase = action.payload;
     },
+
+     setSelectedQstnrName: (state, action: PayloadAction<string>) => {
+      state.selectedQuestionnaire = action.payload;
+    },
      setCurrentPage: (state, action: PayloadAction<number>) => {
           state.currentPage = action.payload;
         },
@@ -262,7 +268,7 @@ const defineQstnrSlice = createSlice({
 });
 
 // Export actions
-export const { setName,setCurrentPage, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr, setQstnrPhase } = defineQstnrSlice.actions;
+export const { setName,setCurrentPage,  setSelectedQstnrName, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr, setQstnrPhase } = defineQstnrSlice.actions;
 
 // Export reducer
 export default defineQstnrSlice.reducer;

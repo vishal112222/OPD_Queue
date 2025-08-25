@@ -17,7 +17,7 @@ export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: Ax
     const queryParams = new URLSearchParams();
 
     // queryParams.append("page", filters.page || "2");
-    queryParams.append("search", filters.name || "");
+    if (filters.search) queryParams.append("search", filters.search || "");
     if (filters.industry) queryParams.append("industryType", filters.industry);
     if (filters.industrySize) queryParams.append("industrySize", filters.industrySize);
     if (filters.compliance) queryParams.append("complianceType", filters.compliance);

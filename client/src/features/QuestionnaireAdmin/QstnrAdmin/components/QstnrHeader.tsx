@@ -6,10 +6,10 @@ import styles from "../QstnrAdmin.module.css";
 import DefineQstr from "../../DefineQstnr/DefineQstnrs";
 import { useQstnrAdmin } from "../useQstnrAdmin"; 
 
-
 const QstnrHeader = () => {
-  const { handleNewQuestionnaire, handleClose, open, searchTerm, setSearchTerm } = useQstnrAdmin();
-
+  const { handleNewQuestionnaire, handleClose, open,  localSearch,
+    setSearchValue } = useQstnrAdmin();
+ 
   return (
     <div>
       <div className={styles.headerContainer}>
@@ -27,8 +27,8 @@ const QstnrHeader = () => {
           </div>
           <div>
             <SearchBar
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={localSearch}
+              onChange={(e) =>  setSearchValue(e.target.value)}
             />
           </div>
         </div>
@@ -40,3 +40,5 @@ const QstnrHeader = () => {
 };
 
 export default QstnrHeader;
+
+
