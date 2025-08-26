@@ -43,8 +43,8 @@ const ProjectFilter = () => {
 
   const dateRanges = calculateDateRanges();
   const handleOngoingProjectsChange = (value: string) => {
-    setSelectedTimeline(value); 
-    let dateValue = ""; 
+    setSelectedTimeline(value);
+    let dateValue = "";
 
     if (value === "Last week") {
       dateValue = dateRanges.lastWeek;
@@ -59,7 +59,9 @@ const ProjectFilter = () => {
 
   const axiosInstance = useAxios();
   const [QSA, setQSA] = useState<string[]>([]);
-  const [projectStatusOptions, setProjectStatusOptions] = useState<string[]>([]);
+  const [projectStatusOptions, setProjectStatusOptions] = useState<string[]>(
+    []
+  );
   const [projectStageOptions, setProjectStageOptions] = useState<string[]>([]);
   const [timelineOption, setTimelineOptions] = useState<string[]>([]);
 
@@ -97,6 +99,10 @@ const ProjectFilter = () => {
     }
 
     fetchData();
+
+    return () => {
+      dispatch(resetProjectFilters());
+    };
   }, [axiosInstance]);
 
   return (

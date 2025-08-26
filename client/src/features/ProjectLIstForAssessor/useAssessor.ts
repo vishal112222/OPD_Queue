@@ -239,10 +239,6 @@ const useAssessor = () => {
         project?.id as string,
         loginUser?.email as string
       );
-
-      console.log("API Response:", response);
-      console.log("Response length:", response?.length);
-
       let filteredResponse = response;
 
       // Filter by search term if provided

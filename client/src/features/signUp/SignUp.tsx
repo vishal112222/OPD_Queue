@@ -138,9 +138,14 @@ const Signup = () => {
                   <option value="1">+1</option>
                 </select>
                 <TextInput
-                  type="number"
+                  type="text"
                   value={tenantPhone}
-                  onChange={(e) => setTenantPhone(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, ""); // remove non-digits
+                    if (val.length <= 10) {
+                      setTenantPhone(val);
+                    }
+                  }}
                   placeholder="Enter your 10-digit number"
                   required
                 />
