@@ -57,7 +57,6 @@ const QstnrHeader = () => {
       }
       setModalOpen(false);
       setSnackbarOpen(true);
-      // dispatch(clearQuestions());
       dispatch(
         fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance })
       );

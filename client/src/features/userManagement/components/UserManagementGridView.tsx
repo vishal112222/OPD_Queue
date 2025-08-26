@@ -168,12 +168,12 @@ const UserManagementGridView = () => {
             <CardActions className={styles.cardActions}>
               <div
                 className={
-                  user.status === "inActive"
+                  user.status === "Inactive"
                     ? styles.inactiveStatusGrid
                     : styles.activeStatusGrid
                 }
               >
-                {user.status === "inActive" ? "Inactive" : "Active"}
+                {user.status === "Inactive" ? "Inactive" : "Active"}
               </div>
               <IconButton onClick={(event) => handleMenuOpen(event, user)}>
                 <MoreHoriz />

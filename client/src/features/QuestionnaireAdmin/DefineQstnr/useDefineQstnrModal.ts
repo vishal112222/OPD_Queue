@@ -25,7 +25,6 @@ export const useDefineQstnrModal = () => {
         title: modalState.title,
       };
   
-      // Await the thunk dispatch
       const response = await dispatch(createQstnrThunk({ data: payload, axiosInstance })).unwrap();
   
       if (!response || !response.id) {
