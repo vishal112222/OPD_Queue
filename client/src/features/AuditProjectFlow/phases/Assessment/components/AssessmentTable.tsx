@@ -9,10 +9,6 @@ import {
   setSelectedDeviceKey,
   selectSelectedControl,
   selectTableLoading,
-  openAISummaryDialog,
-  setAISummaryLoading,
-  setAISummary,
-  setAISummaryError
 } from "../../../../../redux/assessmentSlice";
 import { SidebarItem } from "../useAssessmentView";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
@@ -23,54 +19,20 @@ import IconLabel from "../../../../../common/component/IconLable";
 import useAssessmentTable from "../useAssessmentTable";
 import { RadioButtons} from "./renderRadioButton";
 import useExpandPanel from "../useExpandPanel";
-import { RootState } from "../../../../../redux/store";
-import { GenerateAIResponse } from "../../../../../api/AssetControl";
-import useAxios from "../../../../../api/useAxios";
-import reqConfig from "../../ComplianceReport/reqConfig";
 import AISummaryDialog from "../../Assessment/components/AISummaryDialog";
-
-// Helper function to find requirement, sub-requirement, and control description by control title
-function findRequirementInfoByControlTitle(title: string) {
-  // Remove "Control-" prefix if present
-  const normalizedTitle = title.replace(/^Control-/, "");
-  
-  for (const part of Object.values(reqConfig)) {
-    if (!part || !Array.isArray(part.requirements)) continue;
-    
-    for (const req of part.requirements) {
-      if (req.subReq && Array.isArray(req.subReq)) {
-        for (const subReq of req.subReq) {
-          if (subReq.controls && Array.isArray(subReq.controls)) {
-            for (const control of subReq.controls) {
-              if (control.title === normalizedTitle) {
-                return {
-                  requirement: req.reqDesc || req.reqName || "",
-                  subRequirement: subReq.desc || "",
-                  controlDescription: control.desc || "",
-                };
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-  return { requirement: "", subRequirement: "", controlDescription: "" };
-}
+import useAssessmentAI from "./useAssessmentAI";
 
 const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
-
   const {
     handleRowClick,
     selectedRow
   } = useAssessmentTable();
-  const axiosInstance = useAxios();
   const dispatch = useDispatch();
   const selectedControl = useSelector(selectSelectedControl);
-const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
   const { handleButtonSelect } = useExpandPanel();
   const deviceRefKey = useSelector(selectedDeviceKey);
   const tableLoading = useSelector(selectTableLoading);
+  const{ handleGenerateAI }=useAssessmentAI();
   useEffect(() => {
     if (data.length > 0) {
       dispatch(
@@ -275,36 +237,6 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
       backgroundColor: isSelected ? "#f0f8ff" : undefined,
       borderTop: "4px solid #eaeaea",
     };
-  };
-
-  const handleGenerateAI = async (deviceType: string, name: string) => {
-    try {
-      dispatch(openAISummaryDialog());
-      dispatch(setAISummaryLoading(true));
-
-      const { requirement, subRequirement, controlDescription } =
-        selectedControl?.title
-          ? findRequirementInfoByControlTitle(selectedControl.title)
-          : { requirement: "", subRequirement: "", controlDescription: "" };
-
-      const response = await GenerateAIResponse(
-        axiosInstance,
-        selectedProject?._id || "",
-        selectedControl?.title || "",
-        name,
-        deviceType,
-        requirement,
-        subRequirement,
-        controlDescription
-      );
-
-      dispatch(setAISummary(response));
-    } catch (error) {
-      dispatch(setAISummaryError('Failed to generate AI response'));
-      console.error("Error generating AI response:", error);
-    } finally {
-      dispatch(setAISummaryLoading(false));
-    }
   };
 
   return (
