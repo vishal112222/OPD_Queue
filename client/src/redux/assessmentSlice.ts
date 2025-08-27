@@ -61,6 +61,10 @@ interface AssessmentState {
   newEvidences: EvidenceType[];
   tableLoading: boolean;
   currentQuestionIndex: number;
+  AISummaryDialogOpen: boolean;
+  AISummary: string | null;
+  AISummaryLoading: boolean;
+  AISummaryError: string | null;
 }
 
 const initialState: AssessmentState = {
@@ -104,6 +108,10 @@ const initialState: AssessmentState = {
   newEvidences: [],
   tableLoading: false,
   currentQuestionIndex: 0,
+  AISummaryDialogOpen: false,
+  AISummary: null,
+  AISummaryLoading: false,
+  AISummaryError: null,
 };
 
 const assessmentSlice = createSlice({
@@ -218,7 +226,27 @@ const assessmentSlice = createSlice({
     },
     setCurrentQuestionIndex: (state, action: PayloadAction<number>) => {
       state.currentQuestionIndex = action.payload;
-    }
+    },
+    openAISummaryDialog: (state) => {
+      state.AISummaryDialogOpen = true;
+    },
+    closeAISummaryDialog: (state) => {
+      state.AISummaryDialogOpen = false;
+      state.AISummary = null;
+      state.AISummaryError = null;
+    },
+    setAISummaryLoading: (state, action: PayloadAction<boolean>) => {
+      state.AISummaryLoading = action.payload;
+    },
+    setAISummary: (state, action: PayloadAction<string>) => {
+      state.AISummary = action.payload;
+      state.AISummaryLoading = false;
+      state.AISummaryError = null;
+    },
+    setAISummaryError: (state, action: PayloadAction<string>) => {
+      state.AISummaryError = action.payload;
+      state.AISummaryLoading = false;
+    },
   },
 });
 
@@ -251,7 +279,12 @@ export const {
   setTableLoading,
   clearAllSubReqs,
   setSelectedSubReq,
-  setCurrentQuestionIndex
+  setCurrentQuestionIndex,
+  openAISummaryDialog,
+  closeAISummaryDialog,
+  setAISummaryLoading,
+  setAISummary,
+  setAISummaryError,
 } = assessmentSlice.actions;
 
 
@@ -280,5 +313,9 @@ export const selectExpandablePanelState = (state: RootState) => ({
   selectedButton: state.assessment.selectedExpandableButton
 });
 export const selectCurrentQuestionIndex = (state: RootState) => state.assessment.currentQuestionIndex;
+export const selectAISummaryDialogOpen = (state: RootState) => state.assessment.AISummaryDialogOpen;
+export const selectAISummary = (state: RootState) => state.assessment.AISummary;
+export const selectAISummaryLoading = (state: RootState) => state.assessment.AISummaryLoading;
+export const selectAISummaryError = (state: RootState) => state.assessment.AISummaryError;
 
 export default assessmentSlice.reducer;

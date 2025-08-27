@@ -9,6 +9,10 @@ import {
   setSelectedDeviceKey,
   selectSelectedControl,
   selectTableLoading,
+  openAISummaryDialog,
+  setAISummaryLoading,
+  setAISummary,
+  setAISummaryError
 } from "../../../../../redux/assessmentSlice";
 import { SidebarItem } from "../useAssessmentView";
 import { EnhancedTable } from "../../../../../common/ui/EnhancedTable";
@@ -22,6 +26,37 @@ import useExpandPanel from "../useExpandPanel";
 import { RootState } from "../../../../../redux/store";
 import { GenerateAIResponse } from "../../../../../api/AssetControl";
 import useAxios from "../../../../../api/useAxios";
+import reqConfig from "../../ComplianceReport/reqConfig";
+import AISummaryDialog from "../../Assessment/components/AISummaryDialog";
+
+// Helper function to find requirement, sub-requirement, and control description by control title
+function findRequirementInfoByControlTitle(title: string) {
+  // Remove "Control-" prefix if present
+  const normalizedTitle = title.replace(/^Control-/, "");
+  
+  for (const part of Object.values(reqConfig)) {
+    if (!part || !Array.isArray(part.requirements)) continue;
+    
+    for (const req of part.requirements) {
+      if (req.subReq && Array.isArray(req.subReq)) {
+        for (const subReq of req.subReq) {
+          if (subReq.controls && Array.isArray(subReq.controls)) {
+            for (const control of subReq.controls) {
+              if (control.title === normalizedTitle) {
+                return {
+                  requirement: req.reqDesc || req.reqName || "",
+                  subRequirement: subReq.desc || "",
+                  controlDescription: control.desc || "",
+                };
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return { requirement: "", subRequirement: "", controlDescription: "" };
+}
 
 const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
 
@@ -49,7 +84,7 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
 
    useEffect(() => {
       dispatch(setSelectedDeviceKey(""));
-   },[selectedControl]);
+   },[selectedControl,dispatch]);
 
   if (!Array.isArray(data) || data.length === 0) {
     if (tableLoading) {
@@ -168,7 +203,7 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
     {
       key: "clientResponse",
       header: "Client Response",
-      render: (_: unknown, row: { deviceName: string[]; }) => (
+      render: (_: unknown, row: { deviceName: string[]; deviceType:string}) => (
         <Box display="flex" flexDirection="column" width="100%">
           { row.deviceName?.map((name: string, index: number) => (
             <Box key={name}>
@@ -182,14 +217,7 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
                   {
                     icon: <AutoAwesomeIcon fontSize="small" />,
                     label: 'Generate AI response',
-                    onClick: () => {console.log('Generate clicked',row,)
-                       GenerateAIResponse(
-                         axiosInstance,
-                         selectedProject?._id || "",
-                         selectedControl?.title || "",
-                         deviceRefKey.split("_")[1]
-                       )
-                    },
+                    onClick: () => handleGenerateAI(row.deviceType, deviceRefKey.split("_")[1]),
                   },
                 ]}
               />
@@ -249,6 +277,36 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
     };
   };
 
+  const handleGenerateAI = async (deviceType: string, name: string) => {
+    try {
+      dispatch(openAISummaryDialog());
+      dispatch(setAISummaryLoading(true));
+
+      const { requirement, subRequirement, controlDescription } =
+        selectedControl?.title
+          ? findRequirementInfoByControlTitle(selectedControl.title)
+          : { requirement: "", subRequirement: "", controlDescription: "" };
+
+      const response = await GenerateAIResponse(
+        axiosInstance,
+        selectedProject?._id || "",
+        selectedControl?.title || "",
+        name,
+        deviceType,
+        requirement,
+        subRequirement,
+        controlDescription
+      );
+
+      dispatch(setAISummary(response));
+    } catch (error) {
+      dispatch(setAISummaryError('Failed to generate AI response'));
+      console.error("Error generating AI response:", error);
+    } finally {
+      dispatch(setAISummaryLoading(false));
+    }
+  };
+
   return (
     <div className={style.tableContainer}>
       <EnhancedTable
@@ -258,6 +316,7 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
         idField="id"
         getRowStyle={getRowStyle}
       />
+      <AISummaryDialog />
     </div>
   );
 };
