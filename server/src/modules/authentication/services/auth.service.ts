@@ -136,9 +136,13 @@ export class AuthService extends BaseService {
 
     const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
 
-    const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
-    await this.emailService.sendEmail(response.tenantEmail,temaplateData.subject,temaplateData.contentTemplate+otpValue)
-    
+    const templateData = await this.systemTemplate.getTemplate("OTP Verify");
+    if (!templateData) {
+      throw new NotFoundException("System template 'OTP Verify' not found");
+}
+
+    await this.emailService.sendEmail(response.tenantEmail, templateData.subject, templateData.contentTemplate + otpValue);
+   
     const userResponse = {
       "success": true,
       "message": "OTP sent to registered email and phone.",

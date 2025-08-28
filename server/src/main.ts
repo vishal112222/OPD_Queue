@@ -8,12 +8,15 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import compression from "compression";
 
-
+import { ConfigModule, ConfigService } from "@nestjs/config";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const configService = app.get(ConfigService);
+  console.log("Database Module Loaded",configService.get<string>("MONGO_URL"));
   const allowedHosts = [
     "pi-audit-app.radpretation.ai",
     "https://pi-audit-app.radpretation.ai",
+    
     "localhost:8000",
     "http://localhost:8000"
   ];
