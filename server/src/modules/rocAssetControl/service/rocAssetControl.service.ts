@@ -19,6 +19,7 @@ import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto"
 import { AssessmentTaskService } from "src/modules/assessmentTask/service/assessmentTask.service";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { RocAssetControlQstnService } from "src/modules/rocAssetControlQstn/service/rocAssetControlQstn.service";
+import { AxiosResponse } from "axios";
 @Injectable()
 export class RocAssetControlService extends BaseService {
   constructor(
@@ -1044,7 +1045,11 @@ export class RocAssetControlService extends BaseService {
 async GenerateAIResponse(
   projectId: string,
   controlNo: string,
-  deviceRef: string
+  deviceRef: string,
+  deviceType: string,
+  requirementDesc: string,
+  subRequirementDesc: string, 
+  controlDesc: string
 ) {
   const filter = { projectId, controlNo, deviceRef };
   const response = await this.RocAssetControlDao.findOne(filter);
@@ -1062,16 +1067,21 @@ async GenerateAIResponse(
         deviceRef
       );
 
-    const questionnaireForAI = questionnaire.map(q => ({
-    text: q.qstnDesc,
-    userResponse: q.response
-    }));
-
+    const requestBody = { 
+      qas: questionnaire.map((qa: any) => (
+      { text: qa.qstnDesc, userResponse: qa.response })), 
+      control_id: controlNo, 
+      control_description: controlDesc, 
+      asset_type: deviceType, 
+      requirement_description: requirementDesc, 
+      subrequirement_description: subRequirementDesc 
+    };
+  console.log("Request Body for AI Service:", requestBody);
     try {
     // Call Python FastAPI service
     const aiRes = await this.httpService.axiosRef.post(
       "https://pi-audit-app.radpretation.ai/python-model/generate_summary",
-       questionnaireForAI,
+       requestBody,
       { headers: { "Content-Type": "application/json" } }
     );
      const aiSummary = aiRes.data.summary;
