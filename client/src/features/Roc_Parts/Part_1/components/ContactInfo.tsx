@@ -13,7 +13,7 @@ const ContactInfo: React.FC = () => {
     <form onSubmit={handleSubmit} className={styles.form}>
       <div className={styles.formHead}>
         <h3 className={styles.subsectionTitle}>
-          1 Contact Information and Summary of Results
+          1. Contact Information and Summary of Results
         </h3>
         <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} />
       </div>
