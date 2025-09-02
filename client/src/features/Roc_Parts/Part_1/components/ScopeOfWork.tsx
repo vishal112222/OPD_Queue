@@ -21,7 +21,7 @@ const ScopeOfWork: React.FC = () => {
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.formHead}>
           <h3 className={styles.subsectionTitle}>
-            3 Description of Scope of Work and Approach Taken
+            3. Description of Scope of Work and Approach Taken
           </h3>
           <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} />
         </div>

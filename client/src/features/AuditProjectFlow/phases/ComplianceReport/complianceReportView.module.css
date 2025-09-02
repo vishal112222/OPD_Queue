@@ -9,9 +9,18 @@
     justify-content: center;
     padding: 8px;
     width: 100%;
-    color: #EA98A8;
+    color: #DB1F55;
     background: #FAE8F0;
     transition: background 0.3s, color 0.3s;
+    cursor: pointer;
+}
+
+.reqButton:first-child {
+    border-top-left-radius: 6px;
+}
+
+.reqButton:last-child {
+    border-top-right-radius: 6px;
 }
 
 .reqButton:hover {

@@ -109,7 +109,7 @@ const ReviewedEnv: React.FC = () => {
     <form onSubmit={handleSubmit} className={styles.form}>
       <div className={styles.formHead}>
         <h3 className={styles.subsectionTitle}>
-          4 Details About Reviewed Environments
+          4. Details About Reviewed Environments
         </h3>
         <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} />
       </div>

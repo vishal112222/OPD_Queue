@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "../../Part_1/styles/ContactInfo.module.css";
-import { useSamplingEvidence } from "../hooks/useSamplingEvidence"; // Adjust path as needed
+import { useSamplingEvidence } from "../hooks/useSamplingEvidence";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { AssessmentEvidenceRow } from "../types";
 
@@ -11,20 +11,18 @@ const SamplingEvidence: React.FC = () => {
     handleTableInputChange,
     addTableRow,
     removeTableRow,
-    handleSubmit
+    handleSubmit,
   } = useSamplingEvidence();
 
   return (
-    <div className={styles.container}>
-      <div className={styles.section}>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <h3 className={styles.subsectionTitle}>
-            Part II Sampling and Evidence, Findings and Observations
-          </h3>
-          <div className={styles.formHead} >
-          <h3 className={styles.subsectionTitle}>6 Sampling and Evidence</h3>
-                    <PrimaryButton children ={"Save"} type="submit"/>
-                    </div>
+    <React.Fragment>
+      <form onSubmit={handleSubmit} className={styles.form}>
+        <div className={styles.formHead}>
+          <h3 className={styles.subsectionTitle}>6. Sampling and Evidence</h3>
+          <PrimaryButton children={"Save"} type="submit" />
+        </div>
+
+        <div className={styles.container}>
           <h3 className={styles.subsectionTitle}>6.1 Evidence Retention</h3>
           <div className={styles.fieldGroup}>
             <div className={styles.inputGroup}>
@@ -239,18 +237,10 @@ const SamplingEvidence: React.FC = () => {
                   <th className={styles.headerCell}>
                     Identify All Items in the Sample Set2
                   </th>
-                  <th className={styles.headerCell}>
-                    Selection Method3
-                  </th>
-                  <th className={styles.headerCell}>
-                    Total Sampled
-                  </th>
-                  <th className={styles.headerCell}>
-                    Total Population
-                  </th>
-                  <th className={styles.headerCell}>
-                    Actions
-                  </th>
+                  <th className={styles.headerCell}>Selection Method3</th>
+                  <th className={styles.headerCell}>Total Sampled</th>
+                  <th className={styles.headerCell}>Total Population</th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -260,7 +250,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.TestedSampleSetRefNumber}
-                        onChange={(e) => handleTableInputChange('sampleSets', index, 'TestedSampleSetRefNumber', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "sampleSets",
+                            index,
+                            "TestedSampleSetRefNumber",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -268,7 +265,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.SampleTypeDescription}
-                        onChange={(e) => handleTableInputChange('sampleSets', index, 'SampleTypeDescription', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "sampleSets",
+                            index,
+                            "SampleTypeDescription",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -276,7 +280,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.SampleSetItemsList}
-                        onChange={(e) => handleTableInputChange('sampleSets', index, 'SampleSetItemsList', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "sampleSets",
+                            index,
+                            "SampleSetItemsList",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -284,7 +295,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.SelectionMethod}
-                        onChange={(e) => handleTableInputChange('sampleSets', index, 'SelectionMethod', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "sampleSets",
+                            index,
+                            "SelectionMethod",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -292,7 +310,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.TotalSampledCount}
-                        onChange={(e) => handleTableInputChange('sampleSets', index, 'TotalSampledCount', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "sampleSets",
+                            index,
+                            "TotalSampledCount",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -300,7 +325,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.TotalPopulationCount}
-                        onChange={(e) => handleTableInputChange('sampleSets', index, 'TotalPopulationCount', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "sampleSets",
+                            index,
+                            "TotalPopulationCount",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -308,7 +340,7 @@ const SamplingEvidence: React.FC = () => {
                       <button
                         type="button"
                         className={styles.removeButton}
-                        onClick={() => removeTableRow('sampleSets', index)}
+                        onClick={() => removeTableRow("sampleSets", index)}
                         disabled={formData.sampleSets.length === 1}
                       >
                         Remove
@@ -320,42 +352,47 @@ const SamplingEvidence: React.FC = () => {
             </table>
             <button
               type="button"
-              onClick={() => addTableRow('sampleSets')}
+              onClick={() => addTableRow("sampleSets")}
               className={styles.addButton}
             >
               Add Sample Set Row
             </button>
           </div>
           <p className={styles.info}>
-            1	For example, firewalls, datacenters, change records, User IDs, and so on.<br/>
-            2	For example, unique system identifiers, location addresses/identifiers, change record numbers/identifiers, personnel identifier, and so on. <br/>
-            3	Describe the method for selecting individual items in the sample sets.<br/>
+            1 For example, firewalls, datacenters, change records, User IDs, and
+            so on.
+            <br />
+            2 For example, unique system identifiers, location
+            addresses/identifiers, change record numbers/identifiers, personnel
+            identifier, and so on. <br />
+            3 Describe the method for selecting individual items in the sample
+            sets.
+            <br />
           </p>
-          <h3 className={styles.subsectionTitle}>
-            6.4	Documentation Evidence
-          </h3>
-          <p className={styles.info}>Identify all evidence for any testing procedure requiring a review of documents such as policies, procedures, standards, records, inventories, vendor documentation, and diagrams. Include the following: (Add rows as needed)</p>
+          <h3 className={styles.subsectionTitle}>6.4 Documentation Evidence</h3>
+          <p className={styles.info}>
+            Identify all evidence for any testing procedure requiring a review
+            of documents such as policies, procedures, standards, records,
+            inventories, vendor documentation, and diagrams. Include the
+            following: (Add rows as needed)
+          </p>
           <div className={styles.tableContainer}>
             <table className={styles.table}>
               <thead>
                 <tr className={styles.headerRow}>
+                  <th className={styles.headerCell}>Reference Number</th>
                   <th className={styles.headerCell}>
-                    Reference Number
-                  </th>
-                  <th className={styles.headerCell}>
-                    Document Name<br/>
+                    Document Name
+                    <br />
                     (including version, if applicable)
                   </th>
+                  <th className={styles.headerCell}>Document Purpose</th>
                   <th className={styles.headerCell}>
-                    Document Purpose
-                  </th>
-                  <th className={styles.headerCell}>
-                    Document Revision Date<br/>
+                    Document Revision Date
+                    <br />
                     (if applicable)
                   </th>
-                  <th className={styles.headerCell}>
-                    Actions
-                  </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -364,7 +401,9 @@ const SamplingEvidence: React.FC = () => {
                     <p className={styles.info}>EXAMPLE: Doc-1</p>
                   </td>
                   <td>
-                    <p className={styles.info}>Company XPY Information Security Policy</p>
+                    <p className={styles.info}>
+                      Company XPY Information Security Policy
+                    </p>
                   </td>
                   <td>
                     <p className={styles.info}>Information Security Policy</p>
@@ -382,7 +421,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.DocumentReviewEvidenceReferenceNumber}
-                        onChange={(e) => handleTableInputChange('documentEvidence', index, 'DocumentReviewEvidenceReferenceNumber', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "documentEvidence",
+                            index,
+                            "DocumentReviewEvidenceReferenceNumber",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -390,7 +436,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.DocumentNameAndVersion}
-                        onChange={(e) => handleTableInputChange('documentEvidence', index, 'DocumentNameAndVersion', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "documentEvidence",
+                            index,
+                            "DocumentNameAndVersion",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -398,7 +451,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.DocumentPurposeDescription}
-                        onChange={(e) => handleTableInputChange('documentEvidence', index, 'DocumentPurposeDescription', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "documentEvidence",
+                            index,
+                            "DocumentPurposeDescription",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -406,7 +466,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.DocumentRevisionDate}
-                        onChange={(e) => handleTableInputChange('documentEvidence', index, 'DocumentRevisionDate', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "documentEvidence",
+                            index,
+                            "DocumentRevisionDate",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -414,7 +481,9 @@ const SamplingEvidence: React.FC = () => {
                       <button
                         type="button"
                         className={styles.removeButton}
-                        onClick={() => removeTableRow('documentEvidence', index)}
+                        onClick={() =>
+                          removeTableRow("documentEvidence", index)
+                        }
                         disabled={formData.documentEvidence.length === 1}
                       >
                         Remove
@@ -426,35 +495,31 @@ const SamplingEvidence: React.FC = () => {
             </table>
             <button
               type="button"
-              onClick={() => addTableRow('documentEvidence')}
+              onClick={() => addTableRow("documentEvidence")}
               className={styles.addButton}
             >
               Add Document Evidence Row
             </button>
           </div>
-          <h3 className={styles.subsectionTitle}>
-            6.5	Interview Evidence
-          </h3>
-          <p className={styles.info}>Identify all evidence for testing procedures requiring an interview, such as interview notes. Include the following: (Add rows as needed)</p>
+          <h3 className={styles.subsectionTitle}>6.5 Interview Evidence</h3>
+          <p className={styles.info}>
+            Identify all evidence for testing procedures requiring an interview,
+            such as interview notes. Include the following: (Add rows as needed)
+          </p>
           <div className={styles.tableContainer}>
             <table className={styles.table}>
               <thead>
                 <tr className={styles.headerRow}>
+                  <th className={styles.headerCell}>Reference Number</th>
                   <th className={styles.headerCell}>
-                    Reference Number
+                    Title of Workpaper with
+                    <br /> Interview Notes
                   </th>
-                  <th className={styles.headerCell}>
-                    Title of Workpaper with<br/> Interview Notes
-                  </th>
-                  <th className={styles.headerCell}>
-                    Topics Covered
-                  </th>
+                  <th className={styles.headerCell}>Topics Covered</th>
                   <th className={styles.headerCell}>
                     Role(s) of Interviewee(s)
                   </th>
-                  <th className={styles.headerCell}>
-                    Actions
-                  </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -463,10 +528,17 @@ const SamplingEvidence: React.FC = () => {
                     <p className={styles.info}>EXAMPLE: Int-01</p>
                   </td>
                   <td>
-                    <p className={styles.info}>Assessor notes from interview with Information Security Manager</p>
+                    <p className={styles.info}>
+                      Assessor notes from interview with Information Security
+                      Manager
+                    </p>
                   </td>
                   <td>
-                    <p className={styles.info}>Information security processes including security vulnerability risk ranking, anti-malware configurations, and cryptographic key management.</p>
+                    <p className={styles.info}>
+                      Information security processes including security
+                      vulnerability risk ranking, anti-malware configurations,
+                      and cryptographic key management.
+                    </p>
                   </td>
                   <td>
                     <p className={styles.info}>Information Security Manager</p>
@@ -481,7 +553,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.InterviewEvidenceReferenceNumber}
-                        onChange={(e) => handleTableInputChange('interviewEvidence', index, 'InterviewEvidenceReferenceNumber', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "interviewEvidence",
+                            index,
+                            "InterviewEvidenceReferenceNumber",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -489,7 +568,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.InterviewEvidenceWorkpaperTitle}
-                        onChange={(e) => handleTableInputChange('interviewEvidence', index, 'InterviewEvidenceWorkpaperTitle', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "interviewEvidence",
+                            index,
+                            "InterviewEvidenceWorkpaperTitle",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -497,7 +583,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.InterviewTopicsDescription}
-                        onChange={(e) => handleTableInputChange('interviewEvidence', index, 'InterviewTopicsDescription', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "interviewEvidence",
+                            index,
+                            "InterviewTopicsDescription",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -505,7 +598,14 @@ const SamplingEvidence: React.FC = () => {
                       <input
                         type="text"
                         value={row.IntervieweeRoles}
-                        onChange={(e) => handleTableInputChange('interviewEvidence', index, 'IntervieweeRoles', e.target.value)}
+                        onChange={(e) =>
+                          handleTableInputChange(
+                            "interviewEvidence",
+                            index,
+                            "IntervieweeRoles",
+                            e.target.value
+                          )
+                        }
                         className={styles.input}
                       />
                     </td>
@@ -513,7 +613,9 @@ const SamplingEvidence: React.FC = () => {
                       <button
                         type="button"
                         className={styles.removeButton}
-                        onClick={() => removeTableRow('interviewEvidence', index)}
+                        onClick={() =>
+                          removeTableRow("interviewEvidence", index)
+                        }
                         disabled={formData.interviewEvidence.length === 1}
                       >
                         Remove
@@ -525,23 +627,26 @@ const SamplingEvidence: React.FC = () => {
             </table>
             <button
               type="button"
-              onClick={() => addTableRow('interviewEvidence')}
+              onClick={() => addTableRow("interviewEvidence")}
               className={styles.addButton}
             >
               Add Interview Evidence Row
             </button>
           </div>
           <h3 className={styles.subsectionTitle}>
-            6.6	Other Assessment Evidence
+            6.6 Other Assessment Evidence
           </h3>
-          <p className={styles.info}>Identify evidence for any testing procedure that requires observation of processes or examination of system evidence, such as review of configurations, settings, audit logs, access control lists, etc. Include the following: (Add rows as needed.)</p>
+          <p className={styles.info}>
+            Identify evidence for any testing procedure that requires
+            observation of processes or examination of system evidence, such as
+            review of configurations, settings, audit logs, access control
+            lists, etc. Include the following: (Add rows as needed.)
+          </p>
           <div className={styles.tableContainer}>
             <table className={styles.table}>
               <thead>
                 <tr className={styles.headerRow}>
-                  <th className={styles.headerCell}>
-                    Reference Number
-                  </th>
+                  <th className={styles.headerCell}>Reference Number</th>
                   <th className={styles.headerCell}>
                     Title of Workpaper or Evidence
                   </th>
@@ -549,12 +654,9 @@ const SamplingEvidence: React.FC = () => {
                     Topics Covered or Evidence Collected
                   </th>
                   <th className={styles.headerCell}>
-                    Sample Set Reference Number from Table 6.3 
-                    (if applicable)
+                    Sample Set Reference Number from Table 6.3 (if applicable)
                   </th>
-                  <th className={styles.headerCell}>
-                    Actions
-                  </th>
+                  <th className={styles.headerCell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -566,72 +668,106 @@ const SamplingEvidence: React.FC = () => {
                     <p className={styles.info}>Windows Config-1</p>
                   </td>
                   <td>
-                    <p className={styles.info}>Configuration settings for: Passwords, Logging, Services and Protocols. </p>
+                    <p className={styles.info}>
+                      Configuration settings for: Passwords, Logging, Services
+                      and Protocols.{" "}
+                    </p>
                   </td>
                   <td>
                     <p className={styles.info}>Sample Set 1 </p>
                   </td>
-                  </tr>
-                {formData.assessmentEvidence.map((row: AssessmentEvidenceRow, index: number) => (
-                  <tr key={index} className={styles.evenRow}>
-                    <td>
-                      <input
-                        type="text"
-                        value={row.AEvidenceRefNo}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleTableInputChange('assessmentEvidence', index, 'AEvidenceRefNo', e.target.value)}
-                        className={styles.input}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        value={row.ATitle_Evidence}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleTableInputChange('assessmentEvidence', index, 'ATitle_Evidence', e.target.value)}
-                        className={styles.input}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        value={row.ATopicsCovered}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleTableInputChange('assessmentEvidence', index, 'ATopicsCovered', e.target.value)}
-                        className={styles.input}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        value={row.ASampleSetRefNo}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleTableInputChange('assessmentEvidence', index, 'ASampleSetRefNo', e.target.value)}
-                        className={styles.input}
-                      />
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className={styles.removeButton}
-                        onClick={() => removeTableRow('assessmentEvidence', index)}
-                        disabled={formData.assessmentEvidence.length === 1}
-                      >
-                        Remove
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                </tr>
+                {formData.assessmentEvidence.map(
+                  (row: AssessmentEvidenceRow, index: number) => (
+                    <tr key={index} className={styles.evenRow}>
+                      <td>
+                        <input
+                          type="text"
+                          value={row.AEvidenceRefNo}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                            handleTableInputChange(
+                              "assessmentEvidence",
+                              index,
+                              "AEvidenceRefNo",
+                              e.target.value
+                            )
+                          }
+                          className={styles.input}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          value={row.ATitle_Evidence}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                            handleTableInputChange(
+                              "assessmentEvidence",
+                              index,
+                              "ATitle_Evidence",
+                              e.target.value
+                            )
+                          }
+                          className={styles.input}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          value={row.ATopicsCovered}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                            handleTableInputChange(
+                              "assessmentEvidence",
+                              index,
+                              "ATopicsCovered",
+                              e.target.value
+                            )
+                          }
+                          className={styles.input}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          value={row.ASampleSetRefNo}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                            handleTableInputChange(
+                              "assessmentEvidence",
+                              index,
+                              "ASampleSetRefNo",
+                              e.target.value
+                            )
+                          }
+                          className={styles.input}
+                        />
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className={styles.removeButton}
+                          onClick={() =>
+                            removeTableRow("assessmentEvidence", index)
+                          }
+                          disabled={formData.assessmentEvidence.length === 1}
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                )}
               </tbody>
             </table>
             <button
               type="button"
               className={styles.addButton}
-              onClick={() => addTableRow('assessmentEvidence')}
+              onClick={() => addTableRow("assessmentEvidence")}
             >
               Add Assessment Evidence Row
             </button>
-
-            </div>
-        </form>
-      </div>
-    </div>
+          </div>
+        </div>
+      </form>
+    </React.Fragment>
   );
 };
 
