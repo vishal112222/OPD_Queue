@@ -11,6 +11,7 @@ import useAxios from "../../../api/useAxios";
 import usePVHeader from "../hooks/useAuditProjectHeader";
 import { updateSelectedProjectAssessors } from "../../../redux/projectViewSlice";
 import { useDispatch } from "react-redux";
+import { validateEmail } from "../../userManagement/utils/validateEmail";
 
 interface AddNewAEInternalAssesssorsProps {
   open: boolean;
@@ -27,8 +28,6 @@ const AddNewAEInternalAssesssors = ({
   const [department, setDepartment] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [phoneError, setPhoneError] = useState(false);
-  // const [device, setDevice] = useState("");
-  // const [deviceOptions, setDeviceOptions] = useState<{ label: string; value: string; }[]>([]);
   const project = useAppSelector(
     (state: RootState) => state.projectView.selectedProject
   );
@@ -36,7 +35,20 @@ const AddNewAEInternalAssesssors = ({
   const dispatch = useDispatch();
   const { showSnackbarMessage } = usePVHeader();
 
-  const handleAddStakeholder = async () => {
+  const  handleAddStakeholder = async () => {
+      if (!fullName.trim() || !email.trim() || !role.trim() || !department.trim() || !mobileNumber.trim()) {
+    showSnackbarMessage("All fields are required.", "error");
+    return;
+  }
+  if (!validateEmail(email)) {
+    showSnackbarMessage("Please enter a valid email address.", "error");
+    return;
+  }
+  if (mobileNumber.length !== 10) {
+    setPhoneError(true);
+    showSnackbarMessage("Please enter a valid 10-digit phone number.", "error");
+    return;
+  }
     // Create an object for the new assessor
     const newAssessor = {
       name: fullName,
@@ -64,12 +76,7 @@ const AddNewAEInternalAssesssors = ({
     }
   };
   useEffect(() => {
-    // const formattedOptions = project?.device?.map(device => ({
-    //   label: device.deviceRefName || "",
-    //   value: device.deviceRefName || ""
-    // })) || [];
-    // setDeviceOptions(formattedOptions);
-    // console.log("These are the project devices", deviceOptions);
+    
     if (open) {
       setFullName("");
       setEmail("");
@@ -119,6 +126,7 @@ const AddNewAEInternalAssesssors = ({
               <TextInput
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                error={!!email && !validateEmail(email)}
               />
             </div>
           </div>
@@ -152,9 +160,12 @@ const AddNewAEInternalAssesssors = ({
             <TextInput
               value={mobileNumber}
               onChange={(e) => {
-                setMobileNumber(e.target.value);
-                setPhoneError(false);
-              }}
+                 const val = e.target.value.replace(/\D/g, "");
+                  if (val.length <= 10) {
+                    setMobileNumber(val);
+                  }
+                  setPhoneError(false);
+                }}
             />
             {phoneError && (
               <Typography variant="body2" className={styles.phoneErrorText}>

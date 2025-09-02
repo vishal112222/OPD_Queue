@@ -46,12 +46,38 @@ export const submitResolutionComment = async ( axiosInstance: AxiosInstance, pro
     }
 };
 
-export const  GenerateAIResponse = async ( axiosInstance: AxiosInstance, projectId: string, controlNo: string, deviceRef: string) => {
-    try {
-        const response = await axiosInstance.get(`/api/RocAssetControl/GenerateAIResponse/${projectId}/${controlNo}/${deviceRef}`, { withCredentials: true }); 
-        return response.data;
-    } catch (error) {
-        console.error('Error deleting users:', error);
-        throw error;
+export const GenerateAIResponse = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  controlNo: string,
+  deviceRef: string,
+  deviceType: string,
+  requirementDesc: string,
+  subRequirementDesc: string,
+  controlDesc: string
+) => {
+  try {
+    if (!deviceRef || deviceRef.trim() === "") {
+
+      return "Please select a device before generating AI response." ;
     }
+    // Send all required data in the POST body
+    const response = await axiosInstance.post(
+      `/api/RocAssetControl/GenerateAIResponse`,
+      {
+        projectId,
+        controlNo,
+        deviceRef,
+        deviceType,
+        requirementDesc,
+        subRequirementDesc,
+        controlDesc,
+      },
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error generating AI response:', error);
+    throw error;
+  }
 };

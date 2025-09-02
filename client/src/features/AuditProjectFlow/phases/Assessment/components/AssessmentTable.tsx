@@ -19,23 +19,20 @@ import IconLabel from "../../../../../common/component/IconLable";
 import useAssessmentTable from "../useAssessmentTable";
 import { RadioButtons} from "./renderRadioButton";
 import useExpandPanel from "../useExpandPanel";
-import { RootState } from "../../../../../redux/store";
-import { GenerateAIResponse } from "../../../../../api/AssetControl";
-import useAxios from "../../../../../api/useAxios";
+import AISummaryDialog from "../../Assessment/components/AISummaryDialog";
+import useAssessmentAI from "./useAssessmentAI";
 
 const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
-
   const {
     handleRowClick,
     selectedRow
   } = useAssessmentTable();
-  const axiosInstance = useAxios();
   const dispatch = useDispatch();
   const selectedControl = useSelector(selectSelectedControl);
-const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
   const { handleButtonSelect } = useExpandPanel();
   const deviceRefKey = useSelector(selectedDeviceKey);
   const tableLoading = useSelector(selectTableLoading);
+  const{ handleGenerateAI }=useAssessmentAI();
   useEffect(() => {
     if (data.length > 0) {
       dispatch(
@@ -49,7 +46,7 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
 
    useEffect(() => {
       dispatch(setSelectedDeviceKey(""));
-   },[selectedControl]);
+   },[selectedControl,dispatch]);
 
   if (!Array.isArray(data) || data.length === 0) {
     if (tableLoading) {
@@ -168,7 +165,7 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
     {
       key: "clientResponse",
       header: "Client Response",
-      render: (_: unknown, row: { deviceName: string[]; }) => (
+      render: (_: unknown, row: { deviceName: string[]; deviceType:string}) => (
         <Box display="flex" flexDirection="column" width="100%">
           { row.deviceName?.map((name: string, index: number) => (
             <Box key={name}>
@@ -182,14 +179,7 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
                   {
                     icon: <AutoAwesomeIcon fontSize="small" />,
                     label: 'Generate AI response',
-                    onClick: () => {console.log('Generate clicked',row,)
-                       GenerateAIResponse(
-                         axiosInstance,
-                         selectedProject?._id || "",
-                         selectedControl?.title || "",
-                         deviceRefKey.split("_")[1]
-                       )
-                    },
+                    onClick: () => handleGenerateAI(row.deviceType, deviceRefKey.split("_")[1]),
                   },
                 ]}
               />
@@ -258,6 +248,7 @@ const selectedProject = useSelector((state: RootState) => state.projectView.sele
         idField="id"
         getRowStyle={getRowStyle}
       />
+      <AISummaryDialog />
     </div>
   );
 };

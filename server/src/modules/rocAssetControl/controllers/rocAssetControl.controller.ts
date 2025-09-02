@@ -284,18 +284,27 @@ async submitresolutionComment(
 
 
 @UseGuards(JwtAuthGuard, PermissionsGuard)
-@Get('GenerateAIResponse/:projectId/:controlNo/:deviceRef')
+@Post('GenerateAIResponse')
 async GenerateAIResponse(
-  @Param("projectId") projectId: string,
-  @Param("controlNo") controlNo: string,
-  @Param("deviceRef") deviceRef: string,
-
-
+  @Body() body: {
+    projectId: string,
+    controlNo: string,
+    deviceRef: string,
+    deviceType: string,
+    requirementDesc: string,
+    subRequirementDesc: string,
+    controlDesc: string
+  }
 ) {
+  const { projectId, controlNo, deviceRef, deviceType, requirementDesc, subRequirementDesc, controlDesc } = body;
   return await this.rocAssetControlService.GenerateAIResponse(
     projectId,
     controlNo,
-    deviceRef    
+    deviceRef,
+    deviceType,
+    requirementDesc,
+    subRequirementDesc,
+    controlDesc
   );
 }
 
