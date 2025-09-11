@@ -33,12 +33,16 @@ export const useDefineQstnrModal = () => {
   
       const questionnaireId = response.id;
       console.log("Questionnaire created with ID:", questionnaireId);
+      const t1 = performance.now();
+      console.log("Navigating at", t1);
       navigate(`/landing/add-question?questionnaireId=${questionnaireId}`);
+      const t2 = performance.now();
+      console.log("After navigate() call", t2);
       setTimeout(() => {
         dispatch(setName(""));
         dispatch(setDescription(""));
         dispatch(resetFilters());
-      }, 2000);
+      }, 100);
 
       setSnackbarMessage("Questionnaire created successfully!");
       setSnackbarOpen(true);

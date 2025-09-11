@@ -73,8 +73,9 @@ export const useDecDocuments = () => {
 
   // Handle sidebar click
   const handleTabClick = (doc: cdeDocument) => {
-    setActiveTab(doc.status);
+    setActiveTab(doc.fileName); 
     fetchAndSetSignedUrl(doc.fileName);
+    console.log("Clicked document:", activeTab, doc.fileName);
   };
 
   // Upload a file and update state
@@ -114,6 +115,7 @@ export const useDecDocuments = () => {
         status: "uploaded",
         uploadedAt: new Date(),
         uploadedBy: loginUser.id,
+        // url: undefined,
       };
 
       const newCdeDocs = [...uploadedDocs, dceData];

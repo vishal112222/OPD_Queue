@@ -15,6 +15,7 @@ import { TenantSchema } from "src/modules/authentication/model/tenant.models";
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => ({
         uri: configService.get<string>("MONGO_URL"),
+        
         // Connection options are now directly in the root object
         minPoolSize: 5,
         maxPoolSize: 20,
@@ -31,6 +32,7 @@ import { TenantSchema } from "src/modules/authentication/model/tenant.models";
         },
       }),
     }),
+    
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Role.name, schema: RoleSchema },
@@ -38,5 +40,6 @@ import { TenantSchema } from "src/modules/authentication/model/tenant.models";
     ]),
   ],
   exports: [MongooseModule],
+  
 })
 export class DatabaseModule {}

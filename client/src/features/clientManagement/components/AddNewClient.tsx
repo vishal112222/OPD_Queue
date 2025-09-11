@@ -13,7 +13,7 @@ import TextInput from "../../../common/ui/TextInput";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import styles from "./AddNewClient.module.css"; // Import the CSS module
 import useClientManagement from "../useClientManagement";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
 import { resetFilters } from "../../../redux/clientManagementSlice";
@@ -66,7 +66,9 @@ const AddNewClient = () => {
   } = useClientManagement();
 
   const axiosInstance = useAxios();
-
+  const [pocNumberError, setPocNumberError] = useState("");
+  const [leadershipNumberError, setLeadershipNumberError] = useState("");
+  const [websiteError, setWebsiteError] = useState("");
   useEffect(() => {
     async function fetchData() {
       try {
@@ -206,17 +208,32 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
-              Website link
-            </Typography>
-            <TextInput
-              value={websiteLink}
-              onChange={(e) => {
-                setWebsiteLink(e.target.value);
-                handleFieldChange("websiteLink", e.target.value);
-              }}
-            />
-          </Box>
+  <Typography variant="body1" className={styles.formFieldLabel}>
+    Website link
+  </Typography>
+  <TextInput
+    value={websiteLink}
+    onChange={(e) => {
+      const value = e.target.value;
+      setWebsiteLink(value);
+      handleFieldChange("websiteLink", value);
+      
+      const urlRegex = /^(https?:\/\/)?([\w\-]+\.)+[a-z]{2,6}(\/\S*)?$/i;
+      if (value && !urlRegex.test(value)) {
+        setWebsiteError("Enter a valid website URL");
+      } else {
+        setWebsiteError("");
+      }
+    }}
+    error={!!websiteError}
+  />
+  {websiteError && (
+    <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+      {websiteError}
+    </Typography>
+  )}
+</Box>
+
 
           <Box className={styles.formField}>
             <Typography variant="body1" className={styles.formFieldLabel}>
@@ -262,21 +279,32 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
-              POC Contact number
-            </Typography>
-            <TextInput
-              value={pocContactNumber}
-              onChange={(e) => {
-                const value = e.target.value.replace(/\D/g, ""); 
-                if (value.length <= 10) {
-                  setPocContactNumber(value);
-                  handleFieldChange("pocContactNumber", value);
-                }
-              }}
-              maxLength={10}
-            />
-          </Box>
+  <Typography variant="body1" className={styles.formFieldLabel}>
+    POC Contact number
+  </Typography>
+  <TextInput
+    value={pocContactNumber}
+    onChange={(e) => {
+      const value = e.target.value.replace(/\D/g, "");
+      if (value.length <= 10) {
+        setPocContactNumber(value);
+        handleFieldChange("pocContactNumber", value);
+        setPocNumberError(""); // clear error if valid
+      }
+      if (value.length < 10) {
+        setPocNumberError("Enter 10 digit number");
+      }
+    }}
+    maxLength={10}
+    error={!!pocNumberError}
+  />
+  {pocNumberError && (
+    <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+      {pocNumberError}
+    </Typography>
+  )}
+</Box>
+
 
           <Box className={styles.formField}>
             <Typography variant="body1" className={styles.formFieldLabel}>
@@ -314,21 +342,28 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
-              AELeadership Contact number
-            </Typography>
-            <TextInput
-              value={leadershipContactNo}
-              onChange={(e) => {
-                const value = e.target.value.replace(/\D/g, ""); 
-                if (value.length <= 10) {
-                  setLeadershipContactNo(value);
-                  handleFieldChange("leadershipContactNo", value);
-                }
-              }}
-              maxLength={10}
-            />
-          </Box>
+  <Typography variant="body1" className={styles.formFieldLabel}>
+    AELeadership Contact number
+  </Typography>
+  <TextInput
+    value={leadershipContactNo}
+    onChange={(e) => {
+      const value = e.target.value.replace(/\D/g, "");
+      if (value.length <= 10) {
+        setLeadershipContactNo(value);
+        handleFieldChange("leadershipContactNo", value);
+        setLeadershipNumberError(""); // clear error
+      }
+      if (value.length < 10) {
+        setLeadershipNumberError("Enter 10 digit number");
+      }
+    }}
+    maxLength={10}
+    error={!!leadershipNumberError}
+    // helperText={leadershipNumberError}
+  />
+</Box>
+
         </Box>
 
         <Box className={styles.addButtonWrapper}>

@@ -48,34 +48,45 @@ const QstnrListView = () => {
     setModalOpen(true);
   };
 
-  const confirmAction = () => {
-    try {
-      if (selectedQstnrId) {
-        if (actionType === "delete") {
-          handleDelete(selectedQstnrId);
-          setSnackbarMessage("Questionnaire deleted successfully");
-        } else {
-          handleDuplicate(selectedQstnrId);
-          setSnackbarMessage("Questionnaire duplicated successfully");
-        }
+const confirmAction = async () => {
+  try {
+    if (selectedQstnrId) {
+      if (actionType === "delete") {
+        await handleDelete(selectedQstnrId);
+        setSnackbarMessage("Questionnaire deleted successfully");
+      } else {
+        await handleDuplicate(selectedQstnrId);
+        setSnackbarMessage("Questionnaire duplicated successfully");
       }
-      setModalOpen(false);
-      setSnackbarOpen(true);
-      dispatch(clearQstnr());
-      dispatch(
-        getQstnrThunk({
-          filters: filtersState,
-          axiosInstance,
-          currentPage,
-          limit: 5,
-        })
-      );
-    } catch (error) {
-      setSnackbarMessage(`Failed to ${actionType} questionnaire`);
-      setSnackbarOpen(true);
-      console.error(`Error performing ${actionType} action:`, error);
     }
-  };
+
+    setModalOpen(false);
+    setSnackbarOpen(true);
+    dispatch(clearQstnr());
+
+    // Calculate new total count and pages
+    const newTotalCount = totalCount - (actionType === "delete" ? 1 : 0);
+    const newTotalPages = Math.ceil(newTotalCount / 5);
+
+    const nextPage =
+      currentPage > newTotalPages ? newTotalPages : currentPage || 1;
+
+    // Fetch data with corrected page
+    dispatch(
+      getQstnrThunk({
+        filters: filtersState,
+        axiosInstance,
+        currentPage: nextPage,
+        limit: 5,
+      })
+    );
+  } catch (error) {
+    setSnackbarMessage(`Failed to ${actionType} questionnaire`);
+    setSnackbarOpen(true);
+    console.error(`Error performing ${actionType} action:`, error);
+  }
+};
+
 
   const columns = [
     {

@@ -136,6 +136,20 @@ const useClientManagement = () => {
   };
 
   const handleCreateClient = async () => {
+    if (pocContactNumber.length < 10) {
+    showSnackbarMessage("Enter 10 digit number for POC contact", "error");
+    return;
+  }
+
+  if (leadershipContactNo.length < 10) {
+    showSnackbarMessage("Enter 10 digit number for Leadership contact", "error");
+    return;
+  }
+  const urlRegex = /^(https?:\/\/)?([\w\-]+\.)+[a-z]{2,6}(\/\S*)?$/i;
+  if (websiteLink && !urlRegex.test(websiteLink)) {
+    showSnackbarMessage("Enter a valid website URL", "error");
+    return;
+  }
     const clientData = {
       clientName,
       businessName,
@@ -262,7 +276,7 @@ const useClientManagement = () => {
     setPocEmailId,
     setBusinessName,
     handleCreateClient,
-    isEditMode,
+    isEditMode, 
     snackbar,
     handleSnackbarClose,
     showSnackbar: showSnackbarMessage,

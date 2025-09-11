@@ -1,4 +1,4 @@
-import  { useState } from 'react'
+import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { closeEditClientModal } from '../../../redux/EditClientSlice';
@@ -27,6 +27,12 @@ const EditClient = () => {
         clientPhone: "",
         clientAddress: "",
         clientDescription: "",
+        pocName: "",
+        pocContactNumber: "",
+        pocEmailId: "",
+        leadershipName: "",
+        leadershipContactNo: "",
+        leadershipEmailId: ""
     });
 
     const handleUpdateClient = () => {
@@ -97,6 +103,51 @@ const EditClient = () => {
                         setFormData({ ...formData, clientDescription: e.target.value })
                     }
                 />
+                <TextField
+                    fullWidth
+                    placeholder="POC Name"
+                    margin="dense"
+                    value={formData.pocName}
+                    onChange={(e) => setFormData({ ...formData, pocName: e.target.value })}
+                />
+                  <TextField
+                    fullWidth
+                    placeholder="POC Contact Number"
+                    margin="dense"
+                    value={formData.pocContactNumber}
+                    onChange={(e) => setFormData({ ...formData, pocContactNumber: e.target.value })}
+                />
+                  <TextField
+                    fullWidth
+                    placeholder="POC Email"
+                    margin="dense"
+                    value={formData.pocEmailId}
+                    onChange={(e) => setFormData({ ...formData, pocEmailId: e.target.value })}
+                />
+
+                <TextField
+                    fullWidth
+                    placeholder="Leadership Name"
+                    margin="dense"
+                    value={formData.leadershipName}
+                    onChange={(e) => setFormData({ ...formData, leadershipName: e.target.value })}
+                />
+                <TextField
+                    fullWidth
+                    placeholder="Leadership Contact Number"
+                    margin="dense"
+                    value={formData.leadershipContactNo}
+                    onChange={(e) => setFormData({ ...formData, leadershipContactNo: e.target.value })}
+                />
+                <TextField
+                    fullWidth
+                    placeholder="Leadership Email"
+                    margin="dense"
+                    value={formData.leadershipEmailId}
+                    onChange={(e) => setFormData({ ...formData, leadershipEmailId: e.target.value })}
+                />
+
+
                 <PrimaryButton onClick={handleUpdateClient}>Update</PrimaryButton>
             </DialogContent>
         </Dialog>

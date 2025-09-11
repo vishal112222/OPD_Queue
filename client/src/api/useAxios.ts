@@ -6,8 +6,8 @@ import { useDispatch } from "react-redux";
 import { setMessage } from "../redux/loginSlice";
 import { setForbidden } from "../redux/forbiddenSlice";
 
-const API_BASE_URL = '/api';
-// const API_BASE_URL = "http://localhost:8000";
+// const API_BASE_URL = '/api';
+const API_BASE_URL = "http://localhost:8000";
 // const API_BASE_URL = 'https://8614-13-126-133-4.ngrok-free.app/';
 
 interface ErrorResponse {
