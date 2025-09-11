@@ -115,7 +115,7 @@ export const useDecDocuments = () => {
         status: "uploaded",
         uploadedAt: new Date(),
         uploadedBy: loginUser.id,
-        url: "",
+        // url: undefined,
       };
 
       const newCdeDocs = [...uploadedDocs, dceData];
