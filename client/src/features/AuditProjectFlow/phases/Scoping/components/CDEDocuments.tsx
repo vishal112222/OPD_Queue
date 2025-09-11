@@ -91,6 +91,7 @@ const CDEDocuments = () => {
             </button>
           )}
         </div>
+
         {selectedPhase === "scoping" && uploadedDocs.length > 0 && (
           <div style={{}}>
             <PrimaryButton
@@ -105,7 +106,7 @@ const CDEDocuments = () => {
         <div>
           {selectedImageUrl ? (
             isPDF(
-              uploadedDocs.find((doc) => doc.status === activeTab)?.fileName ||
+              uploadedDocs.find((doc) => doc.fileName === activeTab)?.fileName ||
                 ""
             ) ? (
               <iframe
@@ -133,7 +134,10 @@ const CDEDocuments = () => {
               </div>
             )
           ) : (
-            <p>No document selected</p>
+            <div className={styles.emptyState}>
+              <p>No document selected</p>
+              <p className={styles.hint}>Click on a document from the sidebar to preview it</p>
+            </div>
           )}
         </div>
       </div>
