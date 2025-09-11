@@ -4,6 +4,7 @@ import axios, { AxiosInstance, AxiosResponse, AxiosError } from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setMessage } from '../redux/loginSlice';
+import { setForbidden } from '../redux/forbiddenSlice';
 
 
 const API_BASE_URL = '/api'; 
