@@ -307,6 +307,7 @@ export const useDeviceIdentification = () => {
     setPrimaryAEStakeholder,
     department,
     setDepartment,
+    fetchDevices,
     // ipAddress,
     // setIpAddress,
     devices,
