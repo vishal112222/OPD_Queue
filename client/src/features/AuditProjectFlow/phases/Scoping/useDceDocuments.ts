@@ -1,111 +1,61 @@
+// useDecDocuments.tsx
+"use client"
+
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useSelector } from "react-redux";
-import { RootState, useAppDispatch } from "../../../../redux/store";
-import { useEffect, useRef, useState } from "react";
+import { type RootState, useAppDispatch } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 import {
-  cdeDocument,
-  deleteFile,
+  type cdeDocument,
   FileType,
   getSignedUrlAPI,
   getSignedUrlAPIForRead,
+  fetchCdeDocs,
   updateDceDocument,
+  generateDocument,
+  deleteFile
 } from "../../../../api/project";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
 import { showSnackbar } from "../../../../redux/phaseSlice";
-import { Project } from "../../../../redux/projectManagementSlice";
+import { type Project, setScope_document } from "../../../../redux/projectManagementSlice";
 
 export const useDecDocuments = () => {
-  const selectedProject = useSelector(
-    (state: RootState) => state.projectView.selectedProject
-  );
+  const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
   const loginUser = useSelector((state: RootState) => state.login.user)!;
   const [activeTab, setActiveTab] = useState<string>();
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
-  const [uploadedDocs, setUploadedDocs] = useState<cdeDocument[]>(
-    selectedProject?.cdeDocs || []
-  );
-
+  const [zoomLevel, setZoomLevel] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
   const axiosInstance = useAxios();
   const dispatch = useAppDispatch();
 
-  // Fetch signed URL from API and set image
-  const fetchAndSetSignedUrl = async (
-    fileName: string,
-    setImage: (url: string) => void = setSelectedImageUrl
-  ) => {
-    try {
-      const response = await getSignedUrlAPIForRead(
-        axiosInstance,
-        fileName,
-        selectedProject?._id || ""
-      );
-      const url = response.data;
-      if (url) {
-        setImage(url);
-      }
-    } catch (err) {
-      console.error("Failed to get signed URL for viewing", err);
-    }
-  };
+  const uploadedDocs = useMemo(() => selectedProject?.cdeDocs || [], [selectedProject?.cdeDocs]);
 
-  const removeFile = async (
-    s3Path: string
-  ) => {
-    try {
-      const response = await deleteFile(
-        axiosInstance,
-        selectedProject?._id || "",
-        s3Path
-      );
-      if(response){
-        dispatch(
-          showSnackbar({
-            message: "Document Deleted successfully!",
-            severity: "success",
-          })
-        );
-      }
-    } catch (err) {
-      console.error("Failed to get signed URL for viewing", err);
-    }
-  };
+  // Signed URL get+set logic
+  // (Removed duplicate definition; see useCallback version below)
 
-  // Handle sidebar click
+  // Sidebar/document click
   const handleTabClick = (doc: cdeDocument) => {
-    setActiveTab(doc.fileName); 
+    setActiveTab(doc.fileName);
     fetchAndSetSignedUrl(doc.fileName);
-    console.log("Clicked document:", activeTab, doc.fileName);
   };
 
-  // Upload a file and update state
+  // Upload logic: upload, update Redux, select uploaded file, put on top
   const handleUpload = async (file: File) => {
     try {
-      const response = await getSignedUrlAPI(
-        axiosInstance,
-        file.name,
-        file.type,
-        selectedProject?._id || ""
-      );
-
+      const response = await getSignedUrlAPI(axiosInstance, file.name, file.type, selectedProject?._id || "");
       const signedUrl = response.data?.signedUrl;
       const uploadedUrl = response.data?.fileUrl;
 
-      if (!signedUrl || !uploadedUrl) {
-        throw new Error("Missing signed URL or file URL from response.");
-      }
+      if (!signedUrl || !uploadedUrl) throw new Error("Missing signed URL or file URL from response.");
 
       const uploadResponse = await fetch(signedUrl, {
         method: "PUT",
         headers: { "Content-Type": file.type },
         body: file,
       });
-
-      if (!uploadResponse.ok) {
-        throw new Error(
-          `Failed to upload file to S3: ${uploadResponse.statusText}`
-        );
-      }
+      if (!uploadResponse.ok) throw new Error(`Failed to upload file to S3: ${uploadResponse.statusText}`);
 
       const dceData: cdeDocument = {
         fileName: file.name,
@@ -115,35 +65,49 @@ export const useDecDocuments = () => {
         status: "uploaded",
         uploadedAt: new Date(),
         uploadedBy: loginUser.id,
-        // url: undefined,
       };
 
-      const newCdeDocs = [...uploadedDocs, dceData];
-      const updatedProject: Project = {
-        ...selectedProject!,
-        cdeDocs: newCdeDocs,
-      };
-
-      setUploadedDocs(newCdeDocs);
+      // New file on top!
+      const newCdeDocs = [dceData, ...uploadedDocs];
+      const updatedProject: Project = { ...selectedProject!, cdeDocs: newCdeDocs };
       dispatch(setSelectedProject(updatedProject));
-      dispatch(
-        showSnackbar({
-          message: "Document uploaded successfully!",
-          severity: "success",
-        })
-      );
-      console.log("type of ", typeof(selectedProject!._id) )
+      dispatch(showSnackbar({ message: "Document uploaded successfully!", severity: "success" }));
+
       await updateDceDocument(axiosInstance, selectedProject!._id || "", dceData);
+
+      // Select and preview new upload
+      setActiveTab(file.name);
+      await fetchAndSetSignedUrl(file.name);
     } catch (error) {
       console.error("Upload failed:", error);
     }
   };
 
+  const removeFile = async (s3Path: string) => {
+    try {
+      const response = await deleteFile(axiosInstance, selectedProject?._id || "", s3Path);
+      if (response) {
+        dispatch(showSnackbar({ message: "Document Deleted successfully!", severity: "success" }));
+      }
+    } catch (err) {
+      console.error("Failed to delete", err);
+    }
+  };
 
-  // File input change handler
-  const onFileChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const genrateReport = async () => {
+    if (!selectedProject?._id) {
+      console.error("No project selected. Cannot generate report.");
+      return;
+    }
+    const payload = {
+      projectId: selectedProject._id,
+      fileNames: uploadedDocs.map((doc) => doc.fileName),
+    };
+    const report = await generateDocument(axiosInstance, payload);
+    dispatch(setScope_document(report.scope_document));
+  };
+
+  const onFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       await handleUpload(file);
@@ -151,14 +115,56 @@ export const useDecDocuments = () => {
     }
   };
 
-  // Show first document on initial render
-  useEffect(() => {
-    if (uploadedDocs.length > 0 && !selectedImageUrl) {
-      const firstDoc = uploadedDocs[0];
-      setActiveTab(firstDoc.status);
-      fetchAndSetSignedUrl(firstDoc.fileName);
+  // Show first doc initially
+// Ensure fetchAndSetSignedUrl is defined with useCallback (with correct deps)
+const fetchAndSetSignedUrl = useCallback(
+  async (
+    fileName: string,
+    setImage: (url: string) => void = setSelectedImageUrl
+  ) => {
+    try {
+      const response = await getSignedUrlAPIForRead(axiosInstance, fileName, selectedProject?._id || "");
+      const url = response.data;
+      if (url) setImage(url);
+    } catch (err) {
+      console.error("Failed to get signed URL for viewing", err);
     }
-  }, [uploadedDocs]);
+  },
+  [axiosInstance, selectedProject?._id]  // include all values used inside!
+);
+
+// then in useEffect:
+useEffect(() => {
+  if (uploadedDocs.length > 0 && !selectedImageUrl) {
+    const firstDoc = uploadedDocs[0];
+    setActiveTab(firstDoc.fileName);
+    fetchAndSetSignedUrl(firstDoc.fileName);
+  }
+}, [uploadedDocs, selectedImageUrl, fetchAndSetSignedUrl]);
+  // Persist and fetch docs on project change
+  useEffect(() => {
+    const loadDocs = async () => {
+      if (!selectedProject?._id) return;
+      try {
+        const docs = await fetchCdeDocs(axiosInstance, selectedProject._id);
+        // Sorted: new upload first
+        const sorted = [...docs].sort((a, b) => new Date(String(b.uploadedAt)).getTime() - new Date(String(a.uploadedAt)).getTime());
+        const updated: Project = { ...selectedProject, cdeDocs: sorted };
+        dispatch(setSelectedProject(updated));
+        if (sorted.length > 0) {
+          setActiveTab(sorted[0].fileName);
+          fetchAndSetSignedUrl(sorted[0].fileName);
+        }
+      } catch (err) {
+        console.error("Failed to fetch CDE docs:", err);
+      }
+    };
+    loadDocs();
+  }, [selectedProject?._id, axiosInstance, dispatch, fetchAndSetSignedUrl, selectedProject]);
+
+  // Zoom controls
+  const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 0.1, 3));
+  const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 0.1, 0.2));
 
   return {
     selectedProject,
@@ -170,6 +176,10 @@ export const useDecDocuments = () => {
     fetchAndSetSignedUrl,
     selectedImageUrl,
     handleTabClick,
-    removeFile
+    removeFile,
+    genrateReport,
+    zoomLevel,
+    handleZoomIn,
+    handleZoomOut,
   };
 };
