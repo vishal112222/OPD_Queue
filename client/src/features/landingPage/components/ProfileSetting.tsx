@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import styles from '../styles/LPHeader.module.css';
 import { useLPHeader } from '../hooks/useLPHeader';
@@ -9,10 +9,23 @@ import useProfileSetting from './useProfileSetting';
 const ProfileSetting: React.FC = () => {
   const { username } = useLPHeader();
   const {toggleDropdown, dropdownVisible, setDropdownVisible, handleMenuOpen, handleMenuClose, handleLogout, isLogoutModalOpen  } = useProfileSetting();
-  
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
-  return (
-    <div className={styles.profileSettingContainer}>
+useEffect(() => {
+  const handleClickOutside = (event: MouseEvent) => {
+    if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+      setDropdownVisible(false);
+    }
+  };
+
+  document.addEventListener("mousedown", handleClickOutside);
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, [setDropdownVisible]);
+
+return (
+  <div className={styles.profileSettingContainer} ref={wrapperRef}>
       <h1
         className={styles.profileAvatar}
         onClick={toggleDropdown}
