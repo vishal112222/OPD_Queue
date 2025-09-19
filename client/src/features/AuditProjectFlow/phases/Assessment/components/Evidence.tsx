@@ -22,7 +22,7 @@ const Evidence: React.FC = () => {
   return (
     <div className={styles.container}>
       <Box className={styles.leftSection}>
-        {documents.map((doc, index) => {
+        {documents?.map((doc, index) => {
           const isSelected = selectedDocument?.name === doc.name;
           const displayName = doc.name.replace(/\.[^/.]+$/, "");
 
