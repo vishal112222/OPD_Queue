@@ -45,12 +45,14 @@ const SingleType = () => {
     }
   }, [chatGptResponse]);
 
-  const radioValue =
-  value && value.length > 0
-    ? value
-    : typeof currentQuestion?.userResponse === "string"
-      ? currentQuestion.userResponse
-      : "";
+ const radioValue =
+  typeof currentQuestion?.userResponse === "string" && currentQuestion.userResponse !== ""
+    ? currentQuestion.userResponse
+    : Array.isArray(value) && value.length > 0
+    ? value[0]
+    : "";
+
+
   return (
     <Card className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ''}`}>
     <CardContent className={styles.cardContent}>

@@ -34,6 +34,7 @@ interface FormBranchingLogic {
 }
 
 export interface NextQuestion {
+  isReadOnly: boolean;
   _id: string;
   questionnaireId: string;
   type: string;
@@ -84,7 +85,7 @@ const initialState: NextQuestion = {
   chatgptResponse: '',
   isRecording: true,
   selectedAvatar: 'avatar' as 'avatar' | 'manual',
-  
+  isReadOnly:true
 };
 
 export const evaluateQstnrThunk = createAsyncThunk(

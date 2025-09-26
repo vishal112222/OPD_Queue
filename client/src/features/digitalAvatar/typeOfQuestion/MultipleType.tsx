@@ -45,21 +45,19 @@ const MultipleType = () => {
   }, [chatGptResponse]);
 
   const getCheckboxValues = () => {
-    // If user has made a new selection, use that
-    if (value && value.length > 0) {
-      return value;
+  if (currentQuestion?.userResponse) {
+    if (Array.isArray(currentQuestion.userResponse)) {
+      return currentQuestion.userResponse;
+    } else if (typeof currentQuestion.userResponse === "string") {
+      return currentQuestion.userResponse.split(",").map((item) => item.trim());
     }
-    if (currentQuestion?.userResponse) {
-      if (Array.isArray(currentQuestion.userResponse)) {
-        return currentQuestion.userResponse;
-      } else if (typeof currentQuestion.userResponse === "string") {
-        return currentQuestion.userResponse
-          .split(",")
-          .map((item) => item.trim());
-      }
-    }
-    return [];
-  };
+  }
+  if (value && value.length > 0) {
+    return value;
+  }
+  return [];
+};
+
 
   const checkboxValues = getCheckboxValues();
 

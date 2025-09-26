@@ -57,6 +57,10 @@ const AssessorGaps = () => {
     return statuses.map(status => ({ value: status, label: status }));
   };
 
+  function handleViewQSTNR(_gap: AssessorGap): void {
+    throw new Error("Function not implemented.");
+  }
+
   return (
     <>
       <div className={style.container}>
@@ -128,16 +132,21 @@ const AssessorGaps = () => {
                 </Typography>
                 <Box className={style.progressSection}>
                   <PrimaryButton
-                    children={"Begin"}
-                    onClick={() => {
-                      dispatch(
-                        setSelectedAssesmentId(
-                          gap.assessmentId ?? ""
-                        )
-                      );
-                      navigate("/landing/AsssessorRevise");
-                    }}
+                    children={
+                      (gap.currentQuestionTracker || gap.questionsCompleted > 0) && !gap.hasAllUserResponses
+                        ? "Resume"
+                        : "Begin"
+                    }
+                    onClick={() =>
+                      gap.hasAllUserResponses
+                        ? (() => {
+                            dispatch(setSelectedAssesmentId(gap._id ?? gap.id ?? ""));
+                            navigate("/landing/pending-evidences-assessor");
+                          })()
+                        : handleViewQSTNR(gap)
+                    }
                   />
+
                 </Box>
               </div>
             </CardContent>
