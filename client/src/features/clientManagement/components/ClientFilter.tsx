@@ -166,7 +166,6 @@ const ClientFilter = () => {
             backgroundColor: "#f5f5f5",
             boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
             height: "40px",
-        
           }}
         >
           {/* List View Button */}
@@ -185,7 +184,7 @@ const ClientFilter = () => {
             }}
           >
             <ListIcon />
-            List
+        
           </ToggleButton>
 
           {/* Grid View Button */}
@@ -204,7 +203,7 @@ const ClientFilter = () => {
             }}
           >
             <AppsIcon />
-            Grid
+        
           </ToggleButton>
         </ToggleButtonGroup>
       </Box>
