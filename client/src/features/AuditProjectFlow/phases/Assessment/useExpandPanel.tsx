@@ -79,9 +79,9 @@ const useExpandPanel = () => {
          
           const res = response.data;
           if (res ) {
-            const enrichedGaps = res.map((gap: gapRow) => ({
+            const enrichedGaps = res.map((gap: gapRow, index: number) => ({
               ...gap,
-              id: Date.now(),
+              id:`${Date.now()}-${index}`,
               controlNumber: selectedControl.title,
               gapDescription: gap.gapDesc || "",
               oldEvidence: gap.oldEvidence || [],

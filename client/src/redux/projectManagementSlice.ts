@@ -8,6 +8,7 @@ import {
 } from "../api/project";
 import { User } from "./userManagementSlice";
 import { NextQuestion } from "./DigitalAvatarSlice";
+import { SetStateAction } from "react";
 
 export interface auditEntity {
   pocEmail?: string;
@@ -93,6 +94,7 @@ export interface device {
 }
 
 export interface Project {
+  dceDocs: SetStateAction<cdeDocument[]>;
   clientInfo?: SelectedClient;
   _id?: string;
   projectName: string;
