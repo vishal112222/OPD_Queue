@@ -22,7 +22,7 @@ import AppsIcon from "@mui/icons-material/Apps";
 import { useEffect, useState } from "react";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
-
+import styles from "../styles/ClientManagement.module.css"
 // const calculateDateRanges = () => {
 //   const now = new Date();
 //   return {
@@ -86,11 +86,23 @@ const ClientFilter = () => {
   return (
     <Stack
       direction="row"
-      spacing={2}
-      sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
+    alignItems="center"
+    justifyContent="space-between"
+    sx={{      
+      ml: "100px",
+      width: "100%",
+    }}
     >
-      <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-        {/* Status Filter */}
+    {/* Filters Section */}
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 2,
+        
+      }}
+      className={styles.filtersContainer}
+    >
         <SelectDropdown
           value={industry}
           onChange={(e) => dispatch(setIndustryFilter(e.target.value))}
@@ -122,8 +134,7 @@ const ClientFilter = () => {
 
         <Button
           variant="outlined"
-          onClick={() => 
-            {
+        onClick={() => {
               dispatch(resetFilters());
               setSelectedTimeline("");
             }}
@@ -134,11 +145,12 @@ const ClientFilter = () => {
             borderRadius: "50px",
           }}
         >
-          Clear all
+        ✕ Clear all
         </Button>
-      </Stack>
+    </Box>
 
-      <Box>
+    {/* Toggle View Section */}
+    <Box sx={{ mr:"55px" }}>
         <ToggleButtonGroup
           value={viewMode}
           exclusive
@@ -154,6 +166,7 @@ const ClientFilter = () => {
             backgroundColor: "#f5f5f5",
             boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
             height: "40px",
+        
           }}
         >
           {/* List View Button */}
@@ -162,7 +175,7 @@ const ClientFilter = () => {
             aria-label="List View"
             sx={{
               textTransform: "none",
-              borderRadius: "24px 0 0 24px",
+            width: "40px",
               backgroundColor: viewMode === "list" ? "#d32f2f" : "#ffffff",
               color: viewMode === "list" ? "#fff" : "#000",
               "&:hover": {
@@ -181,7 +194,7 @@ const ClientFilter = () => {
             aria-label="Grid View"
             sx={{
               textTransform: "none",
-              borderRadius: "0 24px 24px 0",
+            width: "40px",
               backgroundColor: viewMode === "grid" ? "#d32f2f" : "#ffffff",
               color: viewMode === "grid" ? "#fff" : "#000",
               "&:hover": {
@@ -197,6 +210,7 @@ const ClientFilter = () => {
       </Box>
     </Stack>
   );
+
 };
 
 export default ClientFilter;

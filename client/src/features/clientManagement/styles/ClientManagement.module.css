@@ -1,16 +1,15 @@
-/* Header container- text, button, searchbar */
 .headerContainer {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 3%;
   align-items: center;
-  width: 100%;
+  justify-content: space-between;
+  height: 60px;      /* adjust to match design */
+  padding: 0 16px;
 }
 
 .headerText {
   flex: 1;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 21px;
+  font-weight: 740;
   width: 100%;
   text-align: left;
   display: flex;
@@ -33,19 +32,31 @@
   height: 35px;
 }
 
+.searchAndFiltersRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin-top: 65px;
+}
+
 .searchBar {
+  max-width: 300px;
+  flex-shrink: 0;
+  margin-top: 12px;
+  left: 45px;
+}
+.filtersContainer {
   display: flex;
   align-items: center;
-  flex-grow: 1;
-  width: 15%;
-  height: 35px;
+  gap: 16px;
+
 }
 
 /* body container filters and table */
 .bodyContainer {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1 rem;
 }
 
 .dropdownContainer {
