@@ -1,3 +1,5 @@
+"use client"
+
 import {
   Accordion,
   AccordionSummary,
@@ -12,10 +14,10 @@ import {
   ListItemText,
   Box,
   Tooltip,
-} from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import styles from "./Questionnaire.module.css";
-import { useScopeDocument } from "../hooks/useScopeDocuments";
+} from "@mui/material"
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
+import styles from "./Questionnaire.module.css"
+import { useScopeDocument } from "../hooks/useScopeDocuments"
 
 const Questionnaire = () => {
   const {
@@ -27,8 +29,8 @@ const Questionnaire = () => {
     selectedQuestion,
     handleAnswerChange,
     handleAccordionToggle,
-    handleQuestionSelect
-  } = useScopeDocument();
+    handleQuestionSelect,
+  } = useScopeDocument()
 
   return (
     <div className={styles.container}>
@@ -42,10 +44,7 @@ const Questionnaire = () => {
               className={styles.accordion}
               TransitionProps={{ unmountOnExit: true }}
             >
-              <AccordionSummary
-                expandIcon={<ExpandMoreIcon />}
-                className={styles.accordionSummary}
-              >
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} className={styles.accordionSummary}>
                 <Tooltip title={scopingData?.title ?? `Scoping Data ${scopingIndex + 1}`} arrow>
                   <Typography className={styles.sectionTitle}>
                     {scopingData?.title ?? `Scoping Data ${scopingIndex + 1}`}
@@ -58,19 +57,14 @@ const Questionnaire = () => {
                     <ListItem
                       key={question._id}
                       className={`${styles.listItem} ${
-                        scopingIndex === selectedScopingIndex && questionIndex === selectedQuestionIndex 
-                          ? styles.activeItem 
+                        scopingIndex === selectedScopingIndex && questionIndex === selectedQuestionIndex
+                          ? styles.activeItem
                           : ""
                       }`}
                       onClick={() => handleQuestionSelect(scopingIndex, questionIndex)}
                     >
-                      <Typography className={styles.questionNumber}>
-                        {questionIndex + 1}.
-                      </Typography>
-                      <ListItemText
-                        primary={question.text}
-                        className={styles.questionText}
-                      />
+                      <Typography className={styles.questionNumber}>{questionIndex + 1}.</Typography>
+                      <ListItemText primary={question.text} className={styles.questionText} />
                     </ListItem>
                   ))}
                 </List>
@@ -90,20 +84,16 @@ const Questionnaire = () => {
 
               {selectedQuestion.type === "multiple_choice" && selectedQuestion.choices ? (
                 <FormControl component="fieldset" className={styles.formControl}>
-                  <RadioGroup
-                    value={selectedAnswer}
-                    onChange={handleAnswerChange}
-                    className={styles.radioGroup}
-                  >
+                  <RadioGroup value={selectedAnswer} onChange={handleAnswerChange} className={styles.radioGroup}>
                     {selectedQuestion.choices.map((choice, index) => {
                       // Check if this choice matches the userResponse
-                      const isChecked = selectedQuestion.userResponse 
+                      const isChecked = selectedQuestion.userResponse
                         ? Array.isArray(selectedQuestion.userResponse)
-                          ? selectedQuestion.userResponse.some(response => 
-                              response.toLowerCase().replace('.', '') === choice.value.toLowerCase()
+                          ? selectedQuestion.userResponse.some(
+                              (response) => response.toLowerCase().replace(".", "") === choice.value.toLowerCase(),
                             )
-                          : selectedQuestion.userResponse.toLowerCase().replace('.', '') === choice.value.toLowerCase()
-                        : selectedAnswer === choice.value;
+                          : selectedQuestion.userResponse.toLowerCase().replace(".", "") === choice.value.toLowerCase()
+                        : selectedAnswer === choice.value
 
                       return (
                         <FormControlLabel
@@ -113,21 +103,17 @@ const Questionnaire = () => {
                           label={choice.value}
                           className={styles.radioOption}
                         />
-                      );
+                      )
                     })}
                   </RadioGroup>
                 </FormControl>
               ) : selectedQuestion.type === "single_choice" && selectedQuestion.choices ? (
                 <FormControl component="fieldset" className={styles.formControl}>
-                  <RadioGroup
-                    value={selectedAnswer}
-                    onChange={handleAnswerChange}
-                    className={styles.radioGroup}
-                  >
+                  <RadioGroup value={selectedAnswer} onChange={handleAnswerChange} className={styles.radioGroup}>
                     {selectedQuestion.choices.map((choice, index) => {
-                      const isChecked = selectedQuestion.userResponse 
-                        ? selectedQuestion.userResponse.toLowerCase().replace('.', '') === choice.value.toLowerCase()
-                        : selectedAnswer === choice.value;
+                      const isChecked = selectedQuestion.userResponse
+                        ? selectedQuestion.userResponse.toLowerCase().replace(".", "") === choice.value.toLowerCase()
+                        : selectedAnswer === choice.value
 
                       return (
                         <FormControlLabel
@@ -137,14 +123,14 @@ const Questionnaire = () => {
                           label={choice.value}
                           className={styles.radioOption}
                         />
-                      );
+                      )
                     })}
                   </RadioGroup>
                 </FormControl>
               ) : selectedQuestion.type === "long_text" ? (
                 <FormControl component="fieldset" className={styles.formControl}>
-                  <textarea 
-                    className={styles.textarea} 
+                  <textarea
+                    className={styles.textarea}
                     value={selectedAnswer}
                     onChange={handleAnswerChange}
                     placeholder="Enter your detailed response..."
@@ -153,8 +139,8 @@ const Questionnaire = () => {
                 </FormControl>
               ) : selectedQuestion.type === "short_text" ? (
                 <FormControl component="fieldset" className={styles.formControl}>
-                  <textarea 
-                    className={styles.textarea} 
+                  <textarea
+                    className={styles.textarea}
                     value={selectedAnswer}
                     onChange={handleAnswerChange}
                     placeholder="Enter your response..."
@@ -163,11 +149,7 @@ const Questionnaire = () => {
                 </FormControl>
               ) : selectedQuestion.type === "file_upload" ? (
                 <FormControl component="fieldset" className={styles.formControl}>
-                  <input 
-                    type="file" 
-                    className={styles.fileInput}
-                    multiple
-                  />
+                  <input type="file" className={styles.fileInput} multiple />
                   {selectedQuestion.userResponse && (
                     <Typography className={styles.fileInfo}>
                       Previously uploaded: {selectedQuestion.userResponse}
@@ -181,14 +163,12 @@ const Questionnaire = () => {
               )}
             </>
           ) : (
-            <Typography className={styles.noQuestion}>
-              Please select a question from the sidebar.
-            </Typography>
+            <Typography className={styles.noQuestion}>Please select a question from the sidebar.</Typography>
           )}
         </Box>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Questionnaire;
+export default Questionnaire

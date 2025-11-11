@@ -37,6 +37,8 @@ export const useEvidenceUpload = (questionId?: string) => {
   const currentQuestionIndex = useSelector(selectCurrentQuestionIndex);
   const dispatch = useDispatch();
 
+
+  console.log("selected Evidence ----> ", documents)
   // Function to get the current question's evidenceReference
   const getCurrentQuestionEvidenceReference = (): 'document' | 'interview' | 'others' => {
     // If a specific questionId is provided, find that question
@@ -54,6 +56,7 @@ export const useEvidenceUpload = (questionId?: string) => {
     if (!deviceRefKey || !selectedControl) {
       dispatch(setSelectedEvidencesAction([]))
     }
+
 
     try {
       const res = await getNewEvidence(
