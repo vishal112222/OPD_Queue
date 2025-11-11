@@ -189,7 +189,8 @@ const useDigitalAvatar = () => {
       (currentQuestion?.branchingLogic === null ||
         currentQuestion?.branchingLogic?.length === 0)
     ) {
-      navigate("/landing/pending-evidences-assessor");
+      
+      navigate("/landing/pending-evidences-assessor");      
     }
     // Normalize choiceValue based on question type
     let choiceValue: string[] = [];
@@ -398,29 +399,37 @@ const useDigitalAvatar = () => {
     // Add any other previous question logic for normal mode here
   };
 
-  const fetchQuestion = async () => {
-    try {
-      const questions = selectedQSTNR?.questions;
-      const currentQuestionTracker = selectedQSTNR?.currentQuestionTracker;
+const fetchQuestion = async () => {
+  try {
+    const questions = selectedQSTNR?.questions;
+    const currentQuestionTracker = selectedQSTNR?.currentQuestionTracker;
 
-      if (questions && questions.length > 0) {
-        let question;
+    if (questions && questions.length > 0) {
+      let question;
 
-        if (currentQuestionTracker) {
-          question = questions.find((q) => q._id === currentQuestionTracker);
-        }
-
-        if (!question) {
-          question = questions[0];
-        }
-
-        dispatch(setQuestion(question));
-        speakQuestion(question.text);
+      if (currentQuestionTracker) {
+        const trackerIndex = questions.findIndex(q => q._id === currentQuestionTracker);
+        question = trackerIndex !== -1
+          ? questions[Math.min(trackerIndex + 1, questions.length - 1)]
+          : questions[0];
+      } else {
+        question = questions[0];
       }
-    } catch (error) {
-      console.error("Error fetching question:", error);
+
+      dispatch(setQuestion(question));
+
+      // NEW: Clear the selected responses for non-saved types
+      if (question.type === "single_choice" || question.type === "multiple_choice") {
+        dispatch(setResponses([]));
+      }
+
+      speakQuestion(question.text);
     }
-  };
+  } catch (error) {
+    console.error("Error fetching question:", error);
+  }
+};
+
   const handleNextQuestion = () => {
     if (isReadOnlyMode && readOnlyQuestions.length > 0) {
       const newIndex = Math.min(

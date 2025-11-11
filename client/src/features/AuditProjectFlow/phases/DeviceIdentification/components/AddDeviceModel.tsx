@@ -80,7 +80,8 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       questionnaireId: questionnaire?.id,
       department,
       primaryAEStakeholderId: primaryAEStakeholder[0],
-      // ipAddress,
+      questionsCompleted: 0,
+      currentQuestionTracker: ""
     };
 
     addNewDevice(newDeviceObj);

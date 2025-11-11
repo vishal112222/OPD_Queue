@@ -190,8 +190,8 @@ const AssessorQstnr = () => {
                       }/>
                     
                   ) : (
-                    <PrimaryButton
-                      children={"Begin"}
+                   <PrimaryButton
+                      children={qstnr.currentQuestionTracker || (qstnr.questionsCompleted > 0) ? "Resume" : "Begin"}
                       onClick={() =>
                         qstnr.hasAllUserResponses
                           ? (() => {
@@ -205,6 +205,7 @@ const AssessorQstnr = () => {
                           : handleViewQSTNR(qstnr)
                       }
                     />
+
                   )}
                 </Box>
               </div>

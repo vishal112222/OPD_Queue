@@ -74,6 +74,8 @@ interface taskEvidence {
   questionId: string;
 }
 export interface device {
+  questionsCompleted: number;
+  currentQuestionTracker: string;
   deviceRefName?: string;
   deviceType?: string;
   questionnaireId?: string;

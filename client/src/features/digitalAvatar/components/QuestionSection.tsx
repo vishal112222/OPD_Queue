@@ -34,6 +34,13 @@ const QuestionSection = () => {
     handleAvatarClick,
     navigate,
     handleManualClick,
+    // extra values used for validation
+    value,
+    chatGptResponse,
+    userSpeech,
+    // previewUrl,
+    // fileName,
+    isRecording,
   } = useDigitalAvatar();
   const { project } = useAssessor();
 
@@ -43,7 +50,6 @@ const QuestionSection = () => {
       setIsReadOnlyMode(true);
       setReadOnlyQuestions(selectedQSTNR.questions);
       setCurrentQuestionIndex(0);
-
       dispatch(setSelectedAvatar("manual"));
       dispatch(setReadOnlyViewQuestion(selectedQSTNR.questions));
 
@@ -60,9 +66,65 @@ const QuestionSection = () => {
   const isPreviousDisabled = isReadOnlyMode
     ? currentQuestionIndex === 0
     : false;
-  const isNextDisabled = isReadOnlyMode
+
+  // read-only end detection (used to render "Last" button)
+  const isReadOnlyAtEnd = isReadOnlyMode
     ? currentQuestionIndex === readOnlyQuestions.length - 1
     : false;
+
+  // helper to determine if user provided a valid response for the current question
+  const hasResponse = (() => {
+    if (!currentQuestion) return false;
+
+    const responses = Array.isArray(value) ? value : [];
+    const nonEmptyResponses =
+      responses.length > 0 &&
+      responses.some((r) => {
+        if (r === null || r === undefined) return false;
+        if (typeof r === "string") return r.trim() !== "";
+        return true;
+      });
+
+    switch (currentQuestion.type) {
+      case "single_choice":
+        return nonEmptyResponses;
+      case "multiple_choice":
+        return responses.length > 0;
+      case "short_text":
+      case "long_text":
+        // allow either stored responses, live userSpeech, or existing userResponse on the question
+        if (nonEmptyResponses) return true;
+        if (typeof userSpeech === "string" && userSpeech.trim() !== "") return true;
+        if (
+          typeof currentQuestion.userResponse === "string" &&
+          currentQuestion.userResponse.trim() !== ""
+        )
+          return true;
+        return false;
+      case "file_type":
+        // accept uploaded/preview file or stored response
+        // if (responses.length > 0) return true;
+        // if (previewUrl) return true;
+        // if (fileName) return true;
+        // if (
+        //   typeof currentQuestion.userResponse === "string" &&
+        //   currentQuestion.userResponse.trim() !== ""
+        // )
+          return true;
+        return false;
+      default:
+        // fallback: accept non-empty chatGptResponse or any stored response
+        if (typeof chatGptResponse === "string" && chatGptResponse.trim() !== "")
+          return true;
+        return nonEmptyResponses;
+    }
+  })();
+
+  // Next should be disabled when not in read-only mode and there's no response (or recording is active)
+ const shouldDisableNext =
+  !isReadOnlyMode &&
+  (currentQuestion?.type !== "file_type" && (!hasResponse || isRecording));
+
 
   return (
     <div className={styles.questionSectionAvatar}>
@@ -121,7 +183,7 @@ const QuestionSection = () => {
             Previous
           </PrimaryButton>
 
-          {isNextDisabled ? (
+          {isReadOnlyAtEnd ? (
             <PrimaryButton
               className={styles.nextButton}
               endIcon={<ArrowForwardIosIcon className={styles.buttonIcon} />}
@@ -134,7 +196,7 @@ const QuestionSection = () => {
               className={styles.nextButton}
               endIcon={<ArrowForwardIosIcon className={styles.buttonIcon} />}
               onClick={handleNextQuestion}
-              disabled={isNextDisabled}
+              disabled={shouldDisableNext}
             >
               Next
             </PrimaryButton>

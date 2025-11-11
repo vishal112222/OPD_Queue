@@ -46,6 +46,10 @@ import { EvidenceType } from "../AuditProjectFlow/phases/Assessment/components/u
 
 // Interfaces
 export interface Question {
+  response: any;
+  skipped: boolean;
+  type: string;
+  attempted: boolean;
   _id: string;
   text: string;
   subControl: string;
@@ -109,6 +113,11 @@ export interface AssessorIdentifiedGap {
 }
 
 export interface AssessorGap {
+  id: any;
+  _id: any;
+  questionsCompleted: number;
+  currentQuestionTracker: boolean;
+  hasAllUserResponses: any;
   assessmentId: string;
   deviceType: string;
   deviceRef: string;
@@ -291,7 +300,14 @@ const useAssessor = () => {
       }
 
       console.log("Final filtered response:", filteredResponse);
-      setAuditTasks(filteredResponse);
+      // Ensure tasks include progress info
+      const enhancedTasks = filteredResponse.map((task: device) => ({
+        ...task,
+        currentQuestionTracker: task.questionnaire?.currentQuestionTracker || null,
+        questionsCompleted: task.questionsCompleted || 0,
+      }));
+
+      setAuditTasks(enhancedTasks);
     } catch (error) {
       console.error("Error fetching audit tasks:", error);
       setAuditTasks([]);
