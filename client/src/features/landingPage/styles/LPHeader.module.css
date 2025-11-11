@@ -81,14 +81,19 @@
     cursor: pointer;
   }
   
-  .dropdownMenu li {
-    padding-bottom: 0.8rem !important;
-    padding-left: 0% !important;
-    cursor: pointer;
-  }
-
-  .dropdownMenu ul{
+  .dropdownMenu ul {
     list-style: none;
+    margin: 11px 0px;
+    padding: 0;
+    text-align: center;
+}
+
+  .dropdownMenu li {
+    padding: 0.4rem;   /* spacing inside items */
+    cursor: pointer;
+    display: block;         /* makes hover cover full width */
+    width: 100%;            /* ensures full dropdown hover area */
+    box-sizing: border-box; /* keeps padding within width */
   }
   
   .dropdownMenu li:hover {
