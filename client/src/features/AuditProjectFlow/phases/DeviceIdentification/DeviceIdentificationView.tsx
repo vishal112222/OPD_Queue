@@ -6,6 +6,7 @@ import SearchBar from "../../../../common/ui/SearchBar";
 import AddDeviceModal from "./components/AddDeviceModel";
 import { useDeviceIdentification } from "./useDeviceIdentificationView";
 import CDEDocuments from "../Scoping/components/CDEDocuments";
+import { Pagination } from "../../../../common/ui/Pagination"
 
 const DeviceIdentificationView = () => {
   const dispatch = useDispatch();
@@ -18,7 +19,14 @@ const DeviceIdentificationView = () => {
   const handleTabClick = (tabName: string) => {
     dispatch(setActiveTab(tabName));
   };
+  const { currentPage, totalPages, rowsPerPage, totalCount, setCurrentPage } = useDeviceIdentification();
+  const { fetchDevices } = useDeviceIdentification();
 
+  const handlePageChange = (page: number) => {
+    dispatch(setCurrentPage(page));
+    (fetchDevices());
+
+  };
   return (
     <div className={styles.deviceContainer}>
       
@@ -59,6 +67,14 @@ const DeviceIdentificationView = () => {
         {activeTab === "Device" && <Device />}
         {activeTab === "CDE Documents" && <CDEDocuments />}
       </div>
+       <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  pageSize={rowsPerPage}
+                  totalItems={totalCount}
+                  onPageChange={handlePageChange}
+                />
+      
 
       
     </div>
