@@ -1,72 +1,43 @@
-/* Main filter bar container */
-.clientFilterContainer {
-  margin-left: 100px;
+.clientFilterRow {
+  margin-top: 70px;
   width: 100%;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-}
-
-/* Filters section (already partially defined earlier) */
-.filtersContainer {
-  display: flex;
-  align-items: center;
-  gap: 16px; /* replaces gap: 2 from MUI sx */
-}
-
-
- .clearButton {
-  border: none !important;
-  font-size: 13px !important;
-  color: black !important;
-  border-radius: 50px !important;
-  text-transform: none !important; 
-} 
-
-/* Right-side toggle switch box */
-.toggleViewContainer {
-  margin-right: 55px;
-}
-
-.filterStack {
+  align-items: left;
   margin-left: 100px;
-  width: 100%;
+
 }
 
-.filtersContainer {
+.searchAndFilters {
   display: flex;
-  align-items: center;
+  align-items: center;  
   gap: 16px;
+  flex: wrap;
 }
 
-.dateContainer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.searchBar {
+  width: 250px;
+  border-radius: 50px !important;
+  background-color: white !important;
 }
 
-.dateLabel {
-  font-size: 14px;
-  color: #666;
-  font-weight: 500;
-  min-width: 100px;
-  text-align: left;
-}
-
-.dateField {
-  width: 160px;
-  background-color: white;
-  border-radius: 24px;
-}
-
-/* .clearBtn {
+.clearButton {
   border: none !important;
   font-size: 13px !important;
   color: black !important;
   border-radius: 50px !important;
   text-transform: none !important;
-} */
+}
 
-.toggleContainer {
-  margin-right: 55px;
+.clearTextButton:hover {
+  color: #000 !important;
+  background-color: transparent !important;
+  text-decoration: underline;
+}
+
+
+.toggleViewContainer {
+  margin-right: 140px;
+  display: flex;
+  align-items: center;
 }

@@ -1,11 +1,6 @@
-import {
-  Stack,
-  Box,
-  Button,
-  // ToggleButtonGroup,
-  // ToggleButton,
-} from "@mui/material";
-import { useSelector } from "react-redux";
+import React, { useEffect, useState } from "react";
+import { Stack, Box, Button } from "@mui/material";
+import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../../redux/store";
 import {
   setClientStatusFilter,
@@ -16,63 +11,39 @@ import {
   setIndustrySizeFilter,
 } from "../../../redux/clientManagementSlice";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
-import { useDispatch } from "react-redux";
-// import ListIcon from "@mui/icons-material/List";
-// import AppsIcon from "@mui/icons-material/Apps";
-import { useEffect, useState } from "react";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
-import styles from "../../../common/styles/filters.module.css"
-import ToggleViewSwitch from "../../../common/ui/ToggleSwitch"
-
-// const calculateDateRanges = () => {
-//   const now = new Date();
-//   return {
-//     lastWeek: new Date(now.setDate(now.getDate() - 7)).toISOString(),
-//     lastMonth: new Date(now.setMonth(now.getMonth() - 1)).toISOString(),
-//     lastSixMonths: new Date(now.setMonth(now.getMonth() - 6)).toISOString(),
-//   };
-// };
+import styles from "../styles/ClientManagement.module.css";
+import ToggleViewSwitch from "../../../common/ui/ToggleSwitch";
+import SearchBar from "../../../common/ui/SearchBar";
+import { useSearchFilter } from "../hooks/useSearchFilter";
 
 const ClientFilter = () => {
   const dispatch = useDispatch();
-  const axiosInstance = useAxios()
-  const { industry, industrySize, status } = useSelector((state: RootState) => state.clientManagement);
+  const axiosInstance = useAxios();
+
+  const { industry, industrySize, status } = useSelector(
+    (state: RootState) => state.clientManagement
+  );
   const viewMode = useSelector(
     (state: RootState) => state.clientManagement.viewMode
   );
+
   const [selectedTimeline, setSelectedTimeline] = useState<string>("");
-  // const dateRanges = calculateDateRanges();
-
-  const handleOngoingClientsChange = (value: string) => {
-    setSelectedTimeline(value); 
-    let dateValue = ""; 
-
-    if (value === "Last week") {
-      dateValue = "lastWeek";
-    } else if (value === "Last month") {
-      dateValue = "lastMonth";
-    } else if (value === "Last 6 months") {
-      dateValue = "last6Months";
-    }
-
-    dispatch(setOnboardingFilter(dateValue));
-  };
-
-  const [industryOptions, setIndustryOptions] = useState<string[]>([])
-  const [industrySizeOptions, setIndustrySizeOptions] = useState<string[]>([])
-  const [statusOptions, setStatusOptions] = useState<string[]>([])
+  const [industryOptions, setIndustryOptions] = useState<string[]>([]);
+  const [industrySizeOptions, setIndustrySizeOptions] = useState<string[]>([]);
+  const [statusOptions, setStatusOptions] = useState<string[]>([]);
   const [timelineOptions, setTimelineOptions] = useState<string[]>([]);
+
+  const { localSearchValue, handleSearchChange } = useSearchFilter();
 
     useEffect(() => {
       async function fetchData() {
         try {
           const categories = ["Industry", "Size", "Date", "Status"];
-  
           const responses = await Promise.all(
             categories.map((category) => getLookup(category, axiosInstance))
           );
-  
           setIndustryOptions(responses[0]);
           setIndustrySizeOptions(responses[1]);
           setTimelineOptions(responses[2]);
@@ -81,19 +52,35 @@ const ClientFilter = () => {
           console.error("Error fetching lookup data:", error);
         }
       }
-      
       fetchData();
-    }, []);
+  }, [axiosInstance]);
+
+  const handleOngoingClientsChange = (value: string) => {
+    setSelectedTimeline(value);
+    let dateValue = "";
+
+    if (value === "Last week") dateValue = "lastWeek";
+    else if (value === "Last month") dateValue = "lastMonth";
+    else if (value === "Last 6 months") dateValue = "last6Months";
+
+    dispatch(setOnboardingFilter(dateValue));
+  };
 
    return (
     <Stack
       direction="row"
       alignItems="center"
       justifyContent="space-between"
-      className={styles.clientFilterContainer}
+      className={styles.filtersContainer}
     >
-      {/* Filters Section */}
-      <Box className={styles.filtersContainer}>
+      <Stack direction="row" spacing={2} className={styles.filterOptions}>
+      <div className={styles.searchBar}>
+        <SearchBar
+          value={localSearchValue}
+          onChange={handleSearchChange}
+          className={styles.searchBar}
+        /></div>
+
         <SelectDropdown
           value={industry}
           onChange={(e) => dispatch(setIndustryFilter(e.target.value))}
@@ -133,13 +120,14 @@ const ClientFilter = () => {
         >
           ✕ Clear all
         </Button>
-      </Box>
 
+        </Stack>
+  
       <Box className={styles.toggleViewContainer}>
         <ToggleViewSwitch
           value={viewMode}
           onChange={(newView) => dispatch(setViewMode(newView))}
-        />
+          />
       </Box>
     </Stack>
   );
