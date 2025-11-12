@@ -7,9 +7,9 @@
 .headerContainer {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 3%;
     align-items: center;
     width: 100%;
+    padding: 2%;
 }
 
 .headerText {

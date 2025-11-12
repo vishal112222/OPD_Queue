@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Signup from "./features/signUp/SignUp";
 import Login from "./features/login/Login";
 import Landing from "./features/landingPage/LandingPage";
-import Verifyotp from "./features/signUp/components/ConfirmPhone";
+import Verifyotp from "./features/signUp/components/VerifyOtp";
 import ResetPassword from "./features/login/components/ResetPassword";
 import UpdatePassword from "./features/login/components/UpdatePassword";
 import AEPocLogin from "./features/login/aepocLogin/AepocLogin";

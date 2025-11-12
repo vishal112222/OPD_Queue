@@ -1,0 +1,95 @@
+.progressbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+}
+
+.stepWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* COMMON */
+.activeCircle,
+.completedCircle,
+.pendingCircle {
+  border-radius: 50%;
+  height: 2.5rem;
+  width: 2.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+}
+
+/* ✅ Completed */
+.completedCircle {
+  background-color: #207d48; /* green */
+  color: white;
+}
+
+/* 🔴 Active (current step) */
+.activeCircle {
+  background-color: #db1f42; /* red */
+  color: white;
+}
+
+/* ⚪ Pending */
+.pendingCircle {
+  background-color: #e0e0e0;
+  color: darkgray;
+}
+
+
+/* reusable state classes */
+.completed {
+  background-color: #207d48; /* green */
+}
+
+.active {
+  background-color: #db1f42; /* red */
+}
+
+.pending {
+  background-color: #e0e0e0;
+  color: darkgray;
+}
+
+.stepLabel {
+  margin-top: 0.3rem;
+}
+
+.divider {
+  width: 10vw;
+  background-color: #e0e0e0;
+  height: 1px;
+  margin-bottom: 1.4rem;
+  margin-right: 0.3rem;
+}
+
+
+/* ---------- MOBILE RESPONSIVE ---------- */
+@media (max-width: 480px) {
+  .activeCircle,
+  .completedCircle,
+  .pendingCircle {
+    width: 1.8rem;
+    height: 1.8rem;
+    font-size: 0.9rem;
+  }
+
+  .stepLabel {
+    font-size: 0.75rem;
+  }
+
+  .divider {
+    width: 18vw;   /* slightly wider for mobile */
+    margin-bottom: 1rem;
+  }
+
+  .progressbar {
+    gap: 0.4rem;
+  }
+}
