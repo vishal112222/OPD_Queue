@@ -22,7 +22,7 @@ import { useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
-import styles from "../styles/ClientManagement.module.css"
+import styles from "../../../common/styles/filters.module.css"
 import ToggleViewSwitch from "../../../common/ui/ToggleSwitch"
 
 // const calculateDateRanges = () => {
@@ -85,26 +85,15 @@ const ClientFilter = () => {
       fetchData();
     }, []);
 
-  return (
+   return (
     <Stack
-    direction="row"
-    alignItems="center"
-    justifyContent="space-between"
-    sx={{      
-      ml: "100px",
-      width: "100%",
-    }}
+      direction="row"
+      alignItems="center"
+      justifyContent="space-between"
+      className={styles.clientFilterContainer}
     >
-    {/* Filters Section */}
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 2,
-        
-      }}
-      className={styles.filtersContainer}
-    >
+      {/* Filters Section */}
+      <Box className={styles.filtersContainer}>
         <SelectDropdown
           value={industry}
           onChange={(e) => dispatch(setIndustryFilter(e.target.value))}
@@ -136,31 +125,24 @@ const ClientFilter = () => {
 
         <Button
           variant="outlined"
-        onClick={() => {
-              dispatch(resetFilters());
-              setSelectedTimeline("");
-            }}
-          sx={{
-            border: "none",
-            fontSize: "13px",
-            color: "black",
-            borderRadius: "50px",
+          onClick={() => {
+            dispatch(resetFilters());
+            setSelectedTimeline("");
           }}
+          className={styles.clearButton}
         >
-        ✕ Clear all
+          ✕ Clear all
         </Button>
-    </Box>
+      </Box>
 
-    <Box sx={{ mr: "55px" }}>
-  <ToggleViewSwitch
-    value={viewMode}
-    onChange={(newView) => dispatch(setViewMode(newView))}
-  />
-</Box>
-
+      <Box className={styles.toggleViewContainer}>
+        <ToggleViewSwitch
+          value={viewMode}
+          onChange={(newView) => dispatch(setViewMode(newView))}
+        />
+      </Box>
     </Stack>
   );
-
 };
 
 export default ClientFilter;
