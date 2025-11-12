@@ -4,7 +4,8 @@ import styles from "./styles/UpdatePassword.module.css";
 import PrimaryButtonLogin from "../../../common/ui/PrimaryButtonLogin";
 import LoginSignupLeftPage from "../../../common/component/LoginSignupLeftPage";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
-import useSignup from "../../signUp/useSignup";
+import useUpdatePassword from "./hooks/useUpdatePassword";
+
 const UpdatePassword = () => {
   const {
     password,
@@ -18,7 +19,7 @@ const UpdatePassword = () => {
     successMessages,
     handleTogglePassword,
     handleToggleRepeatPassword,
-  } = useSignup();
+  } = useUpdatePassword();
 
   return (
     <div className={styles.UpdateContainer}>
@@ -155,7 +156,7 @@ const UpdatePassword = () => {
               )}
             </div>
 
-            <PrimaryButtonLogin>Send</PrimaryButtonLogin>
+            <PrimaryButtonLogin type="submit">Send</PrimaryButtonLogin>
           </form>
         </div>
       </div>
