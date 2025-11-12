@@ -68,3 +68,28 @@
   margin-bottom: 1.4rem;
   margin-right: 0.3rem;
 }
+
+
+/* ---------- MOBILE RESPONSIVE ---------- */
+@media (max-width: 480px) {
+  .activeCircle,
+  .completedCircle,
+  .pendingCircle {
+    width: 1.8rem;
+    height: 1.8rem;
+    font-size: 0.9rem;
+  }
+
+  .stepLabel {
+    font-size: 0.75rem;
+  }
+
+  .divider {
+    width: 18vw;   /* slightly wider for mobile */
+    margin-bottom: 1rem;
+  }
+
+  .progressbar {
+    gap: 0.4rem;
+  }
+}
