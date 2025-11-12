@@ -1,27 +1,19 @@
 import React from "react";
-import ListIcon from "@mui/icons-material/List";
-import AppsIcon from "@mui/icons-material/Apps";
-import {
-  Stack,
-  Button,
-  ToggleButton,
-  ToggleButtonGroup,
-  Box,
-  TextField,
-} from "@mui/material";
+
+import { Stack, Button, Box, TextField } from "@mui/material";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
 import { useQstnrAdmin } from "../useQstnrAdmin";
 import dayjs from "dayjs";
 import { useEffect } from "react";
 import { getLookup } from "../../../../api/lookup";
 import useAxios from "../../../../api/useAxios";
-
+import ToggleViewSwitch from "../../../../common/ui/ToggleSwitch"
+import { setViewMode } from "../../../../redux/userManagementSlice";
 const QstnrFilter = () => {
   const {
     filters,
     updateFilter,
     clearFilters,
-    handleViewChange,
     viewMode,
     questionnaireTypeOptions,
     setQuestionnaireTypeOptions,
@@ -39,7 +31,13 @@ const QstnrFilter = () => {
   useEffect(() => {
     async function fetchData() {
       try {
-        const categories = ["QuestionnaireType", "Industry", "Size","ComplianceType", "QstnrStatus"];
+        const categories = [
+          "QuestionnaireType",
+          "Industry",
+          "Size",
+          "ComplianceType",
+          "QstnrStatus",
+        ];
         const responses = await Promise.all(
           categories.map((category) => getLookup(category, axiosInstance))
         );
@@ -56,7 +54,9 @@ const QstnrFilter = () => {
   }, [axiosInstance]);
 
   // Format date for display in input (YYYY-MM-DD format)
-  const formatDateForInput = (dateString: string | null | undefined): string => {
+  const formatDateForInput = (
+    dateString: string | null | undefined
+  ): string => {
     if (!dateString) return "";
     return dayjs(dateString).format("YYYY-MM-DD");
   };
@@ -72,6 +72,13 @@ const QstnrFilter = () => {
       updateFilter("datePublished", "");
     }
   };
+
+  function dispatch(arg0: {
+    payload: "list" | "grid";
+    type: "userManagement/setViewMode";
+  }) {
+    throw new Error("Function not implemented.");
+  }
 
   return (
     <Stack
@@ -106,13 +113,15 @@ const QstnrFilter = () => {
           title="Compliance"
         />
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Box sx={{ 
-            fontSize: "14px", 
-            color: "#666", 
-            fontWeight: 500,
-            minWidth: "100px",
-            textAlign: "left"
-          }}>
+          <Box
+            sx={{
+              fontSize: "14px",
+              color: "#666",
+              fontWeight: 500,
+              minWidth: "100px",
+              textAlign: "left",
+            }}
+          >
             Date Published
           </Box>
           <TextField
@@ -164,48 +173,11 @@ const QstnrFilter = () => {
           Clear all
         </Button>
       </Box>
-      <Box>
-        <ToggleButtonGroup
+      <Box sx={{ mr: "55px" }}>
+        <ToggleViewSwitch
           value={viewMode}
-          exclusive
-          onChange={handleViewChange}
-          aria-label="View Mode Toggle"
-        >
-          <ToggleButton
-            value="list"
-            aria-label="List View"
-            sx={{
-              textTransform: "none",
-              borderRadius: "24px 0 0 24px",
-              backgroundColor: viewMode === "list" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "list" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
-          >
-            <ListIcon />
-            List
-          </ToggleButton>
-          <ToggleButton
-            value="grid"
-            aria-label="Grid View"
-            sx={{
-              textTransform: "none",
-              borderRadius: "0 24px 24px 0",
-              backgroundColor: viewMode === "grid" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "grid" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
-          >
-            <AppsIcon />
-            Grid
-          </ToggleButton>
-        </ToggleButtonGroup>
+          onChange={(newView) => dispatch(setViewMode(newView))}
+        />
       </Box>
     </Stack>
   );

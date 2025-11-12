@@ -2,8 +2,8 @@ import {
   Stack,
   Box,
   Button,
-  ToggleButtonGroup,
-  ToggleButton,
+  // ToggleButtonGroup,
+  // ToggleButton,
 } from "@mui/material";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
@@ -17,12 +17,14 @@ import {
 } from "../../../redux/clientManagementSlice";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import { useDispatch } from "react-redux";
-import ListIcon from "@mui/icons-material/List";
-import AppsIcon from "@mui/icons-material/Apps";
+// import ListIcon from "@mui/icons-material/List";
+// import AppsIcon from "@mui/icons-material/Apps";
 import { useEffect, useState } from "react";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
 import styles from "../styles/ClientManagement.module.css"
+import ToggleViewSwitch from "../../../common/ui/ToggleSwitch"
+
 // const calculateDateRanges = () => {
 //   const now = new Date();
 //   return {
@@ -85,7 +87,7 @@ const ClientFilter = () => {
 
   return (
     <Stack
-      direction="row"
+    direction="row"
     alignItems="center"
     justifyContent="space-between"
     sx={{      
@@ -149,64 +151,13 @@ const ClientFilter = () => {
         </Button>
     </Box>
 
-    {/* Toggle View Section */}
-    <Box sx={{ mr:"55px" }}>
-        <ToggleButtonGroup
-          value={viewMode}
-          exclusive
-          onChange={(_, newView) => {
-            if (newView !== null) {
-              console.log("View Mode Changed to: ", newView);
-              dispatch(setViewMode(newView));
-            }
-          }}
-          aria-label="View Mode Toggle"
-          sx={{
-            borderRadius: "24px",
-            backgroundColor: "#f5f5f5",
-            boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-            height: "40px",
-          }}
-        >
-          {/* List View Button */}
-          <ToggleButton
-            value="list"
-            aria-label="List View"
-            sx={{
-              textTransform: "none",
-            width: "40px",
-              backgroundColor: viewMode === "list" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "list" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
-          >
-            <ListIcon />
-        
-          </ToggleButton>
+    <Box sx={{ mr: "55px" }}>
+  <ToggleViewSwitch
+    value={viewMode}
+    onChange={(newView) => dispatch(setViewMode(newView))}
+  />
+</Box>
 
-          {/* Grid View Button */}
-          <ToggleButton
-            value="grid"
-            aria-label="Grid View"
-            sx={{
-              textTransform: "none",
-            width: "40px",
-              backgroundColor: viewMode === "grid" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "grid" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
-          >
-            <AppsIcon />
-        
-          </ToggleButton>
-        </ToggleButtonGroup>
-      </Box>
     </Stack>
   );
 
