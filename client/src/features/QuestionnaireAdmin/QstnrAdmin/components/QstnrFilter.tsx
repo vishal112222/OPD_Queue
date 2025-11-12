@@ -9,6 +9,7 @@ import { getLookup } from "../../../../api/lookup";
 import useAxios from "../../../../api/useAxios";
 import ToggleViewSwitch from "../../../../common/ui/ToggleSwitch"
 import { setViewMode } from "../../../../redux/userManagementSlice";
+import { useDispatch } from "react-redux";
 const QstnrFilter = () => {
   const {
     filters,
@@ -27,7 +28,7 @@ const QstnrFilter = () => {
     setStatusOptions,
   } = useQstnrAdmin();
   const axiosInstance = useAxios();
-
+  const dispatch = useDispatch();
   useEffect(() => {
     async function fetchData() {
       try {
@@ -72,13 +73,6 @@ const QstnrFilter = () => {
       updateFilter("datePublished", "");
     }
   };
-
-  function dispatch(arg0: {
-    payload: "list" | "grid";
-    type: "userManagement/setViewMode";
-  }) {
-    throw new Error("Function not implemented.");
-  }
 
   return (
     <Stack
