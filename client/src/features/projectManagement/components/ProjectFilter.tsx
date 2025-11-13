@@ -19,11 +19,15 @@ import {
   setQsaFilter,
 } from "../../../redux/projectManagementSlice";
 import styles from "./ProjectFilter.module.css";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getUserByRole } from "../../../api/user";
 import useAxios from "../../../api/useAxios";
 import { User } from "../../../redux/userManagementSlice";
 import { getLookup } from "../../../api/lookup";
+
+import SearchBar from "../../../common/ui/SearchBar";
+import { createDebounce } from "../../../common/hooks/useDebouncedValue";
+import { setSearchFilter } from "../../../redux/projectManagementSlice";
 
 const calculateDateRanges = () => {
   const now = new Date();
@@ -36,6 +40,10 @@ const calculateDateRanges = () => {
 
 const ProjectFilter = () => {
   const dispatch = useDispatch();
+  const search = useSelector(
+    (state: RootState) => state.projectManagement.search
+  );
+  const [localSearchValue, setLocalSearchValue] = useState(search);
   const { projectStatus, projectStage, viewMode, qsa } = useSelector(
     (state: RootState) => state.projectManagement
   );
@@ -105,9 +113,32 @@ const ProjectFilter = () => {
     };
   }, [axiosInstance]);
 
+  const debouncedSearch = useCallback(
+    createDebounce((...args: unknown[]) => {
+      const value = args[0] as string;
+      dispatch(setSearchFilter(value));
+    }, 1000),
+    [dispatch]
+  );
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setLocalSearchValue(value);
+    debouncedSearch(value);
+  };
+
   return (
     <Stack direction="row" spacing={2} className={styles.filterContainer}>
+      {/* SearchBar */}
+
       <Stack direction="row" spacing={2} className={styles.filterOptions}>
+      <div className={styles.searchBar}>
+        <SearchBar
+          className={styles.searchBar}
+          value={localSearchValue}
+          onChange={handleSearchChange}
+        />
+      </div>
         <SelectDropdown
           value={projectStatus}
           onChange={(e) => dispatch(setProjectStatusFilter(e.target.value))}

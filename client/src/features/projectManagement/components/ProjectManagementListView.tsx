@@ -5,7 +5,6 @@ import {
   fetchProjects,
 } from "../../../redux/projectManagementSlice";
 import { IconButton } from "@mui/material";
-import { AccountBalance, Delete, Edit } from "@mui/icons-material";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
 import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
@@ -15,6 +14,7 @@ import { Project } from "../../../redux/projectManagementSlice";
 import { NavLink } from "react-router-dom";
 import { AlertColor } from '@mui/material/Alert';
 import { RootState, useAppSelector } from "../../../redux/store";
+import { Pencil, Trash2 } from "lucide-react";
 
 const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity?: AlertColor) => void }> = ({ showSnackbar }) => {
    const {
@@ -58,10 +58,10 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
   const columns = [
     {
       key: "projectName",
-      header: "Name",
+      header: "Project Name",
       render: (_: number, row: Project) => (
         <div className={styles.name}>
-          <AccountBalance /> {row.projectName}
+          {row.projectName}
         </div>
       ),
     },
@@ -121,16 +121,17 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
       header: "Actions",
       render: (_: number, row: Project) => (
         <>
+          <IconButton onClick={() => handleDeleteProject(row._id || "")}>
+            <Trash2 className={styles.tableIcon} />
+          </IconButton>
           <IconButton
              onClick={() => handleEditProjectFromTable(row)}
           >
             <NavLink to={`/landing/createNewProject`}>
-              <Edit className={styles.tableIcon} />
+              <Pencil className={styles.tableIcon} />
             </NavLink>
           </IconButton>
-          <IconButton onClick={() => handleDeleteProject(row._id || "")}>
-            <Delete className={styles.tableIcon} />
-          </IconButton>
+          
         </>
       ),
     },
