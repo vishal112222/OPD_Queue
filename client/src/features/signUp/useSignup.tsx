@@ -24,6 +24,7 @@ const useSignup = () => {
 
   // Form state
   const [tenantEmail, setTenantEmail] = useState("");
+  const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
   const [tenantPhoneCountryCode, setTenantPhoneCountryCode] = useState("91");
@@ -58,6 +59,15 @@ const useSignup = () => {
     tenantPhoneCountryCode: true,
     captcha: true,
   });
+
+  const handleTogglePassword = () => {
+  setShowPassword((prev) => !prev);
+};
+
+const handleToggleRepeatPassword = () => {
+  setShowRepeatPassword((prev) => !prev);
+};
+
 
   // Validation functions
   const validateEmail = (email: string) => {
@@ -197,7 +207,8 @@ const useSignup = () => {
 
     try {
       const registrationData = {
-        tenantName: tenantEmail.split('@')[0],
+
+        tenantName: userName,
         tenantEmail: tenantEmail,
         password: password,
         tenantPhone: Number(tenantPhone),
@@ -248,6 +259,8 @@ const useSignup = () => {
   return {
     // Form state
     tenantEmail,
+    userName,
+    setUserName,
     setTenantEmail: handleEmailChange,
     password,
     setPassword: handlePasswordChange,
@@ -276,6 +289,8 @@ const useSignup = () => {
     generateCaptcha,
     snackbar,
     setSnackbar,
+    handleTogglePassword ,
+    handleToggleRepeatPassword ,
   };
 };
 
