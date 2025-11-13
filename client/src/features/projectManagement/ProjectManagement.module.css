@@ -1,5 +1,5 @@
 
-/* Header container- text, button, searchbar */
+/* Header container- text, button */
 .headerContainer {
     display: flex;
     justify-content: space-between;
@@ -25,14 +25,6 @@
 }
 
 .primaryButton {
-    display: flex;
-    align-items: center;
-    flex-grow: 1;
-    width: 22%;
-    height: 35px;
-}
-
-.searchBar {
     display: flex;
     align-items: center;
     flex-grow: 1;
@@ -88,7 +80,7 @@
 
   .tableIcon {
     margin-right: 0.5rem;
-    color: #afafaf;
+    color: #535862;
   }
 
   .navlink{
