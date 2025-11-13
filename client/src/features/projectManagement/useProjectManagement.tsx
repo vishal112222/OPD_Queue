@@ -4,6 +4,7 @@ import { RootState, useAppDispatch } from "../../redux/store";
 import {
   setViewMode,
 } from "../../redux/projectManagementSlice";
+import { AlertColor } from "@mui/material/Alert";
  
  
 const useProjectManagement = () => {
@@ -23,6 +24,11 @@ const useProjectManagement = () => {
   const [assignedUsers, setAssignedUsers] = useState<string[]>([]);
   const [status, setStatus] = useState("");
   const [createdBy, setCreatedBy] = useState("");
+
+  // Snackbar state
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState<AlertColor>("success");
  
   const handleNewProject = () => {
     setOpen(true);
@@ -104,6 +110,15 @@ const useProjectManagement = () => {
     updateDtTime: "",
 
   });
+
+  // Snackbar handlers
+  const handleSnackbarClose = () => setSnackbarOpen(false);
+
+  const showSnackbar = (message: string, severity: AlertColor = "success") => {
+    setSnackbarMessage(message);
+    setSnackbarSeverity(severity);
+    setSnackbarOpen(true);
+  };
  
  
   return {
@@ -131,6 +146,12 @@ const useProjectManagement = () => {
     handleCreateProject,
     formData,
     setFormData,
+    // Snackbar exports
+    snackbarOpen,
+    snackbarMessage,
+    snackbarSeverity,
+    handleSnackbarClose,
+    showSnackbar,
   };
 };
  
