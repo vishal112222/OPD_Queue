@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;      /* adjust to match design */
+  height: 80px;      /* adjust to match design */
   padding: 0 16px;
 }
 
@@ -34,30 +34,30 @@
 
 .searchAndFiltersRow {
   display: flex;
-  flex-direction:column;
+  flex-direction:row;
   justify-content: space-between;
-  gap: 2px;
-  margin-top: 65px;
 }
 
 .searchBar {
   max-width: 300px;
   flex-shrink: 0;
-  margin-top: 12px;
-  left: 45px;
+  margin: 0px 45px;
 }
 
 .filtersContainer {
   display: flex;
   align-items: center;
-  gap: 16px;
+  margin: 50px 0px 0px;
+  
+  /* margin: 70px 45px; */
 
 }
 
 .filterOptions{
   display:flex;
-  align-items:center;
-  gap:10px;
+  align-items:left;
+  margin: 0px -40px 0px 30px;
+  gap:8px;
 }
 
 /* body container filters and table */

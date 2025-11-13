@@ -1,115 +1,25 @@
 .createAccounContainer {
   text-align: left;
-}
-
-.headerContainer {
   display: flex;
-  flex-direction: column;
-  width: 100%;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 2rem;
+  align-items: center; 
+  background-color: white;
+  min-height: 100vh;
 }
 
-.progressHeader {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  align-items: center;
-  padding: 0 1rem;
-}
-
-.signupLogo {
-  display: flex;
-  align-items: center;
-  font-size: 1rem;
-  width: 30%;
-  gap: 0.8rem;
-}
-
-.progressbar {
-  display: flex;
-  flex-direction: row;
-  width: 40%;
-  justify-content: center; /* Centers the progress bar */
-  align-items: center;
-  margin-top: 2rem;
-}
-
-/* Media Query for tablets and smaller screens */
-@media (max-width: 1024px) {
-  .progressHeader {
-    flex-direction: column; /* Stack logo and progress bar */
-    align-items: center;
-    text-align: center;
-  }
-
-  .signupLogo {
-    width: 100%; /* Allow logo to take full width */
-    justify-content: center;
-    margin-top: 1.2rem;
-  }
-
-  .progressbar {
-    width: 80%; /* Increase width for better visibility */
-    margin-top: 1.2rem;
-  }
-}
-@media (min-width: 1024px) {
-
-  .formCard {
-    width:35%;
-  }
-}
-
-/* Media Query for Mobile Screens */
-@media (max-width: 600px) {
-  .progressHeader {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .signupLogo {
-    width: 100%;
-    justify-content: center;
-    font-size: 1rem;
-    margin-top: 1rem;
-  }
-
-  .progressbar {
-    width: 90%; /* Make progress bar take more space */
-    margin-top: 1rem;
-  }
-
-  .formCard {
-    width:95%;
-  }
-}
-
-.logoText {
-  font-weight: 600;
-  font-size: 1rem;
-}
-
-.infosec {
-  color: red;
-  margin-left: 0.1rem;
-}
-
-
-/* Main form css  */
-.mainContent{
+/* Main form css */
+.mainContent {
   display: flex;
   flex-direction: row;
   justify-content: center;
+  align-items: center;
+  flex: 1; 
 }
 
 .form {
   display: flex;
   flex-direction: column;
   width: 100%;
-  margin-top: 0.5rem;
+  gap: 1px;
 }
 
 .required {
@@ -117,29 +27,30 @@
 }
 
 .formCard {
-  background-color: rgba(255, 252, 252, 0.589);
-  padding: 2rem;
-  border-radius: 20px;
-  box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.3);
+  background-color: #ffffff;
+  border-radius: 12px;
   text-align: left;
+  width: 400px;
 }
 
 .formText h3 {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  font-size: 1.2rem;
-  line-height: 1rem;
-  font-weight: 700;
-  letter-spacing: -1.5%;
+  font-family: "Inter", sans-serif;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: #000000;
+  text-align: center;
+  margin-bottom: 0.1rem;
 }
 
 .formText p {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  font-size: 0.7rem;
-  line-height: 1rem;
+  font-family: "Inter", sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
   font-weight: 400;
-  letter-spacing: -1.5%;
-  text-align: left;
-  margin-top: 0.8rem;
+  color: #666;
+  text-align: center;
+  margin-bottom: 0.1rem;
 }
 
 .captchaText {
@@ -155,64 +66,159 @@
   text-align: center;
 }
 
-.refreshCaptcha{
-  font-size: small;
+.refreshCaptcha {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 label {
   display: block;
   text-align: left;
-  font-size: 0.8rem;
-  margin-bottom: 1rem;
-  align-self: flex-start;
+  font-size: 0.875rem;
   font-weight: 500;
-  width: 100%;
-  margin-top: 0.8rem;
+  margin-bottom: 0.1rem;
+  color: #333;
+  margin-top: 0.15rem;
 }
 
 .phoneInput {
-  display: inline-flex;
-  align-content: center;
-  justify-content: center;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.phoneInputSelect{
-padding-top: 0.3rem;
-box-sizing: border-box;
-border-bottom: 2px solid #bcbcbc;
-margin-right:1rem;
+.phoneInputSelect {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.9375rem;
+  /* padding: 0 0.5rem; */
+  height: 38px; /* match the TextField height */
+  cursor: pointer;
+}
+
+.phoneInputSelect:focus {
+  outline: none;
+}
+
+.phoneInputSelect option {
+  font-size: 0.9375rem;
 }
 
 .captchaContainer {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.75rem;
 }
 
 .signInLink {
   text-align: center;
-  font-size: 0.8rem;
-  margin-top: 0.8rem;
+  font-size: 0.875rem;
+  color: #666;
 }
 
 .signInLink a {
   color: #d1435b;
   text-decoration: none;
+  font-weight: 500;
+}
+
+.signInLink a:hover {
+  text-decoration: underline;
 }
 
 .errorMessage {
   color: #ff0000;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
 }
 
 .successMessage {
   color: #28a745;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
 }
 
-.errorBorder{
-  border-bottom: 2px solid #DB1F42;
+.errorBorder {
+  border: 2px solid #DB1F42 !important;
+}
+
+/* Media Queries */
+@media (max-width: 1024px) {
+  /* This breakpoint is good for tablets */
+  .createAccounContainer {
+    flex-direction: column; /* ADJUSTED: Stack earlier, at 1024px */
+    height: auto; /* Your original rule, moved here */
+  }
+
+  .leftContainer,
+  .mainContent {
+    width: 100%; /* ADJUSTED: Make both full-width */
+    flex: 1 1 100%; /* ADJUSTED: Explicitly set flex-basis to 100% */
+  }
+
+  .leftContainer {
+    padding: 4rem 2rem 2rem; /* Give space at the top */
+    height: auto; /* Allow it to shrink */
+  }
+  
+  .mainContent {
+    padding: 2rem;
+  }
+
+  .formCard {
+    width: 90%;
+    max-width: 600px; /* Allow form to be a bit wider on tablets */
+  }
+
+  .logoContainer {
+     margin-bottom: 2rem;
+  }
+
+  /* Resetting margins that were huge */
+  .logo, .heading, .subheading {
+    margin-top: 1.5rem;
+  }
+
+  .subheading {
+     margin-bottom: 2rem; /* Add space before the form */
+  }
+}
+
+@media (max-width: 768px) {
+  /* This breakpoint is now for small tablets / large phones */
+  .formCard {
+    width: 95%;
+    padding: 2rem;
+    box-shadow: none; /* Remove shadow on mobile if desired */
+  }
+}
+
+@media (max-width: 600px) {
+  .heading {
+    font-size: 1.8rem;
+  }
+
+  .formText h3 {
+    font-size: 1.25rem;
+  }
+
+  .formCard {
+    padding: 1.5rem;
+  }
+
+  .leftContainer {
+    padding: 2rem 1rem; /* Less horizontal padding */
+  }
+
+  .mainContent {
+    padding: 1rem;
+  }
 }

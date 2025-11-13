@@ -1,104 +1,164 @@
-import {
-  Typography,
-  TextField,
-  IconButton,
-  InputAdornment,
-  Snackbar,
-  Alert,
-} from "@mui/material";
-import styles from "../Login.module.css";
-import { Visibility, VisibilityOff } from "@mui/icons-material";
-import Sign_in_image from "../../../common/assets/Sign_in_image.png";
+import { IconButton, InputAdornment, TextField } from "@mui/material";
+import "react-toastify/dist/ReactToastify.css";
+import styles from "./styles/UpdatePassword.module.css";
 import PrimaryButtonLogin from "../../../common/ui/PrimaryButtonLogin";
-import useResetLogin from "../useResetLogin";
-
+import LoginSignupLeftPage from "../../../common/component/LoginSignupLeftPage";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
+import useSignup from "../../signUp/useSignup";
 const UpdatePassword = () => {
   const {
     password,
-    confirmPassword,
-    showPassword,
-    snackbar,
-    handleTogglePassword,
-    handleCredentials,
+    setPassword,
+    repeatPassword,
+    setRepeatPassword,
+    validation,
     handleSubmit,
-    setSnackbar
-  } = useResetLogin();
+    showPassword,
+    showRepeatPassword,
+    successMessages,
+    handleTogglePassword,
+    handleToggleRepeatPassword,
+  } = useSignup();
 
   return (
-    <div className={styles.signInContainer}>
-      <div className={styles.leftContainer}>
-        <img
-          src={Sign_in_image}
-          alt="Secure login illustration"
-          className={styles.backgroundImage}
-        />
-        <div className={styles.overlayFormCard}>
-          <Typography variant="h3" fontWeight="600" gutterBottom>
-            Update Password
-          </Typography>
-          <Typography variant="body2" mb={2} color="#555">
-            Reset your new password here to access PI Digital Audit Platform
-          </Typography>
+    <div className={styles.UpdateContainer}>
+      {/* Left Section */}
+      <LoginSignupLeftPage />
+      {/* Right Section */}
+      <div className={styles.rightContainer}>
+        <div className={styles.formContainerInner}>
+          <div className={styles.formHeader}>
+            <h2 className={styles.formTitle}>Update your password</h2>
+            <p className={styles.formSubtitle}>
+              Reset your new password here to access PI Digital Audit Platform.
+            </p>
+          </div>
+
           <form className={styles.loginForm} onSubmit={handleSubmit}>
-            <div className={styles.credentialsGroup}>
-              <Typography variant="subtitle2">New Password*</Typography>
+            <div className={styles.inputGroup}>
+              <label>Password</label>
+              {/* <span className={styles.required}>*</span> */}
               <TextField
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={handleCredentials}
-                placeholder="Enter your password here"
-                name="password"
-                id="password"
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setPassword(e.target.value)
+                }
+                placeholder="Enter 8–14 characters password"
                 required
-                fullWidth
                 variant="outlined"
-              />
-              <Typography variant="subtitle2">Confirm Password*</Typography>
-              <TextField
-                type={showPassword ? "text" : "password"}
-                value={confirmPassword}
-                onChange={handleCredentials}
-                placeholder="Confirm your password"
-                name="confirmPassword"
-                id="confirmPassword"
-                required
-                fullWidth
-                variant="outlined"
+                size="small"
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    fontSize: "0.9375rem",
+                    borderRadius: "0.5rem",
+                    "& fieldset": {
+                      borderColor: "#D1D5DB",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "#9CA3AF",
+                    },
+                    "&.Mui-focused fieldset": {
+                      borderColor: "#000000",
+                      borderWidth: "1.5px",
+                    },
+                  },
+                  "& .MuiInputBase-input::placeholder": {
+                    color: "#9CA3AF",
+                    opacity: 1,
+                  },
+                }}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={handleTogglePassword} edge="end">
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      <IconButton
+                        onClick={handleTogglePassword}
+                        edge="end"
+                        sx={{ color: "#6B7280" }}
+                      >
+                        {showPassword ? (
+                          <Visibility fontSize="small" />
+                        ) : (
+                          <VisibilityOff fontSize="small" />
+                        )}
                       </IconButton>
                     </InputAdornment>
                   ),
                 }}
+                error={!validation.password}
               />
+
+              {!validation.password && (
+                <p className={styles.errorMessage}>
+                  Password must contain uppercase, lowercase, numbers, and
+                  special characters.
+                </p>
+              )}
+              {successMessages.password && (
+                <p className={styles.successMessage}>
+                  Password meets the criteria of lowercase, uppercase, numbers
+                  and special characters.
+                </p>
+              )}
+
+              <label>Repeat Password</label>
+              {/* <span className={styles.required}>*</span> */}
+              <TextField
+                type={showRepeatPassword ? "text" : "password"}
+                value={repeatPassword}
+                onChange={(e) => setRepeatPassword(e.target.value)}
+                placeholder="Re-enter your password"
+                required
+                variant="outlined"
+                size="small"
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    fontSize: "0.8rem",
+                    borderRadius: "0.5rem",
+                    "& fieldset": {
+                      borderColor: "#D1D5DB",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "#9CA3AF",
+                    },
+                    "&.Mui-focused fieldset": {
+                      borderColor: "#000000",
+                      borderWidth: "1.5px",
+                    },
+                  },
+                  "& .MuiInputBase-input::placeholder": {
+                    color: "#9CA3AF",
+                    opacity: 1,
+                  },
+                }}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={handleToggleRepeatPassword}
+                        edge="end"
+                        sx={{ color: "#6B7280" }}
+                      >
+                        {showRepeatPassword ? (
+                          <Visibility fontSize="small" />
+                        ) : (
+                          <VisibilityOff fontSize="small" />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+                error={!validation.repeatPassword}
+              />
+              {!validation.repeatPassword && (
+                <p className={styles.errorMessage}>Passwords do not match.</p>
+              )}
             </div>
-            <PrimaryButtonLogin
-              type="submit"
-              children={"Update Password"}
-              className={styles.loginButton}
-            />
+
+            <PrimaryButtonLogin>Send</PrimaryButtonLogin>
           </form>
         </div>
       </div>
-
-      <Snackbar
-  open={snackbar.open}
-  autoHideDuration={3000}
-  onClose={() => setSnackbar({ ...snackbar, open: false })}
-  anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
->
-  <Alert
-    onClose={() => setSnackbar({ ...snackbar, open: false })}
-    severity={snackbar.severity}
-    sx={{ width: "100%" }}
-  >
-    {snackbar.message}
-  </Alert>
-</Snackbar>
-
     </div>
   );
 };

@@ -507,6 +507,10 @@ export const selectFilteredProjects = (state: {
     complianceType,
     projects,
   } = state.projectManagement;
+
+  if (!projects || !Array.isArray(projects)) {
+    return [];
+  }
   return projects.filter((project) => {
     const matchesSearch = project.projectName
       .toLowerCase()

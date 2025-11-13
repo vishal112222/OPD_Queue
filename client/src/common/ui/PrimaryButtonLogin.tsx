@@ -9,7 +9,7 @@ const StyledButton = styled(Button)({
   whiteSpace: "nowrap",
   backgroundColor: "#DB1F42",
   color: "white",
-  borderRadius:'25px',
+  borderRadius:'8px',
   fontSize:'12px',
   fontWeight:'500',
   "&:hover": {

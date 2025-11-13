@@ -1,15 +1,17 @@
-import React from "react";
-
+import React, { useEffect } from "react";
 import { Stack, Button, Box, TextField } from "@mui/material";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
 import { useQstnrAdmin } from "../useQstnrAdmin";
 import dayjs from "dayjs";
-import { useEffect } from "react";
 import { getLookup } from "../../../../api/lookup";
 import useAxios from "../../../../api/useAxios";
-import ToggleViewSwitch from "../../../../common/ui/ToggleSwitch"
+import ToggleViewSwitch from "../../../../common/ui/ToggleSwitch";
 import { setViewMode } from "../../../../redux/userManagementSlice";
 import { useDispatch } from "react-redux";
+import { useSearchFilter } from "../../../clientManagement/hooks/useSearchFilter";
+import SearchBar from "../../../../common/ui/SearchBar";
+import styles from "../QstnrAdmin.module.css"
+
 const QstnrFilter = () => {
   const {
     filters,
@@ -27,8 +29,12 @@ const QstnrFilter = () => {
     statusOptions,
     setStatusOptions,
   } = useQstnrAdmin();
+
   const axiosInstance = useAxios();
   const dispatch = useDispatch();
+
+  const { localSearchValue, handleSearchChange } = useSearchFilter();
+
   useEffect(() => {
     async function fetchData() {
       try {
@@ -54,10 +60,8 @@ const QstnrFilter = () => {
     fetchData();
   }, [axiosInstance]);
 
-  // Format date for display in input (YYYY-MM-DD format)
-  const formatDateForInput = (
-    dateString: string | null | undefined
-  ): string => {
+  // Format date for input field
+  const formatDateForInput = (dateString: string | null | undefined): string => {
     if (!dateString) return "";
     return dayjs(dateString).format("YYYY-MM-DD");
   };
@@ -66,7 +70,6 @@ const QstnrFilter = () => {
   const handleDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const dateValue = event.target.value;
     if (dateValue) {
-      // Convert to ISO string for consistency with your existing logic
       const isoDate = dayjs(dateValue).toISOString();
       updateFilter("datePublished", isoDate);
     } else {
@@ -77,11 +80,20 @@ const QstnrFilter = () => {
   return (
     <Stack
       direction="row"
-      spacing={2}
-      sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
+      alignItems="center"
+      justifyContent="space-between"
+      className={styles.filtersContainer}
     >
-      {/* Left side - Filters + Clear Button */}
-      <Box sx={{ display: "flex", gap: 2 }}>
+      {/* Left side: Search + Filters */}
+      <Stack direction="row" spacing={2} className={styles.filterOptions}>
+        <div className={styles.searchBar}>
+          <SearchBar
+            value={localSearchValue}
+            onChange={handleSearchChange}
+            className={styles.searchBar}
+          />
+        </div>
+
         <SelectDropdown
           value={filters.Phase}
           onChange={(e) => updateFilter("Phase", e.target.value)}
@@ -106,6 +118,8 @@ const QstnrFilter = () => {
           options={complianceOptions}
           title="Compliance"
         />
+
+        {/* Date Picker */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Box
             sx={{
@@ -131,29 +145,25 @@ const QstnrFilter = () => {
                 borderRadius: "24px",
                 height: "40px",
                 border: "1px solid #e0e0e0",
-                "&:hover": {
-                  borderColor: "#b0b0b0",
-                },
-                "&.Mui-focused": {
-                  borderColor: "#1976d2",
-                },
+                "&:hover": { borderColor: "#b0b0b0" },
+                "&.Mui-focused": { borderColor: "#1976d2" },
               },
               "& .MuiInputBase-input": {
                 padding: "8px 14px",
                 fontSize: "14px",
               },
-              "& .MuiOutlinedInput-notchedOutline": {
-                display: "none",
-              },
+              "& .MuiOutlinedInput-notchedOutline": { display: "none" },
             }}
           />
         </Box>
+
         <SelectDropdown
           value={filters.status}
           onChange={(e) => updateFilter("status", e.target.value)}
           options={statusOptions}
           title="Status"
         />
+
         <Button
           variant="outlined"
           onClick={clearFilters}
@@ -166,7 +176,9 @@ const QstnrFilter = () => {
         >
           Clear all
         </Button>
-      </Box>
+      </Stack>
+
+      {/* Right side: Toggle View */}
       <Box sx={{ mr: "55px" }}>
         <ToggleViewSwitch
           value={viewMode}

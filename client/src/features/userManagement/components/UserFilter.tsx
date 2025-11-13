@@ -11,8 +11,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { setViewMode } from "../../../redux/userManagementSlice";
 import { RootState } from "../../../redux/store";
 import { getLookup } from "../../../api/lookup";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import useAxios from "../../../api/useAxios";
+import SearchBar from "../../../common/ui/SearchBar";
+import { createDebounce } from "../../../common/hooks/useDebouncedValue";
+import { setSearchFilter } from "../../../redux/userManagementSlice";
+import styles from "../UserManagement.module.css";
 
 const UserFilter = () => {
   const dispatch = useDispatch();
@@ -22,9 +26,25 @@ const UserFilter = () => {
     (state: RootState) => state.userManagement.viewMode
   );
   const [selectedTimeline, setSelectedTimeline] = useState<string>("");
+    const search = useSelector((state: RootState) => state.userManagement.search);
+  const [localSearchValue, setLocalSearchValue] = useState(search);
   const [statusOptions, setStatusOptions] = useState<string[]>([])
   const [roleOptions, setRoleOptions] = useState<string[]>([])
   const [timelineOptions, setTimelineOptions] = useState<string[]>([])
+  const debouncedSearch = useCallback(
+      createDebounce((...args: unknown[]) => {
+        const value = args[0] as string;
+        dispatch(setSearchFilter(value));
+      }, 1000),
+      [dispatch]
+    );
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setLocalSearchValue(value);
+
+    // Trigger debounced search - will only execute after 1 second of no typing
+    debouncedSearch(value);
+  };
 
       async function fetchData() {
       try {
@@ -71,6 +91,15 @@ const UserFilter = () => {
       sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
     >
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+
+        {/* SearchBar */}
+          <div className={styles.searchBar}>
+            <SearchBar
+              className={styles.searchBar}
+              value={localSearchValue}
+              onChange={handleSearchChange}
+            />
+          </div>
         {/* Role Filter */}
         <SelectDropdown
           value={roles}

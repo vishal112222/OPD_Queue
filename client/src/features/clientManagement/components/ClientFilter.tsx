@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Stack, Box, Button } from "@mui/material";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../../redux/store";
@@ -67,27 +67,28 @@ const ClientFilter = () => {
   };
 
    return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="space-between"
-      className={styles.filtersContainer}
-    >
-      <Stack direction="row" spacing={2} className={styles.filterOptions}>
-      <div className={styles.searchBar}>
-        <SearchBar
-          value={localSearchValue}
-          onChange={handleSearchChange}
-          className={styles.searchBar}
-        /></div>
+   <Stack
+  direction="row"
+  alignItems="center"
+  justifyContent="space-between"
+  className={styles.filtersContainer}
+>
+  <div className={styles.searchBar}>
+    <SearchBar  
+      value={localSearchValue}
+      onChange={handleSearchChange}
+      className={styles.searchBar}
+    />
+  </div>
 
-        <SelectDropdown
-          value={industry}
-          onChange={(e) => dispatch(setIndustryFilter(e.target.value))}
-          options={industryOptions}
-          title="Industry"
-          isMultiple={false}
-        />
+  <Stack direction="row" marginRight="200px" spacing={2.5} className={styles.filterOptions}>
+    <SelectDropdown
+      value={industry}
+      onChange={(e) => dispatch(setIndustryFilter(e.target.value))}
+      options={industryOptions}
+      title="Industry"
+      isMultiple={false}
+    />
         <SelectDropdown
           value={industrySize}
           onChange={(e) => dispatch(setIndustrySizeFilter(e.target.value))}

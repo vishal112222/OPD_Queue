@@ -1,8 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { styled } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const PaginationContainer = styled('div')({
   display: 'flex',
@@ -32,9 +31,9 @@ const PageButton = styled('button')<{ active?: boolean }>(({ active }) => ({
   minWidth: '32px' ,
   height: '32px',
   padding: '0 6px',
-  border: 'none',
+  border: active ? '1px solid #DC2626' : '1px solid #EEEEEE',
   borderRadius: '100%',
-  backgroundColor: active ? '#dc2626' : 'transparent',
+  backgroundColor: active ? '#dc2626' : '#ffffffff',
   color: active ? '#ffffff' : '#374151',
   fontSize: '14px',
   fontWeight: 500,
@@ -44,7 +43,7 @@ const PageButton = styled('button')<{ active?: boolean }>(({ active }) => ({
   justifyContent: 'center',
   transition: 'all 0.2s ease',
   '&:hover': {
-    backgroundColor: active ? '#dc2626' : '#f3f4f6',
+    backgroundColor: active ? '#dc2626' : '#ffffffff',
   },
   '&:disabled': {
     cursor: 'not-allowed',
@@ -53,11 +52,13 @@ const PageButton = styled('button')<{ active?: boolean }>(({ active }) => ({
 }));
 
 const NavigationButton = styled(IconButton)({
-  padding: '4px',
-  color: '#374151',
+  padding: '8px',
+  color: '#404B52',
   '&:disabled': {
     opacity: 0.5,
   },
+  backgroundColor: '#ffffff',
+  border: '1px solid #E5E7EB',
 });
 
 const Ellipsis = styled('span')({
@@ -157,7 +158,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           onClick={() => handlePageChange(currentPage - 1)}
           disabled={currentPage === 1 || isThrottled}
         >
-          <ChevronLeftIcon />
+          <ChevronLeft strokeWidth={1.5} size={14}/>
         </NavigationButton>
 
         {getPageNumbers().map((pageNum, index) => (
@@ -179,7 +180,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           onClick={() => handlePageChange(currentPage + 1)}
           disabled={currentPage === totalPages || isThrottled}
         >
-          <ChevronRightIcon />
+         <ChevronRight strokeWidth={1.5} size={14}/>
         </NavigationButton>
       </PaginationControls>
 

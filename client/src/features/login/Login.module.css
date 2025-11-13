@@ -1,130 +1,137 @@
 .signInContainer {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    
+  display: flex;
+  align-items: center;
+  min-height: 100vh; /* ADJUSTED: More robust than height */
+  background-color: white;
 }
 
-.leftContainer {
-    position: relative;
-    width: 100%;
-    height: 100vh;
-    overflow: hidden;
-}
-.credentialsGroup {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem; 
-}
-.backgroundImage {
-    width: 67%;
-    height: 100%;
-    object-fit: cover;
-}
-  
-.overlayFormCard {
-    position: absolute;
-    top: 50%;
-    left: 70%;
-    transform: translate(-50%, -50%);
-    width: 31.25rem; 
-    background-color: #ffffff;
-    border-radius: 1.25rem; 
-    padding: 1.875rem; 
-    box-shadow: 0 0.25rem 1.875rem rgba(0, 0, 0, 0.1); 
+.rightContainer {
+  /* background-color: #161516; */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* ADDED: To center the form card */
+  align-items: center;    /* ADDED: To center the form card */
+  padding: 2rem;          /* ADJUSTED: Universal padding */
+  /* width: 50%; */       /* ADJUSTED: Redundant */
+  /* margin-top: 4rem; */ /* ADJUSTED: Removed, flex centering is better */
 }
 
+.formContainerInner {
+  width: 100%;            /* ADJUSTED */
+  max-width: 450px;       /* ADDED: Controls form width */
+  padding: 2.5rem;        /* ADDED: Gives the card spacing */
+  border-radius: 12px;    /* ADDED: Softens corners */
+}
+
+.formHeader {
+  margin-bottom: 1rem;
+}
+
+.formTitle {
+  font-family: "Inter";
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 2.375rem;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  color: #000;
+}
+
+.formSubtitle {
+  font-family: "Inter";
+  font-size: 0.9rem;
+  color: #535862;
+  text-align: center;
+}
 
 .loginForm {
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-    width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-
-.formFooter {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.8rem;
-    color: #555;
+.inputGroup {
+  display: flex;
+  flex-direction: column;
 }
 
-
+.label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #333;
+}
 
 .forgotPassword {
-    font-weight: 700;
-    font-size: 0.8rem;
-    text-decoration: none;
-    color: black;
+  font-size: 0.85rem;
+  color: #DB1F42;
+  text-decoration: none;
+  font-weight: 500;
+  align-self: flex-end;
+  margin-top: -0.5rem;
 }
 
 .forgotPassword:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
+.signupText {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #666;
+  margin-top: 1rem;
+}
 
+.signupLink {
+  color: #e91e63;
+  text-decoration: none;
+  font-weight: 500;
+}
 
+/* .signupLink:hover {
+    text-decoration: underline;
+} */
 
-/* ============================= */
-/* === RESPONSIVE STYLES === */
-/* ============================= */
-
-/* Medium screens (Tablets) */
+/* Responsive Styles */
 @media (max-width: 1024px) {
-    .signInContainer {
-        flex-direction: column;
-        justify-content: center;
-    }
+  .signInContainer {
+    flex-direction: column;
+    min-height: auto; /* ADJUSTED: Allow height to be natural */
+  }
 
-    .leftContainer {
-        width: 100%;
-        margin-left: 0;
-        padding: 2rem;
-    }
+  .leftContainer,
+  .rightContainer {
+    flex: none;
+    width: 100%;
+    padding: 2rem;
+  }
 
-    .formCard {
-        width: 100%;
-        max-width: 400px;
-        margin: auto;
-    }
+  .leftContainer {
+    height: auto; /* ADJUSTED: from min-height: 40vh */
+    padding-top: 4rem; /* ADDED: More space at the top on mobile */
+    padding-bottom: 1rem;
+  }
 
-   
+  .rightContainer {
+    padding-top: 1rem; /* ADDED: Less top padding */
+  }
 }
 
-/* Small screens (Mobile Phones) */
 @media (max-width: 768px) {
-    .signInContainer {
-        flex-direction: column;
-        margin-top: 1rem;
-        padding: 1rem;
-        justify-items: center;
-    }
+  .rightContainer {
+    padding: 1.5rem; /* ADJUSTED: Apply to all sides */
+  }
+  
+  .formContainerInner {
+    padding: 2rem; /* ADJUSTED: Less padding on mobile */
+    box-shadow: none; /* ADDED: Remove shadow on small screens */
+  }
 
-    .leftContainer {
-        width: 100%;
-        height: 100vh;
-        padding: 0;
-        position: relative;
-    }
+  .formTitle {
+    font-size: 1.5rem;
+  }
 
-    .backgroundImage {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .overlayFormCard {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 90%;
-        max-width: 25rem;
-        padding: 1.5rem;
-    }
-
-   
+  .heading {
+    font-size: 1.5rem;
+  }
 }
