@@ -120,9 +120,9 @@ const Login = () => {
                         sx={{ color: "#6B7280" }}
                       >
                         {showPassword ? (
-                          <Visibility fontSize="small" />
-                        ) : (
                           <VisibilityOff fontSize="small" />
+                        ) : (
+                          <Visibility fontSize="small" />
                         )}
                       </IconButton>
                     </InputAdornment>
