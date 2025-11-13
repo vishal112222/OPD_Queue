@@ -1,16 +1,16 @@
 import {
-    Grid,
-    Card,
-    Typography,
-    IconButton,
-    CardActions,
-    Box,
-    Menu,
-    MenuItem,
-    CircularProgress,
-    Divider,
+  Grid,
+  Card,
+  Typography,
+  IconButton,
+  CardActions,
+  Box,
+  Menu,
+  MenuItem,
+  CircularProgress,
+  Divider,
 } from "@mui/material";
-import { MoreVert as  Edit, Delete, MoreHoriz } from "@mui/icons-material";
+import { MoreVert as Edit, Delete, MoreHoriz } from "@mui/icons-material";
 import { RootState, AppDispatch } from "../../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
@@ -29,14 +29,16 @@ import {
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
 import useAxios from "../../../api/useAxios";
 import styles from "./UserManagementGridView.module.css";
-import {User} from "../../../redux/userManagementSlice";
+import { User } from "../../../redux/userManagementSlice";
 import PermissionDialog from "../../../common/ui/PermissionDialog";
 import { usePermissions } from "../hooks/usePermissions";
 import { closeSnackbar } from "../../../redux/userManagementSlice";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
 const UserManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const snackbar = useSelector((state: RootState) => state.userManagement.snackbar);
+  const snackbar = useSelector(
+    (state: RootState) => state.userManagement.snackbar
+  );
   const axiosInstance = useAxios();
   const { currentPage, users } = useUserManagementTable();
   const isDeleteModalOpen = useSelector(
@@ -59,18 +61,31 @@ const UserManagementGridView = () => {
   const { canEditUser, canDeleteUser } = usePermissions();
 
   const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState('');
-
-
+  const [dialogMessage, setDialogMessage] = useState("");
 
   useEffect(() => {
-    dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5,filters: {search, status, usersOnboarded, roles: Array.isArray(roles) ? roles.join(',') : roles}}));
+    dispatch(
+      fetchUsers({
+        axiosInstance,
+        page: currentPage,
+        limit: 5,
+        filters: {
+          search,
+          status,
+          usersOnboarded,
+          roles: Array.isArray(roles) ? roles.join(",") : roles,
+        },
+      })
+    );
   }, [dispatch, axiosInstance, currentPage]);
 
   const filteredUsers = users.filter((user) => {
-    const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = user.name
+      .toLowerCase()
+      .includes(search.toLowerCase());
     const matchesStatus = status ? user.status === status : true;
-    const canViewUser = isCurrentUserSuperAdmin || !user.roles.includes("SuperAdmin");
+    const canViewUser =
+      isCurrentUserSuperAdmin || !user.roles.includes("SuperAdmin");
     return matchesSearch && matchesStatus && canViewUser;
   });
 
@@ -91,7 +106,7 @@ const UserManagementGridView = () => {
       handleMenuClose();
       return;
     }
-  
+
     if (selectedUser) {
       dispatch(setEditingUser(selectedUser));
       dispatch(openEditUserModal());
@@ -138,9 +153,9 @@ const UserManagementGridView = () => {
   }
 
   return (
-    <Grid container spacing={2} className={styles.gridContainer}>
+    <Grid container className={styles.gridContainer}>
       {filteredUsers.map((user) => (
-        <Grid item xs={12} sm={6} md={4} lg={3} key={user.id}>
+        <Grid item className={styles.gridcardContainer} key={user.id}>
           <Card className={styles.gridCard}>
             <div className={styles.headerContainer}>
               <div className={styles.contentContainer}>
@@ -191,33 +206,46 @@ const UserManagementGridView = () => {
         <MenuItem onClick={handleEditUser}>
           <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
         </MenuItem>
-        
+
         {selectedUser?.roles.includes("SuperAdmin") ? null : (
           <MenuItem
-          onClick={() => selectedUser && handleDeleteUser(selectedUser.id)}
+            onClick={() => selectedUser && handleDeleteUser(selectedUser.id)}
           >
             <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
           </MenuItem>
         )}
-
       </Menu>
 
       <DeleteUserModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}
-        userId={selectedUserId?.toString() ?? ''}
+        userId={selectedUserId?.toString() ?? ""}
         onDelete={() => {
           if (selectedUserId) {
             dispatch(deleteUser(selectedUserId));
             dispatch(closeDeleteModal());
           }
         }}
-        onDeleteSuccess={() => dispatch(fetchUsers({axiosInstance, page:currentPage, limit:5,filters: {search, status, usersOnboarded, roles: Array.isArray(roles) ? roles.join(',') : roles}}))}
+        onDeleteSuccess={() =>
+          dispatch(
+            fetchUsers({
+              axiosInstance,
+              page: currentPage,
+              limit: 5,
+              filters: {
+                search,
+                status,
+                usersOnboarded,
+                roles: Array.isArray(roles) ? roles.join(",") : roles,
+              },
+            })
+          )
+        }
       />
       <PermissionDialog
         open={permissionDialogOpen}
         onClose={() => setPermissionDialogOpen(false)}
-       message={dialogMessage}
+        message={dialogMessage}
       />
       <FeedbackSnackbar
         open={snackbar.open}
@@ -225,7 +253,6 @@ const UserManagementGridView = () => {
         severity={snackbar.severity}
         onClose={() => dispatch(closeSnackbar())}
       />
-
     </Grid>
   );
 };

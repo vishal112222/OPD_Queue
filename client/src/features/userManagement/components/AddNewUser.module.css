@@ -1,36 +1,56 @@
-.modalCreateUserbutton {
-    min-height: 40px !important;
+.inputEmailAndPhoneContainer {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin-top: 20px;
 }
-.inputEmailAndPhoneContainer{
-    display: flex;
-    gap: 10px;
-    justify-content: space-between;
-    margin-top: 20px;
-}
-.selectRoleDropdown{
-    min-width: 20%;
-    border-radius: 8px;
-    margin-top: 20px;
-    margin-bottom: 20px;
+.selectRoleDropdown {
+  width: 50%;
+  border-radius: 8px;
+  margin-top: 20px;
+  margin-bottom: 20px;
 }
 .selectedOption {
-    background-color: #007bff !important; /* Highlight color */
-    color: white !important;
-    font-weight: bold;
+  background-color: #007bff !important; /* Highlight color */
+  color: white !important;
+  font-weight: bold;
 }
 
 .roleErrorText {
-    color: #DB1F42;
-    margin-top: -10px;
-    margin-bottom: 10px;
+  color: #db1f42;
+  margin-top: -10px;
+  margin-bottom: 10px;
 }
 
 .phoneErrorText {
-    color: #DB1F42;
-    margin-top: 4px;
+  color: #db1f42;
+  margin-top: 4px;
 }
 
 .emailErrorText {
-    color: #DB1F42;
-    margin-top: 4px;
+  color: #db1f42;
+  margin-top: 4px;
+}
+
+.plusAdd {
+  display: flex;
+  align-items: center;
+}
+
+.plus {
+  height: 1.2rem;
+}
+
+.modalCreateUserbutton {
+  min-height: 40px !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-width: 84px !important;
+}
+
+.modalCreateUserbutton:disabled {
+  background-color: #f6f6f6 !important;
+  color: black !important;
+  cursor: not-allowed;
+  opacity: 1; /* Optional: keep same opacity */
 }
