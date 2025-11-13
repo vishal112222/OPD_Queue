@@ -66,72 +66,68 @@ const ClientFilter = () => {
     dispatch(setOnboardingFilter(dateValue));
   };
 
+
    return (
-   <Stack
-  direction="row"
-  alignItems="center"
-  justifyContent="space-between"
-  className={styles.filtersContainer}
->
-  <div className={styles.searchBar}>
-    <SearchBar  
-      value={localSearchValue}
-      onChange={handleSearchChange}
-      className={styles.searchBar}
-    />
-  </div>
+  <Stack direction="row" spacing={2} className={styles.filterContainer}>
+    {/* Search Bar */}
+    <div className={styles.searchBar}>
+      <SearchBar
+        value={localSearchValue}
+        onChange={handleSearchChange}
+      />
+    </div>
 
-  <Stack direction="row" marginRight="200px" spacing={2.5} className={styles.filterOptions}>
-    <SelectDropdown
-      value={industry}
-      onChange={(e) => dispatch(setIndustryFilter(e.target.value))}
-      options={industryOptions}
-      title="Industry"
-      isMultiple={false}
-    />
-        <SelectDropdown
-          value={industrySize}
-          onChange={(e) => dispatch(setIndustrySizeFilter(e.target.value))}
-          options={industrySizeOptions}
-          title="Industry Size"
-          isMultiple={false}
-        />
-        <SelectDropdown
-          value={selectedTimeline}
-          onChange={(e) => handleOngoingClientsChange(e.target.value)}
-          options={timelineOptions}
-          title="Onboarding date"
-          isMultiple={false}
-        />
-        <SelectDropdown
-          value={status}
-          onChange={(e) => dispatch(setClientStatusFilter(e.target.value))}
-          options={statusOptions}
-          title="Status"
-          isMultiple={false}
-        />
-
-        <Button
-          variant="outlined"
-          onClick={() => {
-            dispatch(resetFilters());
-            setSelectedTimeline("");
-          }}
-          className={styles.clearButton}
-        >
-          ✕ Clear all
-        </Button>
-
-        </Stack>
-  
-      <Box className={styles.toggleViewContainer}>
-        <ToggleViewSwitch
-          value={viewMode}
-          onChange={(newView) => dispatch(setViewMode(newView))}
-          />
-      </Box>
+    {/* Filters */}
+    <Stack direction="row" spacing={2} className={styles.filterOptions}>
+      <SelectDropdown
+        value={industry}
+        onChange={(e) => dispatch(setIndustryFilter(e.target.value))}
+        options={industryOptions}
+        title="Industry"
+        isMultiple={false}
+      />
+      <SelectDropdown
+        value={industrySize}
+        onChange={(e) => dispatch(setIndustrySizeFilter(e.target.value))}
+        options={industrySizeOptions}
+        title="Industry Size"
+        isMultiple={false}
+      />
+      <SelectDropdown
+        value={selectedTimeline}
+        onChange={(e) => handleOngoingClientsChange(e.target.value)}
+        options={timelineOptions}
+        title="Onboarding date"
+        isMultiple={false}
+      />
+      <SelectDropdown
+        value={status}
+        onChange={(e) => dispatch(setClientStatusFilter(e.target.value))}
+        options={statusOptions}
+        title="Status"
+        isMultiple={false}
+      />
+      <Button
+        variant="outlined"
+        onClick={() => {
+          dispatch(resetFilters());
+          setSelectedTimeline("");
+        }}
+        className={styles.clearButton}
+      >
+        ✕ Clear all
+      </Button>
     </Stack>
-  );
+
+    {/* Toggle View */}
+    <Box className={styles.toggleViewContainer}>
+      <ToggleViewSwitch
+        value={viewMode}
+        onChange={(newView) => dispatch(setViewMode(newView))}
+      />
+    </Box>
+  </Stack>
+);
 };
 
 export default ClientFilter;

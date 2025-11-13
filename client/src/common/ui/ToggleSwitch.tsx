@@ -2,7 +2,7 @@ import React from "react";
 import { Box, ToggleButtonGroup, ToggleButton } from "@mui/material";
 import ListIcon from "@mui/icons-material/List";
 import AppsIcon from "@mui/icons-material/Apps";
-import "../styles/ToggleViewSwicth.module.css"
+import styles from "../styles/ToggleViewSwicth.module.css";
 
 interface ToggleViewSwitchProps {
   value: "list" | "grid";
@@ -16,37 +16,52 @@ const ToggleViewSwitch: React.FC<ToggleViewSwitchProps> = ({
   className,
 }) => {
   const handleViewChange = (
-    _: React.MouseEvent<HTMLElement>,
-    newView: string | null
+    event: React.MouseEvent<HTMLElement>,
+    newView: "list" | "grid" | null
   ) => {
-    if (newView === "list" || newView === "grid") {
+    if (newView !== null) {
+      console.log("View Mode Changed to:", newView, event);
       onChange(newView);
     }
   };
 
   return (
-    <Box className={`toggle-view-container ${className || ""}`}>
+    <Box className={`${styles.toggleContainer} ${className || ""}`}>
       <ToggleButtonGroup
         value={value}
         exclusive
         onChange={handleViewChange}
         aria-label="View Mode Toggle"
-        className="toggle-group"
+        className={styles.toggleGroup}
       >
+        {/* List View */}
         <ToggleButton
           value="list"
           aria-label="List View"
-          className={`toggle-button ${value === "list" ? "active" : ""}`}
+          className={`${styles.toggleButton} ${
+            value === "list" ? styles.active : ""
+          }`}
         >
-          <ListIcon className="toggle-icon" />
+          <ListIcon
+            className={`${styles.toggleIcon} ${
+              value === "list" ? styles.activeIcon : ""
+            }`}
+          />
         </ToggleButton>
 
+        {/* Grid View */}
         <ToggleButton
           value="grid"
           aria-label="Grid View"
-          className={`toggle-button ${value === "grid" ? "active" : ""}`}
+          className={`${styles.toggleButton} ${
+            value === "grid" ? styles.active : ""
+          }`}
         >
-          <AppsIcon className="toggle-icon" />
+          <AppsIcon
+            className={`${styles.toggleIcon} ${
+              value === "grid" ? styles.activeIcon : ""
+            }`}
+          />
         </ToggleButton>
       </ToggleButtonGroup>
     </Box>

@@ -8,12 +8,13 @@
 
 .headerText {
   flex: 1;
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 740;
   width: 100%;
-  text-align: left;
+  text-align: center;
   display: flex;
   align-items: center;
+  margin-left:35px;
 }
 
 .buttonContainer {
@@ -22,6 +23,10 @@
   justify-content: flex-end;
   align-items: center;
   width: 35%;
+  margin-right: 35px;
+}
+.buttonContainer:hover {
+
 }
 
 .primaryButton {
@@ -32,35 +37,40 @@
   height: 35px;
 }
 
-.searchAndFiltersRow {
-  display: flex;
-  flex-direction:row;
-  justify-content: space-between;
-}
 
 .searchBar {
-  max-width: 300px;
-  flex-shrink: 0;
-  margin: 0px 45px;
-}
-
-.filtersContainer {
-  display: flex;
-  align-items: center;
-  margin: 50px 0px 0px;
-  
-  /* margin: 70px 45px; */
+  left: 2.5rem !important;
+  position: relative !important;
 
 }
 
-.filterOptions{
-  display:flex;
-  align-items:left;
-  margin: 0px -40px 0px 30px;
-  gap:8px;
+.filterContainer {
+    margin-top: 4rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
 }
 
-/* body container filters and table */
+.filterOptions {
+    display: flex;
+    align-items: center !important;
+    margin-right: 13rem !important;
+    gap: 10px !important;
+}
+
+.clearButton {
+    border: none !important;
+    font-size: 13px !important;
+    color: #2c2c2c !important;
+    border-radius: 50px;
+}
+
+
+
+.active {
+    background-color: #4b4b4b !important;
+}
+
 .bodyContainer {
   display: flex;
   flex-direction: column;
@@ -174,13 +184,35 @@
 }
 
 .gridContainer {
-  margin-top: 2rem;
+  margin-top: 2.5rem !important;
+  margin-left: 2.5rem !important;
+
+  overflow-x: hidden !important;
+  position: relative !important;
+  display: grid;
+  width: 80%;
+  /* border-radius: 8rem; */
+  padding-bottom: 1rem;
+  gap: 3rem !important;
+
+}
+.gridcardContainer{
+  grid-row: inherit;
+  grid-column: inherit;
+ 
+  
 }
 
 .gridCard {
   border-radius: 8px;
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
   background-color: #fff;
+  height: 13rem;
+  padding-left: 1.5rem !;
+
+  width: 22rem;
+  
+
 }
 
 .cardContentContainer {
