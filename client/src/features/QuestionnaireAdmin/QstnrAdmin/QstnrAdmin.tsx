@@ -1,4 +1,3 @@
-import React from "react";
 import QstnrFilter from "./components/QstnrFilter";
 import QstnrGridView from "./components/QstnrGridView";
 import QstnrHeader from "./components/QstnrHeader";
