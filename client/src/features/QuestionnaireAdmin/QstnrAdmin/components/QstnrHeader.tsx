@@ -12,7 +12,9 @@ const QstnrHeader = () => {
   return (
     <div>
       <div className={styles.headerContainer}>
+        <div className={styles.headerText}>
         <Typography variant="h2">Questionnaire Repository</Typography>
+        </div>
 
         <div className={styles.rightSection}>
           <div>

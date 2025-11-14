@@ -107,12 +107,7 @@
 }
 
 /* Toggle switch container on the right */
-.toggleViewContainer {
-  display: flex;
-  justify-content: flex-end;
-  min-width: 100px;
-  margin-left: auto;
-}
+
 .dropdownContainer {
   display: flex;
   align-items: center;

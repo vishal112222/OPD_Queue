@@ -3,6 +3,17 @@
   justify-content: space-between;
   align-items: center;
 }
+.headerText {
+  flex: 1;
+  font-size: 22px;
+  font-weight: 740;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  margin-left:3rem;
+}
+
 
 .rightSection {
   display: flex;
@@ -16,11 +27,141 @@
   padding-right: 4rem;
 }
 
+/* Container for whole filter area */
+.filtersContainer {
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-left: 2.5rem;
+}
+
+/* ---- Desktop Layout ---- */
+.searchBarRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* SearchBar takes available space but leaves room for toggle */
+.searchBar {
+  flex: 1;
+  max-width: calc(60% - 500px); /* leaves space for toggle */
+  min-width: 250px;
+}
+
+.toggleWrapper {
+  margin-left: 4rem;
+  /* margin-right: 2rem; */
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* ---- Responsive Behavior ---- */
+@media (max-width: 768px) {
+  .searchBarRow {
+    flex-direction: column;     /* stack vertically */
+    align-items: flex-start;     /* left align */
+    gap: 0.75rem;
+  }
+
+  .toggleWrapper {
+    margin: 0;                 
+    align-self: flex-end;      
+    margin-right: 1rem;        
+  }
+
+  .searchBar {
+    width: 10% !important;     
+    max-width: 10% !important; 
+  }
+}
+
+
+@media (max-width: 480px) {
+  .toggleWrapper {
+    align-self: center;         
+}
+
+}
+
+/* Row 2: Filters + Toggle */
+.filtersRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Left side: filters */
+.filterOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  align-items: center;
+}
+
+/* Clear All */
+.clearButton {
+  border: none !important;
+  font-size: 13px !important;
+  color: black !important;
+  border-radius: 50px !important;
+  white-space: nowrap; /* Prevents breaking */
+}
+
+
+/* Date input styling */
+.dateInput {
+  width: 160px;
+  background: white;
+  border-radius: 24px !important;
+}
+
+toggleViewContainer{
+ margin: 0rem 9rem 0rem 20rem;
+
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 1100px) {
+  .filtersRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .toggleViewContainer {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .searchBarRow {
+    width: 10%;
+  }
+
+  .filterOptions {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .toggleViewContainer {
+    align-self: flex-end;
+  }
+}
+
 .createQstnrbutton {
   display: flex !important;
   align-items: center !important;
   min-height: 40px !important;  
   width: 250px !important;
+  margin-right: 2rem !important;
 }
 .createQstnrsearchBar .MuiOutlinedInput-root {
   height: 10px !important;
