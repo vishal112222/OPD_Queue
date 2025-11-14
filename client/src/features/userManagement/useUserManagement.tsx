@@ -99,6 +99,19 @@ export const useUserManagement = () => {
     }
 
     handleAddNewUserClose();
+    dispatch(
+    fetchUsers({
+      axiosInstance,
+      page: currentPage,
+      limit: 5,
+      filters: {
+        search,
+        status,
+        usersOnboarded,
+        roles: "", // ← important fix
+      },
+    })
+  );
 
     dispatch(
       fetchUsers({
@@ -115,7 +128,7 @@ export const useUserManagement = () => {
     );
     dispatch(
       showSnackbar({
-        message: "User added successfully.",
+        message: `${name} added as ${roles.join(", ")}.`,
         severity: "success",
       })
     );
