@@ -1,6 +1,5 @@
 import SearchIcon from "@mui/icons-material/Search";
 import React, { useEffect, useRef, useState } from "react";
-import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
 import {
   Radio,
@@ -21,6 +20,7 @@ import {
 import useAxios from "../../../../api/useAxios";
 import { useSelector } from "react-redux"; // Import useSelector from react-redux
 import { RootState } from "../../../../redux/store"; // Import RootState to type the state properly
+import CommonTextField from "../../../../common/ui/CommonTextField";
 
 interface ProjectDetailsProps {
   formData: NewProject;
@@ -121,6 +121,12 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
   return (
     <div className={styles.AEdetails}>
       <FormControl component="fieldset" >
+          <Typography
+                variant="body2"
+                className={styles.assessedEntitysame}
+              >
+                Is Assessed entity same as the client?
+              </Typography>
   <RadioGroup
     name="isSameEntity"
     value={formData.isSameEntity ? "yes" : "no"}
@@ -132,12 +138,12 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
 
     <FormControlLabel
       value="yes"
-      control={<Radio />}
+      control={<Radio  className={styles.customRadio}/>}
       label="Yes"
       />
     <FormControlLabel
       value="no"
-      control={<Radio />}
+      control={<Radio  className={styles.customRadio}/>}
       label="No, this audit is for another entity"
       />
       </div>
@@ -202,7 +208,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
             </div>
             <div>
               <Typography variant="body2">Doing business as (DBA)</Typography>
-              <TextInput
+              <CommonTextField
                 className={styles.clientTextInput}
                 value={formData.auditEntity?.assessedDba ?? ""}
                 onChange={(e) =>
@@ -214,7 +220,7 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
             </div>
             <div>
               <Typography variant="body2">Website link</Typography>
-              <TextInput
+              <CommonTextField
                 className={styles.clientTextInput}
                 value={formData.auditEntity?.assessedWebsiteLink ?? ""}
                 onChange={(e) =>
@@ -227,18 +233,18 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
           </div>
           <div className={styles.formRow}>
             <div>
-              <Typography variant="body2">POC name</Typography>
-              <TextInput
+              <Typography variant="body2">AEPOC name</Typography>
+              <CommonTextField
                 className={styles.clientTextInput}
                 value={formData.auditEntity?.pocName ?? ""}
                 onChange={(e) => updateAuditEntity("pocName", e.target.value)}
                 disabled={!!selectedEntity && !manualEntryMode}
-                placeholder="Write point of contact’s name"
+                placeholder="Enter AEPOC name"
               />
             </div>
             <div>
-              <Typography variant="body2">Contact number</Typography>
-              <TextInput
+              <Typography variant="body2">AEPOC Contact number</Typography>
+              <CommonTextField
                 className={styles.clientTextInput}
                 value={formData.auditEntity?.pocPhoneNumber?.toString() ?? ""}
                 onChange={(e) =>
@@ -248,12 +254,12 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                   )
                 }
                 disabled={!!selectedEntity && !manualEntryMode}
-                placeholder="Enter POC’s contact number"
+                placeholder="Enter AEPOC contact number"
               />
             </div>
             <div>
-              <Typography variant="body2">Email address</Typography>
-              <TextInput
+              <Typography variant="body2">AEPOC Email address</Typography>
+              <CommonTextField
                 required
                 className={styles.clientTextInput}
                 value={formData.auditEntity?.pocEmail ?? ""}
@@ -261,46 +267,10 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                 disabled={!!selectedEntity && !manualEntryMode}
                 placeholder="Enter POC’s email address"
               />
+              
             </div>
           </div>
-          <div className={styles.formRow}>
-            <div>
-              <Typography variant="body2">Leadership name</Typography>
-              <TextInput
-                className={styles.clientTextInput}
-                value={formData.auditEntity?.leadershipName ?? ""}
-                onChange={(e) => updateAuditEntity("leadershipName", e.target.value)}
-                disabled={!!selectedEntity && !manualEntryMode}
-                placeholder="Write AELeadership’s name"
-              />
-            </div>
-            <div>
-              <Typography variant="body2">Leadership Contact number</Typography>
-              <TextInput
-                className={styles.clientTextInput}
-                value={formData.auditEntity?.leadershipContactNo?.toString() ?? ""}
-                onChange={(e) =>
-                  updateAuditEntity(
-                    "leadershipContactNo",
-                    e.target.value ? String(e.target.value) : undefined
-                  )
-                }
-                disabled={!!selectedEntity && !manualEntryMode}
-                placeholder="Enter AELeadership’s contact number"
-              />
-            </div>
-            <div>
-              <Typography variant="body2">Leadership Email address</Typography>
-              <TextInput
-                required
-                className={styles.clientTextInput}
-                value={formData.auditEntity?.leadershipEmailId ?? ""}
-                onChange={(e) => updateAuditEntity("leadershipEmailId", e.target.value)}
-                disabled={!!selectedEntity && !manualEntryMode}
-                placeholder="Enter AELeadership’s email address"
-              />
-            </div>
-          </div>
+          
         </div>
       )}
     </div>

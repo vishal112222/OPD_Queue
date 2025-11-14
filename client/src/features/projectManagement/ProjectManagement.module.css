@@ -77,6 +77,13 @@
     align-items: center;
     gap: 0.5rem;
   }
+  .projectname{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+  }
 
   .tableIcon {
     margin-right: 0.5rem;
@@ -147,23 +154,37 @@
   }
 
   .details{
-    padding: 2rem;
-    padding-left: 1rem;
+    /* padding: 2rem; */
+    /* padding-left: 1rem; */
     width:62vw;
     margin-top: 1rem;
   }
 
   .textInput{
-    margin-bottom: 2rem ;
+    margin-top: 1rem !important;
+    margin-bottom: 1rem !important;
+     border: 1px solid #d1d5db; /* light gray border */
+  border-radius: 6px;
+  padding: 10px 12px;
+  background-color: #fff;
+  width: 100%;
+}
+.textInput:focus {
+  border-color: #3b82f6; /* blue border on focus */
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
 }
 .clientTextInput{
     min-width: 20vw !important;
     margin-bottom: 2rem ;
+    margin-top: 0.5rem !important;
 }
 
 .formRow{
     display: flex;
     gap:1rem;
+    margin-top: 2rem;
+
   }
 
   .radio {
@@ -173,6 +194,15 @@
     gap: 1rem;
     width: 50vw;
   }
+.customRadio {
+  color: gray !important; /* unchecked color */
+}
+
+:global(.Mui-checked).customRadio {
+  color: red !important; /* checked */
+}
+
+
 
   .teamDetails{
     display: flex;
@@ -184,9 +214,11 @@
   .navigationButtons{
     display: flex;
     gap:1rem;
-    margin-top: 1rem;
+    margin-top: 3rem;
     margin-bottom: 1rem;
   }
+
+  
 
   /* --------------------------------ProgressStepper-------------------- */
  .stepperContainer{
@@ -228,3 +260,66 @@
 .searchIcon {
   color: #000;
 }
+
+
+.arrow{
+  height: 1rem;
+}
+
+.arrownext{
+  display: flex;
+  align-items: center;
+}
+
+.assessedEntitysame{
+  margin-top: 1rem !important;
+}
+
+/* .teamDetails {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+} */
+  .teamDetails{
+    display: flex;
+    gap:1rem;
+    width:40vw;
+    margin-top: 2rem;
+  }
+
+.dropdownField {
+  display: flex;
+  flex-direction: column;
+  max-width: 260px !important;
+  flex: 1;
+}
+
+.scopingdropdown{
+  padding-left: 25px;
+    display: flex;
+  flex-direction: column;
+  max-width: 560px !important;
+  flex: 1;
+  /* border-radius: 5px !important; */
+  border: none !important;
+}
+.dropdownLabel {
+  font-size: 13px;
+  color: #5f6368;
+  margin-bottom: 6px;
+}
+
+.dropdownField select,
+.dropdownField .selectDropdown {
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background-color: #fff;
+  height: 45px;
+  width: 5rem;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #333;
+}
+
+

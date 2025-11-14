@@ -139,12 +139,7 @@ const ProjectFilter = () => {
           onChange={handleSearchChange}
         />
       </div>
-        <SelectDropdown
-          value={projectStatus}
-          onChange={(e) => dispatch(setProjectStatusFilter(e.target.value))}
-          options={projectStatusOptions}
-          title="Status"
-        />
+     
 
         <SelectDropdown
           value={projectStage}
@@ -167,6 +162,12 @@ const ProjectFilter = () => {
           title="QSA"
         />
 
+        <SelectDropdown
+          value={projectStatus}
+          onChange={(e) => dispatch(setProjectStatusFilter(e.target.value))}
+          options={projectStatusOptions}
+          title="Status"
+        />
         <Button
           variant="outlined"
           onClick={() => {

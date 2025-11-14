@@ -12,7 +12,6 @@ import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import styles from "../ProjectManagement.module.css";
 import { useCreateNewProject } from "../hooks/useCreateNewProject";
 import {
-  prevStep,
   updateFormField,
 } from "../../../redux/createNewProjectSlice";
 import { useState } from "react";
@@ -20,6 +19,7 @@ import DraftWarningModal from "./CreateNewProjectForm/DraftWarningModal";
 import { useNavigationBlocker } from "../hooks/useNavigationBlocker";
 import { resetDraftStatus } from "../../../redux/projectManagementSlice";
 import { RootState, useAppSelector } from "../../../redux/store";
+import { ArrowRight } from "lucide-react";
 
 const sections = [
   { id: 0, title: "1. Project Description", component: ProjectDetails },
@@ -99,6 +99,34 @@ const handleModalOk = () => {
     }
   };
 
+const validateStep = (step: number) => {
+  switch (step) {
+    case 0: 
+      return (
+        Project.projectName?.trim() &&
+        Project.description?.trim()
+      );
+    case 1: 
+      return (
+        Project.client?.trim() 
+      );
+    case 2:
+      return (
+        Project.auditEntity?.assessedEntityname?.trim()
+      );
+    case 3: 
+      return (
+        Project.assignedTo?.some((member) => member.role === "QSA") &&
+        Project.assignedTo?.some((member) => member.role === "QA")
+      );
+    case 4: 
+       return (Project.scopingQSTRNR ?? []).length > 0;
+    default:
+      return true;
+  }
+};
+
+
   return (
     <div className={styles.projectForm}>
       <div className={styles.navigation}>
@@ -127,27 +155,29 @@ const handleModalOk = () => {
             dispatch(updateFormField({ field, value }))
           }
         />
-        <div className={styles.navigationButtons}>
-          {activeStep > 0 && (
-            <PrimaryButton onClick={() => dispatch(prevStep())}>
-              Previous
-            </PrimaryButton>
-          )}
-          {activeStep < sections.length - 1 ? (
-            <PrimaryButton
-              onClick={
-                activeStep === 0 ? handleCreateProject : handleUpdateProject
-              }
-              disabled={isLoading}
-            >
-              Next
-            </PrimaryButton>
-          ) : (
-            <PrimaryButton onClick={handleSubmitWithFlag} disabled={isLoading}>
-              Submit
-            </PrimaryButton>
-          )}
-        </div>
+       <div className={styles.navigationButtons}>
+  {activeStep < sections.length - 1 ? (
+    <PrimaryButton
+      onClick={
+        activeStep === 0 ? handleCreateProject : handleUpdateProject
+      }
+      disabled={!validateStep(activeStep) || isLoading} noBorder ={true}
+    >
+      <div className={styles.arrownext}>
+        Next <ArrowRight className={styles.arrow} />
+      </div>
+    </PrimaryButton>
+  ) : (
+    <PrimaryButton
+      onClick={handleSubmitWithFlag}
+      disabled={!validateStep(activeStep) || isLoading}
+    >
+
+        {formType === "add" ? "Submit" : "Update"}
+    </PrimaryButton>
+  )}
+</div>
+
         {error && <Typography color="error">{error}</Typography>}
       </div>
       <DraftWarningModal

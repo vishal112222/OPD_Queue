@@ -104,6 +104,9 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
                 <AccountBalance />
                 <Typography variant="h2">{project.projectName}</Typography>
               </div>
+                <div className={styles.stageTag}>
+                {project.currentAuditStage}
+              </div>
 
               <Divider />
               <Box className={styles.data}>
@@ -111,14 +114,10 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
                   QSA: {project.assignedTo?.find((entity) => entity.role === "QSA")?.name}
                 </Typography>
               </Box>
+             
               <Box className={styles.data}>
                 <Typography variant="body2">
-                  AE POC: {project.auditEntity?.pocName}
-                </Typography>
-              </Box>
-              <Box className={styles.data}>
-                <Typography variant="body2">
-                  Last Updated:{" "}
+                  QSA Assigned Date:{" "}
                   {new Date(project.updateDtTime).toLocaleDateString("en-GB", {
                   day: "2-digit",
                   month: "short",

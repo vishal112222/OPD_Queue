@@ -27,7 +27,7 @@ const CustomSelect = styled(Select)({
     minHeight: 'auto',
   },
   '& .MuiSelect-icon': {
-    right: '12px',
+    right: '5px',
     color: '#666',
   },
 });

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
 import { Typography, Autocomplete } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
@@ -9,6 +8,7 @@ import useAxios from "../../../../api/useAxios";
 import { useAppDispatch } from "../../../../redux/store";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store"; 
+import CommonTextField from "../../../../common/ui/CommonTextField";
 
 interface Client {
   clientName: string;
@@ -126,7 +126,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
           <div>
             <Typography variant="body2">Doing business as (DBA)</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientDBA || ""}
               onChange={() => {}}
@@ -136,7 +136,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
           <div>
             <Typography variant="body2">Website link</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientWebsiteLink || ""}
               onChange={() => {}}
@@ -148,7 +148,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
         <div className={styles.formRow}>
           <div>
             <Typography variant="body2">POC name</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientPocName || ""}
               onChange={() => {}}
@@ -158,7 +158,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
           <div>
             <Typography variant="body2">Contact number</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientContactNumber || ""}
               onChange={() => {}}
@@ -168,7 +168,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
           <div>
             <Typography variant="body2">Email address</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientEmailAddress || ""}
               onChange={() => {}}
@@ -180,7 +180,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
         <div className={styles.formRow}>
           <div>
             <Typography variant="body2">AELeadership Name</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.leadershipName|| ""}
               onChange={() => {}}
@@ -190,7 +190,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
           <div>
             <Typography variant="body2">AELeadership Contact number</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.leadershipContactNo || ""}
               onChange={() => {}}
@@ -200,7 +200,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
           <div>
             <Typography variant="body2">AELeaderShip Email address</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.leadershipEmailId || ""}
               onChange={() => {}}
