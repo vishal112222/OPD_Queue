@@ -4,17 +4,14 @@ import {
   Box,
   Button,
   ButtonGroup,
-  Card,
-  CardContent,
   FormControl,
   Typography,
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import useAEPoc from "../useAEPoc";
-import {
-  scopingQSTRNR,
-} from "../../../redux/projectManagementSlice";
+import { scopingQSTRNR } from "../../../redux/projectManagementSlice";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
+import { Building2 } from "lucide-react";
 
 const AEPocQstnr = () => {
   const {
@@ -24,7 +21,10 @@ const AEPocQstnr = () => {
     setCurrentTab,
     project,
     handleViewQSTNR,
-    scopingDataArray
+    scopingDataArray,
+    filters,
+    setSelectedFilter,
+    selectedFilter,
   } = useAEPoc();
 
   return (
@@ -77,11 +77,38 @@ const AEPocQstnr = () => {
           </ButtonGroup>
         </div>
       </div>
+      <div className={style.mobileContainer}>
+        <div className={style.PLHeader}>
+          <Building2 size={29} />
+          <div className={style.PLSearch}>
+            <SearchBar value="search" onChange={() => {}} />
+          </div>
+        </div>
+        <div className={style.headerContainer}>
+          <h1 className={style.PLHeading}>{project?.projectName}</h1>
+        </div>
+
+        {/* Mobile Filters */}
+        <div className={style.mobileFilters}>
+          {filters.map((filter) => (
+            <button
+              key={filter}
+              className={`${style.filterButton} ${
+                selectedFilter === filter ? style.filterButtonActive : ""
+              }`}
+              onClick={() => setSelectedFilter(filter)}
+            >
+              {filter}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className={style.questionnaireContainer}>
         {scopingDataArray.map((qstnr: scopingQSTRNR) => (
-          <Card className={style.questionnaireCard}>
-            <CardContent className={style.cardContentWrapper}>
+          <div className={style.questionnaireCard}>
+            <div className={style.cardContentWrapper}>
               <Typography className={style.titleText}>{qstnr.title}</Typography>
+              <hr className={style.divider} />
               <div className={style.assignmentSection}>
                 <Typography className={style.assignmentInfo}>
                   Assigned On:{" "}
@@ -89,23 +116,23 @@ const AEPocQstnr = () => {
                     ? new Date(qstnr.createDtTime).toLocaleDateString()
                     : "N/A"}
                 </Typography>
-
-                <Box className={style.progressSection}>
-                  <Box className={style.progressBarWrapper}>
+              </div>
+              <hr className={style.divider} />
+              <Box className={style.progressSection}>
+                {/* <Box className={style.progressBarWrapper}>
                     <Box className={style.progressBar}>
                       <Box className={style.progressFill}></Box>
                     </Box>
                     <Typography className={style.percentageText}>0%</Typography>
-                  </Box>
+                  </Box> */}
 
-                  <PrimaryButton
-                    children="Begin"
-                    onClick={() => handleViewQSTNR(qstnr)}
-                  />
-                </Box>
-              </div>
-            </CardContent>
-          </Card>
+                <PrimaryButton
+                  children="Begin"
+                  onClick={() => handleViewQSTNR(qstnr)}
+                />
+              </Box>
+            </div>
+          </div>
         ))}
       </div>
     </>

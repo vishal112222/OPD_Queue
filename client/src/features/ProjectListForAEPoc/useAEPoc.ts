@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -14,6 +14,10 @@ const useAEPoc = () => {
   const [complianceType, setComplianceType] = useState("");
   const [activeTab, setActiveTab] = useState("Current");
   const [currentTab, setCurrentTab] = useState("In Progress");
+
+  const [selectedFilter, setSelectedFilter] = React.useState("PCI DSS");
+
+  const filters = ["All", "PCI DSS", "ISO 27001", "HIPAA", "SOC"];
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
 
@@ -58,7 +62,10 @@ const useAEPoc = () => {
     dispatch,
     handleViewQSTNR,
     scopingDataArray,
-    setScopingDataArray
+    setScopingDataArray,
+    filters,
+    setSelectedFilter,
+    selectedFilter
   };
 };
 

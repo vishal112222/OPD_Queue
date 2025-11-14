@@ -1,32 +1,37 @@
-.PLHeader{
-    display: flex;
-    place-content: space-between;
-    margin-top: 2rem;
+.PLHeader {
+  display: flex;
+  place-content: space-between;
+  margin-top: 2rem;
 }
 
-.PLHeading{
-    font-size: 18px;
-    font-weight: 600;
+.PLHeading {
+  font-size: 18px;
+  font-weight: 600;
 }
 
-.PLDesc{
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 20px;
+.PLDesc {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
 }
 
-.PLSearch{
-    height: 32px;
+.PLSearch {
+  height: 32px;
 }
 
-.PLFilters{
-    display: flex;
-    gap:0.5rem;
-    margin-top: 2rem;
+.PLFilters {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 2rem;
 }
 .container {
+  display: block;
   padding: 20px;
   background-color: #f5f5f5;
+}
+
+.mobileContainer {
+  display: none;
 }
 
 .header {
@@ -36,7 +41,6 @@
   margin-bottom: 24px;
   margin-top: 15px;
 }
-
 
 .tabGroup {
   border-radius: 6px;
@@ -56,7 +60,7 @@
 }
 
 .activeTab {
-  background-color: #333333 !important;
+  background-color: #4b4b4b !important;
   color: white !important;
 }
 
@@ -64,7 +68,6 @@
   background-color: transparent !important;
   color: #666666 !important;
 }
-
 
 /* Card styling */
 
@@ -93,7 +96,7 @@
 .avatar {
   width: 40px !important;
   height: 40px !important;
-  background-color: #4CAF50 !important;
+  background-color: #4caf50 !important;
 }
 
 .avatarImage {
@@ -103,8 +106,8 @@
 }
 
 .titleInfo {
-display: flex !important;
-gap:3rem !important;
+  display: flex !important;
+  gap: 3rem !important;
 }
 
 .auditTitle {
@@ -172,70 +175,63 @@ gap:3rem !important;
 /* Responsive design */
 @media (max-width: 768px) {
   .header {
-    flex-direction: column;
+    flex-direction: row;
     gap: 16px;
     align-items: stretch;
   }
-  
+
   .auditCard {
-    max-width: 100%;
+    max-width: 334px;
   }
-  
+
   .dropdown {
     min-width: 100%;
   }
 }
 
-
 /* styles.css */
-.questionnaireContainer{
+.questionnaireContainer {
   display: flex;
- width: 100%;
+  width: 100%;
+  gap: 0.8rem;
 }
- 
+
 .questionnaireCard {
-  min-width: 400px !important;
-  margin: 20px ;
+  min-width: 334px;
   border-radius: 8px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border: 1px solid #e0e0e0;
+  background-color: #ffffff;
 }
 
-.cardContentWrapper {
-  padding: 24px;
-}
-
-.cardContentWrapper:last-child {
-  padding-bottom: 24px;
-}
-.assignmentSection{
-  height: 6rem !important;
- 
+.assignmentSection {
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
+  padding: 16px 0px !important;
   justify-content: center !important;
 }
+
 .titleText {
   height: 3rem !important;
   font-size: 18px;
   font-weight: 600;
   color: #333;
-
-  border-bottom: #E7E7E7 1px solid;
+  padding: 24px;
 }
 
 .assignmentInfo {
   font-size: 14px;
   color: #666;
- 
+  padding: 0 24px;
 }
 
 .progressSection {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
+  padding: 0 24px 12px 0px;
 }
 
 .progressBarWrapper {
@@ -271,7 +267,7 @@ gap:3rem !important;
   color: white;
   text-transform: none;
   border-radius: 20px;
-  padding: 8px 20px;
+  padding: 8px 12px;
   font-size: 14px;
   font-weight: 500;
   box-shadow: none;
@@ -282,4 +278,147 @@ gap:3rem !important;
 .beginButton:hover {
   background-color: #d32f2f;
   box-shadow: none;
+}
+
+.divider {
+  border-top: 1px solid #e0e0e0;
+}
+/* Add at the end of your existing CSS file, within the mobile media query */
+
+@media (max-width: 480px) {
+  .container {
+    display: none;
+  }
+
+  .mobileContainer {
+    display: block;
+    background-color: #f8f8f8;
+  }
+
+  .PLSearch {
+    max-width: 290px;
+  }
+
+  .PLHeader {
+    margin-top: 6px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .headerContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .PLHeading {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  /* Mobile Filters Styling */
+  .mobileFilters {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobileFilters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterButton {
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid #e0e0e0;
+    background-color: white;
+    color: #666666;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filterButtonActive {
+    border: 1px solid #db1f42;
+    color: #db1f42;
+  }
+
+  .filterButton:hover {
+    background-color: #f5f5f5;
+  }
+
+  .filterButtonActive:hover {
+    border: 1px solid #db1f42;
+  }
+
+  .cardContainer {
+    display: grid;
+    place-items: center;
+  }
+
+  .auditCard {
+    min-width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e0e0e0;
+    padding: none;
+  }
+
+  .auditTitle {
+    font-size: 12px;
+  }
+
+  .titleSection {
+    display: flex !important;
+    gap: 1rem !important;
+    font-size: 12px !important;
+  }
+
+  .avatar {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .detailsSection {
+    gap: 1px;
+  }
+
+  .bold {
+    font-weight: 400;
+    color: #4b4b4b;
+  }
+
+  .questionnaireContainer {
+    place-content: center !important;
+    flex-wrap: wrap;
+    gap:0.6rem !important;
+  }
+
+  .questionnaireCard {
+    max-width: 304px !important;
+    margin: 1rem !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e0e0e0;
+  }
+
+  .cardContentWrapper {
+    min-width: 304px !important;
+  }
+
+  .paginationContainer {
+    margin-left: -40px !important;
+    margin-right: -40px !important;
+  }
 }
