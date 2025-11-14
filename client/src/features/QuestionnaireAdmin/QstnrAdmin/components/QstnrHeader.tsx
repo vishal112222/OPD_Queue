@@ -1,14 +1,13 @@
 import { Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
-import SearchBar from "../../../../common/ui/SearchBar";
+
 import styles from "../QstnrAdmin.module.css";
 import DefineQstr from "../../DefineQstnr/DefineQstnrs";
 import { useQstnrAdmin } from "../useQstnrAdmin"; 
 
 const QstnrHeader = () => {
-  const { handleNewQuestionnaire, handleClose, open,  localSearch,
-    setSearchValue } = useQstnrAdmin();
+  const { handleNewQuestionnaire, handleClose, open, } = useQstnrAdmin();
  
   return (
     <div>
@@ -25,12 +24,7 @@ const QstnrHeader = () => {
               Create Questionnaire
             </PrimaryButton>
           </div>
-          <div>
-            <SearchBar
-              value={localSearch}
-              onChange={(e) =>  setSearchValue(e.target.value)}
-            />
-          </div>
+        
         </div>
       </div>
 
