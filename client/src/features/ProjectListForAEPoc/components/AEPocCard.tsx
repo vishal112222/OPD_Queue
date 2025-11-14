@@ -10,15 +10,14 @@ import {
   Project,
   selectPaginationState,
   setCurrentPage,
-   // Add this import
+  // Add this import
 } from "../../../redux/projectManagementSlice";
 import Pagination from "../../../common/ui/Pagination";
 import { useNavigate } from "react-router-dom";
 import { setSelectedProject } from "../../../redux/projectViewSlice";
 
-
 const AEPocCard = () => {
-    // Redirect to login if user is not logged in
+  // Redirect to login if user is not logged in
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
@@ -30,7 +29,6 @@ const AEPocCard = () => {
     (state: RootState) => state.projectManagement.projects
   );
 
-  
   useEffect(() => {
     dispatch(
       fetchProjectById({
@@ -42,7 +40,7 @@ const AEPocCard = () => {
       })
     );
   }, [dispatch, axiosInstance, loginUser?.id, loginUser?.roles]);
-  
+
   const handlePageChange = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, totalPages));
     if (validPage !== currentPage) {
@@ -52,91 +50,98 @@ const AEPocCard = () => {
 
   const handleViewProject = (project: Project) => {
     dispatch(setSelectedProject(project));
-    navigate('/landing/aepoc-qstnr');
+    navigate("/landing/aepoc-qstnr");
   };
 
   return (
     <>
-    <div className={style.cardContainer}>
-    {projects && projects.length > 0 ? (
-      projects.map((project) => (
-        <div key={project._id} className={style.auditCard}>
-          <CardContent className={style.cardContent}>
-            <div className={style.cardHeader}>
-              <div className={style.titleSection}>
-                <Avatar className={style.avatar}>
-                  <img
-                    src="https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=HD"
-                    alt="HDFC"
-                    className={style.avatarImage}
-                  />
-                </Avatar>
-                <div className={style.titleInfo}>
-                  <div>
-                    <Typography variant="h6" className={style.auditTitle}>
-                      {project.projectName}
-                    </Typography>
+      <div className={style.cardContainer}>
+        {projects && projects.length > 0 ? (
+          projects
+            .filter((p) => p && p.projectName)
+            .map((project) => (
+              <div key={project._id} className={style.auditCard}>
+                <CardContent className={style.cardContent}>
+                  <div className={style.cardHeader}>
+                    <div className={style.titleSection}>
+                      <Avatar className={style.avatar}>
+                        <img
+                          src="https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=HD"
+                          alt="HDFC"
+                          className={style.avatarImage}
+                        />
+                      </Avatar>
+                      <div className={style.titleInfo}>
+                        <div>
+                          <Typography variant="h6" className={style.auditTitle}>
+                            {project.projectName}
+                          </Typography>
+                        </div>
+                        <div>
+                          <Chip
+                            label={project.status}
+                            className={style.statusChip}
+                            size="small"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <Chip
-                      label={project.status}
-                      className={style.statusChip}
-                      size="small"
+
+                  <div className={style.detailsSection}>
+                    <div className={style.detailRow}>
+                      <Typography className={style.detailLabel}>
+                        <span className={style.bold}>Assigned On:</span>{" "}
+                        {project.createDtTime
+                          ? new Date(project.createDtTime).toLocaleDateString()
+                          : "N/A"}
+                      </Typography>
+                    </div>
+
+                    <div className={style.detailRow}>
+                      <Typography className={style.detailLabel}>
+                        <span className={style.bold}>PMO/Business Team: </span>
+                        {project.clientInfo?.pocName}
+                      </Typography>
+                    </div>
+
+                    <div className={style.detailRow}>
+                      <Typography className={style.detailLabel}>
+                        <span className={style.bold}> Auditor assigned:</span>{" "}
+                        {project.assignedTo
+                          ?.filter((auditor) => auditor.role === "QSA")
+                          .map((auditor) => auditor.name)
+                          .join(", ") || "N/A"}
+                      </Typography>
+                    </div>
+                  </div>
+
+                  <div className={style.actionSection}>
+                    <PrimaryButton
+                      children="View Project"
+                      onClick={() => handleViewProject(project)}
                     />
                   </div>
-                </div>
+                </CardContent>
               </div>
-            </div>
-
-            <div className={style.detailsSection}>
-              <div className={style.detailRow}>
-                <Typography className={style.detailLabel}>
-                <span className={style.bold}>Assigned On:</span> {project.createDtTime ? new Date(project.createDtTime).toLocaleDateString() : "N/A"}
-                </Typography>
-              </div>
-
-              <div className={style.detailRow}>
-                <Typography className={style.detailLabel}>
-                  <span className={style.bold}>PMO/Business Team: </span>{project.clientInfo?.pocName}
-                </Typography>
-              </div>
-
-              <div className={style.detailRow}>
-                <Typography className={style.detailLabel}>
-                 <span className={style.bold}> Auditor assigned:</span> {project.assignedTo
-                    ?.filter((auditor) => auditor.role === "QSA")
-                    .map((auditor) => auditor.name)
-                    .join(", ") || "N/A"}
-                </Typography>
-              </div>
-            </div>
-
-            <div className={style.actionSection}>
-              <PrimaryButton
-                children="View Project"
-                onClick={() => handleViewProject(project)}
-              />
-            </div>
-          </CardContent>
+            ))
+        ) : (
+          <Typography variant="body1" className={style.noProjects}>
+            No projects found.
+          </Typography>
+        )}
+      </div>
+      <div>
+        <div className={style.paginationContainer}> 
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={10}
+            totalItems={totalCount}
+            onPageChange={handlePageChange}
+          />
         </div>
-      ))) : (
-      <Typography variant="body1" className={style.noProjects}>
-        No projects found.
-      </Typography>
-      )
-    }
-    </div>
-<div>
-
-
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        pageSize={10}
-        totalItems={totalCount}
-        onPageChange={handlePageChange}
-        />
-        </div>
+      </div>
     </>
   );
 };
