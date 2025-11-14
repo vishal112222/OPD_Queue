@@ -8,15 +8,15 @@ import useClientManagement from "./useClientManagement";
 
 const ClientManagement: React.FC = () => {
   const { viewMode } = useClientManagement();
+
   return (
     <div className={styles.mainContainer}>
       <ClientManagementHeader />
 
       <div className={styles.bodyContainer}>
-        <ClientFilter />
+          <ClientFilter />
 
         <div className={styles.scrollableArea}>
-          <div className={styles.gridContainer}></div>
           {viewMode === "list" ? (
             <ClientManagementListView />
           ) : (

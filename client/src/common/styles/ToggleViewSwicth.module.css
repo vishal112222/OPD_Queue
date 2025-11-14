@@ -1,0 +1,39 @@
+.toggleContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  right: 3rem;
+}
+
+.toggleGroup {
+  border-radius: 24px;
+  background-color: #f5f5f5;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  height: 40px;
+}
+
+.toggleButton {
+  text-transform: none;
+  border-radius: 24px;
+  background-color: white;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.toggleIcon {
+  color: #4b4b4b;
+}
+
+.activeIcon {
+  color: white;
+}
+
+.toggleButton:hover {
+  background-color: #c62828;
+  color: white;
+}
+
+.active {
+  background-color: #4b4b4b !important;
+  color: white !important;
+}

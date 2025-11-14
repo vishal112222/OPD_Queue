@@ -10,19 +10,21 @@ const PaginationContainer = styled('div')({
   padding: '16px 0',
   gap: '16px',
   position:'relative',
-  bottom: 0,
+  top: '70px',
 });
 
 const PaginationControls = styled('div')({
   display: 'flex',
   alignItems: 'center',
   gap: '4px',
+  marginRight: '40px'
 });
 
 const PaginationInfo = styled('div')({
   color: '#6b7280',
   fontSize: '14px',
   fontWeight: 500,
+  marginLeft: '45px'
 });
 
 const PageButton = styled('button')<{ active?: boolean }>(({ active }) => ({

@@ -1,0 +1,43 @@
+.clientFilterRow {
+  margin-top: 70px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: left;
+  margin-left: 100px;
+
+}
+
+.searchAndFilters {
+  display: flex;
+  align-items: center;  
+  gap: 16px;
+  flex: wrap;
+}
+
+.searchBar {
+  width: 250px;
+  border-radius: 50px !important;
+  background-color: white !important;
+}
+
+.clearButton {
+  border: none !important;
+  font-size: 13px !important;
+  color: black !important;
+  border-radius: 50px !important;
+  text-transform: none !important;
+}
+
+.clearTextButton:hover {
+  color: #000 !important;
+  background-color: transparent !important;
+  text-decoration: underline;
+}
+
+
+.toggleViewContainer {
+  margin-right: 140px;
+  display: flex;
+  align-items: center;
+}
