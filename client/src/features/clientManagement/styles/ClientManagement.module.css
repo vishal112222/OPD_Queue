@@ -1,16 +1,15 @@
-/* Header container- text, button, searchbar */
 .headerContainer {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 3%;
   align-items: center;
-  width: 100%;
+  justify-content: space-between;
+  height: 80px;      /* adjust to match design */
+  padding: 0 16px;
 }
 
 .headerText {
   flex: 1;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 21px;
+  font-weight: 740;
   width: 100%;
   text-align: left;
   display: flex;
@@ -33,21 +32,54 @@
   height: 35px;
 }
 
+.searchAndFiltersRow {
+  display: flex;
+  flex-direction:row;
+  justify-content: space-between;
+}
+
 .searchBar {
+  max-width: 300px;
+  flex-shrink: 0;
+  margin: 0px 45px;
+}
+
+.filtersContainer {
   display: flex;
   align-items: center;
-  flex-grow: 1;
-  width: 15%;
-  height: 35px;
+  margin: 50px 0px 0px;
+  
+  /* margin: 70px 45px; */
+
+}
+
+.filterOptions{
+  display:flex;
+  align-items:left;
+  margin: 0px -40px 0px 30px;
+  gap:8px;
 }
 
 /* body container filters and table */
 .bodyContainer {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1 rem;
 }
 
+/* Clear All button */
+.clearButton {
+  border: none !important;
+  font-size: 13px !important;
+  color: black !important;
+  border-radius: 50px !important;
+  text-transform: none !important;
+}
+
+/* Toggle switch container on the right */
+.toggleViewContainer {
+  margin-right: 55px;
+}
 .dropdownContainer {
   display: flex;
   align-items: center;

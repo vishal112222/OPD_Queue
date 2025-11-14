@@ -1,42 +1,56 @@
-import { Switch, FormControlLabel, Box } from "@mui/material";
+import React from "react";
+import { Box, ToggleButtonGroup, ToggleButton } from "@mui/material";
+import ListIcon from "@mui/icons-material/List";
+import AppsIcon from "@mui/icons-material/Apps";
+import "../styles/ToggleViewSwicth.module.css"
 
-interface ToggleSwitchProps {
-  checked: boolean;
+interface ToggleViewSwitchProps {
+  value: "list" | "grid";
+  onChange: (value: "list" | "grid") => void;
+  className?: string;
 }
 
-const ToggleSwitch = ({ checked }: ToggleSwitchProps) => {
+const ToggleViewSwitch: React.FC<ToggleViewSwitchProps> = ({
+  value,
+  onChange,
+  className,
+}) => {
+  const handleViewChange = (
+    _: React.MouseEvent<HTMLElement>,
+    newView: string | null
+  ) => {
+    if (newView === "list" || newView === "grid") {
+      onChange(newView);
+    }
+  };
+
   return (
-    <FormControlLabel
-      control={
-        <Switch
-          checked={checked}
-          disabled
-          color="success"
-          size="small" 
-        />
-      }
-      label={
-        <Box
-          sx={{
-            minWidth: "60px", 
-            textAlign: "center",
-            fontSize: "12px",
-            fontWeight: "bold",
-            color: checked ? "green" : "gray",
-            marginLeft:-1
-          }}
+    <Box className={`toggle-view-container ${className || ""}`}>
+      <ToggleButtonGroup
+        value={value}
+        exclusive
+        onChange={handleViewChange}
+        aria-label="View Mode Toggle"
+        className="toggle-group"
+      >
+        <ToggleButton
+          value="list"
+          aria-label="List View"
+          className={`toggle-button ${value === "list" ? "active" : ""}`}
         >
-          {checked ? "Active" : "Inactive"}
-        </Box>
-      }
-      sx={{
-        bgcolor: checked ? "rgba(0, 200, 83, 0.1)" : "rgba(0, 0, 0, 0.05)",
-        px: 0.5,
-        py: 0.5,
-        borderRadius: 5,
-      }}
-    />
+          <ListIcon className="toggle-icon" />
+        </ToggleButton>
+
+        <ToggleButton
+          value="grid"
+          aria-label="Grid View"
+          className={`toggle-button ${value === "grid" ? "active" : ""}`}
+        >
+          <AppsIcon className="toggle-icon" />
+        </ToggleButton>
+      </ToggleButtonGroup>
+    </Box>
   );
 };
 
-export default ToggleSwitch;
+export default ToggleViewSwitch;

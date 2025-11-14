@@ -9,13 +9,15 @@ import { useNavigate } from "react-router-dom";
 export const TableContainer = styled("div")({
   width: "100%",
   overflow: "hidden",
+  
 });
 
 export const StyledTable = styled("table")({
-  width: "100%",
+  width: "94%",
   borderCollapse: "separate",
   borderSpacing: "0px 2px",
   borderRadius: "6px",
+  marginLeft: "42px" 
 });
 
 export const StyledTableHead = styled("thead")({

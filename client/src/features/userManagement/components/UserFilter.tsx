@@ -1,4 +1,4 @@
-import { Button, Stack } from "@mui/material";
+import { Box, Button, Stack } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import {
   setStatusFilter,
@@ -6,9 +6,7 @@ import {
   setRoleFilter,
   setUsersOnboarded,
 } from "../../../redux/userManagementSlice";
-import { ToggleButton, ToggleButtonGroup, Box } from "@mui/material";
-import ListIcon from "@mui/icons-material/List";
-import AppsIcon from "@mui/icons-material/Apps";
+import ToggleViewSwitch from "../../../common/ui/ToggleSwitch"
 import { useDispatch, useSelector } from "react-redux";
 import { setViewMode } from "../../../redux/userManagementSlice";
 import { RootState } from "../../../redux/store";
@@ -148,57 +146,13 @@ const UserFilter = () => {
         </Button>
       </Stack>
 
-      <Box>
-        <ToggleButtonGroup
-          value={viewMode}
-          exclusive
-          onChange={(_, newView) => {
-            if (newView !== null) {
-              dispatch(setViewMode(newView));
-            }
-          }}
-          aria-label="View Mode Toggle"
-          sx={{
-            backgroundColor: "#f5f5f5",
-            boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-            height: "40px",
-          }}
-        >
-          {/* List View Button */}
-          <ToggleButton
-            value="list"
-            aria-label="List View"
-            sx={{
-              textTransform: "none",
-              backgroundColor: viewMode === "list" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "list" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
-          >
-            <ListIcon />
-          </ToggleButton>
+      <Box sx={{ mr: "55px" }}>
+  <ToggleViewSwitch
+    value={viewMode}
+    onChange={(newView) => dispatch(setViewMode(newView))}
+  />
+</Box>
 
-          {/* Grid View Button */}
-          <ToggleButton
-            value="grid"
-            aria-label="Grid View"
-            sx={{
-              textTransform: "none",
-              backgroundColor: viewMode === "grid" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "grid" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
-          >
-            <AppsIcon />
-          </ToggleButton>
-        </ToggleButtonGroup>
-      </Box>
     </Stack>
   );
 };
