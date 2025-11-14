@@ -11,7 +11,6 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, useAppSelector } from "../../../redux/store";
 import { closeEditUserModal } from "../../../redux/EditUserSlice";
-import TextInput from "../../../common/ui/TextInput";
 import { updateUsers } from "../../../api/user";
 import useAxios from "../../../api/useAxios";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
@@ -20,6 +19,7 @@ import { validatePhone } from "../utils/validatePhone";
 import styles from "./EditUser.module.css";
 import { fetchUsers, showSnackbar } from "../../../redux/userManagementSlice";
 import { AppDispatch } from "../../../redux/store";
+import CommonTextField from "../../../common/ui/CommonTextField";
 
 const EditUser = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -37,7 +37,7 @@ const EditUser = () => {
     roles: [""],
     status: "",
     countryCode: 1,
-    mobileNumber: Number(0),
+    mobileNumber: "",
     __v: 0,
   });
   const [emailError, setEmailError] = useState(false);
@@ -50,19 +50,22 @@ const EditUser = () => {
   );
 
   useEffect(() => {
-    if (editingUser) {
+    if (open && editingUser) {
       setFormData({
         name: editingUser.name,
         email: editingUser.email,
         roles: editingUser.roles,
         status: editingUser.status,
         countryCode: editingUser.countryCode,
-        mobileNumber: editingUser.mobileNumber,
+        mobileNumber: editingUser.mobileNumber.toString(),
         __v: editingUser.__v,
       });
       setEditUserID(editingUser.id);
     }
-  }, [editingUser]);
+    // RESET VALIDATION ERRORS WHEN MODAL OPENS
+    setEmailError(false);
+    setPhoneError(false);
+  }, [open , editingUser]);
   const handleUpdateUser = async () => {
     let hasError = false;
     if (!validateEmail(formData.email)) {
@@ -74,14 +77,20 @@ const EditUser = () => {
       hasError = true;
     }
     if (hasError) return;
-    const updatedUser = { name: formData.name, email: formData.email, countryCode: formData.countryCode, mobileNumber: formData.mobileNumber, __v: formData.__v };
+    const updatedUser = {
+      name: formData.name,
+      email: formData.email,
+      countryCode: formData.countryCode,
+      mobileNumber: Number(formData.mobileNumber),
+      __v: formData.__v,
+    };
     console.log("Updating user:", formData);
     await updateUsers(axiosInstance, updatedUser, editUserID);
 
     // Show snackbar on success
     dispatch(
       showSnackbar({
-        message: "User updated successfully.",
+        message: `User details for ${formData.name}  updated successfully.`,
         severity: "success",
       })
     );
@@ -122,10 +131,10 @@ const EditUser = () => {
           Edit User
         </Typography>
 
-        <Typography variant="h4" sx={{ marginTop: 2 }}>
+        <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
           User name<span style={{ color: "red" }}>*</span>
         </Typography>
-        <TextInput
+        <CommonTextField
           value={formData.name}
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
         />
@@ -138,10 +147,10 @@ const EditUser = () => {
           }}
         >
           <div style={{ width: "50%" }}>
-            <Typography variant="h4" sx={{ marginTop: 2 }}>
+            <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
               User email<span style={{ color: "red" }}>*</span>
             </Typography>
-            <TextInput
+            <CommonTextField
               value={formData.email}
               onChange={(e) => {
                 setFormData({ ...formData, email: e.target.value });
@@ -155,17 +164,17 @@ const EditUser = () => {
             )}
           </div>
           <div style={{ width: "50%" }}>
-            <Typography variant="h4" sx={{ marginTop: 2 }}>
+            <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
               Phone no.<span style={{ color: "red" }}>*</span>
             </Typography>
-            <TextInput
+            <CommonTextField
               value={formData.mobileNumber}
               onChange={(e) => {
-                setFormData({
-                  ...formData,
-                  mobileNumber: Number(e.target.value),
-                });
-                setPhoneError(false);
+                let val = e.target.value.replace(/\D/g, ""); // allow only digits
+                if (val.length > 10) val = val.slice(0, 10); // limit 10 digits
+
+                setFormData({ ...formData, mobileNumber: val });
+                setPhoneError(false); // hide error while typing
               }}
             />
             {phoneError && (

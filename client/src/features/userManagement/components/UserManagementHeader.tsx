@@ -3,6 +3,7 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import useUserManagement from "../useUserManagement";
 import AddNewUser from "./AddNewUser";
 import EditUser from "./EditUser";
+import { Plus } from "lucide-react";
 
 const UserManagementHeader = () => {
   const { handleAddNewUserClick } = useUserManagement();
@@ -20,7 +21,7 @@ const UserManagementHeader = () => {
             className={styles.primaryButton}
             onClick={handleAddNewUserClick}
           >
-            + Add New User
+            <div className={styles.plusAdd}><Plus className={styles.plus}/> Add New User</div>
           </PrimaryButton>
 
           {/* SearchBar */}

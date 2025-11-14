@@ -113,6 +113,9 @@ async updateUser(id: string, userData: UpdateUserDto): Promise<{ message: string
 
   @Transactional()
   async deleteUser(id: string): Promise<{ success: boolean; message: string,assignments?: any[]}> {
+    const user = await this.userDAO.findById(id);
+  const username = user?.name || "User";
+
     // 1. Find projects where user is assigned
     const assignedProjects = await this.projectDao.find({
       "assignedTo.id": id
@@ -124,7 +127,7 @@ async updateUser(id: string, userData: UpdateUserDto): Promise<{ message: string
       if (deleted) {
         return {
           success: true,
-          message: "User deleted successfully.",
+          message: `User details for ${username} deleted successfully.`,
         };
       }
     } 
@@ -140,14 +143,14 @@ async updateUser(id: string, userData: UpdateUserDto): Promise<{ message: string
         if (deleted) {
           return {
             success: true,
-            message: "User deleted successfully.",
+            message: `User details for ${username} deleted successfully.`,
           };
         }
       } else {
         // User has in-progress assignments
         return {
           success: false,
-          message: "First reallocate the assignment then only deletion can be done.",
+          message: `First reallocate ${username}'s assignments before deletion.`,
         };
       }
     }
