@@ -67,8 +67,12 @@ const ClientFilter = () => {
   };
 
 
-   return (
-  <Stack direction="row" spacing={2} className={styles.filterContainer}>
+return (
+  <Stack
+    direction="row"
+    spacing={2}
+    className={styles.filterContainer}
+  >
     {/* Search Bar */}
     <div className={styles.searchBar}>
       <SearchBar
@@ -86,13 +90,14 @@ const ClientFilter = () => {
         title="Industry"
         isMultiple={false}
       />
+
       <SelectDropdown
         value={industrySize}
         onChange={(e) => dispatch(setIndustrySizeFilter(e.target.value))}
         options={industrySizeOptions}
         title="Industry Size"
-        isMultiple={false}
       />
+
       <SelectDropdown
         value={selectedTimeline}
         onChange={(e) => handleOngoingClientsChange(e.target.value)}
@@ -100,6 +105,7 @@ const ClientFilter = () => {
         title="Onboarding date"
         isMultiple={false}
       />
+
       <SelectDropdown
         value={status}
         onChange={(e) => dispatch(setClientStatusFilter(e.target.value))}
@@ -107,6 +113,7 @@ const ClientFilter = () => {
         title="Status"
         isMultiple={false}
       />
+
       <Button
         variant="outlined"
         onClick={() => {

@@ -38,31 +38,49 @@
 }
 
 
+/* -------------- Search Bar -------------- */
 .searchBar {
-  left: 2.5rem !important;
-  position: relative !important;
-
+  flex: 1;
+  min-width: 260px;
+  max-width: 290px;
+  margin-bottom: 1rem; 
 }
+
+@media (min-width: 800px) {
+  .searchBar {
+    margin-right: 2.5rem; 
+    margin-bottom: 0;
+  }
+}
+
 
 .filterContainer {
-    margin-top: 4rem !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
+  margin-top: 4rem;
+  margin-left: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;       
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
+/* -------------- Filters -------------- */
 .filterOptions {
-    display: flex;
-    align-items: center !important;
-    margin-right: 13rem !important;
-    gap: 10px !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  flex: 1;
+  min-width: 300px;
 }
 
 .clearButton {
-    border: none !important;
-    font-size: 13px !important;
-    color: #2c2c2c !important;
-    border-radius: 50px;
+  border: none !important;
+  font-size: 13px !important;
+  color: black !important;
+  border-radius: 50px !important;
+  text-transform: none !important;
+  white-space: nowrap;        
 }
 
 
@@ -75,9 +93,11 @@
   display: flex;
   flex-direction: column;
   gap: 1 rem;
+  overflow-x: hidden;
+  overflo-y: hidden;
 }
 
-/* Clear All button */
+
 .clearButton {
   border: none !important;
   font-size: 13px !important;
@@ -88,7 +108,10 @@
 
 /* Toggle switch container on the right */
 .toggleViewContainer {
-  margin-right: 55px;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 100px;
+  margin-left: auto;
 }
 .dropdownContainer {
   display: flex;
@@ -98,74 +121,96 @@
 
 
 
-/* ------------------ DeleteClientModal ------------------------- */
+/* ------------- Modal Container ------------- */
 .modalContainer {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 25%;
-  height: 20%;
-  background-color: #fff;
-  border: none;
-  box-shadow: 24px;
-  padding-top: 35px;
-  padding-left: 24px;
-  padding-right: 24px;
-  padding-bottom: 16px;
+
+  background: #fff;
   border-radius: 10px;
+  padding: 1.5rem;
+
+  width: 90%;
+  max-width: 400px;         /* Desktop max width */
+  box-shadow: 0px 4px 30px rgba(0, 0, 0, 0.15);
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
 }
 
-.closeButton {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  cursor: pointer;
+/* Larger screens: slightly bigger modal */
+@media (min-width: 900px) {
+  .modalContainer {
+    max-width: 460px;
+    padding: 2rem;
+  }
 }
 
+/* Extra large screens */
+@media (min-width: 1400px) {
+  .modalContainer {
+    max-width: 520px;
+    padding: 2.2rem;
+  }
+}
+
+/* ------------- Description Text ------------- */
 .modalDescription {
+  margin-top: 0.2rem;          /* LESS TOP SPACE */
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
-  margin-bottom: 1.5rem;
+  line-height: 1.4;
 }
 
+/* Increase text size on big screens */
+@media (min-width: 1200px) {
+  .modalDescription {
+    font-size: 1.15rem;
+  }
+}
+
+/* ------------- Buttons Container ------------- */
 .modalButtonContainer {
   display: flex;
+  gap: 0.8rem;
   justify-content: flex-start;
-  gap: 0.5rem;
+  flex-wrap: nowrap;          
 }
 
+/* ------------- Cancel Button ------------- */
 .cancelButton {
-  padding: 8px 16px;
-  background-color: #f3e7e7;
-  color: #db1f42;
+  padding: 8px 18px;
+  background-color: #f3f2f2ff;
+  color: #464545ff;
   border-radius: 25px;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
   border: none;
-  transition: background-color 0.3s;
 }
 
-.cancelButton:hover {
-  background-color: #ddd;
+
+@media (min-width: 1200px) {
+  .cancelButton {
+    padding: 10px 22px;
+    font-size: 1rem;
+  }
 }
+
 
 .deleteButton {
-  padding: 8px 16px;
-  background-color: #db1f42;
-  color: white;
-  border-radius: 25px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  border: none;
-  transition: background-color 0.3s;
+  font-size: 0.9rem !important;
 }
 
-.deleteButton:hover {
-  background-color: #d32f2f;
+@media (min-width: 1200px) {
+  .deleteButton {
+    font-size: 1rem !important;
+    padding: 10px 22px !important;
+  }
 }
 
 /* ------------------- ClientManagementGridView ---------------------- */
@@ -188,6 +233,7 @@
   margin-left: 2.5rem !important;
 
   overflow-x: hidden !important;
+  overflow-y: hidden !important;
   position: relative !important;
   display: grid;
   width: 80%;
