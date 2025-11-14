@@ -35,7 +35,7 @@ const UserManagementListView = () => {
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.userDeleteModal.isDeleteModalOpen
   );
-  const { search, status, usersOnboarded, roles } = useSelector(
+  const { search, status, usersOnboarded, roles, sort } = useSelector(
     (state: RootState) => state.userManagement
   );
   const { totalPages, currentPage, rowsPerPage, totalCount, users } =
@@ -60,6 +60,7 @@ const UserManagementListView = () => {
         page: currentPage,
         limit: 5,
         filters: { search, status, usersOnboarded, roles: rolesString },
+        sort,
       })
     );
   }, [
@@ -70,6 +71,7 @@ const UserManagementListView = () => {
     status,
     search,
     usersOnboarded,
+    sort,
   ]);
 
   const handleEditUser = (user: User) => {
@@ -191,6 +193,7 @@ const UserManagementListView = () => {
                 usersOnboarded,
                 roles: Array.isArray(roles) ? roles.join(",") : roles,
               },
+              sort,
             })
           )
         }

@@ -5,8 +5,11 @@ import {
   resetFilters,
   setRoleFilter,
   setUsersOnboarded,
+  setSortOption,
 } from "../../../redux/userManagementSlice";
-import ToggleViewSwitch from "../../../common/ui/ToggleSwitch"
+import { ToggleButton, ToggleButtonGroup } from "@mui/material";
+import ListIcon from "@mui/icons-material/List";
+import AppsIcon from "@mui/icons-material/Apps";
 import { useDispatch, useSelector } from "react-redux";
 import { setViewMode } from "../../../redux/userManagementSlice";
 import { RootState } from "../../../redux/store";
@@ -15,8 +18,8 @@ import { useEffect, useState, useCallback } from "react";
 import useAxios from "../../../api/useAxios";
 import SearchBar from "../../../common/ui/SearchBar";
 import { createDebounce } from "../../../common/hooks/useDebouncedValue";
-import { setSearchFilter } from "../../../redux/userManagementSlice";
-import styles from "../UserManagement.module.css";
+import { setSearchFilter, setSort } from "../../../redux/userManagementSlice";
+import styles from "./UserFilter.module.css";
 
 const UserFilter = () => {
   const dispatch = useDispatch();
@@ -55,7 +58,7 @@ const UserFilter = () => {
       const responses = await Promise.all(
         categories.map((category) => getLookup(category, axiosInstance))
       );
-      console.log(responses)
+      console.log(responses);
 
       setStatusOptions(responses[0]);
       setRoleOptions(responses[1]);
@@ -84,6 +87,9 @@ const UserFilter = () => {
     dispatch(setUsersOnboarded(dateValue));
   };
 
+  const sortOption = useSelector(
+    (state: RootState) => state.userManagement.sortOption
+  );
   return (
     <Stack
       direction="row"
@@ -100,7 +106,7 @@ const UserFilter = () => {
           />
         </div>
         {/* Role Filter */}
-        <SelectDropdown 
+        <SelectDropdown
           value={roles}
           onChange={(e) => dispatch(setRoleFilter(e.target.value))}
           options={roleOptions}
@@ -146,13 +152,88 @@ const UserFilter = () => {
         </Button>
       </Stack>
 
-      <Box sx={{ mr: "55px" }}>
-  <ToggleViewSwitch
-    value={viewMode}
-    onChange={(newView) => dispatch(setViewMode(newView))}
-  />
-</Box>
+      <div className={styles.sortWrapper}>
+        <div className={styles.sortOption}>
+          {viewMode === "grid" && (
+            <SelectDropdown
+              value={sortOption}
+              title="Sort"
+              onChange={(e) => {
+                const selected = e.target.value;
 
+                // 🔴 this makes the dropdown turn red
+                dispatch(setSortOption(selected));
+
+                // 🔽 apply sorting logic
+                if (selected === "oldest") {
+                  dispatch(setSort({ createDtTime: "asc" }));
+                } else if (selected === "newest") {
+                  dispatch(setSort({ createDtTime: "desc" }));
+                } else if (selected === "name_asc") {
+                  dispatch(setSort({ name: "asc" }));
+                } else if (selected === "name_desc") {
+                  dispatch(setSort({ name: "desc" }));
+                }
+              }}
+              options={[
+                { label: "↑ Oldest First", value: "oldest" },
+                { label: "↓ Newest First", value: "newest" },
+                { label: "A → Z (Project Name)", value: "name_asc" },
+                { label: "Z → A (Project Name)", value: "name_desc" },
+              ]}
+            />
+          )}
+        </div>
+        <ToggleButtonGroup
+          value={viewMode}
+          exclusive
+          onChange={(_, newView) => {
+            if (newView !== null) {
+              dispatch(setViewMode(newView));
+            }
+          }}
+          aria-label="View Mode Toggle"
+          sx={{
+            backgroundColor: "#f5f5f5",
+            boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
+            height: "40px",
+          }}
+        >
+          {/* List View Button */}
+          <ToggleButton
+            value="list"
+            aria-label="List View"
+            sx={{
+              textTransform: "none",
+              backgroundColor: viewMode === "list" ? "#d32f2f" : "#ffffff",
+              color: viewMode === "list" ? "#fff" : "#000",
+              "&:hover": {
+                backgroundColor: "#c62828",
+                color: "#fff",
+              },
+            }}
+          >
+            <ListIcon />
+          </ToggleButton>
+
+          {/* Grid View Button */}
+          <ToggleButton
+            value="grid"
+            aria-label="Grid View"
+            sx={{
+              textTransform: "none",
+              backgroundColor: viewMode === "grid" ? "#d32f2f" : "#ffffff",
+              color: viewMode === "grid" ? "#fff" : "#000",
+              "&:hover": {
+                backgroundColor: "#c62828",
+                color: "#fff",
+              },
+            }}
+          >
+            <AppsIcon />
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </div>
     </Stack>
   );
 };
