@@ -1,4 +1,4 @@
-import { Avatar, Card, CardContent, Chip, Typography } from "@mui/material";
+import { Avatar, CardContent, Chip, Typography } from "@mui/material";
 import style from "../components/AEPoc.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { AppDispatch, RootState } from "../../../redux/store";
@@ -19,7 +19,7 @@ import { setSelectedProject } from "../../../redux/projectViewSlice";
 
 const AEPocCard = () => {
     // Redirect to login if user is not logged in
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
   const loginUser = useSelector((state: RootState) => state.login.user);
@@ -57,10 +57,10 @@ const AEPocCard = () => {
 
   return (
     <>
-    <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
+    <div className={style.cardContainer}>
     {projects && projects.length > 0 ? (
       projects.map((project) => (
-        <Card key={project._id} className={style.auditCard}>
+        <div key={project._id} className={style.auditCard}>
           <CardContent className={style.cardContent}>
             <div className={style.cardHeader}>
               <div className={style.titleSection}>
@@ -91,19 +91,19 @@ const AEPocCard = () => {
             <div className={style.detailsSection}>
               <div className={style.detailRow}>
                 <Typography className={style.detailLabel}>
-                  Assigned On: {project.createDtTime ? new Date(project.createDtTime).toLocaleDateString() : "N/A"}
+                <span className={style.bold}>Assigned On:</span> {project.createDtTime ? new Date(project.createDtTime).toLocaleDateString() : "N/A"}
                 </Typography>
               </div>
 
               <div className={style.detailRow}>
                 <Typography className={style.detailLabel}>
-                  PMO/Business Team: {project.clientInfo?.pocName}
+                  <span className={style.bold}>PMO/Business Team: </span>{project.clientInfo?.pocName}
                 </Typography>
               </div>
 
               <div className={style.detailRow}>
                 <Typography className={style.detailLabel}>
-                  Auditor assigned: {project.assignedTo
+                 <span className={style.bold}> Auditor assigned:</span> {project.assignedTo
                     ?.filter((auditor) => auditor.role === "QSA")
                     .map((auditor) => auditor.name)
                     .join(", ") || "N/A"}
@@ -118,7 +118,7 @@ const AEPocCard = () => {
               />
             </div>
           </CardContent>
-        </Card>
+        </div>
       ))) : (
       <Typography variant="body1" className={style.noProjects}>
         No projects found.
