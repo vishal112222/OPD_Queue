@@ -21,23 +21,25 @@ import styles from "../UserManagement.module.css";
 const UserFilter = () => {
   const dispatch = useDispatch();
   const axiosInstance = useAxios();
-  const { status, roles } = useSelector((state: RootState) => state.userManagement);
+  const { status, roles } = useSelector(
+    (state: RootState) => state.userManagement
+  );
   const viewMode = useSelector(
     (state: RootState) => state.userManagement.viewMode
   );
   const [selectedTimeline, setSelectedTimeline] = useState<string>("");
-    const search = useSelector((state: RootState) => state.userManagement.search);
+  const search = useSelector((state: RootState) => state.userManagement.search);
   const [localSearchValue, setLocalSearchValue] = useState(search);
-  const [statusOptions, setStatusOptions] = useState<string[]>([])
-  const [roleOptions, setRoleOptions] = useState<string[]>([])
-  const [timelineOptions, setTimelineOptions] = useState<string[]>([])
+  const [statusOptions, setStatusOptions] = useState<string[]>([]);
+  const [roleOptions, setRoleOptions] = useState<string[]>([]);
+  const [timelineOptions, setTimelineOptions] = useState<string[]>([]);
   const debouncedSearch = useCallback(
-      createDebounce((...args: unknown[]) => {
-        const value = args[0] as string;
-        dispatch(setSearchFilter(value));
-      }, 1000),
-      [dispatch]
-    );
+    createDebounce((...args: unknown[]) => {
+      const value = args[0] as string;
+      dispatch(setSearchFilter(value));
+    }, 1000),
+    [dispatch]
+  );
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setLocalSearchValue(value);
@@ -46,31 +48,30 @@ const UserFilter = () => {
     debouncedSearch(value);
   };
 
-      async function fetchData() {
-      try {
-        const categories = ["Status", "Role", "Date"];
+  async function fetchData() {
+    try {
+      const categories = ["Status", "Role", "Date"];
 
-        const responses = await Promise.all(
-          categories.map((category) => getLookup(category, axiosInstance))
-        );
+      const responses = await Promise.all(
+        categories.map((category) => getLookup(category, axiosInstance))
+      );
+      console.log(responses)
 
-        setStatusOptions(responses[0]);
-        setRoleOptions(responses[1]);
-        setTimelineOptions(responses[2]);
-      } catch (error) {
-        console.error("Error fetching lookup data:", error);
-      }
+      setStatusOptions(responses[0]);
+      setRoleOptions(responses[1]);
+      setTimelineOptions(responses[2]);
+    } catch (error) {
+      console.error("Error fetching lookup data:", error);
     }
+  }
 
   useEffect(() => {
     fetchData();
   }, []);
 
-
-  
   const handleUsersOnboarded = (value: string) => {
     setSelectedTimeline(value);
-    let dateValue = ""; 
+    let dateValue = "";
 
     if (value === "Last week") {
       dateValue = "lastWeek";
@@ -81,8 +82,7 @@ const UserFilter = () => {
     }
 
     dispatch(setUsersOnboarded(dateValue));
-  }
-
+  };
 
   return (
     <Stack
@@ -91,17 +91,16 @@ const UserFilter = () => {
       sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
     >
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-
         {/* SearchBar */}
-          <div className={styles.searchBar}>
-            <SearchBar
-              className={styles.searchBar}
-              value={localSearchValue}
-              onChange={handleSearchChange}
-            />
-          </div>
+        <div className={styles.searchBar}>
+          <SearchBar
+            className={styles.searchBar}
+            value={localSearchValue}
+            onChange={handleSearchChange}
+          />
+        </div>
         {/* Role Filter */}
-        <SelectDropdown
+        <SelectDropdown 
           value={roles}
           onChange={(e) => dispatch(setRoleFilter(e.target.value))}
           options={roleOptions}
@@ -112,7 +111,7 @@ const UserFilter = () => {
         <SelectDropdown
           value={status}
           onChange={(e) => {
-            console.log('Selected status:', e.target.value);
+            console.log("Selected status:", e.target.value);
             dispatch(setStatusFilter(e.target.value));
           }}
           options={statusOptions}
@@ -123,20 +122,18 @@ const UserFilter = () => {
         {/* Users onboarded Filer*/}
 
         <SelectDropdown
-                  value={selectedTimeline}
-                  onChange={(e) => handleUsersOnboarded(e.target.value)}
-                  options={timelineOptions}
-                  title="Users onboarded"
-                />
-        
+          value={selectedTimeline}
+          onChange={(e) => handleUsersOnboarded(e.target.value)}
+          options={timelineOptions}
+          title="Users onboarded"
+        />
 
         {/* Clear Filters Button */}
         <Button
           variant="outlined"
           onClick={() => {
-            dispatch(resetFilters())
+            dispatch(resetFilters());
             setSelectedTimeline("");
-          
           }}
           sx={{
             border: "none",

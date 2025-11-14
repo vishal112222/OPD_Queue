@@ -8,7 +8,6 @@ import {
 } from "../../../redux/userManagementSlice";
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
-import { Edit, Delete } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 import useAxios from "../../../api/useAxios";
 import { useEffect, useState } from "react";
@@ -24,6 +23,7 @@ import PermissionDialog from "../../../common/ui/PermissionDialog";
 import { usePermissions } from "../hooks/usePermissions";
 import { closeSnackbar } from "../../../redux/userManagementSlice";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
+import { Pen, Trash2 } from "lucide-react";
 
 const UserManagementListView = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -103,7 +103,7 @@ const UserManagementListView = () => {
       render: (_: number, row: User) => (
         <div
           className={
-            row.status === "inActive"
+            row.status === "Inactive"
               ? styles.inactiveStatus
               : styles.activeStatus
           }
@@ -118,26 +118,33 @@ const UserManagementListView = () => {
       header: "Actions",
       render: (_: number, row: User) => {
         // console.log("Row inside render function:", row);
+         const isInactive = row.status === "Inactive";
         return (
           <>
-            <IconButton
-              onClick={() => {
-                handleEditUser(row);
-                console.log("Row when clicking Edit:", row);
-              }}
-            >
-              <Edit fontSize="small" />
-            </IconButton>
-            {/* if the role is SuperAdmin, do not show the delete button */}
+          {/* if the role is SuperAdmin, do not show the delete button */}
             {!row.roles.includes("SuperAdmin") && (
               <IconButton
                 onClick={() => {
-                  handleDeleteUser(row.id, row);
+                  if(!isInactive) handleDeleteUser(row.id, row);
                 }}
+                disabled={isInactive}
+                style={{color: isInactive ? "#D5D7DA" : "inherit"}}
               >
-                <Delete fontSize="small" />
+                <Trash2 fontSize="small" />
               </IconButton>
             )}
+
+            <IconButton
+              onClick={() => {
+                if(!isInactive) handleEditUser(row);
+                console.log("Row when clicking Edit:", row);
+              }}
+              disabled={isInactive}
+              style={{color: isInactive ? "#D5D7DA" : "inherit"}}
+            >
+              <Pen fontSize="small" />
+            </IconButton>
+            
           </>
         );
       },
