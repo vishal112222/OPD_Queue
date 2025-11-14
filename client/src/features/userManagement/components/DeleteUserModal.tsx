@@ -1,6 +1,5 @@
 import Box from "@mui/material/Box";
 import styles from "./DeleteUserModel.module.css";
-import CloseIcon from "@mui/icons-material/Close";
 import { Modal } from "@mui/material";
 
 import PrimaryButton from "../../../common/ui/PrimaryButton";
@@ -52,9 +51,6 @@ function DeleteUserModal({ open, onClose, userId,onDeleteSuccess }: DeleteUserMo
         aria-describedby="parent-modal-description"
       >
         <Box sx={{ ...styles, width: 400 }} className={styles.modalContainer}>
-          <p className={styles.closeButton} onClick={onClose}>
-            <CloseIcon />
-          </p>
           <p className={styles.modalDescription}>
             Are you sure you want to delete this user?
           </p>

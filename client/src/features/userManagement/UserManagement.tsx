@@ -15,7 +15,6 @@ const UserManagement : React.FC = () => {
       <div className={styles.bodyContainer}>
         <UserFilter />
         <div className={styles.scrollableArea}>
-          <div className={styles.gridContainer}></div>
           {viewMode === "list" ? (
             <UserManagementListView />
           ) : (
