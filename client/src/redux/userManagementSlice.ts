@@ -153,6 +153,8 @@ const userManagementSlice = createSlice({
       state.currentPage = 1;
       state.usersOnboarded = "";
       state.sort = null;
+      state.sortOption = ""; 
+      state.sort = {};
     },
     setSort: (
       state,
@@ -268,7 +270,6 @@ export const {
   closeSnackbar,
   setSort,
   setSortOption,
-
 } = userManagementSlice.actions;
 
 export default userManagementSlice.reducer;

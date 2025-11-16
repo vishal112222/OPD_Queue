@@ -63,6 +63,10 @@ const UserManagementGridView = () => {
   const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
 
+  const {  sort } = useSelector(
+    (state: RootState) => state.userManagement
+  );
+
   useEffect(() => {
     dispatch(
       fetchUsers({
@@ -75,9 +79,19 @@ const UserManagementGridView = () => {
           usersOnboarded,
           roles: Array.isArray(roles) ? roles.join(",") : roles,
         },
+        sort,
       })
     );
-  }, [dispatch, axiosInstance, currentPage]);
+  }, [
+    dispatch,
+    axiosInstance,
+    currentPage,
+    search,
+    status,
+    usersOnboarded,
+    roles,
+    sort,
+  ]);
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch = user.name

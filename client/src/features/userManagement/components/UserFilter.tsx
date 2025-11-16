@@ -1,4 +1,4 @@
-import { Box, Button, Stack } from "@mui/material";
+import { Button, Stack } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import {
   setStatusFilter,
@@ -140,6 +140,7 @@ const UserFilter = () => {
           onClick={() => {
             dispatch(resetFilters());
             setSelectedTimeline("");
+            setLocalSearchValue("");
           }}
           sx={{
             border: "none",
