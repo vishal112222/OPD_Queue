@@ -4,6 +4,7 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useDispatch } from "react-redux";
 import { NavLink } from "react-router-dom";
 import { resetProject } from "../../../redux/createNewProjectSlice";
+import { Plus } from "lucide-react";
 
 const ProjectManagementHeader = () => {
   const dispatch = useDispatch();
@@ -15,12 +16,14 @@ const ProjectManagementHeader = () => {
       {/* PrimaryButton */}
       <div className={styles.buttonContainer}>
         <NavLink to="/landing/createNewProject" className={styles.navlink}>
-          <PrimaryButton
-            children={"+ Create New Project"}
+          <PrimaryButton className={styles.primaryButton}
             onClick={() => {
               dispatch(resetProject());
             }}
-          />
+          >
+            <div className={styles.plusAdd}><Plus className={styles.plus}/> Create New Project</div>
+
+            </PrimaryButton>
         </NavLink>
       </div>
     </div>

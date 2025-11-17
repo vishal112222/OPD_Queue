@@ -17,18 +17,24 @@ import {
   Divider,
 } from "@mui/material";
 import DeleteProjectModal from "./DeleteProjectModal";
-import { Edit, Delete, AccountBalance, MoreHoriz } from "@mui/icons-material";
+import { Edit, Delete, MoreHoriz } from "@mui/icons-material";
 import styles from "./ProjectManagementGridView.module.css";
 import useProjectManagementTable from "../hooks/useProjectManagementTable";
 import { Project } from "../../../redux/projectManagementSlice";
 import { AlertColor } from '@mui/material/Alert';
 import { useNavigate } from "react-router-dom";
 import { RootState, useAppSelector } from "../../../redux/store";
+import Pagination from "../../../common/ui/Pagination";
+import  pciLogo from "../../../common/assets/pci.jpg";
 const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity?: AlertColor) => void }> = ({ showSnackbar }) => {
    const {
     isDeleteModalOpen,
     projects,
     currentPage,
+    handlePageChange,
+    totalCount,
+    rowsPerPage,
+    totalPages,
     axiosInstance,
     dispatch,
     error,
@@ -48,7 +54,8 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
     projectStage,
     ongoingProjects,
     qsa,
-    search
+    search,
+    sort
   } = useAppSelector((state: RootState) => state.projectManagement);
 
 
@@ -62,9 +69,10 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
       projectStage,
       ongoingProjects,
       qsa,
-      search
+      search,
+      sort
     }));
-  }, [dispatch, axiosInstance, currentPage, projectStatus, projectStage, ongoingProjects, qsa, search]);
+  }, [dispatch, axiosInstance, currentPage, projectStatus, projectStage, ongoingProjects, qsa, search, sort]);
 
   const navigate = useNavigate();
   
@@ -95,17 +103,20 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
     );
   }
   return (
-    <Grid container spacing={2} sx={{ mt: 2 }} className={styles.gridContainer}>
+    <>
+    <Grid container spacing={2} className={styles.gridContainer}>
       {projects.map((project: Project) => (
-        <Grid item xs={12} sm={6} md={3} key={project._id}>
+        <Grid item xs={12} sm={6} md={3} className={styles.gridcardContainer} key={project._id}>
           <Card className={styles.gridCard}>
             <div className={styles.cardHeaderContainer}>
               <div className={styles.cardContentContainer}>
-                <AccountBalance />
+                <div className={styles.cardContentContainer}>
+                <img src={pciLogo} alt="img" />
                 <Typography variant="h2">{project.projectName}</Typography>
-              </div>
-                <div className={styles.stageTag}>
-                {project.currentAuditStage}
+                </div>
+                 <Typography variant="body2" className={styles.roleContainer}>
+                  {project?.currentAuditStage}
+                </Typography>
               </div>
 
               <Divider />
@@ -113,8 +124,8 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
                 <Typography variant="body2">
                   QSA: {project.assignedTo?.find((entity) => entity.role === "QSA")?.name}
                 </Typography>
+               
               </Box>
-             
               <Box className={styles.data}>
                 <Typography variant="body2">
                   QSA Assigned Date:{" "}
@@ -145,7 +156,6 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
         </Grid>
       ))}
 
-      
 
       <Menu
         anchorEl={anchorEl}
@@ -185,6 +195,16 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
       />
     </Grid>
     
+      <div>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        pageSize={rowsPerPage}
+        totalItems={totalCount}
+        onPageChange={handlePageChange}
+      />
+    </div>
+    </>
   );
 };
 

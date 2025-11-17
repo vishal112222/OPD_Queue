@@ -17,6 +17,7 @@ import {
   setProjectStageFilter,
   setOngoingProjectsFilter,
   setQsaFilter,
+  setSort,
 } from "../../../redux/projectManagementSlice";
 import styles from "./ProjectFilter.module.css";
 import { useCallback, useEffect, useState } from "react";
@@ -178,6 +179,32 @@ const ProjectFilter = () => {
         >
           X Clear all
         </Button>
+<SelectDropdown
+ value={""}
+  title="Sort"
+  onChange={(e) => {
+    const selected = e.target.value;
+
+    if (selected === "oldest") {
+      dispatch(setSort({ createDtTime: "asc" }));
+    } else if (selected === "newest") {
+      dispatch(setSort({ createDtTime: "desc" }));
+    } else if (selected === "name_asc") {
+      dispatch(setSort({ projectName: "asc" }));
+    } else if (selected === "name_desc") {
+      dispatch(setSort({ projectName: "desc" }));
+    }
+  }}
+  options={[
+    { label: "↑ Oldest First", value: "oldest" },
+    { label: "↓ Newest First", value: "newest" },
+    { label: "A → Z (Project Name)", value: "name_asc" },
+    { label: "Z → A (Project Name)", value: "name_desc" },
+  ]}
+/>
+
+
+
       </Stack>
 
       <Box>
@@ -191,33 +218,43 @@ const ProjectFilter = () => {
             }
           }}
           aria-label="View Mode Toggle"
-          className={styles.toggleGroup}
+          sx={{
+            backgroundColor: "#f5f5f5",
+            boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
+            height: "40px",
+          }}
         >
           <ToggleButton
             value="list"
             aria-label="List View"
-            className={`${styles.toggleButton} ${
-              viewMode === "list" ? styles.active : ""
-            }`}
+            sx={{
+              textTransform: "none",
+              backgroundColor: viewMode === "list" ? "#d32f2f" : "#ffffff",
+              color: viewMode === "list" ? "#fff" : "#000",
+              "&:hover": {
+                backgroundColor: "#c62828",
+                color: "#fff",
+              },
+            }}
           >
-            <ListIcon
-              className={`${styles.toggleIcon} ${
-                viewMode === "list" ? styles.activeIcon : ""
-              }`}
-            />
+            <ListIcon />
           </ToggleButton>
 
           <ToggleButton
             value="grid"
             aria-label="Grid View"
-            className={`${styles.toggleButton} ${
-              viewMode === "grid" ? styles.active : ""
-            }`}
+            sx={{
+              textTransform: "none",
+              backgroundColor: viewMode === "grid" ? "#d32f2f" : "#ffffff",
+              color: viewMode === "grid" ? "#fff" : "#000",
+              "&:hover": {
+                backgroundColor: "#c62828",
+                color: "#fff",
+              },
+            }}
+ 
           >
             <AppsIcon
-              className={`${styles.toggleIcon} ${
-                viewMode === "grid" ? styles.activeIcon : ""
-              }`}
             />
           </ToggleButton>
         </ToggleButtonGroup>

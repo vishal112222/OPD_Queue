@@ -1,169 +1,181 @@
-
 /* Header container- text, button */
 .headerContainer {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 3%;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 2%;
+  align-items: center;
+  padding-bottom: 0%;
 }
 
 .headerText {
-    flex: 1;
-    font-size: 24px;
-    font-weight: 700;
-    text-align: left;
-    display: flex;
-    align-items: center;
+  flex: 1;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: left;
+  display: flex;
+  align-items: center;
 }
 
 .buttonContainer {
-    display: flex;
-    gap: 1rem;
-    justify-content: flex-end;
-    align-items: center;
-    width: 40%;
-}
-
-.primaryButton {
-    display: flex;
-    align-items: center;
-    flex-grow: 1;
-    width: 22%;
-    height: 35px;
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  align-items: center;
+  width: 40%;
 }
 
 /* body container filters and table */
 .bodyContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2%;
 }
 
 .dropdownContainer {
-    display: flex;
-    align-items: center;
-    /* flex-grow: 1; */
-    gap: 1rem;
+  display: flex;
+  align-items: center;
+  /* flex-grow: 1; */
+  gap: 1rem;
 }
 
 .scrollableArea {
-    max-height: 30rem;
-    overflow-y: auto;
+  max-height: 25rem;
+  overflow-y: auto;
 }
 
-.listViewContainer{
-    margin-top: 1.5rem;
+.listViewContainer {
+  margin-left: -2.5rem;
+    /* margin-top: 1.2rem; */
+
 }
 
 .activeStatus {
-    display: inline-block;
-    background-color: #eafff3;
-    color: #207d48;
-    border-radius: 25px;
-    padding: 0.4rem 2rem;
-  }
-  
-  .inactiveStatus {
-    display: inline-block;
-    background-color: #f6f6f6;
-    color: #828282;
-    border-radius: 25px;
-    padding: 0.4rem 1.65rem;
-  }
+  display: inline-block;
+  background-color: #eafff3;
+  color: #207d48;
+  border-radius: 25px;
+  padding: 0.4rem 2rem;
+}
 
-  .name{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .projectname{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
-  }
+.inactiveStatus {
+  display: inline-block;
+  background-color: #f6f6f6;
+  color: #828282;
+  border-radius: 25px;
+  padding: 0.4rem 1.65rem;
+}
 
-  .tableIcon {
-    margin-right: 0.5rem;
-    color: #535862;
-  }
+.name {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+.projectname {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
 
-  .navlink{
-    text-decoration: none;
-  }
+.tableIcon {
+  margin-right: 0.5rem;
+  color: #535862;
+}
 
-
-  /* -------------------CreateNewProject.tsx------------------ */
-
-  .projectForm{
-    max-height:100vh;
-    overflow-y:scroll;
-    margin-left: 2rem;
-  }
+.navlink {
+  text-decoration: none;
+}
 
 
- .navigation{
+/* -------------------CreateNewProject.tsx------------------ */
+
+.projectForm {
+  max-height: 100vh;
+  overflow-y: scroll;
+  margin-left: 2rem;
+}
+
+
+.navigation {
+  display: flex;
+  justify-items: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.icon {
+  color: black;
+}
+
+.heading {
+  text-align: left !important;
+  margin-top: 3rem !important;
+  margin-left: 3rem !important;
+}
+
+/* .formTitle{
+    margin-top: 3rem !important;
     display: flex;
     justify-items: center;
-    align-items:center;
-    gap:1rem;
- }
-
-  .icon{
-    color:black;
-  }
-
-  .heading{
-    text-align: left !important;
-    margin-top: 3rem !important;
-    margin-left: 3rem !important;
-  }
-
-  .formTitle{
-    margin-top: 3rem !important;
-    display: flex;
-    justify-items: center;
     align-items: center;
     gap:1rem;
     margin-left: 3rem !important;
-  }
+  } */
 
-  .upIcon{
-    rotate:180deg;
-    width:6px;
-    height: 6px;
-    cursor:pointer;
-  }
-  .downIcon{
-    width:6px;
-    height: 6px;
-    cursor:pointer;
-  }
+.upIcon {
+  rotate: 180deg;
+  width: 6px;
+  height: 6px;
+  cursor: pointer;
+}
+.downIcon {
+  width: 6px;
+  height: 6px;
+  cursor: pointer;
+}
 
-  .formComponent{
-    margin-left: 4rem !important;
-  }
-  
+.formComponent {
+  margin-left: 4rem !important;
+}
+.plusAdd {
+  display: flex;
+  align-items: center;
+}
 
-  /* ----------------- ProjectDetails.tsx--------------------- */
+.plus {
+  height: 1rem;
+}
 
-  .required {
-    color: #ff0000;
-  }
+.primaryButton {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  width: 20%;
+  height: 35px;
+}
 
-  .details{
-    /* padding: 2rem; */
-    /* padding-left: 1rem; */
-    width:62vw;
-    margin-top: 1rem;
-  }
+/* ----------------- ProjectDetails.tsx--------------------- */
 
-  .textInput{
-    margin-top: 1rem !important;
-    margin-bottom: 1rem !important;
-     border: 1px solid #d1d5db; /* light gray border */
+.required {
+  color: #ff0000;
+}
+
+.details {
+  /* padding: 2rem; */
+  /* padding-left: 1rem; */
+  width: 62vw;
+  margin-top: 1rem;
+}
+
+.textInput {
+  margin-top: 1rem !important;
+  margin-bottom: 1rem !important;
+  border: 1px solid #d1d5db; /* light gray border */
   border-radius: 6px;
   padding: 10px 12px;
   background-color: #fff;
@@ -174,26 +186,25 @@
   outline: none;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
 }
-.clientTextInput{
-    min-width: 20vw !important;
-    margin-bottom: 2rem ;
-    margin-top: 0.5rem !important;
+.clientTextInput {
+  min-width: 20vw !important;
+  margin-bottom: 2rem;
+  margin-top: 0.5rem !important;
 }
 
-.formRow{
-    display: flex;
-    gap:1rem;
-    margin-top: 2rem;
+.formRow {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
 
-  }
-
-  .radio {
-    display: flex;
-    flex-direction: row !important;
-    align-items: center;
-    gap: 1rem;
-    width: 50vw;
-  }
+.radio {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 1rem;
+  width: 50vw;
+}
 .customRadio {
   color: gray !important; /* unchecked color */
 }
@@ -202,33 +213,27 @@
   color: red !important; /* checked */
 }
 
-
-
-  .teamDetails{
-    display: flex;
-    gap:1rem;
-    width:40vw;
-    margin-top: 2rem;
-  }
-
-  .navigationButtons{
-    display: flex;
-    gap:1rem;
-    margin-top: 3rem;
-    margin-bottom: 1rem;
-  }
-
-  
-
-  /* --------------------------------ProgressStepper-------------------- */
- .stepperContainer{
+.teamDetails {
+  display: flex;
+  gap: 1rem;
+  width: 40vw;
   margin-top: 2rem;
- }
+}
 
+.navigationButtons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
+}
 
+/* --------------------------------ProgressStepper-------------------- */
+.stepperContainer {
+  margin-top: 2rem;
+}
 
- /* --------------------------AssessedEntityDetails------------------- */
- .customInputWrapper {
+/* --------------------------AssessedEntityDetails------------------- */
+.customInputWrapper {
   position: relative;
   display: flex;
   align-items: center;
@@ -242,7 +247,7 @@
   width: 100%;
   padding: 8px 40px 8px 0px;
   border: none;
-  outline: none; 
+  outline: none;
   font-size: 0.8rem;
   background-color: transparent;
 }
@@ -261,17 +266,16 @@
   color: #000;
 }
 
-
-.arrow{
+.arrow {
   height: 1rem;
 }
 
-.arrownext{
+.arrownext {
   display: flex;
   align-items: center;
 }
 
-.assessedEntitysame{
+.assessedEntitysame {
   margin-top: 1rem !important;
 }
 
@@ -281,12 +285,12 @@
   align-items: flex-start;
   flex-wrap: wrap;
 } */
-  .teamDetails{
-    display: flex;
-    gap:1rem;
-    width:40vw;
-    margin-top: 2rem;
-  }
+.teamDetails {
+  display: flex;
+  gap: 1rem;
+  width: 40vw;
+  margin-top: 2rem;
+}
 
 .dropdownField {
   display: flex;
@@ -295,9 +299,9 @@
   flex: 1;
 }
 
-.scopingdropdown{
+.scopingdropdown {
   padding-left: 25px;
-    display: flex;
+  display: flex;
   flex-direction: column;
   max-width: 560px !important;
   flex: 1;
@@ -323,3 +327,52 @@
 }
 
 
+.titleWithDropdown .formTitle {
+  margin: 0;
+}
+
+.header2Container{
+  display: flex;
+  width: 100% !important;
+  gap: 4rem !important;
+  /* background-color: red; */
+}
+
+.titleWithDropdown {
+  display: flex;
+  align-items: center;
+  padding-bottom: 8px;
+  justify-content: flex-start;
+}
+
+
+ .dropdownWrapperBox {
+  display: flex;
+  flex-wrap: wrap;       
+  gap: 1rem;              
+  margin-top: 3rem !important;
+  margin-left: 2rem !important;
+  width: 100%;    
+  float: left;   
+}
+/* .dropdownWrapper {
+ width: 20px;         
+  min-width: 230px;      
+  margin: 0;
+} */
+
+.formTitle {
+  flex-shrink: 0;
+  margin: 0;
+  margin-top: 3rem !important;
+  display: flex;
+  justify-items: center;
+  align-items: center;
+  /* gap: 1rem; */
+  margin-left: 3rem !important;
+}
+
+.searchIconAssessedentity{
+color: "#000";
+ cursor: "pointer";
+}

@@ -1,12 +1,18 @@
 import { useEffect } from "react";
-import { Dialog, DialogContent, Typography, IconButton } from "@mui/material";
+import {
+  Dialog,
+  DialogContent,
+  Typography,
+  IconButton,
+} from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "./AddNewUser.module.css";
 import useUserManagement from "../useUserManagement";
 import useAxios from "../../../api/useAxios";
-import TextInput from "../../../common/ui/TextInput";
+import { Plus } from "lucide-react";
+import CommonTextField from "../../../common/ui/CommonTextField";
 
 const AddNewUser = () => {
   const axiosInstance = useAxios();
@@ -33,12 +39,20 @@ const AddNewUser = () => {
     emailErrorMessage,
     setEmailErrorMessage,
     createUserRoles,
-    
   } = useUserManagement();
 
   useEffect(() => {
     fetchRoles(axiosInstance);
   }, []);
+
+  const isFormValid =
+    name.trim() !== "" &&
+    email.trim() !== "" &&
+    mobileNumber.trim() !== "" &&
+    roles.length > 0 &&
+    !emailError &&
+    !phoneError &&
+    !roleError;
 
   return (
     <div className={styles.mainContainer}>
@@ -56,20 +70,28 @@ const AddNewUser = () => {
           <CloseIcon />
         </IconButton>
         <DialogContent dividers sx={{ padding: 5 }}>
-          <Typography variant="h3" sx={{ marginTop: 2, mb: 4 }}>
+          <Typography
+            variant="h3"
+            sx={{ marginTop: 2, mb: 4, fontWeight: 600 }}
+          >
             Add New User
           </Typography>
-          <Typography variant="h4" sx={{ marginTop: 2 }}>
-            Name <span style={{ color: "red" }}>*</span>
+          <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
+            User name <span style={{ color: "red" }}>*</span>
           </Typography>
-          <TextInput value={name} onChange={(e) => setName(e.target.value)} />
+          <CommonTextField
+            placeholder="Enter name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
 
           <div className={styles.inputEmailAndPhoneContainer}>
             <div style={{ width: "50%" }}>
-              <Typography variant="h4" sx={{ marginTop: 2 }}>
+              <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
                 User Email <span style={{ color: "red" }}>*</span>
               </Typography>
-              <TextInput
+              <CommonTextField
+                placeholder="Enter email"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -85,16 +107,24 @@ const AddNewUser = () => {
               )}
             </div>
             <div style={{ width: "50%" }}>
-              <Typography variant="h4" sx={{ marginTop: 2 }}>
-                Phone No. <span style={{ color: "red" }}>*</span>
+              <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
+                Contact <span style={{ color: "red" }}>*</span>
               </Typography>
-              <TextInput
+              <CommonTextField
+               placeholder="Enter Contact"
                 value={mobileNumber}
                 onChange={(e) => {
-                  setMobileNumber(e.target.value);
-                  setPhoneError(false);
+                  let val = e.target.value.replace(/\D/g, ""); // allow only digits
+
+                  if (val.length > 10) {
+                    val = val.slice(0, 10); // limit to 10 digits
+                  }
+
+                  setMobileNumber(val);
+                  setPhoneError(false); // hide error while typing
                 }}
               />
+
               {phoneError && (
                 <Typography variant="body2" className={styles.phoneErrorText}>
                   Please enter a valid 10-digit phone number.
@@ -103,8 +133,12 @@ const AddNewUser = () => {
             </div>
           </div>
 
-          <div>
+          <div style={{ width: "50%" }}>
+            <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
+              Select user's role
+            </Typography>
             <SelectDropdown
+              sx={{ marginTop: 0.5 }}
               isMultiple={true}
               options={createUserRoles}
               title="Role"
@@ -131,8 +165,12 @@ const AddNewUser = () => {
           <PrimaryButton
             className={styles.modalCreateUserbutton}
             onClick={handleCreateUser}
+            disabled={!isFormValid}
           >
-            Add
+            {" "}
+            <div className={styles.plusAdd}>
+              <Plus className={styles.plus} /> Add{" "}
+            </div>
           </PrimaryButton>
         </DialogContent>
       </Dialog>

@@ -313,12 +313,57 @@ export class ProjectService extends BaseService {
     }
 
 
+// Allowed fields for sorting
+const allowedSortFields = [
+  "createDtTime",
+  "projectName",
+  "userName",
+  "assignedTo.name"
+];
+
+let sortOption: Record<string, 1 | -1> = { createDtTime: -1 }; // default sort
+
+if (options.sort) {
+  try {
+    const parsed =
+      typeof options.sort === "string"
+        ? JSON.parse(options.sort)
+        : options.sort;
+
+    const convertedSort: Record<string, 1 | -1> = {};
+
+    Object.keys(parsed).forEach((key) => {
+      const sortValue = parsed[key];
+
+      // Skip if key not allowed
+      if (!allowedSortFields.includes(key)) return;
+
+      if (sortValue === "asc" || sortValue === 1) {
+        convertedSort[key] = 1;
+      } else if (sortValue === "desc" || sortValue === -1) {
+        convertedSort[key] = -1;
+      }
+    });
+
+    // Use converted values only if valid
+    if (Object.keys(convertedSort).length > 0) {
+      sortOption = convertedSort;
+    }
+  } catch (err) {
+    console.error("Invalid sort parameter:", err);
+  }
+}
+
+
+
+
+
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       ...options,
       limit: isPaginated ? limit : undefined,
       skip: isPaginated ? skip : undefined,
-      sort: { createDtTime: -1, _id: -1 },
+      sort: sortOption,
     };
 
     const [projects, totalCount] = await Promise.all([

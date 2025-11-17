@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createQstn, deleteQstn, duplicateQstn, getQstnrQuestions, PublishQstnr } from "../api/qstnr";
+import { createQstn, deleteQstn, duplicateQstn, getQstnrQuestions, PublishQstnr, updateQuestionOrder } from "../api/qstnr";
 import { AxiosInstance } from "axios";
 import { RootState } from "./store";
 
@@ -232,6 +232,25 @@ export const publishQstnrThunk = createAsyncThunk(
   }
 );
 
+export const reorderQuestionsThunk = createAsyncThunk(
+  "buildQstnr/reorderQuestionsThunk",
+  async (
+    {
+      questionnaireId,
+      orderedQuestions,
+      axiosInstance
+    }: { questionnaireId: string; orderedQuestions: Question[]; axiosInstance: AxiosInstance },
+    { rejectWithValue }
+  ) => {
+    try {
+
+      const response = await updateQuestionOrder( questionnaireId, orderedQuestions, axiosInstance);
+      return response; 
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
 
 const QstnrQuestionSlice = createSlice({
   name: "buildQstnr",
@@ -249,6 +268,11 @@ const QstnrQuestionSlice = createSlice({
       }
       state.questions.push(action.payload);
     },
+
+    updateQuestionsOrder: (state, action) => {
+  state.questions = action.payload;
+},
+
     updateQuestion: (state, action: PayloadAction<UpdateQuestionPayload>) => {
       // If no _id is provided, we can't update the question
       if (!action.payload._id) {
@@ -406,7 +430,10 @@ builder
     .addCase(fetchQstnrQuestionsThunk.rejected, (state, action) => {
       state.loading = false;
       state.error = action.error.message || "Failed to fetch questionnaire";
-    });
+    })
+    .addCase(reorderQuestionsThunk.fulfilled, (state, action) => {
+      state.questions = action.payload.questions;
+});
   },
 
 });
@@ -434,7 +461,7 @@ export const {
   clearRequirementsOnly,
   setNewQuestion,
   setDisableReq,
-
+  updateQuestionsOrder, 
   setEvidenceReference,
   setTestingProcedure
 } = QstnrQuestionSlice.actions;

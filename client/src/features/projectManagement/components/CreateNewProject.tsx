@@ -13,6 +13,7 @@ import styles from "../ProjectManagement.module.css";
 import { useCreateNewProject } from "../hooks/useCreateNewProject";
 import {
   updateFormField,
+  updateSelectedClient,
 } from "../../../redux/createNewProjectSlice";
 import { useState } from "react";
 import DraftWarningModal from "./CreateNewProjectForm/DraftWarningModal";
@@ -20,6 +21,8 @@ import { useNavigationBlocker } from "../hooks/useNavigationBlocker";
 import { resetDraftStatus } from "../../../redux/projectManagementSlice";
 import { RootState, useAppSelector } from "../../../redux/store";
 import { ArrowRight } from "lucide-react";
+import { useSelector } from "react-redux";
+import SelectDropdown from "../../../common/ui/SelectDropdown";
 
 const sections = [
   { id: 0, title: "1. Project Description", component: ProjectDetails },
@@ -51,30 +54,33 @@ const CreateNewProject: React.FC = () => {
   const [nextLocation, setNextLocation] = useState<(() => void) | null>(null);
   const isSubmitting = useRef(false);
 
+  const selectedClientData = useSelector(
+    (state: RootState) => state.createNewProject.client
+  );
+
   useNavigationBlocker((tx) => {
-   if (!isSubmitting.current) {
+    if (!isSubmitting.current) {
       setShowDraftModal(true);
       setNextLocation(() => tx.retry);
     } else {
-      
       tx.retry();
     }
   }, formType === "add");
 
-const handleModalClose = () => {
-  setShowDraftModal(false);
-  dispatch(resetDraftStatus());
-  setNextLocation(null); 
-};
-
-const handleModalOk = () => {
-  setShowDraftModal(false);
-  dispatch(resetDraftStatus());
-  if (nextLocation) {
-    nextLocation(); 
+  const handleModalClose = () => {
+    setShowDraftModal(false);
+    dispatch(resetDraftStatus());
     setNextLocation(null);
-  }
-};
+  };
+
+  const handleModalOk = () => {
+    setShowDraftModal(false);
+    dispatch(resetDraftStatus());
+    if (nextLocation) {
+      nextLocation();
+      setNextLocation(null);
+    }
+  };
 
   const draftStatus = useAppSelector(
     (state: RootState) => state.projectManagement.draftStatus
@@ -90,7 +96,7 @@ const handleModalOk = () => {
     return "";
   };
 
-    const handleSubmitWithFlag = async () => {
+  const handleSubmitWithFlag = async () => {
     isSubmitting.current = true;
     try {
       await handleSubmit();
@@ -99,33 +105,25 @@ const handleModalOk = () => {
     }
   };
 
-const validateStep = (step: number) => {
-  switch (step) {
-    case 0: 
-      return (
-        Project.projectName?.trim() &&
-        Project.description?.trim()
-      );
-    case 1: 
-      return (
-        Project.client?.trim() 
-      );
-    case 2:
-      return (
-        Project.auditEntity?.assessedEntityname?.trim()
-      );
-    case 3: 
-      return (
-        Project.assignedTo?.some((member) => member.role === "QSA") &&
-        Project.assignedTo?.some((member) => member.role === "QA")
-      );
-    case 4: 
-       return (Project.scopingQSTRNR ?? []).length > 0;
-    default:
-      return true;
-  }
-};
-
+  const validateStep = (step: number) => {
+    switch (step) {
+      case 0:
+        return Project.projectName?.trim() && Project.description?.trim();
+      case 1:
+        return Project.client?.trim();
+      case 2:
+        return Project.auditEntity?.assessedEntityname?.trim();
+      case 3:
+        return (
+          Project.assignedTo?.some((member) => member.role === "QSA") &&
+          Project.assignedTo?.some((member) => member.role === "QA")
+        );
+      case 4:
+        return (Project.scopingQSTRNR ?? []).length > 0;
+      default:
+        return true;
+    }
+  };
 
   return (
     <div className={styles.projectForm}>
@@ -145,9 +143,87 @@ const validateStep = (step: number) => {
         </Typography>
       )}
       <ProgressStepper activeStep={activeStep} />
-      <Typography variant="h3" className={styles.formTitle}>
-        {sections[activeStep].title}
-      </Typography>
+
+      <div className={styles.header2Container}>
+        {activeStep === 1 ? (
+          <div className={styles.titleWithDropdown}>
+            <Typography variant="h3" className={styles.formTitle}>
+              {sections[activeStep].title}
+            </Typography>
+            <div className={styles.dropdownWrapperBox}>
+              <div className={styles.dropdownWrapper}>
+                <SelectDropdown
+                  title="Demography"
+                  disabled
+                  value={selectedClientData?.demography || ""}
+                  options={["India", "Africa", "North America"]}
+                  onChange={(value: string) => {
+                    dispatch(
+                      updateSelectedClient({
+                        ...selectedClientData,
+                        demography: value,
+                      })
+                    );
+                  }}
+                />
+              </div>
+              <div className={styles.dropdownWrapper}>
+                <SelectDropdown
+                  title="Industry"
+                  disabled
+                  value={selectedClientData?.industry || ""}
+                  options={["Banking", "eCommerce", "Healthcare"]}
+                  onChange={(value: string) => {
+                    dispatch(
+                      updateSelectedClient({
+                        ...selectedClientData,
+                        demography: value,
+                      })
+                    );
+                  }}
+                />
+              </div>
+              <div className={styles.dropdownWrapper}>
+                <SelectDropdown
+                  title="Business entity"
+                  disabled
+                  value={selectedClientData?.businessEntity || ""}
+                  options={["Merchant", "Acquirer", "Payment gateway"]}
+                  onChange={(value: string) => {
+                    dispatch(
+                      updateSelectedClient({
+                        ...selectedClientData,
+                        demography: value,
+                      })
+                    );
+                  }}
+                />
+              </div>
+              <div className={styles.dropdownWrapper}>
+                <SelectDropdown
+                  title="Industry size"
+                  disabled
+                  value={selectedClientData?.entitySize || ""}
+                  options={["Small", "Medium", "Large"]}
+                  onChange={(value: string) => {
+                    dispatch(
+                      updateSelectedClient({
+                        ...selectedClientData,
+                        demography: value,
+                      })
+                    );
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <Typography variant="h3" className={styles.formTitle}>
+            {sections[activeStep].title}
+          </Typography>
+        )}
+      </div>
+
       <div className={styles.formComponent}>
         <ActiveComponent
           formData={Project}
@@ -155,37 +231,38 @@ const validateStep = (step: number) => {
             dispatch(updateFormField({ field, value }))
           }
         />
-       <div className={styles.navigationButtons}>
-  {activeStep < sections.length - 1 ? (
-    <PrimaryButton
-      onClick={
-        activeStep === 0 ? handleCreateProject : handleUpdateProject
-      }
-      disabled={!validateStep(activeStep) || isLoading} noBorder ={true}
-    >
-      <div className={styles.arrownext}>
-        Next <ArrowRight className={styles.arrow} />
-      </div>
-    </PrimaryButton>
-  ) : (
-    <PrimaryButton
-      onClick={handleSubmitWithFlag}
-      disabled={!validateStep(activeStep) || isLoading}
-    >
 
-        {formType === "add" ? "Submit" : "Update"}
-    </PrimaryButton>
-  )}
-</div>
+        <div className={styles.navigationButtons}>
+          {activeStep < sections.length - 1 ? (
+            <PrimaryButton
+              onClick={
+                activeStep === 0 ? handleCreateProject : handleUpdateProject
+              }
+              disabled={!validateStep(activeStep) || isLoading}
+              noBorder={true}
+            >
+              <div className={styles.arrownext}>
+                Next <ArrowRight className={styles.arrow} />
+              </div>
+            </PrimaryButton>
+          ) : (
+            <PrimaryButton
+              onClick={handleSubmitWithFlag}
+              disabled={!validateStep(activeStep) || isLoading}
+            >
+              {formType === "add" ? "Submit" : "Update"}
+            </PrimaryButton>
+          )}
+        </div>
 
         {error && <Typography color="error">{error}</Typography>}
       </div>
       <DraftWarningModal
-  open={showDraftModal}
-  onClose={handleModalClose} 
-  onOk={handleModalOk}       
-  message={getDraftMessage()}
-/>
+        open={showDraftModal}
+        onClose={handleModalClose}
+        onOk={handleModalOk}
+        message={getDraftMessage()}
+      />
     </div>
   );
 };

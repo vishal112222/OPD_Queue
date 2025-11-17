@@ -1,10 +1,10 @@
 import React from "react";
 import { TextField, TextFieldProps } from "@mui/material";
-
+ 
 type CommonTextFieldProps = TextFieldProps & {
   errorText?: string;
 };
-
+ 
 const CommonTextField: React.FC<CommonTextFieldProps> = ({
   errorText,
   ...props
@@ -21,7 +21,6 @@ const CommonTextField: React.FC<CommonTextFieldProps> = ({
         "& .MuiOutlinedInput-root": {
           fontSize: "0.9375rem",
           borderRadius: "0.5rem",
-           backgroundColor: "#ffffff", 
           "& fieldset": {
             borderColor: "#D1D5DB",
           },
@@ -41,5 +40,5 @@ const CommonTextField: React.FC<CommonTextFieldProps> = ({
     />
   );
 };
-
+ 
 export default CommonTextField;

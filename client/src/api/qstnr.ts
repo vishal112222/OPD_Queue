@@ -1,6 +1,7 @@
 import { AxiosInstance } from "axios";
 import dayjs from "dayjs";
 import { QstnrFilters } from "../redux/qstnrFilterSlice";
+import { Question } from "../redux/qstnrQuestion";
 
 export const createQstn = async (qstnrId: string | undefined, data: object, axiosInstance: AxiosInstance) => {
   try {
@@ -162,3 +163,27 @@ export const createAEStakeHolder = async (axiosInstance: AxiosInstance,aeStackHo
     throw error;
   }
 }
+
+export const updateQuestionOrder = async (
+  questionnaireId: string,
+  orderedQuestions: Question[],
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const payload = orderedQuestions.map((q, index) => ({
+      questionId: q._id,
+      order: index
+    }));
+
+    const response = await axiosInstance.post(
+      `/api/questionnaires/${questionnaireId}/questions/reorder`,
+      payload,
+      { withCredentials: true }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error updating question order:", error);
+    throw error;
+  }
+};

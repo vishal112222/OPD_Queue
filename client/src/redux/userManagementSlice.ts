@@ -54,7 +54,7 @@ export interface userDataFilter {
 
 const initialState: UserFilter = {
     search: "",
-    roles: [] ,
+    roles: "" ,
     status: "",
     usersOnboarded: "",
     currentPage: 1,
@@ -127,7 +127,7 @@ const userManagementSlice = createSlice({
         },
         resetFilters: (state) => {
             state.search = "";
-            state.roles = [];
+            state.roles = "";
             state.status = "";
             state.currentPage = 1;
             state.usersOnboarded = "";

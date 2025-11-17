@@ -21,7 +21,6 @@ import useAxios from "../../../../api/useAxios";
 import { useSelector } from "react-redux"; // Import useSelector from react-redux
 import { RootState } from "../../../../redux/store"; // Import RootState to type the state properly
 import CommonTextField from "../../../../common/ui/CommonTextField";
-
 interface ProjectDetailsProps {
   formData: NewProject;
   handleChange: <K extends keyof NewProject>(
@@ -72,13 +71,13 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
       });
     } else if (formData.client) {
       const fetchEntities = async () => {
-        console.log("This is the client", formData.client)
+        console.log("This is the client", formData.client);
         try {
           const entities = await getAssessedEntities(
             formData.client ?? "",
             axiosInstance
           );
-          console.log("These are the assessed Entities", entities)
+          console.log("These are the assessed Entities", entities);
           assessedEntities.current = entities;
         } catch (error) {
           console.error("Error fetching assessed entities:", error);
@@ -120,35 +119,31 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
 
   return (
     <div className={styles.AEdetails}>
-      <FormControl component="fieldset" >
-          <Typography
-                variant="body2"
-                className={styles.assessedEntitysame}
-              >
-                Is Assessed entity same as the client?
-              </Typography>
-  <RadioGroup
-    name="isSameEntity"
-    value={formData.isSameEntity ? "yes" : "no"}
-    onChange={(e) =>
-      handleChange("isSameEntity", e.target.value === "yes")
-    }
-  >
-    <div className={styles.radio}>
-
-    <FormControlLabel
-      value="yes"
-      control={<Radio  className={styles.customRadio}/>}
-      label="Yes"
-      />
-    <FormControlLabel
-      value="no"
-      control={<Radio  className={styles.customRadio}/>}
-      label="No, this audit is for another entity"
-      />
-      </div>
-  </RadioGroup>
-</FormControl>
+      <FormControl component="fieldset">
+        <Typography variant="body2" className={styles.assessedEntitysame}>
+          Is Assessed entity same as the client?
+        </Typography>
+        <RadioGroup
+          name="isSameEntity"
+          value={formData.isSameEntity ? "yes" : "no"}
+          onChange={(e) =>
+            handleChange("isSameEntity", e.target.value === "yes")
+          }
+        >
+          <div className={styles.radio}>
+            <FormControlLabel
+              value="yes"
+              control={<Radio className={styles.customRadio} />}
+              label="Yes"
+            />
+            <FormControlLabel
+              value="no"
+              control={<Radio className={styles.customRadio} />}
+              label="No, this audit is for another entity"
+            />
+          </div>
+        </RadioGroup>
+      </FormControl>
 
       {!formData.isSameEntity && (
         <div className={styles.details}>
@@ -164,13 +159,14 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                 <Autocomplete
                   options={assessedEntities.current}
                   getOptionLabel={(option) =>
-                    option && typeof option === "object" ? option.assessedEntityname ?? "" : ""
+                    typeof option === "object"
+                      ? option.assessedEntityname ?? ""
+                      : ""
                   }
                   onChange={(_event, value) => handleEntitySelect(value)}
                   inputValue={inputValue}
                   onInputChange={(_event, newInputValue, reason) => {
                     setInputValue(newInputValue);
-                    // When user types manually and doesn't select from list
                     if (reason === "input") {
                       setSelectedEntity(null);
                       setManualEntryMode(true);
@@ -187,21 +183,22 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                   freeSolo
                   noOptionsText="No entity found. You can enter details manually."
                   renderInput={(params) => (
-                    <div ref={params.InputProps.ref}>
-                      <div className={styles.customInputWrapper}>
-                        <input
-                          {...params.inputProps}
-                          placeholder="Write AE name"
-                          className={styles.customInput}
-                          value={formData.auditEntity?.assessedEntityname}
-                        />
-                        <div className={styles.searchIconWrapper}>
-                          <SearchIcon className={styles.searchIcon} />
-                        </div>
-                      </div>
-                      {/* Preserve the hidden input for Autocomplete functionality */}
-                      <input type="hidden" {...params.inputProps} />
-                    </div>
+                    <CommonTextField
+                      {...params}
+                      className={styles.clientTextInput}
+                      placeholder="Write AE name"
+                      value={formData.auditEntity?.assessedEntityname}
+                      InputProps={{
+                        ...params.InputProps,
+                        endAdornment: (
+                          <>
+                            <SearchIcon className={styles.searchIconAssessedentity}
+                            />
+                            {params.InputProps.endAdornment}
+                          </>
+                        ),
+                      }}
+                    />
                   )}
                 />
               </div>
@@ -267,10 +264,8 @@ const AssessedEntityDetails: React.FC<ProjectDetailsProps> = ({
                 disabled={!!selectedEntity && !manualEntryMode}
                 placeholder="Enter POC’s email address"
               />
-              
             </div>
           </div>
-          
         </div>
       )}
     </div>

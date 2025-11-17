@@ -91,20 +91,21 @@ const AddNewClient = () => {
   }, []);
 
   return (
-    <Dialog
+    <div className={styles.dialog}>
+    <Dialog 
       open={open}
       fullWidth
       maxWidth="md"
       onClose={handleClose}
       PaperProps={{
         sx: {
-          borderRadius: "12px",
-          overflow: "hidden",
-          height: "90%",
-          width: "80%",
+          borderRadius: "12px",                    
+          height: "98%",
+          width: "70%",
         },
       }}
     >
+      
       <Box className={styles.dialogHeader}>
         <Typography variant="h3" className={styles.dialogTitle}>
           {isEditMode ? "Edit Client" : "Add New Client"}
@@ -115,10 +116,10 @@ const AddNewClient = () => {
       </Box>
 
       <DialogContent className={styles.dialogContent}>
-        <Box className={styles.formRow}>
+        <div className={styles.formRow}>
           {/* First row */}
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               Client name
             </Typography>
             <TextInput
@@ -131,7 +132,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               Doing business as (DBA)
             </Typography>
             <TextInput
@@ -144,7 +145,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               Demography
             </Typography>
             <SelectDropdown
@@ -160,7 +161,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               Industry
             </Typography>
             <SelectDropdown
@@ -176,7 +177,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               Business entity
             </Typography>
             <SelectDropdown
@@ -192,7 +193,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               Entity size
             </Typography>
             <SelectDropdown
@@ -208,7 +209,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-  <Typography variant="body1" className={styles.formFieldLabel}>
+  <Typography variant="body2" className={styles.formFieldLabel}>
     Website link
   </Typography>
   <TextInput
@@ -218,7 +219,7 @@ const AddNewClient = () => {
       setWebsiteLink(value);
       handleFieldChange("websiteLink", value);
       
-      const urlRegex = /^(https?:\/\/)?([\w\-]+\.)+[a-z]{2,6}(\/\S*)?$/i;
+      const urlRegex = /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,6}(\/\S*)?$/i;
       if (value && !urlRegex.test(value)) {
         setWebsiteError("Enter a valid website URL");
       } else {
@@ -236,7 +237,7 @@ const AddNewClient = () => {
 
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               Company logo
             </Typography>
             <Box className={styles.uploadContainer}>
@@ -266,7 +267,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               POC name
             </Typography>
             <TextInput
@@ -279,7 +280,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-  <Typography variant="body1" className={styles.formFieldLabel}>
+  <Typography variant="body2" className={styles.formFieldLabel}>
     POC Contact number
   </Typography>
   <TextInput
@@ -307,7 +308,7 @@ const AddNewClient = () => {
 
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               POC email id
             </Typography>
             <TextInput
@@ -322,7 +323,7 @@ const AddNewClient = () => {
           {/* AE LeaderShip  */}
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               AELeadership name
             </Typography>
             <TextInput
@@ -332,7 +333,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-            <Typography variant="body1" className={styles.formFieldLabel}>
+            <Typography variant="body2" className={styles.formFieldLabel}>
               AELeadership email id
             </Typography>
             <TextInput
@@ -342,7 +343,7 @@ const AddNewClient = () => {
           </Box>
 
           <Box className={styles.formField}>
-  <Typography variant="body1" className={styles.formFieldLabel}>
+  <Typography variant="body2" className={styles.formFieldLabel}>
     AELeadership Contact number
   </Typography>
   <TextInput
@@ -364,7 +365,7 @@ const AddNewClient = () => {
   />
 </Box>
 
-        </Box>
+        </div>
 
         <Box className={styles.addButtonWrapper}>
           <Box
@@ -372,11 +373,13 @@ const AddNewClient = () => {
             onClick={handleCreateClient}
             className={styles.addButton}
           >
-            {isEditMode ? "Update" : "Add"}
+            {isEditMode ? "Update" : "+ Add"}
           </Box>
         </Box>
       </DialogContent>
+      <h6 className={styles.bottomText}>All fields marked with <span className={styles.starColor}>*</span> are madatory and must be filled to proceed </h6>
     </Dialog>
+    </div>
   );
 };
 
