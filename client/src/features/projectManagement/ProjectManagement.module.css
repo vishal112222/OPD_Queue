@@ -295,7 +295,7 @@
 .dropdownField {
   display: flex;
   flex-direction: column;
-  max-width: 260px !important;
+  max-width: 30rem !important;
   flex: 1;
 }
 
@@ -376,3 +376,5 @@
 color: "#000";
  cursor: "pointer";
 }
+
+

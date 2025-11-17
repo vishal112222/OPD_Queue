@@ -92,6 +92,7 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
       QSA (Quality security assessor)
     </label>
     <SelectDropdown
+    className={styles.auditdropdown}
         placeholder="Select"
       options={QSA}
       value={
@@ -106,6 +107,7 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
   <div className={styles.dropdownField}>
     <label className={styles.dropdownLabel}>QA</label>
     <SelectDropdown
+    className={styles.auditdropdown}
     placeholder="Select"
       options={QA}
       value={

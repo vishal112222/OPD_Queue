@@ -8,7 +8,7 @@ import {
   DragDropContext,
   Droppable,
   Draggable,
-  DropResult
+  DropResult,
 } from "@hello-pangea/dnd";
 import {
   reorderQuestionsThunk,
@@ -41,9 +41,11 @@ const QstnrNoOfQstnList = () => {
 
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
+
     const newOrder = Array.from(questions);
     const [moved] = newOrder.splice(result.source.index, 1);
-    newOrder.splice(result.destination.index, 0, moved); 
+    newOrder.splice(result.destination.index, 0, moved);
+
     dispatch(updateQuestionsOrder(newOrder));
     dispatch(
       reorderQuestionsThunk({
@@ -55,11 +57,7 @@ const QstnrNoOfQstnList = () => {
   };
 
   return (
-    <Card
-      className={styles.listCard}
-      elevation={0}
-      style={{ boxShadow: "none" }}
-    >
+    <Card className={styles.listCard} elevation={0}>
       <DragDropContext onDragEnd={handleDragEnd}>
         <Droppable droppableId="questionList">
           {(provided) => (
@@ -70,45 +68,31 @@ const QstnrNoOfQstnList = () => {
                   draggableId={question._id!}
                   index={index}
                 >
-                  {(provided, snapshot) => (
-                    <ListItem
-                      ref={provided.innerRef}
-                      {...provided.draggableProps}
-                      onClick={() => question._id && selectQstn(question._id)}
-                      className={styles.listItem}
-                      style={{
-                        ...provided.draggableProps.style,
-                        backgroundColor:
-                          question._id === selectedQuestionId
-                            ? "#e3f2fd"
-                            : snapshot.isDragging
-                            ? "#f5f5f5"
-                            : "white",
-                        borderRadius: 8,
-                        marginBottom: 4,
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        paddingRight: 10,
-                      }}
-                    >
-                      <ListItemText
-                        primary={`${index + 1}. ${question.text}`}
-                      />
+                  {(provided, snapshot) => {
+                    const isSelected = question._id === selectedQuestionId;
 
-                      <span
-                        {...provided.dragHandleProps}
-                        style={{
-                          cursor: "grab",
-                          display: "flex",
-                          alignItems: "center",
-                          paddingLeft: 8,
-                        }}
+                    return (
+                      <ListItem
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        onClick={() => question._id && selectQstn(question._id)}
+                        className={`${styles.listItem} 
+                          ${isSelected ? styles.selected : ""} 
+                          ${snapshot.isDragging ? styles.dragging : ""}`}
                       >
-                        <DragIndicatorIcon fontSize="small" />
-                      </span>
-                    </ListItem>
-                  )}
+                        <ListItemText
+                          primary={`${index + 1}. ${question.text}`}
+                        />
+
+                        <span
+                          {...provided.dragHandleProps}
+                          className={styles.dragHandle}
+                        >
+                          <DragIndicatorIcon fontSize="small" />
+                        </span>
+                      </ListItem>
+                    );
+                  }}
                 </Draggable>
               ))}
 

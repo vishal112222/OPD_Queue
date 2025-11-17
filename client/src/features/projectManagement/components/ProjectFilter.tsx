@@ -45,9 +45,11 @@ const ProjectFilter = () => {
     (state: RootState) => state.projectManagement.search
   );
   const [localSearchValue, setLocalSearchValue] = useState(search);
+
   const { projectStatus, projectStage, viewMode, qsa } = useSelector(
     (state: RootState) => state.projectManagement
   );
+
   const [selectedTimeline, setSelectedTimeline] = useState<string>("");
 
   const dateRanges = calculateDateRanges();
@@ -55,35 +57,27 @@ const ProjectFilter = () => {
     setSelectedTimeline(value);
     let dateValue = "";
 
-    if (value === "Last week") {
-      dateValue = dateRanges.lastWeek;
-    } else if (value === "Last month") {
-      dateValue = dateRanges.lastMonth;
-    } else if (value === "Last 6 months") {
-      dateValue = dateRanges.lastSixMonths;
-    }
+    if (value === "Last week") dateValue = dateRanges.lastWeek;
+    else if (value === "Last month") dateValue = dateRanges.lastMonth;
+    else if (value === "Last 6 months") dateValue = dateRanges.lastSixMonths;
 
     dispatch(setOngoingProjectsFilter(dateValue));
   };
 
   const axiosInstance = useAxios();
   const [QSA, setQSA] = useState<string[]>([]);
-  const [projectStatusOptions, setProjectStatusOptions] = useState<string[]>(
-    []
-  );
+  const [projectStatusOptions, setProjectStatusOptions] = useState<string[]>([]);
   const [projectStageOptions, setProjectStageOptions] = useState<string[]>([]);
   const [timelineOption, setTimelineOptions] = useState<string[]>([]);
 
   const fetchQSA = async () => {
     try {
-      const responseOfQSA = await getUserByRole(axiosInstance, "QSA");
-
-      const QSAvalues = responseOfQSA.map((user: User) => ({
+      const qsaUsers = await getUserByRole(axiosInstance, "QSA");
+      const qsaValues = qsaUsers.map((user: User) => ({
         label: `${user.name} (${user.email})`,
         value: user.id,
       }));
-
-      setQSA(QSAvalues);
+      setQSA(qsaValues);
     } catch (error) {
       console.error("Error fetching QSA:", error);
     }
@@ -94,11 +88,9 @@ const ProjectFilter = () => {
     async function fetchData() {
       try {
         const categories = ["ProjectStatus", "ProjectStage", "Date"];
-
         const responses = await Promise.all(
-          categories.map((category) => getLookup(category, axiosInstance))
+          categories.map((cat) => getLookup(cat, axiosInstance))
         );
-
         setProjectStatusOptions(responses[0]);
         setProjectStageOptions(responses[1]);
         setTimelineOptions(responses[2]);
@@ -116,8 +108,7 @@ const ProjectFilter = () => {
 
   const debouncedSearch = useCallback(
     createDebounce((...args: unknown[]) => {
-      const value = args[0] as string;
-      dispatch(setSearchFilter(value));
+      dispatch(setSearchFilter(args[0] as string));
     }, 1000),
     [dispatch]
   );
@@ -130,17 +121,16 @@ const ProjectFilter = () => {
 
   return (
     <Stack direction="row" spacing={2} className={styles.filterContainer}>
-      {/* SearchBar */}
+      {/* LEFT SIDE FILTER OPTIONS */}
 
       <Stack direction="row" spacing={2} className={styles.filterOptions}>
-      <div className={styles.searchBar}>
-        <SearchBar
-          className={styles.searchBar}
-          value={localSearchValue}
-          onChange={handleSearchChange}
-        />
-      </div>
-     
+        <div className={styles.searchBar}>
+          <SearchBar
+            className={styles.searchBarInput}
+            value={localSearchValue}
+            onChange={handleSearchChange}
+          />
+        </div>
 
         <SelectDropdown
           value={projectStage}
@@ -169,73 +159,55 @@ const ProjectFilter = () => {
           options={projectStatusOptions}
           title="Status"
         />
+
         <Button
           variant="outlined"
           onClick={() => {
             dispatch(resetProjectFilters());
-            setSelectedTimeline(""); // <-- Reset local state too!
+            setSelectedTimeline("");
           }}
           className={styles.clearButton}
         >
           X Clear all
         </Button>
-<SelectDropdown
- value={""}
-  title="Sort"
-  onChange={(e) => {
-    const selected = e.target.value;
 
-    if (selected === "oldest") {
-      dispatch(setSort({ createDtTime: "asc" }));
-    } else if (selected === "newest") {
-      dispatch(setSort({ createDtTime: "desc" }));
-    } else if (selected === "name_asc") {
-      dispatch(setSort({ projectName: "asc" }));
-    } else if (selected === "name_desc") {
-      dispatch(setSort({ projectName: "desc" }));
-    }
-  }}
-  options={[
-    { label: "↑ Oldest First", value: "oldest" },
-    { label: "↓ Newest First", value: "newest" },
-    { label: "A → Z (Project Name)", value: "name_asc" },
-    { label: "Z → A (Project Name)", value: "name_desc" },
-  ]}
-/>
-
-
-
+        <SelectDropdown
+          value={""}
+          title="Sort"
+          onChange={(e) => {
+            const v = e.target.value;
+            if (v === "oldest") dispatch(setSort({ createDtTime: "asc" }));
+            else if (v === "newest") dispatch(setSort({ createDtTime: "desc" }));
+            else if (v === "name_asc") dispatch(setSort({ projectName: "asc" }));
+            else if (v === "name_desc")
+              dispatch(setSort({ projectName: "desc" }));
+          }}
+          options={[
+            { label: "↑ Oldest First", value: "oldest" },
+            { label: "↓ Newest First", value: "newest" },
+            { label: "A → Z (Project Name)", value: "name_asc" },
+            { label: "Z → A (Project Name)", value: "name_desc" },
+          ]}
+        />
       </Stack>
 
-      <Box>
+      {/* RIGHT SIDE VIEW TOGGLE */}
+      <Box className={styles.toggleWrapper}>
         <ToggleButtonGroup
           value={viewMode}
           exclusive
           onChange={(event, newView) => {
-            if (newView !== null) {
-              console.log("View Mode Changed to: ", newView, event);
-              dispatch(setViewMode(newView));
-            }
+            if (newView !== null) dispatch(setViewMode(newView));
           }}
           aria-label="View Mode Toggle"
-          sx={{
-            backgroundColor: "#f5f5f5",
-            boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-            height: "40px",
-          }}
+          className={styles.toggleGroup}
         >
           <ToggleButton
             value="list"
             aria-label="List View"
-            sx={{
-              textTransform: "none",
-              backgroundColor: viewMode === "list" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "list" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
+            className={`${styles.toggleBtn} ${
+              viewMode === "list" ? styles.activeToggle : ""
+            }`}
           >
             <ListIcon />
           </ToggleButton>
@@ -243,19 +215,11 @@ const ProjectFilter = () => {
           <ToggleButton
             value="grid"
             aria-label="Grid View"
-            sx={{
-              textTransform: "none",
-              backgroundColor: viewMode === "grid" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "grid" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
- 
+            className={`${styles.toggleBtn} ${
+              viewMode === "grid" ? styles.activeToggle : ""
+            }`}
           >
-            <AppsIcon
-            />
+            <AppsIcon />
           </ToggleButton>
         </ToggleButtonGroup>
       </Box>

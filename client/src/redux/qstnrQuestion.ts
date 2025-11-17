@@ -268,11 +268,9 @@ const QstnrQuestionSlice = createSlice({
       }
       state.questions.push(action.payload);
     },
-
     updateQuestionsOrder: (state, action) => {
-  state.questions = action.payload;
-},
-
+      state.questions = action.payload;
+      },
     updateQuestion: (state, action: PayloadAction<UpdateQuestionPayload>) => {
       // If no _id is provided, we can't update the question
       if (!action.payload._id) {
@@ -431,9 +429,6 @@ builder
       state.loading = false;
       state.error = action.error.message || "Failed to fetch questionnaire";
     })
-    .addCase(reorderQuestionsThunk.fulfilled, (state, action) => {
-      state.questions = action.payload.questions;
-});
   },
 
 });
