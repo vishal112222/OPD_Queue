@@ -39,7 +39,7 @@ const QstnrListView = () => {
   const [selectedQstnrId, setSelectedQstnrId] = useState<string | null>(null);
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
-  const filtersState = useSelector((state: RootState) => state.filters);
+  const filtersState = useSelector((state: RootState) => state.qstnrFilters);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
 

@@ -24,6 +24,7 @@ export const useQstnrAdmin = () => {
   const navigate = useNavigate();
   const qstnrFilters = useSelector((state: RootState) => state.qstnrFilters);
 
+
   const viewMode = qstnrFilters.viewMode;
 
   const { qstnrList, currentPage, totalPages, totalCount } = useSelector(
@@ -35,6 +36,7 @@ export const useQstnrAdmin = () => {
 
 
   const [questionnaireTypeOptions, setQuestionnaireTypeOptions] = useState<string[]>([]);
+  // Removed invalid empty array destructuring
   const [industryOptions, setIndustryOptions] = useState<string[]>([]);
   const [industrySizeOptions, setIndustrySizeOptions] = useState<string[]>([]);
   const [complianceOptions, setComplianceOptions] = useState<string[]>([]);
