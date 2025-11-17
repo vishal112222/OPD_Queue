@@ -1,27 +1,24 @@
 .signInContainer {
   display: flex;
   align-items: center;
-  min-height: 100vh; /* ADJUSTED: More robust than height */
+  min-height: 100vh;
   background-color: white;
 }
 
 .rightContainer {
-  /* background-color: #161516; */
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center; /* ADDED: To center the form card */
-  align-items: center;    /* ADDED: To center the form card */
-  padding: 2rem;          /* ADJUSTED: Universal padding */
-  /* width: 50%; */       /* ADJUSTED: Redundant */
-  /* margin-top: 4rem; */ /* ADJUSTED: Removed, flex centering is better */
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
 }
 
 .formContainerInner {
-  width: 100%;            /* ADJUSTED */
-  max-width: 450px;       /* ADDED: Controls form width */
-  padding: 2.5rem;        /* ADDED: Gives the card spacing */
-  border-radius: 12px;    /* ADDED: Softens corners */
+  width: 100%;
+  max-width: 450px;
+  padding: 2.5rem;
+  border-radius: 12px;
 }
 
 .formHeader {
@@ -60,6 +57,7 @@
   font-size: 0.9rem;
   font-weight: 500;
   color: #333;
+  margin-bottom: 0.8rem;
 }
 
 .forgotPassword {
@@ -68,7 +66,8 @@
   text-decoration: none;
   font-weight: 500;
   align-self: flex-end;
-  margin-top: -0.5rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
 }
 
 .forgotPassword:hover {
@@ -88,15 +87,24 @@
   font-weight: 500;
 }
 
-/* .signupLink:hover {
-    text-decoration: underline;
-} */
+.primaryButtonLogin:disabled {
+  background-color: #F6F6F6 !important;
+  color: black !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
 
-/* Responsive Styles */
+
+/* Hide mobile header by default */
+.mobileOnly {
+  display: none;
+}
+
+/* Tablet and below */
 @media (max-width: 1024px) {
   .signInContainer {
     flex-direction: column;
-    min-height: auto; /* ADJUSTED: Allow height to be natural */
+    min-height: auto;
   }
 
   .leftContainer,
@@ -107,31 +115,102 @@
   }
 
   .leftContainer {
-    height: auto; /* ADJUSTED: from min-height: 40vh */
-    padding-top: 4rem; /* ADDED: More space at the top on mobile */
+    height: auto;
+    padding-top: 4rem;
     padding-bottom: 1rem;
   }
 
   .rightContainer {
-    padding-top: 1rem; /* ADDED: Less top padding */
+    padding-top: 1rem;
   }
 }
 
+/* Small tablets and large phones */
 @media (max-width: 768px) {
   .rightContainer {
-    padding: 1.5rem; /* ADJUSTED: Apply to all sides */
+    padding: 1.5rem;
   }
   
   .formContainerInner {
-    padding: 2rem; /* ADJUSTED: Less padding on mobile */
-    box-shadow: none; /* ADDED: Remove shadow on small screens */
+    padding: 2rem;
+    box-shadow: none;
   }
 
   .formTitle {
     font-size: 1.5rem;
+    line-height: 1.8rem;
+  }
+}
+
+/* Mobile devices */
+@media (max-width: 600px) {
+  .mobileOnly {
+    display: block;
+    width: 100%; /* FIXED: Use 100% instead of fixed width */
+    height: 4.75rem;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.05);
+    background-color: white;
+    position: relative;
   }
 
-  .heading {
-    font-size: 1.5rem;
+  .mobileLogoWrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mobileLogo {
+    width: 6.3125rem;
+    height: 1.9375rem;
+    position: absolute;
+    top: 50%; /* FIXED: Center vertically */
+    left: 1.75rem;
+    transform: translateY(-50%); /* FIXED: Perfect centering */
+    opacity: 1;
+  }
+
+  .rightContainer {
+    min-height: calc(100vh - 4.75rem);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem; /* FIXED: Reduced padding on mobile */
+  }
+
+  .formContainerInner {
+    padding: 1.5rem; /* FIXED: Reduced padding */
+    max-width: 100%; /* FIXED: Allow full width on small screens */
+  }
+
+  .formTitle {
+    font-size: 1.4rem;
+    line-height: 1.6rem;
+  }
+
+  .formSubtitle {
+    font-size: 0.85rem;
+  }
+
+  .label {
+    font-size: 0.85rem;
+  }
+}
+
+/* Very small devices (iPhone SE, small Androids) */
+@media (max-width: 375px) {
+  .rightContainer {
+    padding: 0.75rem;
+  }
+
+  .formContainerInner {
+    padding: 1rem;
+  }
+
+  .formTitle {
+    font-size: 1.25rem;
+  }
+
+  .mobileLogo {
+    left: 1rem; /* FIXED: Less margin on very small screens */
   }
 }
