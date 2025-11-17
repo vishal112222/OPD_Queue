@@ -1,32 +1,50 @@
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../../redux/store"; 
-import { setFilter, resetFilters ,setViewMode} from "../../../redux/qstnrFilterSlice";
+import { AppDispatch, RootState } from "../../../redux/store";
+import {
+  setFilter,
+  resetFilters,
+  setViewMode,
+  setSearchFilter,
+} from "../../../redux/qstnrFilterSlice";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAxios from "../../../api/useAxios";
-import { clearQstnr, deleteQstnrThunk, duplicateQstnrThunk, getQstnrThunk,setCurrentPage } from "../../../redux/defineQstnrSlice";
+import {
+  clearQstnr,
+  deleteQstnrThunk,
+  duplicateQstnrThunk,
+  getQstnrThunk,
+  setCurrentPage,
+} from "../../../redux/defineQstnrSlice";
 import { createDebounce } from "../../../common/hooks/useDebouncedValue";
-import { setSearchFilter } from "../../../redux/qstnrFilterSlice";
 
 export const useQstnrAdmin = () => {
   const axiosInstance = useAxios();
-  const filtersState = useSelector((state: RootState) => state.filters);
-  const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const qstnrFilters = useSelector((state: RootState) => state.qstnrFilters);
+
+  const viewMode = qstnrFilters.viewMode;
+
+  const { qstnrList, currentPage, totalPages, totalCount } = useSelector(
+    (state: RootState) => state.defineQstnr
+  );
+
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  // const [currentPage, setCurrentPage] = useState(1);
-  const [open, setOpen] = useState(false); 
-  const { qstnrList, currentPage, totalPages, totalCount } = useSelector((state: RootState) => state.defineQstnr);
+  const [open, setOpen] = useState(false);
+
+
   const [questionnaireTypeOptions, setQuestionnaireTypeOptions] = useState<string[]>([]);
   const [industryOptions, setIndustryOptions] = useState<string[]>([]);
   const [industrySizeOptions, setIndustrySizeOptions] = useState<string[]>([]);
   const [complianceOptions, setComplianceOptions] = useState<string[]>([]);
-  const [statusOptions, setStatusOptions]= useState<string[]>([]);
-  const [deviceOptions, setDeviceOptions]= useState<string[]>([]);
+  const [statusOptions, setStatusOptions] = useState<string[]>([]);
+  const [deviceOptions, setDeviceOptions] = useState<string[]>([]);
 
-const [localSearch, setLocalSearch] = useState(filtersState.search);
 
- const debouncedSearch = useCallback(
+  const [localSearch, setLocalSearch] = useState(qstnrFilters.search);
+
+  const debouncedSearch = useCallback(
     createDebounce((...args: unknown[]) => {
       const value = args[0] as string;
       dispatch(setSearchFilter(value));
@@ -34,108 +52,128 @@ const [localSearch, setLocalSearch] = useState(filtersState.search);
     [dispatch]
   );
 
-   const setSearchValue = (value:string) => {
+  const setSearchValue = (value: string) => {
     setLocalSearch(value);
-   debouncedSearch(value);
-   
+    debouncedSearch(value);
   };
-  const handleNewQuestionnaire = () => {
-    setOpen(true);
-  };
-  const handleClose = () => {
-    setOpen(false);
-  };
+
+
+
+  const handleNewQuestionnaire = () => setOpen(true);
+  const handleClose = () => setOpen(false);
+
   const handleEdit = (id: string) => {
     navigate(`/landing/add-question?questionnaireId=${id}`);
   };
-  const updateFilter = (key: keyof typeof filtersState, value: string) => {
+
+  const updateFilter = (key: keyof typeof qstnrFilters, value: string) => {
     dispatch(setFilter({ key, value }));
   };
+
   const clearFilters = () => {
     dispatch(resetFilters());
   };
 
-  const handlePageChange = (page: number) => {
-    const validPage = Math.max(1, Math.min(page, totalPages));
-        if(validPage !== currentPage){
-          dispatch(setCurrentPage(validPage));
-        }
-    setCurrentPage(page);
-  };
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        dispatch(getQstnrThunk({ filters: filtersState, axiosInstance ,currentPage,limit:5}));
-        // const result = await getQuestionnaires(filtersState, axiosInstance);
-
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-
-    fetchData();
-  }, [filtersState,currentPage]);
-
   const handleViewChange = (
-    event: React.MouseEvent<HTMLElement>,
+    _event: React.SyntheticEvent,
     newViewMode: "list" | "grid" | null
   ) => {
-  if (newViewMode) {
-    console.log("newViewMode", event);
+    if (!newViewMode) return;
     dispatch(setViewMode(newViewMode));
-  }
-  
-};
-const handleDelete = async(id:string) =>{
+  };
+
+  const handlePageChange = (page: number) => {
+    const validPage = Math.max(1, Math.min(page, totalPages));
+    if (validPage !== currentPage) {
+      dispatch(setCurrentPage(validPage));
+    }
+  };
+
+  const handleDelete = async (id: string) => {
     try {
       await dispatch(deleteQstnrThunk({ id, axiosInstance }));
       dispatch(clearQstnr());
-      dispatch(getQstnrThunk({ filters: filtersState, axiosInstance }));
+      dispatch(
+        getQstnrThunk({
+          filters: qstnrFilters,
+          axiosInstance,
+          currentPage,
+          limit: 5,
+        })
+      );
     } catch (error) {
       console.error("Error deleting questionnaire:", error);
     }
-  }
-const handleDuplicate = async(id:string) =>{
+  };
+
+  const handleDuplicate = async (id: string) => {
     try {
-      await dispatch(duplicateQstnrThunk({ id , axiosInstance }));
+      await dispatch(duplicateQstnrThunk({ id, axiosInstance }));
       dispatch(clearQstnr());
-     dispatch(getQstnrThunk({ filters: filtersState, axiosInstance, currentPage, limit: 5 }));
+      dispatch(
+        getQstnrThunk({
+          filters: qstnrFilters,
+          axiosInstance,
+          currentPage,
+          limit: 5,
+        })
+      );
     } catch (error) {
       console.error("Error duplicating questionnaire:", error);
     }
-  }
+  };
 
-  return { 
-    filters: filtersState, 
-    updateFilter, 
-    clearFilters, 
-    handleNewQuestionnaire, 
-    handleClose, 
-    open, 
-    handleDelete,
-    handleDuplicate, 
-    handleViewChange,
-    viewMode: filtersState.viewMode,
+  useEffect(() => {
+    dispatch(
+      getQstnrThunk({
+        filters: qstnrFilters,
+        axiosInstance,
+        currentPage,
+        limit: 5,
+      })
+    );
+  }, [qstnrFilters, currentPage, dispatch, axiosInstance]);
+
+  return {
+    qstnrFilters,
+    updateFilter,
+    clearFilters,
+
+    handleNewQuestionnaire,
+    handleClose,
+    open,
+
     handleEdit,
+    handleDelete,
+    handleDuplicate,
+
+    handleViewChange,
+    viewMode,
+
     handlePageChange,
+
     selectedRows,
     setSelectedRows,
+
     qstnrList,
-    questionnaireTypeOptions, 
+
+    questionnaireTypeOptions,
     setQuestionnaireTypeOptions,
-    industryOptions, 
+    industryOptions,
     setIndustryOptions,
-    industrySizeOptions, 
+    industrySizeOptions,
     setIndustrySizeOptions,
-    complianceOptions, 
+    complianceOptions,
     setComplianceOptions,
-    statusOptions, 
+    statusOptions,
     setStatusOptions,
     deviceOptions,
     setDeviceOptions,
+
     currentPage,
     totalPages,
     totalCount,
+
     localSearch,
     setLocalSearch,
     debouncedSearch,

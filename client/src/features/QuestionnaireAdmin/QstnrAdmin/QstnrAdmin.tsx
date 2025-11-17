@@ -5,25 +5,31 @@ import QstnrListView from "./components/QstnrListView";
 import { useQstnrAdmin } from "./useQstnrAdmin";
 import styles from "./components/QstnrActionModal.module.css";
 
-const QstnrAdmin = () => {
-  const { viewMode } = useQstnrAdmin();
+const QstnrAdmin: React.FC = () => {
+  const {
+    viewMode,
+  } = useQstnrAdmin();
 
   return (
     <div className={styles.mainContainer}>
       <QstnrHeader />
 
       <div className={styles.bodyContainer}>
-        {/* Filters Row - now without SearchBar */}
-        <div className={styles.filtersContainer}>
-          <QstnrFilter />
+        <div className={styles.filtersContainer}>        
         </div>
+        <QstnrFilter />
 
-        <div className={styles.scrollableArea}>
-          {viewMode === "list" ? <QstnrListView /> : <QstnrGridView />}
-        </div>
+       <div>
+                {viewMode === "list" ? (
+                  <QstnrListView />
+                ) : (
+                  <QstnrGridView />
+                )}
+              </div>
       </div>
     </div>
   );
 };
+
 
 export default QstnrAdmin;

@@ -53,7 +53,7 @@
 }
 
 .toggleWrapper {
-  margin-right: 6rem;
+  margin-right: 3rem;
 
   display: flex;
   flex-shrink: 0;
@@ -71,7 +71,7 @@
   .toggleWrapper {
     margin: 0;                 
     align-self: flex-end;      
-    margin-right: 1rem;        
+    margin-right: 0.5rem;        
   }
 
   .searchBar {

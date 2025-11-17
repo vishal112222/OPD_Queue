@@ -9,7 +9,7 @@ export interface QstnrFilters {
   Phase?: string;
   status?: string;
   datePublished?: string;
-  deviceType?:string;
+  deviceType?: string;
   search?: string;
 }
 
@@ -21,7 +21,9 @@ interface FilterState {
   search: string;
   compliance: string;
   datePublished: string;
-  viewMode: "list" | "grid";  
+  viewMode: "list" | "grid";
+  loading: boolean;
+  error: string | null;
 }
 
 const initialState: FilterState = {
@@ -32,36 +34,41 @@ const initialState: FilterState = {
   compliance: "",
   datePublished: "",
   viewMode: "list",
-  search: ""
-
+  search: "",
+  loading: false,
+  error: null,
 };
 
 const qstnrFilterSlice = createSlice({
-  name: "filters",
+  name: "qstnrFilters",
   initialState,
   reducers: {
-    setFilter: (state, action: PayloadAction<{ key: keyof FilterState; value: FilterState[keyof FilterState] }>) => {
-      if (action.payload.key === 'viewMode') {
-        // Type check for viewMode
-        if (action.payload.value === 'list' || action.payload.value === 'grid') {
-          state[action.payload.key] = action.payload.value;
-        }
-      } else {
-        state[action.payload.key] = action.payload.value;
-      }
+    // Generic filter setter
+    setFilter: (
+      state,
+      action: PayloadAction<{ key: keyof FilterState; value: FilterState[keyof FilterState] }>
+    ) => {
+      (state[action.payload.key] as FilterState[keyof FilterState]) = action.payload.value;
     },
+
+
     resetFilters: (state) => {
       Object.assign(state, initialState);
     },
+
+
     setViewMode: (state, action: PayloadAction<"list" | "grid">) => {
       state.viewMode = action.payload;
     },
 
-      setSearchFilter: (state, action: PayloadAction<string>) => {
+    // Dedicated search setter (optional but common)
+    setSearchFilter: (state, action: PayloadAction<string>) => {
       state.search = action.payload;
     },
   },
 });
 
-export const { setFilter, resetFilters, setViewMode, setSearchFilter } = qstnrFilterSlice.actions;
+export const { setFilter, resetFilters, setViewMode, setSearchFilter } =
+  qstnrFilterSlice.actions;
+
 export default qstnrFilterSlice.reducer;
