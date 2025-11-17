@@ -154,15 +154,15 @@ jobs:
         run: |
           echo "🔄 Restarting pi-audit-app.service on server"
           ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "
+                source ~/.nvm/nvm.sh &&
                 cd /home/ubuntu/server/ &&
                 npm install jsdom@21.1.2 &&
                 npm install isomorphic-dompurify@0.22.0
           "
 
           echo "🔄 Restarting nginx.service on server"
-          ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "sudo systemctl restart nginx.service"
-
-          echo "✅ Services restarted successfully!"
+          # ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "sudo systemctl restart nginx.service
+          # echo "✅ Services restarted successfully!"
 
 
   notify:
