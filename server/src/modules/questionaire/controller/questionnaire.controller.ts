@@ -127,5 +127,15 @@ export class QuestionnaireController {
   ):Promise<UpdateQuestionsDTO> {
   return this.questionnaireService.publishQuestionnaire(id,{ questions });
 }
+
+  @Permissions("Questionnaire")
+  @Post(":id/questions/reorder")
+  updateQuestionOrder(
+  @Param("id") questionnaireId: string,
+  @Body() body: { questionId: string; order: number }[]
+  ) {
+  return this.questionnaireService.updateOrder(questionnaireId, body);
+  }
+
 }
 

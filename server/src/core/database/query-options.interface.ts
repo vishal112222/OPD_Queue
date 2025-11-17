@@ -8,7 +8,7 @@ export interface QueryOptions {
     | "secondaryPreferred"
     | "nearest";
   populate?: string | string[] | PopulateOptions | PopulateOptions[];
-  sort?: Record<string, 1 | -1 | "asc" | "desc">;
+  sort?: Record<string, 1 | -1 | "asc" | "desc"> | string;
   limit?: number;
   skip?: number;
   select?: string | string[] | Record<string, 0 | 1>;

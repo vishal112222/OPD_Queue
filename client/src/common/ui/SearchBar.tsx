@@ -8,7 +8,7 @@ const CustomTextField = styled(TextField)({
   '& .MuiOutlinedInput-root': {
     borderRadius: '30px',
     backgroundColor: '#fff',
-    height: '100%',
+    height: '80%',
     
      
     display: 'flex',

@@ -1,12 +1,15 @@
-import { Box, Button, Stack } from "@mui/material";
+import { Button, Stack } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import {
   setStatusFilter,
   resetFilters,
   setRoleFilter,
   setUsersOnboarded,
+  setSortOption,
 } from "../../../redux/userManagementSlice";
-import ToggleViewSwitch from "../../../common/ui/ToggleSwitch"
+import { ToggleButton, ToggleButtonGroup } from "@mui/material";
+import ListIcon from "@mui/icons-material/List";
+import AppsIcon from "@mui/icons-material/Apps";
 import { useDispatch, useSelector } from "react-redux";
 import { setViewMode } from "../../../redux/userManagementSlice";
 import { RootState } from "../../../redux/store";
@@ -15,8 +18,8 @@ import { useEffect, useState, useCallback } from "react";
 import useAxios from "../../../api/useAxios";
 import SearchBar from "../../../common/ui/SearchBar";
 import { createDebounce } from "../../../common/hooks/useDebouncedValue";
-import { setSearchFilter } from "../../../redux/userManagementSlice";
-import styles from "../UserManagement.module.css";
+import { setSearchFilter, setSort } from "../../../redux/userManagementSlice";
+import styles from "./UserFilter.module.css";
 
 const UserFilter = () => {
   const dispatch = useDispatch();
@@ -55,7 +58,7 @@ const UserFilter = () => {
       const responses = await Promise.all(
         categories.map((category) => getLookup(category, axiosInstance))
       );
-      console.log(responses)
+      console.log(responses);
 
       setStatusOptions(responses[0]);
       setRoleOptions(responses[1]);
@@ -84,13 +87,12 @@ const UserFilter = () => {
     dispatch(setUsersOnboarded(dateValue));
   };
 
+  const sortOption = useSelector(
+    (state: RootState) => state.userManagement.sortOption
+  );
   return (
-    <Stack
-      direction="row"
-      spacing={2}
-      sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
-    >
-      <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+    <Stack direction="row" spacing={2} className={styles.container}>
+      <Stack direction="row" spacing={2} className={styles.rowCenter}>
         {/* SearchBar */}
         <div className={styles.searchBar}>
           <SearchBar
@@ -100,7 +102,7 @@ const UserFilter = () => {
           />
         </div>
         {/* Role Filter */}
-        <SelectDropdown 
+        <SelectDropdown
           value={roles}
           onChange={(e) => dispatch(setRoleFilter(e.target.value))}
           options={roleOptions}
@@ -134,25 +136,81 @@ const UserFilter = () => {
           onClick={() => {
             dispatch(resetFilters());
             setSelectedTimeline("");
+            setLocalSearchValue("");
           }}
-          sx={{
-            border: "none",
-            fontSize: "13px",
-            color: "black",
-            borderRadius: "50px",
-          }}
+         className={styles.clearButton}
+
         >
           Clear all
         </Button>
       </Stack>
 
-      <Box sx={{ mr: "55px" }}>
-  <ToggleViewSwitch
-    value={viewMode}
-    onChange={(newView) => dispatch(setViewMode(newView))}
-  />
-</Box>
+      <div className={styles.sortWrapper}>
+        <div className={styles.sortOption}>
+          {viewMode === "grid" && (
+            <SelectDropdown
+              value={sortOption}
+              title="Sort"
+              onChange={(e) => {
+                const selected = e.target.value;
 
+                // 🔴 this makes the dropdown turn red
+                dispatch(setSortOption(selected));
+
+                // 🔽 apply sorting logic
+                if (selected === "oldest") {
+                  dispatch(setSort({ createDtTime: "asc" }));
+                } else if (selected === "newest") {
+                  dispatch(setSort({ createDtTime: "desc" }));
+                } else if (selected === "name_asc") {
+                  dispatch(setSort({ name: "asc" }));
+                } else if (selected === "name_desc") {
+                  dispatch(setSort({ name: "desc" }));
+                }
+              }}
+              options={[
+                { label: "↑ Oldest First", value: "oldest" },
+                { label: "↓ Newest First", value: "newest" },
+                { label: "A → Z (Project Name)", value: "name_asc" },
+                { label: "Z → A (Project Name)", value: "name_desc" },
+              ]}
+            />
+          )}
+        </div>
+        <ToggleButtonGroup
+          value={viewMode}
+          exclusive
+          onChange={(_, newView) => {
+            if (newView !== null) {
+              dispatch(setViewMode(newView));
+            }
+          }}
+          aria-label="View Mode Toggle"
+          className={styles.toggleGroup}
+        >
+          {/* List View Button */}
+          <ToggleButton
+            value="list"
+            aria-label="List View"
+            className={`${styles.toggleButton} ${
+              viewMode === "list" ? styles.toggleButtonActive : ""
+            }`}
+          >
+            <ListIcon />
+          </ToggleButton>
+
+          {/* Grid View Button */}
+          <ToggleButton
+            value="grid"
+            aria-label="Grid View"
+            className={`${styles.toggleButton} ${
+              viewMode === "grid" ? styles.toggleButtonActive : ""
+            }`}
+          >
+            <AppsIcon />
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </div>
     </Stack>
   );
 };

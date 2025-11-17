@@ -233,3 +233,40 @@
   margin-right: 8px;
   color: lightgray !important;
 }
+
+
+/* Remove elevation shadow manually to match your inline "none" */
+.listCard {
+  box-shadow: none !important;
+}
+
+/* Base list item styling */
+.listItem {
+  background-color: white;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-right: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out;
+}
+
+/* Selected question */
+.selected {
+  background-color: #e3f2fd !important;
+}
+
+/* When dragging */
+.dragging {
+  background-color: #f5f5f5 !important;
+}
+
+/* Drag handle icon */
+.dragHandle {
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+}

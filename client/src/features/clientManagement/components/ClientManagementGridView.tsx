@@ -71,9 +71,9 @@ const ClientManagementGridView = () => {
   return (
 
     <>
-    <Grid container spacing={2} className={style.gridContainer}>
+    <Grid container className={style.gridContainer}>
       {filteredClientData.map((client: Client) => (
-        <Grid item xs={12} sm={6} md={3} key={client.clientId}>
+        <Grid item className={style.gridcadContainer} key={client.clientId}>
           <Card className={style.gridCard}>
             <div className={style.cardHeaderContainer}>
               <div className={style.cardContentContainer}>
@@ -83,12 +83,12 @@ const ClientManagementGridView = () => {
               <Divider />
               <Box className={style.data}>
                 <Typography variant="body1">
-                  Client POC {client.pocName}
+                  Client POC: {client.pocName}
                 </Typography>
               </Box>
               <Box className={style.data}>
                 <Typography variant="body1">
-                  Last Update {client.updateDtTime 
+                  Last Update: {client.updateDtTime 
                     ? new Date(client.updateDtTime).toLocaleString("en-GB", {
                       day: "2-digit",
                       month: "short",

@@ -4,7 +4,6 @@ import SelectDropdown from '../../../../common/ui/SelectDropdown'
 import { NewProject } from "../../../../redux/createNewProjectSlice"
 import { getScopingQstnr } from "../../../../api/qstnr"
 import useAxios from "../../../../api/useAxios"
-
 interface ProjectDetailsProps {
   formData: NewProject;
   handleChange: (field: keyof NewProject, value: string) => void;
@@ -43,7 +42,9 @@ const ScopingQuestionnaire: React.FC<ProjectDetailsProps> = ({ formData, handleC
 
   return (
     <div className={styles.teamDetails}>
-      <SelectDropdown
+      <SelectDropdown 
+      className={styles.scopingdropdown}
+          placeholder="Select questionnare"
       isMultiple={true}
         options={options}
         value={formData.scopingQSTRNR}
