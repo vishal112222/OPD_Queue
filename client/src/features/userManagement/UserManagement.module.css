@@ -63,8 +63,8 @@
 
 /* Scrollable component */
 .scrollableArea {
-  max-height: 40rem;
-  overflow-y: auto;
+  /* max-height: 30rem;
+  overflow-y: auto; */
 }
 
 /* List view */
@@ -91,4 +91,36 @@
 
 .plus{
     height: 1rem;
+}
+
+
+.menuItem {
+  display: flex;
+  align-items: center;
+}
+
+/* Selected text style */
+.selected {
+  color: #DB1F42 !important;
+  font-weight: 600 !important;
+}
+
+/* Default (not selected) text */
+.unselected {
+  color: inherit;
+  font-weight: 400;
+}
+
+/* Round indicator circle */
+.circle {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background-color: #D5D7DA;
+}
+
+/* Selected circle */
+.circleSelected {
+  background-color: #DB1F42 !important;
 }

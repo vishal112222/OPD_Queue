@@ -256,6 +256,46 @@ if (filter.name &&filter.name.trim() !== "") {
       filter.roles = { $nin: restrictedRoleIds };
     }
   }
+
+  const allowedSortFields = [
+  "createDtTime",
+  "nameame",
+  "userName",
+  "assignedTo.name"
+];
+ 
+let sortOption: Record<string, 1 | -1> = { createDtTime: -1 }; // default sort
+ 
+if (options.sort) {
+  try {
+    const parsed =
+      typeof options.sort === "string"
+        ? JSON.parse(options.sort)
+        : options.sort;
+ 
+    const convertedSort: Record<string, 1 | -1> = {};
+ 
+    Object.keys(parsed).forEach((key) => {
+      const sortValue = parsed[key];
+ 
+      // Skip if key not allowed
+      if (!allowedSortFields.includes(key)) return;
+ 
+      if (sortValue === "asc" || sortValue === 1) {
+        convertedSort[key] = 1;
+      } else if (sortValue === "desc" || sortValue === -1) {
+        convertedSort[key] = -1;
+      }
+    });
+ 
+    // Use converted values only if valid
+    if (Object.keys(convertedSort).length > 0) {
+      sortOption = convertedSort;
+    }
+  } catch (err) {
+    console.error("Invalid sort parameter:", err);
+  }
+}
  
  const users = await this.userDAO.find(filter, mergedOptions)
  console.log("user data include",users);
