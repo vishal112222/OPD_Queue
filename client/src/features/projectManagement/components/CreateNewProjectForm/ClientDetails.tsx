@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from "react";
-import TextInput from "../../../../common/ui/TextInput";
 import styles from "../../ProjectManagement.module.css";
-import { Typography, Autocomplete } from "@mui/material";
+import { Typography, Autocomplete, IconButton } from "@mui/material";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import SearchIcon from "@mui/icons-material/Search";
-import { NewProject, updateSelectedClient } from "../../../../redux/createNewProjectSlice";
+import {
+  NewProject,
+  updateSelectedClient,
+} from "../../../../redux/createNewProjectSlice";
 import { getClients } from "../../../../api/client";
 import useAxios from "../../../../api/useAxios";
 import { useAppDispatch } from "../../../../redux/store";
 import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store"; 
+import { RootState } from "../../../../redux/store";
+import CommonTextField from "../../../../common/ui/CommonTextField";
 
 interface Client {
   clientName: string;
@@ -21,7 +25,11 @@ interface Client {
   leadershipName: string;
   leadershipEmailId: string;
   leadershipContactNo: string;
-
+  entitySize: string;
+  demography: string;
+  industry: string;
+  businessEntity: string;
+  companyLogo: string;
 }
 
 interface ProjectDetailsProps {
@@ -36,7 +44,9 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
   const dispatch = useAppDispatch();
 
   // Get the selected client data directly from the Redux store
-  const selectedClientData = useSelector((state: RootState) => state.createNewProject.client);
+  const selectedClientData = useSelector(
+    (state: RootState) => state.createNewProject.client
+  );
 
   useEffect(() => {
     const fetchClients = async () => {
@@ -64,17 +74,24 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
   const handleClientSelect = (value: Client | null) => {
     if (value) {
       handleChange("client", value.clientId);
-      dispatch(updateSelectedClient({
-        clientName: value.clientName,
-        clientDBA: value.businessName,
-        clientEmailAddress: value.pocEmailId,
-        clientContactNumber: value.pocContactNumber,
-        clientPocName: value.pocName,
-        clientWebsiteLink: value.websiteLink,
-        leadershipContactNo: value.leadershipContactNo,
-        leadershipEmailId: value.leadershipEmailId,
-        leadershipName: value.leadershipName 
-      }));
+      dispatch(
+        updateSelectedClient({
+          clientName: value.clientName,
+          clientDBA: value.businessName,
+          clientEmailAddress: value.pocEmailId,
+          clientContactNumber: value.pocContactNumber,
+          clientPocName: value.pocName,
+          clientWebsiteLink: value.websiteLink,
+          leadershipContactNo: value.leadershipContactNo,
+          leadershipEmailId: value.leadershipEmailId,
+          leadershipName: value.leadershipName,
+          demography: value.demography,
+          entitySize: value.entitySize,
+          industry: value.industry,
+          businessEntity: value.businessEntity,
+          companyLogo: value.companyLogo,
+        })
+      );
     }
   };
 
@@ -84,49 +101,55 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
         <div className={styles.formRow}>
           <div>
             <Typography variant="body2">Client Name</Typography>
-           <Autocomplete
-  options={filteredClients}
-  getOptionLabel={(option) => option.clientName}
-  inputValue={searchTerm}
-  onInputChange={(_event, newInputValue, reason) => {
-    setSearchTerm(newInputValue);
-    // If input is cleared, also clear the selected client in Redux
-    if (reason === "clear" || newInputValue === "") {
-      dispatch(updateSelectedClient({}));
-      handleChange("client", "");
-    }
-  }}
-  onChange={(_event, value) => {
-    if (value) {
-      setSearchTerm(value.clientName);
-      handleClientSelect(value);
-    } else {
-      setSearchTerm("");
-      dispatch(updateSelectedClient({}));
-      handleChange("client", "");
-    }
-  }}
-  renderInput={(params) => (
-    <div ref={params.InputProps.ref}>
-      <div className={styles.customInputWrapper}>
-        <input
-          {...params.inputProps}
-          placeholder="Write client name"
-          className={styles.customInput}
-        />
-        <div className={styles.searchIconWrapper}>
-          <SearchIcon className={styles.searchIcon} />
-        </div>
-      </div>
-      {/* Preserve the hidden input for Autocomplete functionality */}
-      <input type="hidden" {...params.inputProps} />
-    </div>
-  )}
-/>
+            <Autocomplete
+              disableClearable
+              popupIcon={null}
+              clearIcon={null}
+              options={filteredClients}
+              getOptionLabel={(option) => option.clientName}
+              inputValue={searchTerm}
+              onInputChange={(_event, newInputValue, reason) => {
+                setSearchTerm(newInputValue);
+
+                if (reason === "clear" || newInputValue === "") {
+                  dispatch(updateSelectedClient({}));
+                  handleChange("client", "");
+                }
+              }}
+              onChange={(_event, value) => {
+                if (value) {
+                  setSearchTerm(value.clientName);
+                  handleClientSelect(value);
+                } else {
+                  setSearchTerm("");
+                  dispatch(updateSelectedClient({}));
+                  handleChange("client", "");
+                }
+              }}
+              renderInput={(params) => (
+                <CommonTextField
+                  {...params}
+                  className={styles.clientTextInput}
+                  placeholder="Write client name"
+                  InputProps={{
+                    ...params.InputProps,
+                    endAdornment: (
+                      <SearchIcon
+                        style={{
+                          marginRight: "-22px",
+                          color: "#000",
+                          cursor: "pointer",
+                        }}
+                      />
+                    ),
+                  }}
+                />
+              )}
+            />
           </div>
           <div>
             <Typography variant="body2">Doing business as (DBA)</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientDBA || ""}
               onChange={() => {}}
@@ -136,7 +159,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
           <div>
             <Typography variant="body2">Website link</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientWebsiteLink || ""}
               onChange={() => {}}
@@ -148,7 +171,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
         <div className={styles.formRow}>
           <div>
             <Typography variant="body2">POC name</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientPocName || ""}
               onChange={() => {}}
@@ -158,7 +181,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
           <div>
             <Typography variant="body2">Contact number</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientContactNumber || ""}
               onChange={() => {}}
@@ -168,7 +191,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
           <div>
             <Typography variant="body2">Email address</Typography>
-            <TextInput
+            <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientEmailAddress || ""}
               onChange={() => {}}
@@ -178,36 +201,41 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
           </div>
         </div>
         <div className={styles.formRow}>
-          <div>
-            <Typography variant="body2">AELeadership Name</Typography>
-            <TextInput
-              className={styles.clientTextInput}
-              value={selectedClientData?.leadershipName|| ""}
-              onChange={() => {}}
-              disabled
-              placeholder="Write AELeadership's name"
-            />
-          </div>
-          <div>
-            <Typography variant="body2">AELeadership Contact number</Typography>
-            <TextInput
-              className={styles.clientTextInput}
-              value={selectedClientData?.leadershipContactNo || ""}
-              onChange={() => {}}
-              disabled
-              placeholder="Enter AELeadership's contact number"
-            />
-          </div>
-          <div>
-            <Typography variant="body2">AELeaderShip Email address</Typography>
-            <TextInput
-              className={styles.clientTextInput}
-              value={selectedClientData?.leadershipEmailId || ""}
-              onChange={() => {}}
-              disabled
-              placeholder="Enter AELeadership's email address"
-            />
-          </div>
+         <div>
+  <Typography variant="body2">Company logo</Typography>
+
+  <CommonTextField
+    className={styles.clientTextInput}
+    value={selectedClientData?.companyLogo || ""}
+    onChange={() => {}}
+    disabled
+    placeholder="Upload company logo"
+    InputProps={{
+      endAdornment: (
+        <IconButton component="label">
+          <input
+            type="file"
+            hidden
+            accept="image/*"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                dispatch(
+                  updateSelectedClient({
+                    ...selectedClientData,
+                    companyLogo: file.name,
+                  })
+                );
+              }
+            }}
+          />
+          <FileUploadOutlinedIcon />
+        </IconButton>
+      ),
+    }}
+  />
+</div>
+
         </div>
       </div>
     </React.Fragment>

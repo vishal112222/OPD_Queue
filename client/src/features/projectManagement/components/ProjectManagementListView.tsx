@@ -37,7 +37,8 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
     projectStage,
     ongoingProjects,
     qsa,
-    search
+    search,
+    sort
   } = useAppSelector((state: RootState) => state.projectManagement);
 
 
@@ -51,16 +52,17 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
       projectStage,
       ongoingProjects,
       qsa,
-      search
+      search,
+      sort
     }));
-  }, [dispatch, axiosInstance, currentPage, projectStatus, projectStage, ongoingProjects, qsa, search]);
+  }, [dispatch, axiosInstance, currentPage, projectStatus, projectStage, ongoingProjects, qsa, search, sort]);
 
   const columns = [
     {
       key: "projectName",
       header: "Project Name",
       render: (_: number, row: Project) => (
-        <div className={styles.name}>
+        <div className={styles.projectname}>
           {row.projectName}
         </div>
       ),
@@ -88,19 +90,7 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
         </div>
       ),
     },
-    {
-      key: "updateDtTime",
-      header: "Last Updated",
-      render: (_: number, row: Project) => (
-        <div className={styles.name}>
-          {row.updateDtTime ? new Date (row.updateDtTime).toLocaleDateString("en-GB", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                }) : ""}
-        </div>
-      ),
-    },
+ 
     {
       key: "status",
       header: "Status",

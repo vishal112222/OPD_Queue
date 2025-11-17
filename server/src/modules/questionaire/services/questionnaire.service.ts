@@ -320,5 +320,31 @@ if (Array.isArray(incoming.branchingLogic)) {
     });
   }
 
+  async updateOrder(
+    questionnaireId: string,
+    orderList: { questionId: string; order: number }[]
+  ) {
+    const questionnaire = await this.questionnaireDao.findById(questionnaireId);
+    if (!questionnaire) {
+      throw new NotFoundException(`Questionnaire ${questionnaireId} not found`);
+    }
+
+    const orderMap = new Map(orderList.map(item => [item.questionId, item.order]));
+    questionnaire.questions.sort((a, b) => {
+      return (orderMap.get(a._id.toString()) ?? 0) - 
+            (orderMap.get(b._id.toString()) ?? 0);
+    });
+
+    await this.questionnaireDao.update(questionnaireId, {
+      questions: questionnaire.questions
+    });
+
+    return {
+    message: "Order updated",
+    questions: questionnaire.questions
+  };
+  }
+
+
 
 }
