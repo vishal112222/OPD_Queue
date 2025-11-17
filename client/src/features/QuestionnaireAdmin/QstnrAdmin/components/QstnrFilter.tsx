@@ -67,11 +67,12 @@ const QstnrFilter = () => {
     
 
     <div className={styles.searchBarRow}>
+      <div>
   <SearchBar
     value={localSearchValue}
     onChange={handleSearchChange}
     className={styles.searchBar}
-  />
+  /></div>
 
   <div className={styles.toggleWrapper}>
     <ToggleViewSwitch

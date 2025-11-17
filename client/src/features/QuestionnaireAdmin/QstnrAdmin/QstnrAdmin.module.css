@@ -48,13 +48,13 @@
 /* SearchBar takes available space but leaves room for toggle */
 .searchBar {
   flex: 1;
-  max-width: calc(60% - 500px); /* leaves space for toggle */
+  max-width: calc(100% - 20px); 
   min-width: 250px;
 }
 
 .toggleWrapper {
-  margin-left: 4rem;
-  /* margin-right: 2rem; */
+  margin-right: 6rem;
+
   display: flex;
   flex-shrink: 0;
   align-items: center;

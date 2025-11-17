@@ -1,5 +1,6 @@
-import { Snackbar, Typography } from "@mui/material";
-import { Edit, PlayArrow, Add, Delete } from "@mui/icons-material";
+import { IconButton, Snackbar, Typography } from "@mui/material";
+import { CopyPlus } from "lucide-react";
+import { Play, Pencil, Trash } from "lucide-react";
 import { EnhancedTable } from "../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../common/ui/Pagination";
 import { useQstnrAdmin } from "../useQstnrAdmin";
@@ -48,7 +49,7 @@ const QstnrListView = () => {
     setModalOpen(true);
   };
 
- const confirmAction = () => {
+  const confirmAction = () => {
     try {
       if (selectedQstnrId) {
         if (actionType === "delete") {
@@ -76,9 +77,7 @@ const QstnrListView = () => {
       console.error(`Error performing ${actionType} action:`, error);
     }
   };
-    // Calculate new total count and pages
-    
-
+  // Calculate new total count and pages
 
   const columns = [
     {
@@ -149,17 +148,20 @@ const QstnrListView = () => {
         _: unknown,
         row: { id: string; phase: string; title: string }
       ) => (
-        <>
-          <Edit
+        <div style={{ display: "flex", justifyItems: "stretch", alignItems: "center", gap: 17 }}>
+          <Pencil
             onClick={(e) => {
               e.stopPropagation();
               handleEdit(row.id);
               dispatch(setSelectedQstnrName(row.title));
               dispatch(setQstnrPhase(row.phase));
             }}
-            style={{ cursor: "pointer", marginRight: 8 }}
+            size={18}
+            strokeWidth={1.5}
+            color="black"
+            style={{ cursor: "pointer",  marginRight: 8 }}
           />
-          <PlayArrow
+          <Play
             onClick={(e) => {
               e.stopPropagation();
               dispatch(addQstnrId(row.id));
@@ -167,26 +169,31 @@ const QstnrListView = () => {
                 navigate(`/landing/qstn-preview?questionnaireId=${row.id}`);
               }, 100);
             }}
+            size={18}
+            strokeWidth={1.5}
+            color="black"
             style={{ cursor: "pointer", marginRight: 8 }}
           />
-          <Add
+          <IconButton
             onClick={() => {
-              // e.stopPropagation();
               openModal("duplicate", row.id);
               console.log("Add clicked");
             }}
+            
             style={{ cursor: "pointer", marginRight: 8 }}
-          />
-          <Delete
-            color="error"
+          >
+            <CopyPlus size={18} color="black" strokeWidth={1.5} />
+          </IconButton>
+          <Trash
             onClick={() => {
-              // e.stopPropagation();
               openModal("delete", row.id);
-              // deleteQuestionnaire(row._id);
             }}
+            size={18}
+            strokeWidth={1.5}
+            color="black"
             style={{ cursor: "pointer" }}
           />
-        </>
+        </div>
       ),
     },
   ];
