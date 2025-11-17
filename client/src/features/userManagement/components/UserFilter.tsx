@@ -91,12 +91,8 @@ const UserFilter = () => {
     (state: RootState) => state.userManagement.sortOption
   );
   return (
-    <Stack
-      direction="row"
-      spacing={2}
-      sx={{ mt: 5, alignItems: "center", justifyContent: "space-between" }}
-    >
-      <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+    <Stack direction="row" spacing={2} className={styles.container}>
+      <Stack direction="row" spacing={2} className={styles.rowCenter}>
         {/* SearchBar */}
         <div className={styles.searchBar}>
           <SearchBar
@@ -142,12 +138,8 @@ const UserFilter = () => {
             setSelectedTimeline("");
             setLocalSearchValue("");
           }}
-          sx={{
-            border: "none",
-            fontSize: "13px",
-            color: "black",
-            borderRadius: "50px",
-          }}
+         className={styles.clearButton}
+
         >
           Clear all
         </Button>
@@ -194,25 +186,15 @@ const UserFilter = () => {
             }
           }}
           aria-label="View Mode Toggle"
-          sx={{
-            backgroundColor: "#f5f5f5",
-            boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-            height: "40px",
-          }}
+          className={styles.toggleGroup}
         >
           {/* List View Button */}
           <ToggleButton
             value="list"
             aria-label="List View"
-            sx={{
-              textTransform: "none",
-              backgroundColor: viewMode === "list" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "list" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
+            className={`${styles.toggleButton} ${
+              viewMode === "list" ? styles.toggleButtonActive : ""
+            }`}
           >
             <ListIcon />
           </ToggleButton>
@@ -221,15 +203,9 @@ const UserFilter = () => {
           <ToggleButton
             value="grid"
             aria-label="Grid View"
-            sx={{
-              textTransform: "none",
-              backgroundColor: viewMode === "grid" ? "#d32f2f" : "#ffffff",
-              color: viewMode === "grid" ? "#fff" : "#000",
-              "&:hover": {
-                backgroundColor: "#c62828",
-                color: "#fff",
-              },
-            }}
+            className={`${styles.toggleButton} ${
+              viewMode === "grid" ? styles.toggleButtonActive : ""
+            }`}
           >
             <AppsIcon />
           </ToggleButton>
