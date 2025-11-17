@@ -9,7 +9,6 @@ import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "../DefineQstnr/DefineQstnr.module.css";
-import TextInput from "../../../common/ui/TextInput";
 import { useDefineQstnrModal } from "./useDefineQstnrModal";
 import { useEffect, useState } from "react";
 import { useQstnrAdmin } from "../QstnrAdmin/useQstnrAdmin";
@@ -18,6 +17,7 @@ import { getLookup } from "../../../api/lookup";
 import { useDispatch } from "react-redux";
 import { setQstnrPhase, setSelectedQstnrName } from "../../../redux/defineQstnrSlice";
 import { AppDispatch } from "../../../redux/store";
+import CommonTextField from "../../../common/ui/CommonTextField";
 
 const DefineQstr = ({
   open,
@@ -110,7 +110,7 @@ const DefineQstr = ({
         <Typography variant="subtitle1" gutterBottom>
           1. Questionnaire Name <span style={{ color: "red" }}>*</span>
         </Typography>
-        <TextInput
+        <CommonTextField
           value={title}
           onChange={(e) => setName(e.target.value)}
           placeholder="Write Name Here..."
@@ -164,10 +164,12 @@ const DefineQstr = ({
         <Typography variant="subtitle1" gutterBottom sx={{ marginTop: 2 }}>
           3. What is the Questionnaire about?
         </Typography>
-        <TextInput
+        <CommonTextField
           placeholder="Write Description Here..."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          multiline
+          rows={4}
         />
         <PrimaryButton
           className={styles.modalCreateQstnrbutton}
