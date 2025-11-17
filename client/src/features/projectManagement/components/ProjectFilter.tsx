@@ -196,7 +196,7 @@ const ProjectFilter = () => {
         <ToggleButtonGroup
           value={viewMode}
           exclusive
-          onChange={(event, newView) => {
+          onChange={(_, newView) => {
             if (newView !== null) dispatch(setViewMode(newView));
           }}
           aria-label="View Mode Toggle"
