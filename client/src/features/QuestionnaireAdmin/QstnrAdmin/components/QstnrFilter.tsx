@@ -1,4 +1,4 @@
-import { useEffect } from "react"; 
+import { useEffect, useState } from "react"; 
 import { Stack, Button } from "@mui/material";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
 import { useQstnrAdmin } from "../useQstnrAdmin";
@@ -7,7 +7,7 @@ import useAxios from "../../../../api/useAxios";
 import ToggleViewSwitch from "../../../../common/ui/ToggleSwitch";
 import { setViewMode } from "../../../../redux/qstnrFilterSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchFilter } from "../../../clientManagement/hooks/useSearchFilter";
+// import { useSearchFilter } from "../../../clientManagement/hooks/useSearchFilter";
 import SearchBar from "../../../../common/ui/SearchBar";
 import styles from "../QstnrAdmin.module.css"
 import DateDropdown from "../../../../common/ui/DateDropdown";
@@ -27,15 +27,23 @@ const QstnrFilter = () => {
     complianceOptions,
     setComplianceOptions,
     statusOptions,
-    setStatusOptions,
+    setStatusOptions,   
   } = useQstnrAdmin();
 
   const axiosInstance = useAxios();
   const dispatch = useDispatch();
 
   const viewMode = useSelector((state: RootState) => state.qstnrFilters.viewMode);
-
-  const { localSearchValue, handleSearchChange } = useSearchFilter();
+const search = useSelector(
+    (state: RootState) => state.projectManagement.search
+  );
+ 
+  const [localSearchValue, setLocalSearchValue] = useState(search);
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    setLocalSearchValue(value);
+    updateFilter("search", value);
+  };
 
   useEffect(() => {
     async function fetchData() {
@@ -89,33 +97,33 @@ const QstnrFilter = () => {
         className={styles.filtersRow}
       >
         <Stack direction="row" className={styles.filterOptions}>
-          <SelectDropdown
+        <SelectDropdown
             value={qstnrFilters.Phase}
-            onChange={(e) => updateFilter("Phase", e.target.value)}
-            options={questionnaireTypeOptions}
-            title="Questionnaire Type"
-          />
+          onChange={(e) => updateFilter("Phase", e.target.value)}
+          options={questionnaireTypeOptions}
+          title="Questionnaire Type"
+        />
 
-          <SelectDropdown
+        <SelectDropdown
             value={qstnrFilters.industry}
-            onChange={(e) => updateFilter("industry", e.target.value)}
-            options={industryOptions}
-            title="Industry"
-          />
+          onChange={(e) => updateFilter("industry", e.target.value)}
+          options={industryOptions}
+          title="Industry"
+        />
 
-          <SelectDropdown
+        <SelectDropdown
             value={qstnrFilters.industrySize}
-            onChange={(e) => updateFilter("industrySize", e.target.value)}
-            options={industrySizeOptions}
-            title="Industry Size"
-          />
+          onChange={(e) => updateFilter("industrySize", e.target.value)}
+          options={industrySizeOptions}
+          title="Industry Size"
+        />
 
-          <SelectDropdown
+        <SelectDropdown
             value={qstnrFilters.compliance}
-            onChange={(e) => updateFilter("compliance", e.target.value)}
-            options={complianceOptions}
-            title="Compliance"
-          />
+          onChange={(e) => updateFilter("compliance", e.target.value)}
+          options={complianceOptions}
+          title="Compliance"
+        />
 
           <DateDropdown
             value={qstnrFilters.datePublished}
@@ -123,16 +131,16 @@ const QstnrFilter = () => {
             title="Date Published"
           />
 
-          <SelectDropdown
+        <SelectDropdown
             value={qstnrFilters.status}
-            onChange={(e) => updateFilter("status", e.target.value)}
-            options={statusOptions}
-            title="Status"
-          />
+          onChange={(e) => updateFilter("status", e.target.value)}
+          options={statusOptions}
+          title="Status"
+        />
 
           <Button className={styles.clearButton} onClick={clearFilters}>
             ✕ Clear all
-          </Button>
+        </Button>
         </Stack>
       </Stack>
     </Stack>
@@ -140,3 +148,5 @@ const QstnrFilter = () => {
 };
 
 export default QstnrFilter;
+
+

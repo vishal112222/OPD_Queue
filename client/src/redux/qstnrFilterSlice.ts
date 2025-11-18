@@ -11,6 +11,8 @@ export interface QstnrFilters {
   datePublished?: string;
   deviceType?: string;
   search?: string;
+  loading?: boolean;
+  error?: string | null;
 }
 
 interface FilterState {

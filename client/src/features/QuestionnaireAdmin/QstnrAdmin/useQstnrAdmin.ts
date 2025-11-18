@@ -175,7 +175,7 @@ export const useQstnrAdmin = () => {
     currentPage,
     totalPages,
     totalCount,
-
+    // loading: useSelector((state: RootState) => state.defineQstnr.loading),
     localSearch,
     setLocalSearch,
     debouncedSearch,
