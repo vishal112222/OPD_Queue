@@ -197,7 +197,6 @@ export const {
   setRecordingState,
   setSelectedAvatar,
   toggleRecording,
-  closeUploadModal,
   openUploadModal,
 } = DigitalAvatarSlice.actions;
 

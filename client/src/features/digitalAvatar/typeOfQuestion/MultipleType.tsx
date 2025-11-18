@@ -10,7 +10,6 @@ import {
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
 import { useEffect } from "react";
-import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
 const MultipleType = () => {
