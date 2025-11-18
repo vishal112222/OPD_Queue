@@ -1,88 +1,281 @@
+import { useEffect, useState } from "react";
 import {
-  Grid,
   Card,
-  CardContent,
+  Grid,
   Typography,
   IconButton,
-  CardActions,
+  Menu,
+  MenuItem,
   Box,
+  Divider,
+  Snackbar,
+
 } from "@mui/material";
-import { MoreVert as MoreVertIcon } from "@mui/icons-material";
-import styles from "../QstnrAdmin.module.css";
+import {
+  MoreHoriz,
+  Edit,
+  Delete,
+  ContentCopy,
+  PlayArrow,
+} from "@mui/icons-material";
+
+import styles from "./QstnrGridView.module.css";
 import { useQstnrAdmin } from "../useQstnrAdmin";
-import { Pagination } from "../../../../common/ui/Pagination";
+import { RootState, AppDispatch } from "../../../../redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import useAxios from "../../../../api/useAxios";
+
+import {
+  clearQstnr,
+  getQstnrThunk,
+  addQstnrId,
+  setSelectedQstnrName,
+  setQstnrPhase,
+} from "../../../../redux/defineQstnrSlice";
+
+import QstnrActionModal from "./QstnrActionModal";
+import Pagination from "../../../../common/ui/Pagination";
+import { useNavigate } from "react-router-dom";
 
 const QstnrGridView = () => {
+  const {
+    qstnrList = [],
+    handleEdit,
+    handleDelete,
+    handleDuplicate,
+    handlePageChange,
+    currentPage,
+    totalPages,
+    totalCount,
+  } = useQstnrAdmin();
 
-    const {
-      handlePageChange,
-      currentPage,
-      totalPages,
-      totalCount,
-    } = useQstnrAdmin();
-  const { qstnrList }: { qstnrList: { title: string; icon: string; complianceType: string; createDtTime: string; updateDtTime: string; status: string }[] } = useQstnrAdmin();
-  const rows = qstnrList;
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const axiosInstance = useAxios();
+  const filtersState = useSelector((state: RootState) => state.qstnrFilters);
+
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const [selectedItem, setSelectedItem] = useState<{
+  id: number;
+  title: string;
+  complianceType: string;
+  createDtTime: string;
+  updateDtTime: string;
+  status: string;
+  phase: string;
+} | null>(null);
+
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [actionType, setActionType] = useState<"delete" | "duplicate">("delete");
+
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+
+  useEffect(() => {
+    dispatch(
+      getQstnrThunk({
+        filters: filtersState,
+        axiosInstance,
+        currentPage,
+        limit: 5,
+      })
+    );
+  }, [axiosInstance, currentPage, dispatch, filtersState]);
+
+ const handleMenuOpen = (
+  event: React.MouseEvent<HTMLElement>,
+  item: {
+    id: number;
+    title: string;
+    complianceType: string;
+    createDtTime: string;
+    updateDtTime: string;
+    status: string;
+    phase: string;
+  }
+) => {
+  setMenuAnchor(event.currentTarget);
+  setSelectedItem(item);
+};
+
+  const handleMenuClose = () => {
+    setMenuAnchor(null);
+  };
+
+  const openActionModal = (type: "delete" | "duplicate") => {
+    setActionType(type);
+    setModalOpen(true);
+    handleMenuClose();
+  };
+
+  const confirmAction = () => {
+    try {
+      if (!selectedItem) return;
+
+      if (actionType === "delete") {
+        handleDelete(selectedItem.id.toString());
+        setSnackbarMessage("Questionnaire deleted successfully");
+      } else {
+        handleDuplicate(selectedItem.id.toString());
+        setSnackbarMessage("Questionnaire duplicated successfully");
+      }
+
+      setModalOpen(false);
+      setSnackbarOpen(true);
+
+      dispatch(clearQstnr());
+      dispatch(
+        getQstnrThunk({
+          filters: filtersState,
+          axiosInstance,
+          currentPage,
+          limit: 5,
+        })
+      );
+    } catch {
+      setSnackbarMessage(`Failed to ${actionType} questionnaire`);
+      setSnackbarOpen(true);
+    }
+  };
+
+  const formatDate = (value: string) => {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return "—";
+
+    return date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
 
   return (
     <>
-    <Grid container spacing={2} sx={{ mt: 2 }}>
-      {rows.map((row, index) => (
-        <Grid item xs={12} sm={6} md={3} key={index}>
-          <Card className={styles.qstnrCardView}>
-            <CardContent>
-              <Box className={styles.qstnrCardViewContent}>
-                <Typography variant="h2">{row.icon}</Typography>
-                <Typography
-                  variant="h6"
-                  sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}
-                >
-                  {row.title}
-                </Typography>
-              </Box>
-              <Box className={styles.qstnDetails}>
-              <Typography variant="body2" sx={{ mt: 2}}>
-                Compliance 
-              </Typography>
-              <Typography variant="body2" sx={{ mt: 2, color:"#008BE8" }}>
-                {row.complianceType}
-              </Typography>
-              </Box>
-              <Box className={styles.qstnDetails}>
-              <Typography variant="body2">
-                Last modified
-              </Typography>
-              <Typography variant="body2">
-                {new Date(row.updateDtTime).toLocaleDateString("en-GB", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </Typography>
-                </Box>
-            </CardContent>
-            <CardActions
-              sx={{ display: "flex", justifyContent: "flex-end" }}
-            >
-             <Box>
-              {row.status}
-             </Box>
-              <IconButton>
-                <MoreVertIcon />
-              </IconButton>
-            </CardActions>
-          </Card>
-        </Grid>
-      ))}
-    </Grid>
+  
+      <Grid container className={styles.gridContainer}>
+        {qstnrList?.map((item: {
+  id: number;
+  title: string;
+  complianceType: string;
+  createDtTime: string;
+  updateDtTime: string;
+  status: string;
+  phase: string;
+}) => (
+          <Grid item className={styles.gridcardContainer} key={item.id}>
+            <Card className={styles.gridCard}>
+              {/* Header */}
+              <div className={styles.headerContainer}>
+                <div className={styles.contentHeader}>
+                  <Typography variant="h3">{item.title}</Typography>
+                </div>+
 
+                <Divider />
+
+                {/* Fields */}
+                <Box className={styles.data}>
+                  <Typography variant="body1">
+                    Compliance: {item.complianceType}
+                  </Typography>
+                </Box>
+
+                <Box className={styles.data}>
+                  <Typography variant="body1">
+                    Published: {formatDate(item.createDtTime)}
+                  </Typography>
+                </Box>
+
+                <Box className={styles.data}>
+                  <Typography variant="body1">
+                    Updated: {formatDate(item.updateDtTime)}
+                  </Typography>
+                </Box>
+              </div>
+
+              <Divider />
+
+              {/* Footer */}
+              <div className={styles.cardActions}>
+                <div
+                  className={
+                    item.status === "Active"
+                      ? styles.activeStatusGrid
+                      : styles.inactiveStatusGrid
+                  }
+                >
+                  {item.status}
+                </div>
+
+                <IconButton onClick={(e) => handleMenuOpen(e, item)}>
+                  <MoreHoriz />
+                </IconButton>
+              </div>
+            </Card>
+          </Grid>
+        ))}
+
+        {/* Menu */}
+        <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={handleMenuClose}>
+          <MenuItem
+            onClick={() => {
+              if (selectedItem) {
+                handleEdit(selectedItem.id.toString());
+                dispatch(setSelectedQstnrName(selectedItem.title));
+                dispatch(setQstnrPhase(selectedItem.phase));
+              }
+              handleMenuClose();
+            }}
+          >
+            <Edit fontSize="small" /> Edit
+          </MenuItem>
+
+          <MenuItem
+            onClick={() => {
+              if (selectedItem) {
+                dispatch(addQstnrId(selectedItem.id.toString()));
+                navigate(`/landing/qstn-preview?questionnaireId=${selectedItem.id}`);
+              }
+              handleMenuClose();
+            }}
+          >
+            <PlayArrow fontSize="small" /> Preview
+          </MenuItem>
+
+          <MenuItem onClick={() => openActionModal("duplicate")}>
+            <ContentCopy fontSize="small" /> Duplicate
+          </MenuItem>
+
+          <MenuItem onClick={() => openActionModal("delete")}>
+            <Delete fontSize="small" className={styles.delete} /> Delete
+          </MenuItem>
+        </Menu>
+
+        <QstnrActionModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onConfirm={confirmAction}
+          actionType={actionType}
+        />
+
+        <Snackbar
+          open={snackbarOpen}
+          autoHideDuration={4000}
+          onClose={() => setSnackbarOpen(false)}
+          message={snackbarMessage}
+        />
+      </Grid>
+
+      {/* Pagination OUTSIDE grid (same as Client Grid) */}
       <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            pageSize={5}
-            totalItems={totalCount}
-            onPageChange={handlePageChange}
-          />
-          </>
+        currentPage={currentPage}
+        totalPages={totalPages}
+        pageSize={5}
+        totalItems={totalCount}
+        onPageChange={handlePageChange}
+      />
+    </>
   );
 };
 
