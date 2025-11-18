@@ -124,3 +124,10 @@
 .circleSelected {
   background-color: #DB1F42 !important;
 }
+
+.listViewContainer {
+  margin-left: -2.5rem;
+    margin-top: 1.2rem;
+  margin-right: -3.4rem;
+
+}
