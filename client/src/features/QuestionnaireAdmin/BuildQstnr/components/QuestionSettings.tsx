@@ -31,7 +31,6 @@ import {
   openUploadModal,
 } from "../../../../redux/qstnrQuestion";
 import store, { RootState, useAppSelector } from "../../../../redux/store";
-import React from "react";
 import styles from "./QuestionSettings.module.css";
 
 const QuestionSettings = () => {
