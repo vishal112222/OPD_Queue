@@ -9,7 +9,6 @@ import {
   Box,
   Divider,
   Snackbar,
-
 } from "@mui/material";
 import {
   MoreHoriz,
@@ -56,18 +55,19 @@ const QstnrGridView = () => {
 
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedItem, setSelectedItem] = useState<{
-  id: number;
-  title: string;
-  complianceType: string;
-  createDtTime: string;
-  updateDtTime: string;
-  status: string;
-  phase: string;
-} | null>(null);
-
+    id: number;
+    title: string;
+    complianceType: string;
+    createDtTime: string;
+    updateDtTime: string;
+    status: string;
+    phase: string;
+  } | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [actionType, setActionType] = useState<"delete" | "duplicate">("delete");
+  const [actionType, setActionType] = useState<"delete" | "duplicate">(
+    "delete"
+  );
 
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
@@ -83,21 +83,21 @@ const QstnrGridView = () => {
     );
   }, [axiosInstance, currentPage, dispatch, filtersState]);
 
- const handleMenuOpen = (
-  event: React.MouseEvent<HTMLElement>,
-  item: {
-    id: number;
-    title: string;
-    complianceType: string;
-    createDtTime: string;
-    updateDtTime: string;
-    status: string;
-    phase: string;
-  }
-) => {
-  setMenuAnchor(event.currentTarget);
-  setSelectedItem(item);
-};
+  const handleMenuOpen = (
+    event: React.MouseEvent<HTMLElement>,
+    item: {
+      id: number;
+      title: string;
+      complianceType: string;
+      createDtTime: string;
+      updateDtTime: string;
+      status: string;
+      phase: string;
+    }
+  ) => {
+    setMenuAnchor(event.currentTarget);
+    setSelectedItem(item);
+  };
 
   const handleMenuClose = () => {
     setMenuAnchor(null);
@@ -153,71 +153,77 @@ const QstnrGridView = () => {
 
   return (
     <>
-  
       <Grid container className={styles.gridContainer}>
-        {qstnrList?.map((item: {
-  id: number;
-  title: string;
-  complianceType: string;
-  createDtTime: string;
-  updateDtTime: string;
-  status: string;
-  phase: string;
-}) => (
-          <Grid item className={styles.gridcardContainer} key={item.id}>
-            <Card className={styles.gridCard}>
-              {/* Header */}
-              <div className={styles.headerContainer}>
-                <div className={styles.contentHeader}>
-                  <Typography variant="h3">{item.title}</Typography>
-                </div>+
+        {qstnrList?.map(
+          (item: {
+            id: number;
+            title: string;
+            complianceType: string;
+            createDtTime: string;
+            updateDtTime: string;
+            status: string;
+            phase: string;
+          }) => (
+            <Grid item className={styles.gridcardContainer} key={item.id}>
+              <Card className={styles.gridCard}>
+                {/* Header */}
+                <div className={styles.headerContainer}>
+                  <div className={styles.contentHeader}>
+                    <Typography variant="h3">{item.title}</Typography>
+                  </div>
+
+                  <Divider />
+
+                  <div className="dataContainer">
+                    <Box className={styles.data}>
+                      <Typography variant="body1">
+                        Compliance: {item.complianceType}
+                      </Typography>
+                    </Box>
+
+                    <Box className={styles.data}>
+                      <Typography variant="body1">
+                        Published: {formatDate(item.createDtTime)}
+                      </Typography>
+                    </Box>
+
+                    <Box className={styles.data}>
+                      <Typography variant="body1">
+                        Updated: {formatDate(item.updateDtTime)}
+                      </Typography>
+                    </Box>
+                  </div>
+                </div>
 
                 <Divider />
 
-                {/* Fields */}
-                <Box className={styles.data}>
-                  <Typography variant="body1">
-                    Compliance: {item.complianceType}
-                  </Typography>
-                </Box>
+                {/* Footer */}
+                <div className={styles.cardActions}>
+                  <div
+                    className={
+                      item.status === "Published"
+                        ? styles.activeStatusGrid
+                        : styles.inactiveStatusGrid
+                    }
+                  >
+                    {item.status === "Draft" ? "Pubished" : "Draft"}
+                  </div>
 
-                <Box className={styles.data}>
-                  <Typography variant="body1">
-                    Published: {formatDate(item.createDtTime)}
-                  </Typography>
-                </Box>
-
-                <Box className={styles.data}>
-                  <Typography variant="body1">
-                    Updated: {formatDate(item.updateDtTime)}
-                  </Typography>
-                </Box>
-              </div>
-
-              <Divider />
-
-              {/* Footer */}
-              <div className={styles.cardActions}>
-                <div
-                  className={
-                    item.status === "Active"
-                      ? styles.activeStatusGrid
-                      : styles.inactiveStatusGrid
-                  }
-                >
-                  {item.status}
+                  <IconButton onClick={(e) => handleMenuOpen(e, item)}>
+                    <MoreHoriz />
+                  </IconButton>
                 </div>
-
-                <IconButton onClick={(e) => handleMenuOpen(e, item)}>
-                  <MoreHoriz />
-                </IconButton>
-              </div>
-            </Card>
-          </Grid>
-        ))}
+              </Card>
+            </Grid>
+          )
+        )}
 
         {/* Menu */}
-        <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={handleMenuClose}>
+        <Menu
+          anchorEl={menuAnchor}
+          open={Boolean(menuAnchor)}
+          onClose={handleMenuClose}
+        >
           <MenuItem
             onClick={() => {
               if (selectedItem) {
@@ -235,7 +241,9 @@ const QstnrGridView = () => {
             onClick={() => {
               if (selectedItem) {
                 dispatch(addQstnrId(selectedItem.id.toString()));
-                navigate(`/landing/qstn-preview?questionnaireId=${selectedItem.id}`);
+                navigate(
+                  `/landing/qstn-preview?questionnaireId=${selectedItem.id}`
+                );
               }
               handleMenuClose();
             }}
