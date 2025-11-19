@@ -70,6 +70,7 @@ const useBuildQstnr = () => {
     AdditionalCondition[]
   >([]);
   const [question, setQuestion] = useState<string>("");
+const [uploadImageKey, setUploadImageKey] = useState<string | null>(null);
   const [options, setOptions] = useState<string[]>([""]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [rules, setRules] = useState<BranchingLogic[]>([]);
@@ -78,7 +79,11 @@ const useBuildQstnr = () => {
   >([]);
   const [multipleSelection, setMultipleSelection] = useState(false);
   const [isLogicOpen, setIsLogicOpen] = useState(false);
+  const [uploadModaleOpen, setUploadModalOpen] = useState(false);
   const [editingRuleIndex, setEditingRuleIndex] = useState<number | null>(null);
+
+ 
+
   const selectQstn = (_id: string) => {
     dispatch(selectQuestion(_id));
     dispatch(resetQuestionTypeValue());
@@ -788,6 +793,7 @@ const addQuestionInList = async () => {
     const newQuestion: Question = {
       ...selectedQuestion,
       text: question,
+      imageKey: uploadImageKey || selectedQuestion?.imageKey || null,
 
       choices: options.map((option, index) => ({
         _id:
@@ -798,6 +804,7 @@ const addQuestionInList = async () => {
     };
 
     dispatch(updateQuestion(newQuestion));
+    // setUploadImageKey(null)
 
     try {
       await dispatch(
@@ -864,6 +871,8 @@ const addQuestionInList = async () => {
     setMultipleSelection,
     isLogicOpen,
     setIsLogicOpen,
+    uploadModaleOpen,
+    setUploadModalOpen,
     handleMultipleSelectionChange,
     selectQstn,
     handleQstnDelete,
@@ -871,6 +880,8 @@ const addQuestionInList = async () => {
     updateQuestionInList,
     editingRuleIndex,
     setEditingRuleIndex,
+    uploadImageKey,
+    setUploadImageKey
   };
 };
 

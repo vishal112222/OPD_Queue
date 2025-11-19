@@ -3,20 +3,24 @@
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-
 }
 
 .mainContent {
   display: flex;
   flex: 1;
-  transition: margin-left 0.3s ease; 
+  transition: margin-left 0.3s ease;
 }
-  .mainArea {
-    height: 100vh;
-    flex: 1; 
-    padding-inline: 1rem;
-    padding-top: 1rem;
-    overflow-y: auto;
+.mainArea {
+  height: 100vh;
+  flex: 1;
+  padding-inline: 1rem;
+  padding-top: 1rem;
+  overflow-y: auto;
 }
 
-  
+@media (max-width:480px){
+  .mainArea{
+    padding-inline: 0.1rem;
+    padding-top: 0.2rem;
+  }
+}

@@ -107,6 +107,9 @@ const DefineQstr = ({
         <CloseIcon />
       </IconButton>
       <DialogContent dividers sx={{ padding: 5 }} onKeyDown={(event)=> {if(event.key ==='Enter'){handleAddQstnr()}}}>
+        <Typography variant="h2"className={styles.heading} gutterBottom>
+          Create Questionnaire
+        </Typography>
         <Typography variant="subtitle1" gutterBottom>
           1. Questionnaire Name <span style={{ color: "red" }}>*</span>
         </Typography>
@@ -116,7 +119,7 @@ const DefineQstr = ({
           placeholder="Write Name Here..."
         />
 
-        <Typography sx={{ marginTop: 2, mb: 2 }}>
+        <Typography sx={{ marginTop: 2, mb: 2, fontWeight: 600 }}>
           2. Select categories from each <span style={{ color: "red" }}>*</span>
         </Typography>
         <div
@@ -161,7 +164,7 @@ const DefineQstr = ({
           )}
         </div>
 
-        <Typography variant="subtitle1" gutterBottom sx={{ marginTop: 2 }}>
+        <Typography variant="subtitle1"  gutterBottom sx={{ marginTop: 2 }}>
           3. What is the Questionnaire about?
         </Typography>
         <CommonTextField

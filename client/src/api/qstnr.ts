@@ -187,3 +187,49 @@ export const updateQuestionOrder = async (
     throw error;
   }
 };
+
+
+export const getQuestSignedUploadUrl = async (
+  axiosInstance: AxiosInstance,
+  fileName: string,
+  fileType: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/S3/quest-upload-url`,
+      {
+        params: {
+          fileName,
+          fileType,
+        },
+        withCredentials: true,
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching signed URL", error);
+    throw error;
+  }
+};
+
+
+export const getSignedUrlQuest = async (
+  axiosInstance: AxiosInstance,
+  fileName: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/S3/quest-geturl`,
+      {
+        params: {
+          fileName
+        },
+        withCredentials: true,
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching signed URL", error);
+    throw error;
+  }
+};

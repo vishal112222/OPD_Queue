@@ -1,4 +1,55 @@
 .modalCreateQstnrbutton {
-  min-height: 40px !important;  
+  min-height: 40px !important;
   margin-top: 20px !important;
-  }
+}
+.heading {
+  font-weight: 700;
+  font-size: 22px !important;
+  color: #222;
+  margin-right: 580px !important;
+  margin-bottom: 30px;
+}
+.descriptionField :global(.MuiOutlinedInput-root) {
+  height: 130px !important;
+  align-items: flex-start !important;
+}
+
+.descriptionField :global(.MuiInputBase-input) {
+  height: 100% !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+
+.dialog {
+  padding: 5px 0px;
+  border-radius: 12px;
+  radius: 12px;
+}
+.dialogHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 130px;
+  /* overflow-y: hidden; */
+  /* border-bottom: 1px solid #e0e0e0; */
+}
+
+.dialogTitle {
+  font-weight: 900;
+  font-size: 22px !important;
+  color: #222;
+}
+/* 
+.dialogContent {
+  padding: 10px 84px;
+  margin: 0px 0px 0px;
+  /* overflow-y: hidden !important; */
+.modalCreateQstnrbutton {
+  background-color: #e2e3e3ff;
+  color: #000000de;
+  border: none;
+}
+
+
+
