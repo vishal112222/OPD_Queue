@@ -1,17 +1,17 @@
 .container {
   display: flex;
-  height: 100vh;
-  width: 100%;
-  overflow: hidden;
+  width: 95%;
+  height: 500px;
+  margin-left: 2.3rem;
   background-color: #f5f5f5;
   font-family: 'Roboto', sans-serif;
-  margin-top: 5px !important;
+  overflow: hidden;
 }
 
 .sidebar {
-  width: 20%;
+  width: 18%;
   height: 100%;
-  border-right: 1px solid #e0e0e0;
+  background-color: #e9e9e9;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -20,100 +20,132 @@
 .accordionContainer {
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  padding: 0.5rem 0;
+}
+
+.accordionContainer::-webkit-scrollbar {
+  width: 6px;
+}
+.accordionContainer::-webkit-scrollbar-thumb {
+  background: #c8c8c4;
+  border-radius: 3px;
+}
+.accordionContainer::-webkit-scrollbar-thumb:hover {
+  background: #dcdcdc;
 }
 
 .accordion {
-  margin-bottom: 8px !important;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
-
 .accordion:before {
   display: none;
 }
 
 .accordionSummary {
-  background-color: #fafafa;
-  min-height: 48px !important;
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.25rem !important;
+  background-color: #e9e9e9;
+  /* border-bottom: 1px solid #f9f9f9; light divider between questionnaires */
+}
+
+.sectionTitle {
+  font-size: 26px;      
+  font-weight: 800;
+  color: #000;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.Mui-expanded > .accordionSummary .sectionTitle {
+  color: #DB1F42 !important;
 }
 
 .accordionDetails {
   padding: 0 !important;
+  background-color: #e9e9e9;
+  border-top: 2px solid #c8c8c8 !important;
+  /* overflow: visible !important; */
+  /* max-height: none !important; */
 }
-
 .questionList {
-  padding: 0 !important;
-  width: 100%;
+  padding: 0;
+  margin: 0;
 }
 
 .listItem {
-  padding: 8px 16px !important;
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.25rem !important;
+  background-color: #e9e9e9;
+  color: #000;
+  
   cursor: pointer;
-  transition: background-color 0.2s ease;
-  border-left: 3px solid transparent;
+  transition: background-color 0.2s, color 0.2s;
 }
-
 .listItem:hover {
-  background-color: #f5f5f5;
+  color: #DB1F42 !important;
 }
 
 .activeItem {
-  background-color: #FAE8F0 !important;
-  border-left: 3px solid #ff5722 !important;
+  background-color: #f0e6e8 !important;
 }
-
-.activeItem .questionText {
-  color: #DB1F42;
+.activeItem .questionText,
+.activeItem .questionNumber {
+  color: #DB1F42 !important;
   font-weight: 500;
 }
-
 .questionNumber {
-  font-size: 12px;
-  color: #666;
-  margin-right: 8px;
-  min-width: 20px;
+  font-size: 0.75rem;
+  color: #000;
+  margin-right: 0.5rem;
+  min-width: 1.5rem;
+  text-align: right;
 }
-
 .questionText {
-  font-size: 12px;
-  color: #666;
+  font-size: 0.875rem;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
 .mainContent {
   flex: 1;
-  padding: 40px;
+  padding: 35px;
   background-color: #ffffff;
-  /* overflow-y: auto; */
 }
 
 .questionContainer {
   max-width: 800px;
-  border: solid 1px #e0e0e0 !important;
-  border-radius: 15px !important;
+  max-height: 600px;
+  /* border: 1px solid #e0e0e0 !important; */
+  /* border-radius: 15px !important; */
   padding: 2% !important;
 }
 
 .mainQuestion {
-  font-size: 16px !important;
-  font-weight: 500 !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
   color: #333;
   margin-bottom: 24px !important;
 }
+
 
 .formControl {
   width: 100%;
 }
 
-.radioGroup {
-  gap: 12px;
-}
+/* .radioGroup {
+  gap: -10px;
+} */
 
 .radioOption {
-  margin: 0 !important;
-  padding: 12px 0;
-  border: solid 1px #e0e0e0 !important;
-  border-radius: 15px !important;
+  margin-bottom: 0px !important;
+ 
 }
 
 .radioOption .MuiFormControlLabel-label {
@@ -129,50 +161,58 @@
   color: #4caf50 !important;
 }
 
-.noChoices {
-  color: #666 !important;
-  font-style: italic;
-  margin-top: 16px !important;
-}
-
+.noChoices,
 .noQuestion {
   color: #666 !important;
   font-style: italic;
-  text-align: center;
-  margin-top: 40px !important;
+}
+/* -------------------- NAVIGATION CONTROLS -------------------- */
+.navigationControls {
+  position: fixed;
+  bottom: 3rem; 
+  right: 5rem;
+  display: flex;
+  flex-direction: row;           /* Horizontal layout like image */
+  align-items: center;
+  background: #ffecec;           /* soft pink background */
+  border-radius: 12px;
+  padding: 0.4rem 0.6rem;
+  gap: 0.6rem;
+  border: none;  /* subtle red border around container */
 }
 
-/* Custom scrollbar for sidebar */
-.sidebar::-webkit-scrollbar {
-  width: 6px;
+/* Arrow Buttons */
+.navButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.sidebar::-webkit-scrollbar-track {
-  background: #f1f1f1;
+.navArrow {
+  font-size: 16px;
+  color: #d64545;                /* red arrow color */
+  font-weight: bold;
 }
 
-.sidebar::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
+/* Number Box */
+.questionCounter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  background: white;
+  border-radius: 6px;
+  border: 1.5px solid #ff6b6b;   /* red border like image */
+  font-size: 14px;
+  font-weight: 600;
+  color: #d64545;                /* red text color */
 }
 
-.sidebar::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-/* Responsive design */
-@media (max-width: 768px) {
-  .container {
-    flex-direction: column;
-    height: auto;
-  }
-  
-  .sidebar {
-    width: 100%;
-    max-height: 300px;
-  }
-  
-  .mainContent {
-    padding: 20px;
-  }
-}
