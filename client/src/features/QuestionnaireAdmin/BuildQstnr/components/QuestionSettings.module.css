@@ -1,0 +1,70 @@
+.paperContainer {
+  padding: 24px;
+  max-width: 350px;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.sectionBox {
+  margin-bottom: 24px;
+}
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.addMediaButton {
+  color: #db1f42 !important;
+  text-transform: none !important;
+  font-size: 12px !important;
+  margin-bottom: 16px !important;
+}
+
+.requirementHeading {
+  margin-bottom: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+.redStar {
+  color: #db1f42;
+}
+
+.fullWidthSelect {
+  margin-bottom: 8px;
+}
+
+.switchLabel {
+  width: 100%;
+  justify-content: space-between;
+  margin-left: 0 !important;
+}
+
+.logicHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.alwaysGoToSelect {
+  border-radius: 50px !important;
+  height: 40px !important;
+  flex: 1;
+}
+
+.viewRulesButton {
+  color: #db1f42 !important;
+  text-transform: none !important;
+  font-size: 12px !important;
+  margin-top: 16px !important;
+}
+
+.rowFlex {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}

@@ -76,6 +76,10 @@ export class QuestionDto {
 
   @IsOptional()
   @IsString()
+  imageKey?: string;
+
+  @IsOptional()
+  @IsString()
   testingProcedure?: string;
 }
 

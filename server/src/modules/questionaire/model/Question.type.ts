@@ -58,6 +58,9 @@ export class Question {
   evidenceReference?: string;
 
   @Prop({ type: String, required: false })
+  imageKey?: string;
+
+  @Prop({ type: String, required: false })
   testingProcedure?: string;
 
 
