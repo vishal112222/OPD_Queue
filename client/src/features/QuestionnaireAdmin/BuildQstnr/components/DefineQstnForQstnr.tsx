@@ -7,6 +7,7 @@ import {
   TextField,
   Button,
   Modal,
+  Snackbar,
 } from "@mui/material";
 import styles from "../BuildQstnr.module.css";
 import { useEffect, useState, useRef, ChangeEvent } from "react";
@@ -14,19 +15,22 @@ import { Add, Remove } from "@mui/icons-material";
 import useBuildQstnr from "../useBuildQstnr";
 import CloseIcon from "@mui/icons-material/Close";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState, useAppSelector } from "../../../../redux/store";
+import { AppDispatch, RootState, useAppSelector } from "../../../../redux/store";
 import FeedbackSnackbar from "../../../../common/ui/FeedbackSnackbar";
-import { 
-  closeUploadModal, 
-  setErrorMessage 
+import {
+  closeUploadModal,
+  setErrorMessage,
 } from "../../../../redux/qstnrQuestion";
 import { showSnackbar } from "../../../../redux/userManagementSlice";
 import useAxios from "../../../../api/useAxios";
-import { 
-  getQuestSignedUploadUrl, 
-  getSignedUrlQuest 
+import {
+  getQuestSignedUploadUrl,
+  getSignedUrlQuest,
 } from "../../../../api/qstnr";
 import { Copy, Trash2 } from "lucide-react";
+import QstnrActionModal from "../../QstnrAdmin/components/QstnrActionModal";
+
+import { fetchQstnrQuestionsThunk } from "../../../../redux/qstnrQuestion";
 
 const DefineQstnForQstnr = () => {
   const {
@@ -45,7 +49,7 @@ const DefineQstnForQstnr = () => {
     uploadImageKey,
   } = useBuildQstnr();
 
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const { phase } = useAppSelector((state: RootState) => state.defineQstnr);
   const { newQuestion } = useAppSelector(
     (state: RootState) => state.qstnrQuestion
@@ -81,6 +85,22 @@ const DefineQstnForQstnr = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const prevNewQuestionRef = useRef(newQuestion);
 
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState<"delete" | "duplicate" | null>(
+    null
+  );
+   const qstnrId = useSelector(
+    (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
+  );
+
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+
+   const handleOpenModal = (type: "delete" | "duplicate") => {
+    setModalType(type);
+    setModalOpen(true);
+  };
+ 
   // Clear fields when questionType changes, but only if newQuestion is true
   useEffect(() => {
     prevNewQuestionRef.current = newQuestion;
@@ -106,7 +126,12 @@ const DefineQstnForQstnr = () => {
       updateQuestionInList();
       setUploadImageKey(null);
     }
-  }, [uploadImageKey, selectedQuestion, updateQuestionInList, setUploadImageKey]);
+  }, [
+    uploadImageKey,
+    selectedQuestion,
+    updateQuestionInList,
+    setUploadImageKey,
+  ]);
 
   // Fetch preview URL for existing images
   useEffect(() => {
@@ -150,9 +175,9 @@ const DefineQstnForQstnr = () => {
   const handleSave = async () => {
     if (!selectedFile) {
       dispatch(
-        showSnackbar({ 
-          message: "Please select a file.", 
-          severity: "warning" 
+        showSnackbar({
+          message: "Please select a file.",
+          severity: "warning",
         })
       );
       return;
@@ -179,18 +204,18 @@ const DefineQstnForQstnr = () => {
       if (!uploadResponse.ok) throw new Error("S3 upload failed.");
 
       dispatch(
-        showSnackbar({ 
-          message: "Uploaded successfully!", 
-          severity: "success" 
+        showSnackbar({
+          message: "Uploaded successfully!",
+          severity: "success",
         })
       );
       dispatch(closeUploadModal());
       setSelectedFile(null);
     } catch {
       dispatch(
-        showSnackbar({ 
-          message: "Upload failed!", 
-          severity: "error" 
+        showSnackbar({
+          message: "Upload failed!",
+          severity: "error",
         })
       );
     } finally {
@@ -225,6 +250,29 @@ const DefineQstnForQstnr = () => {
     );
   };
 
+  const handleConfirmAction = async () => {
+      try {
+        if (modalType === "delete") {
+          await handleQstnDelete();
+          setSnackbarMessage("Question deleted successfully");
+        } else if (modalType === "duplicate") {
+          await handleQstnDuplicate();
+          setSnackbarMessage("Question duplicated successfully");
+        }
+        setModalOpen(false);
+        setSnackbarOpen(true);
+        if (qstnrId) {
+          dispatch(
+            fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance })
+          );
+        }
+      } catch (error) {
+        setSnackbarMessage(`Failed to ${modalType} question`);
+        setSnackbarOpen(true);
+        console.error(`Error performing ${modalType} action:`, error);
+      }
+    };
+
   return (
     <>
       {/* Short Text / Long Text */}
@@ -257,20 +305,20 @@ const DefineQstnForQstnr = () => {
               <IconButton
                 size="small"
                 className={styles.questionActionIcon}
-                onClick={handleQstnDuplicate}
+                onClick={() => handleOpenModal("duplicate")}
               >
                 <Copy />
               </IconButton>
               <IconButton
                 size="small"
                 className={styles.questionActionIcon}
-                onClick={handleQstnDelete}
+                onClick={() => handleOpenModal("delete")}
               >
                 <Trash2 />
               </IconButton>
             </div>
           </Box>
-          
+
           <Box sx={{ display: "flex", gap: 3 }}>
             <Box sx={{ flex: 2 }}>
               <TextField
@@ -288,9 +336,10 @@ const DefineQstnForQstnr = () => {
                   marginTop: "10px",
                 }}
               >
-                
                 <Button
-                  onClick={isCreatingNew ? addQuestionInList : updateQuestionInList}
+                  onClick={
+                    isCreatingNew ? addQuestionInList : updateQuestionInList
+                  }
                   className={styles.addSaveUpdateButton}
                 >
                   {isCreatingNew ? "Save" : "Update"}
@@ -341,14 +390,14 @@ const DefineQstnForQstnr = () => {
               <IconButton
                 size="small"
                 className={styles.questionActionIcon}
-                onClick={handleQstnDuplicate}
+                onClick={() => handleOpenModal("duplicate")}
               >
                 <Copy />
               </IconButton>
               <IconButton
                 size="small"
                 className={styles.questionActionIcon}
-                onClick={handleQstnDelete}
+                onClick={() => handleOpenModal("delete")}
               >
                 <Trash2 />
               </IconButton>
@@ -399,7 +448,9 @@ const DefineQstnForQstnr = () => {
                   + Add "Other" option
                 </Button>
                 <Button
-                  onClick={isCreatingNew ? addQuestionInList : updateQuestionInList}
+                  onClick={
+                    isCreatingNew ? addQuestionInList : updateQuestionInList
+                  }
                   className={styles.addSaveUpdateButton}
                 >
                   {isCreatingNew ? "Save" : "Update"}
@@ -448,20 +499,20 @@ const DefineQstnForQstnr = () => {
               <IconButton
                 size="small"
                 className={styles.questionActionIcon}
-                onClick={handleQstnDuplicate}
+                onClick={() => handleOpenModal("duplicate")}
               >
                 <Copy />
               </IconButton>
               <IconButton
                 size="small"
                 className={styles.questionActionIcon}
-                onClick={handleQstnDelete}
+                onClick={() => handleOpenModal("delete")}
               >
                 <Trash2 />
               </IconButton>
             </div>
           </Box>
-          
+
           <MediaPreview previewUrl={previewUrl} type={activeTab} />
           <input
             disabled
@@ -546,9 +597,7 @@ const DefineQstnForQstnr = () => {
             <Typography className={styles.uploadBoxText}>
               {selectedFile
                 ? selectedFile.name
-                : `Upload or Drop ${
-                    activeTab === "image" ? "Image" : "Video"
-                  }`}
+                : `Upload or Drop ${activeTab === "image" ? "Image" : "Video"}`}
             </Typography>
             <Typography className={styles.uploadBoxSubText}>
               {activeTab === "image"
@@ -575,6 +624,20 @@ const DefineQstnForQstnr = () => {
           </Box>
         </Box>
       </Modal>
+
+      <QstnrActionModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleConfirmAction}
+        actionType={modalType ?? "delete"}
+      />
+
+      <Snackbar
+              open={snackbarOpen}
+              autoHideDuration={5000}
+              onClose={() => setSnackbarOpen(false)}
+              message={snackbarMessage}
+            />
     </>
   );
 };
