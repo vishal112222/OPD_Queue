@@ -125,3 +125,8 @@
   border-radius: 25px;
   padding: 0.4rem 1.65rem;
 }
+.pagination {
+  margin-bottom: 1rem;
+  position: relative;
+  bottom: 6rem;
+}

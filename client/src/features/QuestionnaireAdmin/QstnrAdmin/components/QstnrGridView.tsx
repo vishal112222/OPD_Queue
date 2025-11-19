@@ -276,13 +276,15 @@ const QstnrGridView = () => {
       </Grid>
 
       {/* Pagination OUTSIDE grid (same as Client Grid) */}
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        pageSize={5}
-        totalItems={totalCount}
-        onPageChange={handlePageChange}
-      />
+      <div className={styles.pagination}>
+        <Pagination 
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={5}
+          totalItems={totalCount}
+          onPageChange={handlePageChange}
+        />
+      </div>
     </>
   );
 };
