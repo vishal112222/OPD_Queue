@@ -38,6 +38,8 @@ const useDigitalAvatar = () => {
    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [isReadOnlyMode, setIsReadOnlyMode] = useState(false);
   const [readOnlyQuestions, setReadOnlyQuestions] = useState<NextQuestion[]>([]);
+  const [showChatOnMobile, setShowChatOnMobile] = useState(false);
+
   const selectedQSTNR = useAppSelector(
     (state: RootState) => state.projectManagement.selectedQstnr
   );
@@ -76,6 +78,10 @@ const useDigitalAvatar = () => {
   );
   const selectedAvatar = useSelector(
     (state: RootState) => state.digitalAvatar.selectedAvatar
+  );
+
+   const isUploadModalOpen = useSelector(
+    (state: RootState) => state.digitalAvatar.isUploadModalOpen
   );
 
   // Effect to handle pending next question after responses are updated
@@ -499,6 +505,10 @@ const fetchQuestion = async () => {
     handleNextQuestion,
     handleAvatarClick,
     handleManualClick,
+    showChatOnMobile,
+  setShowChatOnMobile,
+  isUploadModalOpen,
+
   };
 };
 

@@ -1,0 +1,190 @@
+.centeredContent {
+  display: flex;
+  flex-direction: column;
+}
+
+/* -------- Header Typography -------- */
+.questionText {
+  margin-bottom: 0.8rem !important;
+  font-weight: 500;
+  font-size: 1rem !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.questionTitle {
+  padding-left: 2rem;
+}
+
+/* -------- Toggle Buttons -------- */
+.ManualAvatarcontainer {
+  display: inline-flex;
+  background-color: #f5f5f5;
+  border-radius: 25px;
+  padding: 3px;
+  margin-bottom: 0px; /* spacing fix */
+  padding-bottom: 0;
+}
+
+.ManualAvatarbutton {
+  padding: 8px 20px;
+  border: none;
+  background: transparent;
+  border-radius: 23px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.25s ease;
+}
+
+.ManualAvatarbutton.ManualAvataractive {
+  background-color: #4b4b4b;
+  color: white;
+}
+
+/* -------- Question Card -------- */
+.questionCardWrapper {
+  border: none;
+  width: 100%;
+  max-width: 600px;
+}
+
+.questionCardWrapper[disabled] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* -------- Radio Options -------- */
+.radioOption {
+  border: 1px solid #ddd;
+  border-radius: 30px;
+  padding: 10px;
+  margin-bottom: 12px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+/* -------- Navigation Buttons -------- */
+.navigationButtons {
+  display: flex;
+  justify-content: space-between; /* matches screenshot */
+  margin-top: 0.5rem;
+  width: 100%;
+  max-width: 600px;
+  margin-left: 0.8rem;
+}
+
+.prevButton,
+.nextButton {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px;
+  margin-right: 1.3rem !important;
+  border: none !important;
+}
+
+.headerContainer {
+  align-self: flex-start;
+  margin-bottom: 4rem;
+}
+
+/* -------- Recording State -------- */
+.disabledCard {
+  opacity: 0.6;
+  pointer-events: none;
+  position: relative;
+}
+
+.disabledCard::after {
+  content: "Recording in progress...";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  z-index: 10;
+}
+
+/* -------- Chat Window (kept) -------- */
+.ChatWindow {
+  position: absolute;
+  bottom: 90px;
+  right: 20px;
+  width: 300px;
+  height: 400px;
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+}
+
+/* -------- Mic Animation -------- */
+@keyframes pulseRed {
+  0% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+}
+
+.micButtonContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.animatedCircle {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: rgba(231, 29, 54, 0.3);
+  animation: pulseRed 2s infinite ease-in-out;
+}
+
+.animatedCircle1 {
+  position: absolute;
+  width: 71px;
+  height: 71px;
+  background-color: rgba(219, 31, 66, 0.09);
+  border-radius: 50%;
+  animation: pulseRed 2s infinite ease-in-out;
+}
+
+.micButton {
+  width: 50px;
+  height: 50px;
+  background: #e71d36;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+@media (max-width: 768px) {
+  .centeredContent{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    margin-bottom: 0.1rem;
+    margin-top: 0.1rem !important;
+  }
+}

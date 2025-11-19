@@ -1,7 +1,5 @@
 import { useEffect } from "react";
-import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
-import styles from "../DigitalAvatar.module.css";
+import styles from "./QuestionSection.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import useDigitalAvatar from "../useDigitalAvatar";
 import SingleType from "../typeOfQuestion/SingleType";
@@ -12,15 +10,13 @@ import {
   setQuestion,
   setSelectedAvatar,
 } from "../../../redux/DigitalAvatarSlice";
-import { Typography } from "@mui/material";
-import useAssessor from "../../ProjectLIstForAssessor/useAssessor";
 import { setReadOnlyViewQuestion } from "../../../redux/projectManagementSlice";
+import { ArrowLeft, ArrowRight} from "lucide-react";
 
 const QuestionSection = () => {
   const {
     currentQuestion,
     dispatch,
-    selectedAvatar,
     selectedQSTNR,
     setReadOnlyQuestions,
     setIsReadOnlyMode,
@@ -31,9 +27,7 @@ const QuestionSection = () => {
     currentQuestionIndex,
     handlePreviousQuestion,
     handleNextQuestion,
-    handleAvatarClick,
     navigate,
-    handleManualClick,
     // extra values used for validation
     value,
     chatGptResponse,
@@ -42,7 +36,6 @@ const QuestionSection = () => {
     // fileName,
     isRecording,
   } = useDigitalAvatar();
-  const { project } = useAssessor();
 
   useEffect(() => {
     if (selectedQSTNR?.isCompletedAllQuestions && selectedQSTNR.questions) {
@@ -94,7 +87,8 @@ const QuestionSection = () => {
       case "long_text":
         // allow either stored responses, live userSpeech, or existing userResponse on the question
         if (nonEmptyResponses) return true;
-        if (typeof userSpeech === "string" && userSpeech.trim() !== "") return true;
+        if (typeof userSpeech === "string" && userSpeech.trim() !== "")
+          return true;
         if (
           typeof currentQuestion.userResponse === "string" &&
           currentQuestion.userResponse.trim() !== ""
@@ -110,59 +104,31 @@ const QuestionSection = () => {
         //   typeof currentQuestion.userResponse === "string" &&
         //   currentQuestion.userResponse.trim() !== ""
         // )
-          return true;
+        return true;
         return false;
       default:
         // fallback: accept non-empty chatGptResponse or any stored response
-        if (typeof chatGptResponse === "string" && chatGptResponse.trim() !== "")
+        if (
+          typeof chatGptResponse === "string" &&
+          chatGptResponse.trim() !== ""
+        )
           return true;
         return nonEmptyResponses;
     }
   })();
 
   // Next should be disabled when not in read-only mode and there's no response (or recording is active)
- const shouldDisableNext =
-  !isReadOnlyMode &&
-  (currentQuestion?.type !== "file_type" && (!hasResponse || isRecording));
-
+  const shouldDisableNext =
+    !isReadOnlyMode &&
+    currentQuestion?.type !== "file_type" &&
+    (!hasResponse || isRecording);
 
   return (
-    <div className={styles.questionSectionAvatar}>
-      {/* TOP SECTION */}
-      <div style={{ alignSelf: "flex-start" }}>
-        <Typography
-          variant="h3"
-          className={styles.questionText}
-          sx={{ mt: 2, mb: 2 }}
-        >
-          {project?.projectName}
-        </Typography>
+    <div>
 
-        <div className={styles.ManualAvatarcontainer}>
-          <button
-            className={`${styles.ManualAvatarbutton} ${
-              selectedAvatar === "avatar" ? styles.ManualAvataractive : ""
-            }`}
-            disabled={selectedQSTNR?.isCompletedAllQuestions}
-            onClick={handleAvatarClick}
-          >
-            Avatar
-          </button>
-
-          <button
-            className={`${styles.ManualAvatarbutton} ${
-              selectedAvatar === "manual" ? styles.ManualAvataractive : ""
-            }`}
-            disabled={selectedQSTNR?.isCompletedAllQuestions}
-            onClick={handleManualClick}
-          >
-            Manual
-          </button>
-        </div>
-      </div>
-
+    
       {/* CENTERED CONTENT SECTION */}
-      <div style={{ display: "flex", flexDirection: "column" }}>
+      <div className={styles.centeredContent}>
         <fieldset
           disabled={isReadOnlyMode}
           className={styles.questionCardWrapper}
@@ -176,29 +142,26 @@ const QuestionSection = () => {
         <div className={styles.navigationButtons}>
           <PrimaryButton
             className={styles.prevButton}
-            startIcon={<ArrowBackIosNewIcon className={styles.buttonIcon} />}
             onClick={handlePreviousQuestion}
             disabled={isPreviousDisabled}
           >
-            Previous
+            <ArrowLeft height={"1rem"} /> Previous
           </PrimaryButton>
 
           {isReadOnlyAtEnd ? (
             <PrimaryButton
               className={styles.nextButton}
-              endIcon={<ArrowForwardIosIcon className={styles.buttonIcon} />}
               onClick={() => navigate("/landing/assessor-qstnr")}
             >
-              Last
+              <ArrowLeft height={"1rem"} /> Last
             </PrimaryButton>
           ) : (
             <PrimaryButton
               className={styles.nextButton}
-              endIcon={<ArrowForwardIosIcon className={styles.buttonIcon} />}
               onClick={handleNextQuestion}
               disabled={shouldDisableNext}
             >
-              Next
+              Next <ArrowRight height={"1rem"} />
             </PrimaryButton>
           )}
         </div>
