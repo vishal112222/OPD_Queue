@@ -5,10 +5,12 @@ import {
   setCurrentPage,
   setEditingUser,
   fetchUsers,
+  setSortOption,
+  setSort,
 } from "../../../redux/userManagementSlice";
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
-import { IconButton } from "@mui/material";
+import { Box, IconButton } from "@mui/material";
 import useAxios from "../../../api/useAxios";
 import { useEffect, useState } from "react";
 import { AppDispatch, RootState } from "../../../redux/store";
@@ -23,7 +25,8 @@ import PermissionDialog from "../../../common/ui/PermissionDialog";
 import { usePermissions } from "../hooks/usePermissions";
 import { closeSnackbar } from "../../../redux/userManagementSlice";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
-import { Pen, Trash2 } from "lucide-react";
+import { ChevronsUpDown, Pen, Trash2 } from "lucide-react";
+import { Menu, MenuItem } from "@mui/material";
 
 const UserManagementListView = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -35,13 +38,13 @@ const UserManagementListView = () => {
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.userDeleteModal.isDeleteModalOpen
   );
-  const { search, status, usersOnboarded, roles } = useSelector(
+  const { search, status, usersOnboarded, roles, sort } = useSelector(
     (state: RootState) => state.userManagement
   );
   const { totalPages, currentPage, rowsPerPage, totalCount, users } =
     useUserManagementTable();
   const [permissionDialogOpen, setPermissionDialogOpen] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState(""); 
+  const [dialogMessage, setDialogMessage] = useState("");
 
   const { canEditUser, canDeleteUser } = usePermissions();
 
@@ -60,6 +63,7 @@ const UserManagementListView = () => {
         page: currentPage,
         limit: 5,
         filters: { search, status, usersOnboarded, roles: rolesString },
+        sort,
       })
     );
   }, [
@@ -70,6 +74,7 @@ const UserManagementListView = () => {
     status,
     search,
     usersOnboarded,
+    sort,
   ]);
 
   const handleEditUser = (user: User) => {
@@ -92,8 +97,44 @@ const UserManagementListView = () => {
     dispatch(openDeleteModal(true));
   };
 
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const isSortMenuOpen = Boolean(anchorEl);
+
+  const handleSortClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleSortSelect = (value: string) => {
+    dispatch(setSortOption(value));
+
+    const sortMapping: Record<string, any> = {
+      oldest: { createDtTime: "asc" },
+      newest: { createDtTime: "desc" },
+      name_asc: { name: "asc" },
+      name_desc: { name: "desc" },
+    };
+
+    dispatch(setSort(sortMapping[value] || {}));
+    setAnchorEl(null);
+  };
+
+  const sortOption = useSelector(
+    (state: RootState) => state.userManagement.sortOption
+  );
+
   const columns = [
-    { key: "name", header: "User Name" },
+    {
+      key: "name",
+      header: (
+        <div
+          style={{ display: "flex", alignItems: "center", cursor: "pointer" }}
+          onClick={handleSortClick}
+        >
+          User Name
+          <ChevronsUpDown size={16} style={{ marginLeft: 6 }} />
+        </div>
+      ),
+    },
     { key: "roles", header: "Role" },
     { key: "mobileNumber", header: "Contact Number" },
     { key: "email", header: "email" },
@@ -118,17 +159,17 @@ const UserManagementListView = () => {
       header: "Actions",
       render: (_: number, row: User) => {
         // console.log("Row inside render function:", row);
-         const isInactive = row.status === "Inactive";
+        const isInactive = row.status === "Inactive";
         return (
           <>
-          {/* if the role is SuperAdmin, do not show the delete button */}
+            {/* if the role is SuperAdmin, do not show the delete button */}
             {!row.roles.includes("SuperAdmin") && (
               <IconButton
                 onClick={() => {
-                  if(!isInactive) handleDeleteUser(row.id, row);
+                  if (!isInactive) handleDeleteUser(row.id, row);
                 }}
                 disabled={isInactive}
-                style={{color: isInactive ? "#D5D7DA" : "inherit"}}
+                style={{ color: isInactive ? "#D5D7DA" : "inherit" }}
               >
                 <Trash2 fontSize="small" />
               </IconButton>
@@ -136,15 +177,14 @@ const UserManagementListView = () => {
 
             <IconButton
               onClick={() => {
-                if(!isInactive) handleEditUser(row);
+                if (!isInactive) handleEditUser(row);
                 console.log("Row when clicking Edit:", row);
               }}
               disabled={isInactive}
-              style={{color: isInactive ? "#D5D7DA" : "inherit"}}
+              style={{ color: isInactive ? "#D5D7DA" : "inherit" }}
             >
               <Pen fontSize="small" />
             </IconButton>
-            
           </>
         );
       },
@@ -163,6 +203,72 @@ const UserManagementListView = () => {
         showCheckbox={false}
         idField="id"
       />
+      <Menu
+        anchorEl={anchorEl}
+        open={isSortMenuOpen}
+        onClose={() => setAnchorEl(null)}
+      >
+        {/* A → Z */}
+        <MenuItem
+          onClick={() => handleSortSelect("name_asc")}
+          className={`${styles.menuItem} ${
+            sortOption === "name_asc" ? styles.selected : styles.unselected
+          }`}
+        >
+          <Box
+            className={`${styles.circle} ${
+              sortOption === "name_asc" ? styles.circleSelected : ""
+            }`}
+          />
+          A → Z
+        </MenuItem>
+
+        {/* Z → A */}
+        <MenuItem
+          onClick={() => handleSortSelect("name_desc")}
+          className={`${styles.menuItem} ${
+            sortOption === "name_desc" ? styles.selected : styles.unselected
+          }`}
+        >
+          <Box
+            className={`${styles.circle} ${
+              sortOption === "name_desc" ? styles.circleSelected : ""
+            }`}
+          />
+          Z → A
+        </MenuItem>
+
+        {/* Oldest */}
+        <MenuItem
+          onClick={() => handleSortSelect("oldest")}
+          className={`${styles.menuItem} ${
+            sortOption === "oldest" ? styles.selected : styles.unselected
+          }`}
+        >
+          <Box
+            className={`${styles.circle} ${
+              sortOption === "oldest" ? styles.circleSelected : ""
+            }`}
+          />
+          ↑ Oldest First
+        </MenuItem>
+
+        {/* Newest */}
+        <MenuItem
+          onClick={() => handleSortSelect("newest")}
+          className={`${styles.menuItem} ${
+            sortOption === "newest" ? styles.selected : styles.unselected
+          }`}
+        >
+          <Box
+            className={`${styles.circle} ${
+              sortOption === "newest" ? styles.circleSelected : ""
+            }`}
+          />
+          ↓ Newest First
+        </MenuItem>
+      </Menu>
+
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
@@ -191,6 +297,7 @@ const UserManagementListView = () => {
                 usersOnboarded,
                 roles: Array.isArray(roles) ? roles.join(",") : roles,
               },
+              sort,
             })
           )
         }

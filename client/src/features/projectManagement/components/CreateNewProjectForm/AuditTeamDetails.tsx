@@ -86,28 +86,40 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
     handleChange("assignedTo", updatedAssignedEntities);
   };
   return (
-    <div className={styles.teamDetails}>
-      <SelectDropdown
-        options={QSA}
-        value={
-          formData.assignedTo?.find((entity) => entity.role === "QSA")?.id || ""
-        }
-        title="QSA (Qualified Security Assessor)"
-        onChange={(event) => {
-          handleAssignChange("QSA", event.target.value, QSA);
-        }}
-      />
-      <SelectDropdown
-        options={QA}
-        value={
-          formData.assignedTo?.find((entity) => entity.role === "QA")?.id || ""
-        }
-        title="QA"
-        onChange={(event) => {
-          handleAssignChange("QA", event.target.value, QA);
-        }}
-      />
-    </div>
+   <div className={styles.teamDetails}>
+  <div className={styles.dropdownField}>
+    <label className={styles.dropdownLabel}>
+      QSA (Quality security assessor)
+    </label>
+    <SelectDropdown
+    className={styles.auditdropdown}
+        placeholder="Select"
+      options={QSA}
+      value={
+        formData.assignedTo?.find((entity) => entity.role === "QSA")?.id || ""
+      }
+      onChange={(event) => {
+        handleAssignChange("QSA", event.target.value, QSA);
+      }}
+    />
+  </div>
+
+  <div className={styles.dropdownField}>
+    <label className={styles.dropdownLabel}>QA</label>
+    <SelectDropdown
+    className={styles.auditdropdown}
+    placeholder="Select"
+      options={QA}
+      value={
+        formData.assignedTo?.find((entity) => entity.role === "QA")?.id || ""
+      }
+      onChange={(event) => {
+        handleAssignChange("QA", event.target.value, QA);
+      }}
+    />
+  </div>
+</div>
+
   );
 };
 

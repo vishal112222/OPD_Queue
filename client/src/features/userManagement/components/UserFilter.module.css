@@ -1,0 +1,81 @@
+.sortWrapper {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;   
+}
+
+.sortOption {
+  display: flex;
+  align-items: center;
+}
+
+.container {
+  margin-top: 40px;     /* mt: 5 → 5 * 8px = 40px */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rowCenter {
+  display: flex;
+  align-items: center;
+}
+
+.toggleGroup {
+  background-color: #f5f5f5 !important;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1) !important;
+  height: 40px !important;
+  border-radius: 6px !important;
+  border: none !important;
+
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+
+  overflow: hidden !important; /* matches MUI toggle group behavior */
+}
+
+/* Remove default MUI group border & gap */
+.toggleGroup .MuiToggleButtonGroup-grouped {
+  border: none !important;
+  margin: 0 !important;
+  min-width: 40px !important;
+  padding: 4px 10px !important;
+}
+
+
+
+.toggleButton {
+  text-transform: none;
+  background-color: #ffffff;
+  color: #000;
+}
+
+.toggleButton:hover {
+  background-color: #c62828;
+  color: #fff;
+}
+
+/* When active (selected view) */
+.toggleButtonActive {
+  background-color: #d32f2f;
+  color: #fff;
+}
+
+.clearButton {
+  border: none !important;                /* remove default outlined border */
+  font-size: 13px !important;
+  color: #000 !important;
+  border-radius: 50px !important;
+  text-transform: none !important;        /* prevent uppercase */
+  padding: 6px 16px !important;           /* same as MUI default */
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Remove hover border and default behavior */
+.clearButton:hover {
+  background-color: rgba(0, 0, 0, 0.04) !important;  /* same as MUI hover */
+  border: none !important;
+}

@@ -42,3 +42,11 @@
   text-align: center;
   margin-top: 10rem;
 }
+
+
+/* Hide left container completely on mobile */
+@media (max-width: 600px) {
+  .leftContainer {
+    display: none !important;
+  }
+}
