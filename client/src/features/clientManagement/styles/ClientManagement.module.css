@@ -1,8 +1,8 @@
 .headerContainer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: 80px;      /* adjust to match design */
+  justify-content: space-between;       
+  margin-top: 2rem;
   padding: 0 16px;
 }
 
