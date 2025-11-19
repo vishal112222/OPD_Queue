@@ -38,9 +38,8 @@ const QuestionSection = () => {
     value,
     chatGptResponse,
     userSpeech,
-    // previewUrl,
-    // fileName,
     isRecording,
+    isQuestionLoading,
   } = useDigitalAvatar();
   const { project } = useAssessor();
 
@@ -125,6 +124,16 @@ const QuestionSection = () => {
   !isReadOnlyMode &&
   (currentQuestion?.type !== "file_type" && (!hasResponse || isRecording));
 
+
+  if (isQuestionLoading) {
+    return (
+      <div className={styles.fullScreenLoader}>
+        <Typography className={styles.fullScreenLoaderText}>
+          Ready for assessment. Please wait...
+        </Typography>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.questionSectionAvatar}>

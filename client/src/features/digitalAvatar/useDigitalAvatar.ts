@@ -2,20 +2,19 @@ import { useState, useEffect, useRef } from "react";
 import useAxios from "../../api/useAxios";
 import {
   addResponse,
-  chatgptResponse,
-  evaluateQstnrThunk,
   NextQuestion,
   removeResponse,
   setQuestion,
   setResponses,
   setSelectedAvatar,
   toggleRecording,
+  evaluateQstnrThunk,
+  setUserSpeech as setUserSpeechAction,
 } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
 import { useMediaQuery } from "@mui/material";
 import { getSignedUrlAPI, storeUserResponse } from "../../api/project";
-import axios from "axios";
 import { selectAssessmentId } from "../../redux/assessmentSlice";
 import { useDecDocuments } from "../AuditProjectFlow/phases/Scoping/useDceDocuments";
 import { uploadEvidence } from "../../api/digitalAvatar";
@@ -29,11 +28,7 @@ const useDigitalAvatar = () => {
   const { onFileChange } = useDecDocuments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [userSpeech, setUserSpeech] = useState<string>("");
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
-  const [pendingNextQuestion, setPendingNextQuestion] =
-    useState<boolean>(false);
-  const [currentIntent, setCurrentIntent] = useState<string>("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [isReadOnlyMode, setIsReadOnlyMode] = useState(false);
@@ -77,16 +72,12 @@ const useDigitalAvatar = () => {
   const selectedAvatar = useSelector(
     (state: RootState) => state.digitalAvatar.selectedAvatar
   );
-
-  // Effect to handle pending next question after responses are updated
-  useEffect(() => {
-    if (pendingNextQuestion && currentIntent === "Good Response") {
-      setTimeout(() => {
-        fetchNextQuestion();
-        setPendingNextQuestion(false);
-      }, 1000);
-    }
-  }, [currentResponses, pendingNextQuestion]);
+  const userSpeech = useSelector(
+    (state: RootState) => state.digitalAvatar.userSpeech || ""
+  );
+  const isQuestionLoading = useSelector(
+    (state: RootState) => state.digitalAvatar.isQuestionLoading
+  );
 
   const isMobile = useMediaQuery("(max-width:768px)");
   const [mobileView, setMobileView] = useState(false);
@@ -104,79 +95,9 @@ const useDigitalAvatar = () => {
     };
   }, []);
 
-  const OpenAiResponse = async () => {
-    try {
-      if (userSpeech !== "") {
-        const requestdata = {
-          question: currentQuestion.text,
-          responsetype: currentQuestion.type,
-          possible_responses: currentQuestion.choices.map((item) => item.value),
-          user_comment: userSpeech,
-          additional_knowledge: "",
-          question_explaination: "",
-          chatHistory: [],
-        };
-
-        const data = await classifyIntent(requestdata);
-        const chatgptContent = data.response[1].content;
-        const intent = data.response[0].intent;
-        dispatch(chatgptResponse(chatgptContent));
-
-        if (chatgptContent) {
-          handleIntent(intent, chatgptContent);
-        }
-        setUserSpeech("");
-      }
-    } catch (error) {
-      console.error("There was a problem with the fetch operation:", error);
-    }
-  };
-
-  const classifyIntent = async (requestData: object) => {
-    try {
-      const response = await fetch(`/python-model/response`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestData),
-      });
-
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error("There was a problem with the fetch operation:", error);
-      throw error;
-    }
-  };
-
-  const handleIntent = async (intent: string, chatgptContent: string) => {
-    setCurrentIntent(intent);
-
-    switch (intent) {
-      case "Good Response":
-        // Set flag to fetch next question after responses are updated
-        setPendingNextQuestion(true);
-        break;
-      case "Clarifying Question":
-        speakQuestion(chatgptContent);
-        break;
-      case "Irrelevant to the question":
-        speakQuestion(chatgptContent);
-        break;
-      case "ACTION":
-        speakQuestion("Could you please elaborate more?");
-        break;
-      default:
-        console.warn("Unhandled intent:", intent);
-        break;
-    }
-  };
-
+  // NOTE: GPT intent classification and auto question navigation logic
+  // has been moved out to `Livekit.tsx`. `useDigitalAvatar` now only
+  // exposes `userSpeech` and related state, without calling GPT itself.
   const fetchNextQuestion = async () => {
     if (!userLogin) {
       console.error("User login is undefined");
@@ -189,8 +110,7 @@ const useDigitalAvatar = () => {
       (currentQuestion?.branchingLogic === null ||
         currentQuestion?.branchingLogic?.length === 0)
     ) {
-      
-      navigate("/landing/pending-evidences-assessor");      
+      navigate("/landing/pending-evidences-assessor");
     }
     // Normalize choiceValue based on question type
     let choiceValue: string[] = [];
@@ -268,44 +188,7 @@ const useDigitalAvatar = () => {
     setIsChatOpen(!isChatOpen);
   };
 
-  const speakQuestion = async (text: string) => {
-    try {
-      // Properly clean up previous audio
-      if (audioRef.current) {
-        audioRef.current.pause();
-        // Release the old object URL to prevent memory leaks
-        URL.revokeObjectURL(audioRef.current.src);
-        audioRef.current = null;
-      }
-
-      const response = await axios.post(
-        `/python-model/text-to-speech`,
-        { text: text },
-        {
-          responseType: "blob", // Specify that we expect a blob response
-        }
-      );
-
-      if (response.status !== 200) {
-        throw new Error("Failed to generate TTS audio");
-      }
-
-      const audioBlob = response.data; // Axios automatically handles the blob conversion
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
-
-      // Add event listener to clean up URL object when audio finishes
-      audio.addEventListener("ended", () => {
-        URL.revokeObjectURL(audioUrl);
-      });
-
-      audioRef.current = audio;
-      await audio.play();
-    } catch (error) {
-      console.error("TTS error:", error);
-    }
-  };
-
+ 
   // Handle play/pause button click
   const handlePlayPauseClick = () => {
     // Toggle between avatar and manual modes
@@ -423,7 +306,6 @@ const fetchQuestion = async () => {
         dispatch(setResponses([]));
       }
 
-      speakQuestion(question.text);
     }
   } catch (error) {
     console.error("Error fetching question:", error);
@@ -465,13 +347,10 @@ const fetchQuestion = async () => {
     isChatOpen,
     setIsChatOpen,
     userSpeech,
-    handleIntent,
     chatGptResponse,
-    setUserSpeech,
-    OpenAiResponse,
+    setUserSpeech: (text: string) => dispatch(setUserSpeechAction(text)),
     handleMultipleChange,
-    classifyIntent,
-    speakQuestion,
+  
     mobileView,
     setMobileView,
     isMobile,
@@ -487,6 +366,7 @@ const fetchQuestion = async () => {
     navigate,
     selectedAvatar,
     isRecording,
+    isQuestionLoading,
     handlePreviousQuestion,
     fetchQuestion,
     selectedQSTNR,

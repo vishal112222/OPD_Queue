@@ -23,7 +23,8 @@ const MultipleType = () => {
   } = useDigitalAvatar();
 
   useEffect(() => {
-    if (currentQuestion?.choices && chatGptResponse) {
+    if (chatGptResponse) {
+      console.log("ChatGPT Response for MultipleType:", chatGptResponse);
       const normalize = (text: string) =>
         text
           .toLowerCase()
@@ -37,7 +38,7 @@ const MultipleType = () => {
       const matched = currentQuestion.choices
         .filter((choice) => responseValues.includes(normalize(choice.value)))
         .map((match) => match.value);
-
+        console.log("Matched values from ChatGPT response:", matched);
       if (matched.length > 0) {
         dispatch(setResponses(matched));
       }

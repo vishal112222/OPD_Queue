@@ -2,35 +2,26 @@ import PauseIcon from "@mui/icons-material/Pause";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import styles from "../DigitalAvatar.module.css";
 import MicIcon from "@mui/icons-material/Mic";
-import UserRecorder from "./UserRecorder";
 import { useEffect} from "react";
 import useDigitalAvatar from "../useDigitalAvatar";
 import ChatIcon from "@mui/icons-material/Chat";
 import QuestionSection from "./QuestionSection";
+import Livekit from "./Livekit";
 const ApiResponseSection = () => {
   const {
     userSpeech,
-    setUserSpeech,
     chatGptResponse,
-    OpenAiResponse,
     isChatOpen,
     mobileView,
     isMobile,
     setMobileView,
     toggleChatWindow,
-    recorderRef,
     handlePlayPauseClick,
     isRecording,
     selectedQSTNR
   } = useDigitalAvatar();
 
  
-  useEffect(() => {
-    if (userSpeech !== "") {
-      OpenAiResponse();
-    }
-  }, [userSpeech]);
-
   useEffect(() => {
     setMobileView(isMobile);
   }, [isMobile]);
@@ -84,18 +75,14 @@ const ApiResponseSection = () => {
         <p className={styles.userResponseText}>
           {userSpeech || "Your speech will appear here..."}
         </p>
-        <div className={styles.micButtonContainer}>
-          {isRecording && (
-            <>
-              <div className={styles.animatedCircle}></div>
-              <div className={styles.animatedCircle1}></div>
-            </>
-          )}
-          <UserRecorder 
-            onTextCaptured={setUserSpeech} 
-            ref={recorderRef} 
-            isRecording={isRecording}
-          />
+      <div className={styles.micButtonContainer}>
+        {isRecording && (
+          <>
+            <div className={styles.animatedCircle}></div>
+            <div className={styles.animatedCircle1}></div>
+          </>
+        )}
+        <Livekit />
           <button className={styles.micButton}>
             <MicIcon className={styles.micIcon} />
           </button>
