@@ -4,13 +4,14 @@ import {
   Typography,
   IconButton,
   Snackbar,
+  Card,
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import styles from "../DefineQstnr/DefineQstnr.module.css";
 import { useDefineQstnrModal } from "./useDefineQstnrModal";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQstnrAdmin } from "../QstnrAdmin/useQstnrAdmin";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
@@ -19,13 +20,21 @@ import { setQstnrPhase, setSelectedQstnrName } from "../../../redux/defineQstnrS
 import { AppDispatch } from "../../../redux/store";
 import CommonTextField from "../../../common/ui/CommonTextField";
 
+type DefineQstrProps = {
+  open: boolean;
+  handleClose: () => void;
+  mode?: "create" | "edit";
+  questionnaireId?: string | null;
+  variant?: "modal" | "inline";
+};
+
 const DefineQstr = ({
   open,
   handleClose,
-}: {
-  open: boolean;
-  handleClose: () => void;
-}) => {
+  mode = "create",
+  questionnaireId,
+  variant = "modal",
+}: DefineQstrProps) => {
   const {
     title,
     description,
@@ -34,6 +43,7 @@ const DefineQstr = ({
     filters,
     updateFilter,
     onCreate,
+    onUpdate,
   } = useDefineQstnrModal();
 
   const {
@@ -52,18 +62,49 @@ const DefineQstr = ({
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const axiosInstance = useAxios()
+  const isEditMode = mode === "edit";
+  const isInline = variant === "inline";
 
-  const handleAddQstnr = async () => {
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (!isEditMode && open && !wasOpen.current) {
+      setName("");
+      setDescription("");
+      updateFilter("phase", "");
+      updateFilter("industryType", "");
+      updateFilter("industrySize", "");
+      updateFilter("complianceType", "");
+      updateFilter("deviceType", "");
+    }
+    wasOpen.current = open;
+  }, [open, isEditMode, setName, setDescription, updateFilter]);
+
+  const handleSubmit = async () => {
+    if (isEditMode) {
+      try {
+        await onUpdate(
+          questionnaireId ?? "",
+          setSnackbarMessage,
+          setSnackbarOpen
+        );
+        handleClose();
+      } catch {
+        setSnackbarMessage("Failed to update questionnaire.");
+        setSnackbarOpen(true);
+      }
+      return;
+    }
+
     try {
       await onCreate(setSnackbarMessage, setSnackbarOpen);
       dispatch(setQstnrPhase(filters.phase));
-    dispatch(setSelectedQstnrName(title));
-    console.log("This is the title of the questionnaire", title);   
+      dispatch(setSelectedQstnrName(title));
     } catch {
       setSnackbarMessage("Failed to create questionnaire.");
       setSnackbarOpen(true);
-          }
-  }
+    }
+  };
 
   useEffect(() => {
       async function fetchData() {
@@ -85,7 +126,119 @@ const DefineQstr = ({
       }
   
       fetchData();
-    }, [axiosInstance]);
+    }, [
+      axiosInstance,
+      setQuestionnaireTypeOptions,
+      setIndustryOptions,
+      setIndustrySizeOptions,
+      setComplianceOptions,
+      setDeviceOptions,
+    ]);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Enter") {
+      handleSubmit();
+    }
+  };
+
+  const formFields = (
+    <>
+      <Typography variant="subtitle1" gutterBottom>
+        1. Questionnaire Name <span style={{ color: "red" }}>*</span>
+      </Typography>
+      <CommonTextField
+        value={title}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Write Name Here..."
+      />
+
+      <Typography sx={{ marginTop: 2, mb: 2 }}>
+        2. Select categories from each <span style={{ color: "red" }}>*</span>
+      </Typography>
+      <div className={styles.categoryGrid}>
+        <SelectDropdown
+          value={filters.phase}
+          onChange={(e) => updateFilter("phase", e.target.value)}
+          options={questionnaireTypeOptions}
+          title="Phase"
+        />
+        <SelectDropdown
+          value={filters.industryType}
+          onChange={(e) => updateFilter("industryType", e.target.value)}
+          options={industryOptions}
+          title="Industry Type"
+        />
+        <SelectDropdown
+          value={filters.industrySize}
+          onChange={(e) => updateFilter("industrySize", e.target.value)}
+          options={industrySizeOptions}
+          title="Industry Size"
+        />
+        <SelectDropdown
+          value={filters.complianceType}
+          onChange={(e) => updateFilter("complianceType", e.target.value)}
+          options={complianceOptions}
+          title="Compliance"
+        />
+        {filters.phase === "Assessment" && (
+          <SelectDropdown
+            value={filters.deviceType}
+            onChange={(e) => updateFilter("deviceType", e.target.value)}
+            options={deviceOptions}
+            title="Device Type"
+          />
+        )}
+      </div>
+
+      <Typography variant="subtitle1"  gutterBottom sx={{ marginTop: 2 }}>
+        3. What is the Questionnaire about?
+      </Typography>
+      <CommonTextField
+        placeholder="Write Description Here..."
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        multiline
+        rows={4}
+      />
+      <PrimaryButton
+        className={styles.modalCreateQstnrbutton}
+        type="submit"
+        onClick={handleSubmit}
+      >
+        {isEditMode ? "Save" : "Create"}
+      </PrimaryButton>
+    </>
+  );
+
+  const snackbar = (
+    <Snackbar
+      key={snackbarMessage}
+      open={snackbarOpen}
+      autoHideDuration={5000}
+      onClose={() => setSnackbarOpen(false)}
+      message={snackbarMessage}
+    />
+  );
+
+  if (isInline) {
+    return (
+      <div className={styles.inlineWrapper}>
+        <Card
+          className={styles.inlineCard}
+          onKeyDown={handleKeyDown}
+          tabIndex={0}
+        >
+          <div className={styles.inlineHeader}>
+            <IconButton aria-label="close" onClick={handleClose}>
+              <CloseIcon />
+            </IconButton>
+          </div>
+          {formFields}
+        </Card>
+        {snackbar}
+      </div>
+    );
+  }
 
   return (
     <Dialog
@@ -106,91 +259,10 @@ const DefineQstr = ({
       >
         <CloseIcon />
       </IconButton>
-      <DialogContent dividers sx={{ padding: 5 }} onKeyDown={(event)=> {if(event.key ==='Enter'){handleAddQstnr()}}}>
-        <Typography variant="h2"className={styles.heading} gutterBottom>
-          Create Questionnaire
-        </Typography>
-        <Typography variant="subtitle1" gutterBottom>
-          1. Questionnaire Name <span style={{ color: "red" }}>*</span>
-        </Typography>
-        <CommonTextField
-          value={title}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Write Name Here..."
-        />
-
-        <Typography sx={{ marginTop: 2, mb: 2, fontWeight: 600 }}>
-          2. Select categories from each <span style={{ color: "red" }}>*</span>
-        </Typography>
-        <div
-          style={{
-            display: "flex",
-            gap: "10px",
-            flexWrap: "wrap",
-            marginTop: "20px",
-          }}
-        >
-          <SelectDropdown
-            value={filters.phase}
-            onChange={(e) => updateFilter("phase", e.target.value)}
-            options={questionnaireTypeOptions}
-            title="Phase"
-          />
-          <SelectDropdown
-            value={filters.industryType}
-            onChange={(e) => updateFilter("industryType", e.target.value)}
-            options={industryOptions}
-            title="Industry Type"
-          />
-          <SelectDropdown
-            value={filters.industrySize}
-            onChange={(e) => updateFilter("industrySize", e.target.value)}
-            options={industrySizeOptions}
-            title="Industry Size"
-          />
-          <SelectDropdown
-            value={filters.complianceType}
-            onChange={(e) => updateFilter("complianceType", e.target.value)}
-            options={complianceOptions}
-            title="Compliance"
-          />
-          {filters.phase === "Assessment" && (
-            <SelectDropdown
-              value={filters.deviceType}
-              onChange={(e) => updateFilter("deviceType", e.target.value)}
-              options={deviceOptions}
-              title="Device Type"
-            />
-          )}
-        </div>
-
-        <Typography variant="subtitle1"  gutterBottom sx={{ marginTop: 2 }}>
-          3. What is the Questionnaire about?
-        </Typography>
-        <CommonTextField
-          placeholder="Write Description Here..."
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          multiline
-          rows={4}
-        />
-        <PrimaryButton
-          className={styles.modalCreateQstnrbutton}
-          type="submit"
-          onClick={handleAddQstnr}
-        >
-          Create
-        </PrimaryButton>
+      <DialogContent dividers sx={{ padding: 5 }} onKeyDown={handleKeyDown}>
+        {formFields}
       </DialogContent>
-      <div>
-        <Snackbar
-          key={snackbarMessage}
-          open={snackbarOpen}
-          autoHideDuration={5000}
-          onClose={() => setSnackbarOpen(false)}
-          message={snackbarMessage}
-        />
-      </div>
+      <div>{snackbar}</div>
     </Dialog>
   );
 };

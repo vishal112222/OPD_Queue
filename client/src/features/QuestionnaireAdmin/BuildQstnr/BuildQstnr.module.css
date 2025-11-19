@@ -7,6 +7,11 @@
 
 .titleSection {
   display: flex;
+  flex-direction: column;
+}
+
+.pill{
+  display:flex;
   align-items: center;
   gap: 10px;
 }
@@ -23,21 +28,33 @@
 }
 
 .playIcon {
-  font-size: 40px !important;
   cursor: pointer;
+  background-color: #F6F6F6 !important;
+  padding: 0.2rem !important;
+  border-radius: 50% !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .publishQstnbutton {
   min-height: 40px !important;
+  background-color: #f6f6f6 !important;
+  border: 1px solid #f6f6f6 !important;
+  color: black !important;
 }
 .published {
-  background-color: green !important;
+  background-color: rgb(168, 223, 168) !important;
   color: white;
+  border: 1px solid rgb(168, 223, 168) !important;
 }
+
 .buttonContainer {
   width: 100%;
   margin-top: 16px;
-  
 }
 
 .buttonGroup {
@@ -72,16 +89,22 @@
   border-radius: 20px !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   margin-top: 32px !important;
-  max-width: 800px;
+  min-width: 600px;
 }
 
 .questionInput {
   font-size: 20px !important;
   font-weight: bold;
   margin-bottom: 8px !important;
-  border: 1px solid #eee !important;
   padding: 12px !important;
   border-radius: 12px;
+  max-width: 80%;
+
+}
+.questionNumber {
+  font-weight: 600;
+  color: #555555;
+  margin-bottom: 8px !important;
 }
 
 .description {
@@ -121,41 +144,53 @@
 }
 .buildQstnrContainer {
   display: flex;
-  gap: 20px;
+  background-color: white;
+  margin-top: -2rem;
+  padding-top:1rem;
+  margin-left:-1rem;
 }
 
 .addQstnMenu {
   flex: 0 0 20%;
+  background-color: #f5f5f5;
+  /* padding: 1rem; */
+  margin-top: -1rem;
+  margin-right: -1rem;
+  padding-top:4rem;
+  padding-left:1rem;
+  
 }
 
 .buildQstnrContent {
   flex: 1;
+  background-color: white;
+  padding:2rem;
 }
 
 .listCard {
-  padding: 16px;
   border-radius: 12px;
   background-color: transparent !important   ;
   border: none !important;
   width: 100%;
-  margin: 15px auto;
+  margin-top: 1rem;
+  margin-left: -1rem;
+  margin-right: -2rem;
 }
 
 .listContainer {
   padding: 0;
 }
 
+
 .listItem {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 16px;
-  border: 1px solid #f0f0f0;
-  border-radius: 8px;
-  margin-bottom: 8px;
-  background: #fff;
+  border-top: 1px solid #E5E5E5;
+  border-bottom: 1px solid #E5E5E5;
   transition: box-shadow 0.2s ease;
   cursor: pointer;
+  padding: 12px 16px;
 }
 
 .listItem:hover {
@@ -210,6 +245,13 @@
   margin-top: 5px !important;
 }
 
+.questionActionPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+}
+
 
 /* AddQsrnMenu.module.css */
 
@@ -239,20 +281,6 @@
 .listCard {
   box-shadow: none !important;
 }
-
-/* Base list item styling */
-.listItem {
-  background-color: white;
-  border-radius: 8px;
-  margin-bottom: 4px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-right: 10px;
-  cursor: pointer;
-  transition: background-color 0.15s ease-in-out;
-}
-
 /* Selected question */
 .selected {
   background-color: #e3f2fd !important;
@@ -269,6 +297,20 @@
   display: flex;
   align-items: center;
   padding-left: 8px;
+}
+
+.truncatedText {
+  display: inline-block;
+  max-width: 220px; /* adjust based on layout */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+/* Optional: Make tooltip appear instantly */
+.truncatedText[title] {
+  pointer-events: auto;
 }
 
 

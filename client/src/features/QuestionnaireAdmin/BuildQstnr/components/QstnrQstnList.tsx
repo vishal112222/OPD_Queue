@@ -17,7 +17,11 @@ import {
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import useAxios from "../../../../api/useAxios";
 
-const QstnrNoOfQstnList = () => {
+const QstnrNoOfQstnList = ({
+  onQuestionClick,
+}: {
+  onQuestionClick?: (id: string) => void;
+}) => {
   const questions = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
   );
@@ -62,7 +66,7 @@ const QstnrNoOfQstnList = () => {
         <Droppable droppableId="questionList">
           {(provided) => (
             <List ref={provided.innerRef} {...provided.droppableProps}>
-              {questions.map((question, index) => (
+              {questions?.map((question, index) => (
                 <Draggable
                   key={question._id!}
                   draggableId={question._id!}
@@ -75,13 +79,25 @@ const QstnrNoOfQstnList = () => {
                       <ListItem
                         ref={provided.innerRef}
                         {...provided.draggableProps}
-                        onClick={() => question._id && selectQstn(question._id)}
+                        onClick={() =>
+                          question._id &&
+                          (onQuestionClick
+                            ? onQuestionClick(question._id)
+                            : selectQstn(question._id))
+                        }
                         className={`${styles.listItem} 
                           ${isSelected ? styles.selected : ""} 
                           ${snapshot.isDragging ? styles.dragging : ""}`}
                       >
                         <ListItemText
-                          primary={`${index + 1}. ${question.text}`}
+                          primary={
+                            <span
+                              className={styles.truncatedText}
+                              title={`${question.text}`}
+                            >
+                              {`${index + 1}. ${question.text}`}
+                            </span>
+                          }
                         />
 
                         <span

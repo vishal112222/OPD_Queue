@@ -1,3 +1,138 @@
+/* Main container - original styles */
+.container {
+  padding-top: 48px;
+  max-width: 350px;
+  height: 100vh;
+  background-color: #F8F8F8;
+  margin-right: -1rem;
+}
+
+/* Section - original styles */
+.section {
+  margin-bottom: 24px;
+}
+
+/* Header - original styles */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 1rem;
+}
+
+/* Divider - original styles */
+.divider {
+  margin-bottom: 16px;
+}
+
+/* Add Media Container - original styles with click handler support */
+.addMediaContainer {
+  display: flex;
+  justify-content: left;
+  padding-left: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Add Button - original styles enhanced for image upload functionality */
+.addButton {
+  color: #DB1F42;
+  text-transform: none;
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 1rem;
+  text-decoration: underline;
+  text-underline-position: below;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+}
+
+.addButton:hover {
+  opacity: 0.8;
+}
+
+/* Section Title - original styles */
+.sectionTitle {
+  margin-bottom: 16px;
+  font-weight: bold;
+  color: #333;
+  padding: 1rem;
+}
+
+/* Required asterisk - original styles */
+.required {
+  color: #DB1F42;
+}
+
+/* Form Control - original styles */
+.formControl {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 1rem;
+}
+
+/* Requirement Container - original styles */
+.reqContainer {
+  padding-inline: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+/* Form Control with Margin - original styles */
+.formControlWithMargin {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+/* Form Control Label - original styles */
+.formControlLabel {
+  width: 100%;
+  justify-content: space-between;
+  margin-left: 0;
+}
+
+/* Select Container - original styles */
+.selectContainer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Select - original styles */
+.select {
+  border-radius: 50px;
+  max-height: 30px;
+  flex: 1;
+}
+
+/* View Rules Button - original styles */
+.viewRulesButton {
+  color: #DB1F42;
+  text-transform: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Logic Header - original styles */
+.logicHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: 0.5rem;
+}
+
+/* No Logic Text - original styles */
+.noLogicText {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  padding: 1rem;
+}
+
+/* ===== Legacy styles kept for backwards compatibility ===== */
+/* These are from the second developer's version - kept in case they're referenced elsewhere */
+
 .paperContainer {
   padding: 24px;
   max-width: 350px;
@@ -54,13 +189,6 @@
   border-radius: 50px !important;
   height: 40px !important;
   flex: 1;
-}
-
-.viewRulesButton {
-  color: #db1f42 !important;
-  text-transform: none !important;
-  font-size: 12px !important;
-  margin-top: 16px !important;
 }
 
 .rowFlex {
