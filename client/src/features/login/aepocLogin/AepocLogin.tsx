@@ -1,132 +1,184 @@
-import Typography from "@mui/material/Typography";
-import TextInput from "../../../common/ui/TextInput";
-import PrimaryButton from "../../../common/ui/PrimaryButton";
-import logo from "../../../common/assets/logo.png";
-import styles from "../../signUp/styles/Signup.module.css";
-import { Alert, Snackbar, AlertColor } from "@mui/material";
+import {
+  Alert,
+  Snackbar,
+  TextField,
+  IconButton,
+  InputAdornment,
+} from "@mui/material";
+import "react-toastify/dist/ReactToastify.css";
+import styles from "./AepocLogin.module.css";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
+import logo from "../../../common/assets/LPlogo.png";
 import useAEPocLogin from "./useAEPocLogin";
-import ProgressBar from "../../../common/component/ProgressBar";
-import { FC } from "react";
+import LoginSignupLeftPage from "../../../common/component/LoginSignupLeftPage";
+import PrimaryButtonLogin from "../../../common/ui/PrimaryButtonLogin";
 
-/**
- * AEPocLogin Component - Login form for AE POC
- */
-const AEPocLogin: FC = () => {
+const AEPocLogin = () => {
   const {
-    email,
+    username,
     password,
-    repeatPassword,
     showPassword,
-    showRepeatPassword,
-    activeStep,
-    validation,
-    successMessages,
-    snackbar,
-    handlePasswordChange,
-    handleRepeatPasswordChange,
+    handleCredentials,
     handleSubmit,
+    snackbar,
     setSnackbar,
+    handleTogglePassword,
   } = useAEPocLogin();
 
+  const isFormValid =
+  username.trim() !== "" &&
+  password.trim() !== "";
+
+
   return (
-    <div className={styles.aePocLoginContainer}>
-      {/* Header Section */}
-      <div className={styles.headerContainer}>
-        <div className={styles.progressHeader}>
-          <div className={styles.signupLogo}>
-            <img src={logo} alt="Company Logo" />
-            <Typography>
-              <span className={styles.logoText}>
-                Panacea <strong className={styles.infosec}>INFOSEC</strong>
-              </span>
-            </Typography>
-          </div>
-          <div className={styles.progressbar}>
-            <ProgressBar activeStep={activeStep} />
-          </div>
+    <section>
+      <div className={styles.mobileOnly}>
+        <div className={styles.mobileLogoWrapper}>
+          <img src={logo} alt="logo" className={styles.mobileLogo} />
         </div>
       </div>
 
-      {/* Main Form Section */}
-      <main className={styles.mainContent}>
-        <div className={styles.formCard}>
-          <div className={styles.formText}>
-            <h3>AE POC Login</h3>
-            <p>Enter your credentials to access your account</p>
+      <div className={styles.signInContainer}>
+        {/* Left Section */}
+        <LoginSignupLeftPage />
+
+        {/* Right Section */}
+        <div className={styles.rightContainer}>
+          <div className={styles.formContainerInner}>
+            <div className={styles.formHeader}>
+              <h2 className={styles.formTitle}>Log in to your account</h2>
+              <p className={styles.formSubtitle}>
+                Welcome! Please enter your details.
+              </p>
+            </div>
+
+            <form className={styles.loginForm} onSubmit={handleSubmit}>
+              <div className={styles.inputGroup}>
+                <label className={styles.label} htmlFor="username">
+                  Company email
+                </label>
+                <TextField
+                  type="email"
+                  value={username}
+                  onChange={handleCredentials}
+                  name="username"
+                  id="username"
+                  required
+                  fullWidth
+                  variant="outlined"
+                  size="small"
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      fontSize: "0.9375rem",
+                      borderRadius: "0.5rem",
+                      "& fieldset": {
+                        borderColor: "#D1D5DB",
+                      },
+                      "&:hover fieldset": {
+                        borderColor: "#9CA3AF",
+                      },
+                      "&.Mui-focused fieldset": {
+                        borderColor: "#000000",
+                        borderWidth: "1.5px",
+                      },
+                    },
+                    "& .MuiInputBase-input::placeholder": {
+                      color: "#9CA3AF",
+                      opacity: 1,
+                    },
+                  }}
+                />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label className={styles.label} htmlFor="password">
+                  Password
+                </label>
+                <TextField
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={handleCredentials}
+                  name="password"
+                  id="password"
+                  required
+                  fullWidth
+                  variant="outlined"
+                  size="small"
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      fontSize: "0.9375rem",
+                      borderRadius: "0.5rem",
+                      "& fieldset": {
+                        borderColor: "#D1D5DB",
+                      },
+                      "&:hover fieldset": {
+                        borderColor: "#9CA3AF",
+                      },
+                      "&.Mui-focused fieldset": {
+                        borderColor: "#000000",
+                        borderWidth: "1.5px",
+                      },
+                    },
+                    "& .MuiInputBase-input::placeholder": {
+                      color: "#9CA3AF",
+                      opacity: 1,
+                    },
+                  }}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={handleTogglePassword}
+                          edge="end"
+                          sx={{ color: "#6B7280" }}
+                        >
+                          {showPassword ? (
+                            <VisibilityOff fontSize="small" />
+                          ) : (
+                            <Visibility fontSize="small" />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </div>
+
+              <a href="/reset-password/" className={styles.forgotPassword}>
+                Forgot password ?
+              </a>
+
+              <PrimaryButtonLogin type="submit" disabled={!isFormValid}>Log in</PrimaryButtonLogin>
+
+              <p className={styles.signupText}>
+                Don't have an account?{" "}
+                <a href="/aepoc-signup" className={styles.signupLink}>
+                  Sign up
+                </a>
+              </p>
+            </form>
           </div>
-
-          {/* Form */}
-          <form className={styles.form} onSubmit={handleSubmit}>
-            <label>
-              User ID / Email
-              <TextInput
-                type="email"
-                value={email}
-                readOnly
-                className={styles.readOnlyInput}
-              />
-            </label>
-
-            <label>
-              Password <span className={styles.required}>*</span>
-              <TextInput
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={handlePasswordChange}
-                placeholder="Enter 8-14 characters password"
-                required
-                error={!validation.password && password.length > 0}
-              />
-              {!validation.password && password.length > 0 && (
-                <p className={styles.errorMessage}>
-                  Password must contain uppercase, lowercase, numbers, and
-                  special characters.
-                </p>
-              )}
-              {successMessages.password && (
-                <p className={styles.successMessage}>
-                  Password meets the criteria of lowercase, uppercase, numbers
-                  and special characters.
-                </p>
-              )}
-            </label>
-
-            <label>
-              Confirm Password <span className={styles.required}>*</span>
-              <TextInput
-                type={showRepeatPassword ? "text" : "password"}
-                value={repeatPassword}
-                onChange={handleRepeatPasswordChange}
-                placeholder="Re-enter your password"
-                required
-                error={!validation.repeatPassword && repeatPassword.length > 0}
-              />
-              {!validation.repeatPassword && repeatPassword.length > 0 && (
-                <p className={styles.errorMessage}>Passwords do not match.</p>
-              )}
-            </label>
-
-            <PrimaryButton type="submit">Login</PrimaryButton>
-          </form>
         </div>
-      </main>
 
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={3000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
+        <Snackbar
+          open={snackbar.open}
+          autoHideDuration={3000}
           onClose={() => setSnackbar({ ...snackbar, open: false })}
-          severity={snackbar.severity as AlertColor}
-          sx={{ width: "100%" }}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
         >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </div>
+          <Alert
+            onClose={() => setSnackbar({ ...snackbar, open: false })}
+            severity={snackbar.severity}
+            sx={{ width: "100%" }}
+          >
+            {snackbar.message}
+          </Alert>
+        </Snackbar>
+      </div>
+    </section>
   );
 };
+
+
 
 export default AEPocLogin;

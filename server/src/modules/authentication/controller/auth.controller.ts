@@ -58,6 +58,11 @@ export class AuthController {
     return this.authService.register(registerDto);
   }
 
+  @Post("aepocregister")
+  async aepocregister(@Body() registerDto: TenantDTO) {
+    return this.authService.aepocregister(registerDto);
+  }
+
   @Get("profile")
   @UseGuards(JwtAuthGuard)
   getProfile(@Request() req) {

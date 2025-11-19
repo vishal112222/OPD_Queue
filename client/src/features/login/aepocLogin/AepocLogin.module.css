@@ -1,0 +1,216 @@
+.signInContainer {
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  background-color: white;
+}
+
+.rightContainer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+.formContainerInner {
+  width: 100%;
+  max-width: 450px;
+  padding: 2.5rem;
+  border-radius: 12px;
+}
+
+.formHeader {
+  margin-bottom: 1rem;
+}
+
+.formTitle {
+  font-family: "Inter";
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 2.375rem;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  color: #000;
+}
+
+.formSubtitle {
+  font-family: "Inter";
+  font-size: 0.9rem;
+  color: #535862;
+  text-align: center;
+}
+
+.loginForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 0.8rem;
+}
+
+.forgotPassword {
+  font-size: 0.85rem;
+  color: #DB1F42;
+  text-decoration: none;
+  font-weight: 500;
+  align-self: flex-end;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.forgotPassword:hover {
+  text-decoration: underline;
+}
+
+.signupText {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #666;
+  margin-top: 1rem;
+}
+
+.signupLink {
+  color: #e91e63;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.primaryButtonLogin:disabled {
+  background-color: #F6F6F6 !important;
+  color: black !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+
+/* Hide mobile header by default */
+.mobileOnly {
+  display: none;
+}
+
+/* Tablet and below */
+@media (max-width: 1024px) {
+  .signInContainer {
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  .leftContainer,
+  .rightContainer {
+    flex: none;
+    width: 100%;
+    padding: 2rem;
+  }
+
+  .leftContainer {
+    height: auto;
+    padding-top: 4rem;
+    padding-bottom: 1rem;
+  }
+
+  .rightContainer {
+    padding-top: 1rem;
+  }
+}
+
+/* Small tablets and large phones */
+@media (max-width: 768px) {
+  .rightContainer {
+    padding: 1.5rem;
+  }
+  
+  .formContainerInner {
+    padding: 2rem;
+    box-shadow: none;
+  }
+
+  .formTitle {
+    font-size: 1.5rem;
+    line-height: 1.8rem;
+  }
+}
+
+/* Mobile devices */
+@media (max-width: 600px) {
+  .mobileOnly {
+    display: block;
+    width: 100%; /* FIXED: Use 100% instead of fixed width */
+    height: 4.75rem;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.05);
+    background-color: white;
+    position: relative;
+  }
+
+  .mobileLogoWrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mobileLogo {
+    width: 6.3125rem;
+    height: 1.9375rem;
+    position: absolute;
+    top: 50%; /* FIXED: Center vertically */
+    left: 1.75rem;
+    transform: translateY(-50%); /* FIXED: Perfect centering */
+    opacity: 1;
+  }
+
+  .rightContainer {
+    min-height: calc(100vh - 4.75rem);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem; /* FIXED: Reduced padding on mobile */
+  }
+
+  .formContainerInner {
+    padding: 1.5rem; /* FIXED: Reduced padding */
+    max-width: 100%; /* FIXED: Allow full width on small screens */
+  }
+
+  .formTitle {
+    font-size: 1.4rem;
+    line-height: 1.6rem;
+  }
+
+  .formSubtitle {
+    font-size: 0.85rem;
+  }
+
+  .label {
+    font-size: 0.85rem;
+  }
+}
+
+/* Very small devices (iPhone SE, small Androids) */
+@media (max-width: 375px) {
+  .rightContainer {
+    padding: 0.75rem;
+  }
+
+  .formContainerInner {
+    padding: 1rem;
+  }
+
+  .formTitle {
+    font-size: 1.25rem;
+  }
+
+  .mobileLogo {
+    left: 1rem; /* FIXED: Less margin on very small screens */
+  }
+}
