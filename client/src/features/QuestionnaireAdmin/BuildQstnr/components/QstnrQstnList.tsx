@@ -1,55 +1,106 @@
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
+import { AppDispatch, RootState } from "../../../../redux/store";
 import { Card, List, ListItem, ListItemText } from "@mui/material";
 import styles from "../BuildQstnr.module.css";
 import useBuildQstnr from "../useBuildQstnr";
 import { useEffect, useRef } from "react";
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+  DropResult,
+} from "@hello-pangea/dnd";
+import {
+  reorderQuestionsThunk,
+  updateQuestionsOrder,
+} from "../../../../redux/qstnrQuestion";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
+import useAxios from "../../../../api/useAxios";
 
 const QstnrNoOfQstnList = () => {
   const questions = useSelector(
     (state: RootState) => state.qstnrQuestion.questions
   );
+
   const selectedQuestionId = useSelector(
     (state: RootState) => state.qstnrQuestion.selectedQuestion?._id
   );
+
   const { selectQstn } = useBuildQstnr();
-  const dispatch = useDispatch();
+  const axiosInstance = useAxios();
+  const dispatch = useDispatch<AppDispatch>();
 
   const effectHasRun = useRef(false);
 
   useEffect(() => {
-    // Only run this effect once when questions are available
     if (!effectHasRun.current && questions.length > 0 && questions[0]._id) {
-      console.log("Questions are available, selecting first question:", questions[0]._id);
       selectQstn(questions[0]._id);
       effectHasRun.current = true;
-    } else if (!effectHasRun.current && questions.length === 0) {
-      console.log("No questions available, setting newQuestion to false");
     }
-  }, [questions, selectQstn, dispatch]); 
+  }, [questions, selectQstn]);
+
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+
+    const newOrder = Array.from(questions);
+    const [moved] = newOrder.splice(result.source.index, 1);
+    newOrder.splice(result.destination.index, 0, moved);
+
+    dispatch(updateQuestionsOrder(newOrder));
+    dispatch(
+      reorderQuestionsThunk({
+        questionnaireId: questions[0].questionnaireId,
+        orderedQuestions: newOrder,
+        axiosInstance,
+      })
+    );
+  };
 
   return (
-    <Card
-      className={styles.listCard}
-      elevation={0}
-      style={{ boxShadow: "none" }}
-    >
-      <List>
-        {questions.map((question, index) => (
-          <ListItem
-            key={question._id}
-            className={styles.listItem }
-            onClick={() => question._id && selectQstn(question._id)}
-            style={
-              question._id === selectedQuestionId
-                ? { backgroundColor: "#e3f2fd" } // Light blue background for selected item
-                : {}
-            }
-          >
-            <ListItemText primary={`${index + 1}. ${question.text}`} />
-          </ListItem>
-        ))}
-      </List>
+    <Card className={styles.listCard} elevation={0}>
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <Droppable droppableId="questionList">
+          {(provided) => (
+            <List ref={provided.innerRef} {...provided.droppableProps}>
+              {questions.map((question, index) => (
+                <Draggable
+                  key={question._id!}
+                  draggableId={question._id!}
+                  index={index}
+                >
+                  {(provided, snapshot) => {
+                    const isSelected = question._id === selectedQuestionId;
+
+                    return (
+                      <ListItem
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        onClick={() => question._id && selectQstn(question._id)}
+                        className={`${styles.listItem} 
+                          ${isSelected ? styles.selected : ""} 
+                          ${snapshot.isDragging ? styles.dragging : ""}`}
+                      >
+                        <ListItemText
+                          primary={`${index + 1}. ${question.text}`}
+                        />
+
+                        <span
+                          {...provided.dragHandleProps}
+                          className={styles.dragHandle}
+                        >
+                          <DragIndicatorIcon fontSize="small" />
+                        </span>
+                      </ListItem>
+                    );
+                  }}
+                </Draggable>
+              ))}
+
+              {provided.placeholder}
+            </List>
+          )}
+        </Droppable>
+      </DragDropContext>
     </Card>
   );
 };

@@ -33,6 +33,11 @@ export interface SelectedClient{
   leadershipName?:string;
   leadershipContactNo?: string;
   leadershipEmailId?:string;
+  entitySize?: string;
+  demography?: string;
+  industry?: string;
+  businessEntity?: string;
+  companyLogo?: string;
 }
 
 export interface NewProject{
@@ -84,6 +89,11 @@ const initialState: createNewProjectState = {
     leadershipName: "",
     leadershipContactNo: "",
     leadershipEmailId: "",
+    demography: "",
+    businessEntity: "",
+    industry: "",
+    entitySize: "",
+    companyLogo: "",
   },
   formType:"add",
 };

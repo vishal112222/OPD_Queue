@@ -44,7 +44,8 @@ export const getProjects = async (
   projectStage?: string,
   ongoingProjects?: string,
   qsa?: string,
-  search?:string
+  search?:string,
+  sort?: Record<string, 1 | -1 | "asc" | "desc"> | null
 ) => {
   const params: Record<string, unknown> = {};
   if (page) params.page = page;
@@ -54,6 +55,7 @@ export const getProjects = async (
   if (ongoingProjects) params.ongoingProjects = ongoingProjects;
   if (qsa) params.qsa = qsa;
   if(search) params.projectName = search;
+  if(sort) params.sort = JSON.stringify(sort);
   try {
     const response = await axiosInstance.get("/api/project/all-project", {
       withCredentials: true,

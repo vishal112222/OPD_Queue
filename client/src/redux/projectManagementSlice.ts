@@ -152,7 +152,8 @@ interface ProjectFilter {
   draftStatus?: "" | "started" | "inprogress";
   ScopeDocument?: object; 
   selectedTask?: device; 
-  readOnlyViewQuestion?: NextQuestion[]
+  readOnlyViewQuestion?: NextQuestion[];
+  sort?: Record<string, 1 | -1 | "asc" | "desc"> | null;
 
 
 }
@@ -179,7 +180,8 @@ const initialState: ProjectFilter = {
   draftStatus: "",
   ScopeDocument: {}, // <-- Added this line
   selectedReviseQstnId: "",
-  readOnlyViewQuestion: []
+  readOnlyViewQuestion: [],
+  sort: null
 };
 
 
@@ -195,6 +197,7 @@ export const fetchProjects = createAsyncThunk<
     ongoingProjects?: string;
     qsa?: string;
     search?: string;
+    sort?: Record<string, 1 | -1 | "asc" | "desc"> | null;
   }
 >(
   "projectManagement/fetchProjects",
@@ -206,7 +209,8 @@ export const fetchProjects = createAsyncThunk<
     projectStage,
     ongoingProjects,
     qsa,
-    search
+    search,
+    sort
    }, { rejectWithValue }) => {
     try {
       const response = await getProjects(
@@ -217,7 +221,8 @@ export const fetchProjects = createAsyncThunk<
         projectStage,
         ongoingProjects,
         qsa,
-        search
+        search,
+        sort
       );
       return response;
     } catch (error) {
@@ -363,6 +368,11 @@ const projectManagementSlice = createSlice({
       state.ongoingProjects = "";
       state.qsa = "All";
       state.complianceType = "";
+      state.currentPage = 1;
+      state.sort = null;
+    },
+    setSort: (state, action: PayloadAction<Record<string, 1 | -1 | "asc" | "desc"> | null>) => {
+      state.sort = action.payload;
       state.currentPage = 1;
     },
     addProject: (state, action: PayloadAction<Project>) => {
@@ -577,7 +587,8 @@ export const {
   setScope_document,
   setSelectedTask,
   setSelectedReviseQstnId,
-    setReadOnlyViewQuestion
+  setReadOnlyViewQuestion,
+  setSort
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;

@@ -47,3 +47,58 @@
 .active {
     background-color: #4b4b4b !important;
 }
+
+.filterContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filterOptions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.searchBar {
+  width: 240px;
+}
+
+.searchBarInput {
+  width: 100%;
+}
+
+.clearButton {
+  height: 40px;
+  border-color: #d32f2f !important;
+  color: #d32f2f !important;
+}
+
+.toggleWrapper {
+  display: flex;
+  align-items: center;
+}
+
+.toggleGroup {
+  background-color: #f5f5f5;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  height: 40px;
+}
+
+.toggleBtn {
+  background-color: #ffffff !important;
+  text-transform: none !important;
+  color: #000 !important;
+  transition: 0.2s ease-in-out;
+}
+
+.toggleBtn:hover {
+  background-color: #c62828 !important;
+  color: #fff !important;
+}
+
+.activeToggle {
+  background-color: #d32f2f !important;
+  color: #fff !important;
+}
+

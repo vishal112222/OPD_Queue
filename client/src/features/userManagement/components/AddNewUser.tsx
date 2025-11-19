@@ -76,7 +76,7 @@ const AddNewUser = () => {
           >
             Add New User
           </Typography>
-          <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
+          <Typography variant="h4"  className={styles.margin}>
             User name <span style={{ color: "red" }}>*</span>
           </Typography>
           <CommonTextField
@@ -87,7 +87,7 @@ const AddNewUser = () => {
 
           <div className={styles.inputEmailAndPhoneContainer}>
             <div style={{ width: "50%" }}>
-              <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
+              <Typography variant="h4" className={styles.margin}>
                 User Email <span style={{ color: "red" }}>*</span>
               </Typography>
               <CommonTextField
@@ -107,7 +107,7 @@ const AddNewUser = () => {
               )}
             </div>
             <div style={{ width: "50%" }}>
-              <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
+              <Typography variant="h4" className={styles.margin}>
                 Contact <span style={{ color: "red" }}>*</span>
               </Typography>
               <CommonTextField
@@ -133,8 +133,8 @@ const AddNewUser = () => {
             </div>
           </div>
 
-          <div style={{ width: "50%" }}>
-            <Typography variant="h4" sx={{ marginTop: 2, marginBottom: 1 }}>
+          <div  className={styles.userRole} >
+            <Typography variant="h4" className={styles.margin}>
               Select user's role
             </Typography>
             <SelectDropdown

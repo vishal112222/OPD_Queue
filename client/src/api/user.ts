@@ -6,7 +6,8 @@ export const getUsers = async (
     axiosInstance: AxiosInstance,
     page?:number,
     limit?:number,
-    filters?: userDataFilter
+    filters?: userDataFilter,
+    sort?: Record<string, 1 | -1 | "asc" | "desc"> | null
 ) => {
     try {
         const response = await axiosInstance.get('/api/users/search', { 
@@ -17,8 +18,9 @@ export const getUsers = async (
                 createDtTime:filters?.usersOnboarded,         
                 status:filters?.status,
                 name:filters?.search,
-                roles:filters?.roles
-            
+                roles:filters?.roles,
+                sort,
+                
          }
         }); 
         return response.data;
