@@ -150,6 +150,60 @@ export class AuthService extends BaseService {
     }
     return userResponse;
   }
+   @Transactional()
+  async aepocregister(userData: Partial<TenantDTO>): Promise<LoginResponseDto> {
+    const existingUser = await this.tenantDAO.findByEmail(userData.tenantEmail);
+    if (existingUser) {
+      throw new Error("User with this email already exists");
+    }
+
+    if (userData.password) {
+      userData.password = await this.passwordHashingService.hashPassword(
+        userData.password,
+      );
+    }
+
+    if (!userData.status) {
+      userData.status = UserStatus.InActive
+    }
+
+    const response: TenantDTO = await this.tenantDAO.create(userData);
+
+    const getRoles: RoleDTO[] = await this.roleService.findRoleByName([UserRole.AEPOC])
+    const roleIds: string[] = getRoles.map(role => role.id);
+    const otpValue = this.otpService.generateOtp(response.id)
+
+    const userCreate: UserDTO = {
+      username: response.tenantEmail,
+      email: response.tenantEmail,
+      password: response.password,
+      name: response.tenantName,
+      roles: roleIds,
+      countryCode: response.tenantPhoneCountryCode,
+      mobileNumber: response.tenantPhone,
+      tenantId: response.id,
+      status: response.status,
+      createdBy: "system",
+      otp: otpValue
+    };
+
+    const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
+
+ const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
+    await this.emailService.sendEmail(response.tenantEmail,temaplateData.subject,temaplateData.contentTemplate+otpValue)
+   
+    const userResponse = {
+      "success": true,
+      "message": "OTP sent to registered email and phone.",
+      "tenantId": response.id.toString(),
+      "emailOtpSent": true,
+      "phoneOtpSent": true,
+      "nextStep": "VERIFY_OTP",
+      "__v": response.__v,
+    }
+    return userResponse;
+  }
+
 
   async otpVerify(tenantId: string, otp: string )
   {

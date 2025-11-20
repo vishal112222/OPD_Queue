@@ -1,0 +1,159 @@
+/* Main container */
+.container {
+  width: 100%;
+  max-width: 430px;
+  margin: auto;
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.chatBody {
+  flex: 1; /* pushes the footer to the bottom */
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.iconWrapper {
+  background: #4b4b4b;
+  padding: 10px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.headerTitle {
+  font-family: Inter, sans-serif;
+  font-weight: 600 !important; /* Semi Bold */
+  font-size: 14px;
+  line-height: 20px; /* From Figma */
+  letter-spacing: 0;
+  vertical-align: middle;
+  margin-left: 1rem !important;
+  flex: 1;
+}
+
+/* Toggle switch */
+.toggleWrapper {
+  display: flex;
+  background: #f0f0f0;
+  border-radius: 20px;
+  padding: 3px;
+}
+
+.toggleBtn {
+  padding: 6px 16px;
+  font-size: 13px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 20px;
+  color: #777;
+  font-weight: 500;
+  transition: 0.2s ease;
+}
+
+.toggleBtn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.active {
+  background: #333;
+  color: white;
+}
+
+/* Chat area */
+.chatBody {
+  margin-top: 25px;
+}
+
+/* bubbles layout */
+.msgRowLeft {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.msgRowRight {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+/* Avatar */
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  margin-right: 10px;
+  object-fit: cover;
+}
+
+/* Bubbles */
+.questionBubble,
+.answerBubble {
+  background: #f7f7f7;
+  padding: 12px 14px;
+  font-size: 14px;
+  border-radius: 12px;
+  max-width: 70%;
+  line-height: 1.4;
+}
+
+.replyBubble {
+  background: #e7e7e7;
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 12px;
+  max-width: 70%;
+}
+
+.btnContainer{
+   width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.Transcriptbtn {
+  min-height: 40px !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-width: 84px !important;
+}
+
+.sendText {
+  display: flex;
+  align-items: center;
+}
+
+.iconTrans {
+  height: 1.2rem;
+}
+
+
+/* ================= MOBILE RESPONSIVE ================= */
+@media (max-width: 768px) {
+  .container{
+    padding: 1rem;  
+  }
+  .chatBody{
+    padding: 1rem;
+  }
+
+  .btnContainer {
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .iconWrapper {
+    display: none !important;
+  }
+}
+
+
+

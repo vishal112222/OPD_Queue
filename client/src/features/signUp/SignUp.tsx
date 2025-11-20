@@ -1,4 +1,4 @@
-import useSignup from "./useSignup";
+
 import styles from "./styles/Signup.module.css";
 import ReplayIcon from "@mui/icons-material/Replay";
 import {
@@ -12,6 +12,8 @@ import PrimaryButtonSignup from "../../common/ui/PrimaryButtonSignup";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import LoginSignupLeftPage from "../../common/component/LoginSignupLeftPage";
 import logo from "../../common/assets/LPlogo.png";
+import useSignup from "./useSignup";
+import { Mic } from "lucide-react";
 
 const Signup = () => {
   const {
@@ -85,26 +87,7 @@ const Signup = () => {
                   required
                   variant="outlined"
                   size="small"
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      fontSize: "0.9375rem",
-                      borderRadius: "0.5rem",
-                      "& fieldset": {
-                        borderColor: "#D1D5DB",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#9CA3AF",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#000000",
-                        borderWidth: "1.5px",
-                      },
-                    },
-                    "& .MuiInputBase-input::placeholder": {
-                      color: "#9CA3AF",
-                      opacity: 1,
-                    },
-                  }}
+                   className={styles.textFieldSmall}
                   error={!validation.tenantName}
                 />
                 {!validation.tenantName && (
@@ -124,26 +107,7 @@ const Signup = () => {
                 required
                 variant="outlined"
                 size="small"
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    fontSize: "0.9375rem",
-                    borderRadius: "0.5rem",
-                    "& fieldset": {
-                      borderColor: "#D1D5DB",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "#9CA3AF",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "#000000",
-                      borderWidth: "1.5px",
-                    },
-                  },
-                  "& .MuiInputBase-input::placeholder": {
-                    color: "#9CA3AF",
-                    opacity: 1,
-                  },
-                }}
+                 className={styles.textFieldSmall}
                 error={!validation.tenantEmail}
               />
               {!validation.tenantEmail && (
@@ -170,26 +134,7 @@ const Signup = () => {
                 required
                 variant="outlined"
                 size="small"
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    fontSize: "0.9375rem",
-                    borderRadius: "0.5rem",
-                    "& fieldset": {
-                      borderColor: "#D1D5DB",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "#9CA3AF",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "#000000",
-                      borderWidth: "1.5px",
-                    },
-                  },
-                  "& .MuiInputBase-input::placeholder": {
-                    color: "#9CA3AF",
-                    opacity: 1,
-                  },
-                }}
+                className={styles.textFieldSmall}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
@@ -233,26 +178,7 @@ const Signup = () => {
                 required
                 variant="outlined"
                 size="small"
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    fontSize: "0.8rem",
-                    borderRadius: "0.5rem",
-                    "& fieldset": {
-                      borderColor: "#D1D5DB",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "#9CA3AF",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "#000000",
-                      borderWidth: "1.5px",
-                    },
-                  },
-                  "& .MuiInputBase-input::placeholder": {
-                    color: "#9CA3AF",
-                    opacity: 1,
-                  },
-                }}
+                 className={styles.textFieldSmall}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
@@ -304,26 +230,7 @@ const Signup = () => {
                   required
                   variant="outlined"
                   size="small"
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      fontSize: "0.8rem",
-                      borderRadius: "0.5rem",
-                      "& fieldset": {
-                        borderColor: "#D1D5DB",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#9CA3AF",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#000000",
-                        borderWidth: "1.5px",
-                      },
-                    },
-                    "& .MuiInputBase-input::placeholder": {
-                      color: "#9CA3AF",
-                      opacity: 1,
-                    },
-                  }}
+                  className={styles.textFieldSmall}
                   error={!validation.tenantPhone}
                 />
               </div>
@@ -346,26 +253,7 @@ const Signup = () => {
                     required
                     variant="outlined"
                     size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        fontSize: "0.8rem",
-                        borderRadius: "0.5rem",
-                        "& fieldset": {
-                          borderColor: "#D1D5DB",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#9CA3AF",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#000000",
-                          borderWidth: "1.5px",
-                        },
-                      },
-                      "& .MuiInputBase-input::placeholder": {
-                        color: "#9CA3AF",
-                        opacity: 1,
-                      },
-                    }}
+                   
                     error={!validation.captcha}
                   />
 
@@ -383,6 +271,9 @@ const Signup = () => {
                     className={styles.refreshCaptcha}
                   >
                     <ReplayIcon sx={{ fontSize: "medium" }} />
+                  </button>
+                   <button   className={styles.refreshCaptcha}>
+                    <Mic />
                   </button>
                 </div>
                 {!validation.captcha && (

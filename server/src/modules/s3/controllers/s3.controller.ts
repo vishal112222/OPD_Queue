@@ -57,6 +57,22 @@ async deleteFile(
     return await this.s3Service.getAssessmentSignedUploadUrl(fileName, fileType);
     
   }
+@Permissions("S3-Upload")
+  @Get("quest-upload-url")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getQuestSignedUploadUrl(
+    @Query("fileName") fileName: string,
+    @Query(" ") fileType: string,
+  ) {
+    return await this.s3Service.getQuestSignedUploadUrl(fileName, fileType);
+  }
+
+  @Permissions("S3-Upload")
+  @Get("quest-geturl")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getSignedQuestGetUrl(@Query("fileName") fileName: string) {
+  return  await this.s3Service.getSignedQuestGetUrl(fileName);
+}
 
   @Permissions("S3-Upload")
   @Get("download-url-assessment")

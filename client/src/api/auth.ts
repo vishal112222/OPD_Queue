@@ -37,6 +37,18 @@ export const register = async (axiosInstance: AxiosInstance, userData: RegisterD
         throw error;
     }
 };
+
+
+export const aepocregister = async (axiosInstance: AxiosInstance, userData: RegisterData) => {
+    try {
+        const response = await axiosInstance.post('/api/auth/aepocregister', userData, { withCredentials: true });
+        return response;
+    } catch (error) {
+        console.error('Error during registration:', error);
+        throw error;
+    }
+};
+ 
  
 
 export const resetPassowrd = async (axiosInstance: AxiosInstance, userId: string,password:string) => {

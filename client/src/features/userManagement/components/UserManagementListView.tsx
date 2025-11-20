@@ -192,7 +192,7 @@ const UserManagementListView = () => {
   ];
 
   return (
-    <div style={{ marginTop: "20px" }}>
+    <div className={styles.listViewContainer}>
       <EnhancedTable
         columns={columns}
         data={

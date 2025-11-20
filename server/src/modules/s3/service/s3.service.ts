@@ -114,6 +114,28 @@ export class S3Service extends BaseService {
       fileUrl,
     };
   }
+  async getQuestSignedUploadUrl(fileName: string, fileType: string): Promise<{ signedUrl: string; fileUrl: string }> {
+    const tenantId = TenantContext.getInstance().getTenantId();
+    const key = `${this.bucketFolder}/${tenantId}/assessment/scope/${fileName}`;
+
+    if(!tenantId)
+    {
+        throw new NotFoundException("TenantId Not found")
+    }
+    const command = new PutObjectCommand({
+      Bucket: this.bucketName,
+      Key: key,
+      ContentType: fileType,
+    });
+  
+    const signedUrl = await getSignedUrl(this.s3, command, { expiresIn: 300 });
+    const fileUrl = key;
+  
+    return {
+      signedUrl,
+      fileUrl,
+    };
+  }
 
   async getSignedAssessmentDownloadUrl(fileName: string): Promise<string> {
     const tenantId = TenantContext.getInstance().getTenantId();
@@ -121,6 +143,17 @@ export class S3Service extends BaseService {
     const command = new GetObjectCommand({
       Bucket: this.bucketName,
       Key: key,
+    });
+  
+    return getSignedUrl(this.s3, command, { expiresIn: 300 });
+  }
+
+  async getSignedQuestGetUrl(fileName: string): Promise<string> {
+    const tenantId = TenantContext.getInstance().getTenantId();
+    // const key = `${this.bucketFolder}/${tenantId}/assessment/scope/${fileName}`;
+    const command = new GetObjectCommand({
+      Bucket: this.bucketName,
+      Key: fileName,
     });
   
     return getSignedUrl(this.s3, command, { expiresIn: 300 });

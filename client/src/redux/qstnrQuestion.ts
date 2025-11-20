@@ -80,6 +80,7 @@ export interface Question {
   };
   evidenceReference?: string;
   testingProcedure?: string;
+  imageKey?: string | null;
 }
 
 interface UpdateQuestionPayload {
@@ -94,6 +95,8 @@ interface UpdateQuestionPayload {
   selectedSubControl?: string;
   evidenceReference?: string;
   testingProcedure?: string;
+  imageKey?: string | null;
+
 }
 
 interface BuildQstnrState {
@@ -119,6 +122,8 @@ interface BuildQstnrState {
   disableReq?:boolean;
   selectedEvidenceReference?: string;
   selectedTestingProcedure?: string;
+  isUploadModalOpen?: boolean;
+
 }
 
 interface DuplicateQstnParams {
@@ -146,6 +151,8 @@ const initialState: BuildQstnrState = {
   loading: false,
   error: null,
   isPublished: false,
+  isUploadModalOpen: false,
+
 };
 
 // thunk functions
@@ -155,10 +162,7 @@ export const fetchQstnrQuestionsThunk = createAsyncThunk(
     { qstnrId, axiosInstance }: { qstnrId: string; axiosInstance: AxiosInstance }
   ) => {
     const questionnaireData = await getQstnrQuestions(qstnrId, axiosInstance);
-    return {
-      questions: questionnaireData.questions,
-      isPublished: questionnaireData.isPublished
-    };
+    return questionnaireData;
   }
 );
 
@@ -271,6 +275,14 @@ const QstnrQuestionSlice = createSlice({
     updateQuestionsOrder: (state, action) => {
       state.questions = action.payload;
       },
+      openUploadModal(state) {
+  state.isUploadModalOpen = true;
+    },
+
+    closeUploadModal(state) {
+      state.isUploadModalOpen = false;
+    },
+
     updateQuestion: (state, action: PayloadAction<UpdateQuestionPayload>) => {
       // If no _id is provided, we can't update the question
       if (!action.payload._id) {
@@ -292,6 +304,8 @@ const QstnrQuestionSlice = createSlice({
           subControl: action.payload.selectedSubControl ?? state.questions[questionIndex].subControl,
           evidenceReference: action.payload.evidenceReference ?? state.questions[questionIndex].evidenceReference,
           testingProcedure: action.payload.testingProcedure ?? state.questions[questionIndex].testingProcedure,
+          imageKey: action.payload.imageKey ?? state.questions[questionIndex].imageKey,
+
         };
         state.questions[questionIndex] = updatedQuestion;
         if (state.selectedQuestion?._id === action.payload._id) {
@@ -458,7 +472,9 @@ export const {
   setDisableReq,
   updateQuestionsOrder, 
   setEvidenceReference,
-  setTestingProcedure
+  setTestingProcedure,
+    openUploadModal, 
+  closeUploadModal,
 } = QstnrQuestionSlice.actions;
 
 export default QstnrQuestionSlice.reducer;
