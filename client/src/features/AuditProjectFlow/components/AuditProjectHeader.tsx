@@ -66,12 +66,14 @@ const AuditProjectHeader: React.FC = () => {
           <div className={styles.headingContainer} onClick={toggleDetails}>
             <h1 className={styles.heading}>{project.projectName}</h1>
                 <div>
-                    <p className={styles.details}>
-                      Project Start Date: {project?.createDtTime!.split("T")[0]} | AE
-                      POC: {project?.clientInfo?.pocName} | PMO:{" "}
-                      
-                    </p>
-                  </div>
+  <p className={styles.details}>
+    <span>Project Start Date: {project?.createDtTime!.split("T")[0]}</span>
+    <span>|</span>
+    <span>AE POC: {project?.clientInfo?.pocName}</span>
+    <span>|</span>
+    <span>PMO: </span>
+  </p>
+</div>
 
             {isDetailsVisible ? (
               <KeyboardArrowUpIcon className="w-5 h-5" />
