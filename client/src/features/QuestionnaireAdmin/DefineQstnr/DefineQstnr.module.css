@@ -53,3 +53,33 @@
 
 
 
+
+
+.categoryGrid {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.inlineWrapper {
+  margin-top: 24px;
+}
+
+.inlineCard {
+  padding: 32px;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+  border: none !important;
+}
+
+.inlineHeader {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.inlineDescription {
+  margin-top: 4px;
+  color: #6c757d;
+}

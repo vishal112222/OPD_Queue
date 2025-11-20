@@ -30,6 +30,13 @@ import {
 } from "../../../redux/qstnrQuestion";
 import store, { AppDispatch, RootState } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
+import {
+  setDescription,
+  setFilter,
+  setName,
+  setQstnrPhase,
+  setSelectedQstnrName,
+} from "../../../redux/defineQstnrSlice";
 
 const useBuildQstnr = () => {
   const axiosInstance = useAxios();
@@ -98,15 +105,41 @@ const [uploadImageKey, setUploadImageKey] = useState<string | null>(null);
   const getQuestions = useCallback(async () => {
     try {
       if (!qstnrId) return;
-      // dispatch(clearQuestions());
-      dispatch(fetchQstnrQuestionsThunk({ qstnrId, axiosInstance }));
-      const updatedArray = questionList
+
+      const questionnaireData = await dispatch(
+        fetchQstnrQuestionsThunk({ qstnrId, axiosInstance })
+      ).unwrap();
+
+      if (questionnaireData) {
+        const {
+          title = "",
+          description = "",
+          phase = "",
+          industryType = "",
+          industrySize = "",
+          complianceType = "",
+          deviceType = "",
+        } = questionnaireData;
+
+        dispatch(setSelectedQstnrName(title));
+        dispatch(setName(title));
+        dispatch(setDescription(description));
+        dispatch(setQstnrPhase(phase));
+        dispatch(setFilter({ key: "phase", value: phase }));
+        dispatch(setFilter({ key: "industryType", value: industryType }));
+        dispatch(setFilter({ key: "industrySize", value: industrySize }));
+        dispatch(setFilter({ key: "complianceType", value: complianceType }));
+        dispatch(setFilter({ key: "deviceType", value: deviceType }));
+      }
+
+      const updatedArray = (questionnaireData?.questions ?? [])
         .filter((obj: Question) => obj.isDeleted === false)
         .map((obj: Question, index: number) => ({
           ...obj,
           isSaved: true,
           id: index,
         }));
+
       const uniqueQuestions = new Map();
       updatedArray.forEach((obj: Question) => {
         if (obj._id && !uniqueQuestions.has(obj._id)) {
@@ -120,7 +153,7 @@ const [uploadImageKey, setUploadImageKey] = useState<string | null>(null);
     } catch (error) {
       console.error("Error fetching questionnaire:", error);
     }
-  }, [qstnrId, dispatch]);
+  }, [qstnrId, dispatch, axiosInstance]);
   useEffect(() => {
     if (qstnrId) {
       getQuestions();
@@ -270,10 +303,10 @@ const [uploadImageKey, setUploadImageKey] = useState<string | null>(null);
 
   const addMenuValue =(questionType: string) => {
     dispatch(clearSelectedQuestion());
-    console.log("This is the question",selectedQuestion)
     dispatch(questionTypeValue(questionType));
     dispatch(setNewQuestion(true));
     dispatch(setDisableReq(true));
+    // rely on Redux `newQuestion` + `questionType` to reset the DefineQstnForQstnr form
     setAnchorEl(null);
   };
 
@@ -385,6 +418,8 @@ const addQuestionInList = async () => {
     }
     
     console.log("Selected question at the moment", store.getState().qstnrQuestion.selectedQuestion);
+    // mark questionnaire as unpublished since a new question was added
+    dispatch({ type: "buildQstnr/setPublishedStatus", payload: false });
   }
   dispatch(setNewQuestion(false));
 };

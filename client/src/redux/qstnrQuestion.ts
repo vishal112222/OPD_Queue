@@ -162,10 +162,7 @@ export const fetchQstnrQuestionsThunk = createAsyncThunk(
     { qstnrId, axiosInstance }: { qstnrId: string; axiosInstance: AxiosInstance }
   ) => {
     const questionnaireData = await getQstnrQuestions(qstnrId, axiosInstance);
-    return {
-      questions: questionnaireData.questions,
-      isPublished: questionnaireData.isPublished
-    };
+    return questionnaireData;
   }
 );
 

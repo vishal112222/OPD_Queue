@@ -64,6 +64,24 @@ export const createQuestionnaire = async (data: object, axiosInstance: AxiosInst
   }
 };
 
+export const updateQuestionnaire = async (
+  id: string,
+  data: object,
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.patch(
+      `/api/questionnaires/updatequestionnaire/${id}`,
+      data,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating questionnaire:", error);
+    throw error;
+  }
+};
+
 export const getQstnrQuestions = async (qstnrId: string, axiosInstance: AxiosInstance) => {
   try {
     const response = await axiosInstance.get(`/api/questionnaires/${qstnrId}`, {withCredentials: true});
