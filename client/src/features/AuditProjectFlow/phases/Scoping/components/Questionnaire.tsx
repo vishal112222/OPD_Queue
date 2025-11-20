@@ -163,7 +163,10 @@ const handlePreviousQuestion = () => {
                   <FormControlLabel
                     key={index}
                     value={choice.value}
-                    control={<Radio className={styles.radio} checked={isChecked} />}
+                    control={<Radio className={styles.radio}
+                    icon={<span className={styles.unchecked} />}
+                    checkedIcon={<span className={styles.checked} />}
+                    checked={isChecked} />}
                     label={choice.value}
                     className={styles.radioOption}
                   />
