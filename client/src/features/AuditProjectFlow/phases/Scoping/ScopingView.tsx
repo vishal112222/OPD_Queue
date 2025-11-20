@@ -23,6 +23,7 @@ const ScopingView = () => {
           "Scope Graph",
           "CDE Documents",
           "Scope Documents",
+          "In-Scope/ Out-Scope Assets"
         ].map((tab) => (
           <button
             key={tab}

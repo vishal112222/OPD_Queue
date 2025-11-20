@@ -1,12 +1,15 @@
 .ScopingtabContainer {
   display: flex;
-  border-radius: 8px;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
   overflow: hidden;
-  width: 100%;
-  max-width: 700px;
+  width: 95%;
+  height:50px;
+  max-width: full;
   background-color: #f8e1e5;
   position: relative;
-  margin-top: 1rem;
+  margin-top: 3rem;
+  left: 2.5%;
 }
 
 .activeTab {
