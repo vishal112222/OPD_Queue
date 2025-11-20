@@ -10,6 +10,8 @@ import OtpVerification from "./features/login/aepocLogin/OtpVerification";
 import ForbiddenErrorPage from "./common/component/ForbiddenErrorPage";
 import { useSelector } from "react-redux";
 import { RootState } from "./redux/store";
+import AepocSignUp from "./features/signUp/aepocSignUp/AepocSignUp";
+import AepocVerifyOtp from "./features/signUp/aepocSignUp/components/AepocVerifyOtp";
 function App() {
     const has403 = useSelector((state: RootState) => state.forbidden.has403);
   if (has403) {
@@ -27,10 +29,12 @@ function App() {
           <Route path="/" element={<Login />} />
           <Route path="/Signup" element={<Signup />} />
           <Route path="/verify-otp" element={<Verifyotp />} />
+          <Route path="/aepocVerifyOtp" element={<AepocVerifyOtp />} />
           <Route path="/landing/*" element={<Landing />} />
           <Route path="/reset-password/" element={<ResetPassword />} />
           <Route path="/update-password/" element={<UpdatePassword />} />
           <Route path="/aepoc-login" element={<AEPocLogin />} />
+          <Route path="/aepoc-signup" element={<AepocSignUp />} />
           <Route path="/aepoc-otp" element={<OtpVerification />} />
 
         </Routes>

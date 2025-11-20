@@ -1,0 +1,363 @@
+.createAccounContainer {
+  text-align: left;
+  display: flex;
+  align-items: center; 
+  background-color: white;
+  min-height: 100vh;
+}
+
+/* Main form css */
+.mainContent {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  flex: 1; 
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 1px;
+}
+
+.required {
+  color: #ff0000;
+}
+
+.formCard {
+  background-color: #ffffff;
+  border-radius: 12px;
+  text-align: left;
+  width: 400px;
+}
+
+.formText h3 {
+  font-family: "Inter", sans-serif;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: #000000;
+  text-align: center;
+  margin-bottom: 0.1rem;
+}
+
+.formText p {
+  font-family: "Inter", sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #666;
+  text-align: center;
+  margin-bottom: 0.1rem;
+}
+
+.captchaText {
+  background-image: linear-gradient(#ffffff, #FDDD89);
+  padding: 0.8rem;
+  margin-top: 0.2rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-family: 'Pacifico', cursive;
+  font-size: 0.6rem;
+  color: #333;
+  display: inline-block;
+  text-align: center;
+}
+
+.refreshCaptcha {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+label {
+  display: block;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.1rem;
+  color: #333;
+  margin-top: 0.15rem;
+}
+
+.phoneInput {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phoneInputSelect {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.9375rem;
+  /* padding: 0 0.5rem; */
+  height: 38px; /* match the TextField height */
+  cursor: pointer;
+}
+
+.phoneInputSelect:focus {
+  outline: none;
+}
+
+.phoneInputSelect option {
+  font-size: 0.9375rem;
+}
+
+.captchaContainer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.signInLink {
+  text-align: center;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.signInLink a {
+  color: #d1435b;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.primaryButtonLogin:disabled {
+  background-color: #F6F6F6 !important;
+  color: black !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+.signInLink a:hover {
+  text-decoration: underline;
+}
+
+.errorMessage {
+  color: #ff0000;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.successMessage {
+  color: #28a745;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.errorBorder {
+  border: 2px solid #DB1F42 !important;
+}
+
+/* Smaller TextField styling (for repeat password) */
+.textFieldSmall .MuiOutlinedInput-root {
+  font-size: 0.8rem !important;
+  border-radius: 0.5rem !important;
+}
+
+.textFieldSmall .MuiOutlinedInput-root fieldset {
+  border-color: #D1D5DB !important;
+}
+
+.textFieldSmall .MuiOutlinedInput-root:hover fieldset {
+  border-color: #9CA3AF !important;
+}
+
+.textFieldSmall .MuiOutlinedInput-root.Mui-focused fieldset {
+  border-color: #000000 !important;
+  border-width: 1.5px !important;
+}
+
+.textFieldSmall .MuiInputBase-input::placeholder {
+  color: #9CA3AF !important;
+  opacity: 1 !important;
+}
+
+
+/* Media Queries */
+@media (max-width: 1024px) {
+  /* This breakpoint is good for tablets */
+  .createAccounContainer {
+    flex-direction: column; /* ADJUSTED: Stack earlier, at 1024px */
+    height: auto; /* Your original rule, moved here */
+  }
+
+  .leftContainer,
+  .mainContent {
+    width: 100%; /* ADJUSTED: Make both full-width */
+    flex: 1 1 100%; /* ADJUSTED: Explicitly set flex-basis to 100% */
+  }
+
+  .leftContainer {
+    padding: 4rem 2rem 2rem; /* Give space at the top */
+    height: auto; /* Allow it to shrink */
+  }
+  
+  .mainContent {
+    padding: 2rem;
+  }
+
+  .formCard {
+    width: 90%;
+    max-width: 600px; /* Allow form to be a bit wider on tablets */
+  }
+
+  .logoContainer {
+     margin-bottom: 2rem;
+  }
+
+  /* Resetting margins that were huge */
+  .logo, .heading, .subheading {
+    margin-top: 1.5rem;
+  }
+
+  .subheading {
+     margin-bottom: 2rem; /* Add space before the form */
+  }
+}
+
+@media (max-width: 768px) {
+  
+  /* This breakpoint is now for small tablets / large phones */
+  .formCard {
+    width: 95%;
+    padding: 2rem;
+    box-shadow: none; /* Remove shadow on mobile if desired */
+  }
+}
+/* Show only on mobile */
+.mobileOnly {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .mobileOnly {
+    display: block;
+    position: relative;
+    width: 100%;           /* Changed from fixed 390px */
+    max-width: 100vw;      /* Prevent overflow */
+    height: 4.75rem;
+    top: 0;                /* Changed from -0.125rem */
+    opacity: 1;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.05);
+  }
+
+  .mobileLogoWrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .mobileLogo {
+    width: 6.3125rem;
+    height: 1.9375rem;
+    position: absolute;
+    top: 1.3125rem;
+    left: 1.75rem;
+    opacity: 1;
+  }
+
+  .heading {
+    font-size: 1rem;     /* Slightly smaller for better fit */
+  }
+
+  .formText h3 {
+    font-size: 1.2rem;    /* Adjusted for readability */
+
+  }
+
+  .formCard {
+    width: 100%;           /* Full width on mobile */
+    max-width: 100%;       
+    box-sizing: border-box;
+  }
+
+  .createAccounContainer {
+    min-height: calc(100vh - 4.75rem);
+    display: flex;
+    justify-content: flex-start;  /* Changed from center */
+    align-items: center;
+    margin-top: 0 !important;
+    box-sizing: border-box;
+  }
+
+  .mainContent {
+    width: 100%;
+    padding: 0;            /* Remove extra padding */
+  }
+
+  .form {
+    gap: 0.5rem;      
+  }
+
+  label {
+    font-size: 0.8125rem; /* Slightly smaller labels */
+  }
+
+  .phoneInput {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .phoneInputSelect {
+    flex-shrink: 0;
+    min-width: 60px;
+  }
+
+  .captchaContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+
+  .captchaText {
+    font-size: 0.75rem;   /* Smaller captcha text */
+    padding: 0.6rem;
+    min-width: 100px;     /* Ensure minimum readable size */
+  }
+
+  .captchaTextBox{
+    max-width: 8rem;
+  }
+
+  .signInLink {
+    font-size: 0.8125rem;
+    padding: 0 1rem;
+    margin-top: 1rem;
+  }
+
+  /* Ensure text fields are responsive */
+  .form input,
+  .form select {
+    font-size: 16px !important;  /* Prevent zoom on iOS */
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 375px) {
+  .formCard {
+    padding: 1rem 0.75rem !important;
+  }
+
+  .formText h3 {
+    font-size: 1.125rem;
+  }
+
+  .mobileLogo {
+    left: 1rem;
+    width: 5.5rem;
+    height: auto;
+  }
+
+  .captchaText {
+    font-size: 0.625rem;
+    padding: 0.5rem;
+  }
+}
