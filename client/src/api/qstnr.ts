@@ -64,6 +64,24 @@ export const createQuestionnaire = async (data: object, axiosInstance: AxiosInst
   }
 };
 
+export const updateQuestionnaire = async (
+  id: string,
+  data: object,
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.patch(
+      `/api/questionnaires/updatequestionnaire/${id}`,
+      data,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating questionnaire:", error);
+    throw error;
+  }
+};
+
 export const getQstnrQuestions = async (qstnrId: string, axiosInstance: AxiosInstance) => {
   try {
     const response = await axiosInstance.get(`/api/questionnaires/${qstnrId}`, {withCredentials: true});
@@ -184,6 +202,52 @@ export const updateQuestionOrder = async (
     return response.data;
   } catch (error) {
     console.error("Error updating question order:", error);
+    throw error;
+  }
+};
+
+
+export const getQuestSignedUploadUrl = async (
+  axiosInstance: AxiosInstance,
+  fileName: string,
+  fileType: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/S3/quest-upload-url`,
+      {
+        params: {
+          fileName,
+          fileType,
+        },
+        withCredentials: true,
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching signed URL", error);
+    throw error;
+  }
+};
+
+
+export const getSignedUrlQuest = async (
+  axiosInstance: AxiosInstance,
+  fileName: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/S3/quest-geturl`,
+      {
+        params: {
+          fileName
+        },
+        withCredentials: true,
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching signed URL", error);
     throw error;
   }
 };

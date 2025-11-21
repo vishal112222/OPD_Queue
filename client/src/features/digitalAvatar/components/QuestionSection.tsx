@@ -1,7 +1,5 @@
 import { useEffect } from "react";
-import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
-import styles from "../DigitalAvatar.module.css";
+import styles from "./QuestionSection.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import useDigitalAvatar from "../useDigitalAvatar";
 import SingleType from "../typeOfQuestion/SingleType";
@@ -12,15 +10,13 @@ import {
   setQuestion,
   setSelectedAvatar,
 } from "../../../redux/DigitalAvatarSlice";
-import { Typography } from "@mui/material";
-import useAssessor from "../../ProjectLIstForAssessor/useAssessor";
 import { setReadOnlyViewQuestion } from "../../../redux/projectManagementSlice";
+import { ArrowLeft, ArrowRight} from "lucide-react";
 
 const QuestionSection = () => {
   const {
     currentQuestion,
     dispatch,
-    selectedAvatar,
     selectedQSTNR,
     setReadOnlyQuestions,
     setIsReadOnlyMode,
@@ -30,15 +26,12 @@ const QuestionSection = () => {
     currentQuestionIndex,
     handlePreviousQuestion,
     handleNextQuestion,
-    handleAvatarClick,
     navigate,
-    handleManualClick,
     // extra values used for validation
     value,
     chatGptResponse,
     userSpeech,
   } = useDigitalAvatar();
-  const { project } = useAssessor();
 
   useEffect(() => {
     if (selectedQSTNR?.isCompletedAllQuestions && selectedQSTNR.questions) {
@@ -89,42 +82,11 @@ const QuestionSection = () => {
     : shouldDisableNext;
 
   return (
-    <div className={styles.questionSectionAvatar}>
-      {/* TOP SECTION */}
-      <div style={{ alignSelf: "flex-start" }}>
-        <Typography
-          variant="h3"
-          className={styles.questionText}
-          sx={{ mt: 2, mb: 2 }}
-        >
-          {project?.projectName}
-        </Typography>
+    <div>
 
-        <div className={styles.ManualAvatarcontainer}>
-          <button
-            className={`${styles.ManualAvatarbutton} ${
-              selectedAvatar === "avatar" ? styles.ManualAvataractive : ""
-            }`}
-            disabled={selectedQSTNR?.isCompletedAllQuestions}
-            onClick={handleAvatarClick}
-          >
-            Avatar
-          </button>
-
-          <button
-            className={`${styles.ManualAvatarbutton} ${
-              selectedAvatar === "manual" ? styles.ManualAvataractive : ""
-            }`}
-            disabled={selectedQSTNR?.isCompletedAllQuestions}
-            onClick={handleManualClick}
-          >
-            Manual
-          </button>
-        </div>
-      </div>
-
+    
       {/* CENTERED CONTENT SECTION */}
-      <div style={{ display: "flex", flexDirection: "column" }}>
+      <div className={styles.centeredContent}>
         <fieldset
           disabled={isReadOnlyMode}
           className={styles.questionCardWrapper}
@@ -138,29 +100,26 @@ const QuestionSection = () => {
         <div className={styles.navigationButtons}>
           <PrimaryButton
             className={styles.prevButton}
-            startIcon={<ArrowBackIosNewIcon className={styles.buttonIcon} />}
             onClick={handlePreviousQuestion}
             disabled={isPreviousDisabled}
           >
-            Previous
+            <ArrowLeft height={"1rem"} /> Previous
           </PrimaryButton>
 
           {isReadOnlyAtEnd ? (
             <PrimaryButton
               className={styles.nextButton}
-              endIcon={<ArrowForwardIosIcon className={styles.buttonIcon} />}
               onClick={() => navigate("/landing/assessor-qstnr")}
             >
-              Last
+              <ArrowLeft height={"1rem"} /> Last
             </PrimaryButton>
           ) : (
             <PrimaryButton
               className={styles.nextButton}
-              endIcon={<ArrowForwardIosIcon className={styles.buttonIcon} />}
               onClick={handleNextQuestion}
               disabled={nextButtonDisabled}
             >
-              Next
+              Next <ArrowRight height={"1rem"} />
             </PrimaryButton>
           )}
         </div>

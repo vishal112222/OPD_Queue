@@ -1,68 +1,71 @@
-import {
-  Box,
-  Typography,
-  Switch,
-  Button,
-  FormControlLabel,
-  Paper,
-  Divider,
-  Select,
-  MenuItem,
-  FormControl,
-} from "@mui/material";
-import { useState, useEffect } from "react";
-import { CheckBox, Image, AutoFixHigh, ExpandMore } from "@mui/icons-material";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import BranchingSection from "./BranchingSection";
-import useBuildQstnr from "../useBuildQstnr";
-import SelectDropdown from "../../../../common/ui/SelectDropdown";
 import reqConfig from "../../../AuditProjectFlow/phases/Assessment/configFiles/reqConfig";
 import { useDispatch } from "react-redux";
 import {
   setReq,
   setSubReq,
   setSubControl,
-  updateQuestion,
   clearRequirements,
   clearRequirementsOnly,
   setDisableReq,
   setEvidenceReference,
-  setTestingProcedure
+  setTestingProcedure,
+  openUploadModal,
 } from "../../../../redux/qstnrQuestion";
 import store, { RootState, useAppSelector } from "../../../../redux/store";
-import React from "react";
+import { useQuestionSettings } from "./useQuestionSettings";
+import React, { useEffect } from "react";
+import styles from "./QuestionSettings.module.css";
+import { Settings } from "lucide-react";
+import { Box, Divider, FormControl, MenuItem, Select, Typography } from "@mui/material";
+import SelectDropdown from "../../../../common/ui/SelectDropdown";
+import { ExpandMore } from "@mui/icons-material";
+import BranchingSection from "./BranchingSection";
 
 const QuestionSettings = () => {
   const {
     selectedQuestion,
     handleAlwaysGoToChange,
     questionList,
-    multipleSelection,
     isLogicOpen,
     setIsLogicOpen,
-    handleMultipleSelectionChange,
-  } = useBuildQstnr();
-  
+    phase,
+    questionType,
+    selectedRequirement,
+    selectedSubRequirement,
+    selectedControl,
+    selectedSectionRef,
+    selectedTestingProc,
+    availableSubRequirements,
+    availableControls,
+    availableTestingProcedures,
+    availableEvidenceReferences,
+    handleRequirementChange,
+    handleSubRequirementChange,
+    handleControlChange,
+    handleTestingProcedureChange,
+    handleEvidenceReferenceChange,
+    setSelectedRequirement,
+    setSelectedSubRequirement,
+    setSelectedControl,
+    setSelectedSectionRef,
+    setSelectedTestingProc,
+    setAvailableSubRequirements,
+    setAvailableControls,
+    setAvailableTestingProcedures,
+    setAvailableEvidenceReferences
+  } = useQuestionSettings();
+
   const dispatch = useDispatch();
-  const { phase } = useAppSelector((state: RootState) => state.defineQstnr);
-  const { selectedReq, selectedSubReq, selectedSubControl, selectedEvidenceReference, selectedTestingProcedure, type: questionType } = useAppSelector((state: RootState) => state.qstnrQuestion);
-  
-  // Using Redux state values instead of local state
-  const [selectedRequirement, setSelectedRequirement] = useState("");
-  const [selectedSubRequirement, setSelectedSubRequirement] = useState("");
-  const [selectedControl, setSelectedControl] = useState("");
-  const [selectedSectionRef, setSelectedSectionRef] = useState<string>("");
-  const [selectedTestingProc, setSelectedTestingProc] = useState<string>("");
-  
-  const [availableSubRequirements, setAvailableSubRequirements] = useState<{ id: number; title: string; controls: { title: string }[] }[]>([]);
-  const [availableControls, setAvailableControls] = useState<{ title: string }[]>([]);
-  const [availableTestingProcedures, setAvailableTestingProcedures] = useState<string[]>([]);
-  const [availableEvidenceReferences, setAvailableEvidenceReferences] = useState<string[]>([]);
-  
-  // Initialize and clear values
+  const {
+    selectedReq,
+    selectedSubReq,
+    selectedSubControl,
+    selectedEvidenceReference,
+    selectedTestingProcedure
+  } = useAppSelector((state: RootState) => state.qstnrQuestion);
+
   useEffect(() => {
     dispatch(setDisableReq(false));
-    // Clear all requirements on component mount
     setSelectedRequirement("");
     setSelectedSubRequirement("");
     setSelectedControl("");
@@ -70,8 +73,7 @@ const QuestionSettings = () => {
     setSelectedTestingProc("");
     dispatch(clearRequirements());
   }, []);
-  
-  // Sync between selected question and Redux state
+
   useEffect(() => {
     if (selectedQuestion) {
       const reqValue = selectedQuestion.requirements || "";
@@ -79,46 +81,43 @@ const QuestionSettings = () => {
       const controlValue = selectedQuestion.subControl || "";
       const sectionRefValue = selectedQuestion.evidenceReference || "";
       const testingProcValue = selectedQuestion.testingProcedure || "";
-      
-      // Update local state
+
       setSelectedRequirement(reqValue);
       setSelectedSubRequirement(subReqValue);
       setSelectedControl(controlValue);
       setSelectedSectionRef(sectionRefValue);
       setSelectedTestingProc(testingProcValue);
-      
-      // Update Redux state
+
       dispatch(setReq(reqValue));
       dispatch(setSubReq(subReqValue));
       dispatch(setSubControl(controlValue));
-      if (sectionRefValue) {
-        dispatch(setEvidenceReference(sectionRefValue));
-      }
-      if (testingProcValue) {
-        dispatch(setTestingProcedure(testingProcValue));
-      }
+
+      if (sectionRefValue) dispatch(setEvidenceReference(sectionRefValue));
+      if (testingProcValue) dispatch(setTestingProcedure(testingProcValue));
     } else {
-      // Clear values when no question is selected, but preserve section reference for file upload questions
       setSelectedRequirement("");
       setSelectedSubRequirement("");
       setSelectedControl("");
       setSelectedSectionRef("");
       setSelectedTestingProc("");
-      // Only clear requirements, not section reference
       dispatch(clearRequirementsOnly());
     }
   }, [selectedQuestion, dispatch]);
-  
-  // Sync from Redux to local state
+
   useEffect(() => {
     setSelectedRequirement(selectedReq || "");
     setSelectedSubRequirement(selectedSubReq || "");
     setSelectedControl(selectedSubControl || "");
     setSelectedSectionRef(selectedEvidenceReference || "");
     setSelectedTestingProc(selectedTestingProcedure || "");
-  }, [selectedReq, selectedSubReq, selectedSubControl, selectedEvidenceReference, selectedTestingProcedure]);
-  
-  // Update available sub-requirements when requirement changes
+  }, [
+    selectedReq,
+    selectedSubReq,
+    selectedSubControl,
+    selectedEvidenceReference,
+    selectedTestingProcedure,
+  ]);
+
   useEffect(() => {
     if (selectedRequirement) {
       const requirement = reqConfig.find(
@@ -127,9 +126,7 @@ const QuestionSettings = () => {
       if (requirement) {
         setAvailableSubRequirements(requirement.subReq);
         if (
-          !requirement.subReq.some(
-            (sub) => sub.title === selectedSubRequirement
-          )
+          !requirement.subReq.some((sub) => sub.title === selectedSubRequirement)
         ) {
           setSelectedSubRequirement("");
           setSelectedControl("");
@@ -166,8 +163,7 @@ const QuestionSettings = () => {
       setAvailableEvidenceReferences([]);
     }
   }, [selectedRequirement, selectedSubRequirement, dispatch]);
-  
-  // Update available controls when sub-requirement changes
+
   useEffect(() => {
     if (selectedRequirement && selectedSubRequirement) {
       const requirement = reqConfig.find(
@@ -207,8 +203,7 @@ const QuestionSettings = () => {
       setAvailableEvidenceReferences([]);
     }
   }, [selectedRequirement, selectedSubRequirement, selectedControl, dispatch]);
-  
-  // Update available testing procedures and evidence references when control changes
+
   useEffect(() => {
     if (selectedRequirement && selectedSubRequirement && selectedControl) {
       const requirement = reqConfig.find(
@@ -223,18 +218,16 @@ const QuestionSettings = () => {
             (ctrl) => ctrl.title === selectedControl
           );
           if (control) {
-            // Set testing procedures
-            if ('testingProcedure' in control && control.testingProcedure) {
+            if ("testingProcedure" in control && control.testingProcedure) {
               setAvailableTestingProcedures(control.testingProcedure);
             } else {
               setAvailableTestingProcedures([]);
             }
-            
-            // Set evidence references - clean up the values by removing commas and extra spaces
-            if ('evidenceReference' in control && control.evidenceReference) {
+
+            if ("evidenceReference" in control && control.evidenceReference) {
               const cleanedEvidenceRefs = control.evidenceReference
-                .map(ref => ref.replace(/,$/, '').trim()) // Remove trailing commas and trim spaces
-                .filter(ref => ref.length > 0); // Remove empty strings
+                .map((ref) => ref.replace(/,$/, "").trim())
+                .filter((ref) => ref.length > 0);
               setAvailableEvidenceReferences(cleanedEvidenceRefs);
             } else {
               setAvailableEvidenceReferences([]);
@@ -247,256 +240,168 @@ const QuestionSettings = () => {
       setAvailableEvidenceReferences([]);
     }
   }, [selectedRequirement, selectedSubRequirement, selectedControl]);
-  
-  const handleRequirementChange = (event: { target: { value: string; }; }) => {
-    const value = event.target.value;
-    setSelectedRequirement(value);
-    dispatch(setReq(value));
-    if (selectedQuestion && selectedQuestion._id) {
-      dispatch(
-        updateQuestion({
-          _id: selectedQuestion._id,
-          selectedReq: value,
-        })
-      );
-    }
-  };
-  
-  const handleSubRequirementChange = (event: { target: { value: string; }; }) => {
-    const value = event.target.value;
-    setSelectedSubRequirement(value);
-    dispatch(setSubReq(value));
-    if (selectedQuestion && selectedQuestion._id) {
-      dispatch(
-        updateQuestion({
-          _id: selectedQuestion._id,
-          selectedSubReq: value,
-        })
-      );
-    }
-  };
-  
-  const handleControlChange = (event: { target: { value: string; }; }) => {
-    const value = event.target.value;
-    setSelectedControl(value);
-    dispatch(setSubControl(value));
-    if (selectedQuestion && selectedQuestion._id) {
-      dispatch(
-        updateQuestion({
-          _id: selectedQuestion._id,
-          selectedSubControl: value,
-        })
-      );
-    }
-  };
-  
-  const handleTestingProcedureChange = (event: { target: { value: string; }; }) => {
-    const value = event.target.value;
-    setSelectedTestingProc(value);
-    dispatch(setTestingProcedure(value));
-    if (selectedQuestion && selectedQuestion._id) {
-      dispatch(
-        updateQuestion({
-          _id: selectedQuestion._id,
-          testingProcedure: value,
-        })
-      );
-    }
-  };
-  
-  const handleEvidenceReferenceChange = (event: { target: { value: string; }; }) => {
-    const value = event.target.value;
-    setSelectedSectionRef(value);
-    dispatch(setEvidenceReference(value));
-    if (selectedQuestion && selectedQuestion._id) {
-      dispatch(
-        updateQuestion({
-          _id: selectedQuestion._id,
-          evidenceReference: value,
-        })
-      );
-    }
-  };
-  
+
   return (
     <>
-      <Paper
-        sx={{
-          p: 3,
-          maxWidth: 350,
-          height: "100vh",
-          backgroundColor: "#F5F5F5",
-        }}
-      >
-        <Box sx={{ mb: 3 }}>
-          <Typography
-            variant="h2"
-            sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}
-          >
-            <CheckBox fontSize="small" />
+      <div className={styles.container}>
+        <Box className={styles.section}>
+          <Typography variant="h2" className={styles.header}>
+            <Settings />
             Question Settings
           </Typography>
-          <Divider sx={{ mb: 2 }} />
-          <Button
-            startIcon={<Image />}
-            sx={{
-              color: "#DB1F42",
-              textTransform: "none",
-              fontSize: "12px",
-              mb: 2,
-            }}
-          >
-            + Add an Image or Video
-          </Button>
-          {(phase === "Assessment") && 
-          <React.Fragment>
-            <Divider sx={{ mb: 2 }} />
-          <Typography
-            variant="h6"
-            sx={{ mb: 2, fontWeight: "bold", color: "#333" }}
-          >
-            PCI DSS Requirements<span style={{ color: "#DB1F42" }}>*</span>
-          </Typography>
-          <FormControl fullWidth sx={{ mb: 0.5 }}>
-            <SelectDropdown
-              title="Requirement"
-              placeholder="Select Requirement"
-              disabled={!selectedQuestion && !(store.getState().qstnrQuestion.disableReq)}
-              value={selectedRequirement}
-              onChange={handleRequirementChange}
-              options={reqConfig.map((req) => ({
-                label: req.reqName,
-                value: req.reqName,
-              }))}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 0.5 }}>
-            <SelectDropdown
-              title="Sub-Requirement"
-              placeholder="Select Sub-Requirement"
-              disabled={!selectedRequirement}
-              value={selectedSubRequirement}
-              onChange={handleSubRequirementChange}
-              options={availableSubRequirements.map((subReq) => ({
-                label: subReq.title,
-                value: subReq.title,
-              }))}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 0.5 }}>
-            <SelectDropdown
-              title="Control"
-              placeholder="Select Control"
-              disabled={!selectedSubRequirement}
-              value={selectedControl}
-              onChange={handleControlChange}
-              options={availableControls.map((control) => ({
-                label: control.title,
-                value: control.title,
-              }))}
-            />
-          </FormControl>
-          {(selectedQuestion && selectedQuestion.type === "file_type") || 
-           (questionType === "file_type" && !selectedQuestion) ? (
-            <>
-              <FormControl fullWidth sx={{ mb: 0.5 }}>
-                <SelectDropdown
-                  title="Testing Procedure"
-                  placeholder="Select Testing Procedure"
-                  disabled={!selectedControl}
-                  value={selectedTestingProc}
-                  onChange={handleTestingProcedureChange}
-                  options={availableTestingProcedures.map((proc) => ({
-                    label: proc,
-                    value: proc,
-                  }))}
-                />
-              </FormControl>
-              <FormControl fullWidth sx={{ mb: 2 }}>
-                <SelectDropdown
-                  title="Evidence Reference"
-                  placeholder="Select Evidence Reference"
-                  disabled={!selectedControl}
-                  value={selectedSectionRef}
-                  onChange={handleEvidenceReferenceChange}
-                  options={availableEvidenceReferences.map((ref) => ({
-                    label: ref,
-                    value: ref,
-                  }))}
-                />
-              </FormControl>
-            </>
-          ) : null}
-          <Divider sx={{ mb: 2 }} />
-          <FormControlLabel
-            control={
-              <Switch
-                checked={multipleSelection}
-                onChange={handleMultipleSelectionChange}
-                color="primary"
-              />
-            }
-            label="Allow Multiple Selection"
-            labelPlacement="start"
-            sx={{ width: "100%", justifyContent: "space-between", ml: 0 }}
-          />
-        </React.Fragment>
-      }
-      </Box>
-        <Divider sx={{ mb: 2 }} />
+          <Divider className={styles.divider} />
+          <div className={styles.addMediaContainer}>
+            <a 
+              className={styles.addButton}
+              onClick={() => dispatch(openUploadModal())}
+            >
+              + Add an Image or Video
+            </a>
+          </div>
+          {phase === "Assessment" && (
+            <React.Fragment>
+              <Divider className={styles.divider} />
+              <Typography variant="h4" className={styles.sectionTitle}>
+                PCI DSS Requirements<span className={styles.required}>*</span>
+              </Typography>
+              <div className={styles.reqContainer}>
+                <FormControl className={styles.formControl}>
+                  <SelectDropdown
+                    title="Requirement"
+                    placeholder="Select Requirement"
+                    disabled={!selectedQuestion && !store.getState().qstnrQuestion.disableReq}
+                    value={selectedRequirement}
+                    onChange={handleRequirementChange}
+                    options={reqConfig.map((req) => ({
+                      label: req.reqName,
+                      value: req.reqName,
+                    }))}
+                  />
+                </FormControl>
+              </div>
+              <div className={styles.reqContainer}>
+                <FormControl className={styles.formControl}>
+                  <SelectDropdown
+                    title="Sub-Requirement"
+                    placeholder="Select Sub-Requirement"
+                    disabled={!selectedRequirement}
+                    value={selectedSubRequirement}
+                    onChange={handleSubRequirementChange}
+                    options={availableSubRequirements.map((subReq) => ({
+                      label: subReq.title,
+                      value: subReq.title,
+                    }))}
+                  />
+                </FormControl>
+              </div>
+              <div className={styles.reqContainer}>
+                <FormControl className={styles.formControl}>
+                  <SelectDropdown
+                    title="Control"
+                    placeholder="Select Control"
+                    disabled={!selectedSubRequirement}
+                    value={selectedControl}
+                    onChange={handleControlChange}
+                    options={availableControls.map((control) => ({
+                      label: control.title,
+                      value: control.title,
+                    }))}
+                  />
+                </FormControl>
+              </div>
+              {(selectedQuestion && selectedQuestion.type === "file_type") || 
+               (questionType === "file_type" && !selectedQuestion) ? (
+                <>
+                  <div className={styles.reqContainer}>
+                    <FormControl className={styles.formControl}>
+                      <SelectDropdown
+                        title="Testing Procedure"
+                        placeholder="Select Testing Procedure"
+                        disabled={!selectedControl}
+                        value={selectedTestingProc}
+                        onChange={handleTestingProcedureChange}
+                        options={availableTestingProcedures.map((proc) => ({
+                          label: proc,
+                          value: proc,
+                        }))}
+                      />
+                    </FormControl>
+                  </div>
+                  <div className={styles.reqContainer}>
+                    <FormControl className={styles.formControlWithMargin}>
+                      <SelectDropdown
+                        title="Evidence Reference"
+                        placeholder="Select Evidence Reference"
+                        disabled={!selectedControl}
+                        value={selectedSectionRef}
+                        onChange={handleEvidenceReferenceChange}
+                        options={availableEvidenceReferences.map((ref) => ({
+                          label: ref,
+                          value: ref,
+                        }))}
+                      />
+                    </FormControl>
+                  </div>
+                </>
+              ) : null}
+            </React.Fragment>
+          )}
+        </Box>
+        <Divider className={styles.divider} />
         <Box>
-          <Typography
-            variant="h3"
-            sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}
-          >
-            <AutoFixHigh fontSize="small" />
-            Logic
-          </Typography>
-          <Divider sx={{ mb: 2 }} />
+          <div className={styles.logicHeader}>
+            <Typography variant="h3" className={styles.header}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 10C6.89543 10 6 10.8954 6 12C6 13.1046 6.89543 14 8 14C9.10457 14 10 13.1046 10 12C10 10.8954 9.10457 10 8 10ZM8 10V8M4 6C5.10457 6 6 5.10457 6 4C6 2.89543 5.10457 2 4 2C2.89543 2 2 2.89543 2 4C2 5.10457 2.89543 6 4 6ZM4 6V7.33333C4 7.73333 4.26667 8 4.66667 8H11.3333C11.7333 8 12 7.73333 12 7.33333V6M12 6C13.1046 6 14 5.10457 14 4C14 2.89543 13.1046 2 12 2C10.8954 2 10 2.89543 10 4C10 5.10457 10.8954 6 12 6Z" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              Logic
+            </Typography>
+            <div>
+              {selectedQuestion?.type &&
+               ["single_choice", "multiple_choice"].includes(
+                  selectedQuestion?.type
+                ) && (
+                  <a
+                    onClick={() => setIsLogicOpen(true)}
+                    className={styles.viewRulesButton}
+                  >
+                    + Add Rule
+                  </a>
+                )}
+            </div>
+          </div>
+          <Divider className={styles.divider} />
           {selectedQuestion && (
             <Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+              <Box className={styles.selectContainer}>
                 {!["single_choice", "multiple_choice"].includes(
                   selectedQuestion.type
                 ) && (
-                  <Select
-                    onChange={(event) => handleAlwaysGoToChange(event)}
-                    displayEmpty
-                    IconComponent={ExpandMore}
-                    sx={{ borderRadius: "50px", height: "40px", flex: 1 }}
-                    value={selectedQuestion?.alwaysGoTo || ""}
-                  >
-                    <MenuItem value="" disabled>
-                      Always go to
-                    </MenuItem>
-                    {questionList.map((question) => (
-                      <MenuItem key={question._id} value={question._id}>
-                        {question.text}
+                  <div className={styles.noLogicText}>
+                    <p>Selected answer(s) will move to the next question.</p>
+                    <Select
+                      onChange={(event) => handleAlwaysGoToChange(event)}
+                      displayEmpty
+                      IconComponent={ExpandMore}
+                      className={styles.select}
+                      value={selectedQuestion?.alwaysGoTo || ""}
+                    >
+                      <MenuItem value="" disabled>
+                        No question selected
                       </MenuItem>
-                    ))}
-                  </Select>
+                      {questionList.map((question) => (
+                        <MenuItem key={question._id} value={question._id}>
+                          {question.text}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </div>
                 )}
               </Box>
-              {["single_choice", "multiple_choice"].includes(
-                selectedQuestion.type
-              ) && (
-                <Button
-                  startIcon={<VisibilityIcon />}
-                  onClick={() => setIsLogicOpen(true)}
-                  sx={{
-                    color: "#DB1F42",
-                    textTransform: "none",
-                    fontSize: "12px",
-                    mt: 2,
-                  }}
-                >
-                  View Rules
-                </Button>
-              )}
             </Box>
           )}
         </Box>
-      </Paper>
+      </div>
       <BranchingSection
         isOpen={isLogicOpen}
         onClose={() => setIsLogicOpen(false)}

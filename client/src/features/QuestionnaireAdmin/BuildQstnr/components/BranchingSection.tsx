@@ -533,7 +533,7 @@ const BranchingSection = ({
                   IconComponent={ExpandMore}
                   sx={{ borderRadius: "50px", height: "40px", flex: 1 }}
                 >
-                  {questionList.map((question) => (
+                  {(Array.isArray(questionList) ? questionList : []).map((question) => (
                     <MenuItem key={question._id} value={question._id}>
                       {question.text}
                     </MenuItem>
@@ -856,7 +856,7 @@ const BranchingSection = ({
                     IconComponent={ExpandMore}
                     sx={{ borderRadius: "50px", height: "40px", flex: 1 }}
                   >
-                    {questionList.map((question) => (
+                   {(Array.isArray(questionList) ? questionList : []).map((question) => (
                       <MenuItem key={question._id} value={question._id}>
                         {question.text}
                       </MenuItem>
@@ -904,11 +904,13 @@ const BranchingSection = ({
                 sx={{ borderRadius: "50px", height: "40px", flex: 1 }}
                 value={selectedQuestion?.alwaysGoTo || ""}
               >
-                {questionList.map((question) => (
-                  <MenuItem key={question._id} value={question._id}>
-                    {question.text}
-                  </MenuItem>
-                ))}
+                {(Array.isArray(questionList) ? questionList : []).map(
+                  (question) => (
+                    <MenuItem key={question._id} value={question._id}>
+                      {question.text}
+                    </MenuItem>
+                  )
+                )}
               </Select>
             </Box>
             <Box

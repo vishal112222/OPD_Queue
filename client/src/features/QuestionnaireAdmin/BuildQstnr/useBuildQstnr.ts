@@ -30,6 +30,13 @@ import {
 } from "../../../redux/qstnrQuestion";
 import store, { AppDispatch, RootState } from "../../../redux/store";
 import useAxios from "../../../api/useAxios";
+import {
+  setDescription,
+  setFilter,
+  setName,
+  setQstnrPhase,
+  setSelectedQstnrName,
+} from "../../../redux/defineQstnrSlice";
 
 const useBuildQstnr = () => {
   const axiosInstance = useAxios();
@@ -70,6 +77,7 @@ const useBuildQstnr = () => {
     AdditionalCondition[]
   >([]);
   const [question, setQuestion] = useState<string>("");
+const [uploadImageKey, setUploadImageKey] = useState<string | null>(null);
   const [options, setOptions] = useState<string[]>([""]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [rules, setRules] = useState<BranchingLogic[]>([]);
@@ -78,7 +86,11 @@ const useBuildQstnr = () => {
   >([]);
   const [multipleSelection, setMultipleSelection] = useState(false);
   const [isLogicOpen, setIsLogicOpen] = useState(false);
+  const [uploadModaleOpen, setUploadModalOpen] = useState(false);
   const [editingRuleIndex, setEditingRuleIndex] = useState<number | null>(null);
+
+ 
+
   const selectQstn = (_id: string) => {
     dispatch(selectQuestion(_id));
     dispatch(resetQuestionTypeValue());
@@ -93,15 +105,41 @@ const useBuildQstnr = () => {
   const getQuestions = useCallback(async () => {
     try {
       if (!qstnrId) return;
-      // dispatch(clearQuestions());
-      dispatch(fetchQstnrQuestionsThunk({ qstnrId, axiosInstance }));
-      const updatedArray = questionList
+
+      const questionnaireData = await dispatch(
+        fetchQstnrQuestionsThunk({ qstnrId, axiosInstance })
+      ).unwrap();
+
+      if (questionnaireData) {
+        const {
+          title = "",
+          description = "",
+          phase = "",
+          industryType = "",
+          industrySize = "",
+          complianceType = "",
+          deviceType = "",
+        } = questionnaireData;
+
+        dispatch(setSelectedQstnrName(title));
+        dispatch(setName(title));
+        dispatch(setDescription(description));
+        dispatch(setQstnrPhase(phase));
+        dispatch(setFilter({ key: "phase", value: phase }));
+        dispatch(setFilter({ key: "industryType", value: industryType }));
+        dispatch(setFilter({ key: "industrySize", value: industrySize }));
+        dispatch(setFilter({ key: "complianceType", value: complianceType }));
+        dispatch(setFilter({ key: "deviceType", value: deviceType }));
+      }
+
+      const updatedArray = (questionnaireData?.questions ?? [])
         .filter((obj: Question) => obj.isDeleted === false)
         .map((obj: Question, index: number) => ({
           ...obj,
           isSaved: true,
           id: index,
         }));
+
       const uniqueQuestions = new Map();
       updatedArray.forEach((obj: Question) => {
         if (obj._id && !uniqueQuestions.has(obj._id)) {
@@ -115,7 +153,7 @@ const useBuildQstnr = () => {
     } catch (error) {
       console.error("Error fetching questionnaire:", error);
     }
-  }, [qstnrId, dispatch]);
+  }, [qstnrId, dispatch, axiosInstance]);
   useEffect(() => {
     if (qstnrId) {
       getQuestions();
@@ -265,10 +303,10 @@ const useBuildQstnr = () => {
 
   const addMenuValue =(questionType: string) => {
     dispatch(clearSelectedQuestion());
-    console.log("This is the question",selectedQuestion)
     dispatch(questionTypeValue(questionType));
     dispatch(setNewQuestion(true));
     dispatch(setDisableReq(true));
+    // rely on Redux `newQuestion` + `questionType` to reset the DefineQstnForQstnr form
     setAnchorEl(null);
   };
 
@@ -380,6 +418,8 @@ const addQuestionInList = async () => {
     }
     
     console.log("Selected question at the moment", store.getState().qstnrQuestion.selectedQuestion);
+    // mark questionnaire as unpublished since a new question was added
+    dispatch({ type: "buildQstnr/setPublishedStatus", payload: false });
   }
   dispatch(setNewQuestion(false));
 };
@@ -788,6 +828,7 @@ const addQuestionInList = async () => {
     const newQuestion: Question = {
       ...selectedQuestion,
       text: question,
+      imageKey: uploadImageKey || selectedQuestion?.imageKey || null,
 
       choices: options.map((option, index) => ({
         _id:
@@ -798,6 +839,7 @@ const addQuestionInList = async () => {
     };
 
     dispatch(updateQuestion(newQuestion));
+    // setUploadImageKey(null)
 
     try {
       await dispatch(
@@ -864,6 +906,8 @@ const addQuestionInList = async () => {
     setMultipleSelection,
     isLogicOpen,
     setIsLogicOpen,
+    uploadModaleOpen,
+    setUploadModalOpen,
     handleMultipleSelectionChange,
     selectQstn,
     handleQstnDelete,
@@ -871,6 +915,8 @@ const addQuestionInList = async () => {
     updateQuestionInList,
     editingRuleIndex,
     setEditingRuleIndex,
+    uploadImageKey,
+    setUploadImageKey
   };
 };
 

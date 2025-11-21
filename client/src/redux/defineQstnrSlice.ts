@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createQuestionnaire, deleteQuestionnaire, duplicateQuestionnaire, evaluateQstn, evaluateQuestionnaire, getQuestionnaires } from "../api/qstnr";
+import { createQuestionnaire, deleteQuestionnaire, duplicateQuestionnaire, evaluateQstn, evaluateQuestionnaire, getQuestionnaires, updateQuestionnaire } from "../api/qstnr";
 import { AxiosInstance } from "axios";
 
 export interface FilterState {
@@ -37,6 +37,8 @@ export interface DefineQstnrState {
     questionnaireId: string;
   } | null;
   phase:string;
+  isEditDirty: boolean;
+  editHasSaved: boolean;
   loading: boolean;
   error: string | null;
   qstnrList: [];
@@ -62,6 +64,8 @@ const initialState: DefineQstnrState = {
 
   qstnr: null,
   phase:"",
+  isEditDirty: false,
+  editHasSaved: false,
   loading: false,
   error: null,
   qstnrList: [],
@@ -72,6 +76,11 @@ const initialState: DefineQstnrState = {
   selectedQuestionnaire: "",
 };
 interface CreateQstnrThunkPayload {
+  data: object;
+  axiosInstance: AxiosInstance;
+}
+interface UpdateQstnrThunkPayload {
+  id: string;
   data: object;
   axiosInstance: AxiosInstance;
 }
@@ -109,6 +118,19 @@ export const createQstnrThunk = createAsyncThunk(
       return response;
     } catch (error) {
       console.error("Error in createQstnrThunk:", error);
+      throw error;
+    }
+  }
+);
+
+export const updateQstnrThunk = createAsyncThunk(
+  "defineQstnr/updateQstnrThunk",
+  async ({ id, data, axiosInstance }: UpdateQstnrThunkPayload) => {
+    try {
+      const response = await updateQuestionnaire(id, data, axiosInstance);
+      return response;
+    } catch (error) {
+      console.error("Error in updateQstnrThunk:", error);
       throw error;
     }
   }
@@ -183,9 +205,11 @@ const defineQstnrSlice = createSlice({
     // Title & Description
     setName: (state, action: PayloadAction<string>) => {
       state.title = action.payload;
+      state.isEditDirty = true;
     },
     setDescription: (state, action: PayloadAction<string>) => {
       state.description = action.payload;
+      state.isEditDirty = true;
     },
     setQstnrPhase:(state, action:PayloadAction<string>)=>{
           state.phase = action.payload;
@@ -200,6 +224,7 @@ const defineQstnrSlice = createSlice({
     // Filters
     setFilter: (state, action: PayloadAction<{ key: keyof DefineQstnrState['filters']; value: string }>) => {
       state.filters[action.payload.key] = action.payload.value;
+      state.isEditDirty = true;
     },
     resetFilters: (state) => {
       state.filters = {
@@ -219,6 +244,12 @@ const defineQstnrSlice = createSlice({
     clearQstnr: (state) =>{
       state.qstnr = {questionnaireId: ""};
     },
+    setEditDirty: (state, action: PayloadAction<boolean>) => {
+      state.isEditDirty = action.payload;
+    },
+    setEditHasSaved: (state, action: PayloadAction<boolean>) => {
+      state.editHasSaved = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -233,6 +264,20 @@ const defineQstnrSlice = createSlice({
       .addCase(createQstnrThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || "Failed to create questionnaire";
+      });
+
+    builder
+      .addCase(updateQstnrThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateQstnrThunk.fulfilled, (state) => {
+        state.loading = false;
+        state.error = null;
+      })
+      .addCase(updateQstnrThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || "Failed to update questionnaire";
       });
 
 
@@ -268,7 +313,19 @@ const defineQstnrSlice = createSlice({
 });
 
 // Export actions
-export const { setName,setCurrentPage,  setSelectedQstnrName, setDescription, setFilter, resetFilters, addQstnrId, clearQstnr, setQstnrPhase } = defineQstnrSlice.actions;
+export const {
+  setName,
+  setCurrentPage,
+  setSelectedQstnrName,
+  setDescription,
+  setFilter,
+  resetFilters,
+  addQstnrId,
+  clearQstnr,
+  setQstnrPhase,
+  setEditDirty,
+  setEditHasSaved,
+} = defineQstnrSlice.actions;
 
 // Export reducer
 export default defineQstnrSlice.reducer;

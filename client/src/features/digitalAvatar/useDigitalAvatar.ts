@@ -62,6 +62,8 @@ const useDigitalAvatar = () => {
    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [isReadOnlyMode, setIsReadOnlyMode] = useState(false);
   const [readOnlyQuestions, setReadOnlyQuestions] = useState<NextQuestion[]>([]);
+  const [showChatOnMobile, setShowChatOnMobile] = useState(false);
+
   const selectedQSTNR = useAppSelector(
     (state: RootState) => state.projectManagement.selectedQstnr
   );
@@ -103,6 +105,10 @@ const useDigitalAvatar = () => {
   );
   const selectedAvatar = useSelector(
     (state: RootState) => state.digitalAvatar.selectedAvatar
+  );
+
+   const isUploadModalOpen = useSelector(
+    (state: RootState) => state.digitalAvatar.isUploadModalOpen
   );
   // const userSpeech = useSelector(
   //   (state: RootState) => state.digitalAvatar.userSpeech || ""
@@ -579,6 +585,10 @@ const handleAgentData = useCallback(
     handleNextQuestion,
     handleAvatarClick,
     handleManualClick,
+    showChatOnMobile,
+  setShowChatOnMobile,
+  isUploadModalOpen,
+
     agentHistory,
     isUserSpeechSet
   };

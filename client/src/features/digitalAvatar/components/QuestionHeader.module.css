@@ -1,0 +1,103 @@
+.questionTitle {
+  font-family: Inter, sans-serif;
+  font-weight: 600 !important; /* Semi Bold */
+  font-size: 14px;
+  line-height: 20px; /* From Figma */
+  letter-spacing: 0;
+  vertical-align: middle;
+  margin-left: 2.4rem !important;
+  flex: 1;
+}
+
+.questionText {
+  font-family: Inter, sans-serif;
+  font-weight: 600 !important; /* Semi Bold */
+  font-size: 14px;
+  line-height: 20px; /* From Figma */
+  letter-spacing: 0;
+  vertical-align: middle;
+  margin-left: 1rem !important;
+  flex: 1;
+  display: flex;
+  text-align: center;
+}
+
+.ManualAvatarcontainer {
+  display: inline-flex;
+  background-color: #f5f5f5;
+  border-radius: 25px;
+  padding: 3px;
+  margin-bottom: 0.8rem; /* spacing fix */
+  padding-bottom: 0;
+  margin-left: 0.8rem;
+  margin-top: 4rem;
+}
+
+.ManualAvatarbutton {
+  padding: 8px 20px;
+  border: none;
+  background: transparent;
+  border-radius: 23px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.25s ease;
+}
+
+.ManualAvatarbutton.ManualAvataractive {
+  background-color: #4b4b4b;
+  color: white;
+}
+
+
+/* ---------------- MOBILE VIEW ---------------- */
+@media (max-width: 768px) {
+
+  .headerContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 12px;
+    /* margin-bottom: 0.4rem; */
+  }
+
+  .questionText {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 !important;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .questionTitle {
+    display: none; /* Hidden on mobile as per screenshot */
+  }
+
+  /* Right-side message icon */
+  .headerContainer svg {
+    margin-right: 4px;
+  }
+
+  /* Toggle Container */
+  .ManualAvatarcontainer {
+    margin-top: 0rem;
+    margin-left: 0.5rem;
+    padding: 3px;
+    border-radius: 22px;
+    background: #f5f5f5;
+  }
+
+  /* Buttons */
+  .ManualAvatarbutton {
+    padding: 7px 18px;
+    font-size: 13px;
+    border-radius: 20px;
+  }
+
+  .ManualAvatarbutton.ManualAvataractive {
+    background: #4b4b4b;
+    color: #fff;
+  }
+}

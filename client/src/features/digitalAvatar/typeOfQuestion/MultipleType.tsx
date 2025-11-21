@@ -10,6 +10,7 @@ import {
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
 import { useEffect } from "react";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
 const MultipleType = () => {
   const {
@@ -68,6 +69,13 @@ console.log("Checkbox values:", getCheckboxValues(),value);
 
   const checkboxValues = getCheckboxValues();
 
+  const UncheckedCircle = (
+  <svg width="22" height="22" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="11" fill="#F0F0F0" />
+  </svg>
+);
+
+
   return (
     <Card
       className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ""}`}
@@ -82,7 +90,7 @@ console.log("Checkbox values:", getCheckboxValues(),value);
         </Typography>
 
         <FormControl component="fieldset" className={styles.formControl}>
-          {isRecording && (
+          {/* {isRecording && (
             <Typography
               variant="body2"
               color="textSecondary"
@@ -90,7 +98,7 @@ console.log("Checkbox values:", getCheckboxValues(),value);
             >
               Please use voice commands while recording is active
             </Typography>
-          )}
+          )} */}
           <FormGroup>
             {currentQuestion &&
               currentQuestion?.choices?.map((option, index) => (
@@ -102,7 +110,9 @@ console.log("Checkbox values:", getCheckboxValues(),value);
                   className={styles.radioOption}
                   control={
                     <Checkbox
-                      className={styles.radioButton}
+                     icon={UncheckedCircle}
+                     checkedIcon={<CheckCircleIcon style={{ color: "#237e0d", fontSize: 22 }} />}
+                      // className={styles.radioButton}
                       checked={checkboxValues?.includes(option.value)}
                       value={option.value}
                       onChange={handleMultipleChange}
