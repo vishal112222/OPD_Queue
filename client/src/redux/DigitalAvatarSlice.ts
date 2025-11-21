@@ -87,13 +87,12 @@ const initialState: NextQuestion = {
   currentResponses: [],
   chatgptResponse: "",
   isRecording: true,
-  selectedAvatar: "avatar" as "avatar" | "manual",
   isReadOnly: true,
   userSpeech: '',
   isQuestionLoading: true,
   isUploadModalOpen: false,
+  selectedAvatar: undefined,
 };
-
 export const evaluateQstnrThunk = createAsyncThunk(
   "digitalAvatar/evaluateQstnrThunk",
   async ({
@@ -172,10 +171,9 @@ const DigitalAvatarSlice = createSlice({
       state.isRecording = action.payload === "avatar";
     },
 
-    toggleRecording: (state) => {
-      state.isRecording = !state.isRecording;
-      state.selectedAvatar = state.isRecording ? "avatar" : "manual";
-    },
+    // toggleRecording: (state) => {
+    //   state.isRecording = !state.isRecording;
+    // },
   },
   extraReducers: (builder) => {
     builder.addCase(
@@ -206,7 +204,7 @@ export const {
   chatgptResponse,
   setRecordingState,
   setSelectedAvatar,
-  toggleRecording,
+  // toggleRecording,
   setUserSpeech,
   setQuestionLoading,  openUploadModal,
 } = DigitalAvatarSlice.actions;
