@@ -43,7 +43,7 @@ type AgentHistoryEntry = {
   type?: string;
 };
 
-const SERVER_URL = "https//13.126.133.4:8003";
+const SERVER_URL = "http://13.126.133.4:8003";
 // const SERVER_URL = "http://127.0.0.1:8003";
 const LIVEKIT_URL = "wss://voicetest-lzl976kv.livekit.cloud";
 
@@ -471,7 +471,6 @@ const handleAgentData = useCallback(
           identity: "web-user",
           room: "survey-room",
         },
-        withCredentials: true,
       });
 
       const { token } = res.data;
