@@ -9,7 +9,7 @@ import QuestionSection from "./QuestionSection";
 import Livekit from "./Livekit";
 const ApiResponseSection = () => {
   const {
-    userSpeech,
+    
     chatGptResponse,
     isChatOpen,
     mobileView,
@@ -18,7 +18,8 @@ const ApiResponseSection = () => {
     toggleChatWindow,
     handlePlayPauseClick,
     isRecording,
-    selectedQSTNR
+    selectedQSTNR,
+    isUserSpeechSet,
   } = useDigitalAvatar();
 
  
@@ -73,7 +74,7 @@ const ApiResponseSection = () => {
       {/* Bottom Section */}
       <div className={styles.apiResponsebottomSection}>
         <p className={styles.userResponseText}>
-          {userSpeech || "Your speech will appear here..."}
+          {isUserSpeechSet || "Your speech will appear here..."}
         </p>
       <div className={styles.micButtonContainer}>
         {isRecording && (

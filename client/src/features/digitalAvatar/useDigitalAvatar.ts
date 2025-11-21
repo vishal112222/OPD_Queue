@@ -1,4 +1,12 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import axios from "axios";
+import {
+  RemoteTrack,
+  RemoteTrackPublication,
+  Room,
+  RoomEvent,
+  Track,
+} from "livekit-client";
 import useAxios from "../../api/useAxios";
 import {
   addResponse,
@@ -7,8 +15,10 @@ import {
   setQuestion,
   setResponses,
   setSelectedAvatar,
+  setquestionsCompleted,
   toggleRecording,
   evaluateQstnrThunk,
+   chatgptResponse,
   setUserSpeech as setUserSpeechAction,
 } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -19,6 +29,23 @@ import { selectAssessmentId } from "../../redux/assessmentSlice";
 import { useDecDocuments } from "../AuditProjectFlow/phases/Scoping/useDceDocuments";
 import { uploadEvidence } from "../../api/digitalAvatar";
 import { useNavigate } from "react-router-dom";
+import { getAuthInfo } from "../../api/auth";
+type AgentMessagePayload = {
+  speaker?: string;
+  text?: string;
+  type?: string;
+  question?: NextQuestion;
+};
+
+type AgentHistoryEntry = {
+  speaker: string;
+  text: string;
+  type?: string;
+};
+
+const SERVER_URL = "http://127.0.0.1:8003";
+const LIVEKIT_URL = "wss://voicetest-lzl976kv.livekit.cloud";
+
 
 const useDigitalAvatar = () => {
   const navigate = useNavigate();
@@ -28,6 +55,8 @@ const useDigitalAvatar = () => {
   const { onFileChange } = useDecDocuments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+   const [userSpeech, setUserSpeech] = useState<string>("");
+   const [agentHistory, setAgentHistory] = useState<AgentHistoryEntry[]>([]);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -53,6 +82,9 @@ const useDigitalAvatar = () => {
   const currentResponses = useSelector(
     (state: RootState) => state.digitalAvatar.currentResponses
   );
+  const isUserSpeechSet = useSelector(
+    (state: RootState) => state.digitalAvatar.userSpeech
+  );
   const questionnaireId = useSelector(
     (state: RootState) => state.digitalAvatar.questionnaireId
   );
@@ -72,13 +104,15 @@ const useDigitalAvatar = () => {
   const selectedAvatar = useSelector(
     (state: RootState) => state.digitalAvatar.selectedAvatar
   );
-  const userSpeech = useSelector(
-    (state: RootState) => state.digitalAvatar.userSpeech || ""
-  );
+  // const userSpeech = useSelector(
+  //   (state: RootState) => state.digitalAvatar.userSpeech || ""
+  // );
   const isQuestionLoading = useSelector(
     (state: RootState) => state.digitalAvatar.isQuestionLoading
   );
-
+  const roomRef = useRef<Room | null>(null);
+  const [isLivekitConnected, setIsLivekitConnected] = useState(false);
+   const [micEnabled, setMicEnabled] = useState(false);
   const isMobile = useMediaQuery("(max-width:768px)");
   const [mobileView, setMobileView] = useState(false);
 
@@ -95,9 +129,7 @@ const useDigitalAvatar = () => {
     };
   }, []);
 
-  // NOTE: GPT intent classification and auto question navigation logic
-  // has been moved out to `Livekit.tsx`. `useDigitalAvatar` now only
-  // exposes `userSpeech` and related state, without calling GPT itself.
+
   const fetchNextQuestion = async () => {
     if (!userLogin) {
       console.error("User login is undefined");
@@ -311,7 +343,71 @@ const fetchQuestion = async () => {
     console.error("Error fetching question:", error);
   }
 };
+const handleAgentData = useCallback(
+    (payload: AgentMessagePayload | null) => {
+      if (!payload) {
+        return;
+      }
+      console.log("Handling agent data:", payload);
+      // Handle question updates coming from LiveKit agent
+      if (
+        payload.type === "first_question" ||
+        payload.type === "next_question"
+      ) {
+        if (payload.question) {
+          const nextResponses = payload.question.currentResponses ?? [];
+          dispatch(setQuestion(payload.question));
+          dispatch(setResponses(nextResponses));
+          dispatch(chatgptResponse(""));
+          setUserSpeech("");
+          setAgentHistory((prev) => [
+            ...prev,
+            {
+              speaker: "system",
+              text: payload.question?.text || "",
+              type: payload.type,
+            },
+          ]);
+        }
+        return;
+      }
 
+      if (payload.type === "completed") {
+        dispatch(setquestionsCompleted(true));
+        const completedText = payload.text ?? "";
+        if (completedText) {
+          setAgentHistory((prev) => [
+            ...prev,
+            { speaker: "system", text: completedText, type: payload.type },
+          ]);
+        }
+        return;
+      }
+
+      const speaker = payload.speaker || "system";
+      const text = payload.text || "";
+
+      if (speaker === "user" && text) {
+        dispatch(setUserSpeechAction(text));
+      }
+     
+      if (speaker === "assistant" && text) {
+        dispatch(chatgptResponse(text));
+      }
+
+      if (text) {
+        setAgentHistory((prev) => [
+          ...prev,
+          {
+            speaker,
+            text,
+            type: payload.type,
+          },
+        ]);
+      }
+    },
+    [dispatch]
+  );
   const handleNextQuestion = () => {
     if (isReadOnlyMode && readOnlyQuestions.length > 0) {
       const newIndex = Math.min(
@@ -334,6 +430,107 @@ const fetchQuestion = async () => {
   const handleManualClick = () => {
     dispatch(setSelectedAvatar("manual"));
   };
+   const handleTrackSubscribed = useCallback(
+    (track: RemoteTrack, publication: RemoteTrackPublication) => {
+      if (publication.kind === Track.Kind.Audio) {
+        const audio = document.createElement("audio");
+        audio.autoplay = true;
+        track.attach(audio);
+      }
+    },
+    []
+  );
+
+  
+  const handleDataReceived = useCallback(
+    (payload: Uint8Array) => {
+      try {
+        const text = new TextDecoder().decode(payload);
+        const data: AgentMessagePayload = JSON.parse(text);
+        console.log("Received LiveKit data:", data);
+        handleAgentData(data);
+      } catch (error) {
+        console.error("Failed to parse LiveKit payload:", error);
+      }
+    },
+    [handleAgentData]
+  );
+
+  const connectToLiveKit = useCallback(async () => {
+    if (roomRef.current) {
+      return;
+    }
+
+    try {
+      const res = await axios.get(`${SERVER_URL}/get-token`, {
+        params: {
+          identity: "web-user",
+          room: "survey-room",
+        },
+        withCredentials: true,
+      });
+
+      const { token } = res.data;
+      const room = new Room({
+        adaptiveStream: true,
+        dynacast: true,
+      });
+
+      await room.connect(LIVEKIT_URL, token);
+      roomRef.current = room;
+      setIsLivekitConnected(true);
+      
+   
+       const auth = await getAuthInfo(axiosInstance);
+       const tokenToken = auth.data.token;
+    
+      try {
+        await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+          },
+        });
+
+        await room.localParticipant.setMicrophoneEnabled(true);
+        setMicEnabled(true);
+      } catch (micError) {
+        console.error("Microphone access denied:", micError);
+        setMicEnabled(false);
+      }
+
+      if (selectedQSTNR) {
+        try {
+          const payload = JSON.parse(JSON.stringify(selectedQSTNR));
+          await axios.post(`${SERVER_URL}/upload-questions`, {...payload, projectId: selectedProject?._id,assessmentId}, {
+  headers: {
+    "X-Auth-Token": tokenToken,
+  }
+});
+        } catch (uploadError) {
+          console.error("Failed to upload questionnaire:", uploadError);
+        }
+      }
+
+      room.on(RoomEvent.TrackSubscribed, handleTrackSubscribed);
+      room.on(RoomEvent.DataReceived, handleDataReceived);
+    } catch (err) {
+      console.error("LiveKit connect error:", err);
+    }
+  }, [handleTrackSubscribed, handleDataReceived, selectedQSTNR]);
+
+  const disconnectFromLiveKit = useCallback(() => {
+    if (!roomRef.current) {
+      return;
+    }
+    roomRef.current.off(RoomEvent.TrackSubscribed, handleTrackSubscribed);
+    roomRef.current.off(RoomEvent.DataReceived, handleDataReceived);
+    roomRef.current.disconnect();
+    roomRef.current = null;
+    setIsLivekitConnected(false);
+    setMicEnabled(false);
+  }, [handleTrackSubscribed, handleDataReceived]);
+
 
   return {
     currentQuestion,
@@ -350,7 +547,10 @@ const fetchQuestion = async () => {
     chatGptResponse,
     setUserSpeech: (text: string) => dispatch(setUserSpeechAction(text)),
     handleMultipleChange,
-  
+  connectToLiveKit,
+    disconnectFromLiveKit,
+    isLivekitConnected,
+    micEnabled,
     mobileView,
     setMobileView,
     isMobile,
@@ -379,7 +579,10 @@ const fetchQuestion = async () => {
     handleNextQuestion,
     handleAvatarClick,
     handleManualClick,
+    agentHistory,
+    isUserSpeechSet
   };
 };
 
 export default useDigitalAvatar;
+

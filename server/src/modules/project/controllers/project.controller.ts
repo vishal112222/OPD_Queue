@@ -195,7 +195,6 @@ async getDceDocs(@Param("projectId") projectId: string) {
          async generateReport( 
           @Body() cdeDocument: cdeDocx)
           {
-            console.log("cdeDocument-------------------------->>>",cdeDocument)
          return await this.projectService.generateReportx(cdeDocument);
          }
 
