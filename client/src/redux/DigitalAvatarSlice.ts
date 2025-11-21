@@ -90,7 +90,7 @@ const initialState: NextQuestion = {
   selectedAvatar: "avatar" as "avatar" | "manual",
   isReadOnly: true,
   userSpeech: '',
-  isQuestionLoading: true,,
+  isQuestionLoading: true,
   isUploadModalOpen: false,
 };
 
