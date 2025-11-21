@@ -8,13 +8,13 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import MicIcon from "@mui/icons-material/Mic";
 import UserRecorder from "./components/UserRecorder";
 import QuestionHeader from "./components/QuestionHeader";
+import Livekit from "./components/Livekit";
 
 const DigitalAvatar: React.FC = () => {
   const {
     userSpeech,
     setUserSpeech,
     chatGptResponse,
-    OpenAiResponse,
     mobileView,
     isMobile,
     setMobileView,
@@ -27,12 +27,7 @@ const DigitalAvatar: React.FC = () => {
     isUploadModalOpen,
   } = useDigitalAvatar();
 
-  useEffect(() => {
-    if (userSpeech !== "") {
-      OpenAiResponse();
-    }
-  }, [userSpeech]);
-
+  
   useEffect(() => {
     if (questionsCompleted) {
       navigate("/landing/pending-evidences-assessor");
@@ -169,11 +164,12 @@ const DigitalAvatar: React.FC = () => {
                   <div className={styles.animatedCircle1}></div>
                 </>
               )}
-              <UserRecorder
+              {/* <UserRecorder
                 onTextCaptured={setUserSpeech}
                 ref={recorderRef}
                 isRecording={isRecording}
-              />
+              /> */}
+              <Livekit />
               <button className={styles.micButton}>
                 <MicIcon className={styles.micIcon} />
               </button>

@@ -18,6 +18,7 @@ const QuestionSection = () => {
     currentQuestion,
     dispatch,
     selectedQSTNR,
+    selectedAvatar,
     setReadOnlyQuestions,
     setIsReadOnlyMode,
     setCurrentQuestionIndex,
