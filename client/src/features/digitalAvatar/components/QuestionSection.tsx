@@ -97,7 +97,6 @@ const QuestionSection = () => {
           {(currentQuestion?.type === "short_text" ||
             currentQuestion?.type === "long_text") && <LongAndShortType />}
           {currentQuestion?.type === "file_type" && <FileType />}
-        </fieldset>
         <div className={styles.navigationButtons}>
           <PrimaryButton
             className={styles.prevButton}
@@ -124,6 +123,7 @@ const QuestionSection = () => {
             </PrimaryButton>
           )}
         </div>
+        </fieldset>
       </div>
     </div>
   );
