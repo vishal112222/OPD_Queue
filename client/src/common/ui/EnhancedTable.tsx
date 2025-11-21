@@ -197,7 +197,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
               </StyledTableHeaderCell>
             ))}
           </StyledTableRow>
-          <div style={{ marginBottom: "4px" }}></div>
+          {/* <div style={{ marginBottom: "4px" }}></div> */}
         </StyledTableHead>
         <StyledTableBody>
           {data?.map((row, rowIndex) => (
