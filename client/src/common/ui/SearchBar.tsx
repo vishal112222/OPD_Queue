@@ -1,4 +1,4 @@
-import React from "react";
+  import React from "react";
 import { TextField, InputAdornment, styled } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 
@@ -48,16 +48,19 @@ const CustomSearchIcon = styled(SearchIcon)({
 interface SearchBarProps {
   value: string;
   className?: string;
+  placeholder?: string;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const SearchBar: React.FC<SearchBarProps> = ({ value, onChange, className }) => (
+const SearchBar: React.FC<SearchBarProps> = ({placeholder, value, onChange, className }) => (
   <CustomTextField
    className={className}
     value={value}
+    type="text"
     onChange={onChange}
-    placeholder="Search..."
+    placeholder={placeholder}
     variant="outlined"
+    
     fullWidth
     InputProps={{
       endAdornment: (

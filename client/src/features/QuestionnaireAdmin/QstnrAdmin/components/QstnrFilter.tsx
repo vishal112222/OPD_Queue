@@ -79,6 +79,7 @@ const search = useSelector(
             value={localSearchValue}
             onChange={handleSearchChange}
             className={styles.searchBar}
+            placeholder="Seacrh Questionnaire Name"
           />
         </div>
 

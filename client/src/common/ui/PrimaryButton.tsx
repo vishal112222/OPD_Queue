@@ -5,28 +5,36 @@ import { styled } from "@mui/material/styles";
 const StyledButton = styled(Button, {
   shouldForwardProp: (prop) => prop !== 'noBorder',
 })<{ noBorder?: boolean }>(({ noBorder }) => ({
-  display: "inline-block",
-  padding: "0.5rem 1rem",
-  width: "auto",
+  display: "flex",               // center layout
+  justifyContent: "center",      // center horizontally
+  alignItems: "center",          // center vertically
+  gap: "0.3rem",                 // space between icon + text
+
+  padding: "0rem 1rem",
+  width: "11rem",
   maxWidth: "fit-content",
+  height: "2.25rem",
   whiteSpace: "nowrap",
   backgroundColor: "#DB1F42",
   color: "white",
   border: noBorder ? "none" : "1px solid #DB1F42",
-  borderRadius: "25px",
+  borderRadius: "2.5rem",
   fontSize: "12px",
   fontWeight: "500",
+  boxShadow: "none",
+
   "&:hover": {
     backgroundColor: "#DB1F42",
-    color: "white",
     border: noBorder ? "none" : "1px solid #DB1F42",
   },
   "&:active": {
     backgroundColor: "#DB1F42",
-    color: "white",
     border: noBorder ? "none" : "1px solid #DB1F42",
   },
+  
 }));
+
+
 
 const PrimaryButton = ({
   children,

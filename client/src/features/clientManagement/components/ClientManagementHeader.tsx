@@ -3,7 +3,7 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 // import SearchBar from "../../../common/ui/SearchBar";
 import AddNewClient from "./AddNewClient";
 import useClientManagement from "../useClientManagement";
-
+import { Plus } from "lucide-react";
 
 const ClientManagementHeader = () => {
 
@@ -19,7 +19,7 @@ const ClientManagementHeader = () => {
           className={styles.primaryButton}
           onClick={handleAddNewClientClick}
         >
-          + Add New Client
+          <Plus className={styles.plusIcon}size={14} /> Add New Client
         </PrimaryButton>
 
         {/* SearchBar with Debouncing */}
