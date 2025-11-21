@@ -16,7 +16,7 @@ import {
   setResponses,
   setSelectedAvatar,
   setquestionsCompleted,
-  toggleRecording,
+  // toggleRecording,
   evaluateQstnrThunk,
    chatgptResponse,
   setUserSpeech as setUserSpeechAction,
@@ -43,7 +43,8 @@ type AgentHistoryEntry = {
   type?: string;
 };
 
-const SERVER_URL = "http://127.0.0.1:8003";
+const SERVER_URL = "https//13.126.133.4:8003";
+// const SERVER_URL = "http://127.0.0.1:8003";
 const LIVEKIT_URL = "wss://voicetest-lzl976kv.livekit.cloud";
 
 
@@ -110,9 +111,7 @@ const useDigitalAvatar = () => {
    const isUploadModalOpen = useSelector(
     (state: RootState) => state.digitalAvatar.isUploadModalOpen
   );
-  // const userSpeech = useSelector(
-  //   (state: RootState) => state.digitalAvatar.userSpeech || ""
-  // );
+
   const isQuestionLoading = useSelector(
     (state: RootState) => state.digitalAvatar.isQuestionLoading
   );
@@ -227,11 +226,11 @@ const useDigitalAvatar = () => {
   };
 
  
-  // Handle play/pause button click
-  const handlePlayPauseClick = () => {
-    // Toggle between avatar and manual modes
-    dispatch(toggleRecording());
-  };
+  // // Handle play/pause button click
+  // const handlePlayPauseClick = () => {
+  //   // Toggle between avatar and manual modes
+  //   dispatch(toggleRecording());
+  // };
 
   const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -354,8 +353,6 @@ const handleAgentData = useCallback(
       if (!payload) {
         return;
       }
-      console.log("Handling agent data:", payload);
-      // Handle question updates coming from LiveKit agent
       if (
         payload.type === "first_question" ||
         payload.type === "next_question"
@@ -429,7 +426,8 @@ const handleAgentData = useCallback(
 
   const handleAvatarClick = () => {
     if (!isReadOnlyMode) {
-      dispatch(setSelectedAvatar("avatar"));
+      // dispatch(setSelectedAvatar("avatar"));
+      return
     }
   };
 
@@ -561,7 +559,7 @@ const handleAgentData = useCallback(
     setMobileView,
     isMobile,
     recorderRef,
-    handlePlayPauseClick,
+    // handlePlayPauseClick,
     previewUrl,
     setPreviewUrl,
     fileName,
@@ -586,9 +584,9 @@ const handleAgentData = useCallback(
     handleAvatarClick,
     handleManualClick,
     showChatOnMobile,
-  setShowChatOnMobile,
-  isUploadModalOpen,
-
+    setShowChatOnMobile,
+    isUploadModalOpen,
+ 
     agentHistory,
     isUserSpeechSet
   };
