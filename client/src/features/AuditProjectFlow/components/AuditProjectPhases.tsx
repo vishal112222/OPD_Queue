@@ -1,25 +1,17 @@
 import React from "react";
 import usePhaseBreadcrumbs from "../hooks/useAuditProjectPhases";
 import styles from "../styles/AuditProjectPhases.module.css";
-import usePVHeader from "../hooks/useAuditProjectHeader";
+
 
 const AuditProjectPhases: React.FC = () => {
   const { phases, selectedPhase, handlePhaseClick, getStatusColor } =
     usePhaseBreadcrumbs();
 
-    const {
-      project
-    } = usePVHeader();
+    
 
   return (
     <>
-    <div>
-        <p className={styles.details}>
-          Project Start Date: {project?.createDtTime!.split("T")[0]} | AE
-          POC: {project?.clientInfo?.pocName} | PMO:{" "}
-          
-        </p>
-      </div>
+
     <div className={styles.container}>
       
       {phases.map((phase, index) => {

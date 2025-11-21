@@ -76,6 +76,7 @@ return (
     {/* Search Bar */}
     <div className={styles.searchBar}>
       <SearchBar
+        placeholder="Search Client Name"
         value={localSearchValue}
         onChange={handleSearchChange}
       />
