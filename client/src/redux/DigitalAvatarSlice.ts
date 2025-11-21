@@ -56,6 +56,8 @@ export interface NextQuestion {
   isRecording?: boolean;
   selectedAvatar?: "avatar" | "manual";
   testingProcedure?: string;
+  userSpeech?: string;
+  isQuestionLoading?: boolean;
   isUploadModalOpen?: boolean;
 }
 
@@ -87,6 +89,8 @@ const initialState: NextQuestion = {
   isRecording: true,
   selectedAvatar: "avatar" as "avatar" | "manual",
   isReadOnly: true,
+  userSpeech: '',
+  isQuestionLoading: true,
   isUploadModalOpen: false,
 };
 
@@ -154,6 +158,12 @@ const DigitalAvatarSlice = createSlice({
     chatgptResponse: (state, action: PayloadAction<string>) => {
       state.chatgptResponse = action.payload;
     },
+      setUserSpeech: (state, action: PayloadAction<string>) => {
+        state.userSpeech = action.payload;
+      },
+      setQuestionLoading: (state, action: PayloadAction<boolean>) => {
+        state.isQuestionLoading = action.payload;
+      },
     setRecordingState: (state, action: PayloadAction<boolean>) => {
       state.isRecording = action.payload;
     },
@@ -197,7 +207,8 @@ export const {
   setRecordingState,
   setSelectedAvatar,
   toggleRecording,
-  openUploadModal,
+  setUserSpeech,
+  setQuestionLoading,  openUploadModal,
 } = DigitalAvatarSlice.actions;
 
 export default DigitalAvatarSlice.reducer;
