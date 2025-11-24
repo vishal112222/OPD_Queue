@@ -43,7 +43,7 @@ type AgentHistoryEntry = {
   type?: string;
 };
 
-const SERVER_URL = "http://13.126.133.4:8003";
+//const SERVER_URL = "http://13.126.133.4:8003";
 // const SERVER_URL = "http://127.0.0.1:8003";
 const LIVEKIT_URL = "wss://voicetest-lzl976kv.livekit.cloud";
 
@@ -466,7 +466,7 @@ const handleAgentData = useCallback(
     }
 
     try {
-      const res = await axios.get(`${SERVER_URL}/get-token`, {
+      const res = await axios.get(`/livekit/get-token`, {
         params: {
           identity: "web-user",
           room: "survey-room",
@@ -505,7 +505,7 @@ const handleAgentData = useCallback(
       if (selectedQSTNR) {
         try {
           const payload = JSON.parse(JSON.stringify(selectedQSTNR));
-          await axios.post(`${SERVER_URL}/upload-questions`, {...payload, projectId: selectedProject?._id,assessmentId}, {
+          await axios.post(`/livekit/upload-questions`, {...payload, projectId: selectedProject?._id,assessmentId}, {
   headers: {
     "X-Auth-Token": tokenToken,
   }
