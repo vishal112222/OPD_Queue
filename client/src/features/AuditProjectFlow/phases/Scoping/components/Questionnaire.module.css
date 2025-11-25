@@ -16,26 +16,23 @@
   display: flex;
   width: 100%;
   position: relative;
-  margin-left: 0rem;
-                /* base height */
+  margin-left: 0rem;              
   background-color: #f5f5f5;
   font-family: 'Roboto', sans-serif;
   overflow-y: hidden;  
-  min-height: 25rem;
-
+  height: 80vh;
+  overflow: hidden;
+  min-height: 34rem;
+  max-height: 26.5rem;
   /* flex-shrink: 0; */
 }
 
-@media (min-width: 1400px) {
-  .container {
-    min-height: 50rem;               /* large screen height */
-  }
-}
+        
 .sidebar {
   width: 16rem;
   height: auto;
   max-height: 26.5rem;
-  max-width: 15rem; 
+  max-width: 16rem; 
   background-color: #F8F8F8;
   display: flex;
   flex-direction: row;
@@ -43,6 +40,27 @@
   overflow-x: hidden;
 }
 
+@media (max-width: 1401px) {
+  .sidebar {
+    width: 20rem;
+    max-width: 24rem;
+       
+  }
+}
+
+@media (min-width: 1201px) and (max-width: 1600px) {
+  .sidebar {
+    width: 16rem;
+    max-width: 22rem;
+  }
+}
+@media (min-width: 1601px) {
+  .sidebar {
+    width: 22rem;       /* Spacious layout */
+    max-width: 26rem;
+  }
+}
+.sidebar 
 .accordionContainer {
   flex: 1;
   overflow-y: auto;
@@ -232,7 +250,7 @@
 
 .navigationControls {
   position: absolute;   
-  bottom: 25rem;         
+  bottom: 2rem;         
   right: 2rem;          
   display: flex;
   flex-direction: row;
@@ -244,13 +262,13 @@
   border: none;
 }
 
-/* @media (min-width: 1400px) {
+@media (min-width: 1401px) {
   .navigationControls {
-    bottom: 3rem;
-    right: 3rem;
+    bottom: 10rem;
+    right: 2rem;
   }
+}
 
-} */
 
 /* Arrow Buttons */
 .navButton {
