@@ -8,7 +8,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 2rem 8rem 0.5rem;
+  padding: 2rem 8rem 0rem;
   /* overflow-y: hidden; */
   /* border-bottom: 1px solid #e0e0e0; */
 }
@@ -21,12 +21,13 @@
 .closeButton {
   padding-right: 0px;
   position: relative;
-  margin: 0rem 10rem !important; 
+  left: 5rem;
+ 
 }
 
 .dialogContent {
-  padding: 10px 84px;
-  margin: 10px 0px 0px;
+  padding: 0px 84px;
+  margin: 0rem 0rem;
   /* overflow-y: hidden !important; */
 }
 
@@ -34,18 +35,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 0px 15px 30px 60px;
+  margin: 0px 0px 0px 70px;
   padding: 0px
 }
 
 /* Each field takes half width but tighter spacing */
 .formField {
-  width: calc(50% - 100px);
+  width: calc(45% - 60px);
   display: flex;
   flex-direction: column;
-  margin: 8px 45px;
+  margin: 8px 30px;
   
 }
+
 
 .formFieldLabel {
   font-size: 11.8px;
@@ -132,8 +134,8 @@
 .addButtonWrapper {
   display: flex;
   justify-content: flex-start;
-  margin-top: 6px;
-  padding-left: 4px;
+  margin-top: 1.1rem;
+ 
 }
 
 .addButton {

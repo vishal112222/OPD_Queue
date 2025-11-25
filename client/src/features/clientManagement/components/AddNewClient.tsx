@@ -113,7 +113,7 @@ const AddNewClient = () => {
         <Typography variant="h3" className={styles.dialogTitle}>
           {isEditMode ? "Edit Client" : "Add New Client"}
         </Typography>
-        <Typography className ={styles.closeButtom}>
+        <Typography className ={styles.closeButton}>
         <IconButton aria-label="close" onClick={handleClose}>
           <CloseIcon />
         </IconButton>
@@ -139,8 +139,21 @@ const AddNewClient = () => {
               }}
             />
           </Box>
-
-          <Box className={styles.formField}>
+  <Box className={styles.formField}>
+    <Typography className={styles.formFieldLabel}>
+      Doing business as (DBA) <span className={styles.requiredStar}>*</span>
+    </Typography>
+    <CommonTextField
+      value={businessName}
+      placeholder="Enter DBA"
+      onChange={(e) => {
+        setBusinessName(e.target.value);
+        handleFieldChange("businessName", e.target.value);
+      }}
+    />
+  </Box>
+          
+<Box className={styles.formField}>
     <Typography className={styles.formFieldLabel}>
       Demography <span className={styles.requiredStar}>*</span>
             </Typography>
@@ -154,8 +167,22 @@ const AddNewClient = () => {
               }}
             />
           </Box>
-
+ 
           <Box className={styles.formField}>
+    <Typography className={styles.formFieldLabel}>
+      Industry <span className={styles.requiredStar}>*</span>
+            </Typography>
+    <SelectDropdown
+      options={industryOptions}
+      value={industry}
+      placeholder="Select"
+      onChange={(e) => {
+        setIndustry(e.target.value);
+        handleFieldChange("industry", e.target.value);
+      }}
+    />
+  </Box>
+   <Box className={styles.formField}>
     <Typography className={styles.formFieldLabel}>
       Business entity <span className={styles.requiredStar}>*</span>
             </Typography>
@@ -169,7 +196,18 @@ const AddNewClient = () => {
               }}
             />
           </Box>
-
+          <Box className={styles.formField}>
+    <Typography className={styles.formFieldLabel}>Business size</Typography>
+    <SelectDropdown
+      options={entitySizeOptions}
+      value={entitySize}
+      placeholder="Select"
+      onChange={(e) => {
+        setEntitySize(e.target.value);
+        handleFieldChange("entitySize", e.target.value);
+      }}
+    />
+  </Box>
           <Box className={styles.formField}>
     <Typography className={styles.formFieldLabel}>
       Website link <span className={styles.requiredStar}>*</span>
@@ -196,6 +234,24 @@ const AddNewClient = () => {
   )}
 </Box>
 
+<Box className={styles.formField}>
+    <Typography className={styles.formFieldLabel}>Company logo</Typography>
+
+    <Box className={styles.uploadContainer}>
+      <CommonTextField
+        disabled
+        placeholder="Upload company's logo"
+        value={companyLogo}
+      />
+
+      <IconButton
+        onClick={() => setOpenLogoModal(true)}
+        className={styles.uploadButton}
+      >
+        <FileUploadOutlinedIcon />
+      </IconButton>
+    </Box>
+  </Box>
           <Box className={styles.formField}>
     <Typography className={styles.formFieldLabel}>
       Client POC name <span className={styles.requiredStar}>*</span>
@@ -209,11 +265,22 @@ const AddNewClient = () => {
               }}
             />
           </Box>
+            <Box className={styles.formField}>
+    <Typography className={styles.formFieldLabel}>
+      Client leadership name <span className={styles.requiredStar}>*</span>
+    </Typography>
+    <CommonTextField
+              value={leadershipName}
+      placeholder="Enter client leadership name"
+              onChange={(e) => setLeadershipName(e.target.value)}
+            />
+          </Box>
 
           <Box className={styles.formField}>
     <Typography className={styles.formFieldLabel}>
       Client POC contact number <span className={styles.requiredStar}>*</span>
   </Typography>
+  
 
     <CommonTextField
     value={pocContactNumber}
@@ -237,99 +304,21 @@ const AddNewClient = () => {
   )}
 </Box>
 
-          <Box className={styles.formField}>
-    <Typography className={styles.formFieldLabel}>
-      Client POC email id <span className={styles.requiredStar}>*</span>
-            </Typography>
 
-    <CommonTextField
-              value={pocEmailId}
-      placeholder="Enter client POC email id"
-              onChange={(e) => {
-                setPocEmailId(e.target.value);
-                handleFieldChange("pocEmailId", e.target.value);
-              }}
-            />
-          </Box>
 
 
 
   {/** ------------------------------------
        RIGHT COLUMN FIELDS
        ------------------------------------ */}
-  <Box className={styles.formField}>
-    <Typography className={styles.formFieldLabel}>
-      Doing business as (DBA) <span className={styles.requiredStar}>*</span>
-    </Typography>
-    <CommonTextField
-      value={businessName}
-      placeholder="Enter DBA"
-      onChange={(e) => {
-        setBusinessName(e.target.value);
-        handleFieldChange("businessName", e.target.value);
-      }}
-    />
-  </Box>
 
-          <Box className={styles.formField}>
-    <Typography className={styles.formFieldLabel}>
-      Industry <span className={styles.requiredStar}>*</span>
-            </Typography>
-    <SelectDropdown
-      options={industryOptions}
-      value={industry}
-      placeholder="Select"
-      onChange={(e) => {
-        setIndustry(e.target.value);
-        handleFieldChange("industry", e.target.value);
-      }}
-    />
-  </Box>
+        
 
-  <Box className={styles.formField}>
-    <Typography className={styles.formFieldLabel}>Business size</Typography>
-    <SelectDropdown
-      options={entitySizeOptions}
-      value={entitySize}
-      placeholder="Select"
-      onChange={(e) => {
-        setEntitySize(e.target.value);
-        handleFieldChange("entitySize", e.target.value);
-      }}
-    />
-  </Box>
 
-  <Box className={styles.formField}>
-    <Typography className={styles.formFieldLabel}>Company logo</Typography>
+  
 
-    <Box className={styles.uploadContainer}>
-      <CommonTextField
-        disabled
-        placeholder="Upload company's logo"
-        value={companyLogo}
-      />
-
-      <IconButton
-        onClick={() => setOpenLogoModal(true)}
-        className={styles.uploadButton}
-      >
-        <FileUploadOutlinedIcon />
-      </IconButton>
-    </Box>
-  </Box>
-
-  <Box className={styles.formField}>
-    <Typography className={styles.formFieldLabel}>
-      Client leadership name <span className={styles.requiredStar}>*</span>
-    </Typography>
-    <CommonTextField
-              value={leadershipName}
-      placeholder="Enter client leadership name"
-              onChange={(e) => setLeadershipName(e.target.value)}
-            />
-          </Box>
-
-          <Box className={styles.formField}>
+  
+<Box className={styles.formField}>
     <Typography className={styles.formFieldLabel}>
       Client leadership contact number <span className={styles.requiredStar}>*</span>
             </Typography>
@@ -349,6 +338,22 @@ const AddNewClient = () => {
       error={!!leadershipNumberError}
             />
           </Box>
+          <Box className={styles.formField}>
+    <Typography className={styles.formFieldLabel}>
+      Client POC email id <span className={styles.requiredStar}>*</span>
+            </Typography>
+
+    <CommonTextField
+              value={pocEmailId}
+      placeholder="Enter client POC email id"
+              onChange={(e) => {
+                setPocEmailId(e.target.value);
+                handleFieldChange("pocEmailId", e.target.value);
+              }}
+            />
+          </Box>
+
+          
 
           <Box className={styles.formField}>
     <Typography className={styles.formFieldLabel}>
