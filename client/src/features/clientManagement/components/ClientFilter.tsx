@@ -35,7 +35,7 @@ const ClientFilter = () => {
   const [statusOptions, setStatusOptions] = useState<string[]>([]);
   const [timelineOptions, setTimelineOptions] = useState<string[]>([]);
 
-  const { localSearchValue, handleSearchChange } = useSearchFilter();
+  const { localSearchValue, handleSearchChange, resetSearch } = useSearchFilter();
 
     useEffect(() => {
       async function fetchData() {
@@ -51,6 +51,7 @@ const ClientFilter = () => {
         } catch (error) {
           console.error("Error fetching lookup data:", error);
         }
+        
       }
       fetchData();
   }, [axiosInstance]);
@@ -103,7 +104,7 @@ return (
         value={selectedTimeline}
         onChange={(e) => handleOngoingClientsChange(e.target.value)}
         options={timelineOptions}
-        title="Onboarding date"
+        title="Onboarding Date"
         isMultiple={false}
       />
 
@@ -114,17 +115,18 @@ return (
         title="Status"
         isMultiple={false}
       />
-
+      <div className={styles.parentContainer}>
       <Button
         variant="outlined"
         onClick={() => {
           dispatch(resetFilters());
           setSelectedTimeline("");
+          resetSearch();
         }}
         className={styles.clearButton}
-      >
-        ✕ Clear all
-      </Button>
+      ><span className={styles.clearbuttonText}>
+        X Clear All</span>
+      </Button></div>
     </Stack>
 
     {/* Toggle View */}

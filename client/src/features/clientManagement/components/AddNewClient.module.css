@@ -8,7 +8,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 130px;
+  padding: 2rem 8rem 0.5rem;
   /* overflow-y: hidden; */
   /* border-bottom: 1px solid #e0e0e0; */
 }
@@ -18,21 +18,27 @@
   font-size: 22px !important;
   color: #222;
 }
+.closeButton {
+  padding-right: 0px;
+  position: relative;
+  margin: 0rem 10rem !important; 
+}
 
 .dialogContent {
   padding: 10px 84px;
-  margin: 0px 0px 0px;
+  margin: 10px 0px 0px;
   /* overflow-y: hidden !important; */
 }
 
 .formRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin: -20px 40px 30px 60px;
+  gap: 6px;
+  margin: 0px 15px 30px 60px;
   padding: 0px
 }
 
+/* Each field takes half width but tighter spacing */
 .formField {
   width: calc(50% - 100px);
   display: flex;
@@ -42,9 +48,9 @@
 }
 
 .formFieldLabel {
-  font-size: 8px;
+  font-size: 11.8px;
   font-weight: 500;
-  color: #333;
+  color: #414651;
   margin-bottom: 6px;
 }
 
@@ -53,8 +59,9 @@
 .formField select {
   border: 1px solid #ccc;
   border-radius: 6px;
+  color: #717680;
   padding: 10px 10px;
-  font-size: 10px;
+  font-size: 13.49px;    
   outline: none;
   transition: border-color 0.2s ease;
 }
@@ -62,6 +69,10 @@
 .formField input:focus,
 .formField select:focus {
   border-color: #e4244c;
+}
+
+.requiredStar {
+  color: red;
 }
 
 /* Dropdowns */
@@ -152,11 +163,7 @@
 .bottomText{
   margin: 0px 130px 20px;
   font-weight: 100px;
-}
-.starColor{
-  color:red;
-  
-}  
+} 
 /* Adjust dialog container for spacing */
 .MuiDialog-paper {
   overflow-y: hidden !important;

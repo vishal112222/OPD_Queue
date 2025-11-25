@@ -24,5 +24,11 @@ export const useSearchFilter = () => {
     debouncedSearch(value);
   };
 
-  return { localSearchValue, handleSearchChange };
+   const resetSearch = () => {
+    setLocalSearchValue("");
+  };
+
+
+
+  return { localSearchValue, handleSearchChange, resetSearch };
 };

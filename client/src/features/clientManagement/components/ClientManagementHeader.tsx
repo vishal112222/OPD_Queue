@@ -1,9 +1,10 @@
 import styles from "../styles/ClientManagement.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-// import SearchBar from "../../../common/ui/SearchBar";
+import AddIcon from "@mui/icons-material/Add";
 import AddNewClient from "./AddNewClient";
 import useClientManagement from "../useClientManagement";
-import { Plus } from "lucide-react";
+
+import { Typography } from "@mui/material";
 
 const ClientManagementHeader = () => {
 
@@ -11,19 +12,18 @@ const ClientManagementHeader = () => {
 
   return (
     <div className={styles.headerContainer}>
-      <div className={styles.headerText}>Client Overview</div>
-
+      <div className={styles.headerText}>
+      <Typography variant="h2">Client Overview</Typography>
+      </div>
       {/* PrimaryButton */}
-      <div className={styles.buttonContainer}>
+       <div className={styles.rightSection}>
+     
         <PrimaryButton
-          className={styles.primaryButton}
+        children= "Add New Client"
+          className={styles.createClientButton}
           onClick={handleAddNewClientClick}
-        >
-          <Plus className={styles.plusIcon}size={14} /> Add New Client
-        </PrimaryButton>
-
-        {/* SearchBar with Debouncing */}
-         
+          startIcon= {<AddIcon />}
+        />
         
       </div>
 
