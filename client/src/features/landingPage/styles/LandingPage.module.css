@@ -13,7 +13,7 @@
 .mainArea {
   height: 100vh;
   flex: 1;
-  padding-inline: 1rem;
+  padding-inline: 3rem;
   padding-top: 1rem;
   overflow-y: auto;
 }

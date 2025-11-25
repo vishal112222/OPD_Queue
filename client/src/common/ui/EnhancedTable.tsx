@@ -5,52 +5,42 @@ import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutline";
 import { useNavigate } from "react-router-dom";
+// import { Padding } from "@mui/icons-material";
 
 export const TableContainer = styled("div")({
   width: "100%",
   overflow: "hidden",
   
+  
 });
 
 export const StyledTable = styled("table")({
-  width: "94%",
+  width: "100%",
   borderCollapse: "separate",
-  borderSpacing: "0px 2px",
-  borderRadius: "6px",
-  marginLeft: "42px" 
+  
 });
 
 export const StyledTableHead = styled("thead")({
   backgroundColor: "#f9fafb",
-  borderRadius: "6px",
-  display: "table-header-group", // Ensures proper table rendering
-  "& tr": {
-    position: "relative",
-  },
-  "& tr::after": {
-    content: '""',
-    display: "block",
-    height: "12px", // Adds space **below the header row only**
-  },
+  display: "table-header-group",
 });
 
+
 export const StyledTableHeaderCell = styled("th")({
-  padding: "6px 16px",
+  padding: "14px 16px",
   textAlign: "left",
   color: "#6b7280",
   fontWeight: 500,
-  backgroundColor: "#f1f1f1",
+  backgroundColor: "#E9E9E9",
   fontSize: "1rem",
   border: "1px solid #EAEAEA",
   "&:first-of-type": {
     paddingLeft: "24px",
-    borderTopLeftRadius: "6px",
-    borderBottomLeftRadius: "6px",
+
+
   },
   "&:last-of-type": {
     paddingRight: "24px",
-    borderTopRightRadius: "6px",
-    borderBottomRightRadius: "6px",
   },
 });
 
@@ -63,6 +53,7 @@ export const StyledTableBody = styled("tbody")({
 export const StyledTableCell = styled("td")({
   padding: "6px 16px",
   fontSize: "14px",
+  paddingTop: "none",
   border: "1px solid #e5e7eb",
   backgroundColor: "#fff",
   color: "#374151",
@@ -76,15 +67,13 @@ export const StyledTableCell = styled("td")({
 
 export const StyledTableRow = styled("tr")({
   transition: "background-color 0.2s ease",
-  "& td:first-child": {
-    borderTopLeftRadius: "6px",
-    borderBottomLeftRadius: "6px",
-  },
-  "& td:last-child": {
-    borderTopRightRadius: "6px",
-    borderBottomRightRadius: "6px",
+
+ 
+  "&:not(:first-of-type) td": {
+    paddingTop: "6px",
   },
 });
+
 
 export const IconsCell = styled("div")({
   display: "flex",
@@ -99,7 +88,6 @@ export const StatusCell = styled("div")<{
   display: "inline-flex",
   alignItems: "center",
   padding: "4px 12px",
-  borderRadius: "16px",
   fontSize: "12px",
   fontWeight: 500,
   backgroundColor:
@@ -209,7 +197,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
               </StyledTableHeaderCell>
             ))}
           </StyledTableRow>
-          <div style={{ marginBottom: "4px" }}></div>
+          {/* <div style={{ marginBottom: "4px" }}></div> */}
         </StyledTableHead>
         <StyledTableBody>
           {data?.map((row, rowIndex) => (
