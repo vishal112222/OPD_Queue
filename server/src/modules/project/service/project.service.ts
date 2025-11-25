@@ -54,6 +54,7 @@ import {
 import { AnyFilesInterceptor } from "@nestjs/platform-express";
 import FormData from "form-data";
 import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
+import { EmailService } from "src/modules/email/mail.service";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -66,7 +67,9 @@ export class ProjectService extends BaseService {
     private readonly questionaireService: QuestionnaireService,
     private readonly outBoxService: OutboxService,
     private readonly s3Service: S3Service,
-    private readonly httpService: HttpService
+    private readonly httpService: HttpService,
+    private readonly emailService: EmailService,
+    
   ) {
     super(connection);
   }
@@ -106,6 +109,11 @@ export class ProjectService extends BaseService {
           )
         );
         projectData.status = ProjectStatus.InProgress;
+         await this.emailService.sendEmail(
+          "vishumark45@gmail.com",
+          "Reset Password",
+          `project has assigned to you `
+        );
       }
     }
 

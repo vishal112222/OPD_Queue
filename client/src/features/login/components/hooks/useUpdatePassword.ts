@@ -1,5 +1,7 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
+import { resetPassowrd } from "../../../../api/auth";
+import useAxios from "../../../../api/useAxios";
 
 interface ValidationState {
   password: boolean;
@@ -12,6 +14,10 @@ interface SuccessMessages {
 
 const useUpdatePassword = () => {
   const navigate = useNavigate();
+  const axiosInstance = useAxios();
+    const [searchParams] = useSearchParams();
+
+   const token = searchParams.get("token") || "";
 
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
@@ -68,31 +74,34 @@ const useUpdatePassword = () => {
     }));
   };
 
-  // ✅ Toggle password visibility
   const handleTogglePassword = () => setShowPassword((prev) => !prev);
   const handleToggleRepeatPassword = () => setShowRepeatPassword((prev) => !prev);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    const isValidPassword = validatePassword(password);
-    const isMatch = password === repeatPassword;
+  const isValidPassword = validatePassword(password);
+  const isMatch = password === repeatPassword;
 
-    if (!isValidPassword || !isMatch) {
-      setValidation({
-        password: isValidPassword,
-        repeatPassword: isMatch,
-      });
+  if (!isValidPassword || !isMatch) {
+    setValidation({
+      password: isValidPassword,
+      repeatPassword: isMatch,
+    });
 
-      setSnackbar({
-        open: true,
-        message: "Please fix the validation errors.",
-        severity: "error",
-      });
-      return;
-    }
+    setSnackbar({
+      open: true,
+      message: "Please fix the validation errors.",
+      severity: "error",
+    });
 
-    // ✅ If successful update
+    return;
+  }
+
+  try {
+    const response = await resetPassowrd(axiosInstance, token, password);
+    console.log("response check", response);
+
     setSnackbar({
       open: true,
       message: "Password updated successfully!",
@@ -103,7 +112,17 @@ const useUpdatePassword = () => {
     setTimeout(() => {
       navigate("/");
     }, 1200);
-  };
+
+  } catch (error) {
+    setSnackbar({
+      open: true,
+      message: "Failed to update password",
+      severity: "error",
+    });
+      console.error("Error updating password:", error);
+  }
+};
+
 
   return {
     // Form values

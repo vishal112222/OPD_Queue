@@ -4,7 +4,7 @@ import {
   deleteProject,
   fetchProjects,
 } from "../../../redux/projectManagementSlice";
-import { IconButton } from "@mui/material";
+import {  Typography } from "@mui/material";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
 import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
@@ -12,12 +12,14 @@ import DeleteProjectModal from "./DeleteProjectModal";
 import styles from "../ProjectManagement.module.css";
 import { Project } from "../../../redux/projectManagementSlice";
 import { NavLink } from "react-router-dom";
-import { AlertColor } from '@mui/material/Alert';
+import { AlertColor } from "@mui/material/Alert";
 import { RootState, useAppSelector } from "../../../redux/store";
 import { Pencil, Trash2 } from "lucide-react";
 
-const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity?: AlertColor) => void }> = ({ showSnackbar }) => {
-   const {
+const ProjectManagementListView: React.FC<{
+  showSnackbar: (msg: string, severity?: AlertColor) => void;
+}> = ({ showSnackbar }) => {
+  const {
     projects,
     currentPage,
     totalCount,
@@ -32,102 +34,114 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
     handlePageChange,
   } = useProjectManagementTable();
 
-   const {
+  const {
     projectStatus,
     projectStage,
     ongoingProjects,
     qsa,
     search,
-    sort
+    sort,
   } = useAppSelector((state: RootState) => state.projectManagement);
 
-
-
- useEffect(() => {
-    dispatch(fetchProjects({
-      axiosInstance,
-      page: currentPage,
-      limit: 5,
-      projectStatus,
-      projectStage,
-      ongoingProjects,
-      qsa,
-      search,
-      sort
-    }));
-  }, [dispatch, axiosInstance, currentPage, projectStatus, projectStage, ongoingProjects, qsa, search, sort]);
+  useEffect(() => {
+    dispatch(
+      fetchProjects({
+        axiosInstance,
+        page: currentPage,
+        limit: 6,
+        projectStatus,
+        projectStage,
+        ongoingProjects,
+        qsa,
+        search,
+        sort,
+      })
+    );
+  }, [
+    dispatch,
+    axiosInstance,
+    currentPage,
+    projectStatus,
+    projectStage,
+    ongoingProjects,
+    qsa,
+    search,
+    sort,
+  ]);
 
   const columns = [
     {
       key: "projectName",
       header: "Project Name",
       render: (_: number, row: Project) => (
-        <div className={styles.projectname}>
-          {row.projectName}
-        </div>
+        <Typography className={styles.projectName}>{row.projectName}</Typography>
       ),
     },
-    { key: "currentAuditStage", header: "Project Stage" },
+    {
+      key: "currentAuditStage",
+      header: "Project Stage",
+       render: (_: number, row: Project) => (
+        <Typography className={styles.name}>{row.currentAuditStage ? row.currentAuditStage.charAt(0).toUpperCase() + row.currentAuditStage.slice(1) : ""}</Typography>
+      ),
+    },
     {
       key: "QSA",
       header: "QSA",
       render: (_: number, row: Project) => (
-        <div className={styles.name}>{row.assignedTo?.find((entity) => entity.role === "QSA")?.name}</div>
+        <div className={styles.name}>
+          {row.assignedTo?.find((entity) => entity.role === "QSA")?.name || "—"}
+        </div>
       ),
     },
     {
       key: "qsaAssignedDate",
-      header: "QSA Assigned date",
+      header: "QSA Assigned Date",
       render: (_: number, row: Project) => (
-        <div className={styles.name}>
+        <Typography>
           {row.createDtTime
-            ? new Date (row.createDtTime).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
-            : ""}
-        </div>
+            ? new Date(row.createDtTime).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : "—"}
+        </Typography>
       ),
     },
- 
     {
       key: "status",
       header: "Status",
       render: (_: number, row: Project) => (
-        <div
+        <span
           className={
             row.status === "Inactive"
-              ? styles.inactiveStatus
-              : styles.activeStatus
+              ? styles.inactiveStatusGrid
+              : styles.activeStatusGrid
           }
         >
           {row.status}
-        </div>
+        </span>
       ),
     },
     {
       key: "actions",
       header: "Actions",
       render: (_: number, row: Project) => (
-        <>
-          <IconButton onClick={() => handleDeleteProject(row._id || "")}>
-            <Trash2 className={styles.tableIcon} />
-          </IconButton>
-          <IconButton
-             onClick={() => handleEditProjectFromTable(row)}
-          >
-            <NavLink to={`/landing/createNewProject`}>
-              <Pencil className={styles.tableIcon} />
-            </NavLink>
-          </IconButton>
-          
-        </>
+        <div className={styles.actionsWrapper}>
+          <Trash2
+            className={styles.tableIcon}
+            onClick={() => handleDeleteProject(row._id || "")}
+          />
+          <NavLink to={`/landing/createNewProject`}>
+            <Pencil
+              className={styles.tableIcon}
+              onClick={() => handleEditProjectFromTable(row)}
+            />
+          </NavLink>
+        </div>
       ),
     },
   ];
-
-
 
   return (
     <div className={styles.listViewContainer}>
@@ -135,19 +149,17 @@ const ProjectManagementListView: React.FC<{ showSnackbar: (msg: string, severity
         columns={columns}
         data={projects}
         showCheckbox={false}
-        idField="projectId"
+        idField="_id"
       />
-      <div>
-
+ <div className={styles.paginationContainer}>
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
         pageSize={rowsPerPage}
         totalItems={totalCount}
         onPageChange={handlePageChange}
-        />
-        </div>
-
+      />
+</div>
       <DeleteProjectModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}

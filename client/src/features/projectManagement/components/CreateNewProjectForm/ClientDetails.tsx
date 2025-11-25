@@ -100,7 +100,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
       <div className={styles.details}>
         <div className={styles.formRow}>
           <div>
-            <Typography variant="body2">Client Name</Typography>
+            <Typography variant="body2">Client name</Typography>
             <Autocomplete
               disableClearable
               popupIcon={null}
@@ -130,7 +130,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
                 <CommonTextField
                   {...params}
                   className={styles.clientTextInput}
-                  placeholder="Write client name"
+                  placeholder="Enter client name"
                   InputProps={{
                     ...params.InputProps,
                     endAdornment: (
@@ -154,7 +154,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
               value={selectedClientData?.clientDBA || ""}
               onChange={() => {}}
               disabled
-              placeholder="Write client's business name"
+              placeholder="Enter client's business name"
             />
           </div>
           <div>
@@ -164,39 +164,39 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
               value={selectedClientData?.clientWebsiteLink || ""}
               onChange={() => {}}
               disabled
-              placeholder="Add business website link"
+              placeholder="Add link"
             />
           </div>
         </div>
         <div className={styles.formRow}>
           <div>
-            <Typography variant="body2">POC name</Typography>
+            <Typography variant="body2">Client POC name</Typography>
             <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientPocName || ""}
               onChange={() => {}}
               disabled
-              placeholder="Write point of contact's name"
+              placeholder="Enter client POC name"
             />
           </div>
           <div>
-            <Typography variant="body2">Contact number</Typography>
+            <Typography variant="body2">Client POC contact number</Typography>
             <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientContactNumber || ""}
               onChange={() => {}}
               disabled
-              placeholder="Enter POC's contact number"
+              placeholder="Enter client POC contact number"
             />
           </div>
           <div>
-            <Typography variant="body2">Email address</Typography>
+            <Typography variant="body2">Client Poc email address</Typography>
             <CommonTextField
               className={styles.clientTextInput}
               value={selectedClientData?.clientEmailAddress || ""}
               onChange={() => {}}
               disabled
-              placeholder="Enter POC's email address"
+              placeholder="Enter client POC email address"
             />
           </div>
         </div>
@@ -209,7 +209,7 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
     value={selectedClientData?.companyLogo || ""}
     onChange={() => {}}
     disabled
-    placeholder="Upload company logo"
+    placeholder="Upload your company logo"
     InputProps={{
       endAdornment: (
         <IconButton component="label">

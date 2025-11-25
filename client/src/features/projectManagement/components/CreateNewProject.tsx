@@ -8,7 +8,7 @@ import AssessedEntityDetails from "./CreateNewProjectForm/AssessedEntityDetails"
 import AuditTeamDetails from "./CreateNewProjectForm/AuditTeamDetails";
 import ScopingQuestionnaire from "./CreateNewProjectForm/ScopingQuestionnaire";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import styles from "../ProjectManagement.module.css";
 import { useCreateNewProject } from "../hooks/useCreateNewProject";
 import {
@@ -129,20 +129,25 @@ const CreateNewProject: React.FC = () => {
     <div className={styles.projectForm}>
       <div className={styles.navigation}>
         <NavLink to="/landing/project-management">
-          <ArrowBackIosIcon className={styles.icon} />
+          <ArrowBackIcon className={styles.icon} />
         </NavLink>
-        Project Overview
-      </div>
-      {formType === "add" ? (
-        <Typography variant="h2" className={styles.heading}>
+         {formType === "add" ? (
+        <Typography  className={styles.heaading}>
           Create New Project
         </Typography>
       ) : (
-        <Typography variant="h2" className={styles.heading}>
-          Edit Project
+        <Typography  className={styles.heaading}>
+          Update Project
         </Typography>
       )}
-      <ProgressStepper activeStep={activeStep} />
+      </div>
+
+
+      <div>
+     
+      <ProgressStepper activeStep={activeStep} /> 
+
+      </div>
 
       <div className={styles.header2Container}>
         {activeStep === 1 ? (
@@ -224,7 +229,7 @@ const CreateNewProject: React.FC = () => {
         )}
       </div>
 
-      <div className={styles.formComponent}>
+      <div>
         <ActiveComponent
           formData={Project}
           handleChange={(field, value) =>
@@ -240,6 +245,7 @@ const CreateNewProject: React.FC = () => {
               }
               disabled={!validateStep(activeStep) || isLoading}
               noBorder={true}
+              className={styles.primarybuttoncolor}
             >
               <div className={styles.arrownext}>
                 Next <ArrowRight className={styles.arrow} />
@@ -247,10 +253,11 @@ const CreateNewProject: React.FC = () => {
             </PrimaryButton>
           ) : (
             <PrimaryButton
+            className={styles.submitbtnproject}
               onClick={handleSubmitWithFlag}
               disabled={!validateStep(activeStep) || isLoading}
             >
-              {formType === "add" ? "Submit" : "Update"}
+              {formType === "edit" ? "Update" : "Submit"}
             </PrimaryButton>
           )}
         </div>

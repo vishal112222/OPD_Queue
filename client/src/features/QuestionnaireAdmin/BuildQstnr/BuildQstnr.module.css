@@ -199,9 +199,14 @@
 
 .previewContainer {
   display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  height: 100vh !important;
+  justify-content: start !important;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8rem;
+}
+
+.fixedpreviewContainer{
+  width: 40rem !important;
 }
 
 .previewCard {
@@ -231,11 +236,6 @@
   padding: 8px !important;
 }
 
-.previewButtonContainer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
 .SaveRulebtn{
   padding: 8px !important;
   margin-top: 10px !important;
@@ -447,4 +447,207 @@
   margin-top: 24px;
   display: flex;
   justify-content: flex-end;
+}
+
+
+
+/* ---------------------------------preview----------------------------------- */
+
+/* .previewContainer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: #f5f5f5;
+} */
+
+.previewTopBar {
+  display: flex;
+  justify-content: start  !important;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  cursor: pointer;
+      margin-left: -22%;
+
+
+}
+
+.previewTopBarText {
+
+  font-size: 16px;
+  font-weight: 500;
+  margin-left: 6px;
+  color: #111;
+}
+
+.cardWrapper {
+  min-width: 100% !important;
+
+}
+
+.previewCard {
+  padding: 40px;
+  border-radius: 20px !important;
+  background: #fff;
+  position: relative;
+}
+
+.previewProgressHeader {
+  height: 6px;
+  width: 25%;
+  background-color: #ff9800 !important;
+  border-radius: 20px 20px 0 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.questionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.questionDescription {
+  font-size: 13px;
+  color: #777;
+  margin-top: -4px;
+  margin-bottom: 20px;
+}
+
+.previewOption {
+  width: 100%;
+  margin-left: 0 !important;
+  border: 1px solid #e6e6e6;
+  border-radius: 2.2rem !important;
+  padding: 2px 4px;
+  margin-bottom: 12px;
+  transition: 0.2s ease;
+}
+
+.circleIcon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #000001;  /* MUI primary color */
+  display: inline-block;
+}
+
+.circleCheckedIcon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #da1c16;
+  background-color: #f04b1e;
+  display: inline-block;
+}
+
+.previewOption:hover {
+  background: #fafafa;
+}
+
+.previewButtonContainer {
+  display: flex;
+  justify-content: end;
+  margin-top: 25px;
+}
+
+.navControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navBox {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #ffcccc;
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+
+
+/* --------------------- welcome card preview-------------- */
+
+
+.welcomeContainer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  /* flex-direction: column; */
+   flex-direction: column;   /* ← THIS stacks them vertically */
+  align-items: center;   
+  padding-top: 40px;
+    margin-top: 5rem;
+
+}
+
+.welcomeCard {
+  width: 47rem;
+  border-radius: 16px !important;
+  padding: 40px;
+  background: #ffffff;
+  /* margin-top: 5rem; */
+}
+
+.welcomeTitle {
+  color: #d32f2f;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  margin-bottom: 2rem !important;
+  margin-top: 1.2rem !important;
+ font-family: 'Inter', sans-serif !important;
+}
+
+.welcomeText {
+  font-size: 13px !important;
+  line-height: 1.7;
+  color: #333;
+  margin-bottom: 30px;
+  max-width: 700px;
+}
+
+.timeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #555;
+  margin-bottom: 35px;
+  margin-top: 1.6rem;
+  font-size: 14px !important;
+}
+
+.timeRow span {
+  font-style: italic;
+}
+
+.welcomeButton {
+  background-color: #d32f2f;
+  color: #fff;
+  font-size: 12px;
+  padding: 7px 16px !important;
+  border-radius: 30px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.welcomeButton:hover {
+  background-color: #b71c1c;
+}
+
+/* TOP NAV */
+
+.previewTopBarText {
+  font-size: 14px;
+  color: #222;
+  font-weight: 500;
 }

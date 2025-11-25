@@ -1,13 +1,13 @@
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { forgotPassowrd } from "../../../../api/auth";
+import useAxios from "../../../../api/useAxios";
 
 interface ValidationState {
   tenantEmail: boolean;
 }
 
 const useResetPassword = () => {
-  const navigate = useNavigate();
-
+ const axiosInstance = useAxios();
   const [tenantEmail, setTenantEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -71,17 +71,12 @@ const useResetPassword = () => {
 
     try {
       // 👉 If API exists, replace here:
-      // await sendResetPasswordEmail(tenantEmail);
-
+     await forgotPassowrd(axiosInstance, tenantEmail);
       setSnackbar({
         open: true,
         message: "Reset link sent to your email!",
         severity: "success",
       });
-
-      setTimeout(() => {
-        navigate("/update-password");
-      }, 1200);
     } catch (err) {
       if (err instanceof Error) {
         setSnackbar({
