@@ -1,5 +1,5 @@
 .container{
-    /*margin-top: 1rem; */
+    margin-top: 1rem;
     display: flex;
     align-items:start;
     justify-content: space-between;
@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap:1.5rem;
-  margin-left: 1rem;
+  /* margin-left: 1rem; */
   cursor: pointer;
 
 }
