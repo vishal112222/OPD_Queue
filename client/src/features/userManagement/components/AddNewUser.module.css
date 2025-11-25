@@ -1,8 +1,26 @@
+.customDialog :global(.MuiDialog-paper) {
+  border-radius: 10px !important;
+  padding: 30px;
+}
+.addclose{
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between;
+  align-items: center;
+}
 .inputEmailAndPhoneContainer {
   display: flex;
-  gap: 10px;
+  gap: 2rem;
   justify-content: space-between;
-  margin-top: 20px;
+}
+
+.cardContentuser{
+  margin-top: 1rem;
+  margin-right: 4rem;
+}
+
+.cardContent{
+  padding: 20px;
 }
 .selectRoleDropdown {
   width: 50%;
@@ -21,6 +39,14 @@
   margin-top: -10px;
   margin-bottom: 10px;
 }
+
+
+.AddNewUserText{
+  font-family: "Inter", sans-serif !important; 
+  font-weight: 600 !important;  
+  font-size: 20px !important;
+}
+
 
 .phoneErrorText {
   color: #db1f42;
@@ -58,13 +84,16 @@
 .margin {
   margin-top: 1rem !important;   
   margin-bottom: 0.5rem !important;
+   font-weight: 500 !important;
+  font-size: 0.8rem !important;
+   line-height: 16.86px;
+   letter-spacing: 0;
+  font-family: "Inter", sans-serif !important;
 }
 
 
 .userRole {
   width: 50%;
 }
-
-
 
 

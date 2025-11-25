@@ -127,7 +127,7 @@ const UserManagementListView = () => {
       key: "name",
       header: (
         <div
-          style={{ display: "flex", alignItems: "center", cursor: "pointer" }}
+          style={{ display: "flex", alignItems: "center", cursor: "pointer", justifyContent: "space-between" }}
           onClick={handleSortClick}
         >
           User Name
@@ -137,7 +137,7 @@ const UserManagementListView = () => {
     },
     { key: "roles", header: "Role" },
     { key: "mobileNumber", header: "Contact Number" },
-    { key: "email", header: "email" },
+    { key: "email", header: "Email" },
     {
       key: "status",
       header: "Status",
@@ -318,5 +318,3 @@ const UserManagementListView = () => {
 };
 
 export default UserManagementListView;
-
-
