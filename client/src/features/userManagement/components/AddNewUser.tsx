@@ -75,7 +75,7 @@ const AddNewUser = () => {
           </div>
           <div className={styles.cardContentuser}>
           <Typography className={styles.margin}>
-            User name <span style={{ color: "red" }}>*</span>
+            User name <span className={styles.starcolor}>*</span> 
           </Typography>
           <CommonTextField
             placeholder="Enter name"
@@ -84,9 +84,9 @@ const AddNewUser = () => {
           />
 
           <div className={styles.inputEmailAndPhoneContainer}>
-            <div style={{ width: "50%" }}>
+            <div className={styles.Conatactcon}>
               <Typography  className={styles.margin}>
-                User email <span style={{ color: "red" }}>*</span>
+                User email <span className={styles.starcolor}>*</span>
               </Typography>
               <CommonTextField
                 placeholder="Enter email"
@@ -104,9 +104,9 @@ const AddNewUser = () => {
                 </Typography>
               )}
             </div>
-            <div style={{ width: "50%" }}>
+            <div className={styles.Conatactcon}>
               <Typography  className={styles.margin}>
-                Contact <span style={{ color: "red" }}>*</span>
+                Contact <span  className={styles.starcolor}>*</span>
               </Typography>
               <CommonTextField
                 placeholder="Enter Contact"
