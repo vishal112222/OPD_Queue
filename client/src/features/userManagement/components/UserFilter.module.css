@@ -62,20 +62,16 @@
   background-color: #d32f2f;
   color: #fff;
 }
-
-.clearButton {
-  border: none !important;                /* remove default outlined border */
-  font-size: 13px !important;
-  color: #000 !important;
-  border-radius: 50px !important;
-  text-transform: none !important;        /* prevent uppercase */
-  padding: 6px 16px !important;           /* same as MUI default */
-  background-color: transparent !important;
-  box-shadow: none !important;
+.toggleBtn:last-child {
+  border-right: none !important;
+}
+ 
+/* ACTIVE (matches the dark half in your image) */
+.activeToggle {
+  background: #4b4b4b !important;
+  color: #ffffff !important;
+  border-color: #EEEEEE !important;
+ 
 }
 
-/* Remove hover border and default behavior */
-.clearButton:hover {
-  background-color: rgba(0, 0, 0, 0.04) !important;  /* same as MUI hover */
-  border: none !important;
-}
+
