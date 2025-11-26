@@ -93,7 +93,7 @@ const QstnrListView = () => {
     },
     {
       key: "phase",
-      header: "Questionnaire type",
+      header: "Questionnaire Type",
     },
     {
       key: "createDtTime",
@@ -118,24 +118,28 @@ const QstnrListView = () => {
     },
     {
       key: "updateDtTime",
-      header: "Last Updated",
-      render: (value: string) => {
-        const date = new Date(value);
-        const isValidDate = !isNaN(date.getTime());
+  header: "Last Updated On",
+  render: (_: string, row: any) => {
 
-        return (
-          <Typography>
-            {isValidDate
-              ? date.toLocaleDateString("en-GB", {
+    const updated = row.updateDtTime ? new Date(row.updateDtTime) : null;
+    const created = new Date(row.createDtTime);
+
+    const formatted = updated && !isNaN(updated.getTime())
+      ? updated.toLocaleDateString("en-GB", {
                   day: "2-digit",
                   month: "short",
                   year: "numeric",
                 })
-              : ""}
-          </Typography>
-        );
-      },
+      : created.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+
+    return <Typography>{formatted}</Typography>;
+  }
     },
+
     {
       key: "status",
       header: "Status",

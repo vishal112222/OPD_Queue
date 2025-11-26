@@ -1,8 +1,9 @@
 .gridContainer {
-  margin: 2rem !important;
+  margin: 2rem 0rem !important;
   width: 100%;
   max-width: 99%;
-  padding-bottom: 1rem;
+  padding: 1rem;
+  /* padding-bottom: 1rem; */
   gap: 3rem !important;
   max-height: 45vh;
   overflow-y: scroll;
@@ -16,8 +17,8 @@
 
 .gridCard {
   border-radius: 10px !important;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
-  background-color: #fff;
+  /* background-color: #fff; */
+  
   height: 13rem;
   padding: 1rem 0rem;
   width: 22rem;
@@ -106,9 +107,7 @@
   margin-right: 0.65rem;
 }
 
-.statusContainer {
-  margin-top: 1rem;
-}
+
 
 .activeStatusGrid {
   display: inline-block;
@@ -128,5 +127,6 @@
 .pagination {
   margin-bottom: 1rem;
   position: relative;
-  bottom: 6rem;
+  bottom: 4rem;
+
 }
