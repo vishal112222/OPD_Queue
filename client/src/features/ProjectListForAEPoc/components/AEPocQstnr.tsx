@@ -5,6 +5,7 @@ import {
   Button,
   ButtonGroup,
   FormControl,
+  Modal,
   Typography,
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
@@ -12,6 +13,8 @@ import useAEPoc from "../useAEPoc";
 import { scopingQSTRNR } from "../../../redux/projectManagementSlice";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { Building2 } from "lucide-react";
+import { useState } from "react";
+import { setSelectedAvatar } from "../../../redux/DigitalAvatarSlice";
 
 const AEPocQstnr = () => {
   const {
@@ -25,7 +28,10 @@ const AEPocQstnr = () => {
     filters,
     setSelectedFilter,
     selectedFilter,
+    dispatch,
   } = useAEPoc();
+  const [openModal, setOpenModal] = useState(false);
+  const [selectedQstnrItem, setSelectedQstnrItem] = useState<scopingQSTRNR | null>(null);
 
   return (
     <>
@@ -119,21 +125,50 @@ const AEPocQstnr = () => {
               </div>
               <hr className={style.divider} />
               <Box className={style.progressSection}>
-                {/* <Box className={style.progressBarWrapper}>
-                    <Box className={style.progressBar}>
-                      <Box className={style.progressFill}></Box>
-                    </Box>
-                    <Typography className={style.percentageText}>0%</Typography>
-                  </Box> */}
-
                 <PrimaryButton
                   children="Begin"
-                  onClick={() => handleViewQSTNR(qstnr)}
+                  onClick={() => {
+                    setSelectedQstnrItem(qstnr);
+                    setOpenModal(true);
+                  }}
                 />
               </Box>
             </div>
           </div>
         ))}
+      </div>
+      <div className={style.modalMainConatainer}>
+        <Modal open={openModal} onClose={() => setOpenModal(false)}>
+          <div className={style.modalCenterWrapper}>
+            <div className={style.modalContainer}>
+              <h2 className={style.modalTitle}>
+                How do you want to attempt the assessment?
+              </h2>
+
+              <div className={style.modalButtons}>
+                <PrimaryButton
+                  onClick={() => {
+                    setOpenModal(false);
+                    dispatch(setSelectedAvatar("manual"))
+                    handleViewQSTNR(selectedQstnrItem!);
+                  }}
+                >
+                  Manual
+                </PrimaryButton>
+
+                <PrimaryButton
+                  onClick={() => {
+                    setOpenModal(false);
+                    dispatch(setSelectedAvatar("avatar"))
+                    handleViewQSTNR(selectedQstnrItem!);
+                  }}
+                >
+                  Avatar
+                </PrimaryButton>
+              </div>
+            </div>
+          </div>
+        </Modal>
       </div>
     </>
   );

@@ -17,7 +17,16 @@ export const login = async (axiosInstance: AxiosInstance, credentials: { userEma
         throw error;
     }
 };
- 
+
+export const getAuthInfo = async (axiosInstance: AxiosInstance) => {
+    try {
+        const response = await axiosInstance.get('/api/auth/auth-info', { withCredentials: true });
+        return response;
+    } catch (error) {
+        console.error('Error during login:', error);
+        throw error;
+    }
+};
 export const logout = async (axiosInstance: AxiosInstance) => {
     try {
         const response = await axiosInstance.post('/api/auth/logout', {}, { withCredentials: true });

@@ -1,14 +1,13 @@
 import React, { ReactNode } from "react";
 import { Select, MenuItem, SelectProps, styled, Box } from "@mui/material";
+import { ChevronDown } from "lucide-react";
 
 // Custom styled Select component
-const CustomSelect = styled(Select, {
-  shouldForwardProp: (prop) => prop !== 'hasValue',
-})<{ hasValue?: boolean }>(({ hasValue }) => ({
+const CustomSelect = styled(Select)({
   backgroundColor: "white",
   borderRadius: "25px",
   "& .MuiOutlinedInput-notchedOutline": {
-    borderColor: hasValue ? "#DB1F42" : "#EBEBEB",
+    borderColor: "#EBEBEB",
     borderRadius: "25px",
   },
   "&:hover .MuiOutlinedInput-notchedOutline": {
@@ -23,17 +22,22 @@ const CustomSelect = styled(Select, {
     fontSize: "14px",
     paddingRight: "24px",
     fontWeight: 500,
-    display: "block",
-    overflow: "visible",
-    wordBreak: "break-word",
+    display: "block", // <-- was flex
+    overflow: "visible", // <-- fix ellipsis
+    wordBreak: "break-word", // <-- wrap long strings
     minHeight: "auto",
-    color: hasValue ? "#DB1F42" : "#000",
+    marginRight: "16px",
   },
   "& .MuiSelect-icon": {
-    right: "12px",
     color: "#666",
+    width: "18px", // optional better size for Lucide
+    height: "18px",
+    marginRight: "4px",
   },
-}));
+  "& span": {
+    color: "#757575",   // only selected value gets this color
+  }
+});
 
 // Custom styled MenuItem component
 const CustomMenuItem = styled(MenuItem)({
@@ -55,11 +59,11 @@ const CustomMenuItem = styled(MenuItem)({
 
 interface SelectDropdownProps extends Omit<SelectProps, "onChange"> {
   isMultiple?: boolean;
-  value: string | string[] | undefined;
+  value: string | string[] | undefined; // value can be either a single string or an array
   onChange: (event: any) => void;
-  options: string[] | { label: string; value: string }[];
-  title?: string;
-  placeholder?: string;
+  options: string[] | { label: string; value: string }[]; // options can be an array of strings or an array of objects with label and value
+  title?: string; // Made title optional
+  placeholder?: string; // Optional placeholder parameter - only shown when explicitly provided
 }
 
 const SelectDropdown: React.FC<SelectDropdownProps> = ({
@@ -69,18 +73,22 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
   onChange,
   options,
   title,
-  placeholder,
+  placeholder, // No default value - only show when explicitly provided
   ...props
 }) => {
+  // Check if the value is an array or a string to determine if it's multiple selection or not
   const handleChange = (event: any) => {
     const {
       target: { value },
     } = event;
+    // If it is a multiple select (Array), we handle the value as an array
     if (isMultiple) {
+      // Ensure that the value is correctly updated as an array (split by commas if necessary)
       onChange({
         target: { value: typeof value === "string" ? value.split(",") : value },
       });
     } else {
+      // For single select, directly assign the value (a single string)
       onChange({
         target: { value },
       });
@@ -88,10 +96,12 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
   };
 
   const renderValue = (selected: unknown): ReactNode => {
+    // Check if a value is selected
     const isEmpty = isMultiple
       ? !selected || (Array.isArray(selected) && selected.length === 0)
       : !selected;
 
+    // Return placeholder only when no value is selected AND placeholder is explicitly provided
     if (isEmpty && placeholder) {
       return (
         <span style={{ fontWeight: "normal", opacity: 0.7 }}>
@@ -100,10 +110,12 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
       );
     }
 
+    // For empty state without placeholder, just show title if available
     if (isEmpty && title) {
       return <>{title}</>;
     }
 
+    // For empty state with no title and no placeholder, show empty content
     if (isEmpty) {
       return <></>;
     }
@@ -118,6 +130,7 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
       return typeof match === "string" ? match : match?.label ?? "";
     };
 
+    // If title is provided, show it with the values
     if (title) {
       return (
         <>
@@ -130,6 +143,7 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
       );
     }
 
+    // Just show values without title
     return (
       <span style={{ fontWeight: "normal" }}>
         {values.map(getLabel).join(", ")}
@@ -137,20 +151,15 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
     );
   };
 
-  // Calculate hasValue with proper type safety
-  const hasValue = isMultiple 
-    ? Array.isArray(value) && value.length > 0 
-    : Boolean(value);
-
   return (
     <CustomSelect
-      hasValue={hasValue}
-      multiple={isMultiple}
+      multiple={isMultiple} // Dynamically set the multiple prop based on the value type
       className={className}
-      value={value || (isMultiple ? [] : "")}
+      value={value || (isMultiple ? [] : "")} // Provide default value
       onChange={handleChange}
       displayEmpty
       renderValue={renderValue}
+      IconComponent={ChevronDown}
       {...props}
     >
       {options.map((option) => {

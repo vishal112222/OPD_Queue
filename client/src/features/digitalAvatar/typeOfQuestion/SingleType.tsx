@@ -45,17 +45,26 @@ const SingleType = () => {
     }
   }, [chatGptResponse]);
 
- const radioValue =
-  typeof currentQuestion?.userResponse === "string" && currentQuestion.userResponse !== ""
-    ? currentQuestion.userResponse
-    : Array.isArray(value) && value.length > 0
-    ? value[0]
-    : "";
+const radioValue = (() => {
+  const userResp = currentQuestion?.userResponse;
+
+  if (typeof userResp === "string" && userResp.trim().length > 0) {
+    return userResp.trim();
+  }
+
+  if (Array.isArray(value) && value.length > 0) {
+    return value[0].trim();
+  }
+
+  return "";
+})();
 
 
+console.log("Radio Value:", currentQuestion?.userResponse, radioValue);
   return (
     <Card className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ''}`}>
     <CardContent className={styles.cardContent}>
+      
       <Typography
         component="div"
         className={styles.questionText}
@@ -70,6 +79,7 @@ const SingleType = () => {
             </Typography>
           )}
           <RadioGroup
+        
             aria-label="antivirus-subscription"
             name="antivirus-subscription"
             value={radioValue}
@@ -78,11 +88,13 @@ const SingleType = () => {
             {currentQuestion &&
               currentQuestion?.choices?.map((option, index) => (
                 <FormControlLabel
+                 
                   key={index}
                   className={styles.radioOption}
-                  value={option.value }
+                  value={option.value.trim()}
+
                   control={<Radio className={styles.radioButton} disabled={isRecording} />}
-                  label={option.value}
+                  label={option.value.trim()}
                   disabled={isRecording}
                 />
               ))}

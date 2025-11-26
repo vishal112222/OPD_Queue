@@ -96,9 +96,9 @@ const UserFilter = () => {
         {/* SearchBar */}
         <div className={styles.searchBar}>
           <SearchBar
-            className={styles.searchBar}
             value={localSearchValue}
             onChange={handleSearchChange}
+             placeholder="Search User Name"
           />
         </div>
         {/* Role Filter */}
@@ -141,11 +141,11 @@ const UserFilter = () => {
          className={styles.clearButton}
 
         >
-          Clear all
+          X Clear All
         </Button>
       </Stack>
 
-      <div className={styles.sortWrapper}>
+      <div className={styles.toggleWrapper}>
         <div className={styles.sortOption}>
           {viewMode === "grid" && (
             <SelectDropdown
@@ -192,8 +192,8 @@ const UserFilter = () => {
           <ToggleButton
             value="list"
             aria-label="List View"
-            className={`${styles.toggleButton} ${
-              viewMode === "list" ? styles.toggleButtonActive : ""
+            className={`${styles.toggleBtn} ${
+              viewMode === "list" ? styles.activeToggle : ""
             }`}
           >
             <ListIcon />
@@ -203,8 +203,8 @@ const UserFilter = () => {
           <ToggleButton
             value="grid"
             aria-label="Grid View"
-            className={`${styles.toggleButton} ${
-              viewMode === "grid" ? styles.toggleButtonActive : ""
+            className={`${styles.toggleBtn} ${
+              viewMode === "grid" ? styles.activeToggle : ""
             }`}
           >
             <AppsIcon />

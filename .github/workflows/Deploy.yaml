@@ -56,7 +56,7 @@ jobs:
               SECONDS=0
 
               echo "😶‍🌫️😶‍🌫️ Removing Existing Files😶‍🌫️😶‍🌫️"
-              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 'find /home/ubuntu -mindepth 1 -maxdepth 1 ! -name pi-ai-asmt-conv-agent ! -name ".*" -exec rm -rf {} +'
+              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 'find /home/ubuntu -mindepth 1 -maxdepth 1 ! -name pi-ai-asmt-conv-agent ! -name Livekit-for-digital-avatar ! -name ".*" -exec rm -rf {} +'
               
               echo "✅ Done in ${SECONDS} seconds"
               step1_time=$SECONDS
@@ -93,6 +93,9 @@ jobs:
               step3_time=$SECONDS
               SECONDS=0
 
+              
+              echo "🛩️🛩️copying /server/src"
+              scp -o StrictHostKeyChecking=no -r ./server/src ubuntu@13.126.133.4:/home/ubuntu/server/src
 
               echo "🛩️🛩️copying /server/.env"
               scp -o StrictHostKeyChecking=no -r ./server/.env ubuntu@13.126.133.4:/home/ubuntu/server/.env
@@ -121,6 +124,8 @@ jobs:
               scp -o StrictHostKeyChecking=no -r ./client/dist ubuntu@13.126.133.4:/home/ubuntu/client
 
               echo "🛩️🛩️copying /client/src"
+              scp -o StrictHostKeyChecking=no -r ./client/src ubuntu@13.126.133.4:/home/ubuntu/client/src
+
               echo "✅ Done in ${SECONDS} seconds"
               step5_time=$SECONDS
               SECONDS=0
@@ -128,11 +133,13 @@ jobs:
               echo "🛩️🛩️copying /client/package.json"
               scp -o StrictHostKeyChecking=no -r ./client/package.json ubuntu@13.126.133.4:/home/ubuntu/client/package.json
               
+              scp -o StrictHostKeyChecking=no -r ./client/tsconfig.json ubuntu@13.126.133.4:/home/ubuntu/client/tsconfig.json
+
               #### Execute the deployment script on the server
               
               echo "🛩️🛩️executing deploy.sh"
               ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "cd /home/ubuntu && bash deploy.sh"
-          
+
               echo "Connected to the server!"
 
 

@@ -18,10 +18,10 @@ const QuestionSection = () => {
     currentQuestion,
     dispatch,
     selectedQSTNR,
+    selectedAvatar,
     setReadOnlyQuestions,
     setIsReadOnlyMode,
     setCurrentQuestionIndex,
-    fetchQuestion,
     isReadOnlyMode,
     readOnlyQuestions,
     currentQuestionIndex,
@@ -32,9 +32,6 @@ const QuestionSection = () => {
     value,
     chatGptResponse,
     userSpeech,
-    // previewUrl,
-    // fileName,
-    isRecording,
   } = useDigitalAvatar();
 
   useEffect(() => {
@@ -52,76 +49,38 @@ const QuestionSection = () => {
       }
     } else {
       setIsReadOnlyMode(false);
-      fetchQuestion();
     }
-  }, [selectedQSTNR]);
+  }, [
+    dispatch,
+    selectedQSTNR,
+    setCurrentQuestionIndex,
+    setIsReadOnlyMode,
+    setReadOnlyQuestions,
+  ]);
 
   const isPreviousDisabled = isReadOnlyMode
     ? currentQuestionIndex === 0
-    : false;
-
-  // read-only end detection (used to render "Last" button)
-  const isReadOnlyAtEnd = isReadOnlyMode
+    : true;
+  const isNextDisabled = isReadOnlyMode
     ? currentQuestionIndex === readOnlyQuestions.length - 1
     : false;
+  const isReadOnlyAtEnd =
+    isReadOnlyMode &&
+    readOnlyQuestions.length > 0 &&
+    currentQuestionIndex === readOnlyQuestions.length - 1;
 
-  // helper to determine if user provided a valid response for the current question
-  const hasResponse = (() => {
-    if (!currentQuestion) return false;
+  const hasAnyResponse =
+    (Array.isArray(value) && value.length > 0) ||
+    (typeof userSpeech === "string" && userSpeech.trim().length > 0) ||
+    (typeof chatGptResponse === "string" &&
+      chatGptResponse.trim().length > 0);
 
-    const responses = Array.isArray(value) ? value : [];
-    const nonEmptyResponses =
-      responses.length > 0 &&
-      responses.some((r) => {
-        if (r === null || r === undefined) return false;
-        if (typeof r === "string") return r.trim() !== "";
-        return true;
-      });
-
-    switch (currentQuestion.type) {
-      case "single_choice":
-        return nonEmptyResponses;
-      case "multiple_choice":
-        return responses.length > 0;
-      case "short_text":
-      case "long_text":
-        // allow either stored responses, live userSpeech, or existing userResponse on the question
-        if (nonEmptyResponses) return true;
-        if (typeof userSpeech === "string" && userSpeech.trim() !== "")
-          return true;
-        if (
-          typeof currentQuestion.userResponse === "string" &&
-          currentQuestion.userResponse.trim() !== ""
-        )
-          return true;
-        return false;
-      case "file_type":
-        // accept uploaded/preview file or stored response
-        // if (responses.length > 0) return true;
-        // if (previewUrl) return true;
-        // if (fileName) return true;
-        // if (
-        //   typeof currentQuestion.userResponse === "string" &&
-        //   currentQuestion.userResponse.trim() !== ""
-        // )
-        return true;
-        return false;
-      default:
-        // fallback: accept non-empty chatGptResponse or any stored response
-        if (
-          typeof chatGptResponse === "string" &&
-          chatGptResponse.trim() !== ""
-        )
-          return true;
-        return nonEmptyResponses;
-    }
-  })();
-
-  // Next should be disabled when not in read-only mode and there's no response (or recording is active)
   const shouldDisableNext =
-    !isReadOnlyMode &&
-    currentQuestion?.type !== "file_type" &&
-    (!hasResponse || isRecording);
+    !isReadOnlyMode && selectedAvatar === "manual" && !hasAnyResponse;
+
+  const nextButtonDisabled = isReadOnlyMode
+    ? isNextDisabled
+    : shouldDisableNext;
 
   return (
     <div>
@@ -138,7 +97,6 @@ const QuestionSection = () => {
           {(currentQuestion?.type === "short_text" ||
             currentQuestion?.type === "long_text") && <LongAndShortType />}
           {currentQuestion?.type === "file_type" && <FileType />}
-        </fieldset>
         <div className={styles.navigationButtons}>
           <PrimaryButton
             className={styles.prevButton}
@@ -159,12 +117,13 @@ const QuestionSection = () => {
             <PrimaryButton
               className={styles.nextButton}
               onClick={handleNextQuestion}
-              disabled={shouldDisableNext}
+              disabled={nextButtonDisabled}
             >
               Next <ArrowRight height={"1rem"} />
             </PrimaryButton>
           )}
         </div>
+        </fieldset>
       </div>
     </div>
   );

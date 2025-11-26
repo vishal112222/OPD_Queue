@@ -12,7 +12,7 @@ const UserManagementHeader = () => {
  
 
   return (
-    <div>
+    <>
       <div className={styles.headerContainer}>
         <div className={styles.headerText}>User Management</div>
 
@@ -36,7 +36,7 @@ const UserManagementHeader = () => {
       </div>
       <AddNewUser />
       <EditUser /> {/* Add the modal */}
-    </div>
+    </>
   );
 };
 

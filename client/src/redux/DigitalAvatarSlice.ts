@@ -56,6 +56,8 @@ export interface NextQuestion {
   isRecording?: boolean;
   selectedAvatar?: "avatar" | "manual";
   testingProcedure?: string;
+  userSpeech?: string;
+  isQuestionLoading?: boolean;
   isUploadModalOpen?: boolean;
 }
 
@@ -85,11 +87,12 @@ const initialState: NextQuestion = {
   currentResponses: [],
   chatgptResponse: "",
   isRecording: true,
-  selectedAvatar: "avatar" as "avatar" | "manual",
   isReadOnly: true,
+  userSpeech: '',
+  isQuestionLoading: true,
   isUploadModalOpen: false,
+  selectedAvatar: undefined,
 };
-
 export const evaluateQstnrThunk = createAsyncThunk(
   "digitalAvatar/evaluateQstnrThunk",
   async ({
@@ -154,6 +157,12 @@ const DigitalAvatarSlice = createSlice({
     chatgptResponse: (state, action: PayloadAction<string>) => {
       state.chatgptResponse = action.payload;
     },
+      setUserSpeech: (state, action: PayloadAction<string>) => {
+        state.userSpeech = action.payload;
+      },
+      setQuestionLoading: (state, action: PayloadAction<boolean>) => {
+        state.isQuestionLoading = action.payload;
+      },
     setRecordingState: (state, action: PayloadAction<boolean>) => {
       state.isRecording = action.payload;
     },
@@ -162,10 +171,9 @@ const DigitalAvatarSlice = createSlice({
       state.isRecording = action.payload === "avatar";
     },
 
-    toggleRecording: (state) => {
-      state.isRecording = !state.isRecording;
-      state.selectedAvatar = state.isRecording ? "avatar" : "manual";
-    },
+    // toggleRecording: (state) => {
+    //   state.isRecording = !state.isRecording;
+    // },
   },
   extraReducers: (builder) => {
     builder.addCase(
@@ -196,8 +204,9 @@ export const {
   chatgptResponse,
   setRecordingState,
   setSelectedAvatar,
-  toggleRecording,
-  openUploadModal,
+  // toggleRecording,
+  setUserSpeech,
+  setQuestionLoading,  openUploadModal,
 } = DigitalAvatarSlice.actions;
 
 export default DigitalAvatarSlice.reducer;
