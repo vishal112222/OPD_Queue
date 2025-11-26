@@ -1,18 +1,17 @@
 import { useEffect } from "react";
 import {
-  Typography,
-  Button,
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
+  // TextField,
+  // Select,
+  // MenuItem,
+  // FormControl,
   Chip,
-  InputAdornment,
+  // InputAdornment,
 } from "@mui/material";
-import { Add as AddIcon, Search as SearchIcon } from "@mui/icons-material";
+// import { Search as SearchIcon } from "@mui/icons-material";
 import styles from "./AssessmentEvidenceTracker.module.css";
 import { Eye } from "lucide-react";
 import useAssessmentDrawer from "../useAssessmentTable";
+import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 
 const AssessmentEvidenceTracker = () => {
   const {
@@ -21,22 +20,25 @@ const AssessmentEvidenceTracker = () => {
     setSelectedtableRow,
     activeTab,
     setActiveTab,
-    searchQuery,
-    setSearchQuery,
+    // searchQuery,
+    // setSearchQuery,
     categoryFilter,
     setCategoryFilter,
+    requirementFilter,
+    setRequirementFilter,
     assessorFilter,
     setAssessorFilter,
     filteredData,
     tabs,
     uniqueCategories,
     uniqueAssessors,
+    uniqueRequirements,
     completionPercentage
   } = useAssessmentDrawer();
 
   useEffect(() => {
     getEvidenceTrackerdata();
-  }, []);
+  }, [getEvidenceTrackerdata]);
 
   const getStatusChip = (status: string) => {
     let colorClass = "";
@@ -61,14 +63,13 @@ const AssessmentEvidenceTracker = () => {
     <div className={styles.container}>
       <div className={styles.header}>
         <div className={styles.headerContent}>
-          <Typography variant="h4" component="h1" className={styles.title}>
-            Evidence Tracker
-          </Typography>
-          <Typography variant="subtitle1" className={styles.subtitle}>
+          <p>
+           <span className={styles.title}>Evidence Tracker</span> 
+         <br/>
             Payment Security Audit - Evidence Review & Documentation
-          </Typography>
+          </p>
         </div>
-        <Button
+        {/* <Button
           variant="outlined"
           startIcon={<AddIcon />}
           className={styles.uploadButton}
@@ -78,11 +79,11 @@ const AssessmentEvidenceTracker = () => {
           }}
         >
           Upload interview evidence
-        </Button>
+        </Button> */}
       </div>
 
-      <div className={styles.controlsContainer}>
-        <div className={styles.tabsAndControls}>
+      <div >
+        <div >
           <div className={styles.controls}>
             <div className={styles.tabs}>
               {tabs.map((tab) => (
@@ -97,8 +98,16 @@ const AssessmentEvidenceTracker = () => {
                 </button>
               ))}
             </div>
-            <div className={styles.searchAndFilterContainer}>
-              <TextField
+            <p>Assessment submission by AE Assessor
+              <Chip
+                label={`${completionPercentage}%`}
+                className={styles.percentageChip}
+                />
+            </p>
+          </div>
+        </div>
+        <div className={styles.searchAndFilterContainer}>
+              {/* <TextField
                 variant="outlined"
                 placeholder="Search by Control ID, Question..."
                 value={searchQuery}
@@ -126,73 +135,32 @@ const AssessmentEvidenceTracker = () => {
                     </InputAdornment>
                   ),
                 }}
-              />
+              /> */}
 
-              <FormControl
-                sx={{
-                  flex: 1,
-                  maxWidth: 250,
-                  "& .MuiOutlinedInput-root": {
-                    height: 36,
-                    backgroundColor: "white",
-                    fontSize: 14,
-                  },
-                  "& .MuiOutlinedInput-input": {
-                    padding: "8px 12px",
-                  },
-                }}
-              >
-                <Select
+                <SelectDropdown
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                   displayEmpty
-                >
-                  <MenuItem value="All Categories">All Categories</MenuItem>
-                  {uniqueCategories.map((cat) => (
-                    <MenuItem key={cat} value={cat}>
-                      {cat}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+                  title="All Category"
+                  options={[...uniqueCategories]}
+                />
 
-              <FormControl
-                sx={{
-                  flex: 1,
-                  maxWidth: 250,
-                  "& .MuiOutlinedInput-root": {
-                    height: 36,
-                    backgroundColor: "white",
-                    fontSize: 14,
-                  },
-                  "& .MuiOutlinedInput-input": {
-                    padding: "8px 12px",
-                  },
-                }}
-              >
-                <Select
+                <SelectDropdown
+                  value={requirementFilter}
+                  onChange={(e) => setRequirementFilter(e.target.value)}
+                  displayEmpty
+                  title="All Requirements"
+                  options={[...uniqueRequirements]}
+                />
+
+                <SelectDropdown
                   value={assessorFilter}
                   onChange={(e) => setAssessorFilter(e.target.value)}
                   displayEmpty
-                >
-                  <MenuItem value="All AE Internal Assessors">
-                    All AE Internal Assessors
-                  </MenuItem>
-                  {uniqueAssessors.map((assessor) => (
-                    <MenuItem key={assessor} value={assessor}>
-                      {assessor}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <Chip
-                label={`${completionPercentage}%`}
-                className={styles.percentageChip}
-              />
+                  title="All AE Internal Assessors"
+                  options={[...uniqueAssessors]}
+                />
             </div>
-          </div>
-        </div>
       </div>
 
       <div className={styles.assessmentContainer}>
