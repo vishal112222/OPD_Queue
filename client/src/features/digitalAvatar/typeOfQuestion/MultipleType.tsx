@@ -25,6 +25,7 @@ const MultipleType = () => {
 
   useEffect(() => {
     if (currentQuestion?.choices && chatGptResponse) {
+      console.log("ChatGPT Response for MultipleType:", chatGptResponse);
       const normalize = (text: string) =>
         text
           .toLowerCase()
@@ -38,7 +39,7 @@ const MultipleType = () => {
       const matched = currentQuestion.choices
         .filter((choice) => responseValues.includes(normalize(choice.value)))
         .map((match) => match.value);
-
+        console.log("Matched values from ChatGPT response:", matched);
       if (matched.length > 0) {
         dispatch(setResponses(matched));
       }
@@ -46,19 +47,25 @@ const MultipleType = () => {
   }, [chatGptResponse]);
 
   const getCheckboxValues = () => {
-  if (currentQuestion?.userResponse) {
-    if (Array.isArray(currentQuestion.userResponse)) {
-      return currentQuestion.userResponse;
-    } else if (typeof currentQuestion.userResponse === "string") {
-      return currentQuestion.userResponse.split(",").map((item) => item.trim());
+  const userResp = currentQuestion?.userResponse;
+  // Only use userResponse if it actually has data
+  if (userResp && userResp.length > 0) {
+    if (Array.isArray(userResp)) {
+      return userResp;
+    } else if (typeof userResp === "string") {
+      return userResp.split(",").map((item) => item.trim());
     }
   }
+
+  // Otherwise use AI-selected values
   if (value && value.length > 0) {
     return value;
   }
+
   return [];
 };
 
+console.log("Checkbox values:", getCheckboxValues(),value);
 
   const checkboxValues = getCheckboxValues();
 

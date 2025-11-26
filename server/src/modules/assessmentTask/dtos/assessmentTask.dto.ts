@@ -1,4 +1,4 @@
-import { IsArray, IsBoolean, IsDate, IsNotEmpty, IsObject, IsOptional, IsString} from "class-validator";
+import { IsArray, IsBoolean, IsDate, IsNotEmpty, IsNumber, IsObject, IsOptional, IsString} from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 
@@ -84,4 +84,12 @@ export class AssessmentTaskDTO extends BaseDTO{
   @IsArray()
   @IsOptional()
   evidences?: EvidenceDto[];
+  
+  @IsNumber()
+  @IsOptional()
+  questionsCompleted: number;
+ 
+  @IsString()
+  @IsOptional()
+  currentQuestionTracker: string;
 }

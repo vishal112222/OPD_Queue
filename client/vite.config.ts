@@ -63,6 +63,7 @@ export default defineConfig({
         orientation: "portrait",
       },
       workbox: {
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
             // urlPattern: /^http:\/\/localhost:8000\/api\/.*$/,

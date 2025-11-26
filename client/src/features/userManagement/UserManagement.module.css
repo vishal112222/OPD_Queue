@@ -4,12 +4,16 @@
 } */
 
 /* Header container- text, button, searchbar */
+
+.mainContainer {
+  padding: 2%;
+}
+
 .headerContainer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  padding: 2%;
   padding-bottom: 0%;
 }
 
@@ -51,7 +55,6 @@
 .bodyContainer {
   display: flex;
   flex-direction: column;
-  margin: 2rem;
 }
 
 .dropdownContainer {
@@ -63,7 +66,7 @@
 
 /* Scrollable component */
 .scrollableArea {
-  /* max-height: 30rem;
+  /* max-height: 25rem;
   overflow-y: auto; */
 }
 
@@ -85,14 +88,13 @@
 }
 
 .plusAdd {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
 }
 
-.plus{
-    height: 1rem;
+.plus {
+  height: 1rem;
 }
-
 
 .menuItem {
   display: flex;
@@ -101,7 +103,7 @@
 
 /* Selected text style */
 .selected {
-  color: #DB1F42 !important;
+  color: #db1f42 !important;
   font-weight: 600 !important;
 }
 
@@ -117,17 +119,14 @@
   height: 14px;
   border-radius: 50%;
   margin-right: 8px;
-  background-color: #D5D7DA;
+  background-color: #d5d7da;
 }
 
 /* Selected circle */
 .circleSelected {
-  background-color: #DB1F42 !important;
+  background-color: #db1f42 !important;
 }
 
 .listViewContainer {
-  margin-left: -2.5rem;
-    margin-top: 1.2rem;
-  margin-right: -3.4rem;
-
+  margin-top: 1.2rem;
 }
