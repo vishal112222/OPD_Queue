@@ -10,7 +10,7 @@ import {
   CircularProgress,
   Divider,
 } from "@mui/material";
-import { MoreVert as Edit, Delete, MoreHoriz } from "@mui/icons-material";
+import {  MoreHoriz } from "@mui/icons-material";
 import { RootState, AppDispatch } from "../../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
@@ -34,6 +34,7 @@ import PermissionDialog from "../../../common/ui/PermissionDialog";
 import { usePermissions } from "../hooks/usePermissions";
 import { closeSnackbar } from "../../../redux/userManagementSlice";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
+import { Pen, Trash2 } from "lucide-react";
 const UserManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
   const snackbar = useSelector(
@@ -72,7 +73,7 @@ const UserManagementGridView = () => {
       fetchUsers({
         axiosInstance,
         page: currentPage,
-        limit: 5,
+        limit: 6,
         filters: {
           search,
           status,
@@ -173,7 +174,7 @@ const UserManagementGridView = () => {
           <Card className={styles.gridCard}>
             <div className={styles.headerContainer}>
               <div className={styles.contentContainer}>
-                <Typography variant="h4">{user.name}</Typography>
+                <Typography className={styles.username}>{user.name}</Typography>
                 <Typography variant="body2" className={styles.roleContainer}>
                   {user.roles.join(", ")}
                 </Typography>
@@ -182,15 +183,10 @@ const UserManagementGridView = () => {
               <Divider />
               <div className={styles.dataContainer}>
                 <Box className={styles.leftgridData}>
-                  <Typography variant="body2">Contact</Typography>
-                  <Typography variant="body2">Email</Typography>
+                  <Typography variant="body2">Contact : {user.countryCode}{user.mobileNumber}</Typography>
+                  <Typography variant="body2">Email : {user.email}</Typography>
                 </Box>
-                <Box className={styles.gridData}>
-                  <Typography variant="body2">
-                    +{user.countryCode} - {user.mobileNumber}
-                  </Typography>
-                  <Typography variant="body2">{user.email}</Typography>
-                </Box>
+                
               </div>
             </div>
             <Divider />
@@ -218,14 +214,14 @@ const UserManagementGridView = () => {
         onClose={handleMenuClose}
       >
         <MenuItem onClick={handleEditUser}>
-          <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
+          <Pen className={styles.icongrid}  /> Edit
         </MenuItem>
 
         {selectedUser?.roles.includes("SuperAdmin") ? null : (
           <MenuItem
             onClick={() => selectedUser && handleDeleteUser(selectedUser.id)}
           >
-            <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
+            <Trash2 className={styles.icongrid} /> Delete
           </MenuItem>
         )}
       </Menu>

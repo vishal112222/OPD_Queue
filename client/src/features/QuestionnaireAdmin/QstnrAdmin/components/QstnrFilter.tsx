@@ -5,7 +5,7 @@ import { useQstnrAdmin } from "../useQstnrAdmin";
 import { getLookup } from "../../../../api/lookup";
 import useAxios from "../../../../api/useAxios";
 import ToggleViewSwitch from "../../../../common/ui/ToggleSwitch";
-import { setViewMode } from "../../../../redux/qstnrFilterSlice";
+import { resetFilters, setViewMode } from "../../../../redux/qstnrFilterSlice";
 import { useDispatch, useSelector } from "react-redux";
 // import { useSearchFilter } from "../../../clientManagement/hooks/useSearchFilter";
 import SearchBar from "../../../../common/ui/SearchBar";
@@ -17,7 +17,6 @@ const QstnrFilter = () => {
   const {
     qstnrFilters,
     updateFilter,
-    clearFilters,
     questionnaireTypeOptions,
     setQuestionnaireTypeOptions,
     industryOptions,
@@ -35,8 +34,9 @@ const QstnrFilter = () => {
 
   const viewMode = useSelector((state: RootState) => state.qstnrFilters.viewMode);
 const search = useSelector(
-    (state: RootState) => state.projectManagement.search
+    (state: RootState) => state.qstnrFilters.search
   );
+ 
  
   const [localSearchValue, setLocalSearchValue] = useState(search);
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,7 +123,7 @@ const search = useSelector(
             value={qstnrFilters.compliance}
           onChange={(e) => updateFilter("compliance", e.target.value)}
           options={complianceOptions}
-          title="Compliance"
+          title="Compliance Type"
         />
 
           <DateDropdown
@@ -139,9 +139,19 @@ const search = useSelector(
           title="Status"
         />
 
-          <Button className={styles.clearButton} onClick={clearFilters}>
-            ✕ Clear all
+               <div className={styles.parentContainer}>
+  <Button
+    variant="outlined"
+    onClick={() => {
+      dispatch(resetFilters());
+      setLocalSearchValue("");      // search reset   // date reset if needed
+    }}
+    className={styles.clearButton}
+  >
+    <span className={styles.clearbuttonText}>X Clear All</span>
         </Button>
+</div>
+
         </Stack>
       </Stack>
     </Stack>

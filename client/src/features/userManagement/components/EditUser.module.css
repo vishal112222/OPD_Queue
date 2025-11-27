@@ -1,37 +1,115 @@
-.roleBoxWrapper {
-    display: flex;
-    margin-top: 24px;  
-    margin-bottom: 32px; 
+.customDialog :global(.MuiDialog-paper) {
+  border-radius: 10px !important;
+  padding: 30px;
 }
-  
-.roleBox {
-    border: 1px solid #E9EAEB;
-    border-radius: 25px;
-    padding: 10px 15px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 230px;
-    color: black;
-    margin-right: 190px;
+.addclose {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between;
+  align-items: center;
 }
-.statusBox {
-    border: 1px solid #E9EAEB;
-    border-radius: 25px;
-    padding: 10px 15px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 230px;
-    color: black;
+.inputEmailAndPhoneContainer {
+  display: flex;
+  justify-content: space-between;
+}
+
+.cardContentuser {
+  margin-top: 1rem;
+  margin-right: 4rem;
+}
+
+.cardContent {
+  padding: 20px;
+}
+
+.selectedOption {
+  background-color: #007bff !important; /* Highlight color */
+  color: white !important;
+  font-weight: bold;
+}
+
+.roleErrorText {
+  color: #db1f42;
+  margin-top: -10px;
+  margin-bottom: 10px;
+}
+
+.AddNewUserText {
+  font-family: "Inter", sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 20px !important;
 }
 
 .phoneErrorText {
-    color: #DB1F42;
-    margin-top: 4px;
+  color: #db1f42;
+  margin-top: 4px;
 }
 
 .emailErrorText {
-    color: #DB1F42;
-    margin-top: 4px;
+  color: #db1f42;
+  margin-top: 4px;
+}
+
+.plusAdd {
+  display: flex;
+  align-items: center;
+}
+
+.plus {
+  height: 1.2rem;
+}
+
+.modalCreateUserbutton {
+  min-height: 40px !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-width: 84px !important;
+}
+
+.modalCreateUserbutton:disabled {
+  background-color: #f6f6f6 !important;
+  color: black !important;
+  cursor: not-allowed;
+  opacity: 1; /* Optional: keep same opacity */
+}
+
+.margin {
+  margin-top: 1rem !important;
+  margin-bottom: 0.5rem !important;
+  font-weight: 500 !important;
+  font-size: 0.8rem !important;
+  line-height: 16.86px;
+  letter-spacing: 0;
+  font-family: "Inter", sans-serif !important;
+}
+
+.userRole {
+  width: 100%;
+  margin-top: 1rem !important;
+  margin-bottom: 0.5rem !important;
+}
+
+.selectRoleDropdown {
+  width: 25% !important;
+  border-radius: 8px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  margin-right: 25%;
+
+}
+
+
+.starcolor{
+  color: red !important;
+  margin-left: 0.2rem;
+}
+
+
+.Conatactcon{
+  width: 50% !important;
+}
+
+
+.Conatactcon1{
+  width: 45% !important;
 }

@@ -17,7 +17,7 @@ const QstnrHeader = () => {
         </div>
 
         <div className={styles.rightSection}>
-          <div>
+        
             <PrimaryButton
               className={styles.createQstnrbutton}
               onClick={handleNewQuestionnaire}
@@ -27,7 +27,7 @@ const QstnrHeader = () => {
             </PrimaryButton>
           </div>
         
-        </div>
+        
       </div>
 
       {open && <DefineQstr open={open} handleClose={handleClose} />}
