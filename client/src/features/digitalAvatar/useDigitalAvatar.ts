@@ -39,8 +39,8 @@ type AgentMessagePayload = {
 };
 
 
-const SERVER_URL = "/livekit";
-//const SERVER_URL = "http://127.0.0.1:8003";
+//const SERVER_URL = "/livekit";
+const SERVER_URL = "http://127.0.0.1:8003";
 const LIVEKIT_URL = "wss://voicetest-lzl976kv.livekit.cloud";
 
 
@@ -469,11 +469,10 @@ setUserSpeech(text);
 
     const { token, room: roomName } = res.data;
 
-    console.log("🟢 LiveKit Token Received");
-    console.log("   ROOM:", roomName);
-    console.log("   TOKEN:", token.substring(0, 20) + "...");
+    console.log("🟢 LiveKit Token Received",token);
+    console.log("   ROOM:", roomName ); 
+    // console.log("   TOKEN:", token.substring(0, 20) + "...");
 
-    // 1️⃣ Create LiveKit Room Instance
     const livekitRoom = new Room({
       adaptiveStream: true,
       dynacast: true,
@@ -491,7 +490,7 @@ setUserSpeech(text);
     // 2️⃣ Get backend API auth token
     const auth = await getAuthInfo(axiosInstance);
     const backendToken = auth.data.token;
-
+console.log("🟢 Backend API token obtained reached");
     // 3️⃣ Request microphone permission
     try {
       await navigator.mediaDevices.getUserMedia({
@@ -509,17 +508,41 @@ setUserSpeech(text);
       setMicEnabled(false);
     }
 
-    // 4️⃣ Upload questionnaire AFTER connecting to LiveKit
+   
     if (selectedQSTNR) {
       try {
         console.log("📤 Uploading questionnaire to backend...");
+        const selectedQuestionnaire = selectedQSTNR; // your selected questionnaire object
+const questions = selectedQuestionnaire.questions || [];
 
-        const payload = {
-          ...selectedQSTNR,
-          roomName,
-          projectId: selectedProject?._id,
-          assessmentId,
-        };
+let questionToSend;
+
+if (selectedQuestionnaire.currentQuestionTracker) {
+  questionToSend = questions.find(
+    (q) => q._id === selectedQuestionnaire.currentQuestionTracker
+  );
+}
+
+
+if (!questionToSend) {
+  questionToSend = questions[0];
+}
+
+
+const questionnairePayload = {
+  ...selectedQuestionnaire,
+  questions: [questionToSend], 
+};
+
+// 🔥 Final payload
+const payload = {
+  ...questionnairePayload,
+  roomName,
+  projectId: selectedProject?._id,
+  assessmentId,
+};
+
+        
 
         await axios.post(`${SERVER_URL}/upload-questions`, payload, {
           headers: {
