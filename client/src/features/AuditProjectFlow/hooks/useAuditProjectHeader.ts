@@ -16,13 +16,15 @@ const usePVHeader = () => {
   const isDetailsVisible = useAppSelector((state:RootState)=> state.projectView.isDetailsOpen);
   const [showAEInternalAssesssorsModal, setShowAEInternalAssesssorsModal] =
     useState(false);
-
+ const [showIcons, setShowIcons] = useState(true)
   const AEListView = () =>{
+    setShowIcons(false)
+    dispatch(setIsDetailsOpen(false));
     navigate("/landing/ProjectView/aelist");
   }
 
   const AssessmentEvidencetracker = () => {
-    navigate("/landing/ProjectView/AssessmentEvidenceTracker");
+    navigate("/landing/ProjectView/AssessmentEvidenceTracker");  
   };
 
   const openAEInternalAssesssorsModal = () => {
@@ -80,7 +82,13 @@ const usePVHeader = () => {
     }
   };
 
+    const handleBack = () => {
+        navigate(-1);
+        setShowIcons(!showIcons)
+      };
+
   return {
+    showIcons,
     project,
     isDetailsVisible,
     toggleDetails,
@@ -94,7 +102,8 @@ const usePVHeader = () => {
     AEListView,
     AssessmentEvidencetracker,
     navigate,
-    handlePublish
+    handlePublish,
+    handleBack,
   };
 };
 

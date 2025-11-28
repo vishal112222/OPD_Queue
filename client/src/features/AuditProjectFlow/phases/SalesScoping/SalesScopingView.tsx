@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import InsertCommentIcon from "@mui/icons-material/InsertComment";
 import EnhancedTable from "../../../../common/ui/EnhancedTable";
-import { Tooltip, IconButton } from "@mui/material";
+import { Tooltip, IconButton, Typography } from "@mui/material";
 import { useSalesScoping } from "./useSalesScoping";
 import SalesScopingAddEdit from "./SalesScopingAddEdit";
 import {
@@ -16,16 +14,98 @@ import { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
 import useAxios from "../../../../api/useAxios";
 import { getUserById } from "../../../../api/user";
 import { useScopeDocument } from "../Scoping/hooks/useScopeDocuments";
+import { ArrowRight, ChevronsUpDown, Play, Trash2 } from "lucide-react";
+import styles from "./SalesScopingView.module.css";
+import { setIsDetailsOpen } from "../../../../redux/projectViewSlice";
+import { RootState, useAppSelector } from "../../../../redux/store";
+import SortMenu from "../../../../common/ui/SortMenu";
+import { useNavigate } from "react-router-dom";
+import { addQstnrId } from "../../../../redux/defineQstnrSlice";
+import { updateProject } from "../../../../api/project";
+import QstnrActionModal from "../../../QuestionnaireAdmin/QstnrAdmin/components/QstnrActionModal";
 
 const SalesScopingView: React.FC = () => {
+  // ⭐ ADDED: Sort menu states
+  const [sortAnchorEl, setSortAnchorEl] = useState<HTMLElement | null>(null);
+  const [sortOption, setSortOption] = useState<string>("");
+  const isSortMenuOpen = Boolean(sortAnchorEl);
+  const navigate = useNavigate();
+
+  //   this is sorting end
+
   const { handleSend } = useSalesScoping(5);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [userMap, setUserMap] = useState<Record<string, string>>({});
   const viewMode = useSelector(selectViewMode);
   const dispatch = useDispatch();
   const axiosInstance = useAxios();
+   const [modalOpen, setModalOpen] = useState(false);
+    const [actionType, setActionType] = useState<"delete" | "duplicate">(
+      "delete"
+    );
+    const [selectedQstnrId, setSelectedQstnrId] = useState<string | null>(null);
 
-  const {scopingDataArray} = useScopeDocument();
+  const { scopingDataArray, refetchScopingData } = useScopeDocument();
+  const isDetailsVisible = useAppSelector(
+    (state: RootState) => state.projectView.isDetailsOpen
+  );
+
+  const handleSortIconClick = (event: React.MouseEvent<HTMLElement>) => {
+    setSortAnchorEl(event.currentTarget); // opens SortMenu
+  };
+
+  const handleSortSelect = async (value: string) => {
+    setSortOption(value);
+    setSortAnchorEl(null);
+    await refetchScopingData(value); // Fetch sorted data
+  };
+
+  const openModal = (type: "delete" | "duplicate", id: string) => {
+    setSelectedQstnrId(id);
+    setActionType(type);
+    setModalOpen(true);
+  };
+  const project = useSelector((state: RootState) => state.projectView.selectedProject);
+
+const handleDelete = async (idToDelete: string) => {
+  if (!project?._id) return;
+
+  try {
+    const existingIds = scopingDataArray
+      .map(item => item.id)
+      .filter((id): id is string => typeof id === "string");
+
+    const updatedIds = existingIds.filter(id => id !== idToDelete);
+
+    const payload = {
+      scopingQSTRNR: updatedIds,
+      __v: project.__v ?? 1
+    };
+
+    console.log("FINAL DELETE PAYLOAD:", payload);
+
+    await updateProject(axiosInstance, project._id, payload);
+    await refetchScopingData();
+
+  } catch (error) {
+    console.error("Failed to delete questionnaire:", error);
+  }
+};
+
+
+const confirmAction = async () => {
+  try {
+    if (selectedQstnrId && actionType === "delete") {
+      await handleDelete(selectedQstnrId);
+    }
+
+    setModalOpen(false);
+
+  } catch (error) {
+    console.error(`Error performing ${actionType} action:`, error);
+  }
+};
+
 
   // Fetch user names for createdBy
   useEffect(() => {
@@ -58,17 +138,41 @@ const SalesScopingView: React.FC = () => {
   const columns = [
     {
       key: "title",
-      header: "Name (Scoping Questionnaire)",
+      header: (
+        <div
+          className={styles.columnHeaderWithSort}
+          onClick={handleSortIconClick}
+        >
+          <span>Scoping Questionnaire Name</span>
+          <ChevronsUpDown size={18} className={styles.sortIcon} />
+        </div>
+      ),
     },
     {
       key: "createDtTime",
-      header: "Date Published",
+      header: (
+        <div
+          className={styles.columnHeaderWithSort}
+          onClick={handleSortIconClick}
+        >
+          <span>Date Published</span>
+          <ChevronsUpDown size={18} className={styles.sortIcon} />
+        </div>
+      ),
       render: (_: number, row: scopingQSTRNR) =>
         row.createDtTime?.split("T")[0] ?? "",
     },
     {
       key: "lastUpdated",
-      header: "Last Updated",
+      header: (
+        <div
+          className={styles.columnHeaderWithSort}
+          onClick={handleSortIconClick}
+        >
+          <span>Last Updated</span>
+          <ChevronsUpDown size={18} className={styles.sortIcon} />
+        </div>
+      ),
       render: (_: number, row: scopingQSTRNR) =>
         row.createDtTime?.split("T")[0] ?? "",
     },
@@ -80,17 +184,37 @@ const SalesScopingView: React.FC = () => {
     },
     {
       key: "actions",
-      header: "Actions",
-      render: () => (
+      header: "Action",
+      render: (_: unknown, row: { id: string }) => (
         <>
-          <Tooltip title="Play">
-            <IconButton size="small">
-              <PlayArrowIcon />
+          <Tooltip title="Delete" className={styles.actionbtn}>
+            <IconButton size="small" >
+              <Trash2
+              onClick={() => {
+              openModal("delete", row.id);
+            }}
+                size={18}
+                strokeWidth={1.5}
+                color="black"
+                style={{ cursor: "pointer", marginRight: 8 }}
+              />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Comment">
+          <Tooltip title="Preview">
             <IconButton size="small">
-              <InsertCommentIcon />
+              <Play
+                onClick={(e) => {
+                  e.stopPropagation();
+                  dispatch(addQstnrId(row.id));
+                  setTimeout(() => {
+                    navigate(`/landing/qstn-preview?questionnaireId=${row.id}`);
+                  }, 100);
+                }}
+                size={18}
+                strokeWidth={1.5}
+                color="black"
+                style={{ cursor: "pointer", marginRight: 8 }}
+              />
             </IconButton>
           </Tooltip>
         </>
@@ -99,9 +223,10 @@ const SalesScopingView: React.FC = () => {
   ];
 
   return (
-    <div style={{ marginTop: "1rem" }}>
+    <div className={styles.container}>
       {viewMode === "VIEW" && (
         <div>
+          <Typography sx={{ marginBottom: "1rem" }}>Questionnaire</Typography>
           <EnhancedTable
             columns={columns}
             data={scopingDataArray || []}
@@ -110,27 +235,47 @@ const SalesScopingView: React.FC = () => {
             onRowSelect={setSelectedRows}
             idField="id"
           />
-          <div
-            style={{
-              display: "flex",
-              gap: "1rem",
-              justifyContent: "space-between",
-              marginTop: "1rem",
-            }}
-          >
+
+          {/* ⭐ ADDED: Sort menu */}
+          <SortMenu
+            anchorEl={sortAnchorEl}
+            open={isSortMenuOpen}
+            onClose={() => setSortAnchorEl(null)}
+            sortOption={sortOption}
+            onSelect={handleSortSelect}
+          />
+            <QstnrActionModal
+                  open={modalOpen}
+                  onClose={() => setModalOpen(false)}
+                  onConfirm={confirmAction}
+                  actionType={actionType}
+                />
+
+          {/* Add existing link */}
+          <div className={styles.bottomBar}>
             <div
-              style={{ color: "#DB1F42", marginTop: "1rem", cursor: "pointer" }}
+              className={styles.addExisting}
               onClick={() => {
                 dispatch(setViewMode("ADD_EDIT"));
                 dispatch(setAddEditMode("ADD_EXISTING"));
+                dispatch(setIsDetailsOpen(!isDetailsVisible));
               }}
             >
-              + Add/Edit
+              + Add existing questionnaire
             </div>
-            <PrimaryButton onClick={handleSend} children="Send" />
+          </div>
+
+          {/* Send button at bottom */}
+          <div className={styles.sendWrapper}>
+            <PrimaryButton onClick={handleSend}>
+              <div className={styles.arrownext}>
+                Send <ArrowRight className={styles.arrow} />
+              </div>
+            </PrimaryButton>
           </div>
         </div>
       )}
+
       {viewMode === "ADD_EDIT" && (
         <div>
           <SalesScopingAddEdit />

@@ -1008,6 +1008,36 @@ async getProjectByAELeadership(projectId: string) {
     return projects.scopingQSTRNRData ?? [];
   }
 
+
+async getProjectQuestionairesort(projectId: string, sort?: string) {
+  const project = await this.projectDao.findById(projectId);
+
+  // force type so TS stops complaining
+  const data: any[] = [...(project?.scopingQSTRNRData ?? [])];
+
+  if (!sort) return data;
+
+  const safeDate = (v: any) => (v ? new Date(v).getTime() : 0);
+  const safeString = (v: any) => (v ? String(v).toLowerCase() : "");
+
+  switch (sort) {
+    case "name_asc":
+      return data.sort((a, b) => safeString(a.title).localeCompare(safeString(b.title)));
+
+    case "name_desc":
+      return data.sort((a, b) => safeString(b.title).localeCompare(safeString(a.title)));
+
+    case "newest":
+      return data.sort((a, b) => safeDate(b.createDtTime) - safeDate(a.createDtTime));
+
+    case "oldest":
+      return data.sort((a, b) => safeDate(a.createDtTime) - safeDate(b.createDtTime));
+
+    default:
+      return data;
+  }
+}
+
   async getProjectDevices(
     projectId: string,
     options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
