@@ -3,35 +3,28 @@ import QuestionSection from "./components/QuestionSection";
 import styles from "./DigitalAvatar.module.css";
 import useDigitalAvatar from "./useDigitalAvatar";
 import ChatTranscript from "./components/ChatTranscript";
-import PauseIcon from "@mui/icons-material/Pause";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+// import PauseIcon from "@mui/icons-material/Pause";
+// import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import MicIcon from "@mui/icons-material/Mic";
-import UserRecorder from "./components/UserRecorder";
 import QuestionHeader from "./components/QuestionHeader";
+import Livekit from "./components/Livekit";
 
 const DigitalAvatar: React.FC = () => {
   const {
     userSpeech,
-    setUserSpeech,
     chatGptResponse,
-    OpenAiResponse,
     mobileView,
     isMobile,
     setMobileView,
-    recorderRef,
-    handlePlayPauseClick,
+    // handlePlayPauseClick,
     isRecording,
-    selectedQSTNR,
+    // selectedQSTNR,
     navigate,
     questionsCompleted,
     isUploadModalOpen,
+    selectedAvatar,
+    fetchQuestion,
   } = useDigitalAvatar();
-
-  useEffect(() => {
-    if (userSpeech !== "") {
-      OpenAiResponse();
-    }
-  }, [userSpeech]);
 
   useEffect(() => {
     if (questionsCompleted) {
@@ -39,9 +32,18 @@ const DigitalAvatar: React.FC = () => {
     }
   }, [questionsCompleted, navigate]);
 
+  console.log("Selected Avatar in DA:", selectedAvatar);
+
   useEffect(() => {
     setMobileView(isMobile);
   }, [isMobile]);
+
+  useEffect(() => {
+    if (selectedAvatar === "manual") {
+      fetchQuestion();
+    }
+  }, [selectedAvatar]);
+  
   return (
     <div className={styles.DigitalAvatar}>
       {/* first part  */}
@@ -60,7 +62,7 @@ const DigitalAvatar: React.FC = () => {
                 className={styles.daIcon}
               />
             </div>
-            <div
+            {/* <div
               className={`${styles.playButton} ${
                 selectedQSTNR?.isCompletedAllQuestions
                   ? styles.disabledPlayButton
@@ -73,7 +75,7 @@ const DigitalAvatar: React.FC = () => {
               }
             >
               {isRecording ? <PauseIcon /> : <PlayArrowIcon />}
-            </div>
+            </div> */}
 
             {!mobileView && (
               <p className={styles.apiResponseText}>
@@ -99,18 +101,14 @@ const DigitalAvatar: React.FC = () => {
                   <div className={styles.animatedCircle1}></div>
                 </>
               )}
-              <UserRecorder
-                onTextCaptured={setUserSpeech}
-                ref={recorderRef}
-                isRecording={isRecording}
-              />
+              {selectedAvatar === "avatar" && <Livekit />}
               <button className={styles.micButton}>
                 <MicIcon className={styles.micIcon} />
               </button>
             </div>
           </div>
         )}
-        {isUploadModalOpen &&  isMobile && (
+        {isUploadModalOpen && isMobile && (
           <div className={styles.Section}>
             <ChatTranscript />
           </div>
@@ -134,7 +132,7 @@ const DigitalAvatar: React.FC = () => {
                   className={styles.daIcon}
                 />
               </div>
-              <div
+              {/* <div
                 className={`${styles.playButton} ${
                   selectedQSTNR?.isCompletedAllQuestions
                     ? styles.disabledPlayButton
@@ -147,7 +145,7 @@ const DigitalAvatar: React.FC = () => {
                 }
               >
                 {isRecording ? <PauseIcon /> : <PlayArrowIcon />}
-              </div>
+              </div> */}
 
               {!mobileView && (
                 <p className={styles.apiResponseText}>
@@ -169,11 +167,9 @@ const DigitalAvatar: React.FC = () => {
                   <div className={styles.animatedCircle1}></div>
                 </>
               )}
-              <UserRecorder
-                onTextCaptured={setUserSpeech}
-                ref={recorderRef}
-                isRecording={isRecording}
-              />
+
+              {selectedAvatar === "avatar" && <Livekit />}
+
               <button className={styles.micButton}>
                 <MicIcon className={styles.micIcon} />
               </button>

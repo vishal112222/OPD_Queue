@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { TenantDAO } from 'src/core/dao/base-tenant.dao';
 
 import { RocPartOne } from '../model/roc-part-one.model';
@@ -44,7 +44,7 @@ export class RocPartOneDAO
     if (!dto) return {};
 
     const model: Partial<RocPartOne> = {};
-    if (dto.id !== undefined) model._id = dto.id;
+    if (dto.id !== undefined) model._id =  new Types.ObjectId(dto.id);
     if (dto.businessOverviewData !== undefined) model.businessOverview = dto.businessOverviewData;
     if (dto.scopeOfWorkData !== undefined) model.scopeOfWork = dto.scopeOfWorkData;
     if (dto.reviewedEnvData !== undefined) model.reviewedEnv = dto.reviewedEnvData;

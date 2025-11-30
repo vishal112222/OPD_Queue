@@ -81,6 +81,15 @@ export class AuthController {
     return { sucess: true,message: 'Logged out successfully',nextStep:"LOGIN" };
   }
 
+  
+
+@Get('auth-info')
+getAuthInfo(@Request() req) {
+  return {
+    token: req.cookies.Authentication,
+  };
+}
+
   @Post('verify-otp')
   @UseGuards(PermissionsGuard)
   async verifyOtp(@Body() verifyDto: VerifyOtpDTO)

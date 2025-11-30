@@ -8,9 +8,6 @@ import { openUploadModal } from "../../../redux/DigitalAvatarSlice";
 
 const QuestionHeader: React.FC = () => {
   const {
-    selectedAvatar,
-    handleAvatarClick,
-    handleManualClick,
     isMobile,
     setMobileView,
     dispatch,
@@ -54,30 +51,7 @@ const QuestionHeader: React.FC = () => {
         )}
       </div>
 
-      {/* AVATAR / MANUAL SWITCH */}
-      {!isUploadModalOpen && (
-        <div className={styles.ManualAvatarcontainer}>
-          <button
-            className={`${styles.ManualAvatarbutton} ${
-              selectedAvatar === "avatar" ? styles.ManualAvataractive : ""
-            }`}
-            disabled={selectedQSTNR?.isCompletedAllQuestions}
-            onClick={handleAvatarClick}
-          >
-            Avatar
-          </button>
-
-          <button
-            className={`${styles.ManualAvatarbutton} ${
-              selectedAvatar === "manual" ? styles.ManualAvataractive : ""
-            }`}
-            disabled={selectedQSTNR?.isCompletedAllQuestions}
-            onClick={handleManualClick}
-          >
-            Manual
-          </button>
-        </div>
-      )}
+  
     </>
   );
 };
