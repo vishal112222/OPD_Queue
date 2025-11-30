@@ -6,8 +6,12 @@ import { createDebounce } from "../../../common/hooks/useDebouncedValue";
 
 export const useSearchFilter = () => {
   const dispatch = useDispatch();
-  const search = useSelector((state: RootState) => state.clientManagement.search);
+  const search = useSelector(
+    (state: RootState) => state.clientManagement.search
+  );
+
   const [localSearchValue, setLocalSearchValue] = useState(search);
+
 
   const debouncedSearch = useCallback(
     createDebounce((...args: unknown[]) => {
@@ -17,18 +21,16 @@ export const useSearchFilter = () => {
     [dispatch]
   );
 
-  // Handle change
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setLocalSearchValue(value);
-    debouncedSearch(value);
+    debouncedSearch(value); 
   };
 
-   const resetSearch = () => {
+  const resetSearch = () => {
     setLocalSearchValue("");
+    dispatch(setSearchFilter(""));
   };
-
-
 
   return { localSearchValue, handleSearchChange, resetSearch };
 };
