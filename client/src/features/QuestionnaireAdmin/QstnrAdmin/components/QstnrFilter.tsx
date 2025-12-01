@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"; 
+import { useEffect } from "react"; 
 import { Stack, Button } from "@mui/material";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
 import { useQstnrAdmin } from "../useQstnrAdmin";
@@ -26,24 +26,17 @@ const QstnrFilter = () => {
     complianceOptions,
     setComplianceOptions,
     statusOptions,
-    setStatusOptions,   
+    localSearchValue,
+    setLocalSearchValue,
+    setStatusOptions, 
+    handleSearchChange,  
   } = useQstnrAdmin();
 
   const axiosInstance = useAxios();
   const dispatch = useDispatch();
 
   const viewMode = useSelector((state: RootState) => state.qstnrFilters.viewMode);
-const search = useSelector(
-    (state: RootState) => state.qstnrFilters.search
-  );
- 
- 
-  const [localSearchValue, setLocalSearchValue] = useState(search);
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    setLocalSearchValue(value);
-    updateFilter("search", value);
-  };
+
 
   useEffect(() => {
     async function fetchData() {

@@ -207,6 +207,14 @@ const UserManagementListView = () => {
         anchorEl={anchorEl}
         open={isSortMenuOpen}
         onClose={() => setAnchorEl(null)}
+        anchorOrigin={{
+    vertical: "bottom",
+    horizontal: "right",
+  }}
+  transformOrigin={{
+    vertical: "top",
+    horizontal: "right",
+  }}
       >
         {/* A → Z */}
         <MenuItem

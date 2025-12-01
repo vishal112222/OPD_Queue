@@ -1,21 +1,30 @@
 .DigitalAvatar {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  /* gap: 2rem; */
   min-height: 90vh;
-  margin-top: -1rem;  
- 
+  margin: -3.5rem;
 }
-
 .Section {
   min-width: 28%;
   min-height: 90vh;
+  display: flex !important;
+  flex-direction: column;
+  padding: 16px;
+  justify-content: flex-start !important; /* header stays at top */
+}
+.ChatSection {
+  width: 42%;
+  min-height: 90vh;
+  display: flex !important;
+  flex-direction: column;
+  padding: 16px;
 }
 
 .MiddleSection {
   background-color: white;
   min-width: 40%;
-  min-height: 90vh;
+  height: 100vh;
 }
 
 /* =============== GENERAL LAYOUT =============== */
@@ -39,10 +48,18 @@
 .apiResponseText {
   text-align: center !important;
   padding: 10px;
+  font-size: 14px;
+  font-weight: 300;
+  max-width: 400px;
+  word-wrap: break-word;
 }
 
 .userResponseText {
   text-align: center !important;
+  font-size: 14px;
+  font-weight: 300;
+  /* max-width: 400px; */
+  word-wrap: break-word;
 }
 
 .fullScreenLoader {
@@ -68,6 +85,7 @@
 .apiResponsebottomSection {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 20px;
   padding: 10px;
   width: 100%;
@@ -105,7 +123,7 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background-color: rgba(231, 29, 54, 0.3);
+  background-color: #db1f42 !important;
   animation: pulseRed 2s infinite ease-in-out;
 }
 
@@ -157,7 +175,7 @@
   width: 141px;
   height: 141px;
   border-radius: 50%;
-  background-color: rgba(219, 31, 66, 0.2);
+  background-color: #db1f42 !important;
   animation: pulseRed 1.5s infinite ease-in-out;
 }
 
@@ -166,7 +184,7 @@
   width: 127px;
   height: 127px;
   border-radius: 50%;
-  background-color: rgba(219, 31, 66, 0.5);
+  background-color: #db1f42 !important;
   animation: pulseRed 1.5s infinite ease-in-out;
 }
 
@@ -175,7 +193,7 @@
   width: 114px;
   height: 114px;
   border-radius: 50%;
-  background-color: rgba(219, 31, 66, 1);
+  background-color: #db1f42 !important;
   animation: pulseRed 1.5s infinite ease-in-out;
 }
 
@@ -201,9 +219,11 @@
 /* =============== QUESTION SECTION CONTAINER =============== */
 
 .questionSection {
-  display: grid;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  flex: 0 0 40%;
+  flex: 1;
+  width: 100%;
 }
 
 /* =============== CHAT WINDOW (Kept because used in UI) =============== */
@@ -243,7 +263,7 @@
   z-index: 999;
 }
 
-.qstnCard{
+.qstnCard {
   width: 329px;
   border-radius: 16px !important;
   padding: 16px;
@@ -252,74 +272,64 @@
   width: 225px;
   display: flex !important;
   align-items: center;
-  border: 1px solid #CED4DA;   
+  border: 1px solid #ced4da;
   border-radius: 225px;
   margin-bottom: 10px;
   padding: 0px 6px !important;
-
 }
 .radioOption :global(.MuiFormControlLabel-label) {
   font-size: 12px !important;
 }
 
-.questionText{
+.questionText {
   font-size: 12px !important;
   font-weight: 500 !important;
   margin-bottom: 12px !important;
-
 }
 /* ================= MOBILE FIXES ================= */
-
 @media (max-width: 768px) {
   .DigitalAvatar {
-    display: block !important;
-    gap: 0.5rem;
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 90vh;
   }
 
   .Section {
-    min-width: 100%;
-    min-height: auto;
-  }
+  width: 100% !important;
+  min-height: 90vh;
+  display: flex !important;
+  flex-direction: column;
+  padding: 0px;
+  justify-content: flex-start !important; 
+}
+ 
 
-  /* Avatar block spacing */
-  .apiResponsetopSection {
-    margin-top: -1rem !important;
-    margin-bottom: -1rem !important;
-    padding: 0.3rem 0 !important;
-    transform-origin: top center;
-    gap: 2px;
+  .imageContainer {
+    transform: scale(0.8); 
   }
 
   .circleEffect2 {
-    width: 105px !important;
-    height: 105px !important;
+    width: 85px !important;
+    height: 85px !important;
   }
-
   .circleEffect3 {
-    width: 92px !important;
-    height: 92px !important;
+    width: 75px !important;
+    height: 75px !important;
   }
-
   .circleEffect4 {
-    width: 80px !important;
-    height: 80px !important;
-  }
-
-  .playButton {
-    width: 30px !important;
-    height: 30px !important;
-    margin-top: 0.1rem !important;
+    width: 65px !important;
+    height: 65px !important;
   }
 
   .apiResponseText {
-    font-size: 0.75rem !important;
-    margin-top: 0.2rem;
+    font-size: 0.8rem !important;
+    padding: 0.2rem !important;
   }
 
-  /* Question Section aligned under avatar */
-  .questionSection {
-    margin-top: 0.1rem !important;
-    padding: 0 0.1rem !important;
+  .questionText {
+    font-size: 12px !important;
   }
 
   /* Hide Middle Section completely */
@@ -327,14 +337,31 @@
     display: none !important;
   }
 
-  .apiResponsebottomSection {
-    position: fixed;
-    bottom: 0;
-    border-radius: 20px 20px 0 0;
-    height: 10rem;
+  .userResponseText {
+    font-size: 0.85rem !important;
+    margin-bottom: 0.5rem !important;
+    text-align: center;
   }
 
-  .userResponseText {
-    margin: 0.1rem !important;
+  .micButtonContainer {
+    margin-top: 0.2rem;
+  }
+
+  .micButton {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  .animatedCircle {
+    width: 72px !important;
+    height: 72px !important;
+  }
+  .animatedCircle1 {
+    width: 84px !important;
+    height: 84px !important;
+  }
+
+  .ChatSection {
+    display: none !important;
   }
 }
