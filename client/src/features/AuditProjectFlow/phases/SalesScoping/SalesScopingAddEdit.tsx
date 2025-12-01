@@ -146,11 +146,11 @@ const SalesScopingAddEdit: React.FC = () => {
       {/* -----------------Add Existing Table-------------------------- */}
       {activeTab === "ADD_EXISTING" ? (
         <div>
-          <Typography sx={{ fontWeight: "600" }}>
+          <Typography className={styles.addmorequestionnaire}>
             Add More Questionnaire
           </Typography>
 
-          <div style={{ marginTop: "1rem" }}>
+          <div className={styles.tablecontainer}>
             <EnhancedTable
               columns={columns}
               data={allQstnr}
@@ -167,12 +167,8 @@ const SalesScopingAddEdit: React.FC = () => {
               onSelect={handleSortSelect}
             />
           </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginTop: "4rem",
-            }}
+          <div  
+           className={styles.primarybtnsave}
           >
             <PrimaryButton
               children={"Save Changes"}

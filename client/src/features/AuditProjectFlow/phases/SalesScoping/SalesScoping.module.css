@@ -341,3 +341,24 @@
   justify-content: space-between;
   align-items: center;
 }
+
+.primarybtnsave{
+  display: "flex";
+  justify-content: "space-between";
+  margin-top: "4rem";
+}
+
+.tablecontainer{
+  margin-top: 1rem;
+}
+.addmorequestionnaire{
+   font-weight: "600" 
+  }
+.titlequest{
+   margin-bottom: "1rem" 
+  }
+
+.playtrashicon{
+   cursor: "pointer";
+    margin-right: 8;
+   }

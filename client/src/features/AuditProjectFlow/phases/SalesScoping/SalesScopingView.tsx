@@ -105,7 +105,7 @@ const SalesScopingView: React.FC = () => {
                 size={18}
                 strokeWidth={1.5}
                 color="black"
-                style={{ cursor: "pointer", marginRight: 8 }}
+                className={styles.playtrashicon}
               />
             </IconButton>
           </Tooltip>
@@ -122,7 +122,7 @@ const SalesScopingView: React.FC = () => {
                 size={18}
                 strokeWidth={1.5}
                 color="black"
-                style={{ cursor: "pointer", marginRight: 8 }}
+                className={styles.playtrashicon}
               />
             </IconButton>
           </Tooltip>
@@ -135,7 +135,7 @@ const SalesScopingView: React.FC = () => {
     <div className={styles.container}>
       {viewMode === "VIEW" && (
         <div>
-          <Typography sx={{ marginBottom: "1rem" }}>Questionnaire</Typography>
+          <Typography  className={styles.titlequest}>Questionnaire</Typography>
           <EnhancedTable
             columns={columns}
             data={scopingDataArray || []}
