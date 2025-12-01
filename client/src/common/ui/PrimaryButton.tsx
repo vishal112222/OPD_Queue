@@ -11,7 +11,7 @@ const StyledButton = styled(Button, {
   gap: "0.3rem",                 // space between icon + text
 
   padding: "0rem 1rem",
-  width: "11rem",
+  // width: "11rem",
   maxWidth: "fit-content",
   height: "2.25rem",
   whiteSpace: "nowrap",

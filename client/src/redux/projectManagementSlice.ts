@@ -63,6 +63,7 @@ export interface scopingQSTRNR {
   currentQuestionTracker?: string;
   hasAllUserResponses?: boolean;
   isCompletedAllQuestions?: boolean;
+  industryType?: string;
 }
 
 interface taskEvidence {

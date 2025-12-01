@@ -510,24 +510,31 @@ if (options.sort) {
     await this.updateProject(projectId, projectUpdateDetails);
     return { success: true, message: "Successfully Questionair Added." };
   }
-  async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
-    const { questionId, choiceValue } = updateDto;
+async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
+  const { questionId, choiceValue } = updateDto;
 
-    const project = await this.projectDao.findOne({
-      "scopingQSTRNR.questions._id": questionId,
-    });
+  const project = await this.projectDao.findOne({
+    "scopingQSTRNR.questions._id": questionId,
+  });
 
-    if (!project) {
-      throw new Error("Project not found");
-    }
+  if (!project) {
+    throw new Error("Project not found");
+  }
 
-    const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map((questionnaire: QuestionnaireDto) => {
+  const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map(
+    (questionnaire: QuestionnaireDto) => {
       const questions = questionnaire.questions || [];
 
       // Check if this questionnaire contains the questionId
-      const containsQuestion = questions.some(q => q._id === questionId);
+      const containsQuestion = questions.some((q) => q._id === questionId);
 
       if (!containsQuestion) return questionnaire;
+
+      // 🔥 New: Update currentQuestionTracker here
+      const updatedQuestionnaire: any = {
+        ...questionnaire,
+        currentQuestionTracker: questionId,
+      };
 
       const updatedQuestions = questions.map((question) => {
         if (question._id === questionId) {
@@ -540,9 +547,11 @@ if (options.sort) {
             case "single_choice":
               userResponse = isArray ? choiceValue[0] : choiceValue;
               break;
+
             case "multiple_choice":
               userResponse = isArray ? choiceValue : [choiceValue];
               break;
+
             default:
               userResponse = question.userResponse;
           }
@@ -554,15 +563,16 @@ if (options.sort) {
       });
 
       return {
-        ...questionnaire,
+        ...updatedQuestionnaire,
         questions: updatedQuestions,
       };
-    });
+    }
+  );
 
-    return await this.projectDao.update(project.id, {
-      scopingQSTRNRData: updatedScopingQSTRNRData,
-    });
-  }
+  return await this.projectDao.update(project.id, {
+    scopingQSTRNRData: updatedScopingQSTRNRData,
+  });
+}
 
   async getProjects(
     id: string,
@@ -1007,6 +1017,36 @@ async getProjectByAELeadership(projectId: string) {
     const projects = await this.projectDao.findById(projectId);
     return projects.scopingQSTRNRData ?? [];
   }
+
+
+async getProjectQuestionairesort(projectId: string, sort?: string) {
+  const project = await this.projectDao.findById(projectId);
+
+  // force type so TS stops complaining
+  const data: any[] = [...(project?.scopingQSTRNRData ?? [])];
+
+  if (!sort) return data;
+
+  const safeDate = (v: any) => (v ? new Date(v).getTime() : 0);
+  const safeString = (v: any) => (v ? String(v).toLowerCase() : "");
+
+  switch (sort) {
+    case "name_asc":
+      return data.sort((a, b) => safeString(a.title).localeCompare(safeString(b.title)));
+
+    case "name_desc":
+      return data.sort((a, b) => safeString(b.title).localeCompare(safeString(a.title)));
+
+    case "newest":
+      return data.sort((a, b) => safeDate(b.createDtTime) - safeDate(a.createDtTime));
+
+    case "oldest":
+      return data.sort((a, b) => safeDate(a.createDtTime) - safeDate(b.createDtTime));
+
+    default:
+      return data;
+  }
+}
 
   async getProjectDevices(
     projectId: string,
