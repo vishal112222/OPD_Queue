@@ -13,15 +13,17 @@ interface EvidenceSelectProps {
   value: string[] | string;
   onChange: (e: { target: { value: string[] | string } }) => void;
   className?: string;
+  title?: string;   
 }
 
 const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
-  placeholder = "Select options",
+  placeholder = "",
   isMultiple = false,
   options = [],
   value = [],
   onChange,
   className = "",
+  title
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -42,7 +44,7 @@ const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
     option.label.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const currentValue = isMultiple ? (value as string[]) : value as string;
+  const currentValue = isMultiple ? (value as string[]) : (value as string);
 
   const handleOptionClick = (optionValue: string) => {
     let newValue: string[] | string;
@@ -67,20 +69,36 @@ const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
     onChange({ target: { value: newValue } });
   };
 
-  const getDisplayText = () => {
-    if (!value || (Array.isArray(value) && value.length === 0)) return placeholder;
+const getDisplayText = () => {
+  const val = value;
 
-    if (!isMultiple) {
-      const selectedOption = options.find((opt) => opt.value === value);
-      return selectedOption ? selectedOption.label : value;
-    }
+  const hasValue =
+    val &&
+    (Array.isArray(val) ? val.length > 0 : val !== "");
 
-    return `${(value as string[]).length} selected`;
-  };
+  if (!hasValue) return ""; // no placeholder
+
+  // Multi-select
+  if (Array.isArray(val)) {
+    return val.join(", ");
+  }
+
+  // Single select
+  const found = options.find((opt) =>
+    typeof opt === "string"
+      ? opt === val
+      : opt.value === val
+  );
+
+  return typeof found === "string" ? found : found?.label ?? "";
+};
+
+
+
 
   return (
     <div className={`select-dropdown-container ${className}`} ref={dropdownRef}>
-      {/* Main dropdown trigger */}
+      
       <div
         className={`select-dropdown-trigger ${isOpen ? "select-dropdown-trigger--open" : ""}`}
         onClick={() => setIsOpen(!isOpen)}
@@ -93,9 +111,10 @@ const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
                 : "select-dropdown-placeholder"
             }
           >
-            {getDisplayText()}
+           {title} {getDisplayText() && ":"} {getDisplayText() || placeholder}
           </span>
         </div>
+
         <div className={`select-dropdown-arrow ${isOpen ? "select-dropdown-arrow--rotated" : ""}`}>
           <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -107,7 +126,6 @@ const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
         </div>
       </div>
 
-      {/* Selected items below dropdown */}
       {isMultiple && (value as string[]).length > 0 && (
         <div className="select-dropdown-selected-container">
           <div className="select-dropdown-selected-items">
@@ -134,7 +152,6 @@ const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
         </div>
       )}
 
-      {/* Dropdown menu */}
       {isOpen && (
         <div className="select-dropdown-menu">
           {options.length > 5 && (

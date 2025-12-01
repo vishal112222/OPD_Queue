@@ -15,7 +15,6 @@ import {
   Typography,
   Select,
   MenuItem,
-
 } from "@mui/material";
 import usePhaseBreadcrumbs from "../hooks/useAuditProjectPhases";
 import { useDispatch, useSelector } from "react-redux";
@@ -37,18 +36,17 @@ const AuditProjectHeader: React.FC = () => {
     AEListView,
     AssessmentEvidencetracker,
     navigate,
-    handlePublish
+    handlePublish,
   } = usePVHeader();
   const { isGapremediation } = useSelector(
     (state: RootState) => state.gapsRemediation
   );
- 
 
   const dispatch = useDispatch<AppDispatch>();
   const sortBy = useSelector(selectSortBy);
   const { phases, selectedPhase, handlePhaseClick } = usePhaseBreadcrumbs();
   const menuOptions = ["Device", "AE Internal Assessors", "Requirement"];
-  
+
   useEffect(() => {
     return () => {
       dispatch(resetIsGapremediation());
@@ -65,15 +63,17 @@ const AuditProjectHeader: React.FC = () => {
         <div>
           <div className={styles.headingContainer} onClick={toggleDetails}>
             <h1 className={styles.heading}>{project.projectName}</h1>
-                <div>
-  <p className={styles.details}>
-    <span>Project Start Date: {project?.createDtTime!.split("T")[0]}</span>
-    <span>|</span>
-    <span>AE POC: {project?.clientInfo?.pocName}</span>
-    <span>|</span>
-    <span>PMO: </span>
-  </p>
-</div>
+            <div>
+              <p className={styles.details}>
+                <span>
+                  Project Start Date: {project?.createDtTime!.split("T")[0]}
+                </span>
+                <span>|</span>
+                <span>AE POC: {project?.clientInfo?.pocName}</span>
+                <span>|</span>
+                <span>PMO: </span>
+              </p>
+            </div>
 
             {isDetailsVisible ? (
               <KeyboardArrowUpIcon className="w-5 h-5" />
@@ -82,7 +82,7 @@ const AuditProjectHeader: React.FC = () => {
             )}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div className={styles.flex}>
           {selectedPhase === "complianceReport" && (
             <PrimaryButton children={"Publish"} onClick={handlePublish} />
           )}
@@ -143,17 +143,9 @@ const AuditProjectHeader: React.FC = () => {
 
           {/* Ae internal assessor button */}
           <Users onClick={AEListView} className={styles.aeButton} />
-          <ArrowRightAltIcon
-            sx={{
-              bgcolor: "#E4E4E4",
-              color: "black",
-              borderRadius: "10%",
-              cursor: "pointer",
-              height: "35px",
-              width: "35px",
-            }}
-          />
-      
+          <span className={styles.arrowIcon}>
+            <ArrowRightAltIcon />
+          </span>
         </div>
 
         {showAEInternalAssesssorsModal && (
@@ -174,9 +166,19 @@ const AuditProjectHeader: React.FC = () => {
 
       {isGapremediation ? (
         <nav className={styles.breadcrumb}>
-          <span className={styles.crumb} onClick={() => navigate("/landing/ProjectView")}>Gap overview</span>
-          <span className={styles.separator} >/</span>
-          <span className={styles.crumb} onClick={() => navigate("/landing/gap-remediation")}>Identified gaps</span>
+          <span
+            className={styles.crumb}
+            onClick={() => navigate("/landing/ProjectView")}
+          >
+            Gap overview
+          </span>
+          <span className={styles.separator}>/</span>
+          <span
+            className={styles.crumb}
+            onClick={() => navigate("/landing/gap-remediation")}
+          >
+            Identified gaps
+          </span>
           <span className={styles.separator}>/</span>
           <span className={`${styles.crumb} ${styles.activeCrumb}`}>
             Gap remediation

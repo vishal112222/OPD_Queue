@@ -2,7 +2,7 @@
 
 .select-dropdown-container {
   position: relative;
-  width: 100%;
+  width: fit-content;
 }
 
 /* Main dropdown trigger */

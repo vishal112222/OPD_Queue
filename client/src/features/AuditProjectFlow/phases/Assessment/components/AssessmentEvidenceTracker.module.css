@@ -75,7 +75,7 @@
 }
 
 .scrollBody {
-  height: 350px !important; /* Approx 4 rows at 62px each */
+  max-height: 350px !important; /* Approx 4 rows at 62px each */
   overflow-y: auto !important;
 }
 
@@ -147,6 +147,20 @@
 
 .evidenceLink .evidenceText {
   color: #3b82f6 !important;
+}
+
+.userIcon{
+  background-color: #d2d5da !important;
+  height:20px;
+  width: 20px;
+  border-radius: 25px;
+  color: #4d5562;
+}
+
+.submittedBy{
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
 }
 
 .dateText {
@@ -395,7 +409,6 @@
 
 .assessmentContainer {
   border-radius: 15px;
-  height: 500%;
 }
 
 .assessmentChip {
