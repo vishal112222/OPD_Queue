@@ -8,7 +8,7 @@ import { useState } from "react";
 import useAxios from "../../../../api/useAxios";
 import { getEvidenceTracker } from "../../../../api/project";
 
-import styles from "./AssessmentEvidenceTracker.module.css";
+import styles from "./components/AssessmentEvidenceTracker.module.css";
 
 export interface Comment {
   Date: string;

@@ -40,7 +40,7 @@ const AuditProjectHeader: React.FC = () => {
     AssessmentEvidencetracker,
     navigate,
     handlePublish,
-    openAEInternalAssesssorsModal,,
+    openAEInternalAssesssorsModal,
   } = usePVHeader();
   const { isGapremediation } = useSelector(
     (state: RootState) => state.gapsRemediation
