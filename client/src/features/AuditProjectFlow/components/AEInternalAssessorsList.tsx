@@ -1,12 +1,10 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useCallback } from "react";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import SearchBar from "../../../common/ui/SearchBar";
 import usePVHeader from "../hooks/useAuditProjectHeader";
 import AddNewAEInternalAssesssors from "./AddNewAEInternalAssesssors";
 import { getAEProjects } from "../../../api/project";
-import useAxios from "../../../api/useAxios";
 import { createDebounce } from "../../../common/hooks/useDebouncedValue";
-import { aeInternalAssessor } from "../../../redux/projectManagementSlice";
 import styles from "../styles/AEInternalAssessorsList.module.css";
 
 const AEInternalAssessorsList = () => {
@@ -14,22 +12,17 @@ const AEInternalAssessorsList = () => {
     project,
     showAEInternalAssesssorsModal,
     closeAEInternalAssesssorsModal,
+    columns,
+    aeInternal, 
+    setAEInternal,
+    searchValue,
+     setSearchValue,
+    filteredAEInternal, 
+    setFilteredAEInternal,
+    axiosInstance,
   } = usePVHeader();
 
-  const [aeInternal, setAEInternal] = useState<aeInternalAssessor[]>([]);
-  const [searchValue, setSearchValue] = useState("");
-  const [filteredAEInternal, setFilteredAEInternal] = useState<
-    aeInternalAssessor[]
-  >([]);
-  const axiosInstance = useAxios();
 
-  const columns = [
-    { key: "name", header: "Full Name" },
-    { key: "email", header: "Email" },
-    { key: "role", header: "Role" },
-    { key: "department", header: "Department" },
-    { key: "assignedDevice", header: "Assigned Device Category" },
-  ];
 
   const debouncedSearch = useCallback(
     createDebounce((...args: unknown[]) => {

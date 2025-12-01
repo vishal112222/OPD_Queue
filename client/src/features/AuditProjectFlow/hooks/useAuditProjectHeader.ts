@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { setIsDetailsOpen } from "../../../redux/projectViewSlice";
 import { downloadRoc } from "../../../api/rocData";
 import useAxios from "../../../api/useAxios";
+import { aeInternalAssessor } from "../../../redux/projectManagementSlice";
 
 // You can still define the type here for convenience
 type SnackbarSeverity = "success" | "error" | "info" | "warning";
@@ -17,6 +18,20 @@ const usePVHeader = () => {
   const [showAEInternalAssesssorsModal, setShowAEInternalAssesssorsModal] =
     useState(false);
  const [showIcons, setShowIcons] = useState(true)
+   const [aeInternal, setAEInternal] = useState<aeInternalAssessor[]>([]);
+   const [searchValue, setSearchValue] = useState("");
+   const [filteredAEInternal, setFilteredAEInternal] = useState<
+     aeInternalAssessor[]
+   >([]);
+   const axiosInstance = useAxios();
+ 
+   const columns = [
+     { key: "name", header: "Full Name" },
+     { key: "email", header: "Email" },
+     { key: "role", header: "Role" },
+     { key: "department", header: "Department" },
+     { key: "assignedDevice", header: "Assigned Device Category" },
+   ];
   const AEListView = () =>{
     setShowIcons(false)
     dispatch(setIsDetailsOpen(false));
@@ -104,6 +119,14 @@ const usePVHeader = () => {
     navigate,
     handlePublish,
     handleBack,
+    columns,
+    aeInternal, 
+    setAEInternal,
+    searchValue,
+     setSearchValue,
+    filteredAEInternal, 
+    setFilteredAEInternal,
+    axiosInstance,
   };
 };
 
