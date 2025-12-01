@@ -93,7 +93,7 @@ const DepartmentProgress = () => {
 
   // Default Assessment Phase
   return (
-    <div>
+    <div className={styles.departmentcontainer}>
       <div className={styles.header}>
         <div className={styles.headerContent}>
           <Building2 className={styles.headerIcon} />
@@ -105,7 +105,10 @@ const DepartmentProgress = () => {
         {departments.map((dept, idx) => (
           <div key={idx} className={styles.card}>
             <h3 className={styles.departmentName}>{dept.name}</h3>
-            <div className={styles.completionLabel}>Completion</div>
+            <div className={styles.completionpercent}>
+              <div className={styles.completionLabel}>Completion</div>  
+              <div className={styles.completionPercentage}>{dept.completion}%</div>
+            </div>
             <div className={styles.progressBar}>
               <div
                 className={`${styles.progressFill} ${
@@ -114,7 +117,7 @@ const DepartmentProgress = () => {
                 style={{ width: `${dept.completion}%` }}
               ></div>
             </div>
-            <div className={styles.completionPercentage}>{dept.completion}%</div>
+           
 
             <div className={styles.statusRow}>
               <div className={styles.statusItem}>
