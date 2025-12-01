@@ -180,7 +180,7 @@ const DigitalAvatar: React.FC = () => {
 
       {/* 3 part */}
       {!isMobile && (
-        <div className={styles.Section}>
+        <div className={styles.ChatSection}>
           <ChatTranscript />
         </div>
       )}

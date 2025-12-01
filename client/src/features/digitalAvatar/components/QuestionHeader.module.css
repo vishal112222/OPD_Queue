@@ -1,11 +1,10 @@
 .questionTitle {
   font-family: Inter, sans-serif;
-  font-weight: 600 !important; /* Semi Bold */
-  font-size: 14px;
-  line-height: 20px; /* From Figma */
+  font-weight: 500 !important; /* Semi Bold */
+  font-size: 12px    !important;
+  line-height: 16px; /* From Figma */
   letter-spacing: 0;
   vertical-align: middle;
-  margin-left: 2.4rem !important;
   flex: 1;
 }
 
@@ -13,13 +12,11 @@
   font-family: Inter, sans-serif;
   font-weight: 600 !important; /* Semi Bold */
   font-size: 14px;
-  line-height: 20px; /* From Figma */
+  line-height: 20px; 
   letter-spacing: 0;
   vertical-align: middle;
-  margin-left: 1rem !important;
   flex: 1;
   display: flex;
-  text-align: center;
 }
 
 .ManualAvatarcontainer {
@@ -49,17 +46,27 @@
   background-color: #4b4b4b;
   color: white;
 }
-
-
+.ChevronLeft {
+  cursor: pointer;
+  margin-left: -8px;
+}
+.headerContainer {
+  display: flex;
+  gap: 5px;
+  flex-direction: column;
+  padding: 12px 16px;
+  margin-left: 10px;
+}
 /* ---------------- MOBILE VIEW ---------------- */
 @media (max-width: 768px) {
 
   .headerContainer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 12px;
-    /* margin-bottom: 0.4rem; */
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+   justify-content: space-between !important;
+    align-items: center !important;
+    
   }
 
   .questionText {
@@ -75,10 +82,10 @@
     display: none; /* Hidden on mobile as per screenshot */
   }
 
-  /* Right-side message icon */
+   /* Right-side message icon */
   .headerContainer svg {
     margin-right: 4px;
-  }
+  } 
 
   /* Toggle Container */
   .ManualAvatarcontainer {

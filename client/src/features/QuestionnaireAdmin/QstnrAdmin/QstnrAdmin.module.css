@@ -2,7 +2,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 2rem;
+  margin: 2rem 0rem;
 }
 .headerText {
   flex: 1;
@@ -12,7 +12,6 @@
   text-align: center;
   display: flex;
   align-items: center;
-  margin-left: 1rem;
  
 }
 
@@ -31,12 +30,12 @@
 
 /* Container for whole filter area */
 .filtersContainer {
-  margin-top: 2.5rem;
+  margin-top: 2.5rem 0rem;
   margin-bottom: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
-  margin-left: 2.5rem;
+
 }
 
 /* ---- Desktop Layout ---- */
@@ -109,10 +108,20 @@
 /* Clear All */
 .clearButton {
   border: none !important;
-  font-size: 13px !important;
-  color: black !important;
-  border-radius: 50px !important;
-  white-space: nowrap; /* Prevents breaking */
+  font-size: 14px !important;
+  color: #686666ff !important;
+  width: 6rem;
+  height: 2rem;
+  border-radius: 30px !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;    
+}
+
+.clearbuttonText {
+  display: inline-block;            
+  text-decoration: underline !important;
+  text-underline-offset: 2px;  
 }
 
 
