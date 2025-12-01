@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
-import { AccountBalance, Delete, Edit } from "@mui/icons-material";
+import { Pencil, Trash2 } from "lucide-react";
 import { IconButton } from "@mui/material";
 import Pagination from "../../../common/ui/Pagination";
 import useClientManagementTable from "../hooks/useClientManagementTable";
@@ -51,13 +51,13 @@ const ClientManagementListView: React.FC = () => {
       header: "Client Name",
       render: (_: number, row: Client) => (
         <div className={style.name}>
-          <AccountBalance /> {row.clientName}
+          {row.clientName}
         </div>
       ),
     },
     {
       key: "onboardDate",
-      header: "Onboarding date",
+      header: "Onboarding Date",
       render: (_: number, row: Client) => (
         <div className={style.name}>
           {new Date(row.createDtTime).toLocaleString("en-GB", {
@@ -70,7 +70,7 @@ const ClientManagementListView: React.FC = () => {
     },
     {
       key: "lastUpdated",
-      header: "Last updated",
+      header: "Last Updated",
       render: (_: number, row: Client) => (
         <div className={style.name}>
           {row.updateDtTime
@@ -114,14 +114,24 @@ const ClientManagementListView: React.FC = () => {
       header: "Actions",
       render: (_: number, row: Client) => (
         <>
-          <IconButton onClick={() => row && handleEditClient(row)}>
-            <Edit className={style.tableIcon} />
-          </IconButton>
           <IconButton
             onClick={() => row.clientId && handleDeleteClient(row.clientId)}
           >
-            <Delete className={style.tableIcon} />
+  <Trash2 className={style.tableIcon}
+  size={18}
+            strokeWidth={1.5}
+            color="black"
+            style={{ cursor: "pointer" }} />
+</IconButton>
+          <IconButton onClick={() => row && handleEditClient(row)}>
+  <Pencil className={style.tableIcon} 
+  size={18}
+            strokeWidth={1.5}
+            color="black"
+            style={{ cursor: "pointer" }}/>
           </IconButton>
+
+
         </>
       ),
     },
