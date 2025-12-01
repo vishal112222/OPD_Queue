@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { setIsDetailsOpen } from "../../../redux/projectViewSlice";
 import { downloadRoc } from "../../../api/rocData";
 import useAxios from "../../../api/useAxios";
+import { aeInternalAssessor } from "../../../redux/projectManagementSlice";
 
 // You can still define the type here for convenience
 type SnackbarSeverity = "success" | "error" | "info" | "warning";
@@ -16,13 +17,29 @@ const usePVHeader = () => {
   const isDetailsVisible = useAppSelector((state:RootState)=> state.projectView.isDetailsOpen);
   const [showAEInternalAssesssorsModal, setShowAEInternalAssesssorsModal] =
     useState(false);
-
+ const [showIcons, setShowIcons] = useState(true)
+   const [aeInternal, setAEInternal] = useState<aeInternalAssessor[]>([]);
+   const [searchValue, setSearchValue] = useState("");
+   const [filteredAEInternal, setFilteredAEInternal] = useState<
+     aeInternalAssessor[]
+   >([]);
+   const axiosInstance = useAxios();
+ 
+   const columns = [
+     { key: "name", header: "Full Name" },
+     { key: "email", header: "Email" },
+     { key: "role", header: "Role" },
+     { key: "department", header: "Department" },
+     { key: "assignedDevice", header: "Assigned Device Category" },
+   ];
   const AEListView = () =>{
+    setShowIcons(false)
+    dispatch(setIsDetailsOpen(false));
     navigate("/landing/ProjectView/aelist");
   }
 
   const AssessmentEvidencetracker = () => {
-    navigate("/landing/ProjectView/AssessmentEvidenceTracker");
+    navigate("/landing/ProjectView/AssessmentEvidenceTracker");  
   };
 
   const openAEInternalAssesssorsModal = () => {
@@ -80,7 +97,13 @@ const usePVHeader = () => {
     }
   };
 
+    const handleBack = () => {
+        navigate(-1);
+        setShowIcons(!showIcons)
+      };
+
   return {
+    showIcons,
     project,
     isDetailsVisible,
     toggleDetails,
@@ -94,7 +117,16 @@ const usePVHeader = () => {
     AEListView,
     AssessmentEvidencetracker,
     navigate,
-    handlePublish
+    handlePublish,
+    handleBack,
+    columns,
+    aeInternal, 
+    setAEInternal,
+    searchValue,
+     setSearchValue,
+    filteredAEInternal, 
+    setFilteredAEInternal,
+    axiosInstance,
   };
 };
 
