@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;       
-  margin-top: 2rem;
-  padding: 0 16px;
+  margin: 2.5rem 0rem; /* Standard header height */
+  /* padding: 0 16px; */
 }
 
 .headerText {
@@ -14,26 +14,9 @@
   text-align: center;
   display: flex;
   align-items: center;
-  margin-left:35px;
 }
 
-.buttonContainer {
-  display: flex;
-  gap: 1rem;
-  justify-content: flex-end;
-  align-items: center;
-  width: 35%;
-  margin-right: 35px;
-}
-.buttonContainer:hover {
 
-}
-
-.primaryButton {
-  display: flex;
-  flex-grow: 1;
-  justify-content: center;
- }
 
 .plusIcon { 
   position: relative;
@@ -60,16 +43,14 @@
 
 
 .filterContainer {
-  margin-top: 4rem;
-  left: 15.3125rem;
-  width: 1,9rem;
+  margin-top: 3rem;
   height: 2.25rem;
-  margin-left: 2.5rem;
+
   display: flex;
   flex-wrap: wrap;       
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 2rem;
 }
 
 /* -------------- Filters -------------- */
@@ -84,14 +65,27 @@
 
 .clearButton {
   border: none !important;
-  font-size: 13px !important;
-  color: black !important;
-  border-radius: 50px !important;
+  font-size: 14px !important;
+  color: #686666ff !important;
+  width: 6rem;
+  height: 2rem;
+  border-radius: 30px !important;
   text-transform: none !important;
-  white-space: nowrap;        
+  box-shadow: none !important;
+  padding: 0 !important;    
+}
+
+.clearbuttonText {
+  display: inline-block;            
+  text-decoration: underline !important;
+  text-underline-offset: 2px;  
 }
 
 
+.parentContainer {
+   position: relative;
+   right: 1.5rem; 
+}
 
 .active {
     background-color: #4b4b4b !important;
@@ -101,28 +95,17 @@
   display: flex;
   flex-direction: column;
   gap: 1 rem;
-  overflow-x: hidden;
-  overflow-y: hidden;
+
 }
-
-
-.clearButton {
-  border: none !important;
-  font-size: 13px !important;
-  color: black !important;
-  border-radius: 50px !important;
-  text-transform: none !important;
-}
-
-/* Toggle switch container on the right */
-
 .dropdownContainer {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-
+.toggleviewContainer{
+  
+}
 
 /* ------------- Modal Container ------------- */
 .modalContainer {
@@ -231,120 +214,140 @@
   min-height: 200px;
 }
 
-.gridContainer {
-  margin-top: 2.5rem !important;
-  margin-left: 2.5rem !important;
 
-  overflow-x: hidden !important;
-  overflow-y: hidden !important;
-  position: relative !important;
-  display: grid;
-  width: 80%;
-  /* border-radius: 8rem; */
+.gridContainer {
+  margin: 3rem 0rem !important;
+  width: 100%;
+  max-width: 100%;
   padding-bottom: 1rem;
   gap: 3rem !important;
-
+  max-height: 45vh;
+  overflow-y: scroll;
+  scrollbar-margin-right: 5rem;
+  overflow-x: hidden;
 }
-.gridcardContainer{
+
+.gridcardContainer {
   grid-row: inherit;
-  grid-column: inherit;
- 
-  
 }
 
 .gridCard {
-  border-radius: 8px;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 10px !important;
+  /* box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1); */
   background-color: #fff;
   height: 13rem;
-  padding-left: 1.5rem !;
-
+  padding: 0rem 0rem;
   width: 22rem;
+}
   
-
+.gridCard:hover {
+  transform: scale(1.05);
 }
 
-.cardContentContainer {
-  display: inline-flex;
+/* Header */
+.cardHeader {
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-  padding: 1rem;
+  min-height: 45px;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 0rem 1.4rem 0rem; /* Same padding as Questionnaire */
 }
 
-.emailText {
-  display: inline-block;
-  background-color: #e0f7ff;
-  color: #007bff;
-  border-radius: 16px;
-  padding: 0.3rem 0.5rem;
-  font-size: 0.8rem;
+.contentHeader {
+  flex: 1;
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap; 
 }
 
+.rightSection {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.createClientButton{
+    display: flex !important;
+  align-items: center !important;
+  min-height: 40px !important;  
+  width: 250px !important;
+}
+
+/* Card Content */
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 1.5rem; /* Same padding as Questionnaire */
+}
+.contentHeader {
+  display: flex;
+  align-items: center;
+}
 .data {
-  padding:0.5rem 1rem ;
+  margin: 2px 0; /* Reduces vertical spacing between text elements */
+
 }
+
+
+.dataText {
+  font-size: 0.9rem;
+  color: #4B4B4B;
+
+}
+
+
 
 .cardActions {
   display: flex;
-  padding: 0.5rem 0.2rem;  
   justify-content: flex-end;
   align-items: center;
+  font-size: 0.7rem;
+  font-weight: 500;
+  margin-top: 0.3rem;
+  margin-bottom: 0.4rem;
+  margin-right: 0.65rem;
 }
 
-.tableIcon {
-  margin-right: 0.5rem;
-  color: #afafaf;
-}
 
-.edit {
-  margin-right: 0.5rem;
-  color: #afafaf;
-}
-
-.delete {
-  margin-right: 0.5rem;
-  color: red;
-}
-
-.statusContainer{
-  margin-top: 1rem;
-}
 
 .activeStatusGrid {
   display: inline-block;
-  background-color: #eafff3;
+  background-color: #e0f7e1e6;
   color: #207d48;
   border-radius: 25px;
-  padding: 0.4rem 2rem;
+  padding: 0.4rem 1.5rem;
 }
 
 .inactiveStatusGrid {
   display: inline-block;
-  background-color: #f6f6f6;
-  color: #828282;
+  background-color: #F5F5F5;
+  color: #414651;
   border-radius: 25px;
   padding: 0.4rem 1.65rem;
 }
+.pagination {
+  position: relative;
+  bottom: 4rem;
 
-/* ------------------- ClientManagementListView ------------------------- */
-
+}
+/* Keep your other existing styles (edit, delete, etc.) */
 .listView {
-  margin-top: 1.2rem;
+  margin-top: 2.5rem;
 }
 
 .activeStatus {
   display: inline-block;
-  background-color: #eafff3;
-  color: #207d48;
+  background-color: #ECFDF3;
+  color: #027A48;
   border-radius: 25px;
   padding: 0.4rem 2rem;
 }
 
 .inactiveStatus {
   display: inline-block;
-  background-color: #f6f6f6;
-  color: #828282;
+  background-color: #F5F5F5;
+  color: #414651;
   border-radius: 25px;
   padding: 0.4rem 1.65rem;
 }
@@ -357,11 +360,3 @@
   cursor: pointer;
 }
 
-
-/* ---------------------BankIcon--------------- */
-.name{
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem;
-}

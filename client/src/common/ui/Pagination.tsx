@@ -7,24 +7,24 @@ const PaginationContainer = styled('div')({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '16px 0',
+  padding: '70px 0px 0px 0px',
   gap: '16px',
   position:'relative',
-  top: '70px',
+  bottom: '0px',
 });
 
 const PaginationControls = styled('div')({
   display: 'flex',
   alignItems: 'center',
   gap: '4px',
-  marginRight: '40px'
+  // marginRight: '40px'
 });
 
 const PaginationInfo = styled('div')({
   color: '#6b7280',
   fontSize: '14px',
   fontWeight: 500,
-  marginLeft: '45px'
+  // marginLeft: '45px'
 });
 
 const PageButton = styled('button')<{ active?: boolean }>(({ active }) => ({
