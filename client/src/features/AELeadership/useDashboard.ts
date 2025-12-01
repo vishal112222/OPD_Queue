@@ -65,6 +65,15 @@ type Project = {
   }[];
 };
 
+   type AuditPhase = {
+    title: string;
+    desc: string;
+    percent: number;
+    started: string | null;
+    ended: string | null;
+    note: string;
+  };
+
 export default function useDashboard() {
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
@@ -166,7 +175,7 @@ export default function useDashboard() {
     };
 
     fetchDashboardData();
-  }, []);
+  }, [useAxios]);
 
   const computeDepartmentStats = (devices: Device[]): DepartmentStats[] => {
     const map: Record<string, department> = {};
@@ -233,6 +242,60 @@ export default function useDashboard() {
       })
     : "N/A";
 
+    const isCompleted = project?.status === "Completed";
+  
+    const today =
+      isCompleted && project?.updateDtTime
+        ? new Date(project.updateDtTime)
+        : new Date();
+  
+    const todayFormatted = today.toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+    });
+  
+  const getDynamicStatus = (percent: number) => {
+    if (percent === 100) return { status: "Complete", color: "#22C55E" };
+    if (percent > 0) return { status: "Ongoing", color: "#F97316" };
+    return { status: "Pending", color: "#E5E7EB" };
+  };
+    const startDate = project?.createDtTime
+    ? new Date(project.createDtTime)
+    : null;
+
+ 
+
+
+    const getDaysSinceStart = (startDate: Date, endDate: Date) => {
+    const diffInMs = endDate.getTime() - startDate.getTime();
+    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+    return diffInDays >= 0 ? diffInDays + 1 : 0;
+  };
+
+   const daysSinceStart = startDate
+    ? getDaysSinceStart(startDate, today)
+    : "N/A";
+      const getConnectingLineGradient = (
+    currentPhase: AuditPhase,
+    nextPhase: AuditPhase
+  ) => {
+    const current = getDynamicStatus(currentPhase.percent);
+    const next = getDynamicStatus(nextPhase.percent);
+
+    if (current.status === "Complete" && next.status === "Complete") {
+      return "linear-gradient(to right, #22C55E, #22C55E)";
+    } else if (current.status === "Complete" && next.status === "Ongoing") {
+      return "linear-gradient(to right, #22C55E, #F97316)";
+    } else if (current.status === "Complete" && next.status === "Pending") {
+      return "linear-gradient(to right, #22C55E, #D1D5DB)";
+    } else if (current.status === "Ongoing" && next.status === "Ongoing") {
+      return "linear-gradient(to right, #F97316, #F97316)";
+    } else if (current.status === "Ongoing" && next.status === "Pending") {
+      return "linear-gradient(to right, #F97316, #FED7AA, #D1D5DB)";
+    } else {
+      return "linear-gradient(to right, #D1D5DB, #D1D5DB)";
+    }
+  };
+
   return {
     project,
     submittedCount,
@@ -256,6 +319,11 @@ export default function useDashboard() {
     gapPhaseEnded,
     gapPhaseStarted,
     gaps,
-    devices
+    devices,
+    getConnectingLineGradient,
+    daysSinceStart,
+    todayFormatted,
+    isCompleted,
+    getDynamicStatus,
   };
 }

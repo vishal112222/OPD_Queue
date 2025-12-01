@@ -147,6 +147,16 @@ export class ProjectController {
   }
 
   @Permissions("MyProjects")
+  @Get("sortprojectQuestionaire/:projectId")
+  @UseGuards(JwtAuthGuard,PermissionsGuard)
+  async getProjectQuestionairesort(
+    @Param("projectId") projectId: string,
+    @Query("sort") sort?: string,
+  ) {
+    return await this.projectService.getProjectQuestionairesort(projectId, sort);
+  }
+
+  @Permissions("MyProjects")
   @Get("project-leadership/:projectId")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
   async getProjectByAELeadership(

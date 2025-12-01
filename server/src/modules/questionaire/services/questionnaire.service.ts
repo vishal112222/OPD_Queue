@@ -88,6 +88,41 @@ export class QuestionnaireService extends BaseService {
   return this.questionnaireDao.find(filter);
 }
 
+ async getSortedScopingQuestionnaires(sort: string): Promise<ScopingQstnrDTO[]> {
+  const filter: any = {
+    phase: "Scoping",
+    isDeleted: false,
+  };
+
+  // Default sort
+  let sortOption: any = {};
+
+  switch (sort) {
+    case "name_asc":
+      sortOption = { title: 1 };
+      break;
+
+    case "name_desc":
+      sortOption = { title: -1 };
+      break;
+
+    case "newest":
+      sortOption = { createDtTime: -1 };
+      break;
+
+    case "oldest":
+      sortOption = { createDtTime: 1 };
+      break;
+
+    default:
+      sortOption = { createDtTime: -1 }; // default newest
+      break;
+  }
+
+  return this.questionnaireDao.find(filter, { sort: sortOption });
+}
+
+
   async  getQuestionnaireById(id: string): Promise<QuestionnaireDto> {
     const getSelect= [
       '_id',
