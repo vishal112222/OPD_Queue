@@ -4,7 +4,7 @@ import {
   deleteProject,
   fetchProjects,
 } from "../../../redux/projectManagementSlice";
-import {  Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
 import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
@@ -14,7 +14,8 @@ import { Project } from "../../../redux/projectManagementSlice";
 import { NavLink } from "react-router-dom";
 import { AlertColor } from "@mui/material/Alert";
 import { RootState, useAppSelector } from "../../../redux/store";
-import { Pencil, Trash2 } from "lucide-react";
+import { ChevronsUpDown, Pencil, Trash2 } from "lucide-react";
+import SortMenu from "../../../common/ui/SortMenu";
 
 const ProjectManagementListView: React.FC<{
   showSnackbar: (msg: string, severity?: AlertColor) => void;
@@ -32,16 +33,16 @@ const ProjectManagementListView: React.FC<{
     axiosInstance,
     handleEditProjectFromTable,
     handlePageChange,
+    setAnchorEl,
+    handleSortSelect,
+    handleSortClick,
+    sortOption,
+    isSortOpen,
+    anchorEl,
   } = useProjectManagementTable();
 
-  const {
-    projectStatus,
-    projectStage,
-    ongoingProjects,
-    qsa,
-    search,
-    sort,
-  } = useAppSelector((state: RootState) => state.projectManagement);
+  const { projectStatus, projectStage, ongoingProjects, qsa, search, sort } =
+    useAppSelector((state: RootState) => state.projectManagement);
 
   useEffect(() => {
     dispatch(
@@ -72,16 +73,28 @@ const ProjectManagementListView: React.FC<{
   const columns = [
     {
       key: "projectName",
-      header: "Project Name",
+      header: (
+        <div className={styles.sortIconlist} onClick={handleSortClick}>
+          Project Name
+          <ChevronsUpDown size={16} className={styles.sortIconlisticonUD}/>
+        </div>
+      ),
       render: (_: number, row: Project) => (
-        <Typography className={styles.projectName}>{row.projectName}</Typography>
+        <Typography className={styles.projectName}>
+          {row.projectName}
+        </Typography>
       ),
     },
     {
       key: "currentAuditStage",
       header: "Project Stage",
-       render: (_: number, row: Project) => (
-        <Typography className={styles.name}>{row.currentAuditStage ? row.currentAuditStage.charAt(0).toUpperCase() + row.currentAuditStage.slice(1) : ""}</Typography>
+      render: (_: number, row: Project) => (
+        <Typography className={styles.name}>
+          {row.currentAuditStage
+            ? row.currentAuditStage.charAt(0).toUpperCase() +
+              row.currentAuditStage.slice(1)
+            : ""}
+        </Typography>
       ),
     },
     {
@@ -95,7 +108,13 @@ const ProjectManagementListView: React.FC<{
     },
     {
       key: "qsaAssignedDate",
-      header: "QSA Assigned Date",
+      header: (
+        <div className={styles.sortIconlist} onClick={handleSortClick}>
+          QSA Assigned Date
+          <ChevronsUpDown size={16}   className={styles.sortIconlisticonUD}
+ />
+        </div>
+      ),
       render: (_: number, row: Project) => (
         <Typography>
           {row.createDtTime
@@ -151,15 +170,24 @@ const ProjectManagementListView: React.FC<{
         showCheckbox={false}
         idField="_id"
       />
- <div className={styles.paginationContainer}>
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        pageSize={rowsPerPage}
-        totalItems={totalCount}
-        onPageChange={handlePageChange}
+
+      <SortMenu
+        anchorEl={anchorEl}
+        open={isSortOpen}
+        onClose={() => setAnchorEl(null)}
+        sortOption={sortOption}
+        onSelect={handleSortSelect}
       />
-</div>
+
+      <div className={styles.paginationContainer}>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={rowsPerPage}
+          totalItems={totalCount}
+          onPageChange={handlePageChange}
+        />
+      </div>
       <DeleteProjectModal
         open={isDeleteModalOpen}
         onClose={() => dispatch(closeDeleteModal())}

@@ -63,7 +63,6 @@
 .listViewContainer {
   margin-top: 20px;
   margin-bottom: 0% !important;
-
 }
 
 .activeStatus {
@@ -186,7 +185,7 @@
 }
 
 .addClient {
-  color: #d64545;      /* Red color */
+  color: #d64545; /* Red color */
   font-size: 12px !important;
   margin-top: 8px !important;
   margin-bottom: -18px !important;
@@ -241,6 +240,15 @@
   margin-top: 0rem;
 }
 
+.sortIconlist {
+  display: "flex" !important;
+  align-items: center !important;
+  cursor: "pointer";
+  justify-content: "space-between" !important;
+}
+.sortIconlisticonUD{
+  float: right;
+}
 .radio {
   display: flex;
   flex-direction: row !important;
@@ -272,7 +280,7 @@
 
 .primarybuttoncolor {
   /* background-color: #F6F6F6 !important; */
-  box-shadow: 0px 1px 2px 0px #0A0D120D !important; /* subtle shadow */
+  box-shadow: 0px 1px 2px 0px #0a0d120d !important; /* subtle shadow */
   /* color: #4B4B4B !important; */
 }
 /* --------------------------------ProgressStepper-------------------- */
@@ -328,9 +336,9 @@
   margin-top: 1rem !important;
 }
 
- .AEdetails {
- margin-left: 1rem !important;
-} 
+.AEdetails {
+  margin-left: 1rem !important;
+}
 .teamDetails {
   display: flex;
   gap: 1rem;
@@ -419,5 +427,3 @@
   color: "#000";
   cursor: "pointer";
 }
-
-
