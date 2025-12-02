@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from "react-redux"
 import { useAppSelector, type RootState } from "../../../../../redux/store"
 import { setActiveTab } from "../../../../../redux/scopeDocumentSlice"
 import { useState, useEffect } from "react"
-import { fetchProjectQuestionaire, generateDocument } from "../../../../../api/project"
+import { fetchProjectQuestionaire, fetchProjectQuestionairesort,generateDocument } from "../../../../../api/project"
 import useAxios from "../../../../../api/useAxios"
 import { scopingQSTRNR, setScope_document } from "../../../../../redux/projectManagementSlice"
 import { selectSelectedPhase } from "../../../../../redux/phaseSlice"
@@ -290,7 +290,17 @@ useEffect(() => {
     }
   };
   
-
+  const refetchScopingData = async (sort?: string) => {
+    if (selectedProject?._id) {
+      const data = await fetchProjectQuestionairesort(
+        axiosInstance,
+        selectedProject._id,
+        sort // pass sort to API
+      );
+      setScopingDataArray(data);
+    }
+  };
+ 
   useEffect(() => {
     if (selectedQuestion?.userResponse) {
       if (Array.isArray(selectedQuestion.userResponse)) {
@@ -368,6 +378,8 @@ const handleTabClick = (heading: string) => {
     scopingdata,
     uploadedDocs,
     scopeDocumentData,
+    refetchScopingData,
+    
     handleDragEnd,
     getSections,
     handleDrop,
