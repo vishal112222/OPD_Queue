@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -10,6 +10,10 @@ import {
   setSelectedTask,
   setComplianceTypeFilter,
   resetProjectFilters,
+  setSearchFilter,
+  setProjectStageFilter,
+  selectPaginationState,
+  fetchProjectById,
 } from "../../redux/projectManagementSlice";
 import {
   selectAssessmentId,
@@ -43,10 +47,13 @@ import {
 } from "../../api/project";
 import { showSnackbar } from "../../redux/userManagementSlice";
 import { EvidenceType } from "../AuditProjectFlow/phases/Assessment/components/useEvidenceUpload";
+import { createDebounce } from "../../common/hooks/useDebouncedValue";
+import { useQstnrAdmin } from "../QuestionnaireAdmin/QstnrAdmin/useQstnrAdmin";
+import { getLookup } from "../../api/lookup";
 
 // Interfaces
 export interface Question {
-  response: any;
+  response: string;
   skipped: boolean;
   type: string;
   attempted: boolean;
@@ -113,11 +120,11 @@ export interface AssessorIdentifiedGap {
 }
 
 export interface AssessorGap {
-  id: any;
-  _id: any;
+  id: string;
+  _id: string;
   questionsCompleted: number;
   currentQuestionTracker: boolean;
-  hasAllUserResponses: any;
+  hasAllUserResponses: boolean;
   assessmentId: string;
   deviceType: string;
   deviceRef: string;
@@ -138,7 +145,9 @@ export interface EvidenceResolutionProps {
 }
 const useAssessor = () => {
   const axiosInstance = useAxios();
+   const [localSearchValueForAuditTask, setLocalSearchValueForAuditTask] = useState("");
   const [complianceType, setComplianceType] = useState("");
+  const [selectProjectaudit, setSelectProjectaudit] = useState("");
   const [activeTab, setActiveTab] = useState("Current");
   const [currentTab, setCurrentTab] = useState("In Progress");
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -164,6 +173,7 @@ const useAssessor = () => {
   const selectedProject = useSelector(
     (state: RootState) => state.projectView.selectedProject
   );
+  const sort = useSelector((state: RootState) => state.projectManagement.sort);
   const [submitted, setSubmitted] = useState(false);
   const navigate = useNavigate();
   const assessmentId = useSelector(selectAssessmentId);
@@ -171,6 +181,7 @@ const useAssessor = () => {
   const project =
     useSelector((state: RootState) => state.projectView.selectedProject) ||
     JSON.parse(localStorage.getItem("selectedProject") || "null");
+  const { currentPage } = useSelector(selectPaginationState);
   const loginUser = useSelector((state: RootState) => state.login.user);
   const [auditTasks, setAuditTasks] = useState([]);
   const [assessorGaps, setAssessorGaps] = useState<AssessorGap[]>([]);
@@ -180,7 +191,64 @@ const useAssessor = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [deviceTypeFilter, setDeviceTypeFilter] = useState("");
   const [gapStatusFilter, setGapStatusFilter] = useState("");
+  const { search, projectStage } = useSelector(
+    (state: RootState) => state.projectManagement
+  );
+  const { complianceOptions, setComplianceOptions } = useQstnrAdmin();
+  const [localSearchValue, setLocalSearchValue] = useState(search);
+  const projects = useSelector(
+    (state: RootState) => state.projectManagement.projects
+  );
+ const [openModal, setOpenModal] = useState(false);
+  const [SelectedQstnrItemforAvatar, setSelectedQstnrItemforAvatar] =
+    useState<device | null>(null);
+  const [projectStageOptions, setProjectStageOptions] = useState();
+  useEffect(() => {
+    async function fetchDropdownData() {
+      try {
+        const categories = ["ComplianceType", "ProjectStage"];
 
+        const responses = await Promise.all(
+          categories.map((category) => getLookup(category, axiosInstance))
+        );
+        setComplianceOptions(responses[0]);
+        setProjectStageOptions(responses[1]);
+      } catch (error) {
+        console.error("Error fetching lookup data:", error);
+      }
+    }
+    fetchDropdownData();
+  }, [axiosInstance]);
+
+  useEffect(() => {
+    dispatch(
+      fetchProjectById({
+        axiosInstance,
+        userId: loginUser?.id as string,
+        role: loginUser?.roles as string[],
+        page: currentPage as number,
+        currentAuditStage: projectStage,
+        limit: 5,
+        search,
+      })
+    );
+  }, [
+    dispatch,
+    axiosInstance,
+    loginUser?.id,
+    loginUser?.roles,
+    currentPage,
+    search,
+    complianceType,
+    projectStage,
+  ]);
+  const handlesetProjectStageFilter = (
+    event: React.ChangeEvent<{ value: unknown }>
+  ) => {
+    const newProjectStage = event.target.value as string;
+    setSelectProjectaudit(newProjectStage);
+    dispatch(setProjectStageFilter(newProjectStage));
+  };
   const handleComplianceChange = (
     event: React.ChangeEvent<{ value: unknown }>
   ) => {
@@ -189,14 +257,33 @@ const useAssessor = () => {
     // Dispatch compliance type filter to Redux
     dispatch(setComplianceTypeFilter(newComplianceType));
     // Trigger audit task with new compliance type
-    auditTask("", newComplianceType);
+    auditTask();
+  };
+  const debouncedSearch = useCallback(
+    createDebounce((...args: unknown[]) => {
+      const value = args[0] as string;
+      dispatch(setSearchFilter(value));
+    }, 1000),
+    [dispatch]
+  );
+
+  const handleSearchChangeAssessorHeader = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const value = e.target.value;
+    setLocalSearchValue(value);
+    debouncedSearch(value);
+  };
+  const handleClearAllFiltersAssessorHeader = () => {
+    setLocalSearchValue("");
+    handleClearFilters();
   };
 
   const handleClearFilters = () => {
     setComplianceType("");
     dispatch(resetProjectFilters());
     // Trigger audit task with cleared filters
-    auditTask("", "");
+    auditTask();
   };
 
   // Evidence Resolution
@@ -214,7 +301,7 @@ const useAssessor = () => {
     console.log("Selected compliance type:", newComplianceType);
     setComplianceType(newComplianceType);
     // Trigger audit task with new compliance type
-    auditTask("", newComplianceType);
+    auditTask();
   };
 
   const handleViewQSTNR = (qstnr: device) => {
@@ -238,76 +325,22 @@ const useAssessor = () => {
       console.error("Error updating password:", error);
     }
   };
+
+  console.log("selectedProject", sort);
   const auditTask = async (
-    searchTerm?: string,
-    complianceTypeFilter?: string
   ) => {
     try {
       const response = await fetchAudittask(
         axiosInstance,
         project?.id as string,
-        loginUser?.email as string
+        loginUser?.email as string,
+        search,
+        sort || {},
       );
-      let filteredResponse = response;
 
-      // Filter by search term if provided
-      if (searchTerm && searchTerm.trim()) {
-        filteredResponse = filteredResponse.filter((task: device) => {
-          const deviceName = task.deviceRefName?.toLowerCase() || "";
-          const taskId = task.id?.toLowerCase() || "";
-          const taskOid =
-            typeof task._id === "object" && task._id !== null
-              ? (task._id as { $oid?: string }).$oid?.toLowerCase() || ""
-              : task._id?.toLowerCase() || "";
+      console.log("Response from fetchAudittask:", response);
 
-          return (
-            deviceName.includes(searchTerm.toLowerCase()) ||
-            taskId.includes(searchTerm.toLowerCase()) ||
-            taskOid.includes(searchTerm.toLowerCase())
-          );
-        });
-      }
-
-      // Filter by compliance type if provided
-      if (complianceTypeFilter && complianceTypeFilter.trim()) {
-        console.log("Filtering by compliance type:", complianceTypeFilter);
-        filteredResponse = filteredResponse.filter((task: device) => {
-          // Check if the task has compliance type information in the questionnaire
-          const taskComplianceType = task.questionnaire?.complianceType;
-          console.log(
-            "Task compliance type:",
-            taskComplianceType,
-            "for task:",
-            task.deviceRefName
-          );
-
-          // If complianceType is missing from questionnaire, log it for debugging
-          if (!taskComplianceType) {
-            console.log(
-              "No compliance type found for task:",
-              task.deviceRefName
-            );
-            return false; // Skip this task if no compliance type is available
-          }
-
-          const matches =
-            taskComplianceType?.toLowerCase() ===
-            complianceTypeFilter.toLowerCase();
-          console.log("Matches:", matches);
-          return matches;
-        });
-        console.log("Filtered results count:", filteredResponse.length);
-      }
-
-      console.log("Final filtered response:", filteredResponse);
-      // Ensure tasks include progress info
-      const enhancedTasks = filteredResponse.map((task: device) => ({
-        ...task,
-        currentQuestionTracker: task.questionnaire?.currentQuestionTracker || null,
-        questionsCompleted: task.questionsCompleted || 0,
-      }));
-
-      setAuditTasks(enhancedTasks);
+      setAuditTasks(response.items);
     } catch (error) {
       console.error("Error fetching audit tasks:", error);
       setAuditTasks([]);
@@ -426,9 +459,12 @@ const useAssessor = () => {
           }
 
           // Find the question to get its evidenceReference
-          const currentQuestion = questions.find(q => q._id === currentQuestionId);
-          const evidenceCategory = currentQuestion?.evidenceReference || 'document';
-          const testingProcedure = currentQuestion?.testingProcedure || '';
+          const currentQuestion = questions.find(
+            (q) => q._id === currentQuestionId
+          );
+          const evidenceCategory =
+            currentQuestion?.evidenceReference || "document";
+          const testingProcedure = currentQuestion?.testingProcedure || "";
 
           const newEvidence = {
             name: file.name,
@@ -436,7 +472,7 @@ const useAssessor = () => {
             url: uploadedUrl,
             questionId: currentQuestionId,
             evidenceCategory,
-            testingProcedure
+            testingProcedure,
           };
           await uploadEvidence(
             axiosInstance,
@@ -712,7 +748,7 @@ const useAssessor = () => {
 
       // Get evidence category from the first matched question's evidence reference
       const firstQuestion = reviseQstnObject?.matchedQuestions?.[0];
-      const evidenceCategory = firstQuestion?.evidenceReference || 'document';
+      const evidenceCategory = firstQuestion?.evidenceReference || "document";
 
       const data: EvidenceType = {
         name: selectedFile.name,
@@ -776,8 +812,40 @@ const useAssessor = () => {
   const handleBoxClick = () => {
     fileInputRef.current?.click();
   };
+   
+ const debouncedSearchforAuditTask = useCallback(
+    createDebounce((...args: unknown[]) => {
+      const value = args[0] as string;
+      dispatch(setSearchFilter(value));
+      // Trigger audit task with search term and current compliance type
+      auditTask();
+    }, 1000),
+    [dispatch, auditTask, complianceType]
+  );
+    const handleSearchChangeForAuditTask = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setLocalSearchValueForAuditTask(value);
+      debouncedSearchforAuditTask(value);
+    };
 
+      const filteredAuditTasks = useMemo(() => {
+        if (!auditTasks || auditTasks.length === 0) return [];
+    
+        // Filter by completion status only
+        if (currentTab === "In Progress") {
+          return auditTasks?.filter((task: device) => !task.hasAllUserResponses);
+        } else if (currentTab === "Completed") {
+          return auditTasks?.filter((task: device) => task.hasAllUserResponses);
+        }
+    
+        return auditTasks;
+      }, [auditTasks, currentTab]);
+    
   return {
+    filteredAuditTasks,
+    debouncedSearchforAuditTask,
+    localSearchValueForAuditTask,
+    handleSearchChangeForAuditTask,
     complianceType,
     setComplianceType,
     activeTab,
@@ -855,6 +923,25 @@ const useAssessor = () => {
     fileInputRef,
     handleFileChange,
     handleBoxClick,
+    search,
+    localSearchValue,
+    setLocalSearchValue,
+    debouncedSearch,
+    handleClearAllFiltersAssessorHeader,
+    handleSearchChangeAssessorHeader,
+    complianceOptions,
+    projectStageOptions,
+    handlesetProjectStageFilter,
+    selectProjectaudit,
+    projectStage,
+    projects,
+    currentPage,
+    sort,
+    openModal,
+    setOpenModal,
+    SelectedQstnrItemforAvatar,
+    setSelectedQstnrItemforAvatar
+
   };
 };
 export default useAssessor;

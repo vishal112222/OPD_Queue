@@ -93,6 +93,7 @@ export const fetchProjectsOfLoginUser = async (
   limit?: number,
   projectStatus?: string,
   OngoingProjects?: string,
+  currentAuditStage?: string,
   search?:string
 ) => {
   const params: Record<string, unknown> = {};
@@ -101,6 +102,7 @@ export const fetchProjectsOfLoginUser = async (
   if (projectStatus) params.projectStatus = projectStatus;
   if (OngoingProjects) params.ongoingProjects = OngoingProjects;
   if (search) params.projectName = search;
+  if (currentAuditStage) params.currentAuditStage = currentAuditStage;
   try {
     const response = await axiosInstance.get(
       `/api/project/my-projects/${userId}/${(role ?? [])[0]}`,
@@ -372,13 +374,20 @@ export const fetchAssessorGaps = async (
 export const fetchAudittask = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  primaryAEStakeholderId: string
+  primaryAEStakeholderId: string,
+   search?: string,
+   sort?: object
 ) => {
   try {
-  
+  console.log("primaryAEStakeholderId", sort);
     const response = await axiosInstance.get(
       `/api/assesment-task/assesment-task-AEStakeholder/${projectId}/${primaryAEStakeholderId}`,
-      { withCredentials: true }
+      { 
+        params: {
+          search: search || "",
+          sort: JSON.stringify(sort) 
+        },
+        withCredentials: true }
     );
  
     return response.data;

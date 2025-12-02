@@ -258,7 +258,6 @@ export class ProjectService extends BaseService {
     qsa?: string;
     projectName?: string;
   }> {
-    console.log("options", options);
     const isPaginated =
       options.limit !== undefined || options.page !== undefined;
 
@@ -580,6 +579,7 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
     options?: QueryOptions & {
       projectStatus?: string;
       ongoingProjects?: string;
+      currentAuditStage?: string;
       projectName?: string;
     }
   ): Promise<{
@@ -587,6 +587,7 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
     currentPage?: number;
     totalPages?: number;
     totalCount?: number;
+    projectStatus?: string;
   }> {
     const isPaginated =
       options?.limit !== undefined || options?.page !== undefined;
@@ -609,6 +610,10 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
     if (options?.projectStatus && options.projectStatus !== "All") {
       filter.status = options.projectStatus;
     }
+    if(options?.currentAuditStage && options.currentAuditStage !== "All"){
+      filter.currentAuditStage = options.currentAuditStage
+    }
+    
 
     // Add ongoingProjects filter if provided
     if (options?.ongoingProjects) {
@@ -665,6 +670,7 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
       ),
       this.projectDao.count(filter),
     ]);
+    console.log("projects____------->>", projects);
     const sorted = projects.sort((a, b) => {
       if (a.status === b.status) {
         return (
