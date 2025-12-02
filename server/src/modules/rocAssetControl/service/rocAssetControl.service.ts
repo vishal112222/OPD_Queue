@@ -673,7 +673,7 @@ export class RocAssetControlService extends BaseService {
     };
   }
 
-  async getOneStakeholderRevise(projectId: string, AEInternalAssessor: string) {
+  async getOneStakeholderRevise(projectId: string, AEInternalAssessor: string, query: { search?: string; sort?: Record<string, string | number> }) {
     const filter = { projectId, AEInternalAssessor };
     const docs = await this.RocAssetControlDao.find(filter);
 
@@ -706,9 +706,34 @@ export class RocAssetControlService extends BaseService {
       group.identifiedGaps.push(...(doc.identifiedGaps || []));
       group.evidences.push(...(doc.evidences || []));
     }
+let results = Array.from(grouped.values());
 
+
+  // --------------------------------------
+  // ⭐ APPLY SORT (very clean & safe)
+  // --------------------------------------
+  if (query.sort && typeof query.sort === "object") {
+    const sortKey = Object.keys(query.sort)[0];
+    let direction = query.sort[sortKey];
+
+    // Normalize direction
+    if (typeof direction === "string") {
+      direction = direction.toLowerCase() === "asc" ? 1 : -1;
+    }
+
+    results.sort((a, b) => {
+      const valueA = a[sortKey];
+      const valueB = b[sortKey];
+
+      if (valueA < valueB) return -1 * Number(direction);
+      if (valueA > valueB) return 1 * Number(direction);
+      return 0;
+    });
+  }
+
+  return results;
     // Convert map values to array
-    return Array.from(grouped.values());
+    // return Array.from(grouped.values());
   }
   async getStakeholderGaps(projectId: string) {
     const filter = { projectId };
@@ -799,6 +824,8 @@ export class RocAssetControlService extends BaseService {
         Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
     );
 
+    console.log("filteredDocs", filteredDocs);
+
     const grouped = new Map<string, any>();
 
     for (const doc of filteredDocs) {
@@ -884,6 +911,7 @@ export class RocAssetControlService extends BaseService {
       results.push({
         ...group,
         matchedQuestions,
+        allQuestions,
       });
     }
 

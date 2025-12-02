@@ -6,11 +6,11 @@ import useAssessor from "../useAssessor";
 
 const AssessorHeader = () => {
   const {
-    handleComplianceChange,
-    complianceType,
+    // handleComplianceChange,
+    // complianceType,
     handleSearchChangeAssessorHeader,
     localSearchValue,
-    complianceOptions,
+    // complianceOptions,
     projectStageOptions,
     selectProjectaudit,
     handlesetProjectStageFilter
@@ -33,12 +33,12 @@ const AssessorHeader = () => {
       </div>
       {/* Header Section */}
       <div className={style.header}>
-          <SelectDropdown
+          {/* <SelectDropdown
             title="Compliance type"
             options={complianceOptions}
             value={complianceType}
             onChange={handleComplianceChange}
-          />
+          /> */}
           <SelectDropdown
             title="Project Phase"
             options={projectStageOptions || []}

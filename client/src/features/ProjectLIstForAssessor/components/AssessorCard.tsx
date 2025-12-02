@@ -1,25 +1,13 @@
 import { Card, CardContent, Chip, Typography } from "@mui/material";
 import style from "../components/Styles/Assessor.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-// import { RootState } from "../../../redux/store";
-// import { useSelector } from "react-redux";
-// import { useEffect } from "react";
-// import {
-//   fetchProjectById,
-//   selectPaginationState,
-//   selectFilteredProjects,
-// } from "../../../redux/projectManagementSlice";
+
 import useAssessor from "../useAssessor";
 import { ArrowRight } from 'lucide-react';
 
 const AssessorCard = () => {
   const {  handleViewProject,projects } =
     useAssessor();
-
- 
-
-
-
 
   return (
     <>

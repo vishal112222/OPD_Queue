@@ -5,14 +5,18 @@ import {
   Card,
   CardContent,
   Chip,
-  FormControl,
-  Typography
+  // FormControl,
+  Typography,
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useEffect } from "react";
-import useAssessor, { AssessorGap, AssessorIdentifiedGap } from "../useAssessor";
+import useAssessor, {
+  AssessorGap,
+  AssessorIdentifiedGap,
+} from "../useAssessor";
+import { setSort } from "../../../redux/projectManagementSlice";
 
 const AssessorGaps = () => {
   const {
@@ -25,24 +29,27 @@ const AssessorGaps = () => {
     setSelectedAssesmentId,
     searchTerm,
     handleSearchChange,
-    deviceTypeFilter,
-    handleDeviceTypeChange,
+    // deviceTypeFilter,
+    // handleDeviceTypeChange,
     gapStatusFilter,
     handleGapStatusChange,
-    clearFilters,
     filteredAssessorGaps,
+    sort,
   } = useAssessor();
-
-  console.log("assessorGaps", assessorGaps);
   useEffect(() => {
     fetchAssessorGaps();
-  }, []);
+  }, [sort]);
 
   // Get unique device types for filter dropdown
-  const getUniqueDeviceTypes = () => {
-    const deviceTypes = assessorGaps.map((gap: AssessorGap) => gap.deviceType).filter(Boolean);
-    return [...new Set(deviceTypes)].map(type => ({ value: type, label: type }));
-  };
+  // const getUniqueDeviceTypes = () => {
+  //   const deviceTypes = assessorGaps
+  //     .map((gap: AssessorGap) => gap.deviceType)
+  //     .filter(Boolean);
+  //   return [...new Set(deviceTypes)].map((type) => ({
+  //     value: type,
+  //     label: type,
+  //   }));
+  // };
 
   // Get unique gap statuses for filter dropdown
   const getUniqueGapStatuses = () => {
@@ -54,62 +61,89 @@ const AssessorGaps = () => {
         }
       });
     });
-    return statuses.map(status => ({ value: status, label: status }));
+    return statuses.map((status) => ({ value: status, label: status }));
   };
-
-  function handleViewQSTNR(_gap: AssessorGap): void {
-    throw new Error("Function not implemented.");
-  }
 
   return (
     <>
       <div className={style.container}>
-        <div className={style.PLHeader}>
-          <div>
-            <h1 className={style.PLHeading}>{project?.projectName}</h1>
-          </div>
-          <div className={style.PLSearch}>
-            <SearchBar 
-              value={searchTerm} 
-              onChange={(event) => handleSearchChange(event.target.value)} 
-            />
+        <div className={style.auditHeader}>
+          <div className={style.auditHeaderLeft}>
+            <div className={style.auditLogoWrapper}>
+              <img
+                src="https://via.placeholder.com/40"
+                alt="Company Logo"
+                className={style.auditLogo}
+              />
+            </div>
+
+            <div className={style.auditHeaderInfo}>
+              <h1 className={style.auditTitle}>{project?.projectName}</h1>
+              <p className={style.auditSubtitle}>
+                {project?.description ||
+                  "This audit is designed to define the scope of the payment security audit."}
+              </p>
+            </div>
           </div>
         </div>
-        
-        {/* Filter Section */}
-          <FormControl className={style.dropdown}>
+
         <div className={style.header}>
-            <SelectDropdown
+          <SearchBar
+            placeholder="Search Asset"
+            value={searchTerm}
+            onChange={(event) => handleSearchChange(event.target.value)}
+            className={style.searchTermAssesst}
+          />
+          {/* <SelectDropdown
               title="Device Type"
               options={getUniqueDeviceTypes()}
               value={deviceTypeFilter}
-              onChange={(event) => handleDeviceTypeChange(event.target.value as string)}
-            />
-            <SelectDropdown
-              title="Gap Status"
-              options={getUniqueGapStatuses()}
-              value={gapStatusFilter}
-              onChange={(event) => handleGapStatusChange(event.target.value as string)}
-            />
-            {(searchTerm || deviceTypeFilter || gapStatusFilter) && (
-              <button
-               className={style.clearButton}
-                onClick={clearFilters}
-              >
-               X Clear Filters
-              </button>
-            )}
+              onChange={(event) =>
+                handleDeviceTypeChange(event.target.value as string)
+              }
+            /> */}
+          <SelectDropdown
+            title="Gap Status"
+            options={getUniqueGapStatuses()}
+            value={gapStatusFilter}
+            onChange={(event) =>
+              handleGapStatusChange(event.target.value as string)
+            }
+          />
+          <div className={style.spacer} />
+          <SelectDropdown
+            value={""}
+            title="Sort"
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "oldest") dispatch(setSort({ createDtTime: "asc" }));
+              else if (v === "newest")
+                dispatch(setSort({ createDtTime: "desc" }));
+              else if (v === "name_asc")
+                dispatch(setSort({ deviceRef: "asc" }));
+              else if (v === "name_desc")
+                dispatch(setSort({ deviceRef: "desc" }));
+            }}
+            options={[
+              { label: "↑ Oldest First", value: "oldest" },
+              { label: "↓ Newest First", value: "newest" },
+              { label: "A → Z (deviceRef Name)", value: "name_asc" },
+              { label: "Z → A (deviceRef Name)", value: "name_desc" },
+            ]}
+          />
+            </div>
         </div>
-          </FormControl>
-      </div>
-      
+    
+
       <div className={style.questionnaireContainer}>
         {filteredAssessorGaps?.map((gap: AssessorGap) => (
           <Card className={style.questionnaireCard} key={gap.assessmentId}>
             <CardContent className={style.cardContentWrapper}>
+              {/* TITLE + STATUS CHIP (matched with audit tasks UI) */}
               <Box>
                 <Typography className={style.titleText}>
-                  {gap?.deviceRef ? gap?.deviceRef : "N/A"}
+                  {gap.deviceRef || "N/A"}
+
                   <div className={style.thumbnailContainer}>
                     <Chip
                       label={selectedProject?.currentAuditStage}
@@ -119,44 +153,51 @@ const AssessorGaps = () => {
                   </div>
                 </Typography>
               </Box>
-              <div className={style.assignmentSection}>
-                <Typography className={style.assignmentInfo}>
-                  Reference Name:{" "}
-                  {gap.deviceRef ? gap.deviceRef : "N/A"}
-                </Typography>
-                <Typography className={style.assignmentInfo}>
-                  Assessment Id: {gap.assessmentId || "N/A"}
-                </Typography>
-                <Typography className={style.assignmentInfo}>
-                  Gap Identified: {gap?.identifiedGaps?.length || "N/A"}
-                </Typography>
+
+              {/* DETAILS SECTION */}
+              <div>
+                <div className={style.assignmentSection}>
+                  <Typography className={style.assignmentInfo}>
+                    <span className={style.CarddetailLabel}>
+                      Reference Name:{" "}
+                    </span>
+                    {gap.deviceRef || "N/A"}
+                  </Typography>
+
+                  <Typography className={style.assignmentInfo}>
+                    <span className={style.CarddetailLabel}>
+                      Asset Category:{" "}
+                    </span>
+                    {gap.deviceType || "N/A"}
+                  </Typography>
+
+                  <Typography className={style.assignmentInfo}>
+                    <span className={style.CarddetailLabel}>
+                      Gap Identified:{" "}
+                    </span>
+                    {gap.identifiedGaps?.length || 0}
+                  </Typography>
+                </div>
+
+                {/* BUTTON SECTION */}
                 <Box className={style.progressSection}>
                   <PrimaryButton
-                    children={
-                      (gap.currentQuestionTracker || gap.questionsCompleted > 0) && !gap.hasAllUserResponses
-                        ? "Resume"
-                        : "Begin"
-                    }
-                    onClick={() =>
-                      gap.hasAllUserResponses
-                        ? (() => {
-                            dispatch(setSelectedAssesmentId(gap._id ?? gap.id ?? ""));
-                            navigate("/landing/pending-evidences-assessor");
-                          })()
-                        : handleViewQSTNR(gap)
-                    }
+                    children={"Begin"}
+                    onClick={() => {
+                      dispatch(setSelectedAssesmentId(gap.assessmentId ?? ""));
+                      navigate("/landing/AsssessorRevise");
+                    }}
                   />
-
                 </Box>
               </div>
             </CardContent>
           </Card>
         ))}
-        
-        {/* No results message */}
+
+        {/* Empty state */}
         {filteredAssessorGaps?.length === 0 && assessorGaps?.length > 0 && (
-          <Box sx={{ textAlign: 'center', py: 4 }}>
-            <Typography variant="h3" color="text.secondary">
+          <Box sx={{ textAlign: "center", py: 4 }}>
+            <Typography variant="body1" className={style.noProjects}>
               No gaps found matching your search criteria
             </Typography>
           </Box>

@@ -56,14 +56,6 @@ const EvidencesGallery = () => {
               </div>
 
               <div className={styles.imageCardActions}>
-                {/* <button
-                  className={styles.previewButton}
-                  onClick={() => handleImagePreview(img)}
-                  title="Preview image"
-                >
-                  <VisibilityIcon fontSize="small" />
-                  <span>Preview</span>
-                </button> */}
                 <PrimaryButton
                   onClick={() => handleImagePreview(img)}
                   children={"Preview"}
