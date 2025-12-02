@@ -1,102 +1,58 @@
-import React, { useState, useRef, useEffect } from "react";
-import "./EvidenceSelect.css";
-
-interface Option {
-  label: string;
-  value: string;
-}
-
-interface EvidenceSelectProps {
-  placeholder?: string;
-  isMultiple?: boolean;
-  options?: Option[];
-  value: string[] | string;
-  onChange: (e: { target: { value: string[] | string } }) => void;
-  className?: string;
-}
+import React from "react";
+import styles from "./EvidenceSelect.module.css";
+import { EvidenceSelectProps, useEvidenceSelect } from "./useEvidenceSelect";
 
 const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
-  placeholder = "Select options",
+  placeholder = "",
   isMultiple = false,
   options = [],
   value = [],
   onChange,
   className = "",
+  title,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const filteredOptions = options.filter((option) =>
-    option.label.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const currentValue = isMultiple ? (value as string[]) : value as string;
-
-  const handleOptionClick = (optionValue: string) => {
-    let newValue: string[] | string;
-
-    if (isMultiple) {
-      if ((value as string[]).includes(optionValue)) {
-        newValue = (value as string[]).filter((v) => v !== optionValue);
-      } else {
-        newValue = [...(value as string[]), optionValue];
-      }
-    } else {
-      newValue = optionValue;
-      setIsOpen(false);
-    }
-
-    onChange({ target: { value: newValue } });
-  };
-
-  const removeTag = (tagValue: string, e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    const newValue = (value as string[]).filter((v) => v !== tagValue);
-    onChange({ target: { value: newValue } });
-  };
-
-  const getDisplayText = () => {
-    if (!value || (Array.isArray(value) && value.length === 0)) return placeholder;
-
-    if (!isMultiple) {
-      const selectedOption = options.find((opt) => opt.value === value);
-      return selectedOption ? selectedOption.label : value;
-    }
-
-    return `${(value as string[]).length} selected`;
-  };
+  const {
+    isOpen,
+    setIsOpen,
+    searchTerm,
+    setSearchTerm,
+    dropdownRef,
+    filteredOptions,
+    currentValue,
+    handleOptionClick,
+    removeTag,
+    getDisplayText,
+  } = useEvidenceSelect({ options, value, isMultiple, onChange });
 
   return (
-    <div className={`select-dropdown-container ${className}`} ref={dropdownRef}>
-      {/* Main dropdown trigger */}
+    <div
+      className={`${styles.selectDropdownContainer} ${className}`}
+      ref={dropdownRef}
+    >
       <div
-        className={`select-dropdown-trigger ${isOpen ? "select-dropdown-trigger--open" : ""}`}
+        className={`${styles.selectDropdownTrigger} ${
+          isOpen ? styles.selectDropdownTriggerOpen : ""
+        }`}
         onClick={() => setIsOpen(!isOpen)}
       >
-        <div className="select-dropdown-content">
+        <div className={styles.selectDropdownContent}>
           <span
             className={
-              currentValue && (Array.isArray(currentValue) ? currentValue.length > 0 : true)
-                ? "select-dropdown-text"
-                : "select-dropdown-placeholder"
+              currentValue &&
+              (Array.isArray(currentValue) ? currentValue.length > 0 : true)
+                ? styles.selectDropdownText
+                : styles.selectDropdownPlaceholder
             }
           >
-            {getDisplayText()}
+            {title} {getDisplayText() && ":"} {getDisplayText() || placeholder}
           </span>
         </div>
-        <div className={`select-dropdown-arrow ${isOpen ? "select-dropdown-arrow--rotated" : ""}`}>
+
+        <div
+          className={`${styles.selectDropdownArrow} ${
+            isOpen ? styles.selectDropdownArrowRotated : ""
+          }`}
+        >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
             <path
               fillRule="evenodd"
@@ -107,24 +63,29 @@ const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
         </div>
       </div>
 
-      {/* Selected items below dropdown */}
-      {isMultiple && (value as string[]).length > 0 && (
-        <div className="select-dropdown-selected-container">
-          <div className="select-dropdown-selected-items">
-            {(value as string[]).map((val) => {
+      {isMultiple && Array.isArray(value) && value.length > 0 && (
+        <div className={styles.selectDropdownSelectedContainer}>
+          <div className={styles.selectDropdownSelectedItems}>
+            {value.map((val) => {
               const option = options.find((opt) => opt.value === val);
               return (
-                <span key={val} className="select-dropdown-tag">
-                  <span className="select-dropdown-tag-text">
+                <span key={val} className={styles.selectDropdownTag}>
+                  <span className={styles.selectDropdownTagText}>
                     {option ? option.label : val}
                   </span>
+
                   <button
                     type="button"
-                    className="select-dropdown-tag-remove"
+                    className={styles.selectDropdownTagRemove}
                     onClick={(e) => removeTag(val, e)}
                   >
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
-                      <path d="M4.293 4.293a1 1 0 011.414 0L7 5.586l1.293-1.293a1 1 0 111.414 1.414L8.414 7l1.293 1.293a1 1 0 01-1.414 1.414L7 8.414l-1.293 1.293a1 1 0 01-1.414-1.414L5.586 7 4.293 5.707a1 1 0 010-1.414z" />
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 14 14"
+                      fill="currentColor"
+                    >
+                      <path d="M4.293 4.293a1 1 011.414 0L7 5.586l1.293-1.293a1 1 111.414 1.414L8.414 7l1.293 1.293a1 1 01-1.414 1.414L7 8.414l-1.293 1.293a1 1 01-1.414-1.414L5.586 7 4.293 5.707a1 1 010-1.414z" />
                     </svg>
                   </button>
                 </span>
@@ -134,15 +95,14 @@ const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
         </div>
       )}
 
-      {/* Dropdown menu */}
       {isOpen && (
-        <div className="select-dropdown-menu">
+        <div className={styles.selectDropdownMenu}>
           {options.length > 5 && (
-            <div className="select-dropdown-search-container">
+            <div className={styles.selectDropdownSearchContainer}>
               <input
                 type="text"
                 placeholder="Search options..."
-                className="select-dropdown-search"
+                className={styles.selectDropdownSearch}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onClick={(e) => e.stopPropagation()}
@@ -150,9 +110,11 @@ const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
             </div>
           )}
 
-          <div className="select-dropdown-options">
+          <div className={styles.selectDropdownOptions}>
             {filteredOptions.length === 0 ? (
-              <div className="select-dropdown-no-options">No options found</div>
+              <div className={styles.selectDropdownNoOptions}>
+                No options found
+              </div>
             ) : (
               filteredOptions.map((option) => {
                 const isSelected = isMultiple
@@ -162,15 +124,22 @@ const EvidenceSelect: React.FC<EvidenceSelectProps> = ({
                 return (
                   <div
                     key={option.value}
-                    className={`select-dropdown-option ${
-                      isSelected ? "select-dropdown-option--selected" : ""
+                    className={`${styles.selectDropdownOption} ${
+                      isSelected ? styles.selectDropdownOptionSelected : ""
                     }`}
                     onClick={() => handleOptionClick(option.value)}
                   >
-                    <span className="select-dropdown-option-text">{option.label}</span>
+                    <span className={styles.selectDropdownOptionText}>
+                      {option.label}
+                    </span>
                     {isSelected && isMultiple && (
-                      <div className="select-dropdown-option-check">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                      <div className={styles.selectDropdownOptionCheck}>
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="currentColor"
+                        >
                           <path
                             fillRule="evenodd"
                             d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"

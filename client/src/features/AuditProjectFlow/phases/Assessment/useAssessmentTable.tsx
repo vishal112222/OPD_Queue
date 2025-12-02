@@ -7,6 +7,9 @@ import {
 import { useState } from "react";
 import useAxios from "../../../../api/useAxios";
 import { getEvidenceTracker } from "../../../../api/project";
+
+import styles from "./components/AssessmentEvidenceTracker.module.css";
+
 export interface Comment {
   Date: string;
   Comment: string;
@@ -91,6 +94,8 @@ const useAssessmentDrawer = () => {
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All Categories");
+  const [requirementFilter, setRequirementFilter] =
+    useState("All Requirements");
   const [assessorFilter, setAssessorFilter] = useState(
     "All AE Internal Assessors"
   );
@@ -130,6 +135,11 @@ const useAssessmentDrawer = () => {
 
     const matchesCategory =
       categoryFilter === "All Categories" || item.deviceType === categoryFilter;
+    const requirementPrefix = `Control-${requirementFilter}.`;
+    const reqMatch =
+      requirementFilter === "All Requirements" ||
+      (item.id && item.id.startsWith(requirementPrefix));
+    const matchesRequirement = reqMatch;
 
     const matchesAssessor =
       assessorFilter === "All AE Internal Assessors" ||
@@ -138,7 +148,13 @@ const useAssessmentDrawer = () => {
     const matchesTab =
       activeTab === "all" || item.Status?.toLowerCase() === activeTab;
 
-    return matchesSearch && matchesCategory && matchesAssessor && matchesTab;
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesRequirement &&
+      matchesAssessor &&
+      matchesTab
+    );
   });
 
   const getTabCount = (tabType: string) => {
@@ -154,21 +170,27 @@ const useAssessmentDrawer = () => {
         categoryFilter === "All Categories" ||
         item.deviceType === categoryFilter;
 
+      const matchesRequirement =
+        requirementFilter === "All Requirements" ||
+        item.controlReference === requirementFilter;
+
       const matchesAssessor =
         assessorFilter === "All AE Internal Assessors" ||
         item.AEInternalAssessor === assessorFilter;
- 
+
       const matchesTabType =
         tabType === "all" || item.Status?.toLowerCase() === tabType;
       return (
-        matchesSearch && matchesCategory && matchesAssessor && matchesTabType
+        matchesSearch &&
+        matchesCategory &&
+        matchesRequirement &&
+        matchesAssessor &&
+        matchesTabType
       );
     }).length;
   };
   const tabs = [
-    { id: "all", label: "All Evidence", count: getTabCount("all") },
-    { id: "uploaded", label: "Uploaded", count: getTabCount("uploaded") },
-    { id: "missing", label: "Missing", count: getTabCount("missing") },
+    { id: "all", label: "All Evidence", count: filteredData.length },
   ];
 
   const uniqueCategories = Array.from(
@@ -177,6 +199,7 @@ const useAssessmentDrawer = () => {
   const uniqueAssessors = Array.from(
     new Set(AssessmentEvidenceTracker.map((item) => item.AEInternalAssessor))
   );
+  const uniqueRequirements = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
   const completionPercentage = Math.round(
     (AssessmentEvidenceTracker.filter(
@@ -185,6 +208,24 @@ const useAssessmentDrawer = () => {
       Math.max(AssessmentEvidenceTracker.length, 1)) *
       100
   );
+
+    const getStatusChip = (status: string) => {
+      let colorClass = "";
+      switch (status.toLowerCase()) {
+        case "uploaded":
+          colorClass = styles.statusUploaded;
+          break;
+        case "missing":
+          colorClass = styles.statusMissing;
+          break;
+        default:
+          colorClass = styles.statusDefault;
+      }
+      return (
+        <span className={`${styles.statusChip} ${colorClass}`}>{status}</span>
+      );
+    };
+
   return {
     closeModal,
     openModal,
@@ -199,6 +240,8 @@ const useAssessmentDrawer = () => {
     setActiveTab,
     searchQuery,
     setSearchQuery,
+    requirementFilter,
+    setRequirementFilter,
     categoryFilter,
     setCategoryFilter,
     assessorFilter,
@@ -208,8 +251,10 @@ const useAssessmentDrawer = () => {
     tabs,
     uniqueCategories,
     uniqueAssessors,
+    uniqueRequirements,
     completionPercentage,
     axiosInstance,
+    getStatusChip
   };
 };
 
