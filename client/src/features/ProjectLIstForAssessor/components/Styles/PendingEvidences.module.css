@@ -6,8 +6,8 @@
 
 .title {
   margin-bottom: 20px;
-  color: #333;
-  font-size: 25px;
+  color: #000000;
+  font-size: 16px;
   font-weight: 500;
   margin-top: 0;
 }
@@ -17,7 +17,7 @@
 .subtitle {
   margin-bottom: 16px;
   color: #666;
-  font-size: 14px;
+  font-size: 12px;
   margin-top: 0;
 }
 
@@ -30,22 +30,21 @@
 }
 
 .evidenceCard {
-  border: 2px solid #e0e0e0;
   border-radius: 8px;
   padding: 20px;
   background-color: #fff;
-  min-height: 200px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.questionText {
-  font-size: 14px;
-  color: #333;
-  margin-bottom: 12px;
-  line-height: 1.4;
-  margin-top: 0;
+.questionNumber , .questionText{
+  font-size: 12px !important;
+ font-weight: 500 !important;
 }
 
+.attachIcon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.65;
+}
 .description {
   font-size: 13px;
   color: #666;
@@ -53,7 +52,9 @@
   padding: 5px;
   line-height: 1.4;
   margin-top: 0;
-  background-color: #cee1ee;
+  border-radius: 4px !important;
+  padding: 6px 10px !important;
+  background-color: #E6F5FF !important;
 }
 
 .uploadArea {
@@ -67,10 +68,22 @@
   transition: all 0.3s ease;
 }
 
-.uploadArea:hover,
-.uploadAreaHover {
-  border-color: #1976d2;
-  background-color: #f0f7ff;
+.newUploadArea:hover,
+.newUploadAreaHover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+.newUploadArea {
+  border: 1.5px solid #e2e8f0;
+  background-color: #fff;
+  padding: 14px 16px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  justify-content: center;
 }
 
 .uploadIcon {
@@ -111,7 +124,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background-color: #f0f7ff;
+  background-color: transparent!important;
   border-radius: 4px;
   margin-bottom: 8px;
   border: 1px solid #e3f2fd;
@@ -130,9 +143,10 @@
 
 .fileName {
   font-size: 12px;
-  color: #1976d2;
+  color: #DB1F42;
   font-weight: 500;
   margin-bottom: 2px;
+  background-color: transparent !important;
 }
 
 .fileDate {
@@ -188,7 +202,7 @@
 }
 
 .reviewTitle {
-  font-size: 1.5rem;
+  font-size: 14px !important;
   font-weight: 600;
   color: black !important;
   margin: 0 0 4px 0;
@@ -198,7 +212,7 @@
 .reviewSubtitle {
   color: #6c757d;
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 12px !important;
   font-weight: 500;
 }
 
@@ -267,7 +281,7 @@
 .imageCardTitle {
   font-weight: 500;
   color: #495057;
-  font-size: 0.95rem;
+  font-size: 12px !important;
   flex: 1;
   word-break: break-all;
 }

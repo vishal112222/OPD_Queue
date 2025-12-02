@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/core/guards/jwt-auth.guard";
 import { PermissionsGuard } from "src/core/guards/permissions.guards";
 import { RocAssetControlService } from "../service/rocAssetControl.service";
@@ -230,9 +230,11 @@ export class RocAssetControlController {
   @Get("find-revise-Gaps/:projectId/:AEInternalAssessor")
   async getOneStakeholderRevise(
   @Param('projectId') projectId: string,
-  @Param('AEInternalAssessor') AEInternalAssessor: string
+  @Param('AEInternalAssessor') AEInternalAssessor: string,
+  @Query () query: { search?: string; sort?: Record<string, string | number> }
   ) {
-    return await this.rocAssetControlService.getOneStakeholderRevise(projectId,AEInternalAssessor);
+    console.log("kuljeet singh singh",query);
+    return await this.rocAssetControlService.getOneStakeholderRevise(projectId,AEInternalAssessor,query);
   }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)

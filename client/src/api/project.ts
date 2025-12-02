@@ -356,13 +356,20 @@ export const storeUserResponse = async (
 export const fetchAssessorGaps = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  primaryAEStakeholderId: string
+  primaryAEStakeholderId: string,
+  sort?: object
 ) => {
   try {
   
     const response = await axiosInstance.get(
       `/api/RocAssetControl/find-revise-Gaps/${projectId}/${primaryAEStakeholderId}`,
-      { withCredentials: true }
+      {
+        params: {
+          sort: JSON.stringify(sort) 
+        },
+        withCredentials: true
+      }
+      
     );
  
     return response.data;

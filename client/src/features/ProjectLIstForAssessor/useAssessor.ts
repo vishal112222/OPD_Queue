@@ -138,6 +138,7 @@ export interface EvidenceResolutionProps {
   question: Question;
   gap: IdentifiedGap;
   onPreviewEvidence: (evidenceName: string) => Promise<void>;
+  handleDownloadEvidence: (evidenceName: string) => Promise<void>;
   onSubmitResolution: (resolution: string) => Promise<void>;
   loginUserName: string;
   handleUpload: (file: File) => Promise<void>;
@@ -203,6 +204,7 @@ const useAssessor = () => {
   const [SelectedQstnrItemforAvatar, setSelectedQstnrItemforAvatar] =
     useState<device | null>(null);
   const [projectStageOptions, setProjectStageOptions] = useState();
+  const sortBy = useSelector((state: RootState) => state.projectManagement.sort);
   useEffect(() => {
     async function fetchDropdownData() {
       try {
@@ -350,7 +352,8 @@ const useAssessor = () => {
     const response = await fetchAssessorGaps(
       axiosInstance,
       project?.id as string,
-      loginUser?.email as string
+      loginUser?.email as string,
+      sortBy || {}
     );
     setAssessorGaps(response);
     setFilteredAssessorGaps(response);
@@ -606,7 +609,7 @@ const useAssessor = () => {
 
     if (project?.currentAuditStage == "assessment") {
       navigate("/landing/assessor-qstnr");
-    } else if (project.currentAuditStage == "gapandRemediation") {
+    } else if (project.currentAuditStage == "gapAndRemediation") {
       navigate("/landing/assessor-gaps");
     }
   };
@@ -701,6 +704,40 @@ const useAssessor = () => {
       console.error("Failed to fetch signed URL", err);
     }
   };
+const handleDownloadEvidence = async (evidenceName: string) => {
+  try {
+    const signedUrlRes = await getSignedUrlAPIForRead(
+      axiosInstance,
+      evidenceName,
+      project._id
+    );
+
+    const signedUrl = signedUrlRes?.data;
+    if (!signedUrl) return;
+
+    // Fetch file as BLOB
+    const response = await fetch(signedUrl);
+    const blob = await response.blob();
+
+    // Create a temporary local object URL
+    const blobUrl = window.URL.createObjectURL(blob);
+
+    // Create a download link and trigger it
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = evidenceName; 
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    // Cleanup
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (err) {
+    console.error("Failed to download file", err);
+  }
+};
+
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -940,8 +977,8 @@ const useAssessor = () => {
     openModal,
     setOpenModal,
     SelectedQstnrItemforAvatar,
-    setSelectedQstnrItemforAvatar
-
+    setSelectedQstnrItemforAvatar,
+handleDownloadEvidence
   };
 };
 export default useAssessor;
