@@ -34,7 +34,10 @@ export const useQstnrAdmin = () => {
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
 
-
+  const search = useSelector(
+     (state: RootState) => state.qstnrFilters.search
+   );
+  
   const [questionnaireTypeOptions, setQuestionnaireTypeOptions] = useState<string[]>([]);
   // Removed invalid empty array destructuring
   const [industryOptions, setIndustryOptions] = useState<string[]>([]);
@@ -42,6 +45,8 @@ export const useQstnrAdmin = () => {
   const [complianceOptions, setComplianceOptions] = useState<string[]>([]);
   const [statusOptions, setStatusOptions] = useState<string[]>([]);
   const [deviceOptions, setDeviceOptions] = useState<string[]>([]);
+  const [localSearchValue, setLocalSearchValue] = useState(search);
+
 
 
   const [localSearch, setLocalSearch] = useState(qstnrFilters.search);
@@ -57,6 +62,11 @@ export const useQstnrAdmin = () => {
   const setSearchValue = (value: string) => {
     setLocalSearch(value);
     debouncedSearch(value);
+  };
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    setLocalSearchValue(value);
+    updateFilter("search", value);
   };
 
 
@@ -171,6 +181,9 @@ export const useQstnrAdmin = () => {
     setStatusOptions,
     deviceOptions,
     setDeviceOptions,
+    localSearchValue,
+    setLocalSearchValue,
+    handleSearchChange,
 
     currentPage,
     totalPages,

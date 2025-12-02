@@ -698,7 +698,6 @@ async allAssesmentStakeholders(id: string) {
         const evidenceMatch = evidences.find(
           (e) => e.questionId === question._id
         );
-        console.log("Evidence Match:", evidenceMatch);
         result.push({
           id: question.subControl || "N/A",
           deviceRefName: deviceRefName || "N/A",

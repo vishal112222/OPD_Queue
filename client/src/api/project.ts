@@ -513,6 +513,23 @@ export const fetchProjectQuestionaire = async (
    return error;
   } 
 }
+export const fetchProjectQuestionairesort = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  sort? : string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/sortprojectQuestionaire/${projectId}`,
+      {  params: sort ? { sort } : {},withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
+}
 
 export const getDeviceIdentification = async (
   axiosInstance: AxiosInstance,
