@@ -30,7 +30,7 @@ export interface aeInternalAssessor {
   email: string;
   role: string;
   department: string;
-  mobileNumber: string;
+  mobileNumber?: string;
   // assignedDevice: string;
 }
 
@@ -119,7 +119,6 @@ export interface Project {
   aeInternalAssessors?: aeInternalAssessor[];
   cdeDocs?: cdeDocument[];
   ScopeDocument?: object;
-  scopingQSTRNR?:string[];
 }
 
 export interface PaginatedProjectResponse {
@@ -591,7 +590,11 @@ export const {
   setSelectedTask,
   setSelectedReviseQstnId,
   setReadOnlyViewQuestion,
-  setSort
+  setSort,
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;
+
+export const selectComplianceType = (state: { projectManagement: ProjectFilter }) =>
+  state.projectManagement.complianceType;
+

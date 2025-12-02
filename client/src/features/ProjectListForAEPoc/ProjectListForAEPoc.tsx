@@ -1,13 +1,14 @@
-import AEPocHeader from './components/AEPocHeader'
-import AEPocCard from './components/AEPocCard'
+import AEPocHeader from "./components/AEPocHeader";
+import AEPocCard from "./components/AEPocCard";
+import style from "./components/AEPoc.module.css";
 
 const ProjectListForAEPoc = () => {
   return (
-    <>
-    <AEPocHeader />
-    <AEPocCard />
-    </>
-  )
-}
+    <div className={style.topcontainer}>
+      <AEPocHeader />
+      <AEPocCard />
+    </div>
+  );
+};
 
-export default ProjectListForAEPoc
+export default ProjectListForAEPoc;

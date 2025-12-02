@@ -154,59 +154,74 @@ export class ProjectService extends BaseService {
 
     if (projectData.aeInternalAssessors) {
       const existingAssessors = existingProject.aeInternalAssessors || [];
-
       const assessorData = projectData.aeInternalAssessors[0];
 
+      const originalEmail = assessorData.email;
+
+      // Detect duplicates except for the same assessor
       const isDuplicate = existingAssessors.some(
-        (assessor) => assessor.email === assessorData.email
+        (assessor) =>
+          assessor.email === assessorData.email &&
+          assessor.email !== originalEmail // allow same record
       );
 
-      if (!isDuplicate) {
-        let aeInternalAssessor = await this.userService.findUserByEmail(
-          assessorData.email
-        );
-
-        if (!aeInternalAssessor) {
-          const newUser: UserDTO = new UserDTO();
-
-          newUser.username = assessorData.email;
-          newUser.email = assessorData.email;
-          newUser.password = "Test@123";
-          newUser.name = assessorData.name;
-          newUser.roles = [UserRole.AEStakeholder];
-          newUser.countryCode = 91;
-          newUser.mobileNumber = Number(assessorData.mobileNumber);
-          newUser.status = UserStatus.Active;
-          newUser.createdBy = "system";
-          newUser.defaultPasswordchange = true;
-
-          const result = await this.userService.createUser(newUser);
-          aeInternalAssessor = result.data;
-        }
-
-        if (
-          !existingAssessors.some(
-            (assessor) => assessor.email === assessorData.email
-          )
-        ) {
-          existingProject.aeInternalAssessors = [
-            ...existingAssessors,
-            assessorData,
-          ];
-        } else {
-          existingProject.aeInternalAssessors = existingAssessors;
-        }
-
-        await this.projectDao.update(id, existingProject);
-
-        return {
-          message: "AE Internal Assessor added successfully",
-        };
-      } else {
+      if (isDuplicate) {
         throw new Error(
           "Duplicate stakeholder entry found. This email already exists."
         );
       }
+
+      // If editing → update the record
+      const isEditing = existingAssessors.some(
+        (assessor) => assessor.email === originalEmail
+      );
+
+      if (isEditing) {
+        // Replace the old record with updated one
+        existingProject.aeInternalAssessors = existingAssessors.map(
+          (assessor) =>
+            assessor.email === originalEmail ? assessorData : assessor
+        );
+
+        await this.projectDao.update(id, existingProject);
+
+        return { message: "AE Internal Assessor updated successfully" };
+      }
+
+      // Otherwise → ADD NEW ASSESSOR
+      let aeInternalAssessor = await this.userService.findUserByEmail(
+        assessorData.email
+      );
+
+      if (!aeInternalAssessor) {
+        const newUser: UserDTO = new UserDTO();
+        newUser.username = assessorData.email;
+        newUser.email = assessorData.email;
+        newUser.password = "Test@123";
+        newUser.name = assessorData.name;
+        newUser.roles = [UserRole.AEStakeholder];
+        newUser.countryCode = 91;
+        newUser.mobileNumber = assessorData.mobileNumber
+          ? Number(assessorData.mobileNumber)
+          : null;
+        newUser.status = UserStatus.Active;
+        newUser.createdBy = "system";
+        newUser.defaultPasswordchange = true;
+
+        const result = await this.userService.createUser(newUser);
+        aeInternalAssessor = result.data;
+      }
+
+      existingProject.aeInternalAssessors = [
+        ...existingAssessors,
+        assessorData,
+      ];
+
+      await this.projectDao.update(id, existingProject);
+
+      return {
+        message: "AE Internal Assessor added successfully",
+      };
     }
 
     await this.projectDao.update(id, projectData);
@@ -311,51 +326,46 @@ export class ProjectService extends BaseService {
       filter.createDtTime = { $gte: fromDate, $lte: now };
     }
 
+    // Allowed fields for sorting
+    const allowedSortFields = [
+      "createDtTime",
+      "projectName",
+      "userName",
+      "assignedTo.name",
+    ];
 
-// Allowed fields for sorting
-const allowedSortFields = [
-  "createDtTime",
-  "projectName",
-  "userName",
-  "assignedTo.name"
-];
+    let sortOption: Record<string, 1 | -1> = { createDtTime: -1 }; // default sort
 
-let sortOption: Record<string, 1 | -1> = { createDtTime: -1 }; // default sort
+    if (options.sort) {
+      try {
+        const parsed =
+          typeof options.sort === "string"
+            ? JSON.parse(options.sort)
+            : options.sort;
 
-if (options.sort) {
-  try {
-    const parsed =
-      typeof options.sort === "string"
-        ? JSON.parse(options.sort)
-        : options.sort;
+        const convertedSort: Record<string, 1 | -1> = {};
 
-    const convertedSort: Record<string, 1 | -1> = {};
+        Object.keys(parsed).forEach((key) => {
+          const sortValue = parsed[key];
 
-    Object.keys(parsed).forEach((key) => {
-      const sortValue = parsed[key];
+          // Skip if key not allowed
+          if (!allowedSortFields.includes(key)) return;
 
-      // Skip if key not allowed
-      if (!allowedSortFields.includes(key)) return;
+          if (sortValue === "asc" || sortValue === 1) {
+            convertedSort[key] = 1;
+          } else if (sortValue === "desc" || sortValue === -1) {
+            convertedSort[key] = -1;
+          }
+        });
 
-      if (sortValue === "asc" || sortValue === 1) {
-        convertedSort[key] = 1;
-      } else if (sortValue === "desc" || sortValue === -1) {
-        convertedSort[key] = -1;
+        // Use converted values only if valid
+        if (Object.keys(convertedSort).length > 0) {
+          sortOption = convertedSort;
+        }
+      } catch (err) {
+        console.error("Invalid sort parameter:", err);
       }
-    });
-
-    // Use converted values only if valid
-    if (Object.keys(convertedSort).length > 0) {
-      sortOption = convertedSort;
     }
-  } catch (err) {
-    console.error("Invalid sort parameter:", err);
-  }
-}
-
-
-
-
 
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
@@ -444,6 +454,35 @@ if (options.sort) {
       throw new Error(`Questionaire with ID ${questionaireId} not found`);
     }
     return questionaireData;
+  }
+
+  async deleteAEInternalAssessor(projectId: string, email: string) {
+    const project = await this.projectDao.findById(projectId);
+
+    if (!project) {
+      throw new Error("Project not found");
+    }
+
+    const assessors = project.aeInternalAssessors || [];
+
+    // Check if assessor exists
+    const exists = assessors.some((a) => a.email === email);
+    if (!exists) {
+      throw new Error("Assessor not found in this project");
+    }
+
+    // Remove the assessor by email
+    const updatedAssessors = assessors.filter((a) => a.email !== email);
+
+    await this.projectDao.update(projectId, {
+      aeInternalAssessors: updatedAssessors,
+      updateDtTime: new Date(),
+    });
+
+    return {
+      success: true,
+      message: "AE Internal Assessor deleted successfully",
+    };
   }
 
   async getClientDetails(userId: string): Promise<ClientDTO> {
@@ -535,10 +574,10 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
         currentQuestionTracker: questionId,
       };
 
-      const updatedQuestions = questions.map((question) => {
-        if (question._id === questionId) {
-          const isArray = Array.isArray(choiceValue);
-          let userResponse;
+        const updatedQuestions = questions.map((question) => {
+          if (question._id === questionId) {
+            const isArray = Array.isArray(choiceValue);
+            let userResponse;
 
           switch (question.type) {
             case "short_text":
@@ -555,11 +594,11 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
               userResponse = question.userResponse;
           }
 
-          return { ...question, userResponse };
-        }
+            return { ...question, userResponse };
+          }
 
-        return question;
-      });
+          return question;
+        });
 
       return {
         ...updatedQuestionnaire,
@@ -646,7 +685,6 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
       };
     }
 
-
     const [projects, totalCount] = await Promise.all([
       this.projectDao.find(
         {
@@ -665,6 +703,7 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
             "currentAuditStage",
             "updateDtTime",
             "aeInternalAssessors",
+            "scopingQSTRNR",
           ],
         }
       ),
@@ -763,14 +802,12 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
     return await this.projectDao.findById(projectId);
   }
 
-async getProjectByAELeadership(projectId: string) {
-  const project = await this.projectDao.findById(projectId);
-  return {
-    project,
-  };
-}
-
-
+  async getProjectByAELeadership(projectId: string) {
+    const project = await this.projectDao.findById(projectId);
+    return {
+      project,
+    };
+  }
 
   async updateProjectDevice(
     id: string,
@@ -787,12 +824,20 @@ async getProjectByAELeadership(projectId: string) {
   /**
    * Delete a device from a project by projectId and deviceRefName
    */
-  async deleteDeviceFromProject(projectId: string, deviceRefName: string): Promise<{ message: string }> {
-    const deleted = await this.projectDao.deleteDeviceFromProject(projectId, deviceRefName);
+  async deleteDeviceFromProject(
+    projectId: string,
+    deviceRefName: string
+  ): Promise<{ message: string }> {
+    const deleted = await this.projectDao.deleteDeviceFromProject(
+      projectId,
+      deviceRefName
+    );
     if (deleted) {
       return { message: "Device deleted successfully." };
     } else {
-      throw new BadRequestException("Device not found or could not be deleted.");
+      throw new BadRequestException(
+        "Device not found or could not be deleted."
+      );
     }
   }
   async updateDceDocx(
@@ -828,7 +873,7 @@ async getProjectByAELeadership(projectId: string) {
     // Return only the cdeDocs array (or an empty array if not present)
     return {
       success: true,
-      data: project.cdeDocs ?? []
+      data: project.cdeDocs ?? [],
     };
   }
   async generateReportx(
@@ -842,7 +887,7 @@ async getProjectByAELeadership(projectId: string) {
     try {
       // Create FormData to send files to Python service
       const form = new FormData();
-      let array = []
+      let array = [];
       // Fetch each file from S3 and add to FormData
       for (const fileName of fileNames) {
         try {
@@ -858,7 +903,7 @@ async getProjectByAELeadership(projectId: string) {
               `Failed to fetch file ${fileName}: ${fileResponse.statusText}`
             );
           }
-          array.push(fileResponse.url)
+          array.push(fileResponse.url);
           // Get file buffer
           const fileBuffer = await fileResponse.arrayBuffer();
           const buffer = Buffer.from(fileBuffer);
@@ -871,9 +916,10 @@ async getProjectByAELeadership(projectId: string) {
           // Continue with other files
         }
       }
-      console.log("Array of files:", { "s3_urls": array });
+      console.log("Array of files:", { s3_urls: array });
       const response = await this.httpService.axiosRef.post(
-        "https://pi-audit-app.radpretation.ai/python-model/upload_files", { "s3_urls": array }
+        "https://pi-audit-app.radpretation.ai/python-model/upload_files",
+        { s3_urls: array }
       );
 
       console.log("File upload response:", response.data);
@@ -1056,7 +1102,13 @@ async getProjectQuestionairesort(projectId: string, sort?: string) {
 
   async getProjectDevices(
     projectId: string,
-    options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
+    options?: {
+      page?: number;
+      limit?: number;
+      search?: string;
+      deviceType?: string;
+      department?: string;
+    }
   ) {
     // Use the new DAO method for paginated, filtered, searched devices
     return await this.projectDao.getPaginatedDevices(projectId, options || {});

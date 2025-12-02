@@ -28,6 +28,7 @@ import AsssessorRevise from "../ProjectLIstForAssessor/components/AsssessorRevis
 import EvidenceResolutionContainer from "../ProjectLIstForAssessor/components/EvidenceResolutionContainer";
 import AssessmentEvidenceTracker from "../AuditProjectFlow/phases/Assessment/components/AssessmentEvidenceTracker";
 import DashboardRoute from "./DashboardRoute";
+import AEInternalAssessor from "../ProjectListForAEPoc/components/AEInternalAssessor";
 
 const LandingPage: React.FC = () => {
   return (
@@ -52,6 +53,7 @@ const LandingPage: React.FC = () => {
               <Route path="/createNewProject" element={<CreateNewProject/>} />
               <Route path="/digital-avatar" element={<DigitalAvatar/>} />
               <Route path="/project-aepoc" element={<ProjectListForAEPoc/>} />
+              <Route path="/project-aepoc/aeia" element={<AEInternalAssessor/>} />
               <Route path= "/aepoc-qstnr" element={<AEPocQstnr/>} />
               <Route path= "/assessor-qstnr" element={<AssessorQstnr/>} />
               <Route path= "/assessor-gaps" element={<AssessorGaps/>} />

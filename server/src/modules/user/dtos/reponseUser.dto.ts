@@ -28,6 +28,7 @@ export class ResponseUserDTO extends BaseDTO{
   status?: string;
 
   @IsNumber()
-  mobileNumber:number;
+  @IsOptional()
+  mobileNumber?:number;
 
 }
