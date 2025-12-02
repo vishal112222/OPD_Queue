@@ -110,7 +110,7 @@ const CreateNewProject: React.FC = () => {
       case 0:
         return Project.projectName?.trim() && Project.description?.trim();
       case 1:
-        return Project.client?.trim();
+        return selectedClientData?.clientName?.trim()
       case 2:
         return Project.auditEntity?.assessedEntityname?.trim();
       case 3:

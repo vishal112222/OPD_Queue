@@ -181,8 +181,22 @@
   display: flex;
   align-items: center;
   flex-grow: 1;
-  width: 20%;
+  width: 100%;
   height: 35px;
+}
+
+.addClient {
+  color: #d64545;      /* Red color */
+  font-size: 12px !important;
+  margin-top: 8px !important;
+  margin-bottom: -18px !important;
+  cursor: pointer;
+  width: fit-content;
+  text-decoration: underline;
+}
+
+.addClient:hover {
+  text-decoration: underline;
 }
 
 /* ----------------- ProjectDetails.tsx--------------------- */
@@ -219,7 +233,12 @@
 .formRow {
   display: flex;
   gap: 1rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
+}
+.formRow4 {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0rem;
 }
 
 .radio {
@@ -400,3 +419,5 @@
   color: "#000";
   cursor: "pointer";
 }
+
+
