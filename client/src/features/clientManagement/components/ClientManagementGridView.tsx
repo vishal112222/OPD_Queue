@@ -8,10 +8,9 @@ import {
   Typography,
   CircularProgress,
   Divider,
-  
 } from "@mui/material";
-import { MoreHoriz, Edit, Delete } from "@mui/icons-material";
-import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import { MoreHoriz} from "@mui/icons-material";
+import { Pencil, Trash2 } from "lucide-react";
 import useClientManagementTable from "../hooks/useClientManagementTable";
 import DeleteClientModal from "./DeleteClientModal";
 import { Client } from "../../../redux/clientManagementSlice";
@@ -22,6 +21,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
 import Pagination from "../../../common/ui/Pagination";
 import { useEffect } from "react";
+
 const ClientManagementGridView = () => {
   const {
     filteredClientData,
@@ -43,14 +43,24 @@ const ClientManagementGridView = () => {
     handlePageChange,
     loadClients,
     industrySize,
-    onboarding,search, industry
+    onboarding,
+    search,
+    industry
   } = useClientManagementTable();
+
+  const formatDate = (iso: string | number | Date) => 
+    new Date(iso).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
 
     const { handleSnackbarClose } = useClientManagement();
     const snackbar = useSelector((state: RootState) => state.clientManagement.snackbar);
+
      useEffect(() => {
         loadClients();
-      }, [industry, industrySize, status,currentPage,onboarding,search]);
+  }, [industry, industrySize, onboarding, currentPage, search]);
       
   if (loading) {
     return (
@@ -73,46 +83,50 @@ const ClientManagementGridView = () => {
     <>
     <Grid container className={style.gridContainer}>
       {filteredClientData.map((client: Client) => (
-        <Grid item className={style.gridcadContainer} key={client.clientId}>
+          <Grid item className={style.gridcardContainer} key={client.clientId}>
           <Card className={style.gridCard}>
-            <div className={style.cardHeaderContainer}>
-              <div className={style.cardContentContainer}>
-                <AccountBalanceIcon />
-                <Typography variant="h2">{client.clientName}</Typography>
+              {/* Header */}
+              <div className={style.cardHeader}>
+                <div className={style.contentHeader}>
+                  
+                  <Typography variant="h3" className={style.cardTitle}>
+                    {client.clientName}
+                  </Typography>
+                </div>
               </div>
+              {/* Divider */}
               <Divider />
+              {/* Card Content */}
+              <div className={style.cardContent}>
               <Box className={style.data}>
-                <Typography variant="body1">
-                  Client POC: {client.pocName}
+                  <Typography variant="body1" className={style.dataText}>
+                    Onboarding Date: {formatDate(client.createDtTime)}
                 </Typography>
               </Box>
               <Box className={style.data}>
-                <Typography variant="body1">
-                  Last Update: {client.updateDtTime 
-                    ? new Date(client.updateDtTime).toLocaleString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })
-                    : new Date(client.createDtTime).toLocaleString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
+                  <Typography variant="body1" className={style.dataText}>
+                    Last Updated: {formatDate(client.updateDtTime || client.createDtTime)}
+                  </Typography>
+                </Box>
+                <Box className={style.data}>
+                  <Typography variant="body1" className={style.dataText}>
+                    Client POC: {client.pocName}
                 </Typography>
               </Box>
             </div>
-            <Divider />
+              {/* Divider */}
+              <Divider />             {/* Footer */}
             <div className={style.cardActions}>
               <div
                 className={
-                  client.status === "inActive"
+    client.status === "Inactive"
                     ? style.inactiveStatusGrid
                     : style.activeStatusGrid
                 }
               >
-                {client.status === "inActive" ? "Inactive" : "Active"}
+  {client.status === "Inactive" ? "Inactive" : "Active"}
               </div>
+
               <IconButton onClick={(event) => handleMenuOpen(event, client)}>
                 <MoreHoriz />
               </IconButton>
@@ -127,24 +141,31 @@ const ClientManagementGridView = () => {
       >
         <MenuItem
           onClick={() => selectedClient && handleEditClient(selectedClient)}
+    className={style.menuItem}
         >
-          <Edit className={style.edit} /> Edit
+    <Pencil size={18} className={style.editIcon} />
+    <span className={style.menuText}>Edit</span>
         </MenuItem>
+
         <MenuItem
           onClick={() =>
             selectedClient?.clientId &&
             handleDeleteClient(selectedClient.clientId)
           }
+    className={style.menuItem}
         >
-          <Delete className={style.delete} /> Delete
+    <Trash2 size={18} className={style.deleteIcon} />
+    <span className={style.menuText}>Delete</span>
         </MenuItem>
       </Menu>
+
       <DeleteClientModal
         open={isDeleteModalOpen}
         onClose={handleCloseDeleteModal}
         clientId={selectedClientId ?? ""}
         onDelete={handleCloseDeleteModal}
       />
+        
       <FeedbackSnackbar
               open={snackbar.open}
               message={snackbar.message}
@@ -152,7 +173,8 @@ const ClientManagementGridView = () => {
               onClose={handleSnackbarClose}
             />
     </Grid>
-
+      {/* Pagination */}
+      <div className={style.pagination}>
      <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
@@ -160,7 +182,7 @@ const ClientManagementGridView = () => {
             totalItems={totalCount}
             onPageChange={handlePageChange}
           />
-
+      </div>
           </>
   );
 };

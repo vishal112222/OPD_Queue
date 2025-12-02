@@ -15,7 +15,7 @@ const Stakeholders = () => {
   const stakeholders = project?.assignedTo || [];
 
   return (
-    <div>
+    <div className={styles.stakeholdercontainer}>
       <div className={styles.header}>
         <Users className={styles.headerIcon} />
         <h3 className={styles.title}>Stakeholders</h3>
@@ -38,7 +38,7 @@ const Stakeholders = () => {
           } else if (stakeholder.role.includes('AE')) {
             color = '#DBEAFE';
             textColor = '#2563EB';
-          } else if (stakeholder.role.includes('Client')) {
+          } else if (stakeholder.role.includes('QA')) {
             color = '#D1FAE5';
             textColor = '#059669';
           }
