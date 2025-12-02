@@ -61,6 +61,14 @@ export class QuestionnaireController {
     async getScopingQuestionnaires(): Promise<ScopingQstnrDTO[]> {
       return this.questionnaireService.getScopingQuestionnaires();
     }
+  @Permissions("Questionnaire")
+  @Get('phase/sort-scoping')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getSortedScopingQuestionnaires(   
+     @Query("sort") sort?: string,
+     ): Promise<ScopingQstnrDTO[]> {
+      return this.questionnaireService.getSortedScopingQuestionnaires(sort);
+     }
 
   @Permissions("Questionnaire")
   @Post("duplicate/:id")

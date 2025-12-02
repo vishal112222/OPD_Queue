@@ -1,10 +1,5 @@
 import { useEffect } from "react";
-import {
-  Dialog,
-  DialogContent,
-  Typography,
-  IconButton,
-} from "@mui/material";
+import { Dialog, DialogContent, Typography, IconButton } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
@@ -60,24 +55,27 @@ const AddNewUser = () => {
         open={open}
         fullWidth
         maxWidth="md"
-        sx={{ "& .MuiDialog-paper": { borderRadius: "20px" } }}
+        className={styles.customDialog}
       >
-        <IconButton
-          aria-label="close"
-          onClick={handleAddNewUserClose}
-          sx={{ position: "absolute", right: 8, top: 8 }}
-        >
-          <CloseIcon />
-        </IconButton>
-        <DialogContent dividers sx={{ padding: 5 }}>
+        <DialogContent className={styles.cardContent}>
+         <div className={styles.addclose}>
           <Typography
-            variant="h3"
-            sx={{ marginTop: 2, mb: 4, fontWeight: 600 }}
+            className={styles.AddNewUserText}
           >
-            Add New User
+            Add new user
           </Typography>
-          <Typography variant="h4"  className={styles.margin}>
-            User name <span style={{ color: "red" }}>*</span>
+
+           <IconButton
+            aria-label="close"
+            onClick={handleAddNewUserClose}
+          >
+            <CloseIcon className={styles.close}/>
+          </IconButton>
+
+          </div>
+          <div className={styles.cardContentuser}>
+          <Typography className={styles.margin}>
+            User name <span className={styles.starcolor}>*</span> 
           </Typography>
           <CommonTextField
             placeholder="Enter name"
@@ -86,9 +84,9 @@ const AddNewUser = () => {
           />
 
           <div className={styles.inputEmailAndPhoneContainer}>
-            <div style={{ width: "50%" }}>
-              <Typography variant="h4" className={styles.margin}>
-                User Email <span style={{ color: "red" }}>*</span>
+            <div className={styles.Conatactcon}>
+              <Typography  className={styles.margin}>
+                User email <span className={styles.starcolor}>*</span>
               </Typography>
               <CommonTextField
                 placeholder="Enter email"
@@ -106,12 +104,12 @@ const AddNewUser = () => {
                 </Typography>
               )}
             </div>
-            <div style={{ width: "50%" }}>
-              <Typography variant="h4" className={styles.margin}>
-                Contact <span style={{ color: "red" }}>*</span>
+            <div className={styles.Conatactcon}>
+              <Typography  className={styles.margin}>
+                Contact <span  className={styles.starcolor}>*</span>
               </Typography>
               <CommonTextField
-               placeholder="Enter Contact"
+                placeholder="Enter Contact"
                 value={mobileNumber}
                 onChange={(e) => {
                   let val = e.target.value.replace(/\D/g, ""); // allow only digits
@@ -133,8 +131,8 @@ const AddNewUser = () => {
             </div>
           </div>
 
-          <div  className={styles.userRole} >
-            <Typography variant="h4" className={styles.margin}>
+          <div className={styles.userRole}>
+            <Typography className={styles.margin}>
               Select user's role
             </Typography>
             <SelectDropdown
@@ -142,6 +140,7 @@ const AddNewUser = () => {
               isMultiple={true}
               options={createUserRoles}
               title="Role"
+              placeholder="Select"
               value={roles}
               onChange={(e) => {
                 const selectedValues = Array.isArray(e.target.value)
@@ -172,6 +171,7 @@ const AddNewUser = () => {
               <Plus className={styles.plus} /> Add{" "}
             </div>
           </PrimaryButton>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

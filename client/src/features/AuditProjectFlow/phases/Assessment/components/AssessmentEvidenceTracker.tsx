@@ -1,19 +1,9 @@
 import { useEffect } from "react";
-import {
-  Typography,
-  Button,
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  Chip,
-  InputAdornment,
-} from "@mui/material";
-import { Add as AddIcon, Search as SearchIcon } from "@mui/icons-material";
+import { Chip } from "@mui/material";
 import styles from "./AssessmentEvidenceTracker.module.css";
-import { Eye } from "lucide-react";
+import { Calendar, Eye, User } from "lucide-react";
 import useAssessmentDrawer from "../useAssessmentTable";
-
+import EvidenceSelect from "./EvidenceSelect";
 const AssessmentEvidenceTracker = () => {
   const {
     getEvidenceTrackerdata,
@@ -21,68 +11,39 @@ const AssessmentEvidenceTracker = () => {
     setSelectedtableRow,
     activeTab,
     setActiveTab,
-    searchQuery,
-    setSearchQuery,
     categoryFilter,
     setCategoryFilter,
+    requirementFilter,
+    setRequirementFilter,
     assessorFilter,
     setAssessorFilter,
     filteredData,
     tabs,
     uniqueCategories,
     uniqueAssessors,
-    completionPercentage
+    completionPercentage,
+    getStatusChip,
   } = useAssessmentDrawer();
 
   useEffect(() => {
     getEvidenceTrackerdata();
   }, []);
 
-  const getStatusChip = (status: string) => {
-    let colorClass = "";
-    switch (status.toLowerCase()) {
-      case "uploaded":
-        colorClass = styles.statusUploaded;
-        break;
-      case "missing":
-        colorClass = styles.statusMissing;
-        break;
-      default:
-        colorClass = styles.statusDefault;
-    }
-    return (
-      <span className={`${styles.statusChip} ${colorClass}`}>{status}</span>
-    );
-  };
-
-
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
         <div className={styles.headerContent}>
-          <Typography variant="h4" component="h1" className={styles.title}>
-            Evidence Tracker
-          </Typography>
-          <Typography variant="subtitle1" className={styles.subtitle}>
+          <p>
+            <span className={styles.title}>Evidence Tracker</span>
+            <br />
             Payment Security Audit - Evidence Review & Documentation
-          </Typography>
+          </p>
         </div>
-        <Button
-          variant="outlined"
-          startIcon={<AddIcon />}
-          className={styles.uploadButton}
-          sx={{
-            height: 40,
-            borderRadius: 8,
-          }}
-        >
-          Upload interview evidence
-        </Button>
       </div>
 
-      <div className={styles.controlsContainer}>
-        <div className={styles.tabsAndControls}>
+      <div>
+        <div>
           <div className={styles.controls}>
             <div className={styles.tabs}>
               {tabs.map((tab) => (
@@ -97,101 +58,62 @@ const AssessmentEvidenceTracker = () => {
                 </button>
               ))}
             </div>
-            <div className={styles.searchAndFilterContainer}>
-              <TextField
-                variant="outlined"
-                placeholder="Search by Control ID, Question..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                sx={{
-                  flex: 1,
-                  maxWidth: 400,
-                  "& .MuiOutlinedInput-root": {
-                    height: 36,
-                    backgroundColor: "white",
-                    fontSize: 14,
-                  },
-                  "& .MuiOutlinedInput-input": {
-                    padding: "8px 12px",
-                  },
-                  "& .MuiOutlinedInput-input::placeholder": {
-                    color: "#9ca3af",
-                    opacity: 1,
-                  },
-                }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon sx={{ fontSize: 20, color: "#6b7280" }} />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-
-              <FormControl
-                sx={{
-                  flex: 1,
-                  maxWidth: 250,
-                  "& .MuiOutlinedInput-root": {
-                    height: 36,
-                    backgroundColor: "white",
-                    fontSize: 14,
-                  },
-                  "& .MuiOutlinedInput-input": {
-                    padding: "8px 12px",
-                  },
-                }}
-              >
-                <Select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  displayEmpty
-                >
-                  <MenuItem value="All Categories">All Categories</MenuItem>
-                  {uniqueCategories.map((cat) => (
-                    <MenuItem key={cat} value={cat}>
-                      {cat}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <FormControl
-                sx={{
-                  flex: 1,
-                  maxWidth: 250,
-                  "& .MuiOutlinedInput-root": {
-                    height: 36,
-                    backgroundColor: "white",
-                    fontSize: 14,
-                  },
-                  "& .MuiOutlinedInput-input": {
-                    padding: "8px 12px",
-                  },
-                }}
-              >
-                <Select
-                  value={assessorFilter}
-                  onChange={(e) => setAssessorFilter(e.target.value)}
-                  displayEmpty
-                >
-                  <MenuItem value="All AE Internal Assessors">
-                    All AE Internal Assessors
-                  </MenuItem>
-                  {uniqueAssessors.map((assessor) => (
-                    <MenuItem key={assessor} value={assessor}>
-                      {assessor}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
+            <p>
+              Assessment submission by AE Assessor
               <Chip
                 label={`${completionPercentage}%`}
                 className={styles.percentageChip}
               />
-            </div>
+            </p>
           </div>
+        </div>
+        <div className={styles.searchAndFilterContainer}>
+          <EvidenceSelect
+            value={requirementFilter}
+            onChange={(e) => {
+              const selected = Array.isArray(e.target.value)
+                ? e.target.value[0]
+                : e.target.value;
+
+              setRequirementFilter(selected);
+            }}
+            title="All Requirements"
+            options={Array.from({ length: 12 }, (_, i) => ({
+              value: String(i + 1),
+              label: `Requirement ${i + 1}`,
+            }))}
+          />
+          <EvidenceSelect
+            value={categoryFilter}
+            onChange={(e) =>
+              setCategoryFilter(
+                Array.isArray(e.target.value)
+                  ? e.target.value[0]
+                  : e.target.value
+              )
+            }
+            title="All Categories"
+            options={uniqueCategories.map((cat) => ({
+              value: cat,
+              label: cat,
+            }))}
+          />
+
+          <EvidenceSelect
+            value={assessorFilter}
+            onChange={(e) =>
+              setAssessorFilter(
+                Array.isArray(e.target.value)
+                  ? e.target.value[0]
+                  : e.target.value
+              )
+            }
+            title="AE Internal Assessors"
+            options={uniqueAssessors.map((assessor) => ({
+              value: assessor,
+              label: assessor,
+            }))}
+          />
         </div>
       </div>
 
@@ -205,8 +127,7 @@ const AssessmentEvidenceTracker = () => {
                 <th>ASSET REFERENCE</th>
                 <th>QUESTIONNAIRE</th>
                 <th>QUESTION</th>
-                <th>SUBMITTED BY</th>
-                <th>SUBMITTED ON</th>
+                <th>SUBMITTED BY & DATE</th>
                 <th>LATEST EVIDENCE</th>
                 <th>STATUS</th>
               </tr>
@@ -232,10 +153,14 @@ const AssessmentEvidenceTracker = () => {
                       <td className={styles.tableCell}>{gap.question}</td>
 
                       <td className={styles.tableCell}>
-                        {gap.AEInternalAssessor}
-                      </td>
-                      <td className={styles.tableCell}>
-                        {gap.resolutionDate || gap.SubmittedOn}
+                        <span className={styles.submittedBy}>
+                          <User className={styles.userIcon} />
+                          {gap.AEInternalAssessor}
+                        </span>
+                        <span className={styles.submittedBy}>
+                          <Calendar size={20} color="#9da3ae" />
+                          <p className={styles.dateText}>{gap.SubmittedOn}</p>
+                        </span>
                       </td>
                       <td className={styles.tableCell}>
                         {gap.latestEvidence?.length ? (

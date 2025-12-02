@@ -183,15 +183,35 @@ const QstnrGridView = () => {
 
                     <Box className={styles.data}>
                       <Typography variant="body1">
-                        Published: {formatDate(item.createDtTime)}
+                        Date Published: {formatDate(item.createDtTime)}
                       </Typography>
                     </Box>
 
                     <Box className={styles.data}>
                       <Typography variant="body1">
-                        Updated: {formatDate(item.updateDtTime)}
+    Last Updated On:{" "}
+    {(() => {
+      const updated = item.updateDtTime ? new Date(item.updateDtTime) : null;
+      const created = new Date(item.createDtTime);
+
+      const formatted =
+        updated && !isNaN(updated.getTime())
+          ? updated.toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : created.toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            });
+
+      return formatted;
+    })()}
                       </Typography>
                     </Box>
+
                   </div>
                 </div>
 

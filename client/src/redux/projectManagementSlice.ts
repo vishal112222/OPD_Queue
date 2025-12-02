@@ -63,6 +63,7 @@ export interface scopingQSTRNR {
   currentQuestionTracker?: string;
   hasAllUserResponses?: boolean;
   isCompletedAllQuestions?: boolean;
+  industryType?: string;
 }
 
 interface taskEvidence {
@@ -244,11 +245,12 @@ export const fetchProjectById = createAsyncThunk<
     limit?: number;
     projectStatus?: string;
     ongoingProjects?: string;
+    currentAuditStage?: string;
     search?:string;
   }
 >(
   "projectManagement/fetchProjectById",
-  async ({ axiosInstance, userId, role, page, limit, projectStatus, ongoingProjects, search }, { rejectWithValue }) => {
+  async ({ axiosInstance, userId, role, page, limit, projectStatus,currentAuditStage, ongoingProjects, search }, { rejectWithValue }) => {
     try {
       const response = await fetchProjectsOfLoginUser(
         axiosInstance,
@@ -258,6 +260,7 @@ export const fetchProjectById = createAsyncThunk<
         limit,
         projectStatus,
         ongoingProjects,
+        currentAuditStage,
         search
       );
       return response;
