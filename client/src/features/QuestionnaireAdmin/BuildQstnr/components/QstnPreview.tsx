@@ -163,7 +163,7 @@ if (showWelcome) {
       
       {/* TOP BAR */}
       <div className={styles.previewTopBar} onClick={() => window.history.back()}>
-        <ArrowBackIcon style={{ fontSize: 18 }} />
+        <ArrowBackIcon  className={styles.arrowbck} />
         <span className={styles.previewTopBarText}>
           Go back to questionnaire builder
         </span>
@@ -186,7 +186,7 @@ if (showWelcome) {
         </Typography>
 
         <div className={styles.timeRow}>
-          <AccessTimeIcon sx={{ fontSize: 20 }} />
+          <AccessTimeIcon  />
           <span>The questionnaire will take 30–40 minutes.</span>
         </div>
 
@@ -194,7 +194,7 @@ if (showWelcome) {
           className={styles.welcomeButton}
           onClick={() => setShowWelcome(false)}
         >
-          Continue <ArrowForwardIcon sx={{ fontSize: 18 }} />
+          Continue <ArrowForwardIcon className={styles.arrowbck} />
         </div>
       </Card>
     </div>
@@ -262,7 +262,7 @@ return (
                 console.log("Selected file:", file);
               }
             }}
-            style={{ marginTop: "10px", marginBottom: "10px" }}
+           className={styles.tentinput2}
           />
         ) : currentQuestion.type === "short_text" || currentQuestion.type === "long_text" ? (
           <TextField
@@ -272,7 +272,7 @@ return (
             placeholder="Type your answer here..."
             value={textValue}
             onChange={(e) => setTextValue(e.target.value)}
-            sx={{ marginTop: 2 }}
+            
           />
         ) : null}
 

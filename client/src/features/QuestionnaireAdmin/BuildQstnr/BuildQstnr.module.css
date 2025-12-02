@@ -40,6 +40,14 @@
   justify-content: center;
 }
 
+.arrowbck{
+ font-size: 18px
+}
+.tentinput{
+ margin-top: "10px";
+ margin-bottom: "10px" 
+}
+
 .publishQstnbutton {
   min-height: 40px !important;
   background-color: #f6f6f6 !important;
