@@ -10,6 +10,7 @@ const EvidenceResolutionContainer = () => {
     getGapWithMatchingQuestion, 
     handleSubmitResolution, 
     handlePreviewEvidence,
+    handleDownloadEvidence,
     loginUser 
   } = useAssessor();
 const {handleUpload} = useEvidenceUpload();
@@ -41,6 +42,7 @@ const {handleUpload} = useEvidenceUpload();
       gap={filteredData.gap}
       reviseQstnObject={reviseQstnObject}
       onPreviewEvidence={handlePreviewEvidence}
+      handleDownloadEvidence={handleDownloadEvidence}
       onSubmitResolution={handleSubmitResolutionWrapper}
       loginUserName={loginUser?.name || "Unknown User"}
       handleUpload={handleUpload}

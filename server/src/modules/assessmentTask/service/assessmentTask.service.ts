@@ -1,7 +1,7 @@
 import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
-import { Connection } from "mongoose";
+import { Connection, QueryOptions } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
@@ -84,71 +84,124 @@ export class AssessmentTaskService extends BaseService {
     return await this.AssessmentTaskDAO.find(filter);
   }
 
-  async allAssesmentbyAEStakeholder(
-    projectId: string,
-    primaryAEStakeholderId: string
-  ) {
-    const data = await this.AssessmentTaskDAO.aggregate([
-      {
-        $match: {
-          projectId,
-          primaryAEStakeholderId,
-        },
-      },
-      {
-        $addFields: {
-          totalQuestionCount: {
-            $size: {
-              $ifNull: ["$questionnaire.questions", []],
-            },
-          },
-          answeredQuestionCount: {
-            $size: {
-              $filter: {
-                input: "$questionnaire.questions",
-                as: "question",
-                cond: {
-                  $and: [
-                    { $ne: ["$$question.userResponse", null] },
-                    { $ne: ["$$question.userResponse", ""] },
-                    { $ne: ["$$question.userResponse", undefined] },
-                  ],
-                },
-              },
-            },
-          },
-        },
-      },
-      {
-        $addFields: {
-          hasAllUserResponses: {
-            $eq: ["$totalQuestionCount", "$answeredQuestionCount"],
-          },
-        },
-      },
-      {
-        $project: {
-          id: "$_id",
-          projectId: 1,
-          department: 1,
-          deviceRefName: 1,
-          deviceType: 1,
-          primaryAEStakeholderId: 1,
-          evidences: 1,
-          createDtTime: 1,
-          hasAllUserResponses: 1,
-          "questionnaire.questions": 1,
-          "questionnaire.currentQuestionTracker": 1,
-          "questionnaire.isCompletedAllQuestions": 1,
-          "questionnaire.complianceType": 1,
-          "questionnaire.title": 1,
-          "questionnaire.description": 1,
-          "questionnaire.id": 1,
-        },
-      },
-    ]);
-    return data;
+async allAssesmentbyAEStakeholder(
+  projectId: string,
+  primaryAEStakeholderId: string,
+  query: { search?: string; sort?: Record<string, string | number> }
+) {
+  console.log("query------->", query);
+
+  // -----------------------------------------
+  // ⭐ MATCH FILTER (TS-safe dynamic object)
+  // -----------------------------------------
+  const matchStage: Record<string, unknown> = {
+    projectId,
+    primaryAEStakeholderId,
+  };
+
+  if (query.search) {
+    matchStage.deviceRefName = { $regex: query.search, $options: "i" };
   }
+
+  // -----------------------------------------
+  // ⭐ SORT HANDLING (object, not string)
+  // -----------------------------------------
+  const sortStage: Record<string, 1 | -1> = {};
+
+  if (query.sort && typeof query.sort === "object") {
+    Object.keys(query.sort).forEach((key) => {
+      let direction = query.sort![key]; // "asc" | "desc" | 1 | -1
+
+      if (typeof direction === "string") {
+        direction = direction.toLowerCase();
+      }
+
+      sortStage[key] =
+        direction === "asc" || direction === 1 ? 1 : -1;
+    });
+
+    console.log("Applying sort:", sortStage);
+  }
+
+  // -----------------------------------------
+  // ⭐ AGGREGATION PIPELINE
+  // -----------------------------------------
+  const pipeline: Record<string, unknown>[] = [
+    { $match: matchStage },
+  ];
+
+  if (Object.keys(sortStage).length > 0) {
+    pipeline.push({ $sort: sortStage });
+  }
+
+  pipeline.push({
+    $facet: {
+      items: [
+        {
+          $addFields: {
+            totalQuestionCount: {
+              $size: { $ifNull: ["$questionnaire.questions", []] }
+            },
+            answeredQuestionCount: {
+              $size: {
+                $filter: {
+                  input: "$questionnaire.questions",
+                  as: "question",
+                  cond: {
+                    $and: [
+                      { $ne: ["$$question.userResponse", null] },
+                      { $ne: ["$$question.userResponse", ""] },
+                      { $ne: ["$$question.userResponse", undefined] }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          $addFields: {
+            hasAllUserResponses: {
+              $eq: ["$totalQuestionCount", "$answeredQuestionCount"]
+            }
+          }
+        },
+        {
+          $project: {
+            id: "$_id",
+            projectId: 1,
+            department: 1,
+            deviceRefName: 1,
+            deviceType: 1,
+            primaryAEStakeholderId: 1,
+            evidences: 1,
+            createDtTime: 1,
+            hasAllUserResponses: 1,
+            "questionnaire.questions": 1,
+            "questionnaire.currentQuestionTracker": 1,
+            "questionnaire.isCompletedAllQuestions": 1,
+            "questionnaire.complianceType": 1,
+            "questionnaire.title": 1,
+            "questionnaire.description": 1,
+            "questionnaire.id": 1
+          }
+        }
+      ],
+      totalCount: [{ $count: "count" }]
+    }
+  });
+
+  const data = await this.AssessmentTaskDAO.aggregate(pipeline);
+
+  const items = data[0].items;
+  const totalCount = data[0].totalCount[0]?.count || 0;
+
+  return {
+    items,
+    totalCount
+  };
+}
+
   
 async allAssesmentStakeholders(id: string) {
   const filter = {
@@ -645,7 +698,6 @@ async allAssesmentStakeholders(id: string) {
         const evidenceMatch = evidences.find(
           (e) => e.questionId === question._id
         );
-        console.log("Evidence Match:", evidenceMatch);
         result.push({
           id: question.subControl || "N/A",
           deviceRefName: deviceRefName || "N/A",

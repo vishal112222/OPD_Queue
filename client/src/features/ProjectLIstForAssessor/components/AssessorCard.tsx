@@ -1,35 +1,13 @@
-import { Avatar, Card, CardContent, Chip, Typography } from "@mui/material";
+import { Card, CardContent, Chip, Typography } from "@mui/material";
 import style from "../components/Styles/Assessor.module.css";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import { RootState } from "../../../redux/store";
-import { useSelector } from "react-redux";
-import { useEffect } from "react";
-import {
-  fetchProjectById,
-  selectPaginationState,
-  selectFilteredProjects,
-} from "../../../redux/projectManagementSlice";
+
 import useAssessor from "../useAssessor";
+import { ArrowRight } from 'lucide-react';
 
 const AssessorCard = () => {
-  const { dispatch, handleViewProject, axiosInstance, loginUser } =
+  const {  handleViewProject,projects } =
     useAssessor();
-  const { currentPage } = useSelector(selectPaginationState);
-  const projects = useSelector(selectFilteredProjects);
-  const { search, complianceType } = useSelector((state: RootState) => state.projectManagement);
-
-  useEffect(() => {
-    dispatch(
-      fetchProjectById({
-        axiosInstance,
-        userId: loginUser?.id as string,
-        role: loginUser?.roles as string[],
-        page: currentPage as number,
-        limit: 5,
-        search,
-      })
-    );
-  }, [dispatch, axiosInstance, loginUser?.id, loginUser?.roles, currentPage, search, complianceType]);
 
   return (
     <>
@@ -38,35 +16,31 @@ const AssessorCard = () => {
           <Card key={project._id} className={style.auditCard}>
             <CardContent className={style.cardContent}>
               <div className={style.cardHeader}>
-                <div className={style.titleSection}>
-                  <Avatar className={style.avatar}>
+                <div className={style.headerRow}>
+                  <div className={style.leftSection}>
                     <img
                       src="https://via.placeholder.com/40x40/4CAF50/FFFFFF?text=HD"
                       alt="HDFC"
                       className={style.avatarImage}
                     />
-                  </Avatar>
-                  <div className={style.titleInfo}>
-                    <div>
-                      <Typography variant="h6" className={style.auditTitle}>
-                        {project.projectName}
-                      </Typography>
-                    </div>
-                    <div>
-                      <Chip
-                        label={project.currentAuditStage}
-                        className={style.statusChip}
-                        size="small"
-                      />
-                    </div>
+
+                    <Typography variant="h6" className={style.auditTitle}>
+                      {project.projectName}
+                    </Typography>
                   </div>
+
+                  <Chip
+                    label={project.currentAuditStage}
+                    className={style.statusChip}
+                    size="small"
+                  />
                 </div>
               </div>
 
               <div className={style.detailsSection}>
                 <div className={style.detailRow}>
                   <Typography className={style.detailLabel}>
-                    Assigned On:{" "}
+                    <span className={style.CarddetailLabel}>Assigned On:</span>{" "}
                     {project.createDtTime
                       ? new Date(project.createDtTime).toLocaleDateString()
                       : "N/A"}
@@ -75,13 +49,13 @@ const AssessorCard = () => {
 
                 <div className={style.detailRow}>
                   <Typography className={style.detailLabel}>
-                    PMO/Business Team: {project.clientInfo?.pocName}
+                    <span className={style.CarddetailLabel}>PMO/Business Team:</span> {project.clientInfo?.pocName}
                   </Typography>
                 </div>
 
                 <div className={style.detailRow}>
                   <Typography className={style.detailLabel}>
-                    Auditor assigned:{" "}
+                    <span className={style.CarddetailLabel}>Auditor assigned:</span>{" "}
                     {project.assignedTo
                       ?.filter((auditor) => auditor.role === "QSA")
                       .map((auditor) => auditor.name)
@@ -94,6 +68,7 @@ const AssessorCard = () => {
                 <PrimaryButton
                   children="View Project"
                   onClick={() => handleViewProject(project)}
+                  endIcon={<ArrowRight size={16} />}
                 />
               </div>
             </CardContent>

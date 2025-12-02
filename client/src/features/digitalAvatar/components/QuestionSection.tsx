@@ -11,7 +11,7 @@ import {
   setSelectedAvatar,
 } from "../../../redux/DigitalAvatarSlice";
 import { setReadOnlyViewQuestion } from "../../../redux/projectManagementSlice";
-import { ArrowLeft, ArrowRight} from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const QuestionSection = () => {
   const {
@@ -58,9 +58,7 @@ const QuestionSection = () => {
     setReadOnlyQuestions,
   ]);
 
-  const isPreviousDisabled = isReadOnlyMode
-    ? currentQuestionIndex === 0
-    : true;
+  const isPreviousDisabled = isReadOnlyMode ? currentQuestionIndex === 0 : true;
   const isNextDisabled = isReadOnlyMode
     ? currentQuestionIndex === readOnlyQuestions.length - 1
     : false;
@@ -72,20 +70,27 @@ const QuestionSection = () => {
   const hasAnyResponse =
     (Array.isArray(value) && value.length > 0) ||
     (typeof userSpeech === "string" && userSpeech.trim().length > 0) ||
-    (typeof chatGptResponse === "string" &&
-      chatGptResponse.trim().length > 0);
+    (typeof chatGptResponse === "string" && chatGptResponse.trim().length > 0);
 
   const shouldDisableNext =
     !isReadOnlyMode && selectedAvatar === "manual" && !hasAnyResponse;
 
-  const nextButtonDisabled = isReadOnlyMode
-    ? isNextDisabled
-    : shouldDisableNext;
+  // NEXT button logic
+  let nextButtonDisabled;
+
+  if (isReadOnlyMode) {
+    nextButtonDisabled = isNextDisabled;
+  } else {
+    if (currentQuestion?.type === "file_type") {
+      // ⭐ Always enable for file upload questions
+      nextButtonDisabled = false;
+    } else {
+      nextButtonDisabled = shouldDisableNext;
+    }
+  }
 
   return (
     <div>
-
-    
       {/* CENTERED CONTENT SECTION */}
       <div className={styles.centeredContent}>
         <fieldset
@@ -97,32 +102,32 @@ const QuestionSection = () => {
           {(currentQuestion?.type === "short_text" ||
             currentQuestion?.type === "long_text") && <LongAndShortType />}
           {currentQuestion?.type === "file_type" && <FileType />}
-        <div className={styles.navigationButtons}>
-          <PrimaryButton
-            className={styles.prevButton}
-            onClick={handlePreviousQuestion}
-            disabled={isPreviousDisabled}
-          >
-            <ArrowLeft height={"1rem"} /> Previous
-          </PrimaryButton>
+          <div className={styles.navigationButtons}>
+            <PrimaryButton
+              className={styles.prevButton}
+              onClick={handlePreviousQuestion}
+              disabled={isPreviousDisabled}
+            >
+              <ArrowLeft height={"1rem"} /> Previous
+            </PrimaryButton>
 
-          {isReadOnlyAtEnd ? (
-            <PrimaryButton
-              className={styles.nextButton}
-              onClick={() => navigate("/landing/assessor-qstnr")}
-            >
-              <ArrowLeft height={"1rem"} /> Last
-            </PrimaryButton>
-          ) : (
-            <PrimaryButton
-              className={styles.nextButton}
-              onClick={handleNextQuestion}
-              disabled={nextButtonDisabled}
-            >
-              Next <ArrowRight height={"1rem"} />
-            </PrimaryButton>
-          )}
-        </div>
+            {isReadOnlyAtEnd ? (
+              <PrimaryButton
+                className={styles.nextButton}
+                onClick={() => navigate("/landing/assessor-qstnr")}
+              >
+                <ArrowLeft height={"1rem"} /> Last
+              </PrimaryButton>
+            ) : (
+              <PrimaryButton
+                className={styles.nextButton}
+                onClick={handleNextQuestion}
+                disabled={nextButtonDisabled}
+              >
+                Next <ArrowRight height={"1rem"} />
+              </PrimaryButton>
+            )}
+          </div>
         </fieldset>
       </div>
     </div>
