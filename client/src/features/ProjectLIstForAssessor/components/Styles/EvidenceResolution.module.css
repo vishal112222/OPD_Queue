@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 24px;
   padding: 24px;
-  background-color: #fafafa;
+  background-color: white;
   margin-bottom: 100px;
   border-radius: 30px;
 }
@@ -16,10 +16,11 @@
 }
 
 .section {
-  padding: 16px 20px;
+  /* padding: 16px 20px; */
   background: #fff;
   border-radius: 8px;
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.05);
+  box-shadow: none !important;
+box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px !important;
 }
 .myRemediation{
   display: flex;
@@ -33,9 +34,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
+  margin-top: 16px !important;
+  border-top: 1px solid #e2e8f0;
+   padding: 18px !important;
 }
-
+.PreviewUpload{
+font-size: 14px !important;
+font-weight: 700 !important;
+  padding: 18px !important;
+}
 .icon {
   margin-right: 12px;
 }
@@ -48,14 +55,17 @@
   display: flex;
   gap: 8px;
 }
-
+.Revise{
+  padding: 18px !important;
+  border-bottom: 1px solid #e2e8f0;
+}
 .uploadBox {
   border: 2px dashed #ccc;
   padding: 32px;
   text-align: center;
   cursor: pointer;
   margin-top: 12px;
-  border-radius: 8px;
+  border-radius: 8px;margin: 18px !important;
 }
 
 .uploadIcon {
@@ -65,10 +75,65 @@
 
 .commentBox {
   margin-top: 12px;
+  padding: 18px !important;
+ 
 }
 
 .userLabel {
-  margin-bottom: 6px;
+  margin-bottom: 6px !important;
   font-size: 0.9rem;
   color: #444;
+}
+.submitButton {
+ display: flex;
+ justify-content: flex-end;
+ margin: 18px !important;
+}
+
+.fileRowoldEvidence{
+
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px !important ;
+  border-bottom: 1px solid #f1f1f1;
+
+}
+.fileIcon {
+  color: #6b7280; /* Tailwind gray-500 */
+  margin-top: 2px;
+}
+.fileMeta {
+  display: flex;
+  flex-direction: column;
+}
+.fileName {
+  font-size: 12px !important;
+  font-weight: 500;
+  color: #111827;
+}
+.fileDetails {
+  font-size: 12px !important;
+  color: #6b7280; 
+  margin-top: 2px;
+}
+
+.actionsRow {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.actionLink {
+  font-size: 12px !important;
+  font-weight: 700;
+  color: #2563eb; /* blue-600 */
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.actionLink:hover {
+  text-decoration: underline;
 }

@@ -3,6 +3,12 @@
   place-content: space-between;
 }
 
+.GapsHeader {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+
+}
 .PLHeading {
   font-size: 18px;
   font-weight: 600;
@@ -19,7 +25,10 @@
   gap: 0.5rem;
   align-items: center;
 }
-
+.PLInfo{
+  display: flex;
+  flex-direction: column;
+}
 .PLDesc {
   font-size: 12px;
   font-weight: 400;
@@ -42,6 +51,7 @@
 .header {
   width: 100%;
   display: flex;
+  gap: 10px;
   justify-content: flex-start;
   align-items: center;
   margin-bottom: 24px;
@@ -61,7 +71,12 @@
   margin-bottom: 24px;
   margin-top: 15px;
 }
-
+.searchTermAssesst{
+  width: 216px !important;
+}
+.searchTermAssesst input {
+ font-size: 12px !important;
+}
 .tabGroup {
   border-radius: 6px;
   background-color: #f0f0f0;
@@ -242,18 +257,16 @@
 
 /* styles.css */
 .questionnaireContainer {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.0rem;
-  justify-content: center;
-  align-items: start;
-  margin: 0 auto;   
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem !important; 
 }
 
 
 .questionnaireCard {
   width: 334px;
   border-radius: 8px !important;
+  box-shadow: none !important;
 }
 
 .cardContentWrapper {
@@ -340,17 +353,17 @@
 }
 
 .myRemediation {
-  padding: 20px;
+  padding: 20px 0px 20px 0px !important;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
   cursor: pointer;
   height: 1px;
   /* justify-content: center; */
 }
 
 .revisionCardContainer {
-  padding: 20px;
+  padding: 20px 0px 0px 10px !important;
   font-family: "Roboto", Arial, sans-serif;
   background-color: #f5f5f5;
   min-height: 100vh;
@@ -360,16 +373,22 @@
 }
 
 .myRevision {
-  padding: 20px 0px 0px 20px !important;
+  padding: 20px 0px 0px 10px !important;
+  font-size: 16px !important;
 }
-
+.revisionCardDescription {
+  font-size: 12px;
+  line-height: 1rem;
+  color: #616161;
+  margin: 0;
+}
 .revisionCard {
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  width: 100%;
+  width: 334px;
   max-width: 400px;
-  transition: box-shadow 0.3s ease;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 0px !important;
 }
 
 .revisionCard:hover {
@@ -377,7 +396,7 @@
 }
 
 .revisionCardContent {
-  padding: 24px;
+  padding: 0px !important;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -385,11 +404,12 @@
 
 .revisionCardHeader {
   margin-bottom: 8px;
+  padding: 15px 0px 0px 15px;
 }
 
 .revisionCardTitle {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 12px !important;
+  font-weight: 600;
   line-height: 1.4;
   color: #212121;
   margin: 0;
@@ -398,8 +418,25 @@
 .revisionCardMeta {
   display: flex;
   align-items: center;
+  padding:  0px 0px 0px 15px;
 }
-
+.myRevisionDescription{
+  font-size: 14px !important;
+  line-height: 1.4;
+  color: #212121;
+  margin: 0.5;
+  padding: 0px 0px 0px 10px;
+}
+.spacer{
+  flex:1 !important;
+}
+.spanMyRevisionDescription{
+  font-size: 14px !important;
+  line-height: 1.4;
+  font-weight: 700 !important;
+  color: #212121;
+  
+}
 .revisionCardChip {
   background-color: #e0e0e0;
   color: #616161;
@@ -412,8 +449,10 @@
 
 .revisionCardActions {
   display: flex;
-  justify-content: flex-start;
+  justify-content: flex-end;
   margin-top: 8px;
+  border-top: 1px solid #e0e0e0;
+  padding: 8px;
 }
 
 .revisionCardButton {
@@ -441,4 +480,63 @@
 .revisionCardButton:focus {
   outline: none;
   box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.3);
+}
+
+
+/* Gaps CSS */
+
+/* Main Header Container */
+.auditHeader {
+  padding: 16px 0;
+  width: 100%;
+}
+
+/* Left section: Logo + Text */
+.auditHeaderLeft {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* Circular Blue Background for Logo */
+.auditLogoWrapper {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background-color: #003366; /* dark blue like screenshot */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Actual Logo Image */
+.auditLogo {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px; /* screenshot has slightly rounded square logo */
+}
+
+/* Text Section */
+.auditHeaderInfo {
+  display: flex;
+  
+  flex-direction: column;
+  margin-top: -2px; /* aligns baseline nicely */
+}
+
+/* Title */
+.auditTitle {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  color: #111827;
+}
+
+/* Subtitle / Description */
+.auditSubtitle {
+  font-size: 13px;
+  margin: 4px 0 0;
+  color: #6b7280;
+  max-width: 700px;
+  line-height: 1.4;
 }

@@ -7,6 +7,7 @@ import { UploadedEvidence } from "../../../api/AssetControl";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
 import { selectAssessmentId } from "../../../redux/assessmentSlice";
+import PrimaryButton from "../../../common/ui/PrimaryButton";
 
 const EvidencesGallery = () => {
   const assessmentId = useSelector(selectAssessmentId);
@@ -55,14 +56,11 @@ const EvidencesGallery = () => {
               </div>
 
               <div className={styles.imageCardActions}>
-                <button
-                  className={styles.previewButton}
+                <PrimaryButton
                   onClick={() => handleImagePreview(img)}
-                  title="Preview image"
-                >
-                  <VisibilityIcon fontSize="small" />
-                  <span>Preview</span>
-                </button>
+                  children={"Preview"}
+                  startIcon={<VisibilityIcon fontSize="small"/>}
+                />
               </div>
             </div>
           ))}

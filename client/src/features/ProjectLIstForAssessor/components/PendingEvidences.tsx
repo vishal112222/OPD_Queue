@@ -4,10 +4,10 @@ import { useSelector } from "react-redux";
 import { selectAssessmentId } from "../../../redux/assessmentSlice";
 import { gapEvidence } from "../../../api/project";
 import useAssessor, { Question, UploadedFile } from "../useAssessor";
-import AttachmentIcon from "@mui/icons-material/Attachment";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import ThankYouPage from "../../../common/component/ThankYouPage";
+import { Files } from "lucide-react";
 
 const PendingEvidences: React.FC = () => {
   const assessmentId = useSelector(selectAssessmentId);
@@ -81,13 +81,14 @@ const PendingEvidences: React.FC = () => {
               {questions.map((question, index) => (
                 <div key={question._id} className={styles.evidenceCard}>
                   <p className={styles.questionText}>
-                    <strong>{index + 1}.</strong> {question.text}
+                    <span className={styles.questionNumber}>{index + 1}.</span>{" "}
+                    {question.text}
                   </p>
                   <p className={styles.description}>{question.subControl}</p>
 
                   <div
-                    className={`${styles.uploadArea} ${
-                      dragStates[question._id] ? styles.uploadAreaHover : ""
+                    className={`${styles.newUploadArea} ${
+                      dragStates[question._id] ? styles.newUploadAreaHover : ""
                     }`}
                     onDragOver={(e) => handleDragOver(e, question._id)}
                     onDragLeave={(e) => handleDragLeave(e, question._id)}
@@ -98,21 +99,8 @@ const PendingEvidences: React.FC = () => {
                         ?.click()
                     }
                   >
-                    <div className={styles.uploadIcon}>☁️</div>
-                    <p className={styles.uploadText}>
-                      Drag and drop files here or
-                    </p>
-                    <button
-                      className={styles.browseButton}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        document
-                          .getElementById(`file-input-${question._id}`)
-                          ?.click();
-                      }}
-                    >
-                      📁 Browse Gallery
-                    </button>
+                    <Files className={styles.attachIcon} />
+                    <span className={styles.attachText}>Attach file</span>
                   </div>
 
                   <input
@@ -132,9 +120,7 @@ const PendingEvidences: React.FC = () => {
                       {uploadedFiles[question._id].map((file) => (
                         <div key={file.id} className={styles.uploadedFile}>
                           <div className={styles.fileInfo}>
-                            <div className={styles.fileIcon}>
-                              <AttachmentIcon />
-                            </div>
+                          
                             <div>
                               <div className={styles.fileName}>{file.name}</div>
                               <div className={styles.fileDate}>
