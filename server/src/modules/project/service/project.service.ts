@@ -95,7 +95,6 @@ export class ProjectService extends BaseService {
     id: string,
     projectData: UpdateProjectDto | ProjectDTO
   ): Promise<ProjectUpdateResponseDTO> {
-    console.log("projectData", projectData);
     const existingProject = (await this.projectDao.findById(id)) as ProjectDTO;
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
@@ -109,11 +108,7 @@ export class ProjectService extends BaseService {
           )
         );
         projectData.status = ProjectStatus.InProgress;
-         await this.emailService.sendEmail(
-          "vishumark45@gmail.com",
-          "Reset Password",
-          `project has assigned to you `
-        );
+         
       }
     }
 
@@ -129,6 +124,11 @@ export class ProjectService extends BaseService {
         if (user?.email && !sentEmails.has(user.email)) {
           await this.sendTaskEmailToAEPOC(id, user.email);
           sentEmails.add(user.email);
+          await this.emailService.sendEmail(
+          user.email,
+          "Project Assigned",
+          `project has assigned to you `
+        );
         }
       }
     }
@@ -164,6 +164,7 @@ export class ProjectService extends BaseService {
       const existingAssessors = existingProject.aeInternalAssessors || [];
 
       const assessorData = projectData.aeInternalAssessors[0];
+
 
       const isDuplicate = existingAssessors.some(
         (assessor) => assessor.email === assessorData.email

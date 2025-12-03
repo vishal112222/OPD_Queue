@@ -139,8 +139,8 @@ export class AuthService extends BaseService {
  const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
  const temaplateDataunderreview = await this.systemTemplate.getTemplate("UserCreated");
 
-    await this.emailService.sendEmail("vishumark45@gmail.com",temaplateData.subject,temaplateData.contentTemplate+otpValue)
-    await this.emailService.sendEmail("vishumark45@gmail.com",temaplateDataunderreview.subject,temaplateDataunderreview.contentTemplate)
+    await this.emailService.sendEmail(SuperAdminData.email,temaplateData.subject,temaplateData.contentTemplate+otpValue)
+    await this.emailService.sendEmail(SuperAdminData.email,temaplateDataunderreview.subject,temaplateDataunderreview.contentTemplate)
    
     const userResponse = {
       "success": true,
@@ -293,10 +293,11 @@ export class AuthService extends BaseService {
     { expiresIn: "15m" }
   );
 
-  const resetLink = `http://localhost:5173/update-password?token=${token}`;
+  const resetLink = `https://pi-audit-app.radpretation.ai/update-password?token=${token}`;
+  // const resetLink = `http://localhost:5173/update-password?token=${token}`;
 
   await this.emailService.sendEmail(
-    "vishumark45@gmail.com",
+    user.email,
     "Reset Password",
     `Click here to reset your password: ${resetLink}`
   );
