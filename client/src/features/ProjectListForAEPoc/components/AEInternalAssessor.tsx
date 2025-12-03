@@ -12,12 +12,13 @@ import DeleteAEIA from "./DeleteAEIA";
 import CountCard from "./CountCard";
 
 // ADD THIS INTERFACE DEFINITION
-interface User {
+interface AEPoc {
   name: string;
   email: string;
   role: string;
   department: string;
   status: string;
+  mobileNumber: string;
 }
 
 const AEInternalAssessor = () => {
@@ -69,7 +70,7 @@ const AEInternalAssessor = () => {
     {
       key: "action",
       header: "Action",
-      render: (_: number, row: User) => {
+      render: (_: number, row: AEPoc) => {
         const isInactive = row.status === "Inactive";
         return (
           <>
