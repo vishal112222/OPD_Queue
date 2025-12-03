@@ -136,7 +136,7 @@ const EditAEIACard = ({ open, onClose, assessor }: EditAEIACardProps) => {
             </Typography>
             <div className={styles.formRow}>
               <div className={styles.formField}>
-                <Typography variant="h4" sx={{ marginBottom: 1 }}>
+                <Typography variant="h4" className={styles.textbottom}>
                   Full name<span className={styles.star}>*</span>
                 </Typography>
                 <CommonTextField
@@ -148,7 +148,7 @@ const EditAEIACard = ({ open, onClose, assessor }: EditAEIACardProps) => {
               </div>
 
               <div className={styles.formField}>
-                <Typography variant="h4" sx={{ marginBottom: 1 }}>
+                <Typography variant="h4" className={styles.textbottom}>
                   Email address<span className={styles.star}>*</span>
                 </Typography>
                 <CommonTextField
@@ -163,7 +163,7 @@ const EditAEIACard = ({ open, onClose, assessor }: EditAEIACardProps) => {
 
             <div className={styles.formRow}>
               <div className={styles.formField}>
-                <Typography variant="h4" sx={{ marginBottom: 1 }}>
+                <Typography variant="h4" className={styles.textbottom}>
                   Role/ Position<span className={styles.star}>*</span>
                 </Typography>
                 <CommonTextField
@@ -174,7 +174,7 @@ const EditAEIACard = ({ open, onClose, assessor }: EditAEIACardProps) => {
               </div>
 
               <div className={styles.formField}>
-                <Typography variant="h4" sx={{ marginBottom: 1 }}>
+                <Typography variant="h4"  className={styles.textbottom}>
                   Department<span className={styles.star}>*</span>
                 </Typography>
                 <CommonTextField

@@ -144,7 +144,7 @@ const AddNewAEIACard = ({ open, onClose }: AddNewAEIACardProps) => {
             </Typography>
             <div className={styles.formRow}>
               <div className={styles.formField}>
-                <Typography variant="h4" sx={{ marginBottom: 1 }}>
+                <Typography variant="h4" className={styles.textbottom}>
                   Full name<span className={styles.star}>*</span>
                 </Typography>
                 <CommonTextField
@@ -155,7 +155,7 @@ const AddNewAEIACard = ({ open, onClose }: AddNewAEIACardProps) => {
               </div>
 
               <div className={styles.formField}>
-                <Typography variant="h4" sx={{ marginBottom: 1 }}>
+                <Typography variant="h4" className={styles.textbottom}>
                   Email address<span className={styles.star}>*</span>
                 </Typography>
                 <CommonTextField
@@ -178,10 +178,7 @@ const AddNewAEIACard = ({ open, onClose }: AddNewAEIACardProps) => {
                   error={!!email && !validateEmail(email)}
                 />
                 {emailError && (
-                  <Typography
-                    variant="body2"
-                   className={styles.emailError}
-                  >
+                  <Typography variant="body2" className={styles.emailError}>
                     {emailErrorMessage}
                   </Typography>
                 )}
@@ -190,7 +187,7 @@ const AddNewAEIACard = ({ open, onClose }: AddNewAEIACardProps) => {
 
             <div className={styles.formRow}>
               <div className={styles.formField}>
-                <Typography variant="h4" sx={{ marginBottom: 1 }}>
+                <Typography variant="h4" className={styles.textbottom}>
                   Role/ Position<span className={styles.star}>*</span>
                 </Typography>
                 <CommonTextField
@@ -201,7 +198,7 @@ const AddNewAEIACard = ({ open, onClose }: AddNewAEIACardProps) => {
               </div>
 
               <div className={styles.formField}>
-                <Typography variant="h4" sx={{ marginBottom: 1 }}>
+                <Typography variant="h4"  className={styles.textbottom}>
                   Department<span className={styles.star}>*</span>
                 </Typography>
                 <SelectDropdown
