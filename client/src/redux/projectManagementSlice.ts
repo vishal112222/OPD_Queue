@@ -30,7 +30,7 @@ export interface aeInternalAssessor {
   email: string;
   role: string;
   department: string;
-  mobileNumber?: string;
+  mobileNumber: string;
   // assignedDevice: string;
 }
 
@@ -42,9 +42,9 @@ interface SelectedClient {
   pocContactNumber?: string;
   pocName?: string;
   websiteLink?: string;
-  leadershipName?:string;
+  leadershipName?: string;
   leadershipContactNo?: string;
-  leadershipEmailId?:string;
+  leadershipEmailId?: string;
 }
 
 export interface scopingQSTRNR {
@@ -59,7 +59,7 @@ export interface scopingQSTRNR {
   status?: string;
   questions?: NextQuestion[];
   createdByName?: string;
-  phase?:string; // Added phase field
+  phase?: string; // Added phase field
   currentQuestionTracker?: string;
   hasAllUserResponses?: boolean;
   isCompletedAllQuestions?: boolean;
@@ -67,7 +67,7 @@ export interface scopingQSTRNR {
 }
 
 interface taskEvidence {
-   fileName: string;
+  fileName: string;
   fileType: string;
   s3Path: string;
   uploadedAt: Date;
@@ -90,10 +90,10 @@ export interface device {
   evidences?: taskEvidence[];
   hasAllUserResponses?: boolean;
   id?: string;
-  _id?:string;
+  _id?: string;
   identifiedGaps?: [];
-  assessmentId?:string
-  deviceRef?:string
+  assessmentId?: string;
+  deviceRef?: string;
 }
 
 export interface Project {
@@ -119,6 +119,7 @@ export interface Project {
   aeInternalAssessors?: aeInternalAssessor[];
   cdeDocs?: cdeDocument[];
   ScopeDocument?: object;
+  scopingQSTRNR?: string[];
 }
 
 export interface PaginatedProjectResponse {
@@ -150,12 +151,10 @@ interface ProjectFilter {
   deleteError: string | null;
   selectedQstnr?: scopingQSTRNR | null;
   draftStatus?: "" | "started" | "inprogress";
-  ScopeDocument?: object; 
-  selectedTask?: device; 
+  ScopeDocument?: object;
+  selectedTask?: device;
   readOnlyViewQuestion?: NextQuestion[];
   sort?: Record<string, 1 | -1 | "asc" | "desc"> | null;
-
-
 }
 const initialState: ProjectFilter = {
   search: "",
@@ -181,16 +180,15 @@ const initialState: ProjectFilter = {
   ScopeDocument: {}, // <-- Added this line
   selectedReviseQstnId: "",
   readOnlyViewQuestion: [],
-  sort: null
+  sort: null,
 };
-
 
 // **🔹 Fetch Projects from API**
 export const fetchProjects = createAsyncThunk<
   PaginatedProjectResponse,
-  { 
+  {
     axiosInstance: AxiosInstance;
-    page?: number; 
+    page?: number;
     limit?: number;
     projectStatus?: string;
     projectStage?: string;
@@ -201,21 +199,24 @@ export const fetchProjects = createAsyncThunk<
   }
 >(
   "projectManagement/fetchProjects",
-  async ({ 
-    axiosInstance, 
-    page, 
-    limit,
-    projectStatus,
-    projectStage,
-    ongoingProjects,
-    qsa,
-    search,
-    sort
-   }, { rejectWithValue }) => {
+  async (
+    {
+      axiosInstance,
+      page,
+      limit,
+      projectStatus,
+      projectStage,
+      ongoingProjects,
+      qsa,
+      search,
+      sort,
+    },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await getProjects(
-        axiosInstance, 
-        page, 
+        axiosInstance,
+        page,
         limit,
         projectStatus,
         projectStage,
@@ -245,11 +246,26 @@ export const fetchProjectById = createAsyncThunk<
     projectStatus?: string;
     ongoingProjects?: string;
     currentAuditStage?: string;
-    search?:string;
+    search?: string;
+    sort?: Record<string, 1 | -1 | "asc" | "desc"> | null;
   }
 >(
   "projectManagement/fetchProjectById",
-  async ({ axiosInstance, userId, role, page, limit, projectStatus,currentAuditStage, ongoingProjects, search }, { rejectWithValue }) => {
+  async (
+    {
+      axiosInstance,
+      userId,
+      role,
+      page,
+      limit,
+      projectStatus,
+      currentAuditStage,
+      ongoingProjects,
+      search,
+      sort,
+    },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await fetchProjectsOfLoginUser(
         axiosInstance,
@@ -260,7 +276,8 @@ export const fetchProjectById = createAsyncThunk<
         projectStatus,
         ongoingProjects,
         currentAuditStage,
-        search
+        search,
+        sort || undefined
       );
       return response;
     } catch (error) {
@@ -314,13 +331,12 @@ const projectManagementSlice = createSlice({
       state.selectedQstnr = action.payload;
     },
     setSelectedTask: (state, action: PayloadAction<device>) => {
-    
       state.selectedTask = action.payload;
     },
-    
-   setReadOnlyViewQuestion: (state, action: PayloadAction<NextQuestion[]>) => {
-        state.readOnlyViewQuestion = action.payload;
-      },
+
+    setReadOnlyViewQuestion: (state, action: PayloadAction<NextQuestion[]>) => {
+      state.readOnlyViewQuestion = action.payload;
+    },
     clearSelectedQSTNR: (state) => {
       state.selectedQstnr = null;
     },
@@ -330,7 +346,6 @@ const projectManagementSlice = createSlice({
     },
     setScope_document: (state, action: PayloadAction<object>) => {
       state.ScopeDocument = action.payload;
-
     },
     setProjectStageFilter: (state, action: PayloadAction<string>) => {
       state.projectStage = action.payload;
@@ -373,7 +388,10 @@ const projectManagementSlice = createSlice({
       state.currentPage = 1;
       state.sort = null;
     },
-    setSort: (state, action: PayloadAction<Record<string, 1 | -1 | "asc" | "desc"> | null>) => {
+    setSort: (
+      state,
+      action: PayloadAction<Record<string, 1 | -1 | "asc" | "desc"> | null>
+    ) => {
       state.sort = action.payload;
       state.currentPage = 1;
     },
@@ -535,23 +553,27 @@ export const selectFilteredProjects = (state: {
     const matchesQsa =
       qsa === "All" ||
       project.assignedTo?.find((entity) => entity.role === "QSA")?.id === qsa;
-    
+
     // Filter by compliance type
     const matchesComplianceType = complianceType
-      ? project.scopingQSTRNRData?.some(qstnr => 
-          qstnr.complianceType?.toLowerCase() === complianceType.toLowerCase()
-        ) || project.device?.some(device => 
-          device.questionnaire?.complianceType?.toLowerCase() === complianceType.toLowerCase()
+      ? project.scopingQSTRNRData?.some(
+          (qstnr) =>
+            qstnr.complianceType?.toLowerCase() === complianceType.toLowerCase()
+        ) ||
+        project.device?.some(
+          (device) =>
+            device.questionnaire?.complianceType?.toLowerCase() ===
+            complianceType.toLowerCase()
         )
       : true;
-    
+
     const projectLastUpdated = new Date(project.updateDtTime).getTime();
 
     let matchesOngoing = true;
     if (ongoingProjects) {
       const filterDate = new Date(ongoingProjects).getTime();
       if (!isNaN(filterDate)) {
-        matchesOngoing = projectLastUpdated >= filterDate; 
+        matchesOngoing = projectLastUpdated >= filterDate;
       }
     }
     return (
@@ -584,7 +606,7 @@ export const {
   setSelectedQSTNR,
   clearSelectedQSTNR,
   resetDeleteStatus,
-  setDraftStatus, 
+  setDraftStatus,
   resetDraftStatus,
   setScope_document,
   setSelectedTask,
@@ -594,7 +616,3 @@ export const {
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;
-
-export const selectComplianceType = (state: { projectManagement: ProjectFilter }) =>
-  state.projectManagement.complianceType;
-

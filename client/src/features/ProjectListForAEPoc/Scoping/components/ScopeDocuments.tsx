@@ -15,7 +15,6 @@ const ScopeDocuments: React.FC = () => {
   const parseScopeDocument = (content: string) => {
     const sections: { [key: string]: string } = {};
 
-    // Split by ## headers (section headers)
     const parts = content.split(/^## /gm);
 
     for (let i = 1; i < parts.length; i++) {
@@ -24,7 +23,6 @@ const ScopeDocuments: React.FC = () => {
       const title = lines[0].trim();
       const sectionContent = lines.slice(1).join("\n").trim();
 
-      // Map section titles to your heading names
       const sectionMapping: { [key: string]: string } = {
         Objective: "Objective",
         "Business Overview": "Business Overview",
@@ -43,16 +41,13 @@ const ScopeDocuments: React.FC = () => {
     return sections;
   };
 
-  // Get parsed sections from the scope document
   const getSections = () => {
-    // scopeDocumentData is a string, not an object
     if (!scopeDocumentData || typeof scopeDocumentData !== "string") {
       return {};
     }
     return parseScopeDocument(scopeDocumentData);
   };
 
-  // Function to convert markdown-like text to HTML
   const formatContent = (content: string) => {
     if (!content) return "<p>No content available for this section.</p>";
 
@@ -68,7 +63,6 @@ const ScopeDocuments: React.FC = () => {
       .replace(/\s*$/, "</p>");
   };
 
-  // Get the content for the active tab
   const getActiveContent = () => {
     const sections = getSections();
     const content = sections[activeTab];
@@ -88,7 +82,7 @@ const ScopeDocuments: React.FC = () => {
                     {(provided, snapshot) => (
                       <div
                         ref={provided.innerRef}
-                        {...provided.draggableProps} // Required for draggable positioning
+                        {...provided.draggableProps}
                         className={`${styles.sidebarItem} ${
                           activeTab === heading ? styles.active : ""
                         } ${snapshot.isDragging ? styles.dragging : ""}`}
@@ -96,19 +90,19 @@ const ScopeDocuments: React.FC = () => {
                           ...provided.draggableProps.style,
                           touchAction: "none",
                         }}
-                        // 👇 Click anywhere on the row selects the tab
                         onClick={() => handleTabClick(heading)}
                       >
-                        {/* Heading text */}
-                        <span className={styles.headingLabel}>  {index + 1}. {heading}</span>
+                        <span className={styles.headingLabel}>
+                          {" "}
+                          {index + 1}. {heading}
+                        </span>
 
-                        {/* ICON = only drag handle */}
                         <span
                           className={styles.dragIcon}
-                          {...provided.dragHandleProps} // 👈 Drag only starts here
+                          {...provided.dragHandleProps}
                           onClick={(e) => {
-                            e.stopPropagation(); // Prevent wrapper click from firing twice
-                            handleTabClick(heading); // Icon also selects tab
+                            e.stopPropagation();
+                            handleTabClick(heading);
                           }}
                         >
                           <DragIndicatorIcon fontSize="small" />
@@ -125,7 +119,6 @@ const ScopeDocuments: React.FC = () => {
         </DragDropContext>
       </div>
 
-      {/* Main Content */}
       <div className={styles.content}>
         <div className={styles.subContent}>
           <div

@@ -131,7 +131,6 @@ export const useDecDocuments = () => {
     await fetchAndSetSignedUrl(doc.fileName);
   }, [activeTab, fetchAndSetSignedUrl, isLoadingDocument]);
 
-  // Upload logic (unchanged but with better error handling)
   const handleUpload = async (file: File) => {
     try {
       const { data } = await getSignedUrlAPI(
@@ -221,8 +220,8 @@ export const useDecDocuments = () => {
     dispatch(setScope_document(report.scope_document));
   };
 
-  const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 0.1, 3));
-  const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 0.1, 0.2));
+  const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 0.1, 1));
+  const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 0.1, 0.1));
 
   return {
     selectedProject,
@@ -237,6 +236,7 @@ export const useDecDocuments = () => {
     zoomLevel,
     handleZoomIn,
     handleZoomOut,
+    setZoomLevel,
     isLoadingDocument, // New state to show loading
   };
 };

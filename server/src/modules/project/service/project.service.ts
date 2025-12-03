@@ -548,51 +548,51 @@ export class ProjectService extends BaseService {
     await this.updateProject(projectId, projectUpdateDetails);
     return { success: true, message: "Successfully Questionair Added." };
   }
-async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
-  const { questionId, choiceValue } = updateDto;
+  async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
+    const { questionId, choiceValue } = updateDto;
 
-  const project = await this.projectDao.findOne({
-    "scopingQSTRNR.questions._id": questionId,
-  });
+    const project = await this.projectDao.findOne({
+      "scopingQSTRNR.questions._id": questionId,
+    });
 
-  if (!project) {
-    throw new Error("Project not found");
-  }
+    if (!project) {
+      throw new Error("Project not found");
+    }
 
-  const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map(
-    (questionnaire: QuestionnaireDto) => {
-      const questions = questionnaire.questions || [];
+    const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map(
+      (questionnaire: QuestionnaireDto) => {
+        const questions = questionnaire.questions || [];
 
-      // Check if this questionnaire contains the questionId
-      const containsQuestion = questions.some((q) => q._id === questionId);
+        // Check if this questionnaire contains the questionId
+        const containsQuestion = questions.some((q) => q._id === questionId);
 
-      if (!containsQuestion) return questionnaire;
+        if (!containsQuestion) return questionnaire;
 
-      // 🔥 New: Update currentQuestionTracker here
-      const updatedQuestionnaire: any = {
-        ...questionnaire,
-        currentQuestionTracker: questionId,
-      };
+        // 🔥 New: Update currentQuestionTracker here
+        const updatedQuestionnaire: any = {
+          ...questionnaire,
+          currentQuestionTracker: questionId,
+        };
 
         const updatedQuestions = questions.map((question) => {
           if (question._id === questionId) {
             const isArray = Array.isArray(choiceValue);
             let userResponse;
 
-          switch (question.type) {
-            case "short_text":
-            case "long_text":
-            case "single_choice":
-              userResponse = isArray ? choiceValue[0] : choiceValue;
-              break;
+            switch (question.type) {
+              case "short_text":
+              case "long_text":
+              case "single_choice":
+                userResponse = isArray ? choiceValue[0] : choiceValue;
+                break;
 
-            case "multiple_choice":
-              userResponse = isArray ? choiceValue : [choiceValue];
-              break;
+              case "multiple_choice":
+                userResponse = isArray ? choiceValue : [choiceValue];
+                break;
 
-            default:
-              userResponse = question.userResponse;
-          }
+              default:
+                userResponse = question.userResponse;
+            }
 
             return { ...question, userResponse };
           }
@@ -600,17 +600,17 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
           return question;
         });
 
-      return {
-        ...updatedQuestionnaire,
-        questions: updatedQuestions,
-      };
-    }
-  );
+        return {
+          ...updatedQuestionnaire,
+          questions: updatedQuestions,
+        };
+      }
+    );
 
-  return await this.projectDao.update(project.id, {
-    scopingQSTRNRData: updatedScopingQSTRNRData,
-  });
-}
+    return await this.projectDao.update(project.id, {
+      scopingQSTRNRData: updatedScopingQSTRNRData,
+    });
+  }
 
   async getProjects(
     id: string,
@@ -644,15 +644,35 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
       },
       status: { $in: [ProjectStatus.COMPLETED, ProjectStatus.InProgress] },
     };
+    let sort: any = {};
 
-    // Add projectStatus filter if provided and not "All"
+    if (options?.sort) {
+      let parsedSort = options.sort;
+
+      if (typeof parsedSort === "string") {
+        try {
+          parsedSort = JSON.parse(parsedSort);
+        } catch (e) {
+          console.error("Invalid sort JSON:", parsedSort);
+          parsedSort = {};
+        }
+      }
+
+      const key = Object.keys(parsedSort)[0];
+      const sortValue = String(parsedSort[key]).toLowerCase();
+      const direction = sortValue === "desc" || sortValue === "-1" ? -1 : 1;
+
+      sort[key] = direction;
+    } else {
+      sort = { updateDtTime: -1 };
+    }
+
     if (options?.projectStatus && options.projectStatus !== "All") {
       filter.status = options.projectStatus;
     }
-    if(options?.currentAuditStage && options.currentAuditStage !== "All"){
-      filter.currentAuditStage = options.currentAuditStage
+    if (options?.currentAuditStage && options.currentAuditStage !== "All") {
+      filter.currentAuditStage = options.currentAuditStage;
     }
-    
 
     // Add ongoingProjects filter if provided
     if (options?.ongoingProjects) {
@@ -692,6 +712,7 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
         },
         {
           ...(isPaginated ? { limit, skip } : {}),
+          sort: sort,
           select: [
             "projectName",
             "description",
@@ -709,25 +730,12 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
       ),
       this.projectDao.count(filter),
     ]);
-    console.log("projects____------->>", projects);
-    const sorted = projects.sort((a, b) => {
-      if (a.status === b.status) {
-        return (
-          new Date(b.updateDtTime!).getTime() -
-          new Date(a.updateDtTime!).getTime()
-        );
-      }
-      return a.status === UserStatus.InProgress ? -1 : 1;
-    });
 
-    if (!isPaginated) {
-      return { projects: sorted };
-    }
-
+    console.log("projects-->>", projects);
     const totalPages = Math.ceil(totalCount / limit);
 
     return {
-      projects: sorted,
+      projects,
       currentPage: page,
       totalPages,
       totalCount,
@@ -1070,35 +1078,42 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
     return projects.scopingQSTRNRData ?? [];
   }
 
+  async getProjectQuestionairesort(projectId: string, sort?: string) {
+    const project = await this.projectDao.findById(projectId);
 
-async getProjectQuestionairesort(projectId: string, sort?: string) {
-  const project = await this.projectDao.findById(projectId);
+    // force type so TS stops complaining
+    const data: any[] = [...(project?.scopingQSTRNRData ?? [])];
 
-  // force type so TS stops complaining
-  const data: any[] = [...(project?.scopingQSTRNRData ?? [])];
+    if (!sort) return data;
 
-  if (!sort) return data;
+    const safeDate = (v: any) => (v ? new Date(v).getTime() : 0);
+    const safeString = (v: any) => (v ? String(v).toLowerCase() : "");
 
-  const safeDate = (v: any) => (v ? new Date(v).getTime() : 0);
-  const safeString = (v: any) => (v ? String(v).toLowerCase() : "");
+    switch (sort) {
+      case "name_asc":
+        return data.sort((a, b) =>
+          safeString(a.title).localeCompare(safeString(b.title))
+        );
 
-  switch (sort) {
-    case "name_asc":
-      return data.sort((a, b) => safeString(a.title).localeCompare(safeString(b.title)));
+      case "name_desc":
+        return data.sort((a, b) =>
+          safeString(b.title).localeCompare(safeString(a.title))
+        );
 
-    case "name_desc":
-      return data.sort((a, b) => safeString(b.title).localeCompare(safeString(a.title)));
+      case "newest":
+        return data.sort(
+          (a, b) => safeDate(b.createDtTime) - safeDate(a.createDtTime)
+        );
 
-    case "newest":
-      return data.sort((a, b) => safeDate(b.createDtTime) - safeDate(a.createDtTime));
+      case "oldest":
+        return data.sort(
+          (a, b) => safeDate(a.createDtTime) - safeDate(b.createDtTime)
+        );
 
-    case "oldest":
-      return data.sort((a, b) => safeDate(a.createDtTime) - safeDate(b.createDtTime));
-
-    default:
-      return data;
+      default:
+        return data;
+    }
   }
-}
 
   async getProjectDevices(
     projectId: string,

@@ -7,7 +7,7 @@ const PaginationContainer = styled('div')({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '70px 0px 0px 0px',
+  padding: '20px 0px 0px 0px',
   gap: '16px',
   position:'relative',
   bottom: '0px',

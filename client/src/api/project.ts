@@ -94,7 +94,8 @@ export const fetchProjectsOfLoginUser = async (
   projectStatus?: string,
   OngoingProjects?: string,
   currentAuditStage?: string,
-  search?:string
+  search?:string,
+  sort?:object
 ) => {
   const params: Record<string, unknown> = {};
   if (page) params.page = page;
@@ -103,7 +104,9 @@ export const fetchProjectsOfLoginUser = async (
   if (OngoingProjects) params.ongoingProjects = OngoingProjects;
   if (search) params.projectName = search;
   if (currentAuditStage) params.currentAuditStage = currentAuditStage;
+  if(sort) params.sort = JSON.stringify(sort);
   try {
+    console.log("params", params);
     const response = await axiosInstance.get(
       `/api/project/my-projects/${userId}/${(role ?? [])[0]}`,
       { withCredentials: true, params}
