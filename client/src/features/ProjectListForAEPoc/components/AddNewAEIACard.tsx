@@ -59,8 +59,7 @@ const AddNewAEIACard = ({ open, onClose }: AddNewAEIACardProps) => {
     };
 
     try {
-      console.log("==============", project);
-      console.log("==============", newAssessor);
+   
       const response = await updateProject(axiosInstance, project?._id || "", {
         aeInternalAssessors: [newAssessor],
         __v: 0,
