@@ -173,6 +173,14 @@
   height: 1rem !important;
 }
 
+.menuPaper {
+  box-shadow: none !important;       /* removes MUI shadow */
+  border: 1px solid #E0E0E0 !important;
+  border-radius: 0.5rem !important;
+  margin-top: 1rem !important;
+}
+
+
 .detailsSection {
   display: flex;
   flex-direction: column;

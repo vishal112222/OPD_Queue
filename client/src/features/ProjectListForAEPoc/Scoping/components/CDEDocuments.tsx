@@ -90,7 +90,7 @@ const CDEDocuments = () => {
             <button onClick={handleZoomOut} aria-label="Zoom out">
               –
             </button>
-            <span style={{ minWidth: 48, textAlign: "center" }}>
+            <span>
               {Math.round(zoomLevel * 100)}%
             </span>
             <button onClick={handleZoomIn} aria-label="Zoom in">

@@ -1,3 +1,14 @@
+.dialogPaper :global(.MuiDialog-paper) {
+  border-radius: 8px !important;
+}
+
+
+.emailError {
+  color: red;
+  margin-top: 4px;
+}
+
+
 .formRow {
   display: flex;
   gap: 50px;

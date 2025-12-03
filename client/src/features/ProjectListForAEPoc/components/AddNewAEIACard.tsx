@@ -115,7 +115,7 @@ const AddNewAEIACard = ({ open, onClose }: AddNewAEIACardProps) => {
         onClose={onClose}
         fullWidth
         maxWidth="md"
-        sx={{ "& .MuiDialog-paper": { borderRadius: "8px" } }}
+        className={styles.dialogPaper}
       >
         <div className={styles.header}>
           <div className={styles.headerContainer}>
@@ -180,7 +180,7 @@ const AddNewAEIACard = ({ open, onClose }: AddNewAEIACardProps) => {
                 {emailError && (
                   <Typography
                     variant="body2"
-                    sx={{ color: "red", marginTop: "4px" }}
+                   className={styles.emailError}
                   >
                     {emailErrorMessage}
                   </Typography>

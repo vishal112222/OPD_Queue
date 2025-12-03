@@ -1,15 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { AppDispatch, RootState } from "../../redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import {
   scopingQSTRNR,
   setComplianceTypeFilter,
+  setSearchFilter,
   setSelectedQSTNR,
 } from "../../redux/projectManagementSlice";
 import { fetchProjectQuestionaire } from "../../api/project";
 import useAxios from "../../api/useAxios";
 import { selectSelectedPhase, setSelectedPhase } from "../../redux/phaseSlice";
+import { createDebounce } from "../../common/hooks/useDebouncedValue";
 
 const useAEPoc = () => {
   const axiosInstance = useAxios();
@@ -61,6 +63,23 @@ const useAEPoc = () => {
     fetchData();
   }, [project]);
 
+  const search = useSelector((state: RootState) => state.qstnrFilters.search);
+
+  const [localSearchValue, setLocalSearchValue] = useState(search);
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setLocalSearchValue(value);
+    debouncedSearch(value);
+  };
+
+  const debouncedSearch = useCallback(
+    createDebounce((...args: unknown[]) => {
+      const value = args[0] as string;
+      dispatch(setSearchFilter(value));
+    }, 700),
+    [dispatch]
+  );
 
   useEffect(() => {
     dispatch(setComplianceTypeFilter(""));
@@ -82,6 +101,10 @@ const useAEPoc = () => {
     handleViewQSTNR,
     scopingDataArray,
     setScopingDataArray,
+
+    localSearchValue,
+    handleSearchChange,
+
   };
 };
 

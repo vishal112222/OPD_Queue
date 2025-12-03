@@ -107,7 +107,7 @@ const EditAEIACard = ({ open, onClose, assessor }: EditAEIACardProps) => {
         onClose={onClose}
         fullWidth
         maxWidth="md"
-        sx={{ "& .MuiDialog-paper": { borderRadius: "8px" } }}
+         className={styles.dialogPaper}
       >
         <div className={styles.header}>
           <div className={styles.headerContainer}>

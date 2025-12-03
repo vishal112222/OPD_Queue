@@ -14,6 +14,10 @@ const AEPocHeader: React.FC = () => {
     activeTab,
     complianceType,
     selectedPhase,
+    
+    localSearchValue,
+    handleSearchChange,
+
   } = useAEPoc();
 
 
@@ -25,7 +29,7 @@ const AEPocHeader: React.FC = () => {
             <h1 className={style.PLHeading}>My Projects</h1>
           </div>
           <div className={style.PLSearch}>
-            <SearchBar value="Search Projects" onChange={() => {}} />
+            <SearchBar value={localSearchValue}  placeholder="Search Projects" onChange={handleSearchChange} />
           </div>
         </div>
         {/* Header Section */}

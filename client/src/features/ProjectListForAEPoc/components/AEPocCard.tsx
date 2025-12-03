@@ -35,8 +35,10 @@ const AEPocCard = () => {
   const { currentPage, totalPages, totalCount } = useSelector(
     selectPaginationState
   );
+  const search =  useSelector((state: RootState) => state.projectManagement.search);
   const selectedPhase = useSelector(selectSelectedPhase);
   const complianceType = useSelector(selectComplianceType);
+
 
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
@@ -50,6 +52,7 @@ const AEPocCard = () => {
         role: loginUser?.roles as string[],
         page: currentPage as number,
         limit: 5,
+        search,
       })
     );
   }, [
@@ -73,7 +76,6 @@ const AEPocCard = () => {
     navigate("/landing/aepoc-qstnr");
   };
 
-  // Filter projects based on compliance type
   const filteredProjects =
     projects
       ?.filter((p) => p.projectName)
@@ -87,30 +89,14 @@ const AEPocCard = () => {
               selectedPhase.trim().toLowerCase()
           );
 
-          if (!matchPhase) return false; // phase MUST match
+          if (!matchPhase) return false; 
         }
         if (!complianceType) return true;
 
-        console.log("===== FULL PROJECT DEBUG =====");
-        console.log("Project Name:", p.projectName);
-        console.log("Project Keys:", Object.keys(p));
-        console.log("scopingQSTRNRData:", p.scopingQSTRNRData);
-        console.log("device:", p.device);
-        console.log("Full Project Object:", p);
-        console.log("==============================");
-
-        // Check both scopingQSTRNR and scopingQSTRNRData arrays
         const scopingList = p.scopingQSTRNRData || [];
 
-        // Also check device array for questionnaire data
         const deviceList = p.device || [];
 
-        console.log("Filtering project:", p.projectName);
-        console.log("Selected compliance type:", complianceType);
-        console.log("Scoping list length:", scopingList.length);
-        console.log("Device list length:", deviceList.length);
-
-        // Check in scopingQSTRNR/scopingQSTRNRData
         const matchInScoping = scopingList.some((q) => {
           const projectCompliance = q?.complianceType?.trim().toLowerCase();
           const filterCompliance = complianceType.trim().toLowerCase();
@@ -119,8 +105,6 @@ const AEPocCard = () => {
           );
           return projectCompliance === filterCompliance;
         });
-
-        // Check in device array (device.questionnaire.complianceType)
         const matchInDevice = deviceList.some((d) => {
           const projectCompliance = d?.questionnaire?.complianceType
             ?.trim()
@@ -135,23 +119,20 @@ const AEPocCard = () => {
         return matchInScoping || matchInDevice;
       }) || [];
 
-  console.log("Filtered projects count:", filteredProjects.length);
-
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const openMenu = (event?: React.MouseEvent<HTMLElement>) => {
-    if (!event) return; // guard for optional event
-    event.stopPropagation(); // Prevent triggering button action
+    if (!event) return; 
+    event.stopPropagation();
     setAnchorEl(event.currentTarget);
   };
 
   const closeMenu = () => setAnchorEl(null);
 
- const handleSelect = (docType: string) => {
-  console.log("Selected:", docType);
-  closeMenu();
-};
-
+  const handleSelect = (docType: string) => {
+    console.log("Selected:", docType);
+    closeMenu();
+  };
 
   return (
     <>
@@ -226,7 +207,7 @@ const AEPocCard = () => {
                       <PrimaryButton
                         children="Download"
                         onClick={openMenu}
-                        endIcon={<ChevronDown size={15}  />}
+                        endIcon={<ChevronDown size={15} />}
                       />
                     ) : (
                       <PrimaryButton
@@ -240,13 +221,7 @@ const AEPocCard = () => {
                       open={Boolean(anchorEl)}
                       onClose={closeMenu}
                       PaperProps={{
-                        elevation: 0, // removes MUI shadow completely
-                        sx: {
-                          boxShadow: "none", // ensures no shadow at all
-                          border: "1px solid #E0E0E0", // optional subtle border
-                          borderRadius: "0.5rem",
-                          marginTop: "1rem",
-                        },
+                        className: style.menuPaper,
                       }}
                     >
                       <MenuItem onClick={() => handleSelect("ROC")}>
