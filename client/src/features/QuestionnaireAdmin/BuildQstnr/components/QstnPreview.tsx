@@ -9,7 +9,9 @@ import {
   TextField,
 } from "@mui/material";
 import styles from "../BuildQstnr.module.css";
-import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import {  useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../../redux/store";
@@ -18,6 +20,8 @@ import useAxios from "../../../../api/useAxios";
 import { fetchQstnrQuestionsThunk } from "../../../../redux/qstnrQuestion";
 import { evaluateQstnrQuestionThunk } from "../../../../redux/defineQstnrSlice";
 import { Question } from "../../../../redux/qstnrQuestion";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
 
 const QstnPreview = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -35,6 +39,8 @@ const QstnPreview = () => {
   const [selectedValue, setSelectedValue] = useState("");
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
   const [textValue, setTextValue] = useState("");
+    const [showWelcome, setShowWelcome] = useState(true);
+
 
   useEffect(() => {
     if (qstnrId) {
@@ -151,16 +157,73 @@ const handlePrevious = () => {
     setCurrentQuestion(newQuestion);
   }
 };
-
+if (showWelcome) {
   return (
-    <div className={styles.previewContainer}>
-      <Card className={styles.previewCard} key={currentQuestion._id}>
-        <Typography variant="h4" sx={{ mb: 2 }}>
-          {currentQuestion.text}
+    <div className={styles.welcomeContainer}>
+      
+      {/* TOP BAR */}
+      <div className={styles.previewTopBar} onClick={() => window.history.back()}>
+        <ArrowBackIcon  className={styles.arrowbck} />
+        <span className={styles.previewTopBarText}>
+          Go back to questionnaire builder
+        </span>
+      </div>
+
+      {/* CENTER CARD */}
+      <Card className={styles.welcomeCard}>
+         <div className={styles.previewProgressHeader}></div>
+        <Typography className={styles.welcomeTitle}>
+          Welcome to the scoping phase!
+        </Typography>
+
+        <Typography className={styles.welcomeText}>
+          All information provided in this questionnaire will remain strictly
+          confidential and will only be used for the successful completion of your
+          payment security audit. Your responses will help us accurately define
+          the scope of the audit and ensure compliance with the required standards.
+          If you have any questions or need assistance during this process, feel
+          free to reach out.
+        </Typography>
+
+        <div className={styles.timeRow}>
+          <AccessTimeIcon  />
+          <span>The questionnaire will take 30–40 minutes.</span>
+        </div>
+
+        <div 
+          className={styles.welcomeButton}
+          onClick={() => setShowWelcome(false)}
+        >
+          Continue <ArrowForwardIcon className={styles.arrowbck} />
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+
+
+return (
+  <div className={styles.previewContainer}>
+    
+    {/* BACK BUTTON */}
+    <div className={styles.previewTopBar} onClick={() => window.history.back()}>
+      <ArrowBackIcon />
+      <span className={styles.previewTopBarText} >Go back to questionnaire overview</span>
+    </div>
+
+    <div className={styles.cardWrapper}>
+      <Card className={styles.previewCard}>
+        <div className={styles.previewProgressHeader}></div>
+        <Typography className={styles.questionTitle}>
+          {currentIndex + 1}. {currentQuestion.text}
         </Typography>
 
         {currentQuestion.type === "single_choice" ? (
-          <RadioGroup value={selectedValue} onChange={handleSingleChoiceChange}>
+          <RadioGroup
+            value={selectedValue}
+            onChange={handleSingleChoiceChange}
+          >
             {currentQuestion.choices?.map((option) => (
               <FormControlLabel
                 key={option._id}
@@ -181,6 +244,8 @@ const handlePrevious = () => {
                   <Checkbox
                     checked={selectedValues.includes(option.value)}
                     onChange={handleMultipleChoiceChange}
+                    icon={<span className={styles.circleIcon} />}
+                    checkedIcon={<span className={styles.circleCheckedIcon} />}
                   />
                 }
                 label={option.value}
@@ -188,7 +253,7 @@ const handlePrevious = () => {
               />
             ))}
           </FormGroup>
-        ) : currentQuestion.type === "file_type" ? (
+           ) : currentQuestion.type === "file_type" ? (
           <input
             type="file"
             onChange={(e) => {
@@ -197,39 +262,44 @@ const handlePrevious = () => {
                 console.log("Selected file:", file);
               }
             }}
-            style={{ marginTop: "10px", marginBottom: "10px" }}
+           className={styles.tentinput2}
           />
-        ) : currentQuestion.type === "short_text" ||
-          currentQuestion.type === "long_text" ? (
+        ) : currentQuestion.type === "short_text" || currentQuestion.type === "long_text" ? (
           <TextField
             multiline={currentQuestion.type === "long_text"}
+            rows={currentQuestion.type === "long_text" ? 4 : 1}
             fullWidth
-            id="outlined-basic"
-            variant="outlined"
-            sx={{ mb: 2 }}
+            placeholder="Type your answer here..."
             value={textValue}
             onChange={(e) => setTextValue(e.target.value)}
+            
           />
         ) : null}
 
+        {/* NAVIGATION — matching screenshot */}
         <div className={styles.previewButtonContainer}>
-          <PrimaryButton
-            className={styles.previewSubmitButton}
-            onClick={handlePrevious}
-            disabled={currentIndex === 0}
-          >
-            Previous
-          </PrimaryButton>
-          <PrimaryButton
-            className={styles.previewNextButton}
-            onClick={handleNext}
-          >
-            Next
-          </PrimaryButton>
+          
+          <div className={styles.navControls}>
+            <div className={styles.navBox} onClick={handlePrevious}>
+              <KeyboardArrowUpIcon fontSize="small" />
+            </div>
+
+            <div className={styles.navBox}>
+              {currentIndex + 1}
+            </div>
+
+            <div className={styles.navBox} onClick={handleNext}>
+              <KeyboardArrowDownIcon fontSize="small" />
+            </div>
+          </div>
+
         </div>
+
       </Card>
     </div>
-  );
+  </div>
+);
+
 };
 
 export default QstnPreview;

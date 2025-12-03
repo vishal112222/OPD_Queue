@@ -1,5 +1,4 @@
 import React from 'react';
-import Box from '@mui/material/Box';
 import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
@@ -42,10 +41,10 @@ export default function ProgressStepper({ activeStep }: ProgressStepperProps) {
     }
   }
   return (
-    <Box className={styles.stepperContainer} sx={{ width: '100%' }}>
-      <Stepper activeStep={activeStep} alternativeLabel>
+    <div className={styles.stepperContainer}>
+      <Stepper activeStep={activeStep} alternativeLabel >
         {steps.map((label, index) => (
-          <Step key={label}>
+          <Step key={label} >
             <StepLabel StepIconComponent={CustomStepIcon} sx={{
                 '& .MuiStepLabel-label': {
                   color: activeStep === index ? '#DB1F42' : activeStep > index ? '#207D48' : '#AFAFAF',
@@ -54,6 +53,6 @@ export default function ProgressStepper({ activeStep }: ProgressStepperProps) {
           </Step>
         ))}
       </Stepper>
-    </Box>
+    </div>
   );
 }

@@ -60,9 +60,18 @@ export const aepocregister = async (axiosInstance: AxiosInstance, userData: Regi
  
  
 
-export const resetPassowrd = async (axiosInstance: AxiosInstance, userId: string,password:string) => {
+export const resetPassowrd = async (axiosInstance: AxiosInstance, token: string,password:string) => {
     try {
-        const response = await axiosInstance.post(`/api/auth/reset-password/${userId}`, {password}, { withCredentials: true });
+        const response = await axiosInstance.post(`/api/auth/reset-password/${token}`, { password}, { withCredentials: true });
+        return response;
+    } catch (error) {
+        console.error('Error during Update password:', error);
+        throw error;
+    }
+};
+export const forgotPassowrd = async (axiosInstance: AxiosInstance, userEmail: string) => {
+    try {
+        const response = await axiosInstance.post(`/api/auth/forgot-password`, {userEmail}, { withCredentials: true });
         return response;
     } catch (error) {
         console.error('Error during Update password:', error);

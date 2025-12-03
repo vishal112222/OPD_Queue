@@ -54,6 +54,7 @@ import {
 import { AnyFilesInterceptor } from "@nestjs/platform-express";
 import FormData from "form-data";
 import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
+import { EmailService } from "src/modules/email/mail.service";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -66,7 +67,9 @@ export class ProjectService extends BaseService {
     private readonly questionaireService: QuestionnaireService,
     private readonly outBoxService: OutboxService,
     private readonly s3Service: S3Service,
-    private readonly httpService: HttpService
+    private readonly httpService: HttpService,
+    private readonly emailService: EmailService,
+    
   ) {
     super(connection);
   }
@@ -92,7 +95,6 @@ export class ProjectService extends BaseService {
     id: string,
     projectData: UpdateProjectDto | ProjectDTO
   ): Promise<ProjectUpdateResponseDTO> {
-    console.log("projectData", projectData);
     const existingProject = (await this.projectDao.findById(id)) as ProjectDTO;
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
@@ -106,6 +108,7 @@ export class ProjectService extends BaseService {
           )
         );
         projectData.status = ProjectStatus.InProgress;
+         
       }
     }
 
@@ -121,6 +124,11 @@ export class ProjectService extends BaseService {
         if (user?.email && !sentEmails.has(user.email)) {
           await this.sendTaskEmailToAEPOC(id, user.email);
           sentEmails.add(user.email);
+          await this.emailService.sendEmail(
+          user.email,
+          "Project Assigned",
+          `project has assigned to you `
+        );
         }
       }
     }
@@ -156,6 +164,7 @@ export class ProjectService extends BaseService {
       const existingAssessors = existingProject.aeInternalAssessors || [];
 
       const assessorData = projectData.aeInternalAssessors[0];
+
 
       const isDuplicate = existingAssessors.some(
         (assessor) => assessor.email === assessorData.email

@@ -1,17 +1,22 @@
 .gridContainer {
-  margin-top: 3rem !important;
+  margin-top: 1.5rem !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  position: relative !important;
+  display: grid;
   width: 100%;
-  padding-bottom: 1rem;
-  gap: 5rem !important;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10%;
 }
 
 .projectName {
-  font-size: 1rem;
-  font-weight: bold;
+  font-size: 14px !important;
+  font-weight: 500 !important;
   margin-bottom: 1rem;
+  color: #000000 !important;
 }
-.gridcardContainer{
-  grid-row: inherit;
+.gridcardContainer {
+  width: 100%;
 }
 
 .menuIcon {
@@ -25,28 +30,21 @@
 
 .gridCard {
   border-radius: 10px !important;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
   background-color: #fff;
-  /* height: 100%; */
-  height: 13rem;
-  width: 22rem;
-  overflow: hidden;
-}
-
-.gridCard:hover{
-    transform: scale(1.02);
+  height: 10rem;
+  width: 21rem;
 }
 
 .cardContentContainer {
-display: flex; 
-    margin-top: 0.3rem;
-    align-items:center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.3rem;
-    padding: 0.5rem;
-    margin-right: 1rem;
-    margin-left: 0.5rem;
+  display: flex;
+  margin-top: 0.1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.1rem;
+  padding: 0.1rem;
+  margin-right: 1rem;
+  margin-left: 0.4rem;
 }
 
 .emailText {
@@ -59,12 +57,16 @@ display: flex;
 }
 
 .data {
-  padding: 0.5rem 1rem;
+  /* margin-bottom: 10px; */
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .cardActions {
   display: flex;
-  padding: 0.5rem 0.2rem;
+  padding: 0.1rem 1rem !important;
   justify-content: flex-end;
   align-items: center;
 }
@@ -83,25 +85,26 @@ display: flex;
   background-color: #eafff3;
   color: #207d48;
   border-radius: 25px;
-  padding: 0.4rem 2rem;
+  padding: 0.2rem 1.2rem;
 }
 
 .inactiveStatusGrid {
   display: inline-block;
   background-color: #f6f6f6;
   color: #828282;
-  border-radius: 25px;
-  padding: 0.4rem 1.65rem;
+  border-radius: 100px;
+  padding: 0.2rem 1.2rem;
 }
 
-.roleContainer{
-    display: inline;
-    background-color: #f6f6f6;
-    color: #4B4B4B;
-    border-radius: 100px;
-    padding: 0.2rem 1.1rem;
-    font-size: 0.7rem;
-    font-weight: 500;
-    margin-right: 10px;
+.roleContainer {
+  display: inline;
+  background-color: #f6f6f6;
+  color: #4b4b4b;
+  border-radius: 100px;
+  padding: 0.2rem 1.1rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  margin-right: 10px;
+}
 
-  }
+/* ============================== */

@@ -9,7 +9,8 @@ import SelectDropdown from "../../../common/ui/SelectDropdown";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
 import ListIcon from "@mui/icons-material/List";
-import AppsIcon from "@mui/icons-material/Apps";
+import GridViewIcon from "@mui/icons-material/GridView";
+
 import {
   resetProjectFilters,
   setProjectStatusFilter,
@@ -129,6 +130,7 @@ const ProjectFilter = () => {
             className={styles.searchBarInput}
             value={localSearchValue}
             onChange={handleSearchChange}
+            placeholder="Search Project Name" 
           />
         </div>
 
@@ -171,7 +173,13 @@ const ProjectFilter = () => {
           X Clear all
         </Button>
 
-        <SelectDropdown
+   </Stack>
+
+
+      {/* RIGHT SIDE VIEW TOGGLE */}
+      <Box className={styles.toggleWrapper}>
+        <div className={styles.sortOption}>
+                 {viewMode == "grid" && <SelectDropdown
           value={""}
           title="Sort"
           onChange={(e) => {
@@ -189,10 +197,8 @@ const ProjectFilter = () => {
             { label: "Z → A (Project Name)", value: "name_desc" },
           ]}
         />
-      </Stack>
-
-      {/* RIGHT SIDE VIEW TOGGLE */}
-      <Box className={styles.toggleWrapper}>
+}
+       </div>
         <ToggleButtonGroup
           value={viewMode}
           exclusive
@@ -219,7 +225,7 @@ const ProjectFilter = () => {
               viewMode === "grid" ? styles.activeToggle : ""
             }`}
           >
-            <AppsIcon />
+            <GridViewIcon />
           </ToggleButton>
         </ToggleButtonGroup>
       </Box>

@@ -137,7 +137,10 @@ export class AuthService extends BaseService {
     const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
 
  const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
-    await this.emailService.sendEmail(response.tenantEmail,temaplateData.subject,temaplateData.contentTemplate+otpValue)
+ const temaplateDataunderreview = await this.systemTemplate.getTemplate("UserCreated");
+
+    await this.emailService.sendEmail(SuperAdminData.email,temaplateData.subject,temaplateData.contentTemplate+otpValue)
+    await this.emailService.sendEmail(SuperAdminData.email,temaplateDataunderreview.subject,temaplateDataunderreview.contentTemplate)
    
     const userResponse = {
       "success": true,
@@ -280,38 +283,52 @@ export class AuthService extends BaseService {
     }
   }
 
-  async forgotPassword(email: string )
-  {
-    const response = await this.userService.findUserByEmail(email);
-    if(!response)
-    {
-      throw new NotFoundException("Email Id not found");
-    }
-    else {
-      return {
-        "success": true,
-        "message": "Password reset link has been sent to your email.",
-        "__v": response.__v,
-        "nextStep": "LOGIN"
-      }
-    }
+
+  async forgotPassword(email: string) {
+  const user = await this.userService.findUserByEmail(email);
+  if (!user) throw new NotFoundException("Email not found");
+
+  const token = this.jwtService.sign(
+    { userId: user.id },
+    { expiresIn: "15m" }
+  );
+
+  const resetLink = `https://pi-audit-app.radpretation.ai/update-password?token=${token}`;
+  // const resetLink = `http://localhost:5173/update-password?token=${token}`;
+
+  await this.emailService.sendEmail(
+    user.email,
+    "Reset Password",
+    `Click here to reset your password: ${resetLink}`
+  );
+
+  return {
+    success: true,
+    message: "Password reset link sent",
+    nextStep: "RESET_PASSWORD",
+  };
+}
+
+  async resetPassword(token: string, password: string) {
+  let decoded;
+
+  try {
+    decoded = this.jwtService.verify(token);
+  } catch (e) {
+    throw new ForbiddenException("Invalid or expired reset token");
   }
 
-  async resetPassword(userId: string,password:string )
-  {
-    const userData = await this.userService.findUserById(userId);
-    if(!userData)
-    {
-      throw new NotFoundException("User not found");
-    }
-    else {
-       await this.userService.updatePassword(userData.id,password);
-      return {
-        "success": true,
-        "message": "Password Updated Succesfully.",
-        "__v": userData.__v,
-        "nextStep": "LOGIN"
-      }
-    }
-  }
+  const user = await this.userService.findUserById(decoded.userId);
+
+  // const hashed = await this.passwordHashingService.hashPassword(password);
+
+  await this.userService.updatePassword(user.id, password );
+
+  return {
+    success: true,
+    message: "Password updated successfully",
+    nextStep: "LOGIN",
+  };
+}
+
 }
