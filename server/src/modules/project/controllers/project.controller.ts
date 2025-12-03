@@ -133,8 +133,9 @@ export class ProjectController {
     currentPage?: number;
     totalPages?: number;
     totalCount?: number;
+    
   }> {
-    return await this.projectService.getProjects(id, roleName, query);
+    return await this.projectService.getProjects(id, roleName, query );
   }
 
   @Permissions("MyProjects")

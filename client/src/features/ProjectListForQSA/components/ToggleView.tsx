@@ -1,18 +1,10 @@
 import React from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import TableRowsIcon from '@mui/icons-material/TableRows';
-import GridViewIcon from '@mui/icons-material/GridView';
-import { setView } from '../../../redux/viewSlice';
 import styles from '../styles/PLHeader.module.css';
-import { RootState } from '../../../redux/store';
-
+import WindowIcon from '@mui/icons-material/Window';
+import {AlignJustify}  from 'lucide-react';
+import { usePLFilters } from '../hooks/usePLFilters';
 const ToggleView: React.FC = () => {
-  const dispatch = useDispatch();
-  const currentView = useSelector((state: RootState) => state.view.currentView);
-
-  const handleViewChange = (view: 'list' | 'grid') => {
-    dispatch(setView(view));
-  };
+const { handleViewChange,currentView} = usePLFilters();
 
   return (
     <div className={styles.toggleContainer}>
@@ -23,7 +15,7 @@ const ToggleView: React.FC = () => {
         }`}
         aria-label="List view"
       >
-        <TableRowsIcon className={styles.icon} />
+          <AlignJustify  className={styles.icon} />
       </button>
       <button
         onClick={() => handleViewChange('grid')}
@@ -32,7 +24,7 @@ const ToggleView: React.FC = () => {
         }`}
         aria-label="Grid view"
       >
-        <GridViewIcon className={styles.icon} />
+        <WindowIcon className={styles.icon} />
       </button>
     </div>
   );
