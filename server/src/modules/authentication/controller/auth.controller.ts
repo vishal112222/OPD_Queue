@@ -121,12 +121,12 @@ getAuthInfo(@Request() req) {
     return response;
   }
 
-  @Post('reset-password/:userId')
+  @Post('reset-password/:token')
   async resetPassword(
-    @Param('userId') userId: string,
+    @Param('token') token: string,
     @Body('password') password: string,
   ) {
-    const response = await this.authService.resetPassword(userId, password);
+    const response = await this.authService.resetPassword(token, password);
     return response;
   }
 }

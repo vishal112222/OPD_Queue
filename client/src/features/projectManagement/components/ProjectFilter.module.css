@@ -3,6 +3,7 @@
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
+    padding-bottom: 0.8%;
 }
 
 .filterOptions {
@@ -18,18 +19,6 @@
     border-radius: 50px;
 }
 
-.toggleGroup {
-    border-radius: 24px;
-    background-color: #f5f5f5;
-    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
-    height: 40px;
-}
-
-.toggleButton {
-    text-transform: none;
-    border-radius: 24px 0 0 24px;
-    background-color: white;
-}
 
 .toggleIcon{
     color:#4B4B4B;
@@ -39,20 +28,10 @@
     color:white;
 }
 
-.toggleButton:hover {
-    background-color: #c62828;
-    color: white;
-}
-
 .active {
     background-color: #4b4b4b !important;
 }
 
-.filterContainer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 
 .filterOptions {
   display: flex;
@@ -67,38 +46,79 @@
 .searchBarInput {
   width: 100%;
 }
+.searchBar{
+  margin-right: 2rem !important;
+}
 
 .clearButton {
   height: 40px;
   border-color: #d32f2f !important;
-  color: #d32f2f !important;
+  color: #545454 !important;
 }
+
+
 
 .toggleWrapper {
   display: flex;
   align-items: center;
+  gap: 1.5rem !important;
+    border-color: #EEEEEE !important;
+
 }
 
+/* Outer box -- matches rounded rectangle in the image */
 .toggleGroup {
-  background-color: #f5f5f5;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  border: 1px !important;
+  border-color: #EEEEEE;
+  overflow: hidden;    
+  padding: 0;
   height: 40px;
+  display: flex;
+  border-radius: 4px !important; 
+
+}
+
+.toggleGroup .MuiToggleButtonGroup-grouped {
+  border: none !important; 
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 48px;
 }
 
 .toggleBtn {
-  background-color: #ffffff !important;
-  text-transform: none !important;
-  color: #000 !important;
-  transition: 0.2s ease-in-out;
+  background: #ffffff;
+  color: #444;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-color: #EEEEEE;
+
 }
 
 .toggleBtn:hover {
-  background-color: #c62828 !important;
-  color: #fff !important;
+  background: #eaeaea;
+}
+.toggleBtn:last-child {
+  border-right: none !important;
 }
 
 .activeToggle {
-  background-color: #d32f2f !important;
-  color: #fff !important;
+  background: #4b4b4b !important;
+  color: #ffffff !important;
+  border-color: #EEEEEE !important;
+
 }
 
+/* Optional: Remove ripple effect for clean UI */
+/* .toggleBtn.MuiButtonBase-root {
+  box-shadow: none !important;
+} */
+
+
+.sortOption {
+  display: flex;
+  align-items: center;
+}
