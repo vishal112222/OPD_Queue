@@ -1,23 +1,34 @@
-import React, { useEffect, useState } from "react";
-import { IconButton, Tooltip } from "@mui/material";
-import CommentIcon from "@mui/icons-material/Comment";
+import React, { useEffect } from "react";
+import {  Tooltip } from "@mui/material";
 import EnhancedTable from "../../common/ui/EnhancedTable";
 import Pagination from "../../common/ui/Pagination";
-import useAxios from "../../api/useAxios";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
 import {
   fetchProjectById,
   Project,
-  selectPaginationState,
-  setCurrentPage,
 } from "../../redux/projectManagementSlice";
 import { setSelectedProject } from "../../redux/projectViewSlice";
 import { setSelectedPhase } from "../../redux/phaseSlice";
-
+import { ChevronsUpDown } from "lucide-react";
+import styles from "./styles/PLHeader.module.css";
+import { usePLView } from "./hooks/usePLView";
+import PrimaryButton from "../../common/ui/PrimaryButton";
+import useQSAProject from "./hooks/useQSAProject";
 const PLListView: React.FC = () => {
+
   const columns = [
-    { key: "projectName", header: "Project Name" },
+    {
+      key: "projectName",
+      header: (
+        <div className={styles.sorticonHeader}>
+          <span>Project Name</span>{" "}
+          <ChevronsUpDown
+            size={16}
+            className={styles.sorticon}
+            onClick={() => handleSort("projectName")}
+          />
+        </div>
+      ),
+    },
     {
       key: "company",
       header: "Company",
@@ -25,16 +36,42 @@ const PLListView: React.FC = () => {
     },
     {
       key: "assignedDate",
-      header: "Assigned Date",
+      header: (
+        <div className={styles.sorticonHeader}>
+          <span>Assigned Date</span>{" "}
+          <ChevronsUpDown
+            size={16}
+            className={styles.sorticon}
+            onClick={() => handleSort("createDtTime")}
+          />
+        </div>
+      ),
       render: (_: number, row: Project) => (
-        <p>{row.createDtTime?.split("T")[0]}</p>
+        <p>
+          {row.createDtTime
+            ? new Date(row.createDtTime).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : ""}
+        </p>
       ),
     },
     { key: "status", header: "Status" },
 
     {
       key: "createdByName",
-      header: "PMO",
+      header: (
+        <div className={styles.sorticonHeader}>
+          <span>PMO</span>{" "}
+          <ChevronsUpDown
+            size={16}
+            className={styles.sorticon}
+            onClick={() => handleSort("createdByName")}
+          />
+        </div>
+      ),
       render: (_: number, row: Project) => (
         <Tooltip title={row.createdByEmail}>
           <p>{row.createdByName}</p>
@@ -44,29 +81,31 @@ const PLListView: React.FC = () => {
     {
       key: "actions",
       header: "Actions",
-      render: () => (
-        <Tooltip title="Comment">
-          <IconButton size="small">
-            <CommentIcon />
-          </IconButton>
-        </Tooltip>
-      ),
+      render: (_: number, row: Project) => (
+    <PrimaryButton
+     onClick={() => {
+        dispatch(setSelectedProject(row));
+        dispatch(setSelectedPhase(row.currentAuditStage || ""));
+        navigate("/landing/ProjectView");
+      }}
+    children={row?.currentAuditStage === "preScoping" ? "Start" : "Resume"}
+    />
+  
+  ),
     },
   ];
-  const dispatch = useDispatch<AppDispatch>();
-  const axiosInstance = useAxios();
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const loginUser = useSelector((state: RootState) => state.login.user);
-  const projects = useSelector(
-    (state: RootState) => state.projectManagement.projects
-  );
 
-  const { totalPages, totalCount, currentPage } = useSelector(
-    selectPaginationState
-  );
-  const { projectStatus, ongoingProjects, search } = useAppSelector(
-    (state: RootState) => state.projectManagement
-  );
+  const {
+    projects,
+    projectStatus,
+    loginUser,
+    ongoingProjects,
+    search,
+    sortBy,
+    sortOrder,
+    handleSort,
+  } = usePLView(5);
+  const { totalPages, totalCount, currentPage,dispatch ,selectedRows, setSelectedRows,axiosInstance,handlePageChange,navigate} = useQSAProject();
 
   useEffect(() => {
     dispatch(
@@ -79,6 +118,7 @@ const PLListView: React.FC = () => {
         ongoingProjects,
         projectStatus,
         search,
+        sort: { [sortBy as string]: sortOrder },
       })
     );
   }, [
@@ -90,18 +130,14 @@ const PLListView: React.FC = () => {
     ongoingProjects,
     projectStatus,
     search,
+    sortBy,
+    sortOrder,
   ]);
 
-  const handlePageChange = (newPage: number) => {
-    const validPage = Math.max(1, Math.min(newPage, totalPages));
-    console.log("validPage", currentPage, newPage);
-    if (validPage !== currentPage) {
-      dispatch(setCurrentPage(validPage));
-    }
-  };
+
 
   return (
-    <div style={{ marginTop: "2rem" }}>
+    <div className={styles.Tablecontainer}>
       <EnhancedTable
         columns={columns}
         data={projects}
@@ -109,11 +145,7 @@ const PLListView: React.FC = () => {
         selectedRows={selectedRows}
         onRowSelect={setSelectedRows}
         idField="id"
-        getRowLink={(row) => {
-          dispatch(setSelectedProject(row));
-          dispatch(setSelectedPhase(row.currentAuditStage));
-          return "/landing/ProjectView";
-        }}
+       
       />
       <Pagination
         currentPage={currentPage}

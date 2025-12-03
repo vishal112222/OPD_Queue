@@ -311,51 +311,46 @@ export class ProjectService extends BaseService {
       filter.createDtTime = { $gte: fromDate, $lte: now };
     }
 
+    // Allowed fields for sorting
+    const allowedSortFields = [
+      "createDtTime",
+      "projectName",
+      "userName",
+      "assignedTo.name",
+    ];
 
-// Allowed fields for sorting
-const allowedSortFields = [
-  "createDtTime",
-  "projectName",
-  "userName",
-  "assignedTo.name"
-];
+    let sortOption: Record<string, 1 | -1> = { createDtTime: -1 }; // default sort
 
-let sortOption: Record<string, 1 | -1> = { createDtTime: -1 }; // default sort
+    if (options.sort) {
+      try {
+        const parsed =
+          typeof options.sort === "string"
+            ? JSON.parse(options.sort)
+            : options.sort;
 
-if (options.sort) {
-  try {
-    const parsed =
-      typeof options.sort === "string"
-        ? JSON.parse(options.sort)
-        : options.sort;
+        const convertedSort: Record<string, 1 | -1> = {};
 
-    const convertedSort: Record<string, 1 | -1> = {};
+        Object.keys(parsed).forEach((key) => {
+          const sortValue = parsed[key];
 
-    Object.keys(parsed).forEach((key) => {
-      const sortValue = parsed[key];
+          // Skip if key not allowed
+          if (!allowedSortFields.includes(key)) return;
 
-      // Skip if key not allowed
-      if (!allowedSortFields.includes(key)) return;
+          if (sortValue === "asc" || sortValue === 1) {
+            convertedSort[key] = 1;
+          } else if (sortValue === "desc" || sortValue === -1) {
+            convertedSort[key] = -1;
+          }
+        });
 
-      if (sortValue === "asc" || sortValue === 1) {
-        convertedSort[key] = 1;
-      } else if (sortValue === "desc" || sortValue === -1) {
-        convertedSort[key] = -1;
+        // Use converted values only if valid
+        if (Object.keys(convertedSort).length > 0) {
+          sortOption = convertedSort;
+        }
+      } catch (err) {
+        console.error("Invalid sort parameter:", err);
       }
-    });
-
-    // Use converted values only if valid
-    if (Object.keys(convertedSort).length > 0) {
-      sortOption = convertedSort;
     }
-  } catch (err) {
-    console.error("Invalid sort parameter:", err);
-  }
-}
-
-
-
-
 
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
@@ -509,69 +504,69 @@ if (options.sort) {
     await this.updateProject(projectId, projectUpdateDetails);
     return { success: true, message: "Successfully Questionair Added." };
   }
-async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
-  const { questionId, choiceValue } = updateDto;
+  async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
+    const { questionId, choiceValue } = updateDto;
 
-  const project = await this.projectDao.findOne({
-    "scopingQSTRNR.questions._id": questionId,
-  });
+    const project = await this.projectDao.findOne({
+      "scopingQSTRNR.questions._id": questionId,
+    });
 
-  if (!project) {
-    throw new Error("Project not found");
-  }
+    if (!project) {
+      throw new Error("Project not found");
+    }
 
-  const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map(
-    (questionnaire: QuestionnaireDto) => {
-      const questions = questionnaire.questions || [];
+    const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map(
+      (questionnaire: QuestionnaireDto) => {
+        const questions = questionnaire.questions || [];
 
-      // Check if this questionnaire contains the questionId
-      const containsQuestion = questions.some((q) => q._id === questionId);
+        // Check if this questionnaire contains the questionId
+        const containsQuestion = questions.some((q) => q._id === questionId);
 
-      if (!containsQuestion) return questionnaire;
+        if (!containsQuestion) return questionnaire;
 
-      // 🔥 New: Update currentQuestionTracker here
-      const updatedQuestionnaire: any = {
-        ...questionnaire,
-        currentQuestionTracker: questionId,
-      };
+        // 🔥 New: Update currentQuestionTracker here
+        const updatedQuestionnaire: any = {
+          ...questionnaire,
+          currentQuestionTracker: questionId,
+        };
 
-      const updatedQuestions = questions.map((question) => {
-        if (question._id === questionId) {
-          const isArray = Array.isArray(choiceValue);
-          let userResponse;
+        const updatedQuestions = questions.map((question) => {
+          if (question._id === questionId) {
+            const isArray = Array.isArray(choiceValue);
+            let userResponse;
 
-          switch (question.type) {
-            case "short_text":
-            case "long_text":
-            case "single_choice":
-              userResponse = isArray ? choiceValue[0] : choiceValue;
-              break;
+            switch (question.type) {
+              case "short_text":
+              case "long_text":
+              case "single_choice":
+                userResponse = isArray ? choiceValue[0] : choiceValue;
+                break;
 
-            case "multiple_choice":
-              userResponse = isArray ? choiceValue : [choiceValue];
-              break;
+              case "multiple_choice":
+                userResponse = isArray ? choiceValue : [choiceValue];
+                break;
 
-            default:
-              userResponse = question.userResponse;
+              default:
+                userResponse = question.userResponse;
+            }
+
+            return { ...question, userResponse };
           }
 
-          return { ...question, userResponse };
-        }
+          return question;
+        });
 
-        return question;
-      });
+        return {
+          ...updatedQuestionnaire,
+          questions: updatedQuestions,
+        };
+      }
+    );
 
-      return {
-        ...updatedQuestionnaire,
-        questions: updatedQuestions,
-      };
-    }
-  );
-
-  return await this.projectDao.update(project.id, {
-    scopingQSTRNRData: updatedScopingQSTRNRData,
-  });
-}
+    return await this.projectDao.update(project.id, {
+      scopingQSTRNRData: updatedScopingQSTRNRData,
+    });
+  }
 
   async getProjects(
     id: string,
@@ -605,15 +600,35 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
       },
       status: { $in: [ProjectStatus.COMPLETED, ProjectStatus.InProgress] },
     };
+    let sort: any = {};
 
-    // Add projectStatus filter if provided and not "All"
+    if (options?.sort) {
+      let parsedSort = options.sort;
+
+      if (typeof parsedSort === "string") {
+        try {
+          parsedSort = JSON.parse(parsedSort);
+        } catch (e) {
+          console.error("Invalid sort JSON:", parsedSort);
+          parsedSort = {};
+        }
+      }
+
+      const key = Object.keys(parsedSort)[0];
+      const sortValue = String(parsedSort[key]).toLowerCase();
+      const direction = sortValue === "desc" || sortValue === "-1" ? -1 : 1;
+
+      sort[key] = direction;
+    } else {
+      sort = { updateDtTime: -1 };
+    }
+
     if (options?.projectStatus && options.projectStatus !== "All") {
       filter.status = options.projectStatus;
     }
-    if(options?.currentAuditStage && options.currentAuditStage !== "All"){
-      filter.currentAuditStage = options.currentAuditStage
+    if (options?.currentAuditStage && options.currentAuditStage !== "All") {
+      filter.currentAuditStage = options.currentAuditStage;
     }
-    
 
     // Add ongoingProjects filter if provided
     if (options?.ongoingProjects) {
@@ -646,7 +661,6 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
       };
     }
 
-
     const [projects, totalCount] = await Promise.all([
       this.projectDao.find(
         {
@@ -654,6 +668,7 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
         },
         {
           ...(isPaginated ? { limit, skip } : {}),
+          sort: sort,
           select: [
             "projectName",
             "description",
@@ -670,25 +685,12 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
       ),
       this.projectDao.count(filter),
     ]);
-    console.log("projects____------->>", projects);
-    const sorted = projects.sort((a, b) => {
-      if (a.status === b.status) {
-        return (
-          new Date(b.updateDtTime!).getTime() -
-          new Date(a.updateDtTime!).getTime()
-        );
-      }
-      return a.status === UserStatus.InProgress ? -1 : 1;
-    });
 
-    if (!isPaginated) {
-      return { projects: sorted };
-    }
-
+    console.log("projects-->>", projects);
     const totalPages = Math.ceil(totalCount / limit);
 
     return {
-      projects: sorted,
+      projects,
       currentPage: page,
       totalPages,
       totalCount,
@@ -763,14 +765,12 @@ async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
     return await this.projectDao.findById(projectId);
   }
 
-async getProjectByAELeadership(projectId: string) {
-  const project = await this.projectDao.findById(projectId);
-  return {
-    project,
-  };
-}
-
-
+  async getProjectByAELeadership(projectId: string) {
+    const project = await this.projectDao.findById(projectId);
+    return {
+      project,
+    };
+  }
 
   async updateProjectDevice(
     id: string,
@@ -787,12 +787,20 @@ async getProjectByAELeadership(projectId: string) {
   /**
    * Delete a device from a project by projectId and deviceRefName
    */
-  async deleteDeviceFromProject(projectId: string, deviceRefName: string): Promise<{ message: string }> {
-    const deleted = await this.projectDao.deleteDeviceFromProject(projectId, deviceRefName);
+  async deleteDeviceFromProject(
+    projectId: string,
+    deviceRefName: string
+  ): Promise<{ message: string }> {
+    const deleted = await this.projectDao.deleteDeviceFromProject(
+      projectId,
+      deviceRefName
+    );
     if (deleted) {
       return { message: "Device deleted successfully." };
     } else {
-      throw new BadRequestException("Device not found or could not be deleted.");
+      throw new BadRequestException(
+        "Device not found or could not be deleted."
+      );
     }
   }
   async updateDceDocx(
@@ -828,7 +836,7 @@ async getProjectByAELeadership(projectId: string) {
     // Return only the cdeDocs array (or an empty array if not present)
     return {
       success: true,
-      data: project.cdeDocs ?? []
+      data: project.cdeDocs ?? [],
     };
   }
   async generateReportx(
@@ -842,7 +850,7 @@ async getProjectByAELeadership(projectId: string) {
     try {
       // Create FormData to send files to Python service
       const form = new FormData();
-      let array = []
+      let array = [];
       // Fetch each file from S3 and add to FormData
       for (const fileName of fileNames) {
         try {
@@ -858,7 +866,7 @@ async getProjectByAELeadership(projectId: string) {
               `Failed to fetch file ${fileName}: ${fileResponse.statusText}`
             );
           }
-          array.push(fileResponse.url)
+          array.push(fileResponse.url);
           // Get file buffer
           const fileBuffer = await fileResponse.arrayBuffer();
           const buffer = Buffer.from(fileBuffer);
@@ -871,9 +879,10 @@ async getProjectByAELeadership(projectId: string) {
           // Continue with other files
         }
       }
-      console.log("Array of files:", { "s3_urls": array });
+      console.log("Array of files:", { s3_urls: array });
       const response = await this.httpService.axiosRef.post(
-        "https://pi-audit-app.radpretation.ai/python-model/upload_files", { "s3_urls": array }
+        "https://pi-audit-app.radpretation.ai/python-model/upload_files",
+        { s3_urls: array }
       );
 
       console.log("File upload response:", response.data);
@@ -1024,39 +1033,52 @@ async getProjectByAELeadership(projectId: string) {
     return projects.scopingQSTRNRData ?? [];
   }
 
+  async getProjectQuestionairesort(projectId: string, sort?: string) {
+    const project = await this.projectDao.findById(projectId);
 
-async getProjectQuestionairesort(projectId: string, sort?: string) {
-  const project = await this.projectDao.findById(projectId);
+    // force type so TS stops complaining
+    const data: any[] = [...(project?.scopingQSTRNRData ?? [])];
 
-  // force type so TS stops complaining
-  const data: any[] = [...(project?.scopingQSTRNRData ?? [])];
+    if (!sort) return data;
 
-  if (!sort) return data;
+    const safeDate = (v: any) => (v ? new Date(v).getTime() : 0);
+    const safeString = (v: any) => (v ? String(v).toLowerCase() : "");
 
-  const safeDate = (v: any) => (v ? new Date(v).getTime() : 0);
-  const safeString = (v: any) => (v ? String(v).toLowerCase() : "");
+    switch (sort) {
+      case "name_asc":
+        return data.sort((a, b) =>
+          safeString(a.title).localeCompare(safeString(b.title))
+        );
 
-  switch (sort) {
-    case "name_asc":
-      return data.sort((a, b) => safeString(a.title).localeCompare(safeString(b.title)));
+      case "name_desc":
+        return data.sort((a, b) =>
+          safeString(b.title).localeCompare(safeString(a.title))
+        );
 
-    case "name_desc":
-      return data.sort((a, b) => safeString(b.title).localeCompare(safeString(a.title)));
+      case "newest":
+        return data.sort(
+          (a, b) => safeDate(b.createDtTime) - safeDate(a.createDtTime)
+        );
 
-    case "newest":
-      return data.sort((a, b) => safeDate(b.createDtTime) - safeDate(a.createDtTime));
+      case "oldest":
+        return data.sort(
+          (a, b) => safeDate(a.createDtTime) - safeDate(b.createDtTime)
+        );
 
-    case "oldest":
-      return data.sort((a, b) => safeDate(a.createDtTime) - safeDate(b.createDtTime));
-
-    default:
-      return data;
+      default:
+        return data;
+    }
   }
-}
 
   async getProjectDevices(
     projectId: string,
-    options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
+    options?: {
+      page?: number;
+      limit?: number;
+      search?: string;
+      deviceType?: string;
+      department?: string;
+    }
   ) {
     // Use the new DAO method for paginated, filtered, searched devices
     return await this.projectDao.getPaginatedDevices(projectId, options || {});
