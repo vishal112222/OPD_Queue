@@ -17,10 +17,8 @@ import {
 } from "../../redux/clientManagementSlice";
 import useAxios from "../../api/useAxios";
 import { AppDispatch } from "../../redux/store";
-// import { useDispatch } from "react-redux";
 import { addClients, updateClient, getClientSignedGetUrl, getClientSignedUploadUrl } from "../../api/client";
 
-// You can still define the type here for convenience
 type SnackbarSeverity = "success" | "error" | "info" | "warning";
 
 const useClientManagement = () => {
@@ -43,12 +41,10 @@ const useClientManagement = () => {
     (state: RootState) => state.clientmodal.clientId
   );
 
-  // Get snackbar state from Redux instead of local state
   const snackbar = useSelector(
     (state: RootState) => state.clientManagement.snackbar
   );
 
-  // Update snackbar handlers to use Redux actions
   const handleSnackbarClose = () => {
     dispatch(closeSnackbar());
   };
@@ -98,7 +94,7 @@ const useClientManagement = () => {
     const [uploadedLogoKey, setUploadedLogoKey] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
   
-    // Validation states
+
     const [pocNumberError, setPocNumberError] = useState("");
     const [leadershipNumberError, setLeadershipNumberError] = useState("");
     const [websiteError, setWebsiteError] = useState("");

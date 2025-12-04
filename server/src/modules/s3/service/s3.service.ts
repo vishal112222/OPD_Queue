@@ -182,15 +182,11 @@ export class S3Service extends BaseService {
 
     return {
       signedUrl,
-      fileUrl: fileName, // Store only filename in DB, backend will construct full path
+      fileUrl: fileName, 
     };
   }
 
-  /**
-   * Generate signed URL for retrieving client logo from S3
-   * @param fileName - Filename stored in DB
-   * @returns Object containing signedUrl for downloading/viewing
-   */
+  
   async getClientSignedGetUrl(fileName: string): Promise<{
     signedUrl: string;
   }> {

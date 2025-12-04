@@ -89,11 +89,7 @@ async deleteFile(
     };
   }
 
-  /**
-   * Get signed URL for retrieving/viewing client logo
-   * @param fileName - Name of the file stored in DB
-   * @returns Object with signedUrl for viewing/downloading
-   */
+  
   @Permissions('ClientManagement')
   @Permissions('S3-Upload')
   @Get('client-get-url')

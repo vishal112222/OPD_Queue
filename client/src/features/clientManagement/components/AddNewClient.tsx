@@ -440,7 +440,7 @@ const AddNewClient = () => {
                       />
                     </Box>
 
-                    {/* Preview */}
+             
                     {logoPreviewUrl && selectedLogoFile && (
                       <Box className={styles.previewBox}>
                         <img
