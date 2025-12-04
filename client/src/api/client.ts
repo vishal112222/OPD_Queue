@@ -69,3 +69,53 @@ export const updateClient = async(
     }
 };
  
+/**
+ * Get signed URL for uploading client logo to S3
+ * @param axiosInstance - Axios instance with auth headers
+ * @param fileName - Name of the file to upload
+ * @param fileType - MIME type of the file
+ * @returns Response with signedUrl and fileUrl
+ */
+export const getClientSignedUploadUrl = async (
+  axiosInstance: AxiosInstance,
+  fileName: string,
+  fileType: string
+) => {
+  try {
+    const response = await axiosInstance.get(`/api/S3/client-upload-url`, {
+      params: {
+        fileName,
+        fileType,
+      },
+      withCredentials: true,
+    });
+    return response;
+  } catch (error) {
+    console.error('Error fetching signed upload URL:', error);
+    throw error;
+  }
+};
+
+/**
+ * Get signed URL for retrieving/viewing client logo from S3
+ * @param axiosInstance - Axios instance with auth headers
+ * @param fileName - Name of the file stored in DB
+ * @returns Response with signedUrl for viewing
+ */
+export const getClientSignedGetUrl = async (
+  axiosInstance: AxiosInstance,
+  fileName: string
+) => {
+  try {
+    const response = await axiosInstance.get(`/api/S3/client-get-url`, {
+      params: {
+        fileName,
+      },
+      withCredentials: true,
+    });
+    return response;
+  } catch (error) {
+    console.error('Error fetching signed get URL:', error);
+    throw error;
+  }
+};
