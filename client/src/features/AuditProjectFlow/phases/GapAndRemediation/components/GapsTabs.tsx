@@ -1,6 +1,5 @@
 import { Typography, Box } from "@mui/material";
-import DescriptionIcon from "@mui/icons-material/Description";
-import { ClockFading } from "lucide-react";
+import { CircleCheckBig, CircleX, FileText } from "lucide-react";
 import styles from "./styles/gapAndRemediationView.module.css";
 import {useGapAndRemediationView} from "../useGapAndRemediationView";
 const GapsTabs = () => {
@@ -11,20 +10,20 @@ const GapsTabs = () => {
         <Box key={index} className={styles.statusItem}>
           {status.type === "total" && (
             <Box className={styles.iconContainer}>
-              <DescriptionIcon className={styles.icon} />
+              <FileText  className={styles.icon} />
             </Box>
           )}
 
           {status.type === "completed" && (
-            <Box className={styles.iconContainer}>
-              <ClockFading
+            <Box className={styles.completedIconContainer}>
+              <CircleCheckBig 
                 className={`${styles.icon} ${styles.completedIcon}`}
               />
             </Box>
           )}
           {status.type === "pending" && (
-            <Box className={styles.iconContainer}>
-              <ClockFading className={`${styles.icon} ${styles.pendingIcon}`} />
+            <Box className={styles.pendingIconContainer}>
+              <CircleX  className={`${styles.icon} ${styles.pendingIcon}`} />
             </Box>
           )}
 

@@ -4,7 +4,7 @@ import styles from './styles/StatusBar.module.css';
 const StatusBar = ({ totalNoOfGaps, PendingClient, PendingQsa }: { totalNoOfGaps: number, PendingClient: number, PendingQsa: number }) => {
   const statusData = [
     { label: "Total gaps", count: totalNoOfGaps, color: "#1E88E5", type: "total" },
-    { label: "Pending client", count: PendingClient, color: "#2E7D32", type: "completed" },
+    { label: "Pending assessor", count: PendingClient, color: "#2E7D32", type: "completed" },
     { label: "Pending QSA", count: PendingQsa, color: "#FF9800", type: "pending" },
   ];
 
@@ -53,7 +53,7 @@ const StatusBar = ({ totalNoOfGaps, PendingClient, PendingQsa }: { totalNoOfGaps
           
           {/* Pending Client segment */}
           <circle
-            stroke="#EC8526"
+            stroke="#3C83F6"
             fill="transparent"
             strokeWidth={strokeWidth}
             strokeDasharray={clientStrokeDasharray}
@@ -91,27 +91,28 @@ const StatusBar = ({ totalNoOfGaps, PendingClient, PendingQsa }: { totalNoOfGaps
         {/* Percentage labels */}
         <div className={styles.clientLabel}>
           <div className={styles.percentageClient}>{clientPercentage}%</div>
-          <div className={styles.labelText}>pending client</div>
+          <div className={styles.labelText}>pending assessor</div>
         </div>
-        
         <div className={styles.qsaLabel}>
           <div className={styles.percentageQsa}>{qsaPercentage}%</div>
           <div className={styles.labelText}>pending QSA</div>
         </div>
+        
       </div>
       
       {/* Legend */}
       <div className={styles.legend}>
-        <div className={styles.legendItem}>
-          <div className={styles.legendColorClient}></div>
-          <span className={styles.legendText}>
-            {pendingClient} pending client ({clientPercentage}%)
-          </span>
-        </div>
+       
         <div className={styles.legendItem}>
           <div className={styles.legendColorQsa}></div>
           <span className={styles.legendText}>
             {pendingQSA} pending QSA ({qsaPercentage}%)
+          </span>
+        </div>
+         <div className={styles.legendItem}>
+          <div className={styles.legendColorClient}></div>
+          <span className={styles.legendText}>
+            {pendingClient} pending assessor ({clientPercentage}%)
           </span>
         </div>
       </div>

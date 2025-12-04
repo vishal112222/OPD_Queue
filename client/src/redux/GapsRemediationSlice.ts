@@ -45,6 +45,7 @@ export interface GapsRemediation {
   controlNo: string;
   deviceType: string;
   AEInternalAssessor: string;
+  AEInternalAssessorName: string;
   qstnrID: string;
   qstnrName: string;
   qstnrDesc: string;

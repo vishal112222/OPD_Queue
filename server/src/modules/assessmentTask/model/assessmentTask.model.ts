@@ -25,6 +25,9 @@ export class AssessmentTask extends TenantBaseModel {
   @Prop({required: false })
   public primaryAEStakeholderId?: string;
 
+  @Prop({required: false })
+  public primaryAEStakeholderName?: string;
+
   @Prop({ required: false })
   public ipAddress?: string;
 

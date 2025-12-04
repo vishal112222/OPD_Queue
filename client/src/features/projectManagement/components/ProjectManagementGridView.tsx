@@ -17,7 +17,7 @@ import {
   Divider,
 } from "@mui/material";
 import DeleteProjectModal from "./DeleteProjectModal";
-import { Edit, Delete, MoreHoriz } from "@mui/icons-material";
+import { MoreHoriz } from "@mui/icons-material";
 import styles from "./ProjectManagementGridView.module.css";
 import useProjectManagementTable from "../hooks/useProjectManagementTable";
 import { Project } from "../../../redux/projectManagementSlice";
@@ -26,6 +26,8 @@ import { useNavigate } from "react-router-dom";
 import { RootState, useAppSelector } from "../../../redux/store";
 import Pagination from "../../../common/ui/Pagination";
 import  pciLogo from "../../../common/assets/pci.jpg";
+import { Pencil, Trash2 } from "lucide-react";
+
 const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity?: AlertColor) => void }> = ({ showSnackbar }) => {
    const {
     isDeleteModalOpen,
@@ -64,7 +66,7 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
     dispatch(fetchProjects({
       axiosInstance,
       page: currentPage,
-      limit: 5,
+      limit: 6,
       projectStatus,
       projectStage,
       ongoingProjects,
@@ -112,7 +114,7 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
               <div className={styles.cardContentContainer}>
                 <div className={styles.cardContentContainer}>
                 <img src={pciLogo} alt="img" />
-                <Typography variant="h2">{project.projectName}</Typography>
+                <Typography variant="h2" className={styles.projectName}>{project.projectName}</Typography>
                 </div>
                  <Typography variant="body2" className={styles.roleContainer}>
                   {project?.currentAuditStage}
@@ -125,8 +127,6 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
                   QSA: {project.assignedTo?.find((entity) => entity.role === "QSA")?.name}
                 </Typography>
                
-              </Box>
-              <Box className={styles.data}>
                 <Typography variant="body2">
                   QSA Assigned Date:{" "}
                   {new Date(project.updateDtTime).toLocaleDateString("en-GB", {
@@ -170,14 +170,14 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
     }
   }}
 >
-  <Edit fontSize="small" className={styles.menuIcon} /> Edit
+  <Pencil fontSize="small" className={styles.menuIcon} /> Edit
 </MenuItem>
         <MenuItem
           onClick={() =>
             selectedProject && handleDeleteProject(selectedProject._id || "")
           }
         >
-          <Delete fontSize="small" className={styles.deleteIcon} /> Delete
+          <Trash2 fontSize="small" className={styles.deleteIcon} /> Delete
         </MenuItem>
       </Menu>
 

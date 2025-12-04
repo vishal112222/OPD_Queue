@@ -94,7 +94,8 @@ export const fetchProjectsOfLoginUser = async (
   projectStatus?: string,
   OngoingProjects?: string,
   currentAuditStage?: string,
-  search?:string
+  search?:string,
+  sort?:object
 ) => {
   const params: Record<string, unknown> = {};
   if (page) params.page = page;
@@ -103,6 +104,7 @@ export const fetchProjectsOfLoginUser = async (
   if (OngoingProjects) params.ongoingProjects = OngoingProjects;
   if (search) params.projectName = search;
   if (currentAuditStage) params.currentAuditStage = currentAuditStage;
+  if(sort) params.sort = JSON.stringify(sort);
   try {
     const response = await axiosInstance.get(
       `/api/project/my-projects/${userId}/${(role ?? [])[0]}`,
@@ -767,6 +769,24 @@ export const getEvidenceTracker = async (
     return response.data;
   } catch (error) {
     console.error("Error fetching evidence tracker data:", error);
+    throw error;
+  }
+};
+
+export const deleteAEInternalAssessor = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  email: string
+) => {
+  try {
+    const response = await axiosInstance.delete(
+      `/api/project/${projectId}/ae-internal/${email}`,
+      { withCredentials: true }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting AE Internal Assessor:", error);
     throw error;
   }
 };

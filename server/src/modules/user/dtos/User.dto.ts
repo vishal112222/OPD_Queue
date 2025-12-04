@@ -39,7 +39,8 @@ export class UserDTO extends BaseDTO{
   countryCode:number;
 
   @IsNumber()
-  mobileNumber:number;
+  @IsOptional()
+  mobileNumber?:number;
 
   @IsOptional()
   @IsBoolean()

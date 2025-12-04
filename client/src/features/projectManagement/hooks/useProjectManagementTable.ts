@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState, useAppSelector } from "../../../redux/store";
-import { Project, selectFilteredProjects, selectPaginationState, setCurrentPage, setEditingProject } from "../../../redux/projectManagementSlice";
+import { Project, selectFilteredProjects, selectPaginationState, setCurrentPage, setEditingProject, setSort } from "../../../redux/projectManagementSlice";
 import { useState } from "react";
 import { openDeleteModal } from "../../../redux/DeleteProjectModalSlice";
 import useAxios from "../../../api/useAxios";
@@ -57,8 +57,8 @@ export const useProjectManagementTable = () => {
         }));
         dispatch(updateFormField({
             field:'scopingQSTRNR',
-            value: project.scopingQSTRNR,
-        }))
+            value: (project?.scopingQSTRNRData?.map(item => item.id) || []).filter((id): id is string => typeof id === 'string')
+        }));
 
         // If client info exists, update client-related fields
         if (project.clientInfo) {
@@ -114,6 +114,30 @@ export const useProjectManagementTable = () => {
         };
         
 
+
+  const [sortOption, setSortOption] = useState<string>("");
+  const isSortOpen = Boolean(anchorEl);
+
+   
+  const handleSortClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+ 
+  const handleSortSelect = (value: string) => {
+  setSortOption(value);
+
+  if (value === "name_asc") {
+    dispatch(setSort({ projectName: "asc" }));
+  } else if (value === "name_desc") {
+    dispatch(setSort({ projectName: "desc" }));
+  } else if (value === "oldest") {
+    dispatch(setSort({ createDtTime: "asc" }));
+  } else if (value === "newest") {
+    dispatch(setSort({ createDtTime: "desc" }));
+  }
+
+  setAnchorEl(null);
+};
     return {
         projects: filteredProjects,
         loading,
@@ -134,7 +158,12 @@ export const useProjectManagementTable = () => {
         selectedProjectId,
         setSelectedProjectId,
         handleEditProjectFromTable,
-        handlePageChange
+        handlePageChange,
+        setAnchorEl,
+        handleSortSelect,
+        handleSortClick,
+        sortOption,
+        isSortOpen,
     };
 };
 
