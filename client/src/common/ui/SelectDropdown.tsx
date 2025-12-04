@@ -2,13 +2,17 @@ import React, { ReactNode } from "react";
 import { Select, MenuItem, SelectProps, styled, Box } from "@mui/material";
 import { ChevronDown } from "lucide-react";
 
+interface CustomSelectProps {
+  borderRadius?: string;
+}
+
 // Custom styled Select component
-const CustomSelect = styled(Select)({
+const CustomSelect = styled(Select)(({ borderRadius }: CustomSelectProps) => ({
   backgroundColor: "white",
-  borderRadius: "25px",
+  borderRadius: borderRadius || "25px",
   "& .MuiOutlinedInput-notchedOutline": {
     borderColor: "#EBEBEB",
-    borderRadius: "25px",
+    borderRadius: borderRadius ||"25px",
   },
   "&:hover .MuiOutlinedInput-notchedOutline": {
     borderColor: "#EBEBEB",
@@ -37,7 +41,7 @@ const CustomSelect = styled(Select)({
   "& span": {
     color: "#757575",   // only selected value gets this color
   }
-});
+}));
 
 // Custom styled MenuItem component
 const CustomMenuItem = styled(MenuItem)({
@@ -64,6 +68,7 @@ interface SelectDropdownProps extends Omit<SelectProps, "onChange"> {
   options: string[] | { label: string; value: string }[]; // options can be an array of strings or an array of objects with label and value
   title?: string; // Made title optional
   placeholder?: string; // Optional placeholder parameter - only shown when explicitly provided
+  borderRadius?: string;
 }
 
 const SelectDropdown: React.FC<SelectDropdownProps> = ({
