@@ -269,7 +269,7 @@ const useClientManagement = () => {
                   companyLogo
                 );
                 setLogoPreviewUrl(response.data.signedUrl);
-              } catch (error) {
+              } catch {
                 setLogoPreviewUrl(null);
               }
             };
@@ -295,7 +295,7 @@ const useClientManagement = () => {
   };
 
   const handleNewClient = () => {
-    setOpen(true);
+    dispatch(openAddNewClientModal());
   };
 
   const handleClose = () => {
