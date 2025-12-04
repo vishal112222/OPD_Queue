@@ -33,5 +33,5 @@ export class UpdateUserDto {
 
   @IsNumber()
   @IsOptional()
-  mobileNumber:number;
+  mobileNumber?:number;
 }

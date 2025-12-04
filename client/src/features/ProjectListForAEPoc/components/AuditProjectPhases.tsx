@@ -1,0 +1,59 @@
+import React from "react";
+import usePhaseBreadcrumbs from "../hooks/auditPhase";
+import styles from "../styles/AuditProjectPhases.module.css";
+
+const AuditProjectPhases: React.FC = () => {
+  const { phases, selectedPhase, handlePhaseClick, getStatusColor } =
+    usePhaseBreadcrumbs();
+
+  return (
+    <>
+      <div className={styles.container}>
+        {phases.map((phase, index) => {
+          const statusColor = getStatusColor(phase);
+          const isSelected = selectedPhase === phase.phaseName;
+
+          return (
+            <React.Fragment key={index}>
+              <div
+                className={styles.phaseContainer}
+                onClick={() => handlePhaseClick(phase.phaseName)}
+              >
+                {/* Phase Number Circle */}
+                <div
+                  className={`${styles.phaseNumber} ${styles[statusColor]} ${
+                    isSelected ? styles.selectedPhase : ""
+                  }`}
+                >
+                  {/* {phase.id} */}
+                </div>
+
+                {/* Phase Title & Subtitle */}
+                <div className="text-center">
+                  <div
+                    className={`${styles.phaseTitle} ${
+                      isSelected ? styles.selectedTitle : styles.defaultTitle
+                    }`}
+                  >
+                    {phase.title}
+                  </div>
+                </div>
+              </div>
+
+              {/* Connector Line */}
+              {index < phases.length - 1 && (
+                <div
+                  className={`${styles.connector} ${
+                    index < phase.id - 1 ? styles.completedConnector : ""
+                  }`}
+                />
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </>
+  );
+};
+
+export default AuditProjectPhases;

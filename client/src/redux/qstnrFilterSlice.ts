@@ -26,6 +26,7 @@ interface FilterState {
   viewMode: "list" | "grid";
   loading: boolean;
   error: string | null;
+  sortOption: string;
 }
 
 const initialState: FilterState = {
@@ -39,6 +40,7 @@ const initialState: FilterState = {
   search: "",
   loading: false,
   error: null,
+  sortOption: "",
 };
 
 const qstnrFilterSlice = createSlice({
@@ -48,16 +50,18 @@ const qstnrFilterSlice = createSlice({
     // Generic filter setter
     setFilter: (
       state,
-      action: PayloadAction<{ key: keyof FilterState; value: FilterState[keyof FilterState] }>
+      action: PayloadAction<{
+        key: keyof FilterState;
+        value: FilterState[keyof FilterState];
+      }>
     ) => {
-      (state[action.payload.key] as FilterState[keyof FilterState]) = action.payload.value;
+      (state[action.payload.key] as FilterState[keyof FilterState]) =
+        action.payload.value;
     },
-
 
     resetFilters: (state) => {
       Object.assign(state, initialState);
     },
-
 
     setViewMode: (state, action: PayloadAction<"list" | "grid">) => {
       state.viewMode = action.payload;
@@ -67,10 +71,14 @@ const qstnrFilterSlice = createSlice({
     setSearchFilter: (state, action: PayloadAction<string>) => {
       state.search = action.payload;
     },
+
+    setSortOption: (state, action: PayloadAction<string>) => {
+      state.sortOption = action.payload;
+    },
   },
 });
 
-export const { setFilter, resetFilters, setViewMode, setSearchFilter } =
+export const { setFilter, resetFilters, setViewMode, setSearchFilter, setSortOption } =
   qstnrFilterSlice.actions;
 
 export default qstnrFilterSlice.reducer;

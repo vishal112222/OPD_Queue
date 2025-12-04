@@ -1,0 +1,201 @@
+/* RequirementDashboard.module.css */
+.container {
+  padding: 20px;
+}
+
+.statusBar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  background-color: transparent;
+  border-radius: 8px;
+  gap: 4rem;
+  min-height: 6rem;
+  align-items: center;
+}
+
+.statusItem {
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  align-items: center;
+  min-width: 20%;
+  padding: 15px 15px;
+  background-color: white;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  flex: 1;
+}
+
+
+
+.iconContainerU {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10%;
+  background-color: #DBDBDB;
+}
+
+.iconContainerS {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10%;
+  background-color: #C0E6FF;
+}
+
+.iconContainerB {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10%;
+  background-color: #DCD3FF;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  color: #000000;
+}
+
+.textContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statusCount {
+  font-weight: 700 !important;
+  font-size: 1.5rem !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+
+.statusLabel {
+  font-size: 0.875rem !important;
+  color: #000000 !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+
+.filterButton {
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  user-select: none;
+   height: 50px;
+   border-radius: 0;
+}
+
+
+.filterButton:hover {
+  background-color: rgba(233, 30, 99, 0.1);
+}
+
+.activeFilter {
+  background-color: #e91e63;
+  color: white;
+}
+
+.emptyContent {
+  width: 100%;
+  height: 300px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.filterBar {
+  display: flex;
+  margin-bottom: 20px;
+  background-color: #fce4ec;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.filterButton {
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.filterButton:hover {
+  background-color: rgba(233, 30, 99, 0.1);
+}
+
+.activeFilter {
+  background-color: #db1f42;
+  color: white;
+}
+
+.contentContainer {
+  display: flex;
+  gap: 24px;
+}
+
+.chartContainer {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.progressCircle {
+  transform-origin: center;
+  transform: rotate(-90deg);
+  transition: stroke-dashoffset 0.8s ease;
+  filter: drop-shadow(0px 2px 3px rgba(0, 0, 0, 0.15));
+}
+
+.requirementsContainer {
+  flex: 2;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 16px;
+}
+
+
+.cardContainer{
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    gap: 85px;
+}
+
+.card{
+    width: 18rem !important;
+    height: 6rem !important;
+    border: solid 1px #F1F3F5;
+    background-color: white;
+    border-radius: 0.37rem;
+}
+
+
+.count{
+    font-size: 1.75rem;
+    font-weight: 500;
+}
+
+.cardContent{
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    justify-content: center;
+    column-gap: 2rem;
+}

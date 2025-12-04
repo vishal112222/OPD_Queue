@@ -1,16 +1,14 @@
 import React from 'react';
-import { useSelector } from 'react-redux';
 import PLHeader from './PLHeader';
 import PLFilters from './PLFilters';
 import PLListView from './PLListView';
 import PLGridView from './PLGridView';
 import ToggleView from './components/ToggleView';
 import style from './styles/PLHeader.module.css';
-import { RootState } from '../../redux/store';
+import { usePLFilters } from './hooks/usePLFilters';
 
 const PLQSA: React.FC = () => {
-  const currentView = useSelector((state: RootState) => state.view.currentView);
-
+  const {currentView} = usePLFilters();
   return (
     <>
       <PLHeader />

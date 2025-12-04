@@ -93,7 +93,9 @@ export const fetchProjectsOfLoginUser = async (
   limit?: number,
   projectStatus?: string,
   OngoingProjects?: string,
-  search?:string
+  currentAuditStage?: string,
+  search?:string,
+  sort?:object
 ) => {
   const params: Record<string, unknown> = {};
   if (page) params.page = page;
@@ -101,7 +103,10 @@ export const fetchProjectsOfLoginUser = async (
   if (projectStatus) params.projectStatus = projectStatus;
   if (OngoingProjects) params.ongoingProjects = OngoingProjects;
   if (search) params.projectName = search;
+  if (currentAuditStage) params.currentAuditStage = currentAuditStage;
+  if(sort) params.sort = JSON.stringify(sort);
   try {
+    console.log("params", params);
     const response = await axiosInstance.get(
       `/api/project/my-projects/${userId}/${(role ?? [])[0]}`,
       { withCredentials: true, params}
@@ -354,13 +359,20 @@ export const storeUserResponse = async (
 export const fetchAssessorGaps = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  primaryAEStakeholderId: string
+  primaryAEStakeholderId: string,
+  sort?: object
 ) => {
   try {
   
     const response = await axiosInstance.get(
       `/api/RocAssetControl/find-revise-Gaps/${projectId}/${primaryAEStakeholderId}`,
-      { withCredentials: true }
+      {
+        params: {
+          sort: JSON.stringify(sort) 
+        },
+        withCredentials: true
+      }
+      
     );
  
     return response.data;
@@ -372,13 +384,20 @@ export const fetchAssessorGaps = async (
 export const fetchAudittask = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  primaryAEStakeholderId: string
+  primaryAEStakeholderId: string,
+   search?: string,
+   sort?: object
 ) => {
   try {
-  
+  console.log("primaryAEStakeholderId", sort);
     const response = await axiosInstance.get(
       `/api/assesment-task/assesment-task-AEStakeholder/${projectId}/${primaryAEStakeholderId}`,
-      { withCredentials: true }
+      { 
+        params: {
+          search: search || "",
+          sort: JSON.stringify(sort) 
+        },
+        withCredentials: true }
     );
  
     return response.data;
@@ -751,6 +770,24 @@ export const getEvidenceTracker = async (
     return response.data;
   } catch (error) {
     console.error("Error fetching evidence tracker data:", error);
+    throw error;
+  }
+};
+
+export const deleteAEInternalAssessor = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  email: string
+) => {
+  try {
+    const response = await axiosInstance.delete(
+      `/api/project/${projectId}/ae-internal/${email}`,
+      { withCredentials: true }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting AE Internal Assessor:", error);
     throw error;
   }
 };

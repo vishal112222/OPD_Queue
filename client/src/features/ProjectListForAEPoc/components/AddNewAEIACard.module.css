@@ -1,0 +1,129 @@
+.dialogPaper :global(.MuiDialog-paper) {
+  border-radius: 8px !important;
+}
+
+
+.emailError {
+  color: red;
+  margin-top: 4px;
+}
+
+
+.formRow {
+  display: flex;
+  gap: 50px;
+  margin-top: 1rem;
+}
+
+.AEformRow {
+  margin-top: 1rem;
+}
+
+.formField {
+  flex: 1;
+  min-width: 0;
+}
+
+.selectDeviceDropdown {
+  min-width: 20%;
+  border-radius: 8px;
+  margin-top: 0px;
+  margin-bottom: 20px;
+}
+
+.buttonContainer {
+  display: flex;
+  justify-content: end;
+  margin-top: 6rem;
+}
+
+.header{
+   display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.headerContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 90%;
+}
+
+.headerBar {
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem !important;
+
+}
+
+.button {
+  margin-right: 1rem;
+  cursor: pointer;
+}
+
+.card{
+  display: flex;
+  justify-content: center;
+  background-color: #FBFBFB;
+  margin-bottom: 8rem ;
+}
+
+.cardItem {
+  padding: 2rem;
+  border: solid 1px #e4e4e4;
+  width: 80%;
+  border-radius: 0.56rem;
+  
+  width: 88%;
+}
+
+.userIcon {
+  padding: 0.5rem !important;
+  display: flex;
+  align-items: center;
+  margin: 1rem;
+  color: white;
+  background-color: #db1f42;
+  border-radius: 0.5rem;
+}
+
+.star {
+  color: red;
+}
+
+
+.routerText{
+  margin-top: 0.4rem !important;
+}
+
+.addButton:disabled {
+  background-color: #f6f6f6 !important;
+  color: black !important;
+  cursor: not-allowed;
+  opacity: 1; /* Optional: keep same opacity */
+  border: none !important;
+}
+
+
+.Cancel{
+  color: #4B4B4B !important;
+  background-color: #F6F6F6 !important;
+  border: none !important;
+}
+
+.cancelDelete{
+  display: flex;
+  margin: 1rem;
+  column-gap: 0.5rem ;
+}
+
+
+.selectdropdown{
+  width: 100% !important;
+}
+
+
+.textbottom{
+  margin-bottom: 0.5rem;
+}
