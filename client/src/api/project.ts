@@ -773,3 +773,21 @@ export const getEvidenceTracker = async (
     throw error;
   }
 };
+
+export const deleteAEInternalAssessor = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  email: string
+) => {
+  try {
+    const response = await axiosInstance.delete(
+      `/api/project/${projectId}/ae-internal/${email}`,
+      { withCredentials: true }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting AE Internal Assessor:", error);
+    throw error;
+  }
+};

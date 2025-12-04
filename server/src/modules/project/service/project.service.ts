@@ -162,60 +162,75 @@ export class ProjectService extends BaseService {
 
     if (projectData.aeInternalAssessors) {
       const existingAssessors = existingProject.aeInternalAssessors || [];
-
       const assessorData = projectData.aeInternalAssessors[0];
 
 
+      const originalEmail = assessorData.email;
+
+      // Detect duplicates except for the same assessor
       const isDuplicate = existingAssessors.some(
-        (assessor) => assessor.email === assessorData.email
+        (assessor) =>
+          assessor.email === assessorData.email &&
+          assessor.email !== originalEmail // allow same record
       );
 
-      if (!isDuplicate) {
-        let aeInternalAssessor = await this.userService.findUserByEmail(
-          assessorData.email
-        );
-
-        if (!aeInternalAssessor) {
-          const newUser: UserDTO = new UserDTO();
-
-          newUser.username = assessorData.email;
-          newUser.email = assessorData.email;
-          newUser.password = "Test@123";
-          newUser.name = assessorData.name;
-          newUser.roles = [UserRole.AEStakeholder];
-          newUser.countryCode = 91;
-          newUser.mobileNumber = Number(assessorData.mobileNumber);
-          newUser.status = UserStatus.Active;
-          newUser.createdBy = "system";
-          newUser.defaultPasswordchange = true;
-
-          const result = await this.userService.createUser(newUser);
-          aeInternalAssessor = result.data;
-        }
-
-        if (
-          !existingAssessors.some(
-            (assessor) => assessor.email === assessorData.email
-          )
-        ) {
-          existingProject.aeInternalAssessors = [
-            ...existingAssessors,
-            assessorData,
-          ];
-        } else {
-          existingProject.aeInternalAssessors = existingAssessors;
-        }
-
-        await this.projectDao.update(id, existingProject);
-
-        return {
-          message: "AE Internal Assessor added successfully",
-        };
-      } else {
+      if (isDuplicate) {
         throw new Error(
           "Duplicate stakeholder entry found. This email already exists."
         );
       }
+
+      // If editing → update the record
+      const isEditing = existingAssessors.some(
+        (assessor) => assessor.email === originalEmail
+      );
+
+      if (isEditing) {
+        // Replace the old record with updated one
+        existingProject.aeInternalAssessors = existingAssessors.map(
+          (assessor) =>
+            assessor.email === originalEmail ? assessorData : assessor
+        );
+
+        await this.projectDao.update(id, existingProject);
+
+        return { message: "AE Internal Assessor updated successfully" };
+      }
+
+      // Otherwise → ADD NEW ASSESSOR
+      let aeInternalAssessor = await this.userService.findUserByEmail(
+        assessorData.email
+      );
+
+      if (!aeInternalAssessor) {
+        const newUser: UserDTO = new UserDTO();
+        newUser.username = assessorData.email;
+        newUser.email = assessorData.email;
+        newUser.password = "Test@123";
+        newUser.name = assessorData.name;
+        newUser.roles = [UserRole.AEStakeholder];
+        newUser.countryCode = 91;
+        newUser.mobileNumber = assessorData.mobileNumber
+          ? Number(assessorData.mobileNumber)
+          : null;
+        newUser.status = UserStatus.Active;
+        newUser.createdBy = "system";
+        newUser.defaultPasswordchange = true;
+
+        const result = await this.userService.createUser(newUser);
+        aeInternalAssessor = result.data;
+      }
+
+      existingProject.aeInternalAssessors = [
+        ...existingAssessors,
+        assessorData,
+      ];
+
+      await this.projectDao.update(id, existingProject);
+
+      return {
+        message: "AE Internal Assessor added successfully",
+      };
     }
 
     await this.projectDao.update(id, projectData);
@@ -448,6 +463,35 @@ export class ProjectService extends BaseService {
       throw new Error(`Questionaire with ID ${questionaireId} not found`);
     }
     return questionaireData;
+  }
+
+  async deleteAEInternalAssessor(projectId: string, email: string) {
+    const project = await this.projectDao.findById(projectId);
+
+    if (!project) {
+      throw new Error("Project not found");
+    }
+
+    const assessors = project.aeInternalAssessors || [];
+
+    // Check if assessor exists
+    const exists = assessors.some((a) => a.email === email);
+    if (!exists) {
+      throw new Error("Assessor not found in this project");
+    }
+
+    // Remove the assessor by email
+    const updatedAssessors = assessors.filter((a) => a.email !== email);
+
+    await this.projectDao.update(projectId, {
+      aeInternalAssessors: updatedAssessors,
+      updateDtTime: new Date(),
+    });
+
+    return {
+      success: true,
+      message: "AE Internal Assessor deleted successfully",
+    };
   }
 
   async getClientDetails(userId: string): Promise<ClientDTO> {
@@ -689,6 +733,7 @@ export class ProjectService extends BaseService {
             "currentAuditStage",
             "updateDtTime",
             "aeInternalAssessors",
+            "scopingQSTRNR",
           ],
         }
       ),

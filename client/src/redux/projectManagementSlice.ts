@@ -30,7 +30,7 @@ export interface aeInternalAssessor {
   email: string;
   role: string;
   department: string;
-  mobileNumber: string;
+  mobileNumber?: string;
   // assignedDevice: string;
 }
 
@@ -616,3 +616,6 @@ export const {
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;
+
+export const selectComplianceType = (state: { projectManagement: ProjectFilter }) =>
+  state.projectManagement.complianceType;
