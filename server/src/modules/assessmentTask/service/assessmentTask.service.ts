@@ -319,7 +319,7 @@ async allAssesmentStakeholders(id: string) {
       primaryAEStakeholderId,
       evidences,
     } = data;
-
+    const  primaryAEStakeholdername = await this.userService.findUserByEmail(primaryAEStakeholderId);
     if(questionnaire){
       this.AssessmentTaskDAO.update(assessmentId, {questionnaire: {...questionnaire,isCompletedAllQuestions: true, currentQuestionTracker: ""}});
     }
@@ -330,6 +330,7 @@ async allAssesmentStakeholders(id: string) {
         subReqNo: q.subRequirements,
         controlNo: q.subControl,
         AEInternalAssessor: primaryAEStakeholderId,
+        AEInternalAssessorName: primaryAEStakeholdername.name,
         deviceType,
         deviceRef: deviceRefName,
         qstnrID: questionnaire.id,
@@ -343,6 +344,7 @@ async allAssesmentStakeholders(id: string) {
           subReqNo: q.subRequirements,
           controlNo: q.subControl,
           AEInternalAssessor: primaryAEStakeholderId,
+          AEInternalAssessorName: primaryAEStakeholdername.name,
           deviceType,
           deviceRef: deviceRefName,
           qstnrID: questionnaire.id,

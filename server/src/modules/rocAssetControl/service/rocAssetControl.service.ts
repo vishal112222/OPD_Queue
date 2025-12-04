@@ -642,21 +642,21 @@ export class RocAssetControlService extends BaseService {
 
     const deviceSummary: Record<
       string,
-      { AEInternalAssessor: string; totalGaps: number; completedGaps: number }
+      { AEInternalAssessor: string; AEInternalAssessorname: string; totalGaps: number; completedGaps: number }
     > = {};
     let totalNoOfGaps = 0;
-
     for (const doc of filteredDocs) {
       const { AEInternalAssessor, identifiedGaps } = doc;
 
       if (!deviceSummary[AEInternalAssessor]) {
         deviceSummary[AEInternalAssessor] = {
           AEInternalAssessor,
+          AEInternalAssessorname: doc.AEInternalAssessorName,
           totalGaps: 0,
           completedGaps: 0,
         };
       }
-
+      
       const gapCount = identifiedGaps.length;
       const completedCount = identifiedGaps.filter(
         (g) => g.status?.toLowerCase() === "completed"

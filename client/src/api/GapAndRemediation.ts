@@ -30,7 +30,7 @@ export const findstakeholderGaps = async (axiosInstance: AxiosInstance,projectId
         }
     };  
 
-    export const findDeviceRefGaps = async (axiosInstance: AxiosInstance,projectId: string,deviceRef: string) => {
+export const findDeviceRefGaps = async (axiosInstance: AxiosInstance,projectId: string,deviceRef: string) => {
         try {
             const response = await axiosInstance.get(`/api/RocAssetControl/find-deviceRef-gaps/${projectId}/${deviceRef}`, { withCredentials: true });
             return response.data;
@@ -39,3 +39,19 @@ export const findstakeholderGaps = async (axiosInstance: AxiosInstance,projectId
             throw error;
         }
     };
+
+export const fetchGapsStatus = async (
+  axiosInstance: AxiosInstance,
+  category: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/lookupcategory/${category}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching lookup:", error);
+    throw error;
+  }
+};

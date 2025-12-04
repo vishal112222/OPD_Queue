@@ -576,8 +576,6 @@ export class ProjectService extends BaseService {
         const containsQuestion = questions.some((q) => q._id === questionId);
 
         if (!containsQuestion) return questionnaire;
-
-        // 🔥 New: Update currentQuestionTracker here
         const updatedQuestionnaire: any = {
           ...questionnaire,
           currentQuestionTracker: questionId,

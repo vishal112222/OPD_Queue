@@ -3,8 +3,9 @@
   flex-direction: column;
   align-items: center;
   padding: 2rem;
-  background-color: #f9fafb;
-  min-height: 55vh;
+  background-color: white;
+  border-radius: 8px;
+  min-height: 50vh;
 }
 
 .chartWrapper {
@@ -46,33 +47,41 @@
 }
 
 .clientLabel {
+  /* width: 150px; */
   position: absolute;
   top: -1rem;
-  right: -1rem;
-  background-color: white;
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  right: -2rem;  
+  background: rgba(255, 255, 255, 0.25); 
+  backdrop-filter: blur(1px); 
+  -webkit-backdrop-filter: blur(10px); 
+  border-radius: 0.75rem;
   padding: 0.75rem;
-  border: 1px solid #e5e7eb;
-  text-align: center;
+
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  /* text-align: center; */
 }
+
 
 .qsaLabel {
   position: absolute;
   bottom: -1rem;
   left: -1rem;
-  background-color: white;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(1px); 
+  -webkit-backdrop-filter: blur(10px);
+
   border-radius: 0.5rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   padding: 0.75rem;
   border: 1px solid #e5e7eb;
-  text-align: center;
 }
 
 .percentageClient {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #EC8526;
+  color: #3C83F6;
   line-height: 1;
 }
 
@@ -104,7 +113,7 @@
 .legendColorClient {
   width: 1rem;
   height: 1rem;
-  background-color: #EC8526;
+  background-color: #3C83F6;
   border-radius: 50%;
 }
 
