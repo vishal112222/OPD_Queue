@@ -10,7 +10,7 @@ const AssessorCard = () => {
     useAssessor();
 
   return (
-    <>
+    <div className={style.gridCardProject}>
       {projects && projects.length > 0 ? (
         projects.map((project) => (
           <Card key={project._id} className={style.auditCard}>
@@ -79,7 +79,7 @@ const AssessorCard = () => {
           No projects found.
         </Typography>
       )}
-    </>
+    </div>
   );
 };
 

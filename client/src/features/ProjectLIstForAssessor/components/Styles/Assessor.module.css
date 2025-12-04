@@ -7,7 +7,6 @@
   display: flex;
   gap: 1rem;
   align-items: center;
-
 }
 .PLHeading {
   font-size: 18px;
@@ -25,7 +24,7 @@
   gap: 0.5rem;
   align-items: center;
 }
-.PLInfo{
+.PLInfo {
   display: flex;
   flex-direction: column;
 }
@@ -36,7 +35,7 @@
 }
 
 .PLSearch {
-  width:216px !important ;
+  width: 216px !important ;
 }
 
 .PLFilters {
@@ -71,11 +70,11 @@
   margin-bottom: 24px;
   margin-top: 15px;
 }
-.searchTermAssesst{
+.searchTermAssesst {
   width: 216px !important;
 }
 .searchTermAssesst input {
- font-size: 12px !important;
+  font-size: 12px !important;
 }
 .tabGroup {
   border-radius: 6px;
@@ -113,7 +112,11 @@
   border-radius: 8px !important;
   box-shadow: none !important;
 }
-
+.gridCardProject{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem !important;
+}
 .cardContent {
   padding: 0px !important;
 }
@@ -236,32 +239,18 @@
   margin-top: 20px !important;
   color: #2e7d32;
 }
-/* Responsive design */
-@media (max-width: 768px) {
-  .header {
-    flex-direction: column;
-    gap: 16px;
-    align-items: stretch;
-  }
 
-  .auditCard {
-    max-width: 100%;
-  }
-}
 .PLSearch input::placeholder {
   font-size: 14px !important; /* change to any size you want */
-  color: #757575;     /* optional */
-
+  color: #757575; /* optional */
 }
-
 
 /* styles.css */
 .questionnaireContainer {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem !important; 
+  gap: 1rem !important;
 }
-
 
 .questionnaireCard {
   width: 334px;
@@ -418,24 +407,23 @@
 .revisionCardMeta {
   display: flex;
   align-items: center;
-  padding:  0px 0px 0px 15px;
+  padding: 0px 0px 0px 15px;
 }
-.myRevisionDescription{
+.myRevisionDescription {
   font-size: 14px !important;
   line-height: 1.4;
   color: #212121;
   margin: 0.5;
   padding: 0px 0px 0px 10px;
 }
-.spacer{
-  flex:1 !important;
+.spacer {
+  flex: 1 !important;
 }
-.spanMyRevisionDescription{
+.spanMyRevisionDescription {
   font-size: 14px !important;
   line-height: 1.4;
   font-weight: 700 !important;
   color: #212121;
-  
 }
 .revisionCardChip {
   background-color: #e0e0e0;
@@ -482,7 +470,9 @@
   box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.3);
 }
 
-
+.mobileProjectLogo {
+  display: none;
+}
 /* Gaps CSS */
 
 /* Main Header Container */
@@ -519,7 +509,7 @@
 /* Text Section */
 .auditHeaderInfo {
   display: flex;
-  
+
   flex-direction: column;
   margin-top: -2px; /* aligns baseline nicely */
 }
@@ -539,4 +529,76 @@
   color: #6b7280;
   max-width: 700px;
   line-height: 1.4;
+}
+.PLMobileHeading {
+  display: none;
+}
+@media (max-width: 768px) {
+  .container {
+    display: block;
+  }
+
+  .mobileProjectLogo {
+    display: block;
+  }
+  .PLHeading {
+    display: none;
+  }
+  .PLHeader {
+    place-content: inherit;
+    gap: 10px;
+    padding: 20px 20px 0px 20px;
+  }
+  .PLSearch {
+    flex: 1;
+  }
+  .header {
+    padding: 20px;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 20px;
+    border-top: 1px solid #e5e5e5;
+  }
+  .PLMobileHeading {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .SelectDropdownMobile {
+    flex: 1;
+  }
+  .gridCardProject {
+    max-height: 70vh; 
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding-bottom: 50px !important;
+    margin-top: -20px !important;
+  }
+
+  .PLSearchMobile {
+    display: flex !important  ;
+  }
+  .headerQstnr {
+    border-top: 1px solid #e5e5e5;
+    padding: 20px !important;
+  }
+  .filterClear {
+    display: none;
+  }
+  .questionnaireContainer {
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    justify-content: center !important;
+    align-items: center !important;
+    padding-bottom: 50px !important;
+    margin-top: -20px !important;
+  }
 }
