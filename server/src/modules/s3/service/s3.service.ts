@@ -128,14 +128,18 @@ export class S3Service extends BaseService {
       ContentType: fileType,
     });
   
-    const signedUrl = await getSignedUrl(this.s3, command, { expiresIn: 300 });
+    const signedUrl = await getSignedUrl(this.s3, command, { expiresIn: 1000 });
     const fileUrl = key;
   
     return {
       signedUrl,
       fileUrl,
-    };
-  }
+    }; 
+ }
+
+
+
+ 
 
   async getSignedAssessmentDownloadUrl(fileName: string): Promise<string> {
     const tenantId = TenantContext.getInstance().getTenantId();
@@ -148,7 +152,7 @@ export class S3Service extends BaseService {
     return getSignedUrl(this.s3, command, { expiresIn: 300 });
   }
 
-  async getSignedQuestGetUrl(fileName: string): Promise<string> {
+  async getQuestSignedGetUrl(fileName: string): Promise<string> {
     const tenantId = TenantContext.getInstance().getTenantId();
     // const key = `${this.bucketFolder}/${tenantId}/assessment/scope/${fileName}`;
     const command = new GetObjectCommand({
@@ -158,4 +162,55 @@ export class S3Service extends BaseService {
   
     return getSignedUrl(this.s3, command, { expiresIn: 300 });
   }
+
+  async getClientSignedUploadUrl(fileName: string, contentType?: string): Promise<{
+    signedUrl: string;
+    fileUrl: string;
+  }> {
+    const tenantId = TenantContext.getInstance().getTenantId();
+
+    // Construct the S3 key
+    const key = `${this.bucketFolder}/${tenantId}/client/logo/${fileName}`;
+
+    const command = new PutObjectCommand({
+      Bucket: this.bucketName,
+      Key: key,
+      ContentType: contentType || 'image/png',
+    });
+
+    const signedUrl = await getSignedUrl(this.s3, command, { expiresIn: 300 });
+
+    return {
+      signedUrl,
+      fileUrl: fileName, // Store only filename in DB, backend will construct full path
+    };
+  }
+
+  /**
+   * Generate signed URL for retrieving client logo from S3
+   * @param fileName - Filename stored in DB
+   * @returns Object containing signedUrl for downloading/viewing
+   */
+  async getClientSignedGetUrl(fileName: string): Promise<{
+    signedUrl: string;
+  }> {
+    const tenantId = TenantContext.getInstance().getTenantId();
+
+    // Build the full S3 key from stored filename
+    const key = `${this.bucketFolder}/${tenantId}/client/logo/${fileName}`;
+
+    console.log('Fetching S3 object with key:', key);
+
+    const command = new GetObjectCommand({
+      Bucket: this.bucketName,
+      Key: key,
+    });
+
+    const signedUrl = await getSignedUrl(this.s3, command, { expiresIn: 300 });
+
+    return {
+      signedUrl,
+    };
+  }
+  
 }
