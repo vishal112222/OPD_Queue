@@ -66,12 +66,54 @@ async deleteFile(
   ) {
     return await this.s3Service.getQuestSignedUploadUrl(fileName, fileType);
   }
+@Permissions('ClientManagement')
+  @Permissions('S3-Upload')
+  @Get('client-upload-url')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getClientSignedUploadUrl(
+    @Query('fileName') fileName: string,
+    @Query('fileType') fileType?: string,
+  ) {
+    if (!fileName) {
+      throw new Error('fileName is required');
+    }
+
+    const result = await this.s3Service.getClientSignedUploadUrl(
+      fileName,
+      fileType,
+    );
+
+    return {
+      signedUrl: result.signedUrl,
+      fileUrl: result.fileUrl,
+    };
+  }
+
+  
+  @Permissions('ClientManagement')
+  @Permissions('S3-Upload')
+  @Get('client-get-url')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getClientSignedGetUrl(@Query('fileName') fileName: string) {
+    if (!fileName) {
+      throw new Error('fileName is required');
+    }
+
+    console.log('Fetching signed URL for file:', fileName);
+
+    const result = await this.s3Service.getClientSignedGetUrl(fileName);
+
+    return {
+      signedUrl: result.signedUrl,
+    };
+  }
+
 
   @Permissions("S3-Upload")
   @Get("quest-geturl")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
-  async getSignedQuestGetUrl(@Query("fileName") fileName: string) {
-  return  await this.s3Service.getSignedQuestGetUrl(fileName);
+  async getQuestSignedGetUrl(@Query("fileName") fileName: string) {
+  return  await this.s3Service.getQuestSignedGetUrl(fileName);
 }
 
   @Permissions("S3-Upload")

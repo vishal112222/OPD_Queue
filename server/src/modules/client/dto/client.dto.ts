@@ -1,70 +1,69 @@
 import {
-    IsString,
-    IsOptional,
-    IsEmail,
-    IsObject,
-  } from "class-validator";
-  import { BaseDTO } from "src/core/dto/base-dto";
+  IsString,
+  IsOptional,
+  IsEmail,
+  IsObject,
+} from "class-validator";
+import { BaseDTO } from "src/core/dto/base-dto";
 import { AuditEntity } from "src/modules/project/dtos/auditEntity.dto";
-  
-  export class ClientDTO extends BaseDTO {
-    
-    @IsString()
-    @IsOptional()
-    clientId?: string;
 
-    @IsString()
-    clientName: string;
-   
-    @IsOptional()
-    status:string
-  
-    @IsString()
-    businessName: string;
-  
-    @IsString()
-    @IsEmail()
-    pocEmailId: string;
-  
-    @IsString()
-    demography: string;
-  
-    @IsString()
-    industry: string;
-  
-    @IsString()
-    businessEntity: string;
-  
-    @IsString()
-    entitySize: string;
-  
-    @IsString()
-    websiteLink: string;
-  
-    @IsOptional()
-    companyLogo?: string;
-    
-    @IsString()
-    pocName: string;
+export class ClientDTO extends BaseDTO {
+  @IsString()
+  @IsOptional()
+  clientId?: string;
 
-    @IsString()
-    pocContactNumber: string;
+  @IsString()
+  clientName: string;
 
-    @IsString()
-    leadershipName: string;
+  @IsOptional()
+  status: string;
 
-    @IsString()
-    leadershipContactNo: string;
+  @IsString()
+  businessName: string;
 
-    @IsString()
-    @IsEmail()
-    leadershipEmailId: string;
-    
-    @IsOptional()
-    tenantId?: string;
+  @IsString()
+  @IsEmail()
+  pocEmailId: string;
 
-     @IsObject()
-    @IsOptional()
-    auditEntity?: AuditEntity
-  }
-  
+  @IsString()
+  demography: string;
+
+  @IsString()
+  industry: string;
+
+  @IsString()
+  businessEntity: string;
+
+  @IsString()
+  entitySize: string;
+
+  @IsString()
+  websiteLink: string;
+
+  @IsString()
+  @IsOptional()
+  companyLogo?: string; // This stores the filename (e.g., "logo.png")
+
+  @IsString()
+  pocName: string;
+
+  @IsString()
+  pocContactNumber: string;
+
+  @IsString()
+  leadershipName: string;
+
+  @IsString()
+  leadershipContactNo: string;
+
+  @IsString()
+  @IsEmail()
+  leadershipEmailId: string;
+
+  @IsOptional()
+  tenantId?: string;
+
+  @IsObject()
+  @IsOptional()
+  auditEntity?: AuditEntity;
+}

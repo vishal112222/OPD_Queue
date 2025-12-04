@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, ChangeEvent, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, useAppSelector } from "../../redux/store";
+import { getLookup } from "../../api/lookup"
+
 import {
   closeAddNewClientModal,
   openAddNewClientModal,
@@ -15,12 +17,16 @@ import {
 } from "../../redux/clientManagementSlice";
 import useAxios from "../../api/useAxios";
 import { AppDispatch } from "../../redux/store";
-import { addClients, updateClient } from "../../api/client";
+import { addClients, updateClient, getClientSignedGetUrl, getClientSignedUploadUrl } from "../../api/client";
 
-// You can still define the type here for convenience
 type SnackbarSeverity = "success" | "error" | "info" | "warning";
 
 const useClientManagement = () => {
+
+    const open = useSelector(
+    (state: RootState) => state.clientmodal.isAddClientModalOpen
+  );
+  const axiosInstance = useAxios();
   const dispatch: AppDispatch = useDispatch();
   const viewMode = useSelector(
     (state: RootState) => state.clientManagement.viewMode
@@ -35,12 +41,10 @@ const useClientManagement = () => {
     (state: RootState) => state.clientmodal.clientId
   );
 
-  // Get snackbar state from Redux instead of local state
   const snackbar = useSelector(
     (state: RootState) => state.clientManagement.snackbar
   );
 
-  // Update snackbar handlers to use Redux actions
   const handleSnackbarClose = () => {
     dispatch(closeSnackbar());
   };
@@ -53,7 +57,7 @@ const useClientManagement = () => {
     console.log("Snackbar message:", message);
   };
 
-  const [open, setOpen] = useState(false);
+
   const [clientName, setClientName] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [demography, setDemography] = useState<string>("");
@@ -68,7 +72,6 @@ const useClientManagement = () => {
   const [leadershipContactNo, setLeadershipContactNo] = useState("");
   const [pocEmailId, setPocEmailId] = useState("");
   const [leadershipEmailId, setLeadershipEmailId] = useState("");
-  const axiosInstance = useAxios();
   const [demographyOptions, setDemographyOptions] = useState<string[]>([]);
   const [industryOptions, setIndustryOptions] = useState<string[]>([]);
   const [businessEntityOptions, setBusinessEntityOptions] = useState<string[]>(
@@ -84,6 +87,203 @@ const useClientManagement = () => {
   );
 
   const [updatedFields, setUpdatedFields] = useState<Partial<Client>>({});
+  const [openLogoModal, setOpenLogoModal] = useState(false);
+    const [selectedLogoFile, setSelectedLogoFile] = useState<File | null>(null);
+    const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+    const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+    const [uploadedLogoKey, setUploadedLogoKey] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+  
+
+    const [pocNumberError, setPocNumberError] = useState("");
+    const [leadershipNumberError, setLeadershipNumberError] = useState("");
+    const [websiteError, setWebsiteError] = useState("");
+
+    useEffect(() => {
+        async function fetchData() {
+          try {
+            const categories = ["Demography", "Size", "BusinessEntity", "Industry"];
+    
+            const responses = await Promise.all(
+              categories.map((category) => getLookup(category, axiosInstance))
+            );
+    
+            setDemographyOptions(responses[0]);
+            setEntitySizeOptions(responses[1]);
+            setBusinessEntityOptions(responses[2]);
+            setIndustryOptions(responses[3]);
+          } catch (error) {
+            console.error("Error fetching lookup data:", error);
+          }
+        }
+        resetFilters();
+        fetchData();
+      }, [
+        axiosInstance,
+        setBusinessEntityOptions,
+        setDemographyOptions,
+        setEntitySizeOptions,
+        setIndustryOptions,
+      ]);
+
+      useEffect(() => {
+          const fetchLogoPreview = async () => {
+            if (companyLogo && isEditMode) {
+              try {
+                const response = await getClientSignedGetUrl(
+                  axiosInstance,
+                  companyLogo
+                );
+                setLogoPreviewUrl(response.data.signedUrl);
+              } catch (error) {
+                console.error("Error fetching logo preview:", error);
+                setLogoPreviewUrl(null);
+              }
+            } else if (!companyLogo) {
+              setLogoPreviewUrl(null);
+            }
+          };
+          fetchLogoPreview();
+        }, [companyLogo, isEditMode, axiosInstance]);
+      
+        // Handle file selection
+        const handleLogoFileSelect = (event: ChangeEvent<HTMLInputElement>) => {
+          const file = event.target.files ? event.target.files[0] : null;
+          if (file) {
+            const validTypes = ["image/jpeg", "image/jpg", "image/png"];
+            if (!validTypes.includes(file.type)) {
+              dispatch(
+                showSnackbar({
+                  message: "Please select a valid image file (JPG, PNG)",
+                  severity: "warning",
+                })
+              );
+              return;
+            }
+      
+            const maxSize = 200 * 1024; // 200KB in bytes
+            if (file.size > maxSize) {
+              dispatch(
+                showSnackbar({
+                  message: "File size must be less than 200KB",
+                  severity: "warning",
+                })
+              );
+              return;
+            }
+      
+            setSelectedLogoFile(file);
+            const previewUrl = URL.createObjectURL(file);
+            setLogoPreviewUrl(previewUrl);
+          }
+        };
+      
+        // Handle logo upload to S3
+        const handleLogoUpload = async () => {
+          if (!selectedLogoFile) {
+            dispatch(
+              showSnackbar({
+                message: "Please select a file to upload.",
+                severity: "warning",
+              })
+            );
+            return;
+          }
+      
+          setIsUploadingLogo(true);
+      
+          try {
+            const response = await getClientSignedUploadUrl(
+              axiosInstance,
+              selectedLogoFile.name,
+              selectedLogoFile.type
+            );
+      
+            const signedUrl = response.data.signedUrl;
+            const fileKey = response.data.fileUrl;
+      
+            if (!signedUrl || !fileKey) {
+              throw new Error("Signed URL or file key missing from response");
+            }
+      
+            const uploadResponse = await fetch(signedUrl, {
+              method: "PUT",
+              headers: {
+                "Content-Type": selectedLogoFile.type,
+              },
+              body: selectedLogoFile,
+            });
+      
+            if (!uploadResponse.ok) {
+              throw new Error(
+                `S3 upload failed with status: ${uploadResponse.status}`
+              );
+            }
+      
+            setUploadedLogoKey(fileKey);
+            setCompanyLogo(fileKey);
+            handleFieldChange("companyLogo", fileKey);
+      
+            dispatch(
+              showSnackbar({
+                message: "Logo uploaded successfully!",
+                severity: "success",
+              })
+            );
+      
+            setOpenLogoModal(false);
+      
+            const previewResponse = await getClientSignedGetUrl(
+              axiosInstance,
+              fileKey
+            );
+            setLogoPreviewUrl(previewResponse.data.signedUrl);
+          } catch (error) {
+            console.error("Error uploading logo:", error);
+            dispatch(
+              showSnackbar({
+                message: "Failed to upload logo. Please try again.",
+                severity: "error",
+              })
+            );
+          } finally {
+            setIsUploadingLogo(false);
+            setSelectedLogoFile(null);
+          }
+        };
+      
+        // Handle modal close
+        const handleLogoModalClose = () => {
+          setOpenLogoModal(false);
+          setSelectedLogoFile(null);
+      
+          if (!uploadedLogoKey && isEditMode && companyLogo) {
+            const fetchOriginalPreview = async () => {
+              try {
+                const response = await getClientSignedGetUrl(
+                  axiosInstance,
+                  companyLogo
+                );
+                setLogoPreviewUrl(response.data.signedUrl);
+              } catch {
+                setLogoPreviewUrl(null);
+              }
+            };
+            fetchOriginalPreview();
+          } else if (!uploadedLogoKey) {
+            setLogoPreviewUrl(null);
+          }
+        };
+      
+        // Cleanup object URLs on unmount
+        useEffect(() => {
+          return () => {
+            if (logoPreviewUrl && logoPreviewUrl.startsWith("blob:")) {
+              URL.revokeObjectURL(logoPreviewUrl);
+            }
+          };
+        }, [logoPreviewUrl]);
+      
 
   const handleFieldChange = (field: string, value: string) => {
     setUpdatedFields((prev) => ({ ...prev, [field]: value }));
@@ -91,7 +291,7 @@ const useClientManagement = () => {
   };
 
   const handleNewClient = () => {
-    setOpen(true);
+    dispatch(openAddNewClientModal());
   };
 
   const handleClose = () => {
@@ -145,7 +345,7 @@ const useClientManagement = () => {
     showSnackbarMessage("Enter 10 digit number for Leadership contact", "error");
     return;
   }
-  const urlRegex = /^(https?:\/\/)?([\w\-]+\.)+[a-z]{2,6}(\/\S*)?$/i;
+  const urlRegex = /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,6}(\/\S*)?$/i;
   if (websiteLink && !urlRegex.test(websiteLink)) {
     showSnackbarMessage("Enter a valid website URL", "error");
     return;
@@ -249,6 +449,21 @@ const useClientManagement = () => {
     handleNewClient,
     handleClose,
     open,
+    selectedLogoFile,
+    setOpenLogoModal,
+    logoPreviewUrl,    
+    handleLogoModalClose,
+    handleLogoUpload,
+    handleLogoFileSelect,
+    websiteError,
+    setWebsiteError,
+    leadershipNumberError,
+    setLeadershipNumberError,
+    pocNumberError,
+    setPocNumberError,
+    fileInputRef,
+    isUploadingLogo,
+    openLogoModal, 
     handleViewChange,
     viewMode,
     handleAddNewClientClick,
