@@ -39,6 +39,10 @@ export class RocAssetControl extends TenantBaseModel {
   @Prop({ required: true })
   AEInternalAssessor: string;
 
+
+  @Prop({ required: true })
+  AEInternalAssessorName: string;
+
   @Prop({ required: true })
   deviceType: string;
 

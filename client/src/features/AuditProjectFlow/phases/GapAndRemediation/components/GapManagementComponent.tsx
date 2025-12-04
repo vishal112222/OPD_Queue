@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Search, ChevronDown, FileText } from "lucide-react";
+import { Search, FileText, UserRound } from "lucide-react";
 import GapsTabs from "./GapsTabs";
 import styles from "./styles/GapManagementComponent.module.css";
 import SelectDropdown from "../../../../../common/ui/SelectDropdown";
@@ -11,33 +11,11 @@ import {
   fetchOnestakeholderGaps,
   setIsGapRemediation,
 } from "../../../../../redux/GapsRemediationSlice";
-import {useGapAndRemediationView} from "../useGapAndRemediationView";
-
-interface Evidence {
-  name: string;
-  uploadedAt: string;
-}
-// Define the type for the flattened gap object
-interface FlattenedGap {
-  id: string;
-  description: string;
-  controlReference: string;
-  AEInternalAssessor: string;
-  Status: string;
-  previousEvidence: Evidence[];
-  previousDate: string;
-  latestEvidence: Evidence[];
-  latestDate: string;
-  resolutionComment: string;
-  resolutionDate: string;
-  originalId: string;
-  ReqNo: string;
-  subReqNo: string;
-  originalIndex?: number;
-  isFirstInGroup?: boolean;
-  rowSpan?: number;
-  uploadedAt?: string;
-}
+import {
+  FlattenedGap,
+  useGapAndRemediationView,
+} from "../useGapAndRemediationView";
+import CommentModal from "./CommentModal";
 
 const GapManagementComponent = () => {
   const {
@@ -54,13 +32,20 @@ const GapManagementComponent = () => {
     selectedProject,
     handleResolveClick,
     handleRowClick,
-    flattenedGaps,
     gapRemediationDropdown,
     setDropdownFilter,
     handleEvidenceClick,
     axiosInstance,
     dispatch,
     navigate,
+    loadStatus,
+    gapsStatus,
+    setOpenCommentModal,
+    setSelectedComment,
+    openCommentModal,
+    selectedComment,
+    processedGaps,
+    uniqueAssessors,
   } = useGapAndRemediationView();
 
   useEffect(() => {
@@ -111,42 +96,8 @@ const GapManagementComponent = () => {
       );
     }
   }, [dispatch, requirementFilter]);
-
   // Process gaps for merging cells
-  const processGapsForMerging = (gaps: FlattenedGap[]): FlattenedGap[] => {
-    const processed: FlattenedGap[] = [];
-    const gapGroups: { [key: string]: FlattenedGap[] } = {};
 
-    // Group gaps by ID and control reference
-    gaps.forEach((gap, index: number) => {
-      const groupKey = `${gap.id}-${gap.controlReference}`;
-      if (!gapGroups[groupKey]) {
-        gapGroups[groupKey] = [];
-      }
-      gapGroups[groupKey].push({ ...gap, originalIndex: index });
-    });
-
-    // Process each group
-    Object.keys(gapGroups).forEach((groupKey: string) => {
-      const group = gapGroups[groupKey];
-      group.forEach((gap, indexInGroup: number) => {
-        processed.push({
-          ...gap,
-          isFirstInGroup: indexInGroup === 0,
-          rowSpan: group.length,
-        });
-      });
-    });
-
-    return processed;
-  };
-
-  const processedGaps = processGapsForMerging(flattenedGaps);
-
-  // Get unique assessors from the data
-  const uniqueAssessors = Array.from(
-    new Set(flattenedGaps.map((gap) => gap.AEInternalAssessor).filter(Boolean))
-  ).sort();
 
   const getStatusChip = (status: string) => {
     let colorClass = "";
@@ -173,6 +124,10 @@ const GapManagementComponent = () => {
     );
   };
 
+  useEffect(() => {
+    loadStatus();
+  }, [axiosInstance]);
+
   return (
     <div className={styles.container}>
       <nav className={styles.breadcrumb}>
@@ -189,7 +144,7 @@ const GapManagementComponent = () => {
       </nav>
       <div className={styles.cardHeading}>
         <div className={styles.iconBoxHeading}>
-          <AlertTriangle size={20} />
+          <AlertTriangle size={15} />
         </div>
         <div className={styles.contentHeading}>
           <div className={styles.titleHeading}>Identified Gaps</div>
@@ -201,81 +156,77 @@ const GapManagementComponent = () => {
       <GapsTabs />
       <div className={styles.header}>
         <div className={styles.headerContent}>
-          <div className={styles.searchContainer}>
-            <Search className={styles.searchIcon} />
-            <input
-              type="text"
-              className={styles.searchInput}
-              placeholder="Search gaps..."
-              value={searchTerm}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setSearchTerm(e.target.value)
-              }
-            />
-          </div>
           <SelectDropdown
             title={gapRemediationDropdown.title}
             options={gapRemediationDropdown.options || []}
             value={requirementFilter}
+            borderRadius="6px"
             onChange={(e) => setDropdownFilter(e.target.value)}
           />
-        </div>
-        <div className={styles.controls}>
-          <div className={styles.dropdown}>
-            <select
-              value={assessorFilter}
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                setAssessorFilter(e.target.value)
-              }
-              className={styles.statusSelect}
-            >
-              <option value="all assessors">All Assessors</option>
-              {uniqueAssessors.map((assessor) => (
-                <option key={assessor} value={assessor.toLowerCase()}>
-                  {assessor}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className={styles.dropdownIcon} />
-          </div>
-          <div className={styles.dropdown}>
-            <select
-              value={statusFilter}
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                setStatusFilter(e.target.value)
-              }
-              className={styles.statusSelect}
-            >
-              <option value="all status">All Status</option>
-              <option value="pending client">Pending Client</option>
-              <option value="pending qsa">Pending QSA</option>
-              <option value="yet to send">Yet to Send</option>
-              <option value="resolved">Resolved</option>
-            </select>
-            <ChevronDown className={styles.dropdownIcon} />
-          </div>
+          <SelectDropdown
+            title={"Assessors"}
+            options={["All", ...uniqueAssessors] }
+            value={assessorFilter}
+            borderRadius="6px"
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+              setAssessorFilter(e.target.value)
+            }
+          />
+          <SelectDropdown
+            title={"Status"}
+            options={["All", ...gapsStatus]}
+            value={statusFilter}
+            borderRadius="6px"
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+              setStatusFilter(e.target.value)
+            }
+          />
         </div>
       </div>
 
       <div className={styles.tableContainer}>
         <table className={styles.table}>
+          <colgroup>
+            <col className={styles.gapDetailsCellwidth} />
+            <col className={styles.evidenceCellwidth} />
+            <col className={styles.InternalAssessorCellWidth} />
+            <col className={styles.StatusCellwidth} />
+            <col className={styles.ActionCellwidth} />
+          </colgroup>
+
           <thead className={styles.tableHeader}>
-            <tr>
-              <th className={styles.gapDetailsHeader}>Gap Details</th>
-              <th className={styles.evidenceHeader}>Evidence</th>
-              <th className={styles.assessorHeader}>
-                Internal
-                <br />
-                Assessor
-              </th>
-              <th className={styles.commentHeader}>Resolution Comment</th>
-              <th className={styles.statusHeader}>Status</th>
-              <th className={styles.actionHeader}>Action</th>
-            </tr>
+            <th className={styles.gapDetailsHeader}>
+              Gap Details
+              <div className={styles.searchContainer}>
+                <Search className={styles.searchIcon} />
+                <input
+                  type="text"
+                  className={styles.searchInput}
+                  placeholder="Search gaps..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </th>
+
+            <th className={styles.evidenceHeader}>Evidence</th>
+            <th className={styles.assessorHeader}>Internal Assessor</th>
+            <th className={styles.commentHeader}>Resolution Comment</th>
+            <th className={styles.statusHeader}>Status</th>
+            <th className={styles.actionHeader}>Action</th>
           </thead>
         </table>
+
         <div className={styles.scrollBody}>
           <table className={styles.table}>
+            <colgroup>
+              <col className={styles.gapDetailsCellwidth} />
+              <col className={styles.evidenceCellwidth} />
+              <col className={styles.InternalAssessorCellWidth} />
+              <col className={styles.StatusCellwidth} />
+              <col className={styles.ActionCellwidth} />
+            </colgroup>
+
             <tbody>
               {processedGaps.map((gap: FlattenedGap, index: number) => (
                 <tr
@@ -285,15 +236,12 @@ const GapManagementComponent = () => {
                   }`}
                   onClick={() => handleRowClick(gap.originalIndex || 0)}
                 >
-                  {/* Gap Details - merged cell */}
+                  {/* GAP DETAILS */}
                   {gap.isFirstInGroup && (
                     <td
                       className={`${styles.tableCell} ${styles.gapDetailsCell}`}
                       rowSpan={gap.rowSpan}
                     >
-                      <div className={styles.gapHeader}>
-                        <div className={styles.gapId}>{gap.id}</div>
-                      </div>
                       {gap.description && (
                         <div className={styles.gapDescription}>
                           {gap.description}
@@ -305,7 +253,7 @@ const GapManagementComponent = () => {
                     </td>
                   )}
 
-                  {/* Evidence - individual cells */}
+                  {/* EVIDENCE */}
                   <td className={`${styles.tableCell} ${styles.evidenceCell}`}>
                     <div className={styles.evidenceSection}>
                       <div className={styles.evidenceLabel}>
@@ -315,38 +263,37 @@ const GapManagementComponent = () => {
                         {Array.isArray(gap.previousEvidence) &&
                         gap.previousEvidence.length > 0 ? (
                           <>
-                            {gap.previousEvidence.map(
-                              (evidence: Evidence, idx: number) => (
-                                <>
-                                  <div
-                                    key={idx}
-                                    className={styles.evidenceLink}
-                                    onClick={(e: React.MouseEvent) => {
-                                      e.stopPropagation();
-                                      handleEvidenceClick(evidence.name);
-                                    }}
-                                  >
-                                    <FileText className={styles.viewIcon} />
-                                    <span className={styles.evidenceText}>
-                                      {evidence.name}
-                                    </span>
-                                  </div>
-                                  <div>
-                                    Submitted:{" "}
-                                    {new Date(
-                                      evidence.uploadedAt
-                                    ).toLocaleString("en-GB", {
+                            {gap.previousEvidence.map((evi, idx) => (
+                              <>
+                                <div
+                                  key={idx}
+                                  className={styles.evidenceLink}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEvidenceClick(evi.name);
+                                  }}
+                                >
+                                  <FileText className={styles.viewIcon} />
+                                  <span className={styles.evidenceText}>
+                                    {evi.name}
+                                  </span>
+                                </div>
+                                <div className={styles.evidenceDate}>
+                                  Submitted:{" "}
+                                  {new Date(evi.uploadedAt).toLocaleString(
+                                    "en-GB",
+                                    {
                                       day: "2-digit",
                                       month: "short",
                                       year: "numeric",
                                       hour: "2-digit",
                                       minute: "2-digit",
                                       hour12: true,
-                                    })}
-                                  </div>
-                                </>
-                              )
-                            )}
+                                    }
+                                  )}
+                                </div>
+                              </>
+                            ))}
                           </>
                         ) : (
                           <span className={styles.noEvidenceText}>
@@ -364,38 +311,37 @@ const GapManagementComponent = () => {
                         {Array.isArray(gap.latestEvidence) &&
                         gap.latestEvidence.length > 0 ? (
                           <>
-                            {gap.latestEvidence.map(
-                              (evidence: Evidence, idx: number) => (
-                                <>
-                                  <div
-                                    key={idx}
-                                    className={styles.evidenceLink}
-                                    onClick={(e: React.MouseEvent) => {
-                                      e.stopPropagation();
-                                      handleEvidenceClick(evidence.name);
-                                    }}
-                                  >
-                                    <FileText className={styles.viewIcon} />
-                                    <span className={styles.evidenceText}>
-                                      {evidence.name}
-                                    </span>
-                                  </div>
-                                  <div>
-                                    Submitted:{" "}
-                                    {new Date(
-                                      evidence.uploadedAt
-                                    ).toLocaleString("en-GB", {
+                            {gap.latestEvidence.map((evi, idx) => (
+                              <>
+                                <div
+                                  key={idx}
+                                  className={styles.evidenceLink}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEvidenceClick(evi.name);
+                                  }}
+                                >
+                                  <FileText className={styles.viewIcon} />
+                                  <span className={styles.evidenceText}>
+                                    {evi.name}
+                                  </span>
+                                </div>
+                                <div className={styles.evidenceDate}>
+                                  Submitted:{" "}
+                                  {new Date(evi.uploadedAt).toLocaleString(
+                                    "en-GB",
+                                    {
                                       day: "2-digit",
                                       month: "short",
                                       year: "numeric",
                                       hour: "2-digit",
                                       minute: "2-digit",
                                       hour12: true,
-                                    })}
-                                  </div>
-                                </>
-                              )
-                            )}
+                                    }
+                                  )}
+                                </div>
+                              </>
+                            ))}
                           </>
                         ) : (
                           <div className={styles.noEvidenceText}>
@@ -406,7 +352,7 @@ const GapManagementComponent = () => {
                     </div>
                   </td>
 
-                  {/* Internal Assessor - merged cell */}
+                  {/* ASSESSOR */}
                   {gap.isFirstInGroup && (
                     <td
                       className={`${styles.tableCell} ${styles.assessorCell}`}
@@ -414,16 +360,16 @@ const GapManagementComponent = () => {
                     >
                       <div className={styles.assessorContainer}>
                         <div className={styles.assessorAvatar}>
-                          {gap.AEInternalAssessor?.charAt(0) || "A"}
+                          <UserRound size={14} />
                         </div>
                         <div className={styles.assessorName}>
-                          {gap.AEInternalAssessor}
+                          {gap.AEInternalAssessorName}
                         </div>
                       </div>
                     </td>
                   )}
 
-                  {/* Resolution Comment - merged cell */}
+                  {/* RESOLUTION COMMENT */}
                   {gap.isFirstInGroup && (
                     <td
                       className={`${styles.tableCell} ${styles.commentCell}`}
@@ -431,10 +377,22 @@ const GapManagementComponent = () => {
                     >
                       <div className={styles.resolutionContainer}>
                         {gap.resolutionComment && (
-                          <div className={styles.resolutionText}>
+                          <div
+                            className={styles.resolutionText}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedComment(gap.resolutionComment);
+                              console.log(
+                                "Selected comment:",
+                                gap.resolutionComment
+                              );
+                              setOpenCommentModal(true);
+                            }}
+                          >
                             {gap.resolutionComment}
                           </div>
                         )}
+
                         {gap.resolutionDate && (
                           <div className={styles.dateText}>
                             {gap.resolutionDate}
@@ -444,7 +402,7 @@ const GapManagementComponent = () => {
                     </td>
                   )}
 
-                  {/* Status - merged cell */}
+                  {/* STATUS */}
                   {gap.isFirstInGroup && (
                     <td
                       className={`${styles.tableCell} ${styles.statusCell}`}
@@ -454,7 +412,7 @@ const GapManagementComponent = () => {
                     </td>
                   )}
 
-                  {/* Action - merged cell */}
+                  {/* ACTION */}
                   {gap.isFirstInGroup && (
                     <td
                       className={`${styles.tableCell} ${styles.actionCell}`}
@@ -483,6 +441,12 @@ const GapManagementComponent = () => {
           </table>
         </div>
       </div>
+      {openCommentModal && (
+        <CommentModal
+          selectedComment={selectedComment}
+          setOpenCommentModal={setOpenCommentModal}
+        />
+      )}
     </div>
   );
 };

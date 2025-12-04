@@ -27,6 +27,7 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     auditDTO.createDtTime = model.createDtTime;
     auditDTO.primaryAEStakeholderId = model.primaryAEStakeholderId;
     auditDTO.primaryAEStakeholder = model.primaryAEStakeholder;
+    auditDTO.primaryAEStakeholderName = model.primaryAEStakeholderName;
     auditDTO.questionnaire = model.questionnaire;
     auditDTO.__v = model.__v;
     auditDTO.projectId = model.projectId;
@@ -55,6 +56,10 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     if (dto.primaryAEStakeholder !== undefined) {
       auditModel.primaryAEStakeholder = dto.primaryAEStakeholder;
     }
+    if (dto.primaryAEStakeholderName !== undefined) {
+      auditModel.primaryAEStakeholderName = dto.primaryAEStakeholderName;
+    }
+    if (dto.createdBy !== undefined) auditModel.createdBy = dto.createdBy;
     if(dto.createDtTime !== undefined) auditModel.createDtTime = dto.createDtTime;
     if (dto.ipAddress !== undefined) auditModel.ipAddress = dto.ipAddress;
     if (dto.projectId !== undefined) auditModel.projectId = dto.projectId;
