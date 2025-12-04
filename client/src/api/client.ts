@@ -69,13 +69,7 @@ export const updateClient = async(
     }
 };
  
-/**
- * Get signed URL for uploading client logo to S3
- * @param axiosInstance - Axios instance with auth headers
- * @param fileName - Name of the file to upload
- * @param fileType - MIME type of the file
- * @returns Response with signedUrl and fileUrl
- */
+
 export const getClientSignedUploadUrl = async (
   axiosInstance: AxiosInstance,
   fileName: string,
@@ -96,12 +90,7 @@ export const getClientSignedUploadUrl = async (
   }
 };
 
-/**
- * Get signed URL for retrieving/viewing client logo from S3
- * @param axiosInstance - Axios instance with auth headers
- * @param fileName - Name of the file stored in DB
- * @returns Response with signedUrl for viewing
- */
+
 export const getClientSignedGetUrl = async (
   axiosInstance: AxiosInstance,
   fileName: string
