@@ -338,7 +338,32 @@
   border-top: 1px solid #e0e0e0;
 }
 /* Add at the end of your existing CSS file, within the mobile media query */
+.modalCenterWrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  outline: none;
+}
+
+.modalContainer {
+  background: white;
+  padding: 28px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+}
+.modalButtons {
+  display: flex;
+  gap: 20px;
+}
 @media (max-width: 480px) {
   .container {
     display: none;

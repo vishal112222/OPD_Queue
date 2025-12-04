@@ -365,3 +365,30 @@
     display: none !important;
   }
 }
+
+.modalCenterWrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  outline: none;
+}
+
+.modalContainer {
+  background: white;
+  padding: 28px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+}
+.modalButtons {
+  display: flex;
+  gap: 20px;
+}
