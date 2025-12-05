@@ -2,9 +2,7 @@ import { Typography, Box, Grid, Select, MenuItem } from "@mui/material";
 import styles from "./components/styles/gapAndRemediationView.module.css";
 import StatusBar from "./components/StatusBar";
 import { useGapAndRemediationView } from "./useGapAndRemediationView";
-import {
-  GapRemediationDropdown,
-} from "./useGapAndRemediationView";
+import { GapRemediationDropdown } from "./useGapAndRemediationView";
 import GapsTabs from "./components/GapsTabs";
 import { useEffect } from "react";
 import {
@@ -20,7 +18,7 @@ import {
   findAllstakeholderGaps,
   findDeviceRefGaps,
 } from "../../../../api/GapAndRemediation";
-
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 const GapAndRemediationView = () => {
   const {
     handleTabClick,
@@ -41,6 +39,7 @@ const GapAndRemediationView = () => {
     PendingQsa,
     axiosInstance,
     selectedReqNo,
+    deviceCategory,
   } = useGapAndRemediationView();
 
   useEffect(() => {
@@ -189,6 +188,7 @@ const GapAndRemediationView = () => {
                   <Grid item xs={12} md={6} key={index}>
                     <GapCard
                       title={req.deviceType || req.deviceRef || ""}
+                      description={`A total of ${req.totalGaps} configuration gaps were detected in this asset. All ${req.completedGaps} gaps has been remediated.`}
                       totalGaps={req.totalGaps}
                       completedGaps={req.completedGaps}
                       onClick={() => {
@@ -218,7 +218,7 @@ const GapAndRemediationView = () => {
                 {allStakeholderGaps.map((req, index) => (
                   <Grid item xs={12} md={6} key={index}>
                     <GapCard
-                      title={"N/A"}
+                      title={req.AEInternalAssessorname}
                       totalGaps={req.totalGaps}
                       description={req.AEInternalAssessor}
                       completedGaps={req.completedGaps}
@@ -259,52 +259,34 @@ const GapAndRemediationView = () => {
             }`}
             onClick={() => handleTabClick("Requirement")}
           >
-            <Typography variant="body1">Requirement</Typography>
+            <Typography variant="body1">Requirements</Typography>
           </Box>
 
-          {/* Device Dropdown */}
           <Select
             sx={{
-              "& fieldset": {
-                border: "none",
-              },
-              "& .MuiOutlinedInput-notchedOutline": {
-                border: "none",
-              },
-              "&:hover .MuiOutlinedInput-notchedOutline": {
-                border: "none",
-              },
-              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                border: "none",
-              },
+              "& fieldset": { border: "none" },
+              "& .MuiOutlinedInput-notchedOutline": { border: "none" },
             }}
-            value={activeFilter.type === "device" ? activeFilter.value : ""}
+            value={deviceCategory}
             onChange={handleDeviceChange}
             displayEmpty
+            IconComponent={(props) => (
+              <ExpandMoreIcon
+                {...props}
+                className={`${styles.selectArrow} ${
+                  deviceCategory ? styles.activeArrow : ""
+                }`}
+              />
+            )}
             className={`${styles.filterButton} ${
-              activeFilter.type === "device" ? styles.activeFilter : ""
+              deviceCategory ? styles.activeFilter : ""
             }`}
-            renderValue={(selected) => {
-              return selected ? selected : "Asset";
-            }}
-            disableUnderline
-            MenuProps={{
-              PaperProps: {
-                style: {
-                  marginTop: 4,
-                  height: 200,
-                },
-                MenuListProps: {
-                  sx: {
-                    "& .Mui-selected": {
-                      color: "white",
-                    },
-                  },
-                },
-              },
-            }}
+            renderValue={
+              (selected) =>
+                selected ? `Assets Category : ${selected}` : "Assets Category :" // placeholder without "All"
+            }
           >
-            <MenuItem value="Asset">Asset</MenuItem>
+            {/* Only actual device types (no "All") */}
             {deviceTypes.map((device) => (
               <MenuItem key={device._id} value={device.name}>
                 {device.name}
@@ -314,7 +296,7 @@ const GapAndRemediationView = () => {
 
           {/* Stakeholder Tab */}
           <Box
-            className={`${styles.filterButton} ${
+            className={`${styles.filterButtonforStakeholder} ${
               activeFilter.type === "tab" &&
               activeFilter.value === "Stakeholder"
                 ? styles.activeFilter
@@ -322,7 +304,7 @@ const GapAndRemediationView = () => {
             }`}
             onClick={() => handleTabClick("Stakeholder")}
           >
-            <Typography variant="body1">AEInternalAssessor</Typography>
+            <Typography variant="body1">AE Internal Assessor</Typography>
           </Box>
         </Box>
 

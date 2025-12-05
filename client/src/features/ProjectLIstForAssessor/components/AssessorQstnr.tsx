@@ -7,22 +7,18 @@ import {
   Card,
   CardContent,
   Chip,
-  Modal,
   Tooltip,
   Typography,
 } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
-import {
-  device,
-  setSort,
-} from "../../../redux/projectManagementSlice";
+import { device, setSort } from "../../../redux/projectManagementSlice";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useEffect } from "react";
 import useAssessor from "../useAssessor";
 import { GalleryThumbnails, CircleCheckBig } from "lucide-react";
 
 import { setSelectedAvatar } from "../../../redux/DigitalAvatarSlice";
-import styles from "../../ProjectListForAEPoc/components/AEPoc.module.css";
+import DigitalAvatarModel from "../../digitalAvatar/components/DigitalAvatarModel";
 
 const AssessorQstnr = () => {
   const {
@@ -48,7 +44,7 @@ const AssessorQstnr = () => {
     SelectedQstnrItemforAvatar,
     setSelectedQstnrItemforAvatar,
   } = useAssessor();
- 
+
   useEffect(() => {
     auditTask();
   }, [complianceType, search, sort]);
@@ -60,6 +56,13 @@ const AssessorQstnr = () => {
           <div>
             <h1 className={style.PLHeading}>{project?.projectName}</h1>
           </div>
+
+          <img
+            className={style.mobileProjectLogo}
+            src="https://cdn.pixabay.com/photo/2023/04/15/05/48/woman-7927039_1280.png"
+            alt=""
+            width={40}
+          />
           <div className={style.PLSearch}>
             <SearchBar
               placeholder="Search Assessments"
@@ -70,6 +73,7 @@ const AssessorQstnr = () => {
         </div>
         {/* Header Section */}
         <div className={style.headerQstnr}>
+           <h1 className={style.PLMobileHeading}>My Projects</h1>
           <div className={style.filterClear}>
             <SelectDropdown
               title="Compliance Type"
@@ -91,7 +95,6 @@ const AssessorQstnr = () => {
                 else if (v === "name_desc")
                   dispatch(setSort({ deviceRefName: "desc" }));
               }}
-              
               options={[
                 { label: "↑ Oldest First", value: "oldest" },
                 { label: "↓ Newest First", value: "newest" },
@@ -206,8 +209,8 @@ const AssessorQstnr = () => {
                           );
                           navigate("/landing/pending-evidences-assessor");
                         } else {
-                          setSelectedQstnrItemforAvatar(qstnr); 
-                          setOpenModal(true); 
+                          setSelectedQstnrItemforAvatar(qstnr);
+                          setOpenModal(true);
                         }
                       }}
                     />
@@ -223,40 +226,12 @@ const AssessorQstnr = () => {
           </Typography>
         )}
       </div>
-
-      <div className={styles.modalMainConatainer}>
-        <Modal open={openModal} onClose={() => setOpenModal(false)}>
-          <div className={styles.modalCenterWrapper}>
-            <div className={styles.modalContainer}>
-              <h2 className={styles.modalTitle}>
-                How do you want to attempt the assessment?
-              </h2>
-
-              <div className={styles.modalButtons}>
-                <PrimaryButton
-                  onClick={() => {
-                    setOpenModal(false);
-                    dispatch(setSelectedAvatar("manual"));
-                    handleViewQSTNR(SelectedQstnrItemforAvatar!);
-                  }}
-                >
-                  Manual
-                </PrimaryButton>
-
-                <PrimaryButton
-                  onClick={() => {
-                    setOpenModal(false);
-                    dispatch(setSelectedAvatar("avatar"));
-                    handleViewQSTNR(SelectedQstnrItemforAvatar!);
-                  }}
-                >
-                  Avatar
-                </PrimaryButton>
-              </div>
-            </div>
-          </div>
-        </Modal>
-      </div>
+      <DigitalAvatarModel
+        openModal={openModal}
+        setOpenModal={setOpenModal}
+        handleViewQSTNR={handleViewQSTNR}
+        SelectedQstnrItemforAvatar={SelectedQstnrItemforAvatar}
+      />
     </>
   );
 };

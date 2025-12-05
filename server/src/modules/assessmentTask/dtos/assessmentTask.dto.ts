@@ -60,6 +60,9 @@ export class AssessmentTaskDTO extends BaseDTO{
   @IsOptional()
   primaryAEStakeholder?: string;
   
+  @IsString()
+  @IsOptional()
+  primaryAEStakeholderName?: string;
 
   @IsString()
   @IsOptional()

@@ -44,7 +44,11 @@ export class RocAssetControlDTO extends BaseDTO {
   @IsString()
   @IsNotEmpty()
   AEInternalAssessor: string;
-
+  
+  @IsString()
+  @IsNotEmpty()
+  AEInternalAssessorName: string;
+  
   @IsString()
   @IsNotEmpty()
   deviceType: string;
