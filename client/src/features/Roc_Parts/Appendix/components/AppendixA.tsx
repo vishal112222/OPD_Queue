@@ -42,6 +42,7 @@ const AppendixA: React.FC<Props> = ({ data, expandedControls }) => {
                       children={"Save"}
                       onClick={handleSubmit}
                       disabled={!hasChanges}
+                      noBorder={true}
                     />
                   </div>
                   <div className={styles.header}>

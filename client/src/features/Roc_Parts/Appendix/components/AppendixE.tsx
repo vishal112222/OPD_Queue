@@ -25,6 +25,7 @@ const AppendixE: React.FC = () => {
           children={"Save"}
           type="submit"
           disabled={!isDirty}
+          noBorder={true}
         />
       </div>
       <div className={styles.container}>
