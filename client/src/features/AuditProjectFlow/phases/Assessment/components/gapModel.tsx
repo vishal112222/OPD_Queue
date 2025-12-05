@@ -1,40 +1,73 @@
-// components/GapDescriptionModal.tsx
 import React from "react";
-import { Modal, Box, Typography, Button, TextareaAutosize } from "@mui/material";
-import style from "./AssessmentComponents.module.css";
+import { Modal, Box, Typography, Button, TextField, IconButton } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import style from "./gapModal.module.css";
 
 interface GapDescriptionModalProps {
   open: boolean;
   description: string;
+  title: string;
   onChange: (val: string) => void;
+  onTitleChange: (val: string) => void;
   onClose: () => void;
-  onSave: () => void;
+  onSave: (title: string, description: string) => void;
 }
 
 const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
   open,
   description,
+  title,
   onChange,
+  onTitleChange,
   onClose,
   onSave,
 }) => {
   return (
     <Modal open={open} onClose={onClose}>
       <Box className={style.modalBox}>
-        <Typography variant="h6" mb={2}>
+
+        {/* Close Icon */}
+        <IconButton onClick={onClose} className={style.closeBtn}>
+          <CloseIcon />
+        </IconButton>
+
+        {/* Title */}
+        <Typography className={style.addgaptitle}>
+          Add gap title
+        </Typography>
+
+        {/* Title Input */}
+        <TextField
+          placeholder="Enter gap title here..."
+          fullWidth
+          value={title}
+          onChange={(e) => onTitleChange(e.target.value)}
+          className={style.titleInput}
+        />
+
+        {/* Description */}
+        <Typography className={style.gspdesc}>
           Add gap description here
         </Typography>
-        <TextareaAutosize
+
+        <TextField
+          placeholder="Enter gap description here..."
+          fullWidth
+          multiline
+          minRows={3}
           value={description}
           onChange={(e) => onChange(e.target.value)}
-          minRows={6}
-          className={style.modalTextarea}
+          className={style.descriptionInput}
         />
-        <Box display="flex" justifyContent="flex-end" mt={2}>
-          <Button onClick={onSave} variant="contained" sx={{ bgcolor: "#d32f2f", color: "white", px: 4 }}>
-            Add
-          </Button>
-        </Box>
+
+        {/* Save Button */}
+        <Button
+          variant="contained"
+          onClick={() => onSave(title, description)}
+          className={style.saveBtn}
+        >
+          Add +
+        </Button>
       </Box>
     </Modal>
   );

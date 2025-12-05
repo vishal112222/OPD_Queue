@@ -1,0 +1,62 @@
+.modalBox {
+  background: white;
+  width: 40%;
+  top: 20%;
+  margin: 5% auto;
+  padding: 20px;
+  border-radius: 10px;
+  outline: none;
+  position: relative;
+}
+
+/* Close button positioning */
+.closeBtn {
+  position: absolute !important;
+  right: 16px;
+  top: 16px;
+}
+
+/* Title input styling */
+.titleInput .MuiOutlinedInput-root {
+  background: #fff;
+  border-radius: 8px;
+  height: 30px !important;
+  padding: 0px;
+  border: 1px solid #F6F6F6;
+}
+
+/* Description input styling */
+.descriptionInput .MuiOutlinedInput-root {
+  background: #fff;
+  border-radius: 8px;
+}
+
+/* Save button styling */
+.saveBtn {
+  background-color: #e0e0e0 !important;
+  color: black !important;
+  border-radius: 20px !important;
+  padding-left: 32px !important;
+  padding-right: 32px !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+  margin-top: 1.5rem;
+}
+
+.saveBtn:hover {
+  background-color: #d5d5d5 !important;
+  box-shadow: none !important;
+}
+
+
+.addgaptitle {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  margin-top: 3rem;
+}
+
+.gspdesc {
+  font-weight: 500;
+  margin-bottom: 1rem;
+  margin-top: 2rem;
+}
