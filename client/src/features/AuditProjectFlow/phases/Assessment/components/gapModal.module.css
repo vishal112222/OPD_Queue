@@ -47,3 +47,16 @@
   background-color: #d5d5d5 !important;
   box-shadow: none !important;
 }
+
+
+.addgaptitle {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  margin-top: 3rem;
+}
+
+.gspdesc {
+  font-weight: 500;
+  margin-bottom: 1rem;
+  margin-top: 2rem;
+}

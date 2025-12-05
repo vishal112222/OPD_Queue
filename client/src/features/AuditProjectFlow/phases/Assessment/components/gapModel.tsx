@@ -32,7 +32,7 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
         </IconButton>
 
         {/* Title */}
-        <Typography fontWeight={500} mb={0.5} mt={3}>
+        <Typography className={style.addgaptitle}>
           Add gap title
         </Typography>
 
@@ -46,7 +46,7 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
         />
 
         {/* Description */}
-        <Typography fontWeight={500} mb={1} mt={2}>
+        <Typography className={style.gspdesc}>
           Add gap description here
         </Typography>
 
