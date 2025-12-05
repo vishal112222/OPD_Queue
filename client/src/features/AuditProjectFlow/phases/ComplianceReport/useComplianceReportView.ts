@@ -64,7 +64,6 @@ const fetchAnswersFromDB = async (
 ): Promise<ControlAnswer | null> => {
   try {
     const res = await getControlData(axiosInstance, projectId, controlId);
-    console.log("vvvvvvvvvvvvvv", res);
     return res;
   } catch (err: unknown) {
     console.error("DB fetch error:", err);

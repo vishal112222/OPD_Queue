@@ -15,7 +15,7 @@ const ContactInfo: React.FC = () => {
         <h3 className={styles.subsectionTitle}>
           1. Contact Information and Summary of Results
         </h3>
-        <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} />
+        <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} noBorder={true}/>
       </div>
       <div className={styles.container}>
         <div className={styles.section}>

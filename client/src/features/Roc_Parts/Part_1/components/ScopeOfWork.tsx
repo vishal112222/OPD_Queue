@@ -23,7 +23,7 @@ const ScopeOfWork: React.FC = () => {
           <h3 className={styles.subsectionTitle}>
             3. Description of Scope of Work and Approach Taken
           </h3>
-          <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} />
+          <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} noBorder={true}/>
         </div>
         <div className={styles.container}>
           <div className={styles.section}>

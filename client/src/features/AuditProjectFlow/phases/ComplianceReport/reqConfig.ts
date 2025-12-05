@@ -83,7 +83,7 @@ const reqConfig: Requirements = {
   },
   part2a: {
     id: 1,
-    title: "ROC Part 2 - Sampling and Evidence",
+    title: "ROC Part 2.1 - Sampling and Evidence",
     requirements: [
       {
         id: 1,
@@ -93,7 +93,7 @@ const reqConfig: Requirements = {
   },
   part2b: {
     id: 1,
-    title: "ROC Part 2 - Findings and Observations",
+    title: "ROC Part 2.2 - Findings and Observations",
     requirements:[
   {
     "id": 1,

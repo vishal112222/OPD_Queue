@@ -13,6 +13,7 @@
     background: #FAE8F0;
     transition: background 0.3s, color 0.3s;
     cursor: pointer;
+    font-size: 12px;
 }
 
 .reqButton:first-child {
@@ -48,6 +49,7 @@
     padding: 1px;
     cursor: pointer;
     transition: background 0.3s;
+    padding-left: 1rem !important;
 }
 
 .listItem:hover {
@@ -120,4 +122,20 @@
     margin-left: 1rem;
     max-width: 73vw;
     overflow-y: scroll;
+}
+
+.alert{
+    width: 100%;
+    text-align: center;
+    margin-top: 1rem
+}
+
+.font{
+    font-size: 12px !important;
+    font-weight: bold ! important;
+    flex-grow: 1 ! important;
+}
+
+.icon{
+    font-size:12px ! important;
 }
