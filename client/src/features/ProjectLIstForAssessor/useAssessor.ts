@@ -313,6 +313,7 @@ const useAssessor = () => {
     navigate("/landing/digital-avatar");
   };
 
+  
   const handleSubmit = async () => {
     try {
       if (selectedProject?._id) {

@@ -106,7 +106,6 @@ export const fetchProjectsOfLoginUser = async (
   if (currentAuditStage) params.currentAuditStage = currentAuditStage;
   if(sort) params.sort = JSON.stringify(sort);
   try {
-    console.log("params", params);
     const response = await axiosInstance.get(
       `/api/project/my-projects/${userId}/${(role ?? [])[0]}`,
       { withCredentials: true, params}

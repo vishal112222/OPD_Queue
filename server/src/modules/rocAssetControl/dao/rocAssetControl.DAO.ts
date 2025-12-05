@@ -23,6 +23,7 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
     rocAssetControlDTO.subReqNo = model.subReqNo;
     rocAssetControlDTO.controlNo = model.controlNo;
     rocAssetControlDTO.AEInternalAssessor = model.AEInternalAssessor;
+    rocAssetControlDTO.AEInternalAssessorName = model.AEInternalAssessorName;
     rocAssetControlDTO.deviceType = model.deviceType;
     rocAssetControlDTO.deviceRef = model.deviceRef;
     rocAssetControlDTO.qstnrID = model.qstnrID;
@@ -74,6 +75,10 @@ export class RocAssetControlDAO extends TenantDAO<RocAssetControl, RocAssetContr
       rocAssetControl.AEInternalAssessor = dto.AEInternalAssessor;
     }
     
+    if (dto.AEInternalAssessorName) {
+      rocAssetControl.AEInternalAssessorName = dto.AEInternalAssessorName;
+    }
+
     if (dto.deviceType) {
       rocAssetControl.deviceType = dto.deviceType;
     }
