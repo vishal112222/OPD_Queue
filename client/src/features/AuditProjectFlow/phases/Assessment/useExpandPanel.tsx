@@ -4,6 +4,8 @@ import { fetchControlQuestions, getIdentifiedGaps, saveIdentifiedGaps } from "..
 import useAxios from "../../../../api/useAxios";
 import { RootState } from "../../../../redux/store";
 import { useEffect, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
+
 export interface AssessmentQuestion {
   projectId: string;
   controlNo: string;
@@ -32,7 +34,7 @@ const useExpandPanel = () => {
       selectExpandablePanelState
     );
     const assessmentQuestions = useSelector(SelectedControlQuestions);
-    const [gapRows, setGapRows] = useState<{ id: number; controlNumber: string; gapDescription: string; gaptitle: string; oldEvidence: string[] | object[]; evidence: string[] | object[];status: string }[]>([]);
+    const [gapRows, setGapRows] = useState<{ gapId: string; id: number; controlNumber: string; gapDescription: string; gaptitle: string; oldEvidence: string[] | object[]; evidence: string[] | object[];status: string }[]>([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [currentRowId, setCurrentRowId] = useState<number | null>(null);
     const [gapText, setGapText] = useState("");
@@ -153,6 +155,7 @@ const useExpandPanel = () => {
     {
       const newGap = {
         id: Date.now(),
+        gapId: `${Date.now()}-${uuidv4()}`,
         controlNumber: selectedControl?.title || "",
         gapDescription: "",
         gaptitle: "",
@@ -268,6 +271,7 @@ const useExpandPanel = () => {
  
     const data = {
       identifiedGaps: gapRows.map((row) => ({
+        gapId: row.gapId,
         gapDesc: row.gapDescription,
         gapTitle: row.gaptitle,
         status: row.status,
