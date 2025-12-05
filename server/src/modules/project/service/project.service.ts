@@ -1151,6 +1151,11 @@ async getProjectDevices(
     limit?: number;
     search?: string;
     deviceType?: string;
+    selectedCategory?: string; 
+    selectedQuestionnaire?:string;
+    selectedReference?:string; 
+    selectedAssessor?:string; 
+    selectedDate?: string;
     department?: string;
     sort?: string | Record<string, any>;
   }
@@ -1219,4 +1224,54 @@ async getProjectDevices(
     const projects = await this.projectDao.findById(projectId);
     return projects.aeInternalAssessors ?? [];
   }
+
+
+
+  async getDeviceFilterLookups(projectId: string) {
+  const project: any = await this.projectDao.findById(projectId);
+
+  if (!project || !Array.isArray(project.device)) {
+    return {
+      assessmentNames: [],
+      deviceRefNames: [],
+      questionnaireDates: [],
+    };
+  }
+
+  const devices = project.device;
+
+  const assessmentNames = [
+    ...new Set(
+      devices
+        .map((d) => d.assessmentName)
+        .filter((v) => typeof v === "string" && v.trim() !== "")
+    ),
+  ];
+
+  const deviceRefNames = [
+    ...new Set(
+      devices
+        .map((d) => d.deviceRefName)
+        .filter((v) => typeof v === "string" && v.trim() !== "")
+    ),
+  ];
+
+  const questionnaireDates = [
+    ...new Set(
+      devices
+        .map((d) => d.questionnaireSent)
+        .filter((v) => v)
+        .map((date) => date.split("T")[0])
+    ),
+  ];
+
+  return {
+    assessmentNames,
+    deviceRefNames,
+    questionnaireDates,
+  };
 }
+}
+
+
+

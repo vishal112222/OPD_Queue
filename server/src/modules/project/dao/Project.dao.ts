@@ -64,6 +64,11 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
     limit?: number;
     search?: string;
     deviceType?: string;
+    selectedCategory?: string;
+    selectedQuestionnaire?:string; 
+    selectedReference?:string; 
+    selectedAssessor?:string; 
+    selectedDate?: string;
     department?: string;
     sort?: Record<string, 1 | -1>;
   }
@@ -78,6 +83,11 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
     limit = 10,
     search = "",
     deviceType,
+    selectedCategory,
+    selectedQuestionnaire,
+    selectedReference,
+    selectedAssessor,
+    selectedDate,
     department,
     sort = { createDtTime: -1 }, // default sort
   } = options;
@@ -99,6 +109,25 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
   if (department) {
     filtered = filtered.filter((d: any) => d.department === department);
   }
+
+  //filter by selectedquestionniare
+  if(selectedQuestionnaire){
+    filtered = filtered.filter((d:any) => d.questionnaireTitle === selectedQuestionnaire);
+  }
+ //filter by selectedCategory
+    if(selectedCategory){
+    filtered = filtered.filter((d:any) => d.deviceType === selectedCategory);
+  }
+    if(selectedReference){
+    filtered = filtered.filter((d:any) => d.deviceRefName === selectedReference);
+  }
+    if(selectedAssessor){
+    filtered = filtered.filter((d:any) => d.assessmentName === selectedAssessor);
+  }
+    if(selectedDate){
+    filtered = filtered.filter((d:any) => d.questionnaireSent === selectedDate);
+  }
+
 
   // Global search
   if (search) {

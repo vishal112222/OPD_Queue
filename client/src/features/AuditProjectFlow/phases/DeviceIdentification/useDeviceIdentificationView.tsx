@@ -34,6 +34,7 @@ import {
 } from "../../../../redux/store";
 import {
   deviceLookUp,
+  fetchDeviceFilterLookups,
   fetchProjectQuestionaire,
   sendAssessmentTaskEmails,
 } from "../../../../api/project";
@@ -68,11 +69,11 @@ export const useDeviceIdentification = () => {
   const [selectedAssessor, setSelectedAssessor] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
 
-
-
-
-
-
+  const [assessmentOptions, setAssessmentOptions] = useState<DeviceOption[]>(
+    []
+  );
+  const [referenceOptions, setReferenceOptions] = useState<DeviceOption[]>([]);
+  const [dateOptions, setDateOptions] = useState<DeviceOption[]>([]);
 
   const projectDevices = useSelector(
     (state: RootState) => state.projectView.selectedProject?.device ?? []
@@ -116,14 +117,42 @@ export const useDeviceIdentification = () => {
 
   const axiosInstance = useAxios();
 
-  // Fetch devices from backend with pagination, search, and filters
+  const loadFilterLookups = useCallback(async () => {
+    if (!selectedProject?._id) return;
+
+    try {
+      const res = await fetchDeviceFilterLookups(
+        axiosInstance,
+        selectedProject._id
+      );
+
+      setAssessmentOptions(
+        res.assessmentNames.map((x: string) => ({ label: x, value: x }))
+      );
+
+      setReferenceOptions(
+        res.deviceRefNames.map((x: string) => ({ label: x, value: x }))
+      );
+
+      setDateOptions(
+        res.questionnaireDates.map((x: string) => ({ label: x, value: x }))
+      );
+    } catch (err) {
+      console.error("Failed to load device filter lookups:", err);
+    }
+  }, [axiosInstance, selectedProject?._id]);
+
   const fetchDevices = useCallback(async () => {
     if (!selectedProject?._id) return;
     const options = {
       page: currentPage,
-      limit: rowsPerPage,
       search: searchTerm,
       deviceType: filteredCategory !== "All" ? filteredCategory : undefined,
+      selectedQuestionnaire: selectedQuestionnaire,
+      selectedCategory: selectedCategory,
+      selectedReference: selectedReference,
+      selectedAssessor: selectedAssessor,
+      selectedDate: selectedDate,
       sort: sort ? JSON.stringify(sort) : undefined,
     };
     await dispatch(
@@ -136,17 +165,24 @@ export const useDeviceIdentification = () => {
   }, [
     selectedProject?._id,
     currentPage,
-    rowsPerPage,
     searchTerm,
     filteredCategory,
     axiosInstance,
+    selectedQuestionnaire,
+    selectedCategory,
+    selectedReference,
+    selectedAssessor,
+    selectedDate,
     dispatch,
     sort,
   ]);
-  // 2) Use it in useEffect, listing it as a dependency
   useEffect(() => {
     fetchDevices();
   }, [fetchDevices]);
+
+  useEffect(() => {
+    loadFilterLookups();
+  }, [loadFilterLookups]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -191,7 +227,6 @@ export const useDeviceIdentification = () => {
             })
           );
 
-          // Refetch devices to update the list with proper pagination
           await fetchDevices();
         } else {
           dispatch(
@@ -215,11 +250,9 @@ export const useDeviceIdentification = () => {
     setDepartment("");
     setPrimaryAEStakeholder([]);
     setPrimaryAEStakeholderName([]);
-    // setIpAddress("");
   };
 
   const deleteDevice = (deviceRefName: string) => {
-    // This function is now handled by Redux, but keeping for backward compatibility
     console.log("Delete device:", deviceRefName);
   };
 
@@ -268,6 +301,23 @@ export const useDeviceIdentification = () => {
   };
 
   const [deviceOptions, setDeviceOptions] = useState<DeviceOption[]>([]);
+
+  const resetFilters = () => {
+    // Reset Redux filters
+    dispatch(setSearchTerm(""));
+    dispatch(setFilteredCategory("All"));
+    dispatch(setCurrentPage(1));
+
+    // Reset local state filters
+    setSelectedQuestionnaire("");
+    setSelectedCategory("");
+    setSelectedReference("");
+    setSelectedAssessor("");
+    setSelectedDate("");
+
+    // After clearing → fetch devices again
+    fetchDevices();
+  };
 
   const fetchDeviceOptions = useCallback(async () => {
     try {
@@ -430,5 +480,9 @@ export const useDeviceIdentification = () => {
     setSelectedAssessor,
     selectedDate,
     setSelectedDate,
+    assessmentOptions,
+    referenceOptions,
+    dateOptions,
+    resetFilters,
   };
 };

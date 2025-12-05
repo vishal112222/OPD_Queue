@@ -8,41 +8,38 @@ import SearchBar from "../../../../common/ui/SearchBar";
 import AddDeviceModal from "./components/AddDeviceModel";
 import { useDeviceIdentification } from "./useDeviceIdentificationView";
 import CDEDocuments from "../Scoping/components/CDEDocuments";
-import { Pagination } from "../../../../common/ui/Pagination";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
-import { Button } from "@mui/material";
+import { Button, Stack, Tooltip } from "@mui/material";
 
 const DeviceIdentificationView = () => {
   const {
     activeTab,
     searchTerm,
     isModalOpen,
-    // scopingDataArray,
-    currentPage,
     handleTabClick,
-    handlePageChange,
-    totalPages,
-    rowsPerPage,
-    totalCount,
     dispatch,
-    // selectedQuestionnaire,
-    // setSelectedQuestionnaire,
+    selectedQuestionnaire,
+    setSelectedQuestionnaire,
     deviceOptions,
-    // deviceRefName,
+    scopingDataArray,
     selectedCategory,
     setSelectedCategory,
-    // selectedReference,
-    // setSelectedReference,
-    // selectedAssessor,
-    // setSelectedAssessor,
-    // selectedDate,
-    // setSelectedDate,
+    selectedReference,
+    setSelectedReference,
+    selectedAssessor,
+    setSelectedAssessor,
+    selectedDate,
+    setSelectedDate,
+    assessmentOptions,
+    referenceOptions,
+    dateOptions,
+    resetFilters,
   } = useDeviceIdentification();
 
   return (
     <div className={styles.deviceContainer}>
-      <div className={styles.rightControls}>
-        <div>
+      <Stack direction="row" spacing={2} className={styles.rowCenter}>
+        <div className={styles.searchContainer}>
           <SearchBar
             className={styles.searchBar}
             value={searchTerm}
@@ -51,76 +48,73 @@ const DeviceIdentificationView = () => {
           />
         </div>
         <div className={styles.dropDownFilters}>
-          {/* <SelectDropdown
+          <SelectDropdown
             value={selectedQuestionnaire}
             onChange={(e) => {
-              const selectedId = e.target.value;
-              setSelectedQuestionnaire(selectedId);
-
-            
+              setSelectedQuestionnaire(e.target.value);
             }}
             options={(scopingDataArray || [])
-              .filter((q) => q?.title && q?.id)
+              .filter((q): q is { title: string; id: string } =>
+                Boolean(q?.title && q?.id)
+              )
               .map((q) => ({
                 label: q.title,
-                value: q.id,
+                value: q.title,
               }))}
             title="Questionnaire Name"
-          /> */}
+          />
 
           <SelectDropdown
             value={selectedCategory}
             onChange={(e) => {
-              const selectedId = e.target.value;
-              setSelectedCategory(selectedId);
-
-              // If you want to dispatch:
-              // dispatch(setRoleFilter(selectedId));
+              setSelectedCategory(e.target.value);
             }}
             options={deviceOptions}
             title="Asset Category"
           />
 
           <SelectDropdown
-            value={selectedCategory}
+            value={selectedReference}
             onChange={(e) => {
               const selectedId = e.target.value;
-              setSelectedCategory(selectedId);
-
-              // If you want to dispatch:
-              // dispatch(setRoleFilter(selectedId));
+              setSelectedReference(selectedId);
             }}
-            options={deviceOptions}
+            options={referenceOptions}
             title="Asset Ref."
           />
 
           <SelectDropdown
-            value={selectedCategory}
+            value={selectedAssessor}
             onChange={(e) => {
               const selectedId = e.target.value;
-              setSelectedCategory(selectedId);
-
-              // If you want to dispatch:
-              // dispatch(setRoleFilter(selectedId));
+              setSelectedAssessor(selectedId);
             }}
-            options={deviceOptions}
+            options={assessmentOptions}
             title="AE Assessors"
           />
 
-          {/* Clear Filters Button */}
-          <Button
-            variant="outlined"
-            // onClick={() => {
-            //   dispatch(resetFilters());
-            //   setSelectedTimeline("");
-            //   setLocalSearchValue("");
-            // }}
-            className={styles.clearButton}
-          >
-            X Clear All
-          </Button>
+          <SelectDropdown
+            value={selectedDate}
+            onChange={(e) => {
+              const selectedId = e.target.value;
+              setSelectedDate(selectedId);
+            }}
+            options={dateOptions}
+            title="Date Published"
+          />
+
+
+          <Tooltip title="Clear all filters" arrow>
+            <Button
+              variant="outlined"
+              onClick={resetFilters}
+              className={styles.clearButton}
+            >
+              X
+            </Button>
+          </Tooltip>
         </div>
-      </div>
+      </Stack>
 
       <div className={styles.headerContainer}>
         <div className={styles.ScopingtabContainer}>
@@ -148,13 +142,6 @@ const DeviceIdentificationView = () => {
         onClose={() => dispatch(setModalOpen(false))}
       />
 
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        pageSize={rowsPerPage}
-        totalItems={totalCount}
-        onPageChange={handlePageChange}
-      />
     </div>
   );
 };

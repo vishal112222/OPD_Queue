@@ -485,7 +485,7 @@ export const submitAssessmentResponse = async (
 export const fetchProjectDevices = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string, sort?: string  }
+  options?: { page?: number; limit?: number; search?: string; deviceType?: string; selectedCategory?: string;  department?: string, sort?: string, selectedQuestionnaire?:string; selectedReference?:string; selectedAssessor?:string; selectedDate?: string;  }
 ) => {
   try {
     const params: Record<string, unknown> = {};
@@ -494,6 +494,11 @@ export const fetchProjectDevices = async (
       if (options.limit) params.limit = options.limit;
       if (options.search) params.search = options.search;
       if (options.deviceType) params.deviceType = options.deviceType;
+      if (options.selectedCategory) params.selectedCategory = options.selectedCategory;
+      if(options.selectedQuestionnaire) params.selectedQuestionnaire = options.selectedQuestionnaire;
+      if(options.selectedReference) params.selectedReference = options.selectedReference;
+      if(options.selectedAssessor) params.selectedAssessor = options.selectedAssessor;
+      if(options.selectedDate) params.selectedDate = options.selectedDate;
       if (options.department) params.department = options.department;
       if (options.sort) params.sort = options.sort;
     }
@@ -507,6 +512,23 @@ export const fetchProjectDevices = async (
     throw error;
   }
 }
+
+export const fetchDeviceFilterLookups = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/device-filter/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching device filter lookups:", error);
+    throw error;
+  }
+};
+
 export const fetchProjectQuestionaire = async (
   axiosInstance: AxiosInstance,
   projectId: string

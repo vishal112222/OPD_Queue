@@ -41,7 +41,6 @@ const initialState: DeviceIdentificationState = {
   sort: null,
 };
 
-// Async thunk for fetching devices
 export const fetchDevicesAsync = createAsyncThunk(
   "deviceIdentification/fetchDevices",
   async (
@@ -58,6 +57,11 @@ export const fetchDevicesAsync = createAsyncThunk(
         deviceType?: string;
         department?: string;
        sort?: string;
+       selectedQuestionnaire?:string;
+       selectedCategory?: string;
+       selectedReference?:string; 
+       selectedAssessor?:string; 
+       selectedDate?: string;
       };
       axiosInstance: AxiosInstance;
     },
@@ -147,7 +151,7 @@ const deviceIdentificationSlice = createSlice({
     },
     setFilteredCategory: (state, action: PayloadAction<string>) => {
       state.filteredCategory = action.payload;
-      state.currentPage = 1; // Reset to first page on filter change
+      state.currentPage = 1; 
     },
     clearError: (state) => {
       state.error = null;
@@ -187,16 +191,10 @@ const deviceIdentificationSlice = createSlice({
       })
       .addCase(addDeviceAsync.fulfilled, (state, action) => {
         state.loading = false;
-        // After adding a device, we need to refetch to get proper pagination
-        // The device will be included in the next fetch
         if (action.payload.audit) {
           state.totalCount += 1;
-
-          // Recalculate total pages based on new total count
           const newTotalPages = Math.ceil(state.totalCount / state.rowsPerPage);
           state.totalPages = newTotalPages;
-
-          // If we're on the last page and it's full, move to the new page
           if (
             state.currentPage === newTotalPages - 1 &&
             state.devices.length >= state.rowsPerPage
@@ -209,14 +207,12 @@ const deviceIdentificationSlice = createSlice({
         state.loading = false;
         state.error = action.payload as string;
       })
-      // Delete device
       .addCase(deleteDeviceAsync.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(deleteDeviceAsync.fulfilled, (state, action) => {
         state.loading = false;
-        // Remove the deleted device from the list
         state.devices = state.devices.filter(
           (device) => device.deviceRefName !== action.payload
         );
@@ -241,7 +237,7 @@ export const {
   setSort
 } = deviceIdentificationSlice.actions;
 
-// Selectors
+
 export const selectActiveTab = (state: RootState) =>
   state.deviceIdentification.activeTab;
 export const selectSearchTerm = (state: RootState) =>

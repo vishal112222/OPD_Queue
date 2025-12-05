@@ -163,6 +163,15 @@ export class ProjectController {
     return await this.projectService.getProjectQuestionaire(projectId);
   }
 
+@Permissions("MyProjects")
+@Get("device-filter/:projectId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async getDeviceFilterOptions(@Param("projectId") projectId: string) {
+  return await this.projectService.getDeviceFilterLookups(projectId);
+}
+
+
+
   @Permissions("MyProjects")
   @Get("sortprojectQuestionaire/:projectId")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
@@ -185,7 +194,7 @@ export class ProjectController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async getProjectDevices(
     @Param("projectId") projectId: string,
-    @Query() query: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string, sort?: string }
+    @Query() query: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string, sort?: string; selectedCategory?: string; selectedQuestionnaire?:string; selectedReference?:string; selectedAssessor?:string; selectedDate?: string; }
   ) {
     return await this.projectService.getProjectDevices(projectId, query);
   }
