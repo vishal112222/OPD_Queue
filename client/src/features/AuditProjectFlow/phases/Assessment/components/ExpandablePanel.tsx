@@ -1,5 +1,5 @@
 import style from "./AssessmentComponents.module.css";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import Evidence from "./Evidence";
 import useExpandPanel from "../useExpandPanel";
 import QuestionNavigator from "./QuestionNavigator";
@@ -8,28 +8,37 @@ import { gapEvidenceColumns } from "./EvidenceColumns";
 import GapDescriptionModal from "./gapModel";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import { useGapEvidenceOptions } from "./useGapEvidenceOptions";
+import { Expand, Minimize } from "lucide-react";
+import { useState } from "react";
 
 const ExpandablePanel = () => {
-  const { selectedButton, isExpanded, handleButtonSelect,assessmentQuestions,modalOpen, 
+  const {
+    selectedButton,
+    handleButtonSelect,
+    assessmentQuestions,
+    modalOpen,
     gapRows,
     gapText,
+    gapTitle,
+    setGapTitle,
     setGapText,
     handleSave,
-    handleOnChangeStatus
-    ,handleOnChange,
+    handleOnChangeStatus,
+    handleOnChange,
     handleDeleteGap,
     handleAddGap,
     handleAddDescription,
     setModalOpen,
     newEvidenceOptions,
     oldEvidenceOptions,
-    handleModalSave } = useExpandPanel();
-  const {
-    statusOptions,
-    fetchEvidenceOptions
-  } = useGapEvidenceOptions();
-  
-  
+    handleModalSave,
+  } = useExpandPanel();
+  const { statusOptions, fetchEvidenceOptions } = useGapEvidenceOptions();
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const toggleExpand = () => {
+    setIsExpanded(!isExpanded);
+  };
   const renderContent = () => {
     switch (selectedButton) {
       case "Evidence":
@@ -38,30 +47,21 @@ const ExpandablePanel = () => {
             <Evidence />
           </Box>
         );
-      
-      case "All assessment Questions":
-        return (
-          <Box>
-          {assessmentQuestions?.length > 0 ? (
-            <QuestionNavigator assessmentQuestions={assessmentQuestions}/>
-          ) : (
-            <Typography variant="body2" sx={{ mt: 2 }}>
-              No questions available.
-            </Typography>
-          )}
-        </Box>
-        );
-        case "Identified gaps":
-          
+
+      case "Identified gaps":
         return (
           <Box>
             <GapDescriptionModal
-            open={modalOpen}
-            description={gapText}
-            onChange={setGapText}
-            onClose={() => setModalOpen(false)}
-            onSave={handleModalSave}
-          />
+              open={modalOpen}
+              description={gapText}
+              title={gapTitle}
+              onTitleChange={setGapTitle}
+
+              onChange={setGapText}
+              onClose={() => setModalOpen(false)}
+              onSave={handleModalSave} 
+            />
+            <div className={style.tablecontainer}>
             <EnhancedTable
               columns={gapEvidenceColumns(
                 handleDeleteGap,
@@ -76,26 +76,33 @@ const ExpandablePanel = () => {
               onRowClick={(row) => console.log("Row clicked:", row)}
               idField="id"
             />
-
-
+</div>
             <Box
               display="flex"
               justifyContent="space-between"
               alignItems="center"
               marginTop={2}
+              marginRight={2}
             >
-              <button
-                className={style.addDeviceButton}
-                onClick={handleAddGap}
-              >
+              <button className={style.addDeviceButton} onClick={handleAddGap}>
                 + Add gap
               </button>
-              
-              <PrimaryButton onClick={handleSave}>
-                Save
-              </PrimaryButton>
-            </Box>
 
+              <PrimaryButton onClick={handleSave}>Save</PrimaryButton>
+            </Box>
+          </Box>
+        );
+
+      case "All assessment Questions":
+        return (
+          <Box>
+            {assessmentQuestions?.length > 0 ? (
+              <QuestionNavigator assessmentQuestions={assessmentQuestions} />
+            ) : (
+              <Typography variant="body2" sx={{ mt: 8 }}>
+                No questions available.
+              </Typography>
+            )}
           </Box>
         );
       default:
@@ -104,41 +111,56 @@ const ExpandablePanel = () => {
   };
 
   return (
-    <div className={isExpanded ? style.expandablePanel : style.collapsedPanel}
-    >
-      <div className={style.panelHeader}>
-        <Button
-          variant="outlined"
-          className={`${style.button} ${
-            selectedButton === "Evidence" ? style.active : ""
-          }`}
-          onClick={() => handleButtonSelect("Evidence")}
-        >
-          Evidence
-        </Button>
-        <Button
-          className={`${style.button} ${
-            selectedButton === "Identified gaps" ? style.active : ""
-          }`}
-          onClick={async () => {
-            handleButtonSelect("Identified gaps");
-            await fetchEvidenceOptions();
-          }}
-        >
-          Identified gaps
-        </Button>
-       
-        <Button
-          className={`${style.button} ${
-            selectedButton === "All assessment Questions" ? style.active : ""
-          }`}
-          onClick={() => handleButtonSelect("All assessment Questions")}
-        >
-          All assessment Questions
-        </Button>
+    <>
+      {isExpanded && (
+        <div className={style.backdrop} onClick={toggleExpand}></div>
+      )}
+      <div
+        className={isExpanded ? style.expandablePanel : style.collapsedPanel}
+      >
+        <div className={style.panelHeader}>
+          <div
+            className={`${style.tabButton1} ${
+              selectedButton === "Evidence" ? style.activeTab : ""
+            }`}
+            onClick={() => handleButtonSelect("Evidence")}
+          >
+            Evidence
+          </div>
+
+          <div
+            className={`${style.tabButton} ${
+              selectedButton === "All assessment Questions"
+                ? style.activeTab
+                : ""
+            }`}
+            onClick={() => handleButtonSelect("All assessment Questions")}
+          >
+            All Assessment Questions
+          </div>
+
+          <div
+            className={`${style.tabButton} ${
+              selectedButton === "Identified gaps" ? style.activeTab : ""
+            }`}
+            onClick={async () => {
+              handleButtonSelect("Identified gaps");
+              await fetchEvidenceOptions();
+            }}
+          >
+            Identified Gaps
+             {gapRows.length > 0 && (
+                <span className={style.badge}>{gapRows.length}</span>
+              )}
+          </div>
+
+          <div className={style.expandIcon} onClick={toggleExpand}>
+            {isExpanded ? <Minimize /> : <Expand />}
+          </div>
+        </div>
+        <div className={style.panelContent}>{renderContent()}</div>
       </div>
-      <div className={style.panelContent}>{renderContent()}</div>
-    </div>
+    </>
   );
 };
 
