@@ -10,6 +10,15 @@ export class AssessmentTask extends TenantBaseModel {
   @Prop({ required: true })
   public deviceRefName: string;
 
+  @Prop({ required: false })
+  public questionnaireTitle?: string;
+
+  @Prop({ required: false })
+  public assessmentName?: string;
+
+  @Prop({ required: false})
+  public questionnaireSent?: string;
+
   @Prop({ required: true })
   public deviceType: string;
 

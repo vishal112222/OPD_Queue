@@ -1,82 +1,160 @@
-import { useDispatch } from "react-redux";
-import { setActiveTab, setModalOpen, setSearchTerm } from "../../../../redux/deviceIdentificationSlice";
+import {
+  setModalOpen,
+  setSearchTerm,
+} from "../../../../redux/deviceIdentificationSlice";
 import styles from "./DeviceIdentificationView.module.css";
 import Device from "./components/Device";
 import SearchBar from "../../../../common/ui/SearchBar";
 import AddDeviceModal from "./components/AddDeviceModel";
 import { useDeviceIdentification } from "./useDeviceIdentificationView";
 import CDEDocuments from "../Scoping/components/CDEDocuments";
-import { Pagination } from "../../../../common/ui/Pagination"
+import { Pagination } from "../../../../common/ui/Pagination";
+import SelectDropdown from "../../../../common/ui/SelectDropdown";
+import { Button } from "@mui/material";
 
 const DeviceIdentificationView = () => {
-  const dispatch = useDispatch();
   const {
     activeTab,
     searchTerm,
     isModalOpen,
-  } = useDeviceIdentification(); 
-  
-  const handleTabClick = (tabName: string) => {
-    dispatch(setActiveTab(tabName));
-  };
-  const { currentPage, totalPages, rowsPerPage, totalCount, setCurrentPage } = useDeviceIdentification();
-  const { fetchDevices } = useDeviceIdentification();
+    // scopingDataArray,
+    currentPage,
+    handleTabClick,
+    handlePageChange,
+    totalPages,
+    rowsPerPage,
+    totalCount,
+    dispatch,
+    // selectedQuestionnaire,
+    // setSelectedQuestionnaire,
+    deviceOptions,
+    // deviceRefName,
+    selectedCategory,
+    setSelectedCategory,
+    // selectedReference,
+    // setSelectedReference,
+    // selectedAssessor,
+    // setSelectedAssessor,
+    // selectedDate,
+    // setSelectedDate,
+  } = useDeviceIdentification();
 
-  const handlePageChange = (page: number) => {
-    dispatch(setCurrentPage(page));
-    (fetchDevices());
-
-  };
   return (
     <div className={styles.deviceContainer}>
-      
+      <div className={styles.rightControls}>
+        <div>
+          <SearchBar
+            className={styles.searchBar}
+            value={searchTerm}
+            onChange={(e) => dispatch(setSearchTerm(e.target.value))}
+            placeholder="Search Asset Category, Asset Ref..."
+          />
+        </div>
+        <div className={styles.dropDownFilters}>
+          {/* <SelectDropdown
+            value={selectedQuestionnaire}
+            onChange={(e) => {
+              const selectedId = e.target.value;
+              setSelectedQuestionnaire(selectedId);
+
+            
+            }}
+            options={(scopingDataArray || [])
+              .filter((q) => q?.title && q?.id)
+              .map((q) => ({
+                label: q.title,
+                value: q.id,
+              }))}
+            title="Questionnaire Name"
+          /> */}
+
+          <SelectDropdown
+            value={selectedCategory}
+            onChange={(e) => {
+              const selectedId = e.target.value;
+              setSelectedCategory(selectedId);
+
+              // If you want to dispatch:
+              // dispatch(setRoleFilter(selectedId));
+            }}
+            options={deviceOptions}
+            title="Asset Category"
+          />
+
+          <SelectDropdown
+            value={selectedCategory}
+            onChange={(e) => {
+              const selectedId = e.target.value;
+              setSelectedCategory(selectedId);
+
+              // If you want to dispatch:
+              // dispatch(setRoleFilter(selectedId));
+            }}
+            options={deviceOptions}
+            title="Asset Ref."
+          />
+
+          <SelectDropdown
+            value={selectedCategory}
+            onChange={(e) => {
+              const selectedId = e.target.value;
+              setSelectedCategory(selectedId);
+
+              // If you want to dispatch:
+              // dispatch(setRoleFilter(selectedId));
+            }}
+            options={deviceOptions}
+            title="AE Assessors"
+          />
+
+          {/* Clear Filters Button */}
+          <Button
+            variant="outlined"
+            // onClick={() => {
+            //   dispatch(resetFilters());
+            //   setSelectedTimeline("");
+            //   setLocalSearchValue("");
+            // }}
+            className={styles.clearButton}
+          >
+            X Clear All
+          </Button>
+        </div>
+      </div>
+
       <div className={styles.headerContainer}>
         <div className={styles.ScopingtabContainer}>
-          {["Device", "CDE Documents"].map((tab) => (
+          {["Assets", "CDE Documents"].map((tab) => (
             <button
               key={tab}
-              className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ""}`}
+              className={`${styles.tab} ${
+                activeTab === tab ? styles.activeTab : ""
+              }`}
               onClick={() => handleTabClick(tab)}
             >
               {tab}
             </button>
           ))}
         </div>
-
-        <div className={styles.rightControls}>
-          <button
-            className={styles.addDeviceButton}
-            onClick={() => dispatch(setModalOpen(true))}
-          >
-            + Add Device
-          </button>
-          <AddDeviceModal isOpen={isModalOpen} onClose={() => dispatch(setModalOpen(false))} />
-          <div className={styles.searchBarContainer}>
-            <SearchBar
-              className={styles.searchBar}
-              value={searchTerm}
-              
-              onChange={(e) => dispatch(setSearchTerm(e.target.value))} 
-            />
-          </div>
-        </div>
       </div>
 
-     
       <div className={styles.tabContent}>
-        {activeTab === "Device" && <Device />}
+        {activeTab === "Assets" && <Device />}
         {activeTab === "CDE Documents" && <CDEDocuments />}
       </div>
-       <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  pageSize={rowsPerPage}
-                  totalItems={totalCount}
-                  onPageChange={handlePageChange}
-                />
-      
 
-      
+      <AddDeviceModal
+        isOpen={isModalOpen}
+        onClose={() => dispatch(setModalOpen(false))}
+      />
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        pageSize={rowsPerPage}
+        totalItems={totalCount}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 };

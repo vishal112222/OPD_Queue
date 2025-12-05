@@ -185,14 +185,7 @@ export class ProjectController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async getProjectDevices(
     @Param("projectId") projectId: string,
-    @Query()
-    query: {
-      page?: number;
-      limit?: number;
-      search?: string;
-      deviceType?: string;
-      department?: string;
-    }
+    @Query() query: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string, sort?: string }
   ) {
     return await this.projectService.getProjectDevices(projectId, query);
   }

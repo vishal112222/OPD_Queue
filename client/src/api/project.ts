@@ -486,7 +486,7 @@ export const submitAssessmentResponse = async (
 export const fetchProjectDevices = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
+  options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string, sort?: string  }
 ) => {
   try {
     const params: Record<string, unknown> = {};
@@ -496,6 +496,7 @@ export const fetchProjectDevices = async (
       if (options.search) params.search = options.search;
       if (options.deviceType) params.deviceType = options.deviceType;
       if (options.department) params.department = options.department;
+      if (options.sort) params.sort = options.sort;
     }
     const response = await axiosInstance.get(
       `/api/project/devices/${projectId}`,

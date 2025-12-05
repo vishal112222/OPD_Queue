@@ -237,6 +237,28 @@ export class ProjectService extends BaseService {
     return { message: "Project details updated successfully" };
   }
 
+
+async updateDeviceQuestionnaireSent(
+  projectId: string,
+  deviceId: string,
+  sentDate: string
+) {
+  const project: any = await this.projectDao.findById(projectId);
+  if (!project || !project.device) return;
+
+  const updatedDeviceArray = project.device.map((d: any) =>
+    d.id === deviceId ? { ...d, questionnaireSent: sentDate } : d
+  );
+
+  // Only update the device array → SAFE
+  return this.projectDao.update(projectId, {
+    device: updatedDeviceArray
+  });
+}
+
+
+
+
   @Transactional()
   async deleteProject(id: string): Promise<{ message: string }> {
     // First, retrieve the project to check its current stage and status
@@ -1124,19 +1146,71 @@ export class ProjectService extends BaseService {
     }
   }
 
-  async getProjectDevices(
-    projectId: string,
-    options?: {
-      page?: number;
-      limit?: number;
-      search?: string;
-      deviceType?: string;
-      department?: string;
-    }
-  ) {
-    // Use the new DAO method for paginated, filtered, searched devices
-    return await this.projectDao.getPaginatedDevices(projectId, options || {});
+async getProjectDevices(
+  projectId: string,
+  options?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    deviceType?: string;
+    department?: string;
+    sort?: string | Record<string, any>;
   }
+) {
+  const allowedSortFields = [
+    "createDtTime",
+    "deviceType",
+    "questionnaireTitle",
+    "assignedTo.name",
+    "assessmentName",
+    "deviceRefName",
+    "questionnaireSent"
+  ];
+
+  // default sort → newest first
+  let sortOption: Record<string, 1 | -1> = { createDtTime: -1 };
+
+  // Parse and validate sorting if provided
+  if (options?.sort) {
+    try {
+      const parsedSort =
+        typeof options.sort === "string"
+          ? JSON.parse(options.sort)
+          : options.sort;
+
+      const validatedSort: Record<string, 1 | -1> = {};
+
+      Object.keys(parsedSort).forEach((key) => {
+        const sortValue = parsedSort[key];
+
+        // Skip unapproved fields
+        if (!allowedSortFields.includes(key)) return;
+
+        if (sortValue === "asc" || sortValue === 1) {
+          validatedSort[key] = 1;
+        } else if (sortValue === "desc" || sortValue === -1) {
+          validatedSort[key] = -1;
+        }
+      });
+
+      // Update final sort option only if valid
+      if (Object.keys(validatedSort).length > 0) {
+        sortOption = validatedSort;
+      }
+    } catch (err) {
+      console.error("Invalid sort JSON:", err);
+    }
+  }
+
+  // Pass sort to DAO
+  const res = await this.projectDao.getPaginatedDevices(projectId, {
+    ...options,
+    sort: sortOption,
+  });
+
+  return res;
+}
+
 
   async getDeviceProjects(projectId: string) {
     const projects = await this.projectDao.findById(projectId);

@@ -61,6 +61,9 @@ export class AssessmentTaskService extends BaseService {
       questionnaireId: auditData.questionnaireId,
       department: response.department,
       primaryAEStakeholderId: auditData.primaryAEStakeholderId,
+      questionnaireTitle: auditData.questionnaireTitle,
+      assessmentName: auditData.assessmentName,
+      questionnaireSent: auditData.questionnaireSent,
       ipAddress: response.ipAddress,
       id: response.id,
     };
@@ -634,7 +637,28 @@ async allAssesmentStakeholders(id: string) {
           emailSent: true,
         });
       }
+       const options: Intl.DateTimeFormatOptions = {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata"
+};
 
+const today = new Date().toLocaleDateString("en-GB", options);
+// Result → "22 Dec 2025"
+
+
+const stakeholderDevices = projectDetails.device?.filter(
+  (dev) => dev.primaryAEStakeholderId === email
+);
+
+for (const dev of stakeholderDevices) {
+  await this.projectService.updateDeviceQuestionnaireSent(
+    projectId,
+    dev.id,
+    today
+  );
+}
       processedUsers.add(email);
     }
 

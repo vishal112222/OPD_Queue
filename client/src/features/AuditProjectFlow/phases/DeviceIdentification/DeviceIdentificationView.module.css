@@ -72,37 +72,31 @@
 
 /* ---------------------- Right Controls (Add Button & Search Bar) ---------------------- */
 
- .rightControls {
+
+
+
+.rightControls{
     display: flex;
     align-items: center;
-    gap: 10px;
-} 
-
-/* Add Device Button */
-.addDeviceButton {
-    background: none;
-    border: none;
-    font-size: 16px;
-    color: red;
-    text-decoration: underline;
-    cursor: pointer;
+    gap: 0.8rem;
 }
 
-/* Search Bar */
-.searchBarContainer {
-   
-     width: 280px;
-    height: 35px;   
+.dropDownFilters{
+     display: flex;
+    gap: 0.5rem;
 }
 
-.searchBar {
-    display: flex;
-    align-items: center;
-    flex-grow: 1;
-    width: 15%;
-    height: 10px;
-    
+
+
+.clearButton {
+    border: none !important;
+    font-size: 0.8rem !important;
+    font-weight: 400 !important;
+    color: #2c2c2c !important;
+    text-decoration: underline !important;
+     text-underline-offset: 2px; 
 }
+
 
 
 
