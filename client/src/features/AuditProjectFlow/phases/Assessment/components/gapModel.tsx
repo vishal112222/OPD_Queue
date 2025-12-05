@@ -26,14 +26,17 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
     <Modal open={open} onClose={onClose}>
       <Box className={style.modalBox}>
 
-        <IconButton onClick={onClose} className={style.closeIcon}>
+        {/* Close Icon */}
+        <IconButton onClick={onClose} className={style.closeBtn}>
           <CloseIcon />
         </IconButton>
 
+        {/* Title */}
         <Typography fontWeight={500} mb={0.5} mt={3}>
           Add gap title
         </Typography>
 
+        {/* Title Input */}
         <TextField
           placeholder="Enter gap title here..."
           fullWidth
@@ -42,7 +45,8 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
           className={style.titleInput}
         />
 
-        <Typography fontWeight={500} mb={0.5}>
+        {/* Description */}
+        <Typography fontWeight={500} mb={1} mt={2}>
           Add gap description here
         </Typography>
 
@@ -56,6 +60,7 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
           className={style.descriptionInput}
         />
 
+        {/* Save Button */}
         <Button
           variant="contained"
           onClick={() => onSave(title, description)}
@@ -63,7 +68,6 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
         >
           Add +
         </Button>
-
       </Box>
     </Modal>
   );

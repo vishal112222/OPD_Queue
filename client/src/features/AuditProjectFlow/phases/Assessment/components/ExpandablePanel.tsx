@@ -77,12 +77,7 @@ const ExpandablePanel = () => {
               idField="id"
             />
 </div>
-            <Box
-              display="flex"
-              justifyContent="space-between"
-              alignItems="center"
-              marginTop={2}
-              marginRight={2}
+            <Box className={style.adddapbox}
             >
               <button className={style.addDeviceButton} onClick={handleAddGap}>
                 + Add gap
@@ -99,7 +94,7 @@ const ExpandablePanel = () => {
             {assessmentQuestions?.length > 0 ? (
               <QuestionNavigator assessmentQuestions={assessmentQuestions} />
             ) : (
-              <Typography variant="body2" sx={{ mt: 8 }}>
+              <Typography variant="body2">
                 No questions available.
               </Typography>
             )}
