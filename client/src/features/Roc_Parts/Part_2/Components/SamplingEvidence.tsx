@@ -19,7 +19,7 @@ const SamplingEvidence: React.FC = () => {
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.formHead}>
           <h3 className={styles.subsectionTitle}>6. Sampling and Evidence</h3>
-          <PrimaryButton children={"Save"} type="submit" />
+          <PrimaryButton children={"Save"} type="submit" noBorder={true}/>
         </div>
 
         <div className={styles.container}>

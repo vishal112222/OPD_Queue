@@ -156,7 +156,7 @@ const ComplianceReportView: React.FC = () => {
         <Alert 
           onClose={hideSnackbar} 
           severity={snackbar.severity}
-          sx={{ width: '100%' }}
+          className={styles.alert}
         >
           {snackbar.message}
         </Alert>
@@ -194,13 +194,13 @@ const ComplianceReportView: React.FC = () => {
                   >
                     <Typography
                       variant="body1"
-                      sx={{ fontSize: "16px", fontWeight: "bold", flexGrow: 1 }}
+                      className={styles.font}
                     >
                       {req.reqName}
                     </Typography>
                     {/* Only show expand/collapse icon if requirement has sub-requirements */}
                     {hasSubRequirements(req) && (
-                      expandedReqs.includes(req.id) ? <ExpandLess /> : <ExpandMore />
+                      expandedReqs.includes(req.id) ? <ExpandLess className={styles.icon}/> : <ExpandMore className={styles.icon}/>
                     )}
                   </ListItemButton>
                 </ListItem>
@@ -222,15 +222,16 @@ const ComplianceReportView: React.FC = () => {
                                 isSubReqActive(sub.id) ? styles.activeListItem : ""
                               }`}
                               onClick={() => handleSubReqClickWithExpansion(sub)}
-                              sx={{ pl: 4 }}
+                             
                             >
                               <Typography
                                 variant="body1"
+                                className={styles.font}
                               >
                                 {sub.title}
                               </Typography>
                               {hasControls(sub) && (
-                                expandedSubReqs.includes(sub.id) ? <ExpandLess /> : <ExpandMore />
+                                expandedSubReqs.includes(sub.id) ? <ExpandLess className={styles.icon} /> : <ExpandMore className={styles.icon}/>
                               )}
                             </ListItemButton>
                           </ListItem>
@@ -253,9 +254,8 @@ const ComplianceReportView: React.FC = () => {
                                       className={`${styles.listItem} ${
                                         isControlActive(control.title) ? styles.activeListItem : ""
                                       }`}
-                                      sx={{ pl: 6 }}
                                     >
-                                      <Typography variant="body1" sx={{ fontSize: "13px" }}>
+                                      <Typography variant="body1" className={styles.font}>
                                         {control.title}
                                       </Typography>
                                     </ListItemButton>

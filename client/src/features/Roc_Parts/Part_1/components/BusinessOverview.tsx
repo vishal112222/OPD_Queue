@@ -21,7 +21,7 @@ const BusinessOverview: React.FC = () => {
     <form onSubmit={handleSubmit} className={styles.form}>
       <div className={styles.formHead}>
         <h3 className={styles.subsectionTitle}>2. Business Overview</h3>
-        <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} />
+        <PrimaryButton children={"Save"} type="submit" disabled={!isDirty} noBorder={true}/>
       </div>
       <div className={styles.container}>
         <div className={styles.section}>

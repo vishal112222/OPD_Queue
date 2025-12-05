@@ -4,6 +4,8 @@ import { fetchControlQuestions, getIdentifiedGaps, saveIdentifiedGaps } from "..
 import useAxios from "../../../../api/useAxios";
 import { RootState } from "../../../../redux/store";
 import { useEffect, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
+
 export interface AssessmentQuestion {
   projectId: string;
   controlNo: string;
@@ -17,9 +19,11 @@ export interface AssessmentQuestion {
  
 export interface gapRow {
   gapDesc: string;
+  gaptitle: string;
   oldEvidence: string[] | object[];
   evidences: string[] | object[];
   status: string;
+  
 }
  
 const useExpandPanel = () => {
@@ -30,10 +34,11 @@ const useExpandPanel = () => {
       selectExpandablePanelState
     );
     const assessmentQuestions = useSelector(SelectedControlQuestions);
-    const [gapRows, setGapRows] = useState<{ id: number; controlNumber: string; gapDescription: string;oldEvidence: string[] | object[]; evidence: string[] | object[];status: string }[]>([]);
+    const [gapRows, setGapRows] = useState<{ gapId: string; id: number; controlNumber: string; gapDescription: string; gaptitle: string; oldEvidence: string[] | object[]; evidence: string[] | object[];status: string }[]>([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [currentRowId, setCurrentRowId] = useState<number | null>(null);
     const [gapText, setGapText] = useState("");
+    const [gapTitle, setGapTitle] = useState("");
     const oldEvidenceOptions = useSelector(selectedOldEvidences);
     const newEvidenceOptions = useSelector(selectedNewEvidences);
     const deviceRefKey: string = useSelector(selectedDeviceKey);
@@ -84,6 +89,7 @@ const useExpandPanel = () => {
               id:`${Date.now()}-${index}`,
               controlNumber: selectedControl.title,
               gapDescription: gap.gapDesc || "",
+              gaptitle: gap.gaptitle || "",
               oldEvidence: gap.oldEvidence || [],
               evidence: gap.evidences || [],
               status: gap.status || "",
@@ -122,6 +128,7 @@ const useExpandPanel = () => {
    
     const selectedRow = gapRows.find(row => row.id === rowId);
     setGapText(selectedRow?.gapDescription || "");
+    setGapTitle(selectedRow?.gaptitle || "");
     setCurrentRowId(rowId);
     setModalOpen(true);
   };
@@ -134,12 +141,13 @@ const useExpandPanel = () => {
   const handleModalSave = () => {
     setGapRows(prev =>
       prev.map(row =>
-        row.id === currentRowId ? { ...row, gapDescription: gapText } : row
+        row.id === currentRowId ? { ...row, gapDescription: gapText, gaptitle: gapTitle } : row
       )
     );
     setModalOpen(false);
     setCurrentRowId(null);
     setGapText("");
+    setGapTitle("");
   };
  
   const handleAddGap = () => {
@@ -147,8 +155,10 @@ const useExpandPanel = () => {
     {
       const newGap = {
         id: Date.now(),
+        gapId: `${Date.now()}-${uuidv4()}`,
         controlNumber: selectedControl?.title || "",
         gapDescription: "",
+        gaptitle: "",
         oldEvidence: [],
         evidence: [],
         status: "Yet to send",
@@ -185,7 +195,6 @@ const useExpandPanel = () => {
         row.id === rowId ? { ...row, [field]: selectedEvidenceObjects } : row
   )
 );
-console.log("selectedNames-------------------->>>",gapRows)
   };
  
   const handleOnChangeStatus = (
@@ -262,7 +271,9 @@ console.log("selectedNames-------------------->>>",gapRows)
  
     const data = {
       identifiedGaps: gapRows.map((row) => ({
+        gapId: row.gapId,
         gapDesc: row.gapDescription,
+        gapTitle: row.gaptitle,
         status: row.status,
         oldEvidence: convertEvidenceData(row.oldEvidence),
         evidences: convertEvidenceData(row.evidence),
@@ -300,7 +311,9 @@ console.log("selectedNames-------------------->>>",gapRows)
         handleAddGap,
         handleAddDescription,
         handleModalSave,
-        setGapText
+        setGapText,
+        gapTitle,
+        setGapTitle,
     }
 }
  
