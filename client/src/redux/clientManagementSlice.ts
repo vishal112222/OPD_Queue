@@ -52,6 +52,8 @@ export interface ClientFilter {
   loading: boolean;
   error: string | null;
   snackbar: SnackbarState;
+  sort?: Record<string, 1 | -1 | "asc" | "desc"> | null;
+  sortOption: string;
 }
 
 export interface ClientDataFilter {
@@ -81,14 +83,34 @@ const initialState: ClientFilter = {
     message: "",
     severity: "info",
   },
+  sort: null,
+  sortOption: "",
 };
 
 // Async thunk to fetch clients from the API
-export const fetchClients = createAsyncThunk<PaginatedClientResponse, {axiosInstance:AxiosInstance; page?:number; limit?:number , filters: ClientDataFilter}>(
+export const fetchClients = createAsyncThunk<
+  PaginatedClientResponse,
+  {
+    axiosInstance: AxiosInstance;
+    page?: number;
+    limit?: number;
+    filters: ClientDataFilter;
+    sort?: Record<string, 1 | -1 | "asc" | "desc"> | null;
+  }
+>(
   "clientManagement/fetchClients",
-  async ({axiosInstance, page, limit , filters}, { rejectWithValue }) => {
+  async (
+    { axiosInstance, page, limit, filters, sort },
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await getClients(axiosInstance, page, limit, filters);
+      const response = await getClients(
+        axiosInstance,
+        page,
+        limit,
+        filters,
+        sort
+      );
       return response;
     } catch (error) {
       if (error instanceof Error) {
@@ -135,14 +157,30 @@ const clientManagementSlice = createSlice({
     setSelectedRows: (state, action: PayloadAction<number[]>) => {
       state.selectedRows = action.payload;
     },
+    setClientOnboarded: (state, action: PayloadAction<string>) => {
+      state.onboarding = action.payload;
+      state.currentPage = 1;
+    },
     resetFilters: (state) => {
       state.search = "";
-      state.industry="";
-      state.industrySize="";
-      state.onboarding="";
+      state.industry = "";
+      state.industrySize = "";
+      state.onboarding = "";
       state.status = "";
       state.currentPage = 1;
-      
+      state.sort = null;
+      state.sortOption = "";
+      state.sort = {};
+    },
+    setSort: (
+      state,
+      action: PayloadAction<Record<string, 1 | -1 | "asc" | "desc"> | null>
+    ) => {
+      state.sort = action.payload;
+      state.currentPage = 1;
+    },
+    setSortOption: (state, action: PayloadAction<string>) => {
+      state.sortOption = action.payload;
     },
     editClient: (state, action: PayloadAction<Client>) => {
       const index = state.clients.findIndex(
@@ -195,23 +233,34 @@ const clientManagementSlice = createSlice({
 export const selectFilteredClients = (state: {
   clientManagement: ClientFilter;
 }) => {
-  const { search, industry, industrySize, onboarding, status, clients } = state.clientManagement;
+  const { search, industry, industrySize, onboarding, status, clients } =
+    state.clientManagement;
 
-  const filteredClients =  clients.filter((client) => {
-    const matchesSearch = client.clientName.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = (status ? client.status === status : true);
-    const matchesIndustry = (industry ? client.industry === industry : true);
-    const matchesIndustrySize = (industrySize ? client.entitySize === industrySize : true); 
-   
+  const filteredClients = clients.filter((client) => {
+    const matchesSearch = client.clientName
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    const matchesStatus = status ? client.status === status : true;
+    const matchesIndustry = industry ? client.industry === industry : true;
+    const matchesIndustrySize = industrySize
+      ? client.entitySize === industrySize
+      : true;
+
     const clientUpdated = new Date(client.createDtTime).getTime();
     let matchesOnboard = true;
-    if (onboarding){
+    if (onboarding) {
       const filterDate = new Date(onboarding).getTime();
-      if(!isNaN(filterDate)){
+      if (!isNaN(filterDate)) {
         matchesOnboard = clientUpdated >= filterDate;
       }
     }
-    return matchesSearch && matchesStatus && matchesIndustry && matchesIndustrySize && matchesOnboard
+    return (
+      matchesSearch &&
+      matchesStatus &&
+      matchesIndustry &&
+      matchesIndustrySize &&
+      matchesOnboard
+    );
   });
 
   return filteredClients;
@@ -231,6 +280,8 @@ export const {
   editClient,
   showSnackbar,
   closeSnackbar,
+  setSort,
+  setSortOption,
 } = clientManagementSlice.actions;
 
 export default clientManagementSlice.reducer;

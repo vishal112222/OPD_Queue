@@ -98,7 +98,7 @@ const UserFilter = () => {
           <SearchBar
             value={localSearchValue}
             onChange={handleSearchChange}
-             placeholder="Search User Name"
+            placeholder="Search User Name"
           />
         </div>
         {/* Role Filter */}
@@ -113,7 +113,6 @@ const UserFilter = () => {
         <SelectDropdown
           value={status}
           onChange={(e) => {
-            console.log("Selected status:", e.target.value);
             dispatch(setStatusFilter(e.target.value));
           }}
           options={statusOptions}
@@ -127,7 +126,7 @@ const UserFilter = () => {
           value={selectedTimeline}
           onChange={(e) => handleUsersOnboarded(e.target.value)}
           options={timelineOptions}
-          title="Users onboarded"
+          title="Users Onboarded"
         />
 
         {/* Clear Filters Button */}
@@ -138,8 +137,7 @@ const UserFilter = () => {
             setSelectedTimeline("");
             setLocalSearchValue("");
           }}
-         className={styles.clearButton}
-
+          className={styles.clearButton}
         >
           X Clear All
         </Button>
@@ -153,11 +151,7 @@ const UserFilter = () => {
               title="Sort"
               onChange={(e) => {
                 const selected = e.target.value;
-
-                // 🔴 this makes the dropdown turn red
                 dispatch(setSortOption(selected));
-
-                // 🔽 apply sorting logic
                 if (selected === "oldest") {
                   dispatch(setSort({ createDtTime: "asc" }));
                 } else if (selected === "newest") {

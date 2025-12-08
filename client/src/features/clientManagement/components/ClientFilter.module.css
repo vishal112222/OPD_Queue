@@ -1,0 +1,104 @@
+.sortWrapper {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;   
+}
+
+.sortOption {
+  display: flex;
+  align-items: center;
+}
+
+.container {
+  margin-top: 40px;     /* mt: 5 → 5 * 8px = 40px */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rowCenter {
+  display: flex;
+  align-items: center;
+}
+
+
+.searchBar{
+  margin-right: 2rem !important;
+}
+
+
+
+.clearButton {
+    border: none !important;
+    font-size: 0.8rem !important;
+    font-weight: 400 !important;
+    color: #2c2c2c !important;
+    text-decoration: underline !important;
+     text-underline-offset: 2px; 
+}
+
+/* Toggle button  */
+
+.toggleWrapper {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem !important;
+    border-color: #EEEEEE !important;
+ 
+}
+ 
+/* Outer box -- matches rounded rectangle in the image */
+.toggleGroup {
+  background: #ffffff;
+  border: 1px !important;
+  border-color: #EEEEEE;
+  border-radius: 8px;
+  overflow: hidden;       /* Important: removes spacing between buttons */
+  padding: 0;
+  height: 40px;
+  display: flex;
+  border-radius: 4px !important; /* Square inside the group */
+ 
+}
+
+
+/* Remove MUI internal borders */
+.toggleGroup .MuiToggleButtonGroup-grouped {
+  border: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 48px;
+}
+
+
+
+
+ 
+/* Default (inactive) button */
+.toggleBtn {
+  background: #ffffff;
+  color: #444;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-color: #EEEEEE;
+ 
+}
+ 
+/* Hover */
+.toggleBtn:hover {
+  background: #eaeaea;
+}
+.toggleBtn:last-child {
+  border-right: none !important;
+}
+ 
+/* ACTIVE (matches the dark half in your image) */
+.activeToggle {
+  background: #4b4b4b !important;
+  color: #ffffff !important;
+  border-color: #EEEEEE !important;
+ 
+}

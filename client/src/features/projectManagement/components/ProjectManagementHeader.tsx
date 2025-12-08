@@ -14,20 +14,19 @@ const ProjectManagementHeader = () => {
       <div className={styles.headerText}>Project overview</div>
 
       {/* PrimaryButton */}
-      <div className={styles.buttonContainer}>
+      <div>
         <NavLink to="/landing/createNewProject" className={styles.navlink}>
-          <PrimaryButton className={styles.primaryButton}
+          <PrimaryButton
+            children="Create New Project"
             onClick={() => {
               dispatch(resetProject());
             }}
-          >
-            <div className={styles.plusAdd}><Plus className={styles.plus}/> Create New Project</div>
-
-            </PrimaryButton>
+            startIcon={<Plus size={16} />}
+          />
         </NavLink>
       </div>
     </div>
   );
-};
+};  
 
 export default ProjectManagementHeader;

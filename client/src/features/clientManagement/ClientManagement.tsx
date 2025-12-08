@@ -16,7 +16,7 @@ const ClientManagement: React.FC = () => {
       <div className={styles.bodyContainer}>
           <ClientFilter />
 
-        <div className={styles.scrollableArea}>
+        <div>
           {viewMode === "list" ? (
             <ClientManagementListView />
           ) : (

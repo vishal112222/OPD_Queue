@@ -25,7 +25,6 @@ const ProjectManagement = () => {
         
         <ProjectFilter />
         <div className={styles.scrollableArea}>
-          <div className={styles.gridContainer}></div>
           {viewMode === "list" ? (
             <ProjectManagementListView showSnackbar={showSnackbar} />
           ) : (

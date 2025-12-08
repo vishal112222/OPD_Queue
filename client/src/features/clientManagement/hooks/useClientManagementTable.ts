@@ -21,6 +21,7 @@ export const useClientManagementTable = () => {
     status, 
     loading, 
     error,
+    sort,
     
   } = useSelector((state: RootState) => state.clientManagement);
 
@@ -78,7 +79,7 @@ export const useClientManagementTable = () => {
  const { industry, industrySize , onboarding} = useSelector((state: RootState) => state.clientManagement);
   // Load clients on component mount
   const loadClients = () => {
-    dispatch(fetchClients({axiosInstance, page: currentPage, limit:5 ,filters: {onboarding, industry, industrySize, status,search }}));
+    dispatch(fetchClients({axiosInstance, page: currentPage, limit:5 ,filters: {onboarding, industry, industrySize, status,search },sort}));
   };
 
   return {
@@ -116,7 +117,8 @@ export const useClientManagementTable = () => {
     loadClients,
     industry,
     industrySize,
-    onboarding
+    onboarding,
+    sort
   };
 };
 

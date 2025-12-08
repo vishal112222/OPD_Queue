@@ -10,7 +10,7 @@ import {
 } from "../../../redux/userManagementSlice";
 import { openEditUserModal } from "../../../redux/EditUserSlice";
 import { useUserManagementTable } from "../hooks/useUserManagementTable";
-import { Box, IconButton } from "@mui/material";
+import { IconButton } from "@mui/material";
 import useAxios from "../../../api/useAxios";
 import { useEffect, useState } from "react";
 import { AppDispatch, RootState } from "../../../redux/store";
@@ -25,8 +25,8 @@ import PermissionDialog from "../../../common/ui/PermissionDialog";
 import { usePermissions } from "../hooks/usePermissions";
 import { closeSnackbar } from "../../../redux/userManagementSlice";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
-import { ChevronsUpDown, Pen, Trash2 } from "lucide-react";
-import { Menu, MenuItem } from "@mui/material";
+import { ChevronsUpDown, Pencil, Trash2 } from "lucide-react";
+import SortMenu from "../../../common/ui/SortMenu";
 
 const UserManagementListView = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -107,7 +107,7 @@ const UserManagementListView = () => {
   const handleSortSelect = (value: string) => {
     dispatch(setSortOption(value));
 
-    const sortMapping: Record<string, any> = {
+    const sortMapping: Record<string, Record<string, "asc" | "desc">> = {
       oldest: { createDtTime: "asc" },
       newest: { createDtTime: "desc" },
       name_asc: { name: "asc" },
@@ -127,11 +127,11 @@ const UserManagementListView = () => {
       key: "name",
       header: (
         <div
-          style={{ display: "flex", alignItems: "center", cursor: "pointer", justifyContent: "space-between" }}
+          className={styles.firstcolumn}
           onClick={handleSortClick}
         >
           User Name
-          <ChevronsUpDown size={16} style={{ marginLeft: 6 }} />
+          <ChevronsUpDown size={16} className={styles.sortIcon} />
         </div>
       ),
     },
@@ -169,9 +169,13 @@ const UserManagementListView = () => {
                   if (!isInactive) handleDeleteUser(row.id, row);
                 }}
                 disabled={isInactive}
-                style={{ color: isInactive ? "#D5D7DA" : "inherit" }}
+                className={isInactive ? styles.iconButtonDisabled : styles.iconButton}
               >
-                <Trash2 fontSize="small" />
+                <Trash2
+                  className={styles.tableIcon}
+                  size={18}
+                  strokeWidth={1.5}
+                />
               </IconButton>
             )}
 
@@ -181,9 +185,13 @@ const UserManagementListView = () => {
                 console.log("Row when clicking Edit:", row);
               }}
               disabled={isInactive}
-              style={{ color: isInactive ? "#D5D7DA" : "inherit" }}
+              className={isInactive ? styles.iconButtonDisabled : styles.iconButton}
             >
-              <Pen fontSize="small" />
+              <Pencil
+                className={styles.tableIcon}
+                size={18}
+                strokeWidth={1.5}
+              />
             </IconButton>
           </>
         );
@@ -203,79 +211,14 @@ const UserManagementListView = () => {
         showCheckbox={false}
         idField="id"
       />
-      <Menu
+
+      <SortMenu
         anchorEl={anchorEl}
         open={isSortMenuOpen}
         onClose={() => setAnchorEl(null)}
-        anchorOrigin={{
-    vertical: "bottom",
-    horizontal: "right",
-  }}
-  transformOrigin={{
-    vertical: "top",
-    horizontal: "right",
-  }}
-      >
-        {/* A → Z */}
-        <MenuItem
-          onClick={() => handleSortSelect("name_asc")}
-          className={`${styles.menuItem} ${
-            sortOption === "name_asc" ? styles.selected : styles.unselected
-          }`}
-        >
-          <Box
-            className={`${styles.circle} ${
-              sortOption === "name_asc" ? styles.circleSelected : ""
-            }`}
-          />
-          A → Z
-        </MenuItem>
-
-        {/* Z → A */}
-        <MenuItem
-          onClick={() => handleSortSelect("name_desc")}
-          className={`${styles.menuItem} ${
-            sortOption === "name_desc" ? styles.selected : styles.unselected
-          }`}
-        >
-          <Box
-            className={`${styles.circle} ${
-              sortOption === "name_desc" ? styles.circleSelected : ""
-            }`}
-          />
-          Z → A
-        </MenuItem>
-
-        {/* Oldest */}
-        <MenuItem
-          onClick={() => handleSortSelect("oldest")}
-          className={`${styles.menuItem} ${
-            sortOption === "oldest" ? styles.selected : styles.unselected
-          }`}
-        >
-          <Box
-            className={`${styles.circle} ${
-              sortOption === "oldest" ? styles.circleSelected : ""
-            }`}
-          />
-          ↑ Oldest First
-        </MenuItem>
-
-        {/* Newest */}
-        <MenuItem
-          onClick={() => handleSortSelect("newest")}
-          className={`${styles.menuItem} ${
-            sortOption === "newest" ? styles.selected : styles.unselected
-          }`}
-        >
-          <Box
-            className={`${styles.circle} ${
-              sortOption === "newest" ? styles.circleSelected : ""
-            }`}
-          />
-          ↓ Newest First
-        </MenuItem>
-      </Menu>
+        sortOption={sortOption}
+        onSelect={handleSortSelect}
+      />
 
       <Pagination
         currentPage={currentPage}

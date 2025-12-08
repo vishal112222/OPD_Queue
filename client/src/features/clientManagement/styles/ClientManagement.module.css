@@ -1,53 +1,50 @@
+
 .headerContainer {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: space-between;       
-  margin: 2.5rem 0rem; /* Standard header height */
-  /* padding: 0 16px; */
+  width: 100%;
+  padding-bottom: 0%;
+  margin-top: 2rem;
 }
+
 
 .headerText {
   flex: 1;
-  font-size: 1.375rem;
+  font-size: 24px;
   font-weight: 700;
   width: 100%;
-  text-align: center;
+  text-align: left;
   display: flex;
   align-items: center;
 }
 
-
-
-.plusIcon { 
+.plusIcon {
   position: relative;
   bottom: 0.1rem;
-
 }
-
-
 
 /* -------------- Search Bar -------------- */
 .searchBar {
   flex: 1;
   min-width: 260px;
   max-width: 290px;
-  margin-bottom: 1rem; 
+  margin-bottom: 1rem;
 }
 
 @media (min-width: 800px) {
   .searchBar {
-    margin-right: 2.5rem; 
+    margin-right: 2.5rem;
     margin-bottom: 0;
   }
 }
-
 
 .filterContainer {
   margin-top: 3rem;
   height: 2.25rem;
 
   display: flex;
-  flex-wrap: wrap;       
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
@@ -72,39 +69,49 @@
   border-radius: 30px !important;
   text-transform: none !important;
   box-shadow: none !important;
-  padding: 0 !important;    
+  padding: 0 !important;
 }
 
 .clearbuttonText {
-  display: inline-block;            
+  display: inline-block;
   text-decoration: underline !important;
-  text-underline-offset: 2px;  
+  text-underline-offset: 2px;
+}
+
+.firstcolumn {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  justify-content: space-between;
+}
+
+.sortIcon {
+  margin-left: 6px;
 }
 
 
 .parentContainer {
-   position: relative;
-   right: 1.5rem; 
+  position: relative;
+  right: 1.5rem;
 }
 
 .active {
-    background-color: #4b4b4b !important;
+  background-color: #4b4b4b !important;
 }
 
 .bodyContainer {
   display: flex;
   flex-direction: column;
-  gap: 1 rem;
-
+  margin-top: 2rem;
 }
+
 .dropdownContainer {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-.toggleviewContainer{
-  
+.toggleviewContainer {
 }
 
 /* ------------- Modal Container ------------- */
@@ -119,7 +126,7 @@
   padding: 1.5rem;
 
   width: 90%;
-  max-width: 400px;         /* Desktop max width */
+  max-width: 400px; /* Desktop max width */
   box-shadow: 0px 4px 30px rgba(0, 0, 0, 0.15);
 
   display: flex;
@@ -145,7 +152,7 @@
 
 /* ------------- Description Text ------------- */
 .modalDescription {
-  margin-top: 0.2rem;          /* LESS TOP SPACE */
+  margin-top: 0.2rem; /* LESS TOP SPACE */
   font-size: 1rem;
   font-weight: 600;
   text-align: left;
@@ -164,7 +171,7 @@
   display: flex;
   gap: 0.8rem;
   justify-content: flex-start;
-  flex-wrap: nowrap;          
+  flex-wrap: nowrap;
 }
 
 /* ------------- Cancel Button ------------- */
@@ -179,14 +186,12 @@
   border: none;
 }
 
-
 @media (min-width: 1200px) {
   .cancelButton {
     padding: 10px 22px;
     font-size: 1rem;
   }
 }
-
 
 .deleteButton {
   font-size: 0.9rem !important;
@@ -214,16 +219,16 @@
   min-height: 200px;
 }
 
-
 .gridContainer {
-  margin: 3rem 0rem !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 3rem !important;
   width: 100%;
   max-width: 100%;
   padding-bottom: 1rem;
   gap: 3rem !important;
-  max-height: 45vh;
-  overflow-y: scroll;
-  scrollbar-margin-right: 5rem;
+  /* max-height: 45vh; */
+  /* overflow-y: scroll; */
+  /* scrollbar-margin-right: 5rem; */
   overflow-x: hidden;
 }
 
@@ -239,10 +244,21 @@
   padding: 0rem 0rem;
   width: 22rem;
 }
-  
+
 .gridCard:hover {
   transform: scale(1.05);
 }
+
+.tableIcon {
+  cursor: pointer;
+  color: black;
+}
+
+.tableIcon:hover {
+  opacity: 0.7;
+}
+
+
 
 /* Header */
 .cardHeader {
@@ -259,7 +275,7 @@
   font-size: 1.375rem;
   font-weight: 700;
   text-align: center;
-  white-space: nowrap; 
+  white-space: nowrap;
 }
 
 .rightSection {
@@ -267,10 +283,10 @@
   gap: 12px;
   align-items: center;
 }
-.createClientButton{
-    display: flex !important;
+.createClientButton {
+  display: flex !important;
   align-items: center !important;
-  min-height: 40px !important;  
+  min-height: 40px !important;
   width: 250px !important;
 }
 
@@ -286,17 +302,17 @@
 }
 .data {
   margin: 2px 0; /* Reduces vertical spacing between text elements */
-
 }
-
 
 .dataText {
-  font-size: 0.9rem;
-  color: #4B4B4B;
-
+  font-size: 0.8rem !important;
+  color: #4b4b4b;
+  font-weight: 500 !important;
 }
 
-
+.dateValue {
+  font-weight: 400 !important; /* Date becomes lighter */
+}
 
 .cardActions {
   display: flex;
@@ -309,8 +325,6 @@
   margin-right: 0.65rem;
 }
 
-
-
 .activeStatusGrid {
   display: inline-block;
   background-color: #e0f7e1e6;
@@ -321,7 +335,7 @@
 
 .inactiveStatusGrid {
   display: inline-block;
-  background-color: #F5F5F5;
+  background-color: #f5f5f5;
   color: #414651;
   border-radius: 25px;
   padding: 0.4rem 1.65rem;
@@ -329,24 +343,23 @@
 .pagination {
   position: relative;
   bottom: 4rem;
-
 }
 /* Keep your other existing styles (edit, delete, etc.) */
 .listView {
-  margin-top: 2.5rem;
+  margin-top: 1.5rem;
 }
 
 .activeStatus {
   display: inline-block;
-  background-color: #ECFDF3;
-  color: #027A48;
+  background-color: #ecfdf3;
+  color: #027a48;
   border-radius: 25px;
   padding: 0.4rem 2rem;
 }
 
 .inactiveStatus {
   display: inline-block;
-  background-color: #F5F5F5;
+  background-color: #f5f5f5;
   color: #414651;
   border-radius: 25px;
   padding: 0.4rem 1.65rem;
@@ -359,4 +372,3 @@
   right: 0.5rem;
   cursor: pointer;
 }
-

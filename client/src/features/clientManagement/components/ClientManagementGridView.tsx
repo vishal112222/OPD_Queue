@@ -48,6 +48,10 @@ const ClientManagementGridView = () => {
     industry
   } = useClientManagementTable();
 
+  const {  sort } = useSelector(
+      (state: RootState) => state.clientManagement
+    );
+
   const formatDate = (iso: string | number | Date) => 
     new Date(iso).toLocaleDateString('en-GB', {
       day: '2-digit',
@@ -60,7 +64,7 @@ const ClientManagementGridView = () => {
 
      useEffect(() => {
         loadClients();
-  }, [industry, industrySize, onboarding, currentPage, search]);
+  }, [industry, industrySize, onboarding, currentPage, search,  sort]);
       
   if (loading) {
     return (
@@ -100,17 +104,17 @@ const ClientManagementGridView = () => {
               <div className={style.cardContent}>
               <Box className={style.data}>
                   <Typography variant="body1" className={style.dataText}>
-                    Onboarding Date: {formatDate(client.createDtTime)}
+                    Onboarding Date:  <span className={style.dateValue}>{formatDate(client.createDtTime)}</span>
                 </Typography>
               </Box>
               <Box className={style.data}>
                   <Typography variant="body1" className={style.dataText}>
-                    Last Updated: {formatDate(client.updateDtTime || client.createDtTime)}
+                    Last Updated:  <span className={style.dateValue}>{formatDate(client.updateDtTime || client.createDtTime)}</span>
                   </Typography>
                 </Box>
                 <Box className={style.data}>
                   <Typography variant="body1" className={style.dataText}>
-                    Client POC: {client.pocName}
+                    Client POC:  <span className={style.dateValue}>{client.pocName}</span>
                 </Typography>
               </Box>
             </div>
