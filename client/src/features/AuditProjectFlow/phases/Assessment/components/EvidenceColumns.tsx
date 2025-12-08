@@ -17,7 +17,7 @@ export const gapEvidenceColumns = (
     event: React.ChangeEvent<{ value: unknown }>,
     rowId: number
   ) => void,
-  newEvidenceOptions: EvidenceType[],
+  // newEvidenceOptions: EvidenceType[],
   oldEvidenceOptions: EvidenceType[],
   statusOptions: string[]
 ) => {
