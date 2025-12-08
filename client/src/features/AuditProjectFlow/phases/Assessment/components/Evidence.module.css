@@ -41,11 +41,9 @@
   .previewBox {
     width: 100%;
     height: 100%;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+    margin-top: 2rem;
+    font-size: 18px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    background-color: #fff;
   }
   
   .emptyPreview {
@@ -71,10 +69,10 @@
 
   .statusLabel {
     background-color: #E6F5FF;
-    padding: 2px 8px;
-    border-radius: 12px;
+    padding: 0.6rem 1.5rem;
+    border-radius: 22px;
     display: inline-block;
-    font-size: 12px;
+    font-size: 0.8rem;
     color: #007bff;
     font-weight: 500;
   }
@@ -92,7 +90,33 @@
     color: #d32f2f;
     cursor: pointer;
     font-size: 12px;
+    background-color: #DEF6FF99;
   }
   
-  
-  
+ 
+
+.addDescriptionText {
+  color: #757575;
+  cursor: pointer;
+  font-size: 0.8rem;
+  background: none !important;   /* remove old small background */
+}
+
+.docmentlist{
+  margin-top: 1.5rem;
+}
+
+.responseText {
+  font-weight: normal;
+}
+
+.responseTextSelected {
+  font-weight: bold;
+}
+
+.questionIndex {
+  margin-right: 6px;
+}
+.boxMarginTop {
+  margin-top: 64px;
+}

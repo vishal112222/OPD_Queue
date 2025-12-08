@@ -1,5 +1,5 @@
 .modalBox {
-  background: white;
+  background: #FFFFFF;
   width: 40%;
   top: 20%;
   margin: 5% auto;
@@ -7,40 +7,55 @@
   border-radius: 10px;
   outline: none;
   position: relative;
+  padding-left: 2rem !important;
+  padding-right: 2rem !important;
 }
 
 /* Close button positioning */
 .closeBtn {
   position: absolute !important;
-  right: 16px;
-  top: 16px;
+  right: 0.4rem !important;
+  margin-top: 0.2rem !important;
+  /* padding-right: 1.2rem !important; */
+  margin-right: 0.8rem !important;
+
 }
 
-/* Title input styling */
+/* Control full TextField height */
 .titleInput .MuiOutlinedInput-root {
-  background: #fff;
-  border-radius: 8px;
-  height: 30px !important;
-  padding: 0px;
-  border: 1px solid #F6F6F6;
+  height: 48px !important;      /* adjust as needed */
+  border-radius: 10px !important;
 }
 
-/* Description input styling */
-.descriptionInput .MuiOutlinedInput-root {
-  background: #fff;
-  border-radius: 8px;
+/* Control internal typing area height & padding */
+.titleInput .MuiOutlinedInput-input {
+  height: 3px !important;       /* internal height */
+  padding: 10px !important;
+  font-size: 2px !important;
 }
+
+
+
 
 /* Save button styling */
 .saveBtn {
   background-color: #e0e0e0 !important;
-  color: black !important;
+  color: #4B4B4B !important;
   border-radius: 20px !important;
-  padding-left: 32px !important;
-  padding-right: 32px !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
   text-transform: none !important;
   box-shadow: none !important;
-  margin-top: 1.5rem;
+  margin-top: 1rem !important;
+  font-weight: 600 !important;
+}
+.plusIcon {
+  width: 1.2rem !important;
+  height: 1.2rem !important;
+  color: #4B4B4B !important;
+  margin-left: 0.4rem !important;
+  margin-bottom: 0.2rem !important;
+  font-weight: 600 !important;
 }
 
 .saveBtn:hover {
@@ -50,13 +65,20 @@
 
 
 .addgaptitle {
-  font-weight: 500;
-  margin-bottom: 0.5rem;
-  margin-top: 3rem;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  margin-bottom: 0.3rem !important;
+  margin-top: 1rem !important;
 }
 
 .gspdesc {
-  font-weight: 500;
-  margin-bottom: 1rem;
-  margin-top: 2rem;
+    font-size: 14px !important;
+  font-weight: 500 !important;
+  margin-bottom: 0.3rem !important;
+  margin-top: 1rem !important;
+}
+
+/* remove default outline */
+.noBorder {
+  border: 1px solid #F6F6F6 !important;
 }

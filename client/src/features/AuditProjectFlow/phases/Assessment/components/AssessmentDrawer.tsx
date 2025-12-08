@@ -53,7 +53,7 @@ const AssessmentDrawer = () => {
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
-    severity: "success" as "success" | "error" | "warning" | "info"
+    severity: "success" as "success" | "error" | "warning" | "info",
   });
 
   const handleSnackbarClose = () => {
@@ -66,7 +66,7 @@ const AssessmentDrawer = () => {
       setSnackbar({
         open: true,
         message: result.message,
-        severity: result.success ? "success" : "error"
+        severity: result.success ? "success" : "error",
       });
     }
   };
@@ -103,21 +103,16 @@ useEffect(() => {
               <span>
                 Control assessment findings
                 <Tooltip title="These are findings observed during control assessments.">
-                  <IconButton size="small" sx={{ p: 0.4 }}>
+                  <IconButton size="small" className={styles.findingInfoIcon}>
                     <InfoOutlinedIcon fontSize="inherit" />
                   </IconButton>
                 </Tooltip>
               </span>
             </Typography>
           </Box>
-          
-          <Box sx={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            height: '200px',
-            color: 'text.secondary'
-          }}>
+          <Box
+            className={styles.noControlSelectedBoxa}
+          >
             <Typography variant="body1">
               Please select a control to view or edit assessment findings
             </Typography>
@@ -129,50 +124,51 @@ useEffect(() => {
 
   return (
     <div className={style.rightDrawer}>
-      <Box className={styles.drawerContainer}>
+      {/* <Box className={styles.drawerContainer}> */}
+      <Box
+        className={`${styles.drawerContainer} ${
+          !deviceRefKey ? styles.disabledWrapper : ""
+        }`}
+      >
         <Box className={styles.drawerHeader}>
-          {/* Left: Text + tooltip inline */}
-          <Typography variant="body2">
-            <span>
-              Control assessment findings
+          <Box className={styles.titleBox}>
+            <Typography className={styles.titleText}>
+              Control Assessment <br /> Findings
               <Tooltip title="These are findings observed during control assessments.">
-                <IconButton size="small" sx={{ p: 0.4 }}>
-                  <InfoOutlinedIcon fontSize="inherit" />
+                <IconButton className={styles.infoIcon}>
+                  <InfoOutlinedIcon />
                 </IconButton>
               </Tooltip>
-            </span>
           </Typography>
-
-          {/* Right: Save button */}
-          <button 
-            onClick={handleSave} 
+         </Box>
+          <button
+            onClick={handleSave}
             className={styles.SaveButton}
             disabled={!hasChanges}
-            style={{ 
-              opacity: hasChanges ? 1 : 0.5,
-              cursor: hasChanges ? 'pointer' : 'not-allowed'
-            }}
           >
             Save
           </button>
         </Box>
 
+        <div className={styles.horizontalRadioGroup}>
         <CustomRadioGroup
           options={options}
           value={controlFinding}
           onChange={(val) => setControlFinding(val)}
         />
-        <Divider className={styles.dashedDivider} sx={{ my: 2 }} />
+        </div>
+        <Divider className={styles.dashedDivider} />
 
         {/* Panel 1: Detailed Finding */}
         <Accordion
+          className={styles.accordianstyle}
           expanded={expanded === "panel1"}
           onChange={handleChange("panel1")}
         >
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="body1">1. Detailed finding</Typography>
+            <div className={style.detailedFinding}>1. Detailed finding</div>
           </AccordionSummary>
-          <AccordionDetails>
+          <AccordionDetails className={styles.detailedfF}>
             <TextField
               fullWidth
               placeholder="Write detailed reasons here..."
@@ -188,36 +184,41 @@ useEffect(() => {
 
         {/* Panel 2: Validation Method */}
         <Accordion
+          className={styles.accordianstyle}
           expanded={expanded === "panel2"}
           onChange={handleChange("panel2")}
         >
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="body1">2. Validation method</Typography>
+            <div className={style.detailedFinding}>2. Validation method</div>
           </AccordionSummary>
-          <AccordionDetails>
+          <AccordionDetails className={styles.detailedfF22}>
             <Box className={styles.checkboxContainer}>
               <input
                 type="checkbox"
-                checked={validationCustomized === "yes" || false}
+                className={styles.customCheckbox}
+                checked={validationCustomized === "yes"}
                 onChange={() => {
                   setValidationCustomized(
                     validationCustomized === "yes" ? "no" : "yes"
                   );
                 }}
               />
-              <span>Customized Approach ({validationCustomized})</span>
+              <span className={styles.testcheckbox}>
+                Customized Approach ({validationCustomized})
+              </span>
             </Box>
             <Box className={styles.checkboxContainer}>
               <input
                 type="checkbox"
-                checked={validationCompensating === "yes" || false}
+                className={styles.customCheckbox}
+                checked={validationCompensating === "yes"}
                 onChange={() => {
                   setvalidationCompensating(
                     validationCompensating === "yes" ? "no" : "yes"
                   );
                 }}
-              />{" "}
-              <span>Compensating Control ({validationCompensating})</span>
+              />
+              <span className={styles.testcheckbox}>Compensating Control ({validationCompensating})</span>
             </Box>
           </AccordionDetails>
         </Accordion>
@@ -226,24 +227,26 @@ useEffect(() => {
 
         {/* Panel 3: Mode of Assessment */}
         <Accordion
+          className={styles.accordianstyle}
           expanded={expanded === "panel3"}
           onChange={handleChange("panel3")}
         >
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="body1">3. Mode of Assessment</Typography>
+            <div className={style.detailedFinding}>3. Mode of Assessment</div>
           </AccordionSummary>
           <AccordionDetails>
+            <div className={styles.modofassescheckbox}>
             <CustomRadioGroup
               options={modeOfAssessmentOptions}
               value={assessmentMode}
               onChange={(val) => setAssessmentMode(val)}
             />
+            </div>
             <TextField
               fullWidth
               placeholder="Compensating control was used when..."
-              className={styles.customTextfield}
+              className={styles.customTextfield2}
               multiline
-              sx={{ mt: 2, fontSize: "14px" }}
               value={compensationText}
               onChange={(e) => setCompensationText(e.target.value)}
             />
@@ -254,23 +257,25 @@ useEffect(() => {
 
         {/* Panel 4: Evidences Referred - Updated with new  EvidenceSelect */}
         <Accordion
+          className={styles.accordianstyle}
           expanded={expanded === "panel4"}
           onChange={handleChange("panel4")}
         >
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="body1">4. Evidences Referred</Typography>
+            <div className={style.detailedFinding}>4. Evidences Referred</div>
           </AccordionSummary>
           <AccordionDetails>
             <EvidenceSelect
+            className={styles.customTextfield3}
               placeholder="Select Evidences"
               isMultiple={true}
               options={evidenceNo?.map((row) => ({
-                label: row.name, 
-                value: row.name, 
+                label: row.name,
+                value: row.name,
               }))}
-              value={evideceRef.map((item) => item.name)} 
+              value={evideceRef.map((item) => item.name)}
               onChange={(e) => {
-                const selectedNames = e.target.value; 
+                const selectedNames = e.target.value;
                 const selectedObjects = evidenceNo.filter((row) =>
                   selectedNames.includes(row.name)
                 );
@@ -280,7 +285,7 @@ useEffect(() => {
           </AccordionDetails>
         </Accordion>
       </Box>
-      
+
       {/* Snackbar for notifications */}
       <Snackbar
         open={snackbar.open}
@@ -291,7 +296,7 @@ useEffect(() => {
         <Alert
           onClose={handleSnackbarClose}
           severity={snackbar.severity}
-          sx={{ width: "100%" }}
+          className={styles.snackbarAlert}
         >
           {snackbar.message}
         </Alert>
