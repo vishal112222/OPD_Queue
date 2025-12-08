@@ -366,7 +366,8 @@ export class RocAssetControlService extends BaseService {
     );
 
     await this.emailService.sendEmail(
-      "vishumark45@gmail.com", // dataa.assessorEmail, ""
+      // "vishumark45@gmail.com",
+       dataa.assessorEmail, 
       temaplateData.subject,
       "",
       { html: processedContent }
