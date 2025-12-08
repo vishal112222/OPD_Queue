@@ -48,11 +48,7 @@ const CDEDocuments = () => {
                     value={editedName}
                     onChange={(e) => setEditedName(e.target.value)}
                     autoFocus
-                    style={{
-                      width: "80%",
-                      padding: "2px 4px",
-                      fontSize: "14px",
-                    }}
+                    className={styles.editableInput}
                   />
 
                   <span>{data.fileName}</span>

@@ -27,6 +27,14 @@
   transition: background-color 0.2s ease;
 }
 
+
+.editableInput {
+  width: 80%;
+  padding: 2px 4px;
+  font-size: 14px;
+}
+
+
 .sidebarItem.active {
   color: #DB1F42;
   background-color: #F5F5F5; 
