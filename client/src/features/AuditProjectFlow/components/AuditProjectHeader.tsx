@@ -23,6 +23,7 @@ import {
   Typography,
   Select,
   MenuItem,
+  Tooltip,
 } from "@mui/material";
 
 const AuditProjectHeader: React.FC = () => {
@@ -131,7 +132,7 @@ const AuditProjectHeader: React.FC = () => {
         {viewMode === "VIEW" ? (
           <div className={styles.topRightRow}>
             {/* Phase Dropdown (except complianceReport) */}
-            {selectedPhase !== "complianceReport" &&
+            {selectedPhase !== "complianceReport" && selectedPhase !== "assessment" &&
               renderDropdown({
                 value: selectedPhase,
                 onChange: handlePhaseClick,
@@ -140,24 +141,37 @@ const AuditProjectHeader: React.FC = () => {
               })}
 
             {/* Assessment-only filters */}
-            {selectedPhase === "assessment" && (
+            {selectedPhase !== "complianceReport" &&  (
               <>
-                {renderDropdown({
+              {selectedPhase !== "assessment" &&(
+                renderDropdown({
                   value: sortBy,
                   onChange: (v: string) => dispatch(setSortBy(v)),
                   label: "Sort by",
                   items: sortOptions,
-                })}
-                <FileText
-                  onClick={AssessmentEvidencetracker}
-                  className={styles.aeButton}
-                />
+                })
+              )}
+              {selectedPhase === "assessment" &&(
+               <Tooltip
+                  title={
+                    selectedPhase === "assessment"
+                      ? "Evidence tracker"
+                      : "Gap tracker"
+                  }
+                >
+                  <FileText
+                    onClick={AssessmentEvidencetracker}
+                    className={styles.aeButton}
+                  />
+                </Tooltip>
+              )}
               </>
             )}
 
             {/* AE icon */}
+           <Tooltip title="View Stakeholders">
             <Users onClick={AEListView} className={styles.aeButton} />
-
+            </Tooltip>
             {/* Publish or Arrow */}
             {selectedPhase === "complianceReport" ? (
               <PrimaryButton children="Publish" onClick={handlePublish} />
@@ -215,7 +229,26 @@ const AuditProjectHeader: React.FC = () => {
           </div>
         </div>
       )}
+<div className={styles.dropdownitemassessement}>
+            { selectedPhase === "assessment" &&
+              renderDropdown({
+                value: selectedPhase,
+                onChange: handlePhaseClick,
+                label: "Phase",
+                items: phaseItems,
+              })}
 
+            {/* Assessment-only filters */}
+            {selectedPhase === "assessment" && 
+        
+                renderDropdown({
+                  value: sortBy,
+                  onChange: (v: string) => dispatch(setSortBy(v)),
+                  label: "Sort by",
+                  items: sortOptions,
+                })}
+          
+      </div>
       {/* SNACKBAR */}
       <FeedbackSnackbar {...snackbar} onClose={handleSnackbarClose} />
 

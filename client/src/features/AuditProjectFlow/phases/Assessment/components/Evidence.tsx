@@ -21,12 +21,14 @@ const Evidence: React.FC = () => {
 
   return (
     <div className={styles.container}>
+    {selectedDocument && (
       <Box className={styles.leftSection}>
         {documents?.map((doc, index) => {
           const isSelected = selectedDocument?.name === doc.name;
           const displayName = doc.name.replace(/\.[^/.]+$/, "");
 
           return (
+            <div className={styles.docmentlist}>
             <Box
               key={index}
               onClick={() => fetchAndSetSignedUrlForDoc(doc)}
@@ -34,18 +36,25 @@ const Evidence: React.FC = () => {
                 isSelected ? styles.selectedDocumentRow : ""
               }`}
             >
-              <Typography sx={{ mr: 1 }}>{index + 1}.</Typography>
-              <Typography>
+              <Typography className={styles.questionIndex}>{index + 1}.</Typography>
+          <Typography className={
+                  isSelected
+                    ? styles.responseTextSelected
+                    : styles.responseText
+                }>
                 {displayName}
-                <Typography component="span" className={styles.typeText}>
+                <Typography component="span"  className={`${styles.typeText} ${
+                    isSelected ? styles.responseTextSelected : styles.responseText
+                  }`}>
                   ({doc.type})
                 </Typography>
               </Typography>
             </Box>
+          </div>
           );
         })}
 
-        <Box mt={2}>
+        <Box mt={8}>
           <input
             type="file"
             ref={fileInputRef}
@@ -63,6 +72,7 @@ const Evidence: React.FC = () => {
           </button>
         </Box>
       </Box>
+    )}
 
       <Box className={styles.rightSection}>
         <Box className={styles.previewBox}>
@@ -81,7 +91,7 @@ const Evidence: React.FC = () => {
               />
             )
           ) : (
-            <Box className={styles.emptyPreview}>No document selected</Box>
+            <Box className={styles.emptyPreview}>No asset reference selected</Box>
           )}
         </Box>
       </Box>

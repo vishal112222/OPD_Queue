@@ -10,6 +10,8 @@ import { AssessmentTaskModule } from "../assessmentTask/assessmentTask.module";
 import { HttpModule } from "@nestjs/axios";
 import { QuestionnaireModule } from "../questionaire/questionnaire.module";
 import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetControlQstn.module";
+import { EmailModule } from "../email/mail.module";
+import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
 
 @Module({
   imports: [
@@ -17,7 +19,9 @@ import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetContro
     HttpModule,
     forwardRef(() => AssessmentTaskModule),
     QuestionnaireModule,
-    RocAssetControlQstnModule
+    RocAssetControlQstnModule,
+    EmailModule,
+    SystemTemplateModule
   ],
   controllers: [RocAssetControlController],
   providers: [
