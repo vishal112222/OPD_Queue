@@ -17,7 +17,7 @@ export const gapEvidenceColumns = (
     event: React.ChangeEvent<{ value: unknown }>,
     rowId: number
   ) => void,
-  // newEvidenceOptions: EvidenceType[],
+  newEvidenceOptions: EvidenceType[],
   oldEvidenceOptions: EvidenceType[],
   statusOptions: string[]
 ) => {
@@ -58,7 +58,7 @@ export const gapEvidenceColumns = (
     }).filter((name, index, arr) => arr.indexOf(name) === index);
   };
  
- 
+ console.log(newEvidenceOptions)
  
    
   return [
