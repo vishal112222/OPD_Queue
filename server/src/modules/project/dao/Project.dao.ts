@@ -58,39 +58,125 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
    * Fetch paginated, filtered, and searched devices for a project
    */
   async getPaginatedDevices(
-    projectId: string,
-    options: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
-  ): Promise<{ devices: any[]; currentPage: number; totalPages: number; totalCount: number }> {
-    const { page = 1, limit = 10, search = '', deviceType, department } = options;
-    const project = await this.model.findById(projectId).lean();
-    if (!project || !Array.isArray(project.device)) {
-      return { devices: [], currentPage: 1, totalPages: 0, totalCount: 0 };
-    }
-    let filtered = project.device;
-    // Filter by deviceType
-    if (deviceType && deviceType !== 'All') {
-      filtered = filtered.filter((d: any) => d.deviceType === deviceType);
-    }
-    // Filter by department
-    if (department) {
-      filtered = filtered.filter((d: any) => d.department === department);
-    }
-    // Search by deviceRefName (case-insensitive)
-    if (search) {
-      const s = search.toLowerCase();
-      filtered = filtered.filter((d: any) =>
-        (d.deviceRefName && d.deviceRefName.toLowerCase().includes(s)) ||
-        (d.deviceType && d.deviceType.toLowerCase().includes(s)) ||
-        (d.department && d.department.toLowerCase().includes(s))
-      );
-    }
-    const totalCount = filtered.length;
-    const totalPages = Math.ceil(totalCount / limit) || 1;
-    const start = (page - 1) * limit;
-    const end = start + limit;
-    const devices = filtered.slice(start, end);
-    return { devices, currentPage: page, totalPages, totalCount };
+  projectId: string,
+  options: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    deviceType?: string;
+    selectedCategory?: string;
+    selectedQuestionnaire?:string; 
+    selectedReference?:string; 
+    selectedAssessor?:string; 
+    selectedDate?: string;
+    department?: string;
+    sort?: Record<string, 1 | -1>;
   }
+): Promise<{
+  devices: any[];
+  currentPage: number;
+  totalPages: number;
+  totalCount: number;
+}> {
+  const {
+    page = 1,
+    limit = 10,
+    search = "",
+    deviceType,
+    selectedCategory,
+    selectedQuestionnaire,
+    selectedReference,
+    selectedAssessor,
+    selectedDate,
+    department,
+    sort = { createDtTime: -1 }, // default sort
+  } = options;
+
+  const project = await this.model.findById(projectId).lean();
+
+  if (!project || !Array.isArray(project.device)) {
+    return { devices: [], currentPage: 1, totalPages: 0, totalCount: 0 };
+  }
+
+  let filtered = [...project.device]; // clone array
+
+  // Filter by deviceType
+  if (deviceType && deviceType !== "All") {
+    filtered = filtered.filter((d: any) => d.deviceType === deviceType);
+  }
+
+  // Filter by department
+  if (department) {
+    filtered = filtered.filter((d: any) => d.department === department);
+  }
+
+  //filter by selectedquestionniare
+  if(selectedQuestionnaire){
+    filtered = filtered.filter((d:any) => d.questionnaireTitle === selectedQuestionnaire);
+  }
+ //filter by selectedCategory
+    if(selectedCategory){
+    filtered = filtered.filter((d:any) => d.deviceType === selectedCategory);
+  }
+    if(selectedReference){
+    filtered = filtered.filter((d:any) => d.deviceRefName === selectedReference);
+  }
+    if(selectedAssessor){
+    filtered = filtered.filter((d:any) => d.assessmentName === selectedAssessor);
+  }
+    if(selectedDate){
+    filtered = filtered.filter((d:any) => d.questionnaireSent === selectedDate);
+  }
+
+
+  // Global search
+  if (search) {
+    const s = search.toLowerCase();
+    filtered = filtered.filter((d: any) =>
+      (d.deviceRefName && d.deviceRefName.toLowerCase().includes(s)) ||
+      (d.deviceType && d.deviceType.toLowerCase().includes(s)) ||
+      (d.department && d.department.toLowerCase().includes(s))
+    );
+  }
+
+  // ✅ APPLY SORTING
+  const sortKeys = Object.keys(sort);
+  if (sortKeys.length > 0) {
+    filtered.sort((a: any, b: any) => {
+      for (const key of sortKeys) {
+        const direction = sort[key]; // 1 or -1
+
+        // Handle nested fields: "assignedTo.name"
+        const valueA = key.includes(".")
+          ? key.split(".").reduce((obj, k) => obj?.[k], a)
+          : a[key];
+
+        const valueB = key.includes(".")
+          ? key.split(".").reduce((obj, k) => obj?.[k], b)
+          : b[key];
+
+        if (valueA == null && valueB == null) continue;
+        if (valueA == null) return 1 * direction;
+        if (valueB == null) return -1 * direction;
+
+        if (valueA < valueB) return -1 * direction;
+        if (valueA > valueB) return 1 * direction;
+      }
+      return 0; // equal
+    });
+  }
+
+  // Now pagination
+  const totalCount = filtered.length;
+  const totalPages = Math.ceil(totalCount / limit) || 1;
+  const start = (page - 1) * limit;
+  const end = start + limit;
+
+  const devices = filtered.slice(start, end);
+
+  return { devices, currentPage: page, totalPages, totalCount };
+}
+
 
   /**
    * Delete a device from a project by projectId and deviceRefName

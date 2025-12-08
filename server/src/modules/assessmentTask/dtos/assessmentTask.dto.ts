@@ -58,6 +58,18 @@ export class AssessmentTaskDTO extends BaseDTO{
 
   @IsString()
   @IsOptional()
+  questionnaireTitle?: string;
+
+  @IsString()
+  @IsOptional()
+  assessmentName?: string;
+
+  @IsString()
+  @IsOptional()
+  questionnaireSent?: string;
+
+  @IsString()
+  @IsOptional()
   primaryAEStakeholder?: string;
   
   @IsString()

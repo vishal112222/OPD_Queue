@@ -19,9 +19,30 @@
   gap: 8px;
 }
 
-.sendButton{
-  margin-left:1rem;
-  margin-top: 1rem;
+
+
+
+/* Add Device Button */
+.plusAddButton {
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: red;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.sortHeader {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  justify-content: space-between;
+}
+
+.sortIcon {
+  margin-left: 6px;
 }
 
 .sendOptions {
@@ -114,12 +135,14 @@
 .modalButtons {
   display: flex;
   gap: 12px;
-  justify-content: flex-end;
+  margin-left: 1rem;
+  margin-top: 2rem;
 }
 
 .cancelButton {
   background-color: #f5f5f5 !important;
   color: #666 !important;
+  border: none !important;
 }
 
 .addDeviceButton {
@@ -336,11 +359,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 500px;
-  max-width: 90vw;
   background-color: white;
   border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   outline: none;
   overflow: hidden;
 }
@@ -448,35 +468,99 @@
   color: #333 !important;
 }
 
+.deleteConfirmText {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 1rem;
+}
+
+.modalContent {
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  max-width: 400px;
+  width: 90%;
+}
+
+.improvemodal {
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  width: 343px;
+}
+
+.Allaeasses {
+  background-color: #f5f5f5 !important;
+  color: #666 !important;
+  border: none !important;
+  margin-top: 0.5rem !important;
+  min-width: 100% !important;
+  border-radius: 0.5rem !important;
+     font-size: 1rem !important;
+}
+
+.Newlyaeasses {
+  margin-top: 0.5rem !important;
+  min-width: 100% !important;
+  border-radius: 0.5rem !important;
+    font-size: 0.9rem !important;
+}
+
+.SendTo {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.SendConfirmText {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #535862;
+  margin-bottom: 1rem;
+}
+
+
+.closeContainer{
+  cursor: pointer;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.SendClose{
+  color: #545454;
+}
+
 /* Responsive design for send modal */
 @media (max-width: 600px) {
   .sendModalContent {
     width: 95vw;
     margin: 20px;
   }
-  
+
   .sendModalBody {
     padding: 16px;
   }
-  
+
   .sendOptionsContainer {
     gap: 8px;
   }
-  
+
   .sendOption {
     padding: 12px;
   }
-  
+
   .sendOptionIcon {
     width: 40px;
     height: 40px;
     margin-right: 12px;
   }
-  
+
   .sendOptionContent h4 {
     font-size: 15px;
   }
-  
+
   .sendOptionContent p {
     font-size: 13px;
   }
@@ -489,34 +573,34 @@
     max-height: 90vh;
     margin: 20px;
   }
-  
+
   .qstnModalHeader {
     padding: 16px;
   }
-  
+
   .qstnModalHeader h3 {
     font-size: 18px;
   }
-  
+
   .qstnModalBody {
     padding: 16px;
   }
-  
+
   .qstnQuestionText {
     font-size: 16px;
   }
-  
+
   .qstnNavigationControls {
     flex-direction: column;
     gap: 16px;
     align-items: stretch;
   }
-  
+
   .qstnProgress {
     order: -1;
     justify-content: center;
   }
-  
+
   .qstnNavButton {
     width: 100%;
   }
@@ -524,8 +608,12 @@
 
 /* Loading spinner animation */
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .qstnLoadingSpinner {

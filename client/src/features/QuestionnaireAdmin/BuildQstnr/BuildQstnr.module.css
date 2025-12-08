@@ -206,11 +206,15 @@
 }
 
 .previewContainer {
-  display: flex !important;
-  justify-content: start !important;
+  /* width: 100%; */
+  display: flex;
+  /* justify-content: center; */
   flex-direction: column;
-  align-items: center;
-  padding-top: 8rem;
+  flex-direction: column;  
+  /* align-items: center;    */
+  padding-top: 40px;
+  margin-top: 8rem;
+  margin-left: 23%;
 }
 
 .fixedpreviewContainer{
@@ -461,34 +465,49 @@
 
 /* ---------------------------------preview----------------------------------- */
 
-/* .previewContainer {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  background: #f5f5f5;
-} */
 
 .previewTopBar {
   display: flex;
-  justify-content: start  !important;
+  /* justify-content: start  !important; */
+  /* align-items: flex-start; */
+  margin-bottom: 10px;
+  cursor: pointer;
+  /* margin-left: -22%; */
+
+
+}
+.previewTopBar1 {
+  display: flex;
+  /* justify-content: start  !important; */
   align-items: flex-start;
   margin-bottom: 10px;
   cursor: pointer;
-      margin-left: -22%;
+  margin-left:2rem !important;
 
 
 }
 
-.previewTopBarText {
+/* .previewTopBarText {
 
   font-size: 16px;
   font-weight: 500;
   margin-left: 6px;
   color: #111;
+} */
+.previewTopBarText {
+  font-size: 14px;
+  color: #222;
+  font-weight: 500;
 }
 
 .cardWrapper {
-  min-width: 100% !important;
+/* width: 47rem; */
+  /* border-radius: 16px !important; */
+  /* padding: 40px; */
+  /* background: #ffffff;  */
+  margin-right: 50%; 
+  justify-content: center !important;
+  align-items: center !important;
 
 }
 
@@ -555,28 +574,68 @@
   background: #fafafa;
 }
 
+/* <1> <2> */
 .previewButtonContainer {
   display: flex;
-  justify-content: end;
+  justify-content: flex-end;
   margin-top: 25px;
 }
 
+/* EXACT match for main navigationControls */
 .navControls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.5rem;
+  background: #FEE4E280;
+  border-radius: 10px;
+  padding: 0.2rem 0.5rem;
 }
 
+/* EXACT match for .navButton (but sized for square boxes) */
 .navBox {
   width: 34px;
   height: 34px;
-  border: 1px solid #ffcccc;
-  border-radius: 6px;
+  background: transparent !important;
+  border-radius: 10px;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   cursor: pointer;
+
+  border: none;
+  box-shadow: none !important;
+  outline: none !important;
 }
+
+/* SVG color — same as arrows in original nav */
+.navBox svg path,
+.navBox svg {
+  stroke: #d64545 !important;
+  color: #d64545 !important;
+  background: transparent !important;
+}
+
+/* Number box EXACT match to questionCounter */
+.navBox:nth-child(2) {
+  background: #ffffff !important;
+  border: 2px solid #ff6b6b !important;
+  color: #d64545;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Disabled match if you need later */
+.navBoxDisabled {
+  cursor: not-allowed !important;
+}
+
+.navBoxDisabled svg path,
+.navBoxDisabled svg {
+  stroke: #d6454555 !important;
+  color: #d6454555 !important;
+}
+
+
 
 
 
@@ -586,13 +645,13 @@
 .welcomeContainer {
   width: 100%;
   display: flex;
-  justify-content: center;
+  /* justify-content: center; */
   /* flex-direction: column; */
-   flex-direction: column;   /* ← THIS stacks them vertically */
-  align-items: center;   
+  flex-direction: column;   /* ← THIS stacks them vertically */
+  /* align-items: center;    */
   padding-top: 40px;
-    margin-top: 5rem;
-
+  margin-top: 8rem;
+  margin-left: 23%;
 }
 
 .welcomeCard {
@@ -654,8 +713,4 @@
 
 /* TOP NAV */
 
-.previewTopBarText {
-  font-size: 14px;
-  color: #222;
-  font-weight: 500;
-}
+

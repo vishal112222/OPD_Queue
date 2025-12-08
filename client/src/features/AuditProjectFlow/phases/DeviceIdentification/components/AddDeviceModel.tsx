@@ -6,6 +6,8 @@ import { useDeviceIdentification } from "../useDeviceIdentificationView";
 import { device } from "../../../../../redux/projectManagementSlice";
 import { getAEProjects } from "../../../../../api/project";
 import useAxios from "../../../../../api/useAxios";
+import PrimaryButton from "../../../../../common/ui/PrimaryButton";
+import { Plus } from "lucide-react";
 
 interface AddDeviceModalProps {
   isOpen: boolean;
@@ -18,10 +20,11 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     setDeviceRefName,
     deviceType,
     questionnaire,
-    questionnaires,
     setQuestionnaire,
     primaryAEStakeholder,
     setPrimaryAEStakeholder,
+    primaryAEStakeholderName,
+    setPrimaryAEStakeholderName,
     department,
     setDepartment,
     // ipAddress,
@@ -29,23 +32,27 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     addNewDevice,
     selectedProject,
     deviceOptions,
-    handleDeviceCategoryChange,
-    questionnaireOptions,
     setdeviceType,
+    scopingDataArray,
   } = useDeviceIdentification();
 
   const [error, setError] = useState("");
   const [missingFields, setMissingFields] = useState<string[]>([]);
-  const [AEInternal, setAEInternal] = useState([]);
+  const [AEInternal, setAEInternal] = useState<{ name: string; email: string }[]>(
+    []
+  );
   const axiosInstance = useAxios();
-  
-  useEffect(()=>{
-    const fetchAE = (async ()=>{
-      const response = await getAEProjects(axiosInstance,selectedProject?._id || "")
-      setAEInternal(response)
-    })
-    fetchAE()
-  },[])
+
+  useEffect(() => {
+    const fetchAE = async () => {
+      const response = await getAEProjects(
+        axiosInstance,
+        selectedProject?._id || ""
+      );
+      setAEInternal(response);
+    };
+    fetchAE();
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -78,10 +85,13 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       deviceRefName,
       deviceType,
       questionnaireId: questionnaire?.id,
+      questionnaireTitle: questionnaire?.title,
+      questionnaireSent: "",
       department,
       primaryAEStakeholderId: primaryAEStakeholder[0],
+      assessmentName: primaryAEStakeholderName[0],
       questionsCompleted: 0,
-      currentQuestionTracker: ""
+      currentQuestionTracker: "",
     };
 
     addNewDevice(newDeviceObj);
@@ -90,24 +100,27 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     onClose();
   };
 
-
-
   return (
     <div className={styles.modalOverlay}>
       <div className={styles.modalContent}>
-        <button className={styles.closeButton} onClick={()=>{
-          onClose();
-           setError("");
-           setMissingFields([]);
-          }}>
-          <CloseIcon />
-        </button>
-        <h2>Add New Device</h2>
+        <div>
+          <button
+            className={styles.closeButton}
+            onClick={() => {
+              onClose();
+              setError("");
+              setMissingFields([]);
+            }}
+          >
+            <CloseIcon />
+          </button>
+        </div>
+        <div className={styles.headingADD}>Add New Asset</div>
         {error && <p className={styles.errorText}>{error}</p>}{" "}
         {/* Error Message */}
         <div className={styles.formGroup}>
           <div className={styles.inputWrapper}>
-            <label>Device Reference Name</label>
+            <label>Asset reference Name</label>
             <input
               type="text"
               value={deviceRefName}
@@ -120,12 +133,11 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
             />
           </div>
           <div className={styles.inputWrapper}>
-            <label>Device Type</label>
+            <label>Asset type</label>
             <SelectDropdown
               options={deviceOptions}
               value={deviceType}
               onChange={(e) => {
-                handleDeviceCategoryChange(e.target.value);
                 setdeviceType(e.target.value);
               }}
               className={`${styles.noBorderDropdown} ${
@@ -140,15 +152,17 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
             <label>Questionnaire Name</label>
             <SelectDropdown
               options={
-                questionnaireOptions?.filter(
-                  (option): option is { label: string; value: string } =>
-                    option.label !== undefined && option.value !== undefined
-                ) ?? []
+                scopingDataArray
+                  ?.filter((q) => q.title && q.id) // ensure both exist
+                  .map((q) => ({
+                    label: q.title as string,
+                    value: q.id as string,
+                  })) ?? []
               }
-              value={questionnaire?.id}
+              value={questionnaire?.id || ""}
               onChange={(e) => {
                 const selectedId = e.target.value;
-                const selectedQ = questionnaires.find(
+                const selectedQ = scopingDataArray.find(
                   (q) => q.id === selectedId
                 );
                 if (selectedQ) setQuestionnaire(selectedQ);
@@ -162,58 +176,44 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
             />
           </div>
           <div className={styles.inputWrapper}>
-            <label>Department</label>
-            <SelectDropdown
-              options={[
-                { label: "IT", value: "IT" },
-                { label: "HR", value: "HR" },
-                { label: "Operation", value: "Operation" },
-                { label: "Applications & Development", value: "Applications & Development" },
-                { label: "Others", value: "Others" },
-              ]}
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              placeholder="Select Department"
-              className={styles.noBorderDropdown}
-            />
-          </div>
-        </div>
-        <div className={styles.formGroup}>
-          <div className={styles.inputWrapper}>
-            <label>AE Internal Assessors</label>
+            <label>Primary AE stakeholder</label>
             <SelectDropdown
               isMultiple={true}
               placeholder="Select an option"
               options={
-                AEInternal?.map((stakeholder: {name: string,email: string}) => ({
-                  label: stakeholder.name,
-                  value: stakeholder.email,
-                })) ?? []
+                AEInternal?.map(
+                  (stakeholder: { name: string; email: string }) => ({
+                    label: stakeholder.name,
+                    value: stakeholder.email,
+                  })
+                ) ?? []
               }
               value={primaryAEStakeholder.map((p) => p)}
               onChange={(e) => {
                 const selectedValues: string[] = e.target.value;
+
+                // Set stakeholder emails
                 setPrimaryAEStakeholder((prev) =>
                   Array.from(new Set([...prev, ...selectedValues]))
+                );
+
+                // Set stakeholder names
+                const selectedNames = AEInternal.filter((item) =>
+                  selectedValues.includes(item.email)
+                ).map((item) => item.name);
+
+                setPrimaryAEStakeholderName((prev) =>
+                  Array.from(new Set([...prev, ...selectedNames]))
                 );
               }}
             />
           </div>
-          {/* <div className={styles.inputWrapper}>
-            <label>IP Address</label>
-            <input
-              type="text"
-              value={ipAddress}
-              onChange={(e) => setIpAddress(e.target.value)}
-              className={styles.underlineInput}
-            />
-          </div> */}
         </div>
-        <div style={{ display: "flex", justifyContent: "flex-start" }}>
-          <button className={styles.addButton} onClick={handleAddDevice}>
-            Add
-          </button>
-        </div>
+        <PrimaryButton
+          startIcon={<Plus size={18} />}
+          children="Add"
+          onClick={handleAddDevice}
+        />
       </div>
     </div>
   );
