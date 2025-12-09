@@ -66,7 +66,7 @@ const ProjectManagementGridView: React.FC<{ showSnackbar: (msg: string, severity
     dispatch(fetchProjects({
       axiosInstance,
       page: currentPage,
-      limit: 6,
+      limit: 5,
       projectStatus,
       projectStage,
       ongoingProjects,

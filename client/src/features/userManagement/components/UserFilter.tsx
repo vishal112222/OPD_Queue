@@ -8,8 +8,7 @@ import {
   setSortOption,
 } from "../../../redux/userManagementSlice";
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
-import ListIcon from "@mui/icons-material/List";
-import AppsIcon from "@mui/icons-material/Apps";
+import WindowIcon from '@mui/icons-material/Window';
 import { useDispatch, useSelector } from "react-redux";
 import { setViewMode } from "../../../redux/userManagementSlice";
 import { RootState } from "../../../redux/store";
@@ -20,6 +19,7 @@ import SearchBar from "../../../common/ui/SearchBar";
 import { createDebounce } from "../../../common/hooks/useDebouncedValue";
 import { setSearchFilter, setSort } from "../../../redux/userManagementSlice";
 import styles from "./UserFilter.module.css";
+import { AlignJustify } from "lucide-react";
 
 const UserFilter = () => {
   const dispatch = useDispatch();
@@ -190,7 +190,7 @@ const UserFilter = () => {
               viewMode === "list" ? styles.activeToggle : ""
             }`}
           >
-            <ListIcon />
+            <AlignJustify className={styles.icon} />
           </ToggleButton>
 
           {/* Grid View Button */}
@@ -201,7 +201,7 @@ const UserFilter = () => {
               viewMode === "grid" ? styles.activeToggle : ""
             }`}
           >
-            <AppsIcon />
+            <WindowIcon className={styles.icon} />
           </ToggleButton>
         </ToggleButtonGroup>
       </div>

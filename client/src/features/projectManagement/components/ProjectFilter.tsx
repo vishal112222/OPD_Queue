@@ -8,8 +8,8 @@ import {
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
-import ListIcon from "@mui/icons-material/List";
-import AppsIcon from "@mui/icons-material/Apps";
+import { AlignJustify } from "lucide-react";
+import WindowIcon from '@mui/icons-material/Window';
 
 import {
   resetProjectFilters,
@@ -183,8 +183,6 @@ const ProjectFilter = () => {
               title="Sort"
               onChange={(e) => {
                 const selected = e.target.value;
-
-                // 🔴 this makes the dropdown turn red
                 dispatch(setSortOption(selected));
 
                 // 🔽 apply sorting logic
@@ -223,7 +221,7 @@ const ProjectFilter = () => {
               viewMode === "list" ? styles.activeToggle : ""
             }`}
           >
-            <ListIcon />
+             <AlignJustify className={styles.icon} />
           </ToggleButton>
 
           <ToggleButton
@@ -233,7 +231,7 @@ const ProjectFilter = () => {
               viewMode === "grid" ? styles.activeToggle : ""
             }`}
           >
-            <AppsIcon />
+            <WindowIcon className={styles.icon} />
           </ToggleButton>
         </ToggleButtonGroup>
       </Box>

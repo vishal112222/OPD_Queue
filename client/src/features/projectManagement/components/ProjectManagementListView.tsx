@@ -49,7 +49,7 @@ const ProjectManagementListView: React.FC<{
       fetchProjects({
         axiosInstance,
         page: currentPage,
-        limit: 6,
+        limit: 5,
         projectStatus,
         projectStage,
         ongoingProjects,
