@@ -24,13 +24,13 @@ const ProjectManagement = () => {
       <div className={styles.bodyContainer}>
         
         <ProjectFilter />
-        <div className={styles.scrollableArea}>
+ 
           {viewMode === "list" ? (
             <ProjectManagementListView showSnackbar={showSnackbar} />
           ) : (
             <ProjectManagementGridView showSnackbar={showSnackbar} />
           )}
-        </div>
+
       </div>
       <Snackbar
         open={snackbarOpen}
