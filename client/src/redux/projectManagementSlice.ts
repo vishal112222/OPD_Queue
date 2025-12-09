@@ -163,9 +163,11 @@ interface ProjectFilter {
   selectedTask?: device;
   readOnlyViewQuestion?: NextQuestion[];
   sort?: Record<string, 1 | -1 | "asc" | "desc"> | null;
+  sortOption: string;
 }
 const initialState: ProjectFilter = {
   search: "",
+   sortOption: "",
   projectStatus: "",
   projectStage: "All",
   ongoingProjects: "",
@@ -185,7 +187,7 @@ const initialState: ProjectFilter = {
   deleteStatus: "idle",
   deleteError: null,
   draftStatus: "",
-  ScopeDocument: {}, // <-- Added this line
+  ScopeDocument: {},
   selectedReviseQstnId: "",
   readOnlyViewQuestion: [],
   sort: null,
@@ -395,6 +397,7 @@ const projectManagementSlice = createSlice({
       state.complianceType = "";
       state.currentPage = 1;
       state.sort = null;
+        state.sortOption = ""; 
     },
     setSort: (
       state,
@@ -402,6 +405,9 @@ const projectManagementSlice = createSlice({
     ) => {
       state.sort = action.payload;
       state.currentPage = 1;
+    },
+    setSortOption: (state, action: PayloadAction<string>) => {
+      state.sortOption = action.payload;
     },
     addProject: (state, action: PayloadAction<Project>) => {
       state.projects.push(action.payload);
@@ -621,9 +627,11 @@ export const {
   setSelectedReviseQstnId,
   setReadOnlyViewQuestion,
   setSort,
+  setSortOption
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;
 
-export const selectComplianceType = (state: { projectManagement: ProjectFilter }) =>
-  state.projectManagement.complianceType;
+export const selectComplianceType = (state: {
+  projectManagement: ProjectFilter;
+}) => state.projectManagement.complianceType;

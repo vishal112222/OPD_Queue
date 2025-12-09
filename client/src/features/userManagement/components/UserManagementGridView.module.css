@@ -1,17 +1,10 @@
 .gridContainer {
-  /* margin-top: 2rem !important;
-    width: 100%;
-    padding-bottom: 1rem;
-    gap: 3rem !important; 
-    justify-content: space-between; */
   margin-top: 1.5rem !important;
-
   overflow-x: hidden !important;
   overflow-y: hidden !important;
   position: relative !important;
   display: grid;
   width: 80%;
-  /* border-radius: 8rem; */
   padding-bottom: 1rem;
   gap: 3rem !important;
 }
@@ -19,8 +12,6 @@
 .gridcardContainer {
   display: flex;
   justify-content: space-evenly;
-  /* grid-row: inherit;
-  grid-column: inherit; */
 }
 
 .gridCard {

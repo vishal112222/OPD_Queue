@@ -4,7 +4,7 @@ import {
   deleteProject,
   fetchProjects,
 } from "../../../redux/projectManagementSlice";
-import { Typography } from "@mui/material";
+import { IconButton, Typography } from "@mui/material";
 import EnhancedTable from "../../../common/ui/EnhancedTable";
 import Pagination from "../../../common/ui/Pagination";
 import { closeDeleteModal } from "../../../redux/DeleteProjectModalSlice";
@@ -76,7 +76,7 @@ const ProjectManagementListView: React.FC<{
       header: (
         <div className={styles.sortIconlist} onClick={handleSortClick}>
           Project Name
-          <ChevronsUpDown size={16} className={styles.sortIconlisticonUD}/>
+          <ChevronsUpDown size={16} className={styles.sortIconlisticonUD} />
         </div>
       ),
       render: (_: number, row: Project) => (
@@ -111,8 +111,7 @@ const ProjectManagementListView: React.FC<{
       header: (
         <div className={styles.sortIconlist} onClick={handleSortClick}>
           QSA Assigned Date
-          <ChevronsUpDown size={16}   className={styles.sortIconlisticonUD}
- />
+          <ChevronsUpDown size={16} className={styles.sortIconlisticonUD} />
         </div>
       ),
       render: (_: number, row: Project) => (
@@ -146,18 +145,21 @@ const ProjectManagementListView: React.FC<{
       key: "actions",
       header: "Actions",
       render: (_: number, row: Project) => (
-        <div className={styles.actionsWrapper}>
-          <Trash2
-            className={styles.tableIcon}
-            onClick={() => handleDeleteProject(row._id || "")}
-          />
-          <NavLink to={`/landing/createNewProject`}>
-            <Pencil
-              className={styles.tableIcon}
-              onClick={() => handleEditProjectFromTable(row)}
-            />
-          </NavLink>
-        </div>
+        <>
+          <IconButton onClick={() => handleDeleteProject(row._id || "")}>
+            <Trash2 className={styles.tableIcon} size={18} strokeWidth={1.5} />
+          </IconButton>
+
+          <IconButton onClick={() => handleEditProjectFromTable(row)}>
+            <NavLink to={`/landing/createNewProject`}>
+              <Pencil
+                className={styles.tableIcon}
+                size={18}
+                strokeWidth={1.5}
+              />
+            </NavLink>
+          </IconButton>
+        </>
       ),
     },
   ];

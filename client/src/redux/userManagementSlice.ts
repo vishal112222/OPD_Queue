@@ -217,12 +217,9 @@ const userManagementSlice = createSlice({
 });
 // **🔹 Selector Function to Get Filtered Users**
 export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
-  const { users, search, roles, status, usersOnboarded } = state.userManagement;
-  console.log("Current filters:", { search, roles, status, usersOnboarded });
-  console.log("Users before filtering:", users);
+  const { users, search, status, usersOnboarded } = state.userManagement;
 
   const filteredUsers = users.filter((user) => {
-    // Search filter - check if user name or email contains the search string
     const matchesSearch =
       !search ||
       user.name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -245,11 +242,10 @@ export const selectFilteredUsers = (state: { userManagement: UserFilter }) => {
         matchesOnboarded = userCreatedTime >= filterDate;
       }
     }
-    console.log("This is the matchesOnboarded from users", matchesOnboarded);
+
     return matchesSearch && matchesStatus && matchesOnboarded;
   });
 
-  console.log("Users after filtering:", filteredUsers);
   return filteredUsers;
 };
 
