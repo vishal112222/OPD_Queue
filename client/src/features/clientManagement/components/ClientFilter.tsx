@@ -18,8 +18,8 @@ import { getLookup } from "../../../api/lookup";
 import styles from "./ClientFilter.module.css";
 import SearchBar from "../../../common/ui/SearchBar";
 import { useSearchFilter } from "../hooks/useSearchFilter";
-import ListIcon from "@mui/icons-material/List";
-import AppsIcon from "@mui/icons-material/Apps";
+import { AlignJustify } from "lucide-react";
+import WindowIcon from '@mui/icons-material/Window';
 
 const ClientFilter = () => {
   const dispatch = useDispatch();
@@ -136,8 +136,6 @@ const ClientFilter = () => {
               title="Sort"
               onChange={(e) => {
                 const selected = e.target.value;
-
-                // 🔴 this makes the dropdown turn red
                 dispatch(setSortOption(selected));
 
                 // 🔽 apply sorting logic
@@ -179,7 +177,7 @@ const ClientFilter = () => {
               viewMode === "list" ? styles.activeToggle : ""
             }`}
           >
-            <ListIcon />
+            <AlignJustify className={styles.icon} />
           </ToggleButton>
 
           {/* Grid View Button */}
@@ -190,7 +188,7 @@ const ClientFilter = () => {
               viewMode === "grid" ? styles.activeToggle : ""
             }`}
           >
-            <AppsIcon />
+            <WindowIcon className={styles.icon} />
           </ToggleButton>
         </ToggleButtonGroup>
       </div>
