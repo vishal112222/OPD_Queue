@@ -64,7 +64,12 @@ export interface scopingQSTRNR {
   hasAllUserResponses?: boolean;
   isCompletedAllQuestions?: boolean;
   industryType?: string;
+
+
 }
+
+
+
 
 interface taskEvidence {
   fileName: string;

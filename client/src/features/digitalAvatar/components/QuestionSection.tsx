@@ -12,6 +12,7 @@ import {
 } from "../../../redux/DigitalAvatarSlice";
 import { setReadOnlyViewQuestion } from "../../../redux/projectManagementSlice";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import useAssessor from "../../ProjectLIstForAssessor/useAssessor";
 
 const QuestionSection = () => {
   const {
@@ -28,15 +29,14 @@ const QuestionSection = () => {
     handlePreviousQuestion,
     handleNextQuestion,
     navigate,
-    // extra values used for validation
     value,
     chatGptResponse,
     userSpeech,
   } = useDigitalAvatar();
-
+  const { selectedProject } = useAssessor();
   useEffect(() => {
     if (selectedQSTNR?.isCompletedAllQuestions && selectedQSTNR.questions) {
-      // Set read-only mode
+      
       setIsReadOnlyMode(true);
       setReadOnlyQuestions(selectedQSTNR.questions);
       setCurrentQuestionIndex(0);
@@ -59,14 +59,13 @@ const QuestionSection = () => {
   ]);
 
   const isPreviousDisabled = isReadOnlyMode ? currentQuestionIndex === 0 : true;
-  const isNextDisabled = isReadOnlyMode
-    ? currentQuestionIndex === readOnlyQuestions.length - 1
-    : false;
-  const isReadOnlyAtEnd =
+
+  const isReadOnlyLast =
     isReadOnlyMode &&
     readOnlyQuestions.length > 0 &&
     currentQuestionIndex === readOnlyQuestions.length - 1;
 
+  // Next disabled in normal mode & manual avatar unless user has responded
   const hasAnyResponse =
     (Array.isArray(value) && value.length > 0) ||
     (typeof userSpeech === "string" && userSpeech.trim().length > 0) ||
@@ -75,18 +74,11 @@ const QuestionSection = () => {
   const shouldDisableNext =
     !isReadOnlyMode && selectedAvatar === "manual" && !hasAnyResponse;
 
-  // NEXT button logic
-  let nextButtonDisabled;
+  let nextButtonDisabled = false;
 
-  if (isReadOnlyMode) {
-    nextButtonDisabled = isNextDisabled;
-  } else {
-    if (currentQuestion?.type === "file_type") {
-      // ⭐ Always enable for file upload questions
-      nextButtonDisabled = false;
-    } else {
-      nextButtonDisabled = shouldDisableNext;
-    }
+  if (!isReadOnlyMode) {
+    nextButtonDisabled =
+      currentQuestion?.type === "file_type" ? false : shouldDisableNext;
   }
 
   return (
@@ -102,33 +94,37 @@ const QuestionSection = () => {
           {(currentQuestion?.type === "short_text" ||
             currentQuestion?.type === "long_text") && <LongAndShortType />}
           {currentQuestion?.type === "file_type" && <FileType />}
-          <div className={styles.navigationButtons}>
-            <PrimaryButton
-              className={styles.prevButton}
-              onClick={handlePreviousQuestion}
-              disabled={isPreviousDisabled}
-            >
-              <ArrowLeft height={"1rem"} /> Previous
-            </PrimaryButton>
-
-            {isReadOnlyAtEnd ? (
-              <PrimaryButton
-                className={styles.nextButton}
-                onClick={() => navigate("/landing/assessor-qstnr")}
-              >
-                <ArrowLeft height={"1rem"} /> Last
-              </PrimaryButton>
-            ) : (
-              <PrimaryButton
-                className={styles.nextButton}
-                onClick={handleNextQuestion}
-                disabled={nextButtonDisabled}
-              >
-                Next <ArrowRight height={"1rem"} />
-              </PrimaryButton>
-            )}
-          </div>
         </fieldset>
+        <div className={styles.navigationButtons}>
+          <PrimaryButton
+            children="Previous"
+            className={styles.prevButton}
+            onClick={handlePreviousQuestion}
+            disabled={isPreviousDisabled}
+            startIcon={<ArrowLeft height={"1rem"} />}
+          />
+
+          {isReadOnlyLast ? (
+            <PrimaryButton
+              children="Last"
+              className={`${styles.nextButton} ${styles.questionCardWrapper}`}
+              onClick={() =>
+                selectedProject?.currentAuditStage === "assessment"
+                  ? navigate("/landing/assessor-qstnr")
+                  : navigate("/landing/aepoc-qstnr")
+              }
+              endIcon={<ArrowRight height={"1rem"} />}
+            />
+          ) : (
+            <PrimaryButton
+              children="Next"
+              className={styles.nextButton}
+              onClick={handleNextQuestion}
+              disabled={nextButtonDisabled}
+              endIcon={<ArrowRight height={"1rem"} />}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

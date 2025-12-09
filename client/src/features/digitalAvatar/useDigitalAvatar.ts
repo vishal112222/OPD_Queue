@@ -18,14 +18,14 @@ import {
   setquestionsCompleted,
   // toggleRecording,
   evaluateQstnrThunk,
-   chatgptResponse,
-   addAgentMessage,
+  chatgptResponse,
+  addAgentMessage,
   setUserSpeech as setUserSpeechAction,
 } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
 import { useMediaQuery } from "@mui/material";
-import { getSignedUrlAPI, storeUserResponse } from "../../api/project";
+import { getSignedUrlAPI, storeUserResponse, updateDceDocument } from "../../api/project";
 import { selectAssessmentId } from "../../redux/assessmentSlice";
 import { useDecDocuments } from "../AuditProjectFlow/phases/Scoping/useDceDocuments";
 import { uploadEvidence } from "../../api/digitalAvatar";
@@ -38,11 +38,9 @@ type AgentMessagePayload = {
   question?: NextQuestion;
 };
 
-
-const SERVER_URL = "/livekit";
-//const SERVER_URL = "http://127.0.0.1:8003";
+// const SERVER_URL = "/livekit";
+const SERVER_URL = "http://127.0.0.1:8003";
 const LIVEKIT_URL = "wss://voicetest-lzl976kv.livekit.cloud";
-
 
 const useDigitalAvatar = () => {
   const navigate = useNavigate();
@@ -52,14 +50,18 @@ const useDigitalAvatar = () => {
   const { onFileChange } = useDecDocuments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-   const [userSpeech, setUserSpeech] = useState<string>("");
+  const [userSpeech, setUserSpeech] = useState<string>("");
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [isReadOnlyMode, setIsReadOnlyMode] = useState(false);
-  const [readOnlyQuestions, setReadOnlyQuestions] = useState<NextQuestion[]>([]);
+  const [readOnlyQuestions, setReadOnlyQuestions] = useState<NextQuestion[]>(
+    []
+  );
   const [showChatOnMobile, setShowChatOnMobile] = useState(false);
-const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agentHistory);
+  const agentHistory = useSelector(
+    (state: RootState) => state.digitalAvatar.agentHistory
+  );
 
   const selectedQSTNR = useAppSelector(
     (state: RootState) => state.projectManagement.selectedQstnr
@@ -75,9 +77,7 @@ const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agent
   const userLogin = useSelector(
     (state: RootState) => state.login.user?.roles[0]
   );
-  const userId = useSelector(
-    (state: RootState) => state.login.user?.id
-  );
+  const userId = useSelector((state: RootState) => state.login.user?.id);
   const currentQuestion = useSelector(
     (state: RootState) => state.digitalAvatar
   );
@@ -107,7 +107,7 @@ const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agent
     (state: RootState) => state.digitalAvatar.selectedAvatar
   );
 
-   const isUploadModalOpen = useSelector(
+  const isUploadModalOpen = useSelector(
     (state: RootState) => state.digitalAvatar.isUploadModalOpen
   );
 
@@ -116,7 +116,7 @@ const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agent
   );
   const roomRef = useRef<Room | null>(null);
   const [isLivekitConnected, setIsLivekitConnected] = useState(false);
-   const [micEnabled, setMicEnabled] = useState(false);
+  const [micEnabled, setMicEnabled] = useState(false);
   const isMobile = useMediaQuery("(max-width:768px)");
   const [mobileView, setMobileView] = useState(false);
 
@@ -133,7 +133,6 @@ const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agent
     };
   }, []);
 
-
   const fetchNextQuestion = async () => {
     if (!userLogin) {
       console.error("User login is undefined");
@@ -146,7 +145,7 @@ const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agent
       (currentQuestion?.branchingLogic === null ||
         currentQuestion?.branchingLogic?.length === 0)
     ) {
-      navigate("/landing/pending-evidences-assessor");
+      navigate("/landing/pending-evidences");
     }
     // Normalize choiceValue based on question type
     let choiceValue: string[] = [];
@@ -224,7 +223,6 @@ const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agent
     setIsChatOpen(!isChatOpen);
   };
 
- 
   // // Handle play/pause button click
   // const handlePlayPauseClick = () => {
   //   // Toggle between avatar and manual modes
@@ -290,11 +288,16 @@ const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agent
               testingProcedure: currentQuestion.testingProcedure,
             };
             dispatch(setResponses([newEvidence.url]));
-            await uploadEvidence(
-              axiosInstance,
-              selectedTask?._id || "",
-              newEvidence
-            );
+            if (selectedProject?.currentAuditStage === "assessment") {
+              
+              await uploadEvidence(
+                axiosInstance,
+                selectedTask?._id || "",
+                newEvidence
+              );
+            }else{
+              await updateDceDocument(axiosInstance, selectedProject?._id || "", newEvidence);
+            }
           } catch (error) {
             console.error("Upload failed:", error);
           }
@@ -308,7 +311,6 @@ const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agent
     }
   };
 
- 
   const handlePreviousQuestion = () => {
     if (isReadOnlyMode && readOnlyQuestions.length > 0) {
       const newIndex = Math.max(0, currentQuestionIndex - 1);
@@ -318,88 +320,101 @@ const agentHistory = useSelector((state: RootState) => state.digitalAvatar.agent
     // Add any other previous question logic for normal mode here
   };
 
-const fetchQuestion = async () => {
-  try {
-    const questions = selectedQSTNR?.questions;
-    const currentQuestionTracker = selectedQSTNR?.currentQuestionTracker;
+  const fetchQuestion = async () => {
+    try {
+      const questions = selectedQSTNR?.questions;
+      const currentQuestionTracker = selectedQSTNR?.currentQuestionTracker;
 
-    if (questions && questions.length > 0) {
-      let question;
+      if (questions && questions.length > 0) {
+        let question;
 
-      if (currentQuestionTracker) {
-        const trackerIndex = questions.findIndex(q => q._id === currentQuestionTracker);
-        question = trackerIndex !== -1
-          ? questions[Math.min(trackerIndex + 1, questions.length - 1)]
-          : questions[0];
-      } else {
-        question = questions[0];
+        if (currentQuestionTracker) {
+          const trackerIndex = questions.findIndex(
+            (q) => q._id === currentQuestionTracker
+          );
+          question =
+            trackerIndex !== -1
+              ? questions[Math.min(trackerIndex + 1, questions.length - 1)]
+              : questions[0];
+        } else {
+          question = questions[0];
+        }
+
+        dispatch(setQuestion(question));
+
+        // NEW: Clear the selected responses for non-saved types
+        if (
+          question.type === "single_choice" ||
+          question.type === "multiple_choice"
+        ) {
+          dispatch(setResponses([]));
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching question:", error);
+    }
+  };
+  const handleAgentData = useCallback(
+    (payload: AgentMessagePayload | null) => {
+      if (!payload) return;
+
+      // 1. Question events
+      if (
+        payload.type === "first_question" ||
+        payload.type === "next_question"
+      ) {
+        if (payload.question) {
+          dispatch(setQuestion(payload.question));
+          dispatch(setResponses(payload.question.currentResponses ?? []));
+          dispatch(chatgptResponse(""));
+          dispatch(
+            addAgentMessage({
+              speaker: "assistant",
+              text: payload.question.text ?? "",
+              type: "question",
+            })
+          );
+        }
+        return;
       }
 
-      dispatch(setQuestion(question));
-
-      // NEW: Clear the selected responses for non-saved types
-      if (question.type === "single_choice" || question.type === "multiple_choice") {
-        dispatch(setResponses([]));
+      // 2. Completed
+      if (payload.type === "completed") {
+        dispatch(setquestionsCompleted(true));
+        if (payload.text) {
+          dispatch(
+            addAgentMessage({
+              speaker: "assistant",
+              text: payload.text,
+              type: "system",
+            })
+          );
+        }
+        return;
       }
 
-    }
-  } catch (error) {
-    console.error("Error fetching question:", error);
-  }
-};
-const handleAgentData = useCallback(
-  (payload: AgentMessagePayload | null) => {
-    if (!payload) return;
+      // 3. Normal messages
+      const speaker = payload.speaker ?? "";
+      const text = payload.text ?? "";
+      if (!text) return;
 
-    // 1. Question events
-    if (payload.type === "first_question" || payload.type === "next_question") {
-      if (payload.question) {
-        dispatch(setQuestion(payload.question));
-        dispatch(setResponses(payload.question.currentResponses ?? []));
-        dispatch(chatgptResponse(""));
-        dispatch(addAgentMessage({
-          speaker: "assistant",
-          text: payload.question.text ?? "",
-          type: "question",
-        }));
+      if (speaker === "user") {
+        dispatch(setUserSpeechAction(text));
+        setUserSpeech(text);
       }
-      return;
-    }
 
-    // 2. Completed
-    if (payload.type === "completed") {
-      dispatch(setquestionsCompleted(true));
-      if (payload.text) {
-        dispatch(addAgentMessage({
-          speaker: "assistant",
-          text: payload.text,
-          type: "system",
-        }));
-      }
-      return;
-    }
+      if (speaker === "assistant") dispatch(chatgptResponse(text));
 
-    // 3. Normal messages
-    const speaker = payload.speaker ?? "";
-    const text = payload.text ?? "";
-    if (!text) return;
-
-    if (speaker === "user") 
-    {
-dispatch(setUserSpeechAction(text));
-setUserSpeech(text);
-    }
-      
-    if (speaker === "assistant") dispatch(chatgptResponse(text));
-
-    dispatch(addAgentMessage({
-      speaker,
-      text,
-      type: "chat",
-    }));
-  },
-  [dispatch]
-);
+      dispatch(
+        addAgentMessage({
+          speaker,
+          text,
+          type: "chat",
+        })
+      );
+    },
+    [dispatch]
+  );
 
   console.log("Current Question Index:", agentHistory);
   const handleNextQuestion = () => {
@@ -418,14 +433,14 @@ setUserSpeech(text);
   const handleAvatarClick = () => {
     if (!isReadOnlyMode) {
       // dispatch(setSelectedAvatar("avatar"));
-      return
+      return;
     }
   };
 
   const handleManualClick = () => {
     dispatch(setSelectedAvatar("manual"));
   };
-   const handleTrackSubscribed = useCallback(
+  const handleTrackSubscribed = useCallback(
     (track: RemoteTrack, publication: RemoteTrackPublication) => {
       if (publication.kind === Track.Kind.Audio) {
         const audio = document.createElement("audio");
@@ -436,7 +451,6 @@ setUserSpeech(text);
     []
   );
 
-  
   const handleDataReceived = useCallback(
     (payload: Uint8Array) => {
       try {
@@ -451,120 +465,110 @@ setUserSpeech(text);
     [handleAgentData]
   );
 
- const connectToLiveKit = useCallback(async () => {
-  if (roomRef.current) {
-    console.log("⚠ Already connected, skipping LiveKit connect");
-    return;
-  }
+  const connectToLiveKit = useCallback(async () => {
+   
 
-  try {
-    console.log("➡ Requesting LiveKit token...");
-
-    const res = await axios.get(`${SERVER_URL}/get-token`, {
-      params: {
-        identity: userId,
-        room: `survey-${userId}-${Date.now()}`,
-      },
-    });
-
-    const { token, room: roomName } = res.data;
-
-    console.log("🟢 LiveKit Token Received",token);
-    console.log("   ROOM:", roomName ); 
-    // console.log("   TOKEN:", token.substring(0, 20) + "...");
-
-    const livekitRoom = new Room({
-      adaptiveStream: true,
-      dynacast: true,
-    });
-
-    console.log("➡ Connecting to LiveKit SFU:", LIVEKIT_URL);
-
-    await livekitRoom.connect(LIVEKIT_URL, token);
-
-    console.log("✅ Successfully connected to LiveKit room:", roomName);
-
-    roomRef.current = livekitRoom;
-    setIsLivekitConnected(true);
-
-    // 2️⃣ Get backend API auth token
-    const auth = await getAuthInfo(axiosInstance);
-    const backendToken = auth.data.token;
-console.log("🟢 Backend API token obtained reached");
-    // 3️⃣ Request microphone permission
     try {
-      await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
+      console.log("➡ Requesting LiveKit token...");
+
+      const res = await axios.get(`${SERVER_URL}/get-token`, {
+        params: {
+          identity: userId,
+          room: `survey-${userId}-${Date.now()}`,
         },
       });
 
-      await livekitRoom.localParticipant.setMicrophoneEnabled(true);
-      setMicEnabled(true);
-      console.log("🎤 Microphone enabled");
-    } catch (error) {
-      console.error("❌ Microphone access denied:", error);
-      setMicEnabled(false);
-    }
+      const { token, room: roomName } = res.data;
 
-   
-    if (selectedQSTNR) {
+      console.log("🟢 LiveKit Token Received", token);
+      console.log("   ROOM:", roomName);
+      // console.log("   TOKEN:", token.substring(0, 20) + "...");
+
+      const livekitRoom = new Room({
+        adaptiveStream: true,
+        dynacast: true,
+      });
+
+      console.log("➡ Connecting to LiveKit SFU:", LIVEKIT_URL);
+
+      await livekitRoom.connect(LIVEKIT_URL, token);
+
+      console.log("✅ Successfully connected to LiveKit room:", roomName);
+
+      roomRef.current = livekitRoom;
+      setIsLivekitConnected(true);
+
+      // 2️⃣ Get backend API auth token
+      const auth = await getAuthInfo(axiosInstance);
+      const backendToken = auth.data.token;
       try {
-        console.log("📤 Uploading questionnaire to backend...");
-        const selectedQuestionnaire = selectedQSTNR; // your selected questionnaire object
-const questions = selectedQuestionnaire.questions || [];
-
-let questionToSend;
-
-if (selectedQuestionnaire.currentQuestionTracker) {
-  questionToSend = questions.find(
-    (q) => q._id === selectedQuestionnaire.currentQuestionTracker
-  );
-}
-
-
-if (!questionToSend) {
-  questionToSend = questions[0];
-}
-
-
-const questionnairePayload = {
-  ...selectedQuestionnaire,
-  questions: [questionToSend], 
-};
-
-// 🔥 Final payload
-const payload = {
-  ...questionnairePayload,
-  roomName,
-  projectId: selectedProject?._id,
-  assessmentId,
-};
-
-        
-
-        await axios.post(`${SERVER_URL}/upload-questions`, payload, {
-          headers: {
-            "X-Auth-Token": backendToken,
+        await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
           },
         });
 
-        console.log("🟢 Questionnaire uploaded successfully");
-      } catch (uploadError) {
-        console.error("❌ Failed to upload questionnaire:", uploadError);
+        await livekitRoom.localParticipant.setMicrophoneEnabled(true);
+        setMicEnabled(true);
+        console.log("🎤 Microphone enabled");
+      } catch (error) {
+        console.error("❌ Microphone access denied:", error);
+        setMicEnabled(false);
       }
+
+      if (selectedQSTNR) {
+        try {
+          console.log("📤 Uploading questionnaire to backend...");
+          const selectedQuestionnaire = selectedQSTNR; // your selected questionnaire object
+          const questions = selectedQuestionnaire.questions || [];
+
+          let questionToSend;
+
+          if (selectedQuestionnaire.currentQuestionTracker) {
+            questionToSend = questions.find(
+              (q) => q._id === selectedQuestionnaire.currentQuestionTracker
+            );
+          }
+
+          if (!questionToSend) {
+            questionToSend = questions[0];
+          }
+
+          const questionnairePayload = {
+            ...selectedQuestionnaire,
+            questions: [questionToSend],
+          };
+
+          // 🔥 Final payload
+          const payload = {
+            ...questionnairePayload,
+            roomName,
+            projectId: selectedProject?._id,
+            assessmentId,
+          };
+
+          await axios.post(`${SERVER_URL}/upload-questions`, payload, {
+            headers: {
+              "X-Auth-Token": backendToken,
+            },
+          });
+
+          console.log("🟢 Questionnaire uploaded successfully");
+        } catch (uploadError) {
+          console.error("❌ Failed to upload questionnaire:", uploadError);
+        }
+      }
+
+      // 5️⃣ Attach LiveKit event listeners
+      livekitRoom.on(RoomEvent.TrackSubscribed, handleTrackSubscribed);
+      livekitRoom.on(RoomEvent.DataReceived, handleDataReceived);
+
+      console.log("📡 LiveKit listeners attached");
+    } catch (err) {
+      console.error("❌ LiveKit connect error:", err);
     }
-
-    // 5️⃣ Attach LiveKit event listeners
-    livekitRoom.on(RoomEvent.TrackSubscribed, handleTrackSubscribed);
-    livekitRoom.on(RoomEvent.DataReceived, handleDataReceived);
-
-    console.log("📡 LiveKit listeners attached");
-  } catch (err) {
-    console.error("❌ LiveKit connect error:", err);
-  }
-}, [handleTrackSubscribed, handleDataReceived, selectedQSTNR]);
+  }, [handleTrackSubscribed, handleDataReceived, selectedQSTNR]);
 
   const disconnectFromLiveKit = useCallback(() => {
     if (!roomRef.current) {
@@ -579,9 +583,10 @@ const payload = {
   }, [handleTrackSubscribed, handleDataReceived]);
 
   const cleanedChat = agentHistory.filter(
-    msg =>
+    (msg) =>
       (msg.speaker === "user" || msg.speaker === "assistant") &&
-      msg.text && msg.text.trim() !== ""  
+      msg.text &&
+      msg.text.trim() !== ""
   );
   return {
     currentQuestion,
@@ -598,7 +603,7 @@ const payload = {
     chatGptResponse,
     setUserSpeech: (text: string) => dispatch(setUserSpeechAction(text)),
     handleMultipleChange,
-  connectToLiveKit,
+    connectToLiveKit,
     disconnectFromLiveKit,
     isLivekitConnected,
     micEnabled,
@@ -633,11 +638,10 @@ const payload = {
     showChatOnMobile,
     setShowChatOnMobile,
     isUploadModalOpen,
- cleanedChat    ,
+    cleanedChat,
     agentHistory,
-    isUserSpeechSet
+    isUserSpeechSet,
   };
 };
 
 export default useDigitalAvatar;
-

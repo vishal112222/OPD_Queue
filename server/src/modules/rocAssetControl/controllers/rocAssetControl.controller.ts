@@ -233,7 +233,6 @@ export class RocAssetControlController {
   @Param('AEInternalAssessor') AEInternalAssessor: string,
   @Query () query: { search?: string; sort?: Record<string, string | number> }
   ) {
-    console.log("kuljeet singh singh",query);
     return await this.rocAssetControlService.getOneStakeholderRevise(projectId,AEInternalAssessor,query);
   }
 

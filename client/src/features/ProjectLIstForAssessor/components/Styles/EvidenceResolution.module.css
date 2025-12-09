@@ -2,14 +2,28 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 24px;
-  background-color: white;
   margin-bottom: 100px;
-  border-radius: 30px;
+  border-radius: 8px;
 }
-
-.questionTitle{
- margin: 50px 0px 20px 0px !important;
+.GapsDetails {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  background-color: white !important;
+  border-radius: 8px !important;
+  /* pad */
+}
+.GapsDetailsTitle {
+  padding: 18px !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid #e2e8f0;
+}
+.alertBoxSection {
+  padding: 18px !important;
+}
+.questionTitle {
+  margin: 50px 0px 20px 0px !important;
 }
 .alertBox {
   padding: 16px;
@@ -20,9 +34,9 @@
   background: #fff;
   border-radius: 8px;
   box-shadow: none !important;
-box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px !important;
+  box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px !important;
 }
-.myRemediation{
+.myRemediation {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -36,11 +50,11 @@ box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px !important;
   justify-content: space-between;
   margin-top: 16px !important;
   border-top: 1px solid #e2e8f0;
-   padding: 18px !important;
+  padding: 18px !important;
 }
-.PreviewUpload{
-font-size: 14px !important;
-font-weight: 700 !important;
+.PreviewUpload {
+  font-weight: 700 !important;
+  border-bottom: 1px solid #e2e8f0;
   padding: 18px !important;
 }
 .icon {
@@ -55,7 +69,7 @@ font-weight: 700 !important;
   display: flex;
   gap: 8px;
 }
-.Revise{
+.Revise {
   padding: 18px !important;
   border-bottom: 1px solid #e2e8f0;
 }
@@ -65,7 +79,8 @@ font-weight: 700 !important;
   text-align: center;
   cursor: pointer;
   margin-top: 12px;
-  border-radius: 8px;margin: 18px !important;
+  border-radius: 8px;
+  margin: 18px !important;
 }
 
 .uploadIcon {
@@ -76,7 +91,6 @@ font-weight: 700 !important;
 .commentBox {
   margin-top: 12px;
   padding: 18px !important;
- 
 }
 
 .userLabel {
@@ -85,19 +99,17 @@ font-weight: 700 !important;
   color: #444;
 }
 .submitButton {
- display: flex;
- justify-content: flex-end;
- margin: 18px !important;
+  display: flex;
+  justify-content: flex-end;
+  margin: 18px !important;
 }
 
-.fileRowoldEvidence{
-
+.fileRowoldEvidence {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 18px !important ;
   border-bottom: 1px solid #f1f1f1;
-
 }
 .fileIcon {
   color: #6b7280; /* Tailwind gray-500 */
@@ -114,7 +126,7 @@ font-weight: 700 !important;
 }
 .fileDetails {
   font-size: 12px !important;
-  color: #6b7280; 
+  color: #6b7280;
   margin-top: 2px;
 }
 
@@ -136,4 +148,17 @@ font-weight: 700 !important;
 
 .actionLink:hover {
   text-decoration: underline;
+}
+
+
+@media (max-width: 768px) {
+ .container{
+  padding: 18px !important;
+ }
+ .myRemediation{
+  padding: 18px 18px 0px 18px !important;
+ }
+ .questionTitle{
+  padding: 0px 18px 0px 18px !important;
+ }
 }

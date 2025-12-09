@@ -18,3 +18,21 @@ export const uploadEvidence = async(
     }
 };
  
+export const uploadEvidenceProject = async(
+    axiosInstance: AxiosInstance,
+    projectId: string,
+    Evidence: object
+) => {
+    try {
+        const response = await axiosInstance.patch(
+            `/api/project/updateassesment/${projectId}`,
+            Evidence,
+            { withCredentials: true }
+        );
+        return response.data;
+    } catch (error) {
+        console.error('Error updating client:', error);
+        throw error;
+    }
+};
+ 

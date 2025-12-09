@@ -20,7 +20,7 @@ const phases = [
   { id: 4, phaseName: "assessment", title: "Assessment"},
   {
     id: 5,
-    phaseName: "gapandRemediation",
+    phaseName: "gapAndRemediation",
     title: "Gap & Remediation",
   },
   {

@@ -26,7 +26,7 @@ const {handleUpload} = useEvidenceUpload();
     selectedReviseQstnId
   );
 
-  if (!filteredData?.gap || !filteredData?.question) {
+  if (!filteredData?.gap ) {
     return (
       <Typography>No data available for the selected question.</Typography>
     );
@@ -38,7 +38,6 @@ const {handleUpload} = useEvidenceUpload();
 
   return (
     <EvidenceResolution
-      question={filteredData.question}
       gap={filteredData.gap}
       reviseQstnObject={reviseQstnObject}
       onPreviewEvidence={handlePreviewEvidence}

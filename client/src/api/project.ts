@@ -256,7 +256,7 @@ export const getSignedUrlAPI = async (
 export const updateDceDocument = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  dceData: cdeDocument 
+  dceData: object 
 ) => {
   try {
     // POST request to update DCE document
@@ -428,8 +428,26 @@ export const gapEvidence = async (
   assesmentId: string
 )=>{
   try {
+
     const response = await axiosInstance.get(
       `/api/assesment-task/Gap-evidence/${assesmentId}`,
+      { withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  }
+}
+export const gapCDEDocument = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+)=>{
+  try {
+   ;
+    const response = await axiosInstance.get(
+     `/api/project/skiped-documents/${projectId}`,
       { withCredentials: true }
     );
  
@@ -468,11 +486,13 @@ export const fetchCdeDocs = async (axiosInstance: AxiosInstance, projectId: stri
 export const submitAssessmentResponse = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  assessmentId: string
+  assessmentId: string,
+  selectedProjectStage: string
 ) => {
   try {
+    const url = selectedProjectStage ==="assessment" ? `/api/assesment-task/Submit-response/${projectId}/${assessmentId}` : `/api/project/Submit-response/${projectId}`;
     const response = await axiosInstance.post(
-      `/api/assesment-task/Submit-response/${projectId}/${assessmentId}`,{},
+      url,{},
       { withCredentials: true }
     );
     return response.data;

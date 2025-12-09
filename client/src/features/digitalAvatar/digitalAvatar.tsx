@@ -28,7 +28,7 @@ const DigitalAvatar: React.FC = () => {
 
   useEffect(() => {
     if (questionsCompleted) {
-      navigate("/landing/pending-evidences-assessor");
+      navigate("/landing/pending-evidences");
     }
   }, [questionsCompleted, navigate]);
 
@@ -84,6 +84,7 @@ const DigitalAvatar: React.FC = () => {
             )}
           </div>
         )}
+          
         {!isUploadModalOpen && (
           <div className={styles.questionSection}>
             <QuestionSection />
