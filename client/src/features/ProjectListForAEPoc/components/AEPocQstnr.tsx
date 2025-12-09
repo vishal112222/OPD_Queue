@@ -26,15 +26,14 @@ const AEPocQstnr = () => {
     navigate("/landing/project-aepoc/aeia");
   };
 
-  const search = useSelector((state: RootState) => state.qstnrFilters.search);
+  const qstnrFilters = useSelector((state: RootState) => state.qstnrFilters);
 
-  const [localSearchValue, setLocalSearchValue] = useState(search);
-  
+  const [localSearchValue, setLocalSearchValue] = useState(qstnrFilters.search);
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
     setLocalSearchValue(value);
-    debouncedSearch(value);
+     debouncedSearch(value);
   };
 
   const debouncedSearch = useCallback(

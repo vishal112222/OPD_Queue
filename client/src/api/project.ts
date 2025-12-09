@@ -23,7 +23,6 @@ export interface userResponseDto {
 interface GenerateDocumentPayload {
   projectId: string;
   fileNames: string[];
-  // Add other expected payload properties
 }
 export enum CdeType {
   ASSET_INVENTORY = 'assetInventory',
@@ -259,7 +258,6 @@ export const updateDceDocument = async (
   dceData: object 
 ) => {
   try {
-    // POST request to update DCE document
     const response = await axiosInstance.post(
       `/api/project/dce-docs/${projectId}`,
       dceData, 
@@ -469,7 +467,7 @@ export const generateDocument = async (
       payload,
       { 
         withCredentials: true,
-        timeout: 300000, // 5 minutes timeout for long operations
+        timeout: 300000, 
       }
     );
     return response.data;
@@ -479,10 +477,9 @@ export const generateDocument = async (
   }
 };
 
-// src/api/project.ts
 export const fetchCdeDocs = async (axiosInstance: AxiosInstance, projectId: string) => {
   const response = await axiosInstance.get(`/api/project/dce-docs/${projectId}`, { withCredentials: true });
-  return response.data.data; // assuming your backend returns { success: true, data: [...] }
+  return response.data.data; 
 };
 
 export const submitAssessmentResponse = async (
@@ -553,12 +550,16 @@ export const fetchDeviceFilterLookups = async (
 
 export const fetchProjectQuestionaire = async (
   axiosInstance: AxiosInstance,
-  projectId: string
+  projectId: string,
+  search: string,
 ) => {
   try {
     const response = await axiosInstance.get(
       `/api/project/projectQuestionaire/${projectId}`,
-      { withCredentials: true }
+      {
+        params: { search },   
+        withCredentials: true,
+      }
     );
  
     return response.data;

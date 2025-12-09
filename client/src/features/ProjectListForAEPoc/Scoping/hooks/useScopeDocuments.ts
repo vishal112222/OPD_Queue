@@ -43,8 +43,10 @@ export const useScopeDocument = () => {
   const [expandedAccordions, setExpandedAccordions] = useState<{
     [key: number]: boolean;
   }>({
-    0: false, // Keep first accordion expanded by default
+    0: false, 
   });
+
+  const search = useSelector((state: RootState) => state.qstnrFilters.search);
 
   const currentScopingData = scopingDataArray[selectedScopingIndex] ?? {};
   const selectedQuestion =
@@ -61,27 +63,26 @@ export const useScopeDocument = () => {
       if (selectedProject?._id) {
         const data = await fetchProjectQuestionaire(
           axiosInstance,
-          selectedProject._id
+          selectedProject._id,
+          search
         );
         setScopingDataArray(data);
       }
     };
 
     fetchData();
-  }, [selectedProject]);
+  }, [selectedProject, axiosInstance, search]);
 
   const handleAccordionToggle = (index: number) => {
     setExpandedAccordions((prev) => {
       const isCurrentlyExpanded = prev[index];
 
       if (isCurrentlyExpanded) {
-        // If clicking on an expanded accordion, just close it
         return {
           ...prev,
           [index]: false,
         };
       } else {
-        // If opening a new accordion, close all others and open this one
         const newState: { [key: number]: boolean } = {};
         Object.keys(prev).forEach((key) => {
           newState[Number.parseInt(key)] = false;
@@ -98,8 +99,6 @@ export const useScopeDocument = () => {
   ) => {
     setSelectedScopingIndex(scopingIndex);
     setSelectedQuestionIndex(questionIndex);
-
-    // Set the selected answer based on userResponse
     const question = scopingDataArray[scopingIndex]?.questions?.[questionIndex];
     if (question?.userResponse) {
       if (Array.isArray(question.userResponse)) {
@@ -108,7 +107,7 @@ export const useScopeDocument = () => {
         setSelectedAnswer(question.userResponse);
       }
     } else {
-      setSelectedAnswer(""); // Reset if no userResponse
+      setSelectedAnswer("");
     }
   };
 
