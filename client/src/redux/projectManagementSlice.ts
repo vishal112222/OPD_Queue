@@ -99,6 +99,8 @@ export interface device {
   deviceRefName?: string;
   deviceType?: string;
   questionnaireId?: string;
+  questionnaireTitle?: string;
+  questionnaireSent?: string;
   department?: string;
   primaryAEStakeholderId?: string;
   ipAddress?: string;
@@ -112,6 +114,7 @@ export interface device {
   _id?: string;
   identifiedGaps?: [];
   assessmentId?: string;
+  assessmentName?: string;
   deviceRef?: string;
 }
 

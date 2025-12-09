@@ -15,7 +15,7 @@ const phases = [
   {
     id: 3,
     phaseName: "deviceIdentification",
-    title: "Device Identification",
+    title: "Asset Identification",
   },
   { id: 4, phaseName: "assessment", title: "Assessment"},
   {

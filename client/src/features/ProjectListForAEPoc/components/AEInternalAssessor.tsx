@@ -79,7 +79,9 @@ const AEInternalAssessor = () => {
                 if (!isInactive) askDeleteConfirmation(row);
               }}
               disabled={isInactive}
-              style={{ color: isInactive ? "#D5D7DA" : "inherit" }}
+              className={
+                isInactive ? style.editIconInactive : style.editIconActive
+              }
             >
               <Trash2 fontSize="small" />
             </IconButton>
@@ -89,7 +91,9 @@ const AEInternalAssessor = () => {
                 if (!isInactive) openEditAEInternalAssesssorsModal(row);
               }}
               disabled={isInactive}
-              style={{ color: isInactive ? "#D5D7DA" : "inherit" }}
+              className={
+                isInactive ? style.editIconInactive : style.editIconActive
+              }
             >
               <Pen fontSize="small" />
             </IconButton>
@@ -153,7 +157,11 @@ const AEInternalAssessor = () => {
               options={departmentOptions}
               title="Department"
             />
-            <Button variant="outlined" onClick={clearAllFilters} className={style.clearButton}>
+            <Button
+              variant="outlined"
+              onClick={clearAllFilters}
+              className={style.clearButton}
+            >
               X Clear All
             </Button>
           </div>

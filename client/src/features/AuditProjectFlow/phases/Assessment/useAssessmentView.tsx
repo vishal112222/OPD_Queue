@@ -23,6 +23,7 @@ import {
   setTableLoading,
   clearAllSubReqs,
   setSelectedSubReq,
+  selectControlFinding,
 } from "../../../../redux/assessmentSlice";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
@@ -31,6 +32,7 @@ import useAxios from "../../../../api/useAxios";
 import {
   fetchRocData,
 } from "../../../../api/rocData";
+import { fetchAuditDevices } from "../../../../api/project";
 
 export interface Control {
   title: string;
@@ -55,6 +57,26 @@ export interface SidebarItem {
   deviceRefFinding?: string;
 }
 
+interface AuditDevice {
+  department: string;
+  deviceRefName: string;
+  deviceType: string;
+  id: string;
+  projectId: string;
+  questionnaire: {
+    id: string;
+    title: string;
+    phase: string;
+    questions: {
+      _id: string;
+      type: string;
+      text: string;
+      userResponse: string;
+      choices: { value: string }[];
+    }[];
+  };
+}
+
 const useAssessment = () => {
   const dispatch = useDispatch<AppDispatch>();
   const selectedProject = useSelector(
@@ -71,6 +93,10 @@ const useAssessment = () => {
   const sidebarOpen = useSelector(selectSidebarOpen);
   const drawerOpen = useSelector(selectDrawerOpen);
   const phaseType = useSelector(selectPhaseType);
+  const findingData = useSelector(selectControlFinding);
+  const [auditDevices, setAuditDevices] = useState<AuditDevice[]>([]);
+  const [totalQuestions, setTotalQuestions] = useState(0);
+  const [answeredQuestions, setAnsweredQuestions] = useState(0);
 
   const axiosInstance = useAxios();
 
@@ -125,6 +151,48 @@ const useAssessment = () => {
       fetchUniqueRocHeader(subReq, controlTitle);
     }
   }, [sortBy, selectedReq]);
+
+  useEffect(() => {
+    if (!findingData?.projectId) return;
+  
+    const loadAuditDevices = async () => {
+      try {
+        const result = await fetchAuditDevices(
+          axiosInstance,
+          findingData.projectId
+        );
+  
+        setAuditDevices(result);  
+      } catch (error) {
+        console.error("Failed to load audit devices:", error);
+      }
+    };
+  
+    loadAuditDevices();
+  }, [findingData]);
+  
+  
+  useEffect(() => {
+    if (!auditDevices || auditDevices.length === 0) return;
+  
+    let total = 0;
+    let answered = 0;
+  
+    auditDevices.forEach(device => {
+      const questions = device?.questionnaire?.questions || [];
+  
+      total += questions.length;
+  
+      answered += questions.filter(
+        q => q.userResponse && q.userResponse.trim() !== ""
+      ).length;
+    });
+  
+    setTotalQuestions(total);
+    setAnsweredQuestions(answered);
+  }, [auditDevices]);
+  
+  
 
   const handleControlClick = (control: Control | string) => {
     const isStr = typeof control === "string";
@@ -218,7 +286,9 @@ const useAssessment = () => {
     setSelectedAE,
     handleSubReqToggle,
     handleMouseDown,
-    topHeight
+    topHeight,
+    totalQuestions,
+    answeredQuestions
   };
 };
 

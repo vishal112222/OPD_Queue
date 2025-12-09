@@ -180,14 +180,14 @@ const useAssessmentDrawer = () => {
 
   const options = [
     { label: "In\nPlace", value: "In Place", color: "green" },
-    { label: "Not in\nPlace", value: "Not in Place", color: "red" },
+    { label: "Not\ninPlace", value: "Not in Place", color: "red" },
     { label: "Not\nTested", value: "Not Tested", color: "orange" },
     { label: "Not\nApplicable", value: "Not Applicable", color: "black" },
   ];
 
   const modeOfAssessmentOptions = [
     { label: "Remote", value: "Remote", color: "red" },
-    { label: "In\nPlace", value: "In Place", color: "green" },
+    { label: "In Place", value: "In Place", color: "green" },
     { label: "Hybrid", value: "hybrid", color: "orange" },
   ];
 

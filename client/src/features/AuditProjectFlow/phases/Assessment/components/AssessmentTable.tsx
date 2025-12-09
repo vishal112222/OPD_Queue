@@ -51,27 +51,14 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
   if (!Array.isArray(data) || data.length === 0) {
     if (tableLoading) {
       return (
-        <div style={{ 
-          padding: '20px', 
-          textAlign: 'center', 
-          color: '#666',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '10px'
-        }}>
+        <div className={style.deviceLoadingBox}>
           <CircularProgress size={24} />
           <span>Loading device data...</span>
         </div>
       );
     }
     return (
-      <div style={{ 
-        padding: '20px', 
-        textAlign: 'center', 
-        color: '#666',
-        fontStyle: 'italic'
-      }}>
+      <div className={style.noDeviceDataBox}>
         {selectedControl ? 'No device data available for this control' : 'Select a control to view device data'}
       </div>
     );
@@ -124,18 +111,14 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
       key: "deviceName",
       header: "Asset Reference",
       render: (_: unknown, row: { deviceName: string[]; id: string; _id: string; rowIndex: number; }) => (
-        <Box display="flex" flexDirection="column" width="100%">
+        <Box className={style.deviceNameColumn}>
           {row.deviceName?.map((name: string, index: number) => {
             const deviceKey = `${row.id || row._id || row.rowIndex}_${name}`;
       
             return (
               <Box key={name}>
                 <Box
-                  display="flex"
-                  alignItems="center"
-                  paddingY={1.5}
-                  paddingX={0.5}
-                  width="100%"
+                 className={style.deviceNameRow}
                 >
                   <CheckToggle
                     label={name}
@@ -148,11 +131,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
                 </Box>
                 {index !== row.deviceName.length - 1 && (
                   <Box
-                    sx={{
-                      height: '1px',
-                      backgroundColor: '#f0f0f0',
-                      width: '100%',
-                    }}
+                    className={style.deviceDivider}
                   />
                 )}
               </Box>
@@ -163,46 +142,60 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
       
     },
     {
-      key: "clientResponse",
-      header: "Client Response",
-      render: (_: unknown, row: { deviceName: string[]; deviceType:string}) => (
-        <Box display="flex" flexDirection="column" width="100%">
-          { row.deviceName?.map((name: string, index: number) => (
-            <Box key={name}>
-              <IconLabel
-                items={[
-                  {
-                    icon: <VisibilityIcon fontSize="small" />,
-                    label: 'See client response',
-                    onClick: () => handleButtonSelect("All assessment Questions"),
-                  },
-                  {
-                    icon: <AutoAwesomeIcon fontSize="small" />,
-                    label: 'Generate AI response',
-                    onClick: () => handleGenerateAI(row.deviceType, deviceRefKey.split("_")[1]),
-                  },
-                ]}
-              />
-              {index !== row.deviceName.length - 1 && (
-                <Box
-                  sx={{
-                    height: '1px',
-                    width: '100%',
-                    backgroundColor: '#eee',
-                    my: 1,
-                  }}
-                />
-              )}
-            </Box>
-          ))}
+  key: "clientResponse",
+  header: "Client Response",
+  render: (_: unknown, row: { deviceName: string[]; deviceType: string }) => (
+    <Box className={style.clientResponseColumn}>
+      {row.deviceName?.map((name: string, index: number) => (
+        <Box key={name}>
+
+          {/* ---- FIRST LABEL ---- */}
+          <Box
+            className={style.clientResponseRow}
+          >
+            <IconLabel
+              items={[
+                {
+                  icon: <VisibilityIcon fontSize="small" />,
+                  label: "See client response",
+                  onClick: () =>
+                    handleButtonSelect("All assessment Questions"),
+                },
+              ]}
+            />
+          </Box>
+
+          {/* ---- SECOND LABEL ---- */}
+          <Box
+          className={`${style.clientResponseRow} ${style.clientResponseRowSpacing}`}
+          >
+            <IconLabel
+              items={[
+                {
+                  icon: <AutoAwesomeIcon fontSize="small" />,
+                  label: "Generate AI response",
+                  onClick: () =>
+                    handleGenerateAI(row.deviceType, deviceRefKey.split("_")[1]),
+                },
+              ]}
+            />
+          </Box>
+
+          {index !== row.deviceName.length - 1 && (
+            <Box
+              className={style.clientResponseDivider} 
+            />
+          )}
         </Box>
-      ),
-    },    
+      ))}
+    </Box>
+  ),
+},
     {
       key: "Devicereffinding",
       header: "Asset finding",
       render: (_: unknown, row: { deviceName: string[]; id: string; _id: string; rowIndex: number; assetRefFinding: string; }) => (
-        <Box display="flex" flexDirection="column" width="100%">
+        <Box className={style.assetFindingColumn}>
           {row.deviceName?.map((name: string, index: number) => {
             const deviceKey = `${row.id || row._id || row.rowIndex}_${name}`;
             const isSelected = deviceRefKey === deviceKey;
@@ -215,12 +208,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
               />}
                 {index !== row.deviceName.length - 1 && (
                   <Box
-                    sx={{
-                      height: '1px',
-                      width: '100%',
-                      backgroundColor: '#eee',
-                      my: 1,
-                    }}
+                   className={style.assetFindingDivider}
                   />
                 )}
               </Box>

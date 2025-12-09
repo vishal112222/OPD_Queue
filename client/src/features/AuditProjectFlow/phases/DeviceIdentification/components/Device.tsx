@@ -1,38 +1,33 @@
 import styles from "./Device.module.css";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import DeleteIcon from "@mui/icons-material/Delete";
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
-import SendIcon from "@mui/icons-material/Send";
-import GroupIcon from "@mui/icons-material/Group";
-import PersonIcon from "@mui/icons-material/Person";
+
 import EnhancedTable from "../../../../../common/ui/EnhancedTable";
-import Pagination from "../../../../../common/ui/Pagination";
 import { Tooltip, IconButton, Snackbar, Alert } from "@mui/material";
-import SelectDropdown from "../../../../../common/ui/SelectDropdown";
 import { useDeviceIdentification } from "../useDeviceIdentificationView";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import { device } from "../../../../../redux/projectManagementSlice";
 import Modal from "@mui/material/Modal";
 import { useState } from "react";
+import { ArrowRight, ChevronsUpDown, Play, Trash2, X } from "lucide-react";
+import SortMenu from "../../../../../common/ui/SortMenu";
+import {
+  setModalOpen,
+  setSort,
+} from "../../../../../redux/deviceIdentificationSlice";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { addQstnrId } from "../../../../../redux/defineQstnrSlice";
 
 const Device: React.FC = () => {
   const {
-    handleCategoryChange,
     handleDeleteClick,
     deleteId,
     setDeleteId,
     confirmDelete,
-    currentPage,
-    setCurrentPage,
     devices,
-    totalPages,
-    totalCount,
-    deviceOptions,
-    filteredCategory,
     handleSendClick,
     snackbar,
     setSnackbar,
-    handlePlayClick,
     openQstnModal,
     setOpenQstnModal,
     qstnList,
@@ -40,37 +35,100 @@ const Device: React.FC = () => {
     qstnError,
     qstnIndex,
     setQstnIndex,
-    selectedProject,
   } = useDeviceIdentification();
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   // State for send modal
   const [openSendModal, setOpenSendModal] = useState(false);
 
-  const handleSendModalClick = (sendType: 'latest' | 'all') => {
+  const handleSendModalClick = (sendType: "latest" | "all") => {
     handleSendClick(sendType);
     setOpenSendModal(false);
+  };
+
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [sortOption, setSortOption] = useState<string>("");
+  const [sortColumn, setSortColumn] = useState<string>("");
+
+  const isSortOpen = Boolean(anchorEl);
+
+  const handleSortClick = (
+    event: React.MouseEvent<HTMLElement>,
+    columnKey: string
+  ) => {
+    setSortColumn(columnKey);
+    setAnchorEl(event.currentTarget);
+  };
+  const handleSortSelect = (value: string) => {
+    setSortOption(value);
+
+    if (value === "name_asc") {
+      dispatch(setSort({ [sortColumn]: "asc" }));
+    } else if (value === "name_desc") {
+      dispatch(setSort({ [sortColumn]: "desc" }));
+    } else if (value === "oldest") {
+      dispatch(setSort({ [sortColumn]: "asc" })); //createDtTime
+    } else if (value === "newest") {
+      dispatch(setSort({ [sortColumn]: "desc" })); //createDtTime
+    }
+
+    setAnchorEl(null);
   };
 
   const columns = [
     {
       key: "deviceType",
       header: (
-        <div className={styles.inlineDropdown}>
-          <SelectDropdown
-            options={[{ label: "All", value: "All" }, ...deviceOptions]}
-            title="Device Category"
-            value={filteredCategory}
-            onChange={(e) => handleCategoryChange(e.target.value)}
-            className={styles.noBorderDropdown}
-          />
+        <div
+          className={styles.sortHeader}
+          onClick={(e) => handleSortClick(e, "deviceType")}
+        >
+          Asset Category
+          <ChevronsUpDown size={16} className={styles.sortIcon} />
         </div>
       ),
     },
-    { key: "deviceRefName", header: "Device Reference Name" },
     {
-      key: "primaryAEStakeholderId",
-      header: "Client Stakeholder Name",
-      render: (stakeholders: string | null | undefined = "N/A") => {
+      key: "questionnaireTitle",
+      header: (
+        <div
+          className={styles.sortHeader}
+          onClick={(e) => handleSortClick(e, "questionnaireTitle")}
+        >
+          Questionnaire Name
+          <ChevronsUpDown size={16} className={styles.sortIcon} />
+        </div>
+      ),
+    },
+    {
+      key: "deviceRefName",
+      header: (
+        <div
+          className={styles.sortHeader}
+          onClick={(e) => handleSortClick(e, "deviceRefName")}
+        >
+          Asset Reference Name
+          <ChevronsUpDown size={16} className={styles.sortIcon} />
+        </div>
+      ),
+    },
+    {
+      key: "assessmentName",
+      header: (
+        <div
+          className={styles.sortHeader}
+          onClick={(e) => handleSortClick(e, "assessmentName")}
+        >
+          AE Assessor Name
+          <ChevronsUpDown size={16} className={styles.sortIcon} />
+        </div>
+      ),
+      render: (
+        stakeholders: string | null | undefined = "N/A",
+        row: device
+      ) => {
         const getInitials = (name: string) => {
           const parts = name.trim().split(" ");
           return parts.length > 1
@@ -92,18 +150,21 @@ const Device: React.FC = () => {
             ) : (
               <span className={styles.stakeholder}>N/A</span>
             )}
-            <PersonAddIcon className={styles.plusIcon} />
+            <p>{row.assessmentName}</p>
           </div>
         );
       },
     },
     {
-      key: "updateDtTime",
-      header: "Date Published",
-      render: () => (
-        <>
-          <p>{selectedProject?.updateDtTime.split("T")[0]}</p>
-        </>
+      key: "questionnaireSent",
+      header: (
+        <div
+          className={styles.sortHeader}
+          onClick={(e) => handleSortClick(e, "questionnaireSent")}
+        >
+          Questionnaire sent
+          <ChevronsUpDown size={16} className={styles.sortIcon} />
+        </div>
       ),
     },
     {
@@ -111,20 +172,31 @@ const Device: React.FC = () => {
       header: "Actions",
       render: (_: number, row: device) => (
         <>
-          <Tooltip title="Play">
-            <IconButton
-              size="small"
-              onClick={() => handlePlayClick(row.questionnaireId)}
-            >
-              <PlayArrowIcon />
-            </IconButton>
-          </Tooltip>
           <Tooltip title="Delete">
             <IconButton
               size="small"
               onClick={() => handleDeleteClick(row.deviceRefName ?? "")}
             >
-              <DeleteIcon />
+              <Trash2 />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Play">
+            <IconButton
+              size="small"
+              // onClick={() => handlePlayClick(row.questionnaireId)}
+              
+            >
+              <Play
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const qid = row?.questionnaireId;
+                  if (!qid) return;
+                  dispatch(addQstnrId(qid));
+                  setTimeout(() => {
+                    navigate(`/landing/qstn-preview?questionnaireId=${qid}`);
+                  }, 100);
+                }}
+              />
             </IconButton>
           </Tooltip>
         </>
@@ -142,88 +214,75 @@ const Device: React.FC = () => {
         onRowSelect={() => {}}
         idField="id"
       />
-      {totalCount > 4 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          pageSize={4}
-          totalItems={totalCount ?? 0}
-          onPageChange={setCurrentPage}
-        />
-      )}
-      
+      <SortMenu
+        anchorEl={anchorEl}
+        open={isSortOpen}
+        onClose={() => setAnchorEl(null)}
+        sortOption={sortOption}
+        onSelect={handleSortSelect}
+      />
+
       {/* Delete Confirmation Modal */}
       {deleteId && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
-            <h2>Confirm Deletion</h2>
-            <p>Are you sure you want to delete this device?</p>
+            <div className={styles.deleteConfirmText}>
+              {`Are you sure you want to delete ${deleteId}  asset?`}
+            </div>
             <div className={styles.modalButtons}>
-              <PrimaryButton children={"Delete"} onClick={confirmDelete} />
               <PrimaryButton
                 children={"Cancel"}
                 onClick={() => setDeleteId(null)}
                 className={styles.cancelButton}
               />
+              <PrimaryButton children={"Delete"} onClick={confirmDelete} />
             </div>
           </div>
         </div>
       )}
+
+      <button
+        className={styles.plusAddButton}
+        onClick={() => dispatch(setModalOpen(true))}
+      >
+        + Add Device
+      </button>
 
       {/* Single Send Button */}
       <div className={styles.sendButton}>
         <PrimaryButton
           children="Send"
           onClick={() => setOpenSendModal(true)}
+          endIcon={<ArrowRight size={16} />}
         />
       </div>
 
       {/* Send Options Modal */}
       <Modal open={openSendModal} onClose={() => setOpenSendModal(false)}>
         <div className={styles.sendModalContent}>
-          <div className={styles.sendModalHeader}>
-            <h3>
-              <SendIcon style={{ color: "#1976d2", marginRight: "8px" }} />
-              Send Task Assigned
-            </h3>
-          </div>
-          <div className={styles.sendModalBody}>
-            <p className={styles.sendModalDescription}>
-              Choose how you would like to send the questionnaire:
-            </p>
-            <div className={styles.sendOptionsContainer}>
-              <div
-                className={styles.sendOption}
-                onClick={() => handleSendModalClick('latest')}
-              >
-                <div className={styles.sendOptionIcon}>
-                  <PersonIcon />
-                </div>
-                <div className={styles.sendOptionContent}>
-                  <h4>Send to Newly Added</h4>
-                  <p>Send an email of the newly added tasks to the stakeholders</p>
-                </div>
-              </div>
-              <div
-                className={styles.sendOption}
-                onClick={() => handleSendModalClick('all')}
-              >
-                <div className={styles.sendOptionIcon}>
-                  <GroupIcon />
-                </div>
-                <div className={styles.sendOptionContent}>
-                  <h4>Send to All</h4>
-                  <p>Send an email of all tasks to the stakeholders</p>
-                </div>
-              </div>
+          <div className={styles.improvemodal}>
+            <div
+              className={styles.closeContainer}
+              onClick={() => setOpenSendModal(false)}
+            >
+              <X className={styles.SendClose} />
             </div>
-            <div className={styles.sendModalActions}>
-              <PrimaryButton
-                children="Cancel"
-                onClick={() => setOpenSendModal(false)}
-                className={styles.sendCancelButton}
-              />
+            <div className={styles.SendTo}>Send to</div>
+            <div className={styles.SendConfirmText}>
+              Choose whether to send the assessment questions to all internal
+              assessors or only the newly added ones.
             </div>
+
+            <PrimaryButton
+              children={"Newly Added AE Assessors"}
+              onClick={() => handleSendModalClick("latest")}
+              className={styles.Newlyaeasses}
+            />
+            <PrimaryButton
+              children={"All AE Assessors"}
+              onClick={() => handleSendModalClick("all")}
+              className={styles.Allaeasses}
+            />
           </div>
         </div>
       </Modal>

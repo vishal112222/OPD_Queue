@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
-import { Box, Typography, IconButton } from "@mui/material";
-import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
-import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+import { Box, Typography } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { setCurrentQuestionIndex } from "../../../../../redux/assessmentSlice";
 import { AssessmentQuestion } from "../../../../../features/AuditProjectFlow/phases/Assessment/useExpandPanel";
+import styles from "./QuestionNavigator.module.css";
 
 type QuestionNavigatorProps = {
   assessmentQuestions: AssessmentQuestion[];
@@ -30,7 +29,6 @@ const QuestionNavigator = ({ assessmentQuestions }: QuestionNavigatorProps) => {
     }
   };
 
-  // Update Redux store when component mounts or currentIndex changes
   useEffect(() => {
     dispatch(setCurrentQuestionIndex(currentIndex));
   }, [currentIndex, dispatch]);
@@ -38,39 +36,58 @@ const QuestionNavigator = ({ assessmentQuestions }: QuestionNavigatorProps) => {
   const currentQuestion = assessmentQuestions[currentIndex];
 
   return (
-    <Box sx={{p:1}}>
-        <Typography variant="subtitle1" fontWeight="bold">
-          {currentIndex + 1}. {currentQuestion.qstnDesc}
-        </Typography>
+    <Box className={styles.questionNavigatorContainer}>
+      <Typography variant="subtitle1" fontWeight="bold">
+        {currentIndex + 1}. {currentQuestion.qstnDesc}
+      </Typography>
 
-        <Typography sx={{ mt: 2, fontWeight: 500 }}>
-          {currentQuestion.response || "No response provided."}
-        </Typography>
+      <Typography className={styles.responseText}>
+        {currentQuestion.response || "No response provided."}
+      </Typography>
 
-        <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 4, gap:1 }}>
-          <IconButton onClick={handlePrev} disabled={currentIndex === 0}
-          sx={{
-            backgroundColor: "white",
-            color: "black",
-            borderRadius: "50%",
-            border: "1.5px solid grey", 
-          }}
-         >
-          <ExpandLessRoundedIcon/>
-          </IconButton>
-          <IconButton
-            onClick={handleNext}
-            disabled={currentIndex === assessmentQuestions.length - 1}
-            sx={{
-                backgroundColor: "red",
-                color: "white",
-                borderRadius: "50% ",
-                border: "1.5px solid grey",
-              }}
-          >
-            <ExpandMoreRoundedIcon />
-          </IconButton>
-      </Box>
+      {/* Bottom-right Navigation */}
+      <div className={styles.navigationControls}>
+        {/* NEXT */}
+        <button
+          className={styles.navButton}
+          onClick={handleNext}
+          disabled={currentIndex === assessmentQuestions.length - 1}
+        >
+          <span className={styles.navArrow}>
+            <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+              <path
+                d="M10.5 6.5L6 2L1.5 6.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </button>
+
+        {/* NUMBER */}
+        <div className={styles.questionCounter}>{currentIndex + 1}</div>
+
+        {/* PREVIOUS */}
+        <button
+          className={styles.navButton}
+          onClick={handlePrev}
+          disabled={currentIndex === 0}
+        >
+          <span className={styles.navArrow}>
+            <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+              <path
+                d="M1.5 1.5L6 6L10.5 1.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </button>
+      </div>
     </Box>
   );
 };

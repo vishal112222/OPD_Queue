@@ -1,7 +1,11 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { RootState } from "./store";
 import { device } from "./projectManagementSlice";
-import { fetchProjectDevices, addDevice, deleteDeviceFromProject } from "../api/project";
+import {
+  fetchProjectDevices,
+  addDevice,
+  deleteDeviceFromProject,
+} from "../api/project";
 import { AxiosInstance } from "axios";
 
 interface DeviceIdentificationState {
@@ -16,10 +20,13 @@ interface DeviceIdentificationState {
   totalPages: number;
   totalCount: number;
   filteredCategory: string;
+  sortOption: string;
+  sort?: Record<string, 1 | -1 | "asc" | "desc"> | null;
+
 }
 
 const initialState: DeviceIdentificationState = {
-  activeTab: "Device",
+  activeTab: "Assets",
   searchTerm: "",
   isModalOpen: false,
   devices: [],
@@ -30,43 +37,95 @@ const initialState: DeviceIdentificationState = {
   totalPages: 1,
   totalCount: 0,
   filteredCategory: "All",
+  sortOption: "",
+  sort: null,
 };
 
-// Async thunk for fetching devices
 export const fetchDevicesAsync = createAsyncThunk(
-  'deviceIdentification/fetchDevices',
-  async ({ projectId, options, axiosInstance }: { projectId: string; options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }; axiosInstance: AxiosInstance }, { rejectWithValue }) => {
+  "deviceIdentification/fetchDevices",
+  async (
+    {
+      projectId,
+      options,
+      axiosInstance,
+    }: {
+      projectId: string;
+      options?: {
+        page?: number;
+        limit?: number;
+        search?: string;
+        deviceType?: string;
+        department?: string;
+       sort?: string;
+       selectedQuestionnaire?:string;
+       selectedCategory?: string;
+       selectedReference?:string; 
+       selectedAssessor?:string; 
+       selectedDate?: string;
+      };
+      axiosInstance: AxiosInstance;
+    },
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await fetchProjectDevices(axiosInstance, projectId, options);
+      const response = await fetchProjectDevices(
+        axiosInstance,
+        projectId,
+        options
+      );
       return response;
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch devices');
+      return rejectWithValue(
+        error instanceof Error ? error.message : "Failed to fetch devices"
+      );
     }
   }
 );
 
 // Async thunk for adding a device
 export const addDeviceAsync = createAsyncThunk(
-  'deviceIdentification/addDevice',
-  async ({ device, projectId, axiosInstance }: { device: device; projectId: string; axiosInstance: AxiosInstance }, { rejectWithValue }) => {
+  "deviceIdentification/addDevice",
+  async (
+    {
+      device,
+      projectId,
+      axiosInstance,
+    }: { device: device; projectId: string; axiosInstance: AxiosInstance },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await addDevice(axiosInstance, { ...device, projectId });
       return response;
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to add device');
+      return rejectWithValue(
+        error instanceof Error ? error.message : "Failed to add device"
+      );
     }
   }
 );
 
 // Async thunk for deleting a device
 export const deleteDeviceAsync = createAsyncThunk(
-  'deviceIdentification/deleteDevice',
-  async ({ projectId, deviceRefName, axiosInstance }: { projectId: string; deviceRefName: string; axiosInstance: AxiosInstance }, { rejectWithValue }) => {
+  "deviceIdentification/deleteDevice",
+  async (
+    {
+      projectId,
+      deviceRefName,
+      axiosInstance,
+    }: {
+      projectId: string;
+      deviceRefName: string;
+      axiosInstance: AxiosInstance;
+    },
+    { rejectWithValue }
+  ) => {
     try {
       await deleteDeviceFromProject(axiosInstance, projectId, deviceRefName);
       return deviceRefName;
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to delete device');
+      return rejectWithValue(
+        error instanceof Error ? error.message : "Failed to delete device"
+      );
     }
   }
 );
@@ -92,10 +151,20 @@ const deviceIdentificationSlice = createSlice({
     },
     setFilteredCategory: (state, action: PayloadAction<string>) => {
       state.filteredCategory = action.payload;
-      state.currentPage = 1; // Reset to first page on filter change
+      state.currentPage = 1; 
     },
     clearError: (state) => {
       state.error = null;
+    },
+    setSortOption: (state, action: PayloadAction<string>) => {
+      state.sortOption = action.payload;
+    },
+     setSort: (
+      state,
+      action: PayloadAction<Record<string, 1 | -1 | "asc" | "desc"> | null>
+    ) => {
+      state.sort = action.payload;
+      state.currentPage = 1;
     },
   },
   extraReducers: (builder) => {
@@ -122,17 +191,14 @@ const deviceIdentificationSlice = createSlice({
       })
       .addCase(addDeviceAsync.fulfilled, (state, action) => {
         state.loading = false;
-        // After adding a device, we need to refetch to get proper pagination
-        // The device will be included in the next fetch
         if (action.payload.audit) {
           state.totalCount += 1;
-          
-          // Recalculate total pages based on new total count
           const newTotalPages = Math.ceil(state.totalCount / state.rowsPerPage);
           state.totalPages = newTotalPages;
-          
-          // If we're on the last page and it's full, move to the new page
-          if (state.currentPage === newTotalPages - 1 && state.devices.length >= state.rowsPerPage) {
+          if (
+            state.currentPage === newTotalPages - 1 &&
+            state.devices.length >= state.rowsPerPage
+          ) {
             state.currentPage = newTotalPages;
           }
         }
@@ -141,15 +207,15 @@ const deviceIdentificationSlice = createSlice({
         state.loading = false;
         state.error = action.payload as string;
       })
-      // Delete device
       .addCase(deleteDeviceAsync.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(deleteDeviceAsync.fulfilled, (state, action) => {
         state.loading = false;
-        // Remove the deleted device from the list
-        state.devices = state.devices.filter(device => device.deviceRefName !== action.payload);
+        state.devices = state.devices.filter(
+          (device) => device.deviceRefName !== action.payload
+        );
         state.totalCount = Math.max(0, state.totalCount - 1);
       })
       .addCase(deleteDeviceAsync.rejected, (state, action) => {
@@ -159,28 +225,45 @@ const deviceIdentificationSlice = createSlice({
   },
 });
 
-export const { 
-  setActiveTab, 
-  setSearchTerm, 
-  setModalOpen, 
-  setCurrentPage, 
-  setRowsPerPage, 
+export const {
+  setActiveTab,
+  setSearchTerm,
+  setModalOpen,
+  setCurrentPage,
+  setRowsPerPage,
   setFilteredCategory,
-  clearError 
+  clearError,
+  setSortOption,
+  setSort
 } = deviceIdentificationSlice.actions;
 
-// Selectors
-export const selectActiveTab = (state: RootState) => state.deviceIdentification.activeTab;
-export const selectSearchTerm = (state: RootState) => state.deviceIdentification.searchTerm;
-export const selectIsModalOpen = (state: RootState) => state.deviceIdentification.isModalOpen;
-export const selectDevices = (state: RootState) => state.deviceIdentification.devices;
-export const selectDevicesLoading = (state: RootState) => state.deviceIdentification.loading;
-export const selectDevicesError = (state: RootState) => state.deviceIdentification.error;
-export const selectCurrentPage = (state: RootState) => state.deviceIdentification.currentPage;
-export const selectRowsPerPage = (state: RootState) => state.deviceIdentification.rowsPerPage;
-export const selectTotalPages = (state: RootState) => state.deviceIdentification.totalPages;
-export const selectTotalCount = (state: RootState) => state.deviceIdentification.totalCount;
-export const selectFilteredCategory = (state: RootState) => state.deviceIdentification.filteredCategory;
+
+export const selectActiveTab = (state: RootState) =>
+  state.deviceIdentification.activeTab;
+export const selectSearchTerm = (state: RootState) =>
+  state.deviceIdentification.searchTerm;
+export const selectIsModalOpen = (state: RootState) =>
+  state.deviceIdentification.isModalOpen;
+export const selectDevices = (state: RootState) =>
+  state.deviceIdentification.devices;
+export const selectDevicesLoading = (state: RootState) =>
+  state.deviceIdentification.loading;
+export const selectDevicesError = (state: RootState) =>
+  state.deviceIdentification.error;
+export const selectCurrentPage = (state: RootState) =>
+  state.deviceIdentification.currentPage;
+export const selectRowsPerPage = (state: RootState) =>
+  state.deviceIdentification.rowsPerPage;
+export const selectTotalPages = (state: RootState) =>
+  state.deviceIdentification.totalPages;
+export const selectTotalCount = (state: RootState) =>
+  state.deviceIdentification.totalCount;
+export const selectFilteredCategory = (state: RootState) =>
+  state.deviceIdentification.filteredCategory;
+export const selectSortOption = (state: RootState) =>
+  state.deviceIdentification.sortOption;
+export const selectSort = (state: RootState) =>
+  state.deviceIdentification.sort;
+
 
 export default deviceIdentificationSlice.reducer;
-
