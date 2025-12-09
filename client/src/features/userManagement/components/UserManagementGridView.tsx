@@ -16,6 +16,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
 import {
   setEditingUser,
+   setCurrentPage,
   // deleteUser,
   fetchUsers,
   deleteUser,
@@ -35,13 +36,14 @@ import { usePermissions } from "../hooks/usePermissions";
 import { closeSnackbar } from "../../../redux/userManagementSlice";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
 import { Pen, Trash2 } from "lucide-react";
+import Pagination from "../../../common/ui/Pagination";
 const UserManagementGridView = () => {
   const dispatch = useDispatch<AppDispatch>();
   const snackbar = useSelector(
     (state: RootState) => state.userManagement.snackbar
   );
   const axiosInstance = useAxios();
-  const { currentPage, users } = useUserManagementTable();
+  const { currentPage, users, totalPages, rowsPerPage, totalCount } = useUserManagementTable();
   const isDeleteModalOpen = useSelector(
     (state: RootState) => state.userDeleteModal.isDeleteModalOpen
   );
@@ -57,7 +59,13 @@ const UserManagementGridView = () => {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
-  const currentUser = useSelector((state: RootState) => state.login.user); // Adjust based on your actual auth slice
+  const currentUser = useSelector((state: RootState) => state.login.user);
+   const handlePageChange = (newPage: number) => {
+      const validPage = Math.max(1, Math.min(newPage, totalPages));
+      if (validPage !== currentPage) {
+        dispatch(setCurrentPage(validPage));
+      }
+    };
   const isCurrentUserSuperAdmin = currentUser?.roles?.includes("SuperAdmin");
   const { canEditUser, canDeleteUser } = usePermissions();
 
@@ -73,7 +81,7 @@ const UserManagementGridView = () => {
       fetchUsers({
         axiosInstance,
         page: currentPage,
-        limit: 6,
+        limit: 5,
         filters: {
           search,
           status,
@@ -168,6 +176,7 @@ const UserManagementGridView = () => {
   }
 
   return (
+    <>
     <Grid container className={styles.gridContainer}>
       {filteredUsers.map((user) => (
         <Grid item className={styles.gridcardContainer} key={user.id}>
@@ -183,13 +192,17 @@ const UserManagementGridView = () => {
               <Divider />
               <div className={styles.dataContainer}>
                 <Box className={styles.leftgridData}>
-                  <Typography variant="body2">Contact : {user.countryCode}{user.mobileNumber}</Typography>
-                  <Typography variant="body2">Email : {user.email}</Typography>
+                  <Typography className={styles.dateText}>Contact : 
+                     <span className={styles.dateValue}>{user.countryCode}{user.mobileNumber}</span>
+                    </Typography>
+                  <Typography className={styles.dateText}>Email : 
+                     <span className={styles.dateValue}>{user.email}</span></Typography>
                 </Box>
                 
               </div>
             </div>
             <Divider />
+            <div className={styles.activeCardSize}>
             <CardActions className={styles.cardActions}>
               <div
                 className={
@@ -204,9 +217,12 @@ const UserManagementGridView = () => {
                 <MoreHoriz />
               </IconButton>
             </CardActions>
+            </div>
           </Card>
         </Grid>
       ))}
+
+     
 
       <Menu
         anchorEl={anchorEl}
@@ -225,6 +241,8 @@ const UserManagementGridView = () => {
           </MenuItem>
         )}
       </Menu>
+
+      
 
       <DeleteUserModal
         open={isDeleteModalOpen}
@@ -264,6 +282,16 @@ const UserManagementGridView = () => {
         onClose={() => dispatch(closeSnackbar())}
       />
     </Grid>
+
+     <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              pageSize={rowsPerPage}
+              totalItems={totalCount}
+              onPageChange={handlePageChange}
+            />
+
+            </>
   );
 };
 

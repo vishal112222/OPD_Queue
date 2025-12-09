@@ -5,7 +5,7 @@
   align-items: center;
   width: 100%;
   padding-bottom: 0%;
-  margin-top: 2rem;
+  margin-top: 1rem;
 }
 
 
@@ -225,11 +225,12 @@
   width: 100%;
   max-width: 100%;
   padding-bottom: 1rem;
-  gap: 3rem !important;
-  /* max-height: 45vh; */
-  /* overflow-y: scroll; */
-  /* scrollbar-margin-right: 5rem; */
+  gap: 1.5rem !important;
   overflow-x: hidden;
+}
+
+.cardTitle{
+  font-size: 12px !important;
 }
 
 .gridcardContainer {
@@ -238,16 +239,12 @@
 
 .gridCard {
   border-radius: 10px !important;
-  /* box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1); */
+    box-shadow: none !important;
   background-color: #fff;
-  height: 13rem;
   padding: 0rem 0rem;
-  width: 22rem;
+  width: 334px;
 }
 
-.gridCard:hover {
-  transform: scale(1.05);
-}
 
 .tableIcon {
   cursor: pointer;
@@ -267,7 +264,7 @@
   min-height: 45px;
   justify-content: space-between;
   margin-top: 8px;
-  padding: 0rem 1.4rem 0rem; /* Same padding as Questionnaire */
+  padding: 0rem 1.4rem 0rem; 
 }
 
 .contentHeader {
@@ -294,41 +291,44 @@
 .cardContent {
   display: flex;
   flex-direction: column;
-  padding: 0.5rem 1.5rem; /* Same padding as Questionnaire */
+  padding: 0.5rem 1.5rem; 
 }
 .contentHeader {
   display: flex;
   align-items: center;
 }
 .data {
-  margin: 2px 0; /* Reduces vertical spacing between text elements */
+  margin: 2px 0; 
 }
 
 .dataText {
-  font-size: 0.8rem !important;
+  font-size: 12px !important;
   color: #4b4b4b;
   font-weight: 500 !important;
 }
 
 .dateValue {
-  font-weight: 400 !important; /* Date becomes lighter */
+  font-weight: 400 !important;
+}
+
+.activeCardSize{
+  padding: 0.5rem;
 }
 
 .cardActions {
   display: flex;
+  padding: 0rem !important;
   justify-content: flex-end;
   align-items: center;
-  font-size: 0.7rem;
+  font-size: 12px !important;
   font-weight: 500;
-  margin-top: 0.3rem;
-  margin-bottom: 0.4rem;
   margin-right: 0.65rem;
 }
 
 .activeStatusGrid {
   display: inline-block;
-  background-color: #e0f7e1e6;
-  color: #207d48;
+  background-color: #ECFDF3;
+  color: #027A48;
   border-radius: 25px;
   padding: 0.4rem 1.5rem;
 }
@@ -344,7 +344,7 @@
   position: relative;
   bottom: 4rem;
 }
-/* Keep your other existing styles (edit, delete, etc.) */
+
 .listView {
   margin-top: 1.5rem;
 }
@@ -365,7 +365,6 @@
   padding: 0.4rem 1.65rem;
 }
 
-/* ----------------------EditClient----------------------------- */
 .closeIcon {
   position: absolute;
   top: 0.5rem;

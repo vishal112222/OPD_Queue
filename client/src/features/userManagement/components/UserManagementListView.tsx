@@ -225,7 +225,6 @@ const UserManagementListView = () => {
         totalPages={totalPages}
         pageSize={rowsPerPage}
         totalItems={totalCount}
-        // onPageChange={(page) => dispatch(setCurrentPage(page))}
         onPageChange={handlePageChange}
       />
       {/* Delete Modal Component */}
