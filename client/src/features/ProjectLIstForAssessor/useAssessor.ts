@@ -201,6 +201,7 @@ const useAssessor = () => {
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
   );
+  const [gapsStatus, setGapsStatus] = useState([]); //setGapsStatus
  const [openModal, setOpenModal] = useState(false);
   const [SelectedQstnrItemforAvatar, setSelectedQstnrItemforAvatar] =
     useState<device | null>(null);
@@ -333,11 +334,13 @@ const useAssessor = () => {
 
   const auditTask = async (
   ) => {
+    console.log("complianceType8888", complianceType);
     try {
       const response = await fetchAudittask(
         axiosInstance,
         project?.id as string,
         loginUser?.email as string,
+        complianceType,
         search,
         sort || {},
       );
@@ -401,6 +404,15 @@ const useAssessor = () => {
 
     setFilteredAssessorGaps(filtered);
   };
+
+async function fetchAssessorGapsStatus() {
+  const lookup = await getLookup("GapStatus", axiosInstance);
+
+  // Extract values properly
+  setGapsStatus(lookup.map((item: { label: string; value: string }) => item.value));
+
+  console.log("Lookup result:", lookup);
+}
 
   // Handle search term change
   const handleSearchChange = (value: string) => {
@@ -946,6 +958,7 @@ const handleDownloadEvidence = async (evidenceName: string) => {
     currentTab,
     setCurrentTab,
     handleQstnrChange,
+    fetchAssessorGapsStatus,
     project,
     navigate,
     dispatch,
@@ -962,12 +975,14 @@ const handleDownloadEvidence = async (evidenceName: string) => {
     setQuestions,
     uploadedFiles,
     setUploadedFiles,
+    
     dragStates,
     setDragStates,
     isSubmitDisabled,
     setIsSubmitDisabled,
     previewImageUrl,
     setPreviewImageUrl,
+    gapsStatus,
     setSelectedAssesmentId,
     submitted,
     setSubmitted,

@@ -168,7 +168,8 @@ export const useQstnrAdmin = () => {
     setSelectedRows,
 
     qstnrList,
-
+    dispatch,
+    axiosInstance,
     questionnaireTypeOptions,
     setQuestionnaireTypeOptions,
     industryOptions,

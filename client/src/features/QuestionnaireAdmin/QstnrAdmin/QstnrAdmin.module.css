@@ -15,7 +15,10 @@
  
 }
 
-
+.qstnrTitle{
+  font-size: 18px !important;
+  font-weight: 600 !important;
+}
 .rightSection {
   display: flex;
   gap: 12px;
@@ -48,11 +51,12 @@
 
 /* SearchBar takes available space but leaves room for toggle */
 .searchBar {
-  flex: 1;
-  max-width: calc(100% - 20px); 
-  min-width: 250px;
+width: 250px !important;
 }
-
+.searchBar input::placeholder {
+  font-size: 12px !important;
+  color: #686666ff !important;
+}
 .toggleWrapper {
   margin-right: 3rem;
 

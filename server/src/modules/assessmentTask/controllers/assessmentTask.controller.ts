@@ -48,7 +48,7 @@ export class AssessmentTaskController {
   async assesmentByAEStakeholderId(
     @Param("projectid") projectid: string,
     @Param("primaryAEStakeholder") AEStakeholder: string,
-    @Query() query: { search?: string; sort?: Record<string, string | number> }
+    @Query() query: {complianceType?: string; search?: string; sort?: Record<string, string | number> }
   ) {
    
     return await this.assesmentService.allAssesmentbyAEStakeholder(

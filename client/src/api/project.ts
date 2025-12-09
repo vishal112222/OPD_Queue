@@ -384,6 +384,7 @@ export const fetchAudittask = async (
   axiosInstance: AxiosInstance,
   projectId: string,
   primaryAEStakeholderId: string,
+  complianceType: string,
    search?: string,
    sort?: object
 ) => {
@@ -393,6 +394,7 @@ export const fetchAudittask = async (
       `/api/assesment-task/assesment-task-AEStakeholder/${projectId}/${primaryAEStakeholderId}`,
       { 
         params: {
+          complianceType: complianceType,
           search: search || "",
           sort: JSON.stringify(sort) 
         },

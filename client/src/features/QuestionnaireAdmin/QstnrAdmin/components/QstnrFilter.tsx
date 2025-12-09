@@ -1,15 +1,13 @@
-import { useEffect } from "react"; 
+import { useEffect } from "react";
 import { Stack, Button } from "@mui/material";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
 import { useQstnrAdmin } from "../useQstnrAdmin";
 import { getLookup } from "../../../../api/lookup";
-import useAxios from "../../../../api/useAxios";
 import ToggleViewSwitch from "../../../../common/ui/ToggleSwitch";
 import { resetFilters, setViewMode } from "../../../../redux/qstnrFilterSlice";
-import { useDispatch, useSelector } from "react-redux";
-// import { useSearchFilter } from "../../../clientManagement/hooks/useSearchFilter";
+import { useSelector } from "react-redux";
 import SearchBar from "../../../../common/ui/SearchBar";
-import styles from "../QstnrAdmin.module.css"
+import styles from "../QstnrAdmin.module.css";
 import DateDropdown from "../../../../common/ui/DateDropdown";
 import { RootState } from "../../../../redux/store";
 
@@ -28,15 +26,15 @@ const QstnrFilter = () => {
     statusOptions,
     localSearchValue,
     setLocalSearchValue,
-    setStatusOptions, 
-    handleSearchChange,  
+    setStatusOptions,
+    handleSearchChange,
+    dispatch,
+    axiosInstance,
   } = useQstnrAdmin();
 
-  const axiosInstance = useAxios();
-  const dispatch = useDispatch();
-
-  const viewMode = useSelector((state: RootState) => state.qstnrFilters.viewMode);
-
+  const viewMode = useSelector(
+    (state: RootState) => state.qstnrFilters.viewMode
+  );
 
   useEffect(() => {
     async function fetchData() {
@@ -63,26 +61,14 @@ const QstnrFilter = () => {
     fetchData();
   }, [axiosInstance]);
 
-
   return (
     <Stack className={styles.filtersContainer} spacing={1.5}>
-      <div className={styles.searchBarRow}>
-        <div>
-          <SearchBar
-            value={localSearchValue}
-            onChange={handleSearchChange}
-            className={styles.searchBar}
-            placeholder="Seacrh Questionnaire Name"
-          />
-        </div>
-
-        <div className={styles.toggleViewContainer}>
-          <ToggleViewSwitch
-            value={viewMode}
-            onChange={(newView) => dispatch(setViewMode(newView))}
-          />
-        </div>
-      </div>
+      <SearchBar
+        value={localSearchValue}
+        onChange={handleSearchChange}
+        className={styles.searchBar}
+        placeholder="Seacrh Questionnaire Name"
+      />
 
       <Stack
         direction="row"
@@ -91,33 +77,33 @@ const QstnrFilter = () => {
         className={styles.filtersRow}
       >
         <Stack direction="row" className={styles.filterOptions}>
-        <SelectDropdown
+          <SelectDropdown
             value={qstnrFilters.Phase}
-          onChange={(e) => updateFilter("Phase", e.target.value)}
-          options={questionnaireTypeOptions}
-          title="Questionnaire Type"
-        />
+            onChange={(e) => updateFilter("Phase", e.target.value)}
+            options={questionnaireTypeOptions}
+            title="Questionnaire Type"
+          />
 
-        <SelectDropdown
+          <SelectDropdown
             value={qstnrFilters.industry}
-          onChange={(e) => updateFilter("industry", e.target.value)}
-          options={industryOptions}
-          title="Industry"
-        />
+            onChange={(e) => updateFilter("industry", e.target.value)}
+            options={industryOptions}
+            title="Industry"
+          />
 
-        <SelectDropdown
+          <SelectDropdown
             value={qstnrFilters.industrySize}
-          onChange={(e) => updateFilter("industrySize", e.target.value)}
-          options={industrySizeOptions}
-          title="Industry Size"
-        />
+            onChange={(e) => updateFilter("industrySize", e.target.value)}
+            options={industrySizeOptions}
+            title="Industry Size"
+          />
 
-        <SelectDropdown
+          <SelectDropdown
             value={qstnrFilters.compliance}
-          onChange={(e) => updateFilter("compliance", e.target.value)}
-          options={complianceOptions}
-          title="Compliance Type"
-        />
+            onChange={(e) => updateFilter("compliance", e.target.value)}
+            options={complianceOptions}
+            title="Compliance Type"
+          />
 
           <DateDropdown
             value={qstnrFilters.datePublished}
@@ -125,26 +111,30 @@ const QstnrFilter = () => {
             title="Date Published"
           />
 
-        <SelectDropdown
+          <SelectDropdown
             value={qstnrFilters.status}
-          onChange={(e) => updateFilter("status", e.target.value)}
-          options={statusOptions}
-          title="Status"
-        />
+            onChange={(e) => updateFilter("status", e.target.value)}
+            options={statusOptions}
+            title="Status"
+          />
 
-               <div className={styles.parentContainer}>
-  <Button
-    variant="outlined"
-    onClick={() => {
-      dispatch(resetFilters());
-      setLocalSearchValue("");      // search reset   // date reset if needed
-    }}
-    className={styles.clearButton}
-  >
-    <span className={styles.clearbuttonText}>X Clear All</span>
-        </Button>
-</div>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              dispatch(resetFilters());
+              setLocalSearchValue("");
+            }}
+            className={styles.clearButton}
+          >
+            <span className={styles.clearbuttonText}>X Clear All</span>
+          </Button>
 
+          <div className={styles.toggleViewContainer}>
+            <ToggleViewSwitch
+              value={viewMode}
+              onChange={(newView) => dispatch(setViewMode(newView))}
+            />
+          </div>
         </Stack>
       </Stack>
     </Stack>
@@ -152,5 +142,3 @@ const QstnrFilter = () => {
 };
 
 export default QstnrFilter;
-
-

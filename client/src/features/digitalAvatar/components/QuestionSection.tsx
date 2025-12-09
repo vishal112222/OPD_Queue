@@ -34,6 +34,7 @@ const QuestionSection = () => {
     userSpeech,
   } = useDigitalAvatar();
   const { selectedProject } = useAssessor();
+  console.log("selectedQSTNR", selectedQSTNR);
   useEffect(() => {
     if (selectedQSTNR?.isCompletedAllQuestions && selectedQSTNR.questions) {
       
