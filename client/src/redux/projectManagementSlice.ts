@@ -65,21 +65,7 @@ export interface scopingQSTRNR {
   isCompletedAllQuestions?: boolean;
   industryType?: string;
 
-   questionsCompleted: number;
-  deviceRefName?: string;
-  deviceType?: string;
-  questionnaireId?: string;
-  department?: string;
-  primaryAEStakeholderId?: string;
-  ipAddress?: string;
-  selectedDeviceVersion?: number;
-  projectId?: string;
-  questionnaire?: scopingQSTRNR;
-  evidences?: taskEvidence[];
-  _id?: string;
-  identifiedGaps?: [];
-  assessmentId?: string;
-  deviceRef?: string;
+
 }
 
 
