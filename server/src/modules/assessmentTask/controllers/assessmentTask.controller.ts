@@ -33,12 +33,7 @@ export class AssessmentTaskController {
     @Param("id") id: string,
     @Body() evidenceDTO: EvidenceDto // ensure this only contains the evidence
   ) {
-    console.log(
-      "Updating evidence for assessment task with ID:",
-      id,
-      "Evidence DTO:",
-      evidenceDTO
-    );
+   
     return await this.assesmentService.uploadEvidence(id, evidenceDTO);
   }
 

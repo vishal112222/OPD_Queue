@@ -20,7 +20,9 @@
   font-size: 12px;
   margin-top: 0;
 }
-
+.evidenceGapsField{
+  display: none !important;
+}
 .evidenceGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));

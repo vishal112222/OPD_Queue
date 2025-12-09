@@ -40,17 +40,6 @@ const AssessorGaps = () => {
     fetchAssessorGaps();
   }, [sort]);
 
-  // Get unique device types for filter dropdown
-  // const getUniqueDeviceTypes = () => {
-  //   const deviceTypes = assessorGaps
-  //     .map((gap: AssessorGap) => gap.deviceType)
-  //     .filter(Boolean);
-  //   return [...new Set(deviceTypes)].map((type) => ({
-  //     value: type,
-  //     label: type,
-  //   }));
-  // };
-
   // Get unique gap statuses for filter dropdown
   const getUniqueGapStatuses = () => {
     const statuses: string[] = [];
@@ -84,6 +73,12 @@ const AssessorGaps = () => {
                   "This audit is designed to define the scope of the payment security audit."}
               </p>
             </div>
+            <SearchBar
+              placeholder="Search Asset"
+              value={searchTerm}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              className={style.searchTermAssesstMobile}
+            />
           </div>
         </div>
 
@@ -131,9 +126,8 @@ const AssessorGaps = () => {
               { label: "Z → A (deviceRef Name)", value: "name_desc" },
             ]}
           />
-            </div>
         </div>
-    
+      </div>
 
       <div className={style.questionnaireContainer}>
         {filteredAssessorGaps?.map((gap: AssessorGap) => (

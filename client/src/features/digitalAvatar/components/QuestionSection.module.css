@@ -71,6 +71,8 @@
 
 /* -------- Navigation Buttons -------- */
 .navigationButtons {
+  padding: 0px 20px  !important;
+  width: 100% !important;
   display: flex;
   justify-content: space-between; 
   margin-top: 0.5rem;

@@ -958,9 +958,6 @@ let results = Array.from(grouped.values());
 
     // Step 2: For each group, fetch assessmentTask and match questions
     for (const group of grouped.values()) {
-      console.log(
-        `Processing group: ${group.assessmentId}__${group.deviceType}__${group.deviceRef}__${group.controlNo}`
-      );
 
       // Fetch the assessment task for this specific group
       const assessmentTask =
@@ -968,10 +965,6 @@ let results = Array.from(grouped.values());
           group.assessmentId
         );
       const allQuestions = assessmentTask?.questionnaire?.questions || [];
-      console.log(
-        `Found ${allQuestions.length} questions for assessment ${group.assessmentId} with questionnaire ${assessmentTask?.questionnaire?._id}`
-      );
-
       const matchedQuestionIds = new Set<string>();
 
       for (const gap of group.identifiedGaps) {
@@ -979,12 +972,8 @@ let results = Array.from(grouped.values());
           ...(gap.evidences || []),
           ...(gap.oldEvidence || []),
         ];
-        console.log(`Processing gap with ${allEvidence.length} evidence items`);
-
+    
         for (const ev of allEvidence) {
-          console.log(
-            `Looking for question: ${ev.questionId} with questionnaire: ${ev.qstnrId}`
-          );
 
           // Only match questions that belong to the same assessment task
           let matched = allQuestions.find(
@@ -1031,16 +1020,13 @@ let results = Array.from(grouped.values());
     selectedReviseQstnId: string,
     resolution: string
   ) {
-    console.log("Found Docs:", resolution);
     const docs = await this.RocAssetControlDao.find({ projectId, controlNo });
-
+console.log("docs--->>>", docs);
     for (const doc of docs) {
       let modified = false;
 
       for (const gap of doc.identifiedGaps || []) {
-        const hasMatchingEvidence = (gap.oldEvidence || []).some(
-          (evidence) => evidence.questionId === selectedReviseQstnId
-        );
+       const hasMatchingEvidence = gap.gapId === selectedReviseQstnId;
 
         if (hasMatchingEvidence) {
           // Set or update resolutionComment
@@ -1104,7 +1090,6 @@ async GenerateAIResponse(
       requirement_description: requirementDesc, 
       subrequirement_description: subRequirementDesc 
     };
-  console.log("Request Body for AI Service:", requestBody);
     try {
     // Call Python FastAPI service
     const aiRes = await this.httpService.axiosRef.post(

@@ -8,6 +8,9 @@ import { EvidenceDto } from 'src/modules/assessmentTask/dtos/assessmentTask.dto'
 export class IdentifiedGap {
   @Prop({ required: true })
   gapDesc: string;
+
+  @Prop({ required: true })
+  gapId: string;
  
   @Prop({ required: true })
   status: string;

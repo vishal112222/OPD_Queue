@@ -2,12 +2,16 @@
 
 import useAEPoc from "../../useAEPoc";
 import style from "./Questionnaire.module.css";
-import { setSelectedAvatar } from "../../../../redux/DigitalAvatarSlice";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
-import { Box, Modal, Typography } from "@mui/material";
-import { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
+import { Box, Typography } from "@mui/material";
+import {
+  device,
+  scopingQSTRNR,
+} from "../../../../redux/projectManagementSlice";
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import { RootState } from "../../../../redux/store";
+import DigitalAvatarModel from "../../../digitalAvatar/components/DigitalAvatarModel";
 
 interface QuestionnaireProps {
   scopingDataArray: scopingQSTRNR[];
@@ -18,9 +22,9 @@ const Questionnaire = ({
   scopingDataArray,
   sortOption,
 }: QuestionnaireProps) => {
-  const { handleViewQSTNR, dispatch } = useAEPoc();
+  const { handleViewQSTNR } = useAEPoc();
 
-  const search = useSelector((state: any) => state.qstnrFilters.search);
+  const search = useSelector((state: RootState) => state.qstnrFilters.search);
 
   const [openModal, setOpenModal] = useState(false);
   const [selectedQstnrItem, setSelectedQstnrItem] =
@@ -77,8 +81,16 @@ const Questionnaire = ({
                 <div className={style.border} />
                 <Box className={style.progressSection}>
                   <PrimaryButton
-                    children="Begin"
+                    children={
+                      qstnr.isCompletedAllQuestions === true
+                        ? "Revisit"
+                        : "Begin"
+                    }
                     onClick={() => {
+                      if (qstnr.isCompletedAllQuestions === true) {
+                        handleViewQSTNR(qstnr);
+                        return;
+                      }
                       setSelectedQstnrItem(qstnr);
                       setOpenModal(true);
                     }}
@@ -89,37 +101,12 @@ const Questionnaire = ({
           </div>
         ))}
         <div className={style.modalMainConatainer}>
-          <Modal open={openModal} onClose={() => setOpenModal(false)}>
-            <div className={style.modalCenterWrapper}>
-              <div className={style.modalContainer}>
-                <h2 className={style.modalTitle}>
-                  How do you want to attempt the assessment?
-                </h2>
-
-                <div className={style.modalButtons}>
-                  <PrimaryButton
-                    onClick={() => {
-                      setOpenModal(false);
-                      dispatch(setSelectedAvatar("manual"));
-                      handleViewQSTNR(selectedQstnrItem!);
-                    }}
-                  >
-                    Manual
-                  </PrimaryButton>
-
-                  <PrimaryButton
-                    onClick={() => {
-                      setOpenModal(false);
-                      dispatch(setSelectedAvatar("avatar"));
-                      handleViewQSTNR(selectedQstnrItem!);
-                    }}
-                  >
-                    Avatar
-                  </PrimaryButton>
-                </div>
-              </div>
-            </div>
-          </Modal>
+          <DigitalAvatarModel
+            openModal={openModal}
+            setOpenModal={setOpenModal}
+            handleViewQSTNR={handleViewQSTNR}
+            SelectedQstnrItemforAvatar={selectedQstnrItem as unknown as device}
+          />
         </div>
       </div>
     </>

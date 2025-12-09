@@ -55,6 +55,7 @@ import { AnyFilesInterceptor } from "@nestjs/platform-express";
 import FormData from "form-data";
 import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
 import { EmailService } from "src/modules/email/mail.service";
+import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -590,6 +591,7 @@ export class ProjectService extends BaseService {
               case "short_text":
               case "long_text":
               case "single_choice":
+              case "file_type":
                 userResponse = isArray ? choiceValue[0] : choiceValue;
                 break;
 
@@ -606,7 +608,6 @@ export class ProjectService extends BaseService {
 
           return question;
         });
-
         return {
           ...updatedQuestionnaire,
           questions: updatedQuestions,
@@ -857,7 +858,7 @@ export class ProjectService extends BaseService {
   }
   async updateDceDocx(
     id: string,
-    newDoc: cdeDocument
+    newDoc: EvidenceDto
   ): Promise<ProjectUpdateResponseDTO> {
     const existingProject = (await this.projectDao.findById(id)) as ProjectDTO;
 
@@ -868,9 +869,9 @@ export class ProjectService extends BaseService {
 
     // Prepare the final update payload
     const updatePayload = {
-      cdeDocs: updatedCdeDocs,
+      cdeDocs: updatedCdeDocs as cdeDocument[] ,
     };
-
+console.log("updatePayload-->>", updatePayload);
     // Perform the update
     await this.projectDao.update(id, updatePayload);
 
@@ -1145,4 +1146,45 @@ export class ProjectService extends BaseService {
     const projects = await this.projectDao.findById(projectId);
     return projects.aeInternalAssessors ?? [];
   }
+
+async fetchSkipedDocuments(projectId: string) {
+  const project: any = await this.projectDao.findById(projectId);
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+  const questions = project.scopingQSTRNRData[0]?.questions || [];
+    const fileUploadGaps = questions.filter(
+      (q) =>
+        q.type === "file_type" &&
+        (!q.userResponse || q.userResponse.trim() === "")
+    );
+
+    return fileUploadGaps;
+}
+
+async isCompletedAllQuestions(projectId: string) {
+  const project: any = await this.projectDao.findById(projectId);
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  if (!Array.isArray(project.scopingQSTRNRData)) {
+    throw new Error("scopingQSTRNR not found");
+  }
+
+  // Create updated array
+  const updatedQSTRNR = project.scopingQSTRNRData.map((qstnr: any) => ({
+    ...qstnr,
+    isCompletedAllQuestions: true,
+  }));
+  await this.projectDao.update(
+   projectId ,
+    { scopingQSTRNRData: updatedQSTRNR } 
+  );
+
+  return true;
+}
+
 }

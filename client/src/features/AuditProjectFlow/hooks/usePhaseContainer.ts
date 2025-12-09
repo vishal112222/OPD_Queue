@@ -16,7 +16,7 @@ const usePhaseView = () => {
     "scoping": ScopingView,
     "deviceIdentification": DeviceIdentificationView,
     "assessment": AssessmentView,
-    "gapandRemediation": GapAndRemediationView,
+    "gapAndRemediation": GapAndRemediationView,
     "complianceReport": ComplianceReportView,
     "GapManagementComponent": GapManagementComponent
   };
