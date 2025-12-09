@@ -14,9 +14,9 @@ import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useEffect } from "react";
 import useAssessor, {
   AssessorGap,
-  AssessorIdentifiedGap,
 } from "../useAssessor";
 import { setSort } from "../../../redux/projectManagementSlice";
+import SortDropdown from "../../../common/component/SortDropdown";
 
 const AssessorGaps = () => {
   const {
@@ -29,30 +29,21 @@ const AssessorGaps = () => {
     setSelectedAssesmentId,
     searchTerm,
     handleSearchChange,
-    // deviceTypeFilter,
-    // handleDeviceTypeChange,
     gapStatusFilter,
     handleGapStatusChange,
     filteredAssessorGaps,
     sort,
+    gapsStatus,
+    fetchAssessorGapsStatus,
   } = useAssessor();
   useEffect(() => {
     fetchAssessorGaps();
   }, [sort]);
 
-  // Get unique gap statuses for filter dropdown
-  const getUniqueGapStatuses = () => {
-    const statuses: string[] = [];
-    assessorGaps.forEach((gap: AssessorGap) => {
-      gap.identifiedGaps?.forEach((identifiedGap: AssessorIdentifiedGap) => {
-        if (identifiedGap.status && !statuses.includes(identifiedGap.status)) {
-          statuses.push(identifiedGap.status);
-        }
-      });
-    });
-    return statuses.map((status) => ({ value: status, label: status }));
-  };
 
+useEffect(() => {
+  fetchAssessorGapsStatus();
+},[])
   return (
     <>
       <div className={style.container}>
@@ -89,28 +80,18 @@ const AssessorGaps = () => {
             onChange={(event) => handleSearchChange(event.target.value)}
             className={style.searchTermAssesst}
           />
-          {/* <SelectDropdown
-              title="Device Type"
-              options={getUniqueDeviceTypes()}
-              value={deviceTypeFilter}
-              onChange={(event) =>
-                handleDeviceTypeChange(event.target.value as string)
-              }
-            /> */}
+       
           <SelectDropdown
-            title="Gap Status"
-            options={getUniqueGapStatuses()}
+            title="Assest Status"
+            options={gapsStatus}
             value={gapStatusFilter}
             onChange={(event) =>
               handleGapStatusChange(event.target.value as string)
             }
           />
           <div className={style.spacer} />
-          <SelectDropdown
-            value={""}
-            title="Sort"
-            onChange={(e) => {
-              const v = e.target.value;
+          <SortDropdown
+            onChange={(v) => {
               if (v === "oldest") dispatch(setSort({ createDtTime: "asc" }));
               else if (v === "newest")
                 dispatch(setSort({ createDtTime: "desc" }));
@@ -119,12 +100,6 @@ const AssessorGaps = () => {
               else if (v === "name_desc")
                 dispatch(setSort({ deviceRef: "desc" }));
             }}
-            options={[
-              { label: "↑ Oldest First", value: "oldest" },
-              { label: "↓ Newest First", value: "newest" },
-              { label: "A → Z (deviceRef Name)", value: "name_asc" },
-              { label: "Z → A (deviceRef Name)", value: "name_desc" },
-            ]}
           />
         </div>
       </div>

@@ -54,16 +54,14 @@ const AsssessorRevise = () => {
                     variant="body1"
                     className={styles.revisionCardTitle}
                   >
-                    {gaps.gapDesc}
+                    {gaps.gapTitle}
                   </Typography>
                 </div>
 
                 {/* DESCRIPTION */}
                 <div className={styles.revisionCardMeta}>
                   <p className={styles.revisionCardDescription}>
-                    Submitted evidence is incomplete. Please provide a
-                    screenshot showing protection status, last update, and
-                    recent scan results.
+                  {gaps.gapDesc}
                   </p>
                 </div>
 

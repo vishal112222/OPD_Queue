@@ -66,7 +66,7 @@ const AssessorCard = () => {
 
               <div className={style.actionSection}>
                 <PrimaryButton
-                  children="View Project"
+                  children="Continue"
                   onClick={() => handleViewProject(project)}
                   endIcon={<ArrowRight size={16} />}
                 />

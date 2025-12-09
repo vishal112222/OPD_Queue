@@ -90,7 +90,7 @@ export class AssessmentTaskService extends BaseService {
 async allAssesmentbyAEStakeholder(
   projectId: string,
   primaryAEStakeholderId: string,
-  query: { search?: string; sort?: Record<string, string | number> }
+  query: { complianceType?: string; search?: string; sort?: Record<string, string | number> }
 ) {
   console.log("query------->", query);
 
@@ -105,7 +105,9 @@ async allAssesmentbyAEStakeholder(
   if (query.search) {
     matchStage.deviceRefName = { $regex: query.search, $options: "i" };
   }
-
+  if (query.complianceType) {
+    matchStage["questionnaire.complianceType"] = query.complianceType;
+  }
   // -----------------------------------------
   // ⭐ SORT HANDLING (object, not string)
   // -----------------------------------------
@@ -113,7 +115,7 @@ async allAssesmentbyAEStakeholder(
 
   if (query.sort && typeof query.sort === "object") {
     Object.keys(query.sort).forEach((key) => {
-      let direction = query.sort![key]; // "asc" | "desc" | 1 | -1
+      let direction = query.sort![key]; 
 
       if (typeof direction === "string") {
         direction = direction.toLowerCase();
