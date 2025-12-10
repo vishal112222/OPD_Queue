@@ -1,0 +1,86 @@
+.container {
+  background: #fff;
+  padding: 0.5rem 2rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.headRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.heading {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.aiBtn {
+  border: 1px solid #dce3f8;
+  background: #f5f8ff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #3a6ad9;
+  cursor: pointer;
+}
+
+.aiBtn:hover {
+  background: #ebf1ff;
+}
+
+.assetCard {
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.assetTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.assetIcon {
+  width: 32px;
+  height: 32px;
+  color: #6f6f6f;
+}
+
+.assetTitle {
+  font-size: 15px;
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.assetTag {
+  font-size: 13px;
+  background: #f1f5ff;
+  color: #4a6fe8;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.aiJustification {
+  background: #f7faff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  border: 1px solid #e8edf7;
+}
+
+.aiLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3f51b5;
+}
+
+.justificationText {
+  font-size: 13px;
+  color: #444;
+  margin-top: 4px;
+}

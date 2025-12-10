@@ -1,0 +1,76 @@
+.wrapper {
+ background: #fff;
+  padding: 0.5rem 2rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.grid {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.card {
+  flex: 1;
+  padding: 18px;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cardHeader {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.icon {
+  color: #7a7a7a;
+  width: 32px;
+  height: 32px;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cardSub {
+  font-size: 13px;
+  color: #808080;
+}
+
+.successText {
+  font-size: 14px;
+  color: #2da872;
+  font-weight: 500;
+  margin-top: 14px;
+}
+
+.uploadBtn {
+  background: #2d6ae8;
+  color: white;
+  padding: 10px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.uploadBtn:hover {
+  background: #1f5ace;
+}
