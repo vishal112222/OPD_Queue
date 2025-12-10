@@ -551,7 +551,7 @@ export const fetchDeviceFilterLookups = async (
 export const fetchProjectQuestionaire = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  search: string,
+   search?: string,
 ) => {
   try {
     const response = await axiosInstance.get(
