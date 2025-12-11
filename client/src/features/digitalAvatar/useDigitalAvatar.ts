@@ -38,8 +38,8 @@ type AgentMessagePayload = {
   question?: NextQuestion;
 };
 
-// const SERVER_URL = "/livekit";
-const SERVER_URL = "http://127.0.0.1:8003";
+const SERVER_URL = "/livekit";
+// const SERVER_URL = "http://127.0.0.1:8003";
 const LIVEKIT_URL = "wss://voicetest-lzl976kv.livekit.cloud";
 
 const useDigitalAvatar = () => {
@@ -114,6 +114,7 @@ const useDigitalAvatar = () => {
   const isQuestionLoading = useSelector(
     (state: RootState) => state.digitalAvatar.isQuestionLoading
   );
+  const userLoginid = useSelector((state: RootState) => state.login.user?.id);
   const roomRef = useRef<Room | null>(null);
   const [isLivekitConnected, setIsLivekitConnected] = useState(false);
   const [micEnabled, setMicEnabled] = useState(false);
@@ -289,12 +290,13 @@ const useDigitalAvatar = () => {
             };
             const cdeDocumentPayload = {
               fileName: file.name,
-              fileType: file.type,
+              fileType: "document",
               s3Path: uploadedUrl,
-              status: "",
-              uploadedAt:"",
-              uploadedBy: "",
-              folderName: "",
+
+              status: "uploaded",
+              uploadedAt:new Date(),
+              uploadedBy: userLoginid,
+              folderName: "PI-dev-temp",
             };
              
             dispatch(setResponses([newEvidence.url]));
