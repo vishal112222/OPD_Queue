@@ -388,7 +388,7 @@ const ScopeGraph = () => {
       <div className={styles.maxWidthContainer}>
         <div className={styles.header}>
           {/* Questionnaire set selector */}
-          {scopingDataArray.length > 1 && (
+          {scopingDataArray?.length > 1 && (
             <div className={styles.selector}>
               <label htmlFor="qn-set">Questionnaire set:&nbsp;</label>
               <select
@@ -396,7 +396,7 @@ const ScopeGraph = () => {
                 value={activeSetIndex}
                 onChange={(e) => setActiveSetIndex(Number(e.target.value))}
               >
-                {scopingDataArray.map((set, idx: number) => (
+                {scopingDataArray?.map((set, idx: number) => (
                   <option key={idx} value={idx}>
                     {set.title} ({getSetQuestionCount(set)} questions)
                   </option>

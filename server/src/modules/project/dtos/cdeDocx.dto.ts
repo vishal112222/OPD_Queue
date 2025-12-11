@@ -1,9 +1,8 @@
 import { Type } from "class-transformer";
 import { IsArray, IsDate, IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
-import { BaseDTO } from "src/core/dto/base-dto";
 import { CdeType, FileType } from "src/modules/s3/dtos/s3.dto";
 
-export class cdeDocument extends BaseDTO {
+export class cdeDocument {
 
    @IsString()
    fileName:string;
@@ -50,7 +49,7 @@ export class cdeDocument extends BaseDTO {
   
 }
 
-export class cdeDocx extends BaseDTO {
+export class cdeDocx{
  @IsArray()
    @IsOptional()
    @IsString({ each: true })

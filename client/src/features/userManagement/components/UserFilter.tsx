@@ -8,7 +8,7 @@ import {
   setSortOption,
 } from "../../../redux/userManagementSlice";
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
-import WindowIcon from '@mui/icons-material/Window';
+import WindowIcon from "@mui/icons-material/Window";
 import { useDispatch, useSelector } from "react-redux";
 import { setViewMode } from "../../../redux/userManagementSlice";
 import { RootState } from "../../../redux/store";
@@ -20,6 +20,7 @@ import { createDebounce } from "../../../common/hooks/useDebouncedValue";
 import { setSearchFilter, setSort } from "../../../redux/userManagementSlice";
 import styles from "./UserFilter.module.css";
 import { AlignJustify } from "lucide-react";
+import SortDropdown from "../../../common/component/SortDropdown";
 
 const UserFilter = () => {
   const dispatch = useDispatch();
@@ -46,8 +47,6 @@ const UserFilter = () => {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setLocalSearchValue(value);
-
-    // Trigger debounced search - will only execute after 1 second of no typing
     debouncedSearch(value);
   };
 
@@ -87,13 +86,9 @@ const UserFilter = () => {
     dispatch(setUsersOnboarded(dateValue));
   };
 
-  const sortOption = useSelector(
-    (state: RootState) => state.userManagement.sortOption
-  );
   return (
     <Stack direction="row" spacing={2} className={styles.container}>
       <Stack direction="row" spacing={2} className={styles.rowCenter}>
-        {/* SearchBar */}
         <div className={styles.searchBar}>
           <SearchBar
             value={localSearchValue}
@@ -101,7 +96,6 @@ const UserFilter = () => {
             placeholder="Search User Name"
           />
         </div>
-        {/* Role Filter */}
         <SelectDropdown
           value={roles}
           onChange={(e) => dispatch(setRoleFilter(e.target.value))}
@@ -109,7 +103,6 @@ const UserFilter = () => {
           title="Role"
         />
 
-        {/* Status Filter */}
         <SelectDropdown
           value={status}
           onChange={(e) => {
@@ -120,7 +113,6 @@ const UserFilter = () => {
           isMultiple={false}
         />
 
-        {/* Users onboarded Filer*/}
 
         <SelectDropdown
           value={selectedTimeline}
@@ -129,7 +121,6 @@ const UserFilter = () => {
           title="Users Onboarded"
         />
 
-        {/* Clear Filters Button */}
         <Button
           variant="outlined"
           onClick={() => {
@@ -146,11 +137,8 @@ const UserFilter = () => {
       <div className={styles.toggleWrapper}>
         <div className={styles.sortOption}>
           {viewMode === "grid" && (
-            <SelectDropdown
-              value={sortOption}
-              title="Sort"
-              onChange={(e) => {
-                const selected = e.target.value;
+            <SortDropdown
+              onChange={(selected) => {
                 dispatch(setSortOption(selected));
                 if (selected === "oldest") {
                   dispatch(setSort({ createDtTime: "asc" }));
@@ -162,12 +150,6 @@ const UserFilter = () => {
                   dispatch(setSort({ name: "desc" }));
                 }
               }}
-              options={[
-                { label: "↑ Oldest First", value: "oldest" },
-                { label: "↓ Newest First", value: "newest" },
-                { label: "A → Z (Project Name)", value: "name_asc" },
-                { label: "Z → A (Project Name)", value: "name_desc" },
-              ]}
             />
           )}
         </div>
@@ -182,7 +164,6 @@ const UserFilter = () => {
           aria-label="View Mode Toggle"
           className={styles.toggleGroup}
         >
-          {/* List View Button */}
           <ToggleButton
             value="list"
             aria-label="List View"
@@ -192,8 +173,6 @@ const UserFilter = () => {
           >
             <AlignJustify className={styles.icon} />
           </ToggleButton>
-
-          {/* Grid View Button */}
           <ToggleButton
             value="grid"
             aria-label="Grid View"

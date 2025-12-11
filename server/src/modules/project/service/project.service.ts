@@ -42,7 +42,7 @@ import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
 import { UserContext } from "src/core/contexts/user.context";
-import { cdeDocument, cdeDocx } from "../dtos/cdeDocx";
+import { cdeDocument, cdeDocx } from "../dtos/cdeDocx.dto";
 import { S3Service } from "src/modules/s3/service/s3.service";
 import { HttpService } from "@nestjs/axios";
 import {
@@ -69,8 +69,7 @@ export class ProjectService extends BaseService {
     private readonly outBoxService: OutboxService,
     private readonly s3Service: S3Service,
     private readonly httpService: HttpService,
-    private readonly emailService: EmailService,
-    
+    private readonly emailService: EmailService
   ) {
     super(connection);
   }
@@ -109,7 +108,6 @@ export class ProjectService extends BaseService {
           )
         );
         projectData.status = ProjectStatus.InProgress;
-         
       }
     }
 
@@ -126,10 +124,10 @@ export class ProjectService extends BaseService {
           await this.sendTaskEmailToAEPOC(id, user.email);
           sentEmails.add(user.email);
           await this.emailService.sendEmail(
-          user.email,
-          "Project Assigned",
-          `project has assigned to you `
-        );
+            user.email,
+            "Project Assigned",
+            `project has assigned to you `
+          );
         }
       }
     }
@@ -164,7 +162,6 @@ export class ProjectService extends BaseService {
     if (projectData.aeInternalAssessors) {
       const existingAssessors = existingProject.aeInternalAssessors || [];
       const assessorData = projectData.aeInternalAssessors[0];
-
 
       const originalEmail = assessorData.email;
 
@@ -238,27 +235,23 @@ export class ProjectService extends BaseService {
     return { message: "Project details updated successfully" };
   }
 
+  async updateDeviceQuestionnaireSent(
+    projectId: string,
+    deviceId: string,
+    sentDate: string
+  ) {
+    const project: any = await this.projectDao.findById(projectId);
+    if (!project || !project.device) return;
 
-async updateDeviceQuestionnaireSent(
-  projectId: string,
-  deviceId: string,
-  sentDate: string
-) {
-  const project: any = await this.projectDao.findById(projectId);
-  if (!project || !project.device) return;
+    const updatedDeviceArray = project.device.map((d: any) =>
+      d.id === deviceId ? { ...d, questionnaireSent: sentDate } : d
+    );
 
-  const updatedDeviceArray = project.device.map((d: any) =>
-    d.id === deviceId ? { ...d, questionnaireSent: sentDate } : d
-  );
-
-  // Only update the device array → SAFE
-  return this.projectDao.update(projectId, {
-    device: updatedDeviceArray
-  });
-}
-
-
-
+    // Only update the device array → SAFE
+    return this.projectDao.update(projectId, {
+      device: updatedDeviceArray,
+    });
+  }
 
   @Transactional()
   async deleteProject(id: string): Promise<{ message: string }> {
@@ -761,7 +754,6 @@ async updateDeviceQuestionnaireSent(
       this.projectDao.count(filter),
     ]);
 
-    console.log("projects-->>", projects);
     const totalPages = Math.ceil(totalCount / limit);
 
     return {
@@ -880,21 +872,48 @@ async updateDeviceQuestionnaireSent(
   }
   async updateDceDocx(
     id: string,
-    newDoc: EvidenceDto
+    newDoc: cdeDocument
   ): Promise<ProjectUpdateResponseDTO> {
     const existingProject = (await this.projectDao.findById(id)) as ProjectDTO;
 
     const existingDocs = existingProject.cdeDocs || [];
 
-    // Merge the new document with the existing ones
+    // Extract base name and extension
+    const getFileParts = (filename: string) => {
+      const lastDot = filename.lastIndexOf(".");
+      if (lastDot === -1) return { base: filename, ext: "" };
+      return {
+        base: filename.substring(0, lastDot),
+        ext: filename.substring(lastDot),
+      };
+    };
+
+    // Generate unique filename
+    const generateUniqueName = (filename: string): string => {
+      const { base, ext } = getFileParts(filename);
+
+      let counter = 1;
+      let finalName = filename;
+
+      const existingNames = new Set(existingDocs.map((d) => d.fileName));
+
+      while (existingNames.has(finalName)) {
+        finalName = `${base} (${counter})${ext}`;
+        counter++;
+      }
+
+      return finalName;
+    };
+
+    // Modify name if conflict exists
+    newDoc.fileName = generateUniqueName(newDoc.fileName);
+
     const updatedCdeDocs = [...existingDocs, newDoc];
 
-    // Prepare the final update payload
     const updatePayload = {
-      cdeDocs: updatedCdeDocs as cdeDocument[] ,
+      cdeDocs: updatedCdeDocs as cdeDocument[],
     };
-console.log("updatePayload-->>", updatePayload);
-    // Perform the update
+
     await this.projectDao.update(id, updatePayload);
 
     return { message: "Project details updated successfully" };
@@ -1145,76 +1164,75 @@ console.log("updatePayload-->>", updatePayload);
     }
   }
 
-async getProjectDevices(
-  projectId: string,
-  options?: {
-    page?: number;
-    limit?: number;
-    search?: string;
-    deviceType?: string;
-    selectedCategory?: string; 
-    selectedQuestionnaire?:string;
-    selectedReference?:string; 
-    selectedAssessor?:string; 
-    selectedDate?: string;
-    department?: string;
-    sort?: string | Record<string, any>;
-  }
-) {
-  const allowedSortFields = [
-    "createDtTime",
-    "deviceType",
-    "questionnaireTitle",
-    "assignedTo.name",
-    "assessmentName",
-    "deviceRefName",
-    "questionnaireSent"
-  ];
-
-  // default sort → newest first
-  let sortOption: Record<string, 1 | -1> = { createDtTime: -1 };
-
-  // Parse and validate sorting if provided
-  if (options?.sort) {
-    try {
-      const parsedSort =
-        typeof options.sort === "string"
-          ? JSON.parse(options.sort)
-          : options.sort;
-
-      const validatedSort: Record<string, 1 | -1> = {};
-
-      Object.keys(parsedSort).forEach((key) => {
-        const sortValue = parsedSort[key];
-
-        // Skip unapproved fields
-        if (!allowedSortFields.includes(key)) return;
-
-        if (sortValue === "asc" || sortValue === 1) {
-          validatedSort[key] = 1;
-        } else if (sortValue === "desc" || sortValue === -1) {
-          validatedSort[key] = -1;
-        }
-      });
-
-      // Update final sort option only if valid
-      if (Object.keys(validatedSort).length > 0) {
-        sortOption = validatedSort;
-      }
-    } catch (err) {
-      console.error("Invalid sort JSON:", err);
+  async getProjectDevices(
+    projectId: string,
+    options?: {
+      page?: number;
+      limit?: number;
+      search?: string;
+      deviceType?: string;
+      selectedCategory?: string;
+      selectedQuestionnaire?: string;
+      selectedReference?: string;
+      selectedAssessor?: string;
+      selectedDate?: string;
+      department?: string;
+      sort?: string | Record<string, any>;
     }
+  ) {
+    const allowedSortFields = [
+      "createDtTime",
+      "deviceType",
+      "questionnaireTitle",
+      "assignedTo.name",
+      "assessmentName",
+      "deviceRefName",
+      "questionnaireSent",
+    ];
+
+    // default sort → newest first
+    let sortOption: Record<string, 1 | -1> = { createDtTime: -1 };
+
+    // Parse and validate sorting if provided
+    if (options?.sort) {
+      try {
+        const parsedSort =
+          typeof options.sort === "string"
+            ? JSON.parse(options.sort)
+            : options.sort;
+
+        const validatedSort: Record<string, 1 | -1> = {};
+
+        Object.keys(parsedSort).forEach((key) => {
+          const sortValue = parsedSort[key];
+
+          // Skip unapproved fields
+          if (!allowedSortFields.includes(key)) return;
+
+          if (sortValue === "asc" || sortValue === 1) {
+            validatedSort[key] = 1;
+          } else if (sortValue === "desc" || sortValue === -1) {
+            validatedSort[key] = -1;
+          }
+        });
+
+        // Update final sort option only if valid
+        if (Object.keys(validatedSort).length > 0) {
+          sortOption = validatedSort;
+        }
+      } catch (err) {
+        console.error("Invalid sort JSON:", err);
+      }
+    }
+
+    // Pass sort to DAO
+    const res = await this.projectDao.getPaginatedDevices(projectId, {
+      ...options,
+      sort: sortOption,
+    });
+
+    return res;
   }
-
-  // Pass sort to DAO
-  const res = await this.projectDao.getPaginatedDevices(projectId, {
-    ...options,
-    sort: sortOption,
-  });
-
-  return res;
-}
-
 
   async getDeviceProjects(projectId: string) {
     const projects = await this.projectDao.findById(projectId);
@@ -1226,13 +1244,13 @@ async getProjectDevices(
     return projects.aeInternalAssessors ?? [];
   }
 
-async fetchSkipedDocuments(projectId: string) {
-  const project: any = await this.projectDao.findById(projectId);
+  async fetchSkipedDocuments(projectId: string) {
+    const project: any = await this.projectDao.findById(projectId);
 
-  if (!project) {
-    throw new Error("Project not found");
-  }
-  const questions = project.scopingQSTRNRData[0]?.questions || [];
+    if (!project) {
+      throw new Error("Project not found");
+    }
+    const questions = project.scopingQSTRNRData[0]?.questions || [];
     const fileUploadGaps = questions.filter(
       (q) =>
         q.type === "file_type" &&
@@ -1240,80 +1258,73 @@ async fetchSkipedDocuments(projectId: string) {
     );
 
     return fileUploadGaps;
-}
-
-async isCompletedAllQuestions(projectId: string) {
-  const project: any = await this.projectDao.findById(projectId);
-
-  if (!project) {
-    throw new Error("Project not found");
   }
 
-  if (!Array.isArray(project.scopingQSTRNRData)) {
-    throw new Error("scopingQSTRNR not found");
+  async isCompletedAllQuestions(projectId: string) {
+    const project: any = await this.projectDao.findById(projectId);
+
+    if (!project) {
+      throw new Error("Project not found");
+    }
+
+    if (!Array.isArray(project.scopingQSTRNRData)) {
+      throw new Error("scopingQSTRNR not found");
+    }
+
+    // Create updated array
+    const updatedQSTRNR = project.scopingQSTRNRData.map((qstnr: any) => ({
+      ...qstnr,
+      isCompletedAllQuestions: true,
+    }));
+    await this.projectDao.update(projectId, {
+      scopingQSTRNRData: updatedQSTRNR,
+    });
+
+    return true;
   }
-
-  // Create updated array
-  const updatedQSTRNR = project.scopingQSTRNRData.map((qstnr: any) => ({
-    ...qstnr,
-    isCompletedAllQuestions: true,
-  }));
-  await this.projectDao.update(
-   projectId ,
-    { scopingQSTRNRData: updatedQSTRNR } 
-  );
-
-  return true;
-}
-
-
-
 
   async getDeviceFilterLookups(projectId: string) {
-  const project: any = await this.projectDao.findById(projectId);
+    const project: any = await this.projectDao.findById(projectId);
 
-  if (!project || !Array.isArray(project.device)) {
+    if (!project || !Array.isArray(project.device)) {
+      return {
+        assessmentNames: [],
+        deviceRefNames: [],
+        questionnaireDates: [],
+      };
+    }
+
+    const devices = project.device;
+
+    const assessmentNames = [
+      ...new Set(
+        devices
+          .map((d) => d.assessmentName)
+          .filter((v) => typeof v === "string" && v.trim() !== "")
+      ),
+    ];
+
+    const deviceRefNames = [
+      ...new Set(
+        devices
+          .map((d) => d.deviceRefName)
+          .filter((v) => typeof v === "string" && v.trim() !== "")
+      ),
+    ];
+
+    const questionnaireDates = [
+      ...new Set(
+        devices
+          .map((d) => d.questionnaireSent)
+          .filter((v) => v)
+          .map((date) => date.split("T")[0])
+      ),
+    ];
+
     return {
-      assessmentNames: [],
-      deviceRefNames: [],
-      questionnaireDates: [],
+      assessmentNames,
+      deviceRefNames,
+      questionnaireDates,
     };
   }
-
-  const devices = project.device;
-
-  const assessmentNames = [
-    ...new Set(
-      devices
-        .map((d) => d.assessmentName)
-        .filter((v) => typeof v === "string" && v.trim() !== "")
-    ),
-  ];
-
-  const deviceRefNames = [
-    ...new Set(
-      devices
-        .map((d) => d.deviceRefName)
-        .filter((v) => typeof v === "string" && v.trim() !== "")
-    ),
-  ];
-
-  const questionnaireDates = [
-    ...new Set(
-      devices
-        .map((d) => d.questionnaireSent)
-        .filter((v) => v)
-        .map((date) => date.split("T")[0])
-    ),
-  ];
-
-  return {
-    assessmentNames,
-    deviceRefNames,
-    questionnaireDates,
-  };
 }
-}
-
-
-
