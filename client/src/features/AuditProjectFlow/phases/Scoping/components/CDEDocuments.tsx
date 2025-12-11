@@ -1,10 +1,10 @@
-import styles from "./ScopeDocuments.module.css";
-import styles1 from "../../DeviceIdentification/DeviceIdentificationView.module.css";
+import styles from "./CDEDocuments.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import { useDecDocuments } from "../useDceDocuments";
 import { useAppSelector } from "../../../../../redux/store";
 import { selectSelectedPhase } from "../../../../../redux/phaseSlice";
-import { useState } from "react";
+import { Plus } from "lucide-react";
+
 const CDEDocuments = () => {
   const {
     fileInputRef,
@@ -22,69 +22,64 @@ const CDEDocuments = () => {
   } = useDecDocuments();
 
   const selectedPhase = useAppSelector(selectSelectedPhase);
-  const isPDF = (fileName: string) => fileName.toLowerCase().endsWith(".pdf");
-  const [editedName, setEditedName] = useState("");
+  const isPDF = (name: string) => name.toLowerCase().endsWith(".pdf");
+
+
+  const hasDocuments = uploadedDocs.length > 0;
 
   return (
     <div className={styles.container}>
-      {/* LEFT SIDEBAR (25%) */}
-      <div className={styles.sidebarStack}>
-        {/* Document List */}
-        <div className={styles.sidebar}>
-          {uploadedDocs.map((data, index) => (
-            <div
-              key={data.s3Path}
-              className={`${styles.sidebarItem} ${
-                activeTab === data.fileName ? styles.active : ""
-              } ${isLoadingDocument ? styles.loading : ""}`}
-              onClick={() => handleTabClick(data)}
-              title={data.fileName}
-            >
-              <div className={styles.docCotainer}>
-                <div className={styles.docInfo}>
-                  <span className={styles.documentNumber}>{index + 1}.</span>
+      {/* Show sidebar only if documents exist */}
+      {hasDocuments && (
+        <div className={styles.sidebarStack}>
+          {/* Document List */}
+          <div className={styles.sidebar}>
+            {uploadedDocs.map((data, index) => (
+              <div
+                key={data.s3Path}
+                className={`${styles.sidebarItem} ${
+                  activeTab === data.fileName ? styles.active : ""
+                } ${isLoadingDocument ? styles.loading : ""}`}
+                onClick={() => handleTabClick(data)}
+                title={data.fileName}
+              >
+                <div className={styles.docCotainer}>
+                  <div className={styles.docInfo}>
+                    <span className={styles.documentNumber}>{index + 1}.</span>
 
-                  <input
-                    value={editedName}
-                    onChange={(e) => setEditedName(e.target.value)}
-                    autoFocus
-                    className={styles.editableInput}
-                  />
-
-                  <span>{data.fileName}</span>
+                        <span className={styles.fileName}>{data.fileName}</span>
+                    
+                  </div>
                 </div>
 
-                <div className={styles.Icon}></div>
+                {isLoadingDocument && activeTab === data.fileName && (
+                  <span className={styles.spinner}>⟳</span>
+                )}
               </div>
+            ))}
+          </div>
 
-              {isLoadingDocument && activeTab === data.fileName && (
-                <span className={styles.spinner}>⟳</span>
-              )}
-            </div>
-          ))}
+          {/* Sidebar Buttons */}
+          <div className={styles.sidebarButtons}>
+            {selectedPhase === "scoping" && (
+              <PrimaryButton
+                startIcon={<Plus size={16} />}
+                children={"Upload Document"}
+                onClick={() => fileInputRef.current?.click()}
+              />
+            )}
+
+            {selectedPhase === "scoping" && uploadedDocs.length > 0 && (
+              <PrimaryButton
+                children={"Generate report"}
+                onClick={genrateReport}
+              />
+            )}
+          </div>
         </div>
+      )}
 
-        {/* Sidebar Buttons should be inside sidebar area */}
-        <div className={styles.sidebarButtons}>
-          {selectedPhase === "scoping" && (
-            <button
-              className={styles1.addDeviceButton}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              + Upload Document
-            </button>
-          )}
-
-          {selectedPhase === "scoping" && uploadedDocs.length > 0 && (
-            <PrimaryButton
-              children={"Generate report"}
-              onClick={genrateReport}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* RIGHT CONTENT (75%) */}
+      {/* RIGHT CONTENT */}
       <div className={styles.content}>
         <div className={styles.viewerContainer}>
           <input
@@ -94,59 +89,82 @@ const CDEDocuments = () => {
             style={{ display: "none" }}
           />
 
-          {selectedImageUrl ? (
-            isPDF(
-              uploadedDocs.find((doc) => doc.fileName === activeTab)
-                ?.fileName || ""
-            ) ? (
-              <iframe
-                src={selectedImageUrl}
-                className={styles.documentView}
-                title="PDF Document"
-                style={{ transform: `scale(${zoomLevel})` }}
-              />
-            ) : (
-              <img
-                src={selectedImageUrl}
-                alt="Uploaded Document"
-                className={styles.documentView}
-                style={{ transform: `scale(${zoomLevel})` }}
-              />
-            )
+          {selectedImageUrl && hasDocuments ? (
+            <>
+              {isPDF(
+                uploadedDocs.find((doc) => doc.fileName === activeTab)
+                  ?.fileName || ""
+              ) ? (
+                <iframe
+                  src={selectedImageUrl}
+                  className={styles.documentView}
+                  title="PDF Document"
+                  style={{ transform: `scale(${zoomLevel})` }}
+                />
+              ) : (
+                <img
+                  src={selectedImageUrl}
+                  alt="Uploaded Document"
+                  className={styles.documentView}
+                  style={{ transform: `scale(${zoomLevel})` }}
+                />
+              )}
+
+              {/* Zoom controls - only show when document is selected */}
+              <div className={styles.zoomControls}>
+                <select
+                  className={styles.zoomDropdown}
+                  value={Math.round(zoomLevel * 100)}
+                  onChange={(e) => {
+                    const newZoom = Number(e.target.value) / 100;
+                    setZoomLevel(newZoom);
+                  }}
+                >
+                  {Array.from({ length: 15 }, (_, i) => (i + 1) * 10).map((v) => (
+                    <option key={v} value={v} className={styles.options}>
+                      {v}%
+                    </option>
+                  ))}
+                </select>
+
+                <div className={styles.zoomButtons}>
+                  <button onClick={handleZoomOut} aria-label="Zoom out">
+                    –
+                  </button>
+                  <button onClick={handleZoomIn} aria-label="Zoom in">
+                    +
+                  </button>
+                </div>
+              </div>
+            </>
           ) : (
             <div className={styles.emptyState}>
-              <p>No document selected</p>
-              <p className={styles.hint}>
-                Click on a document from the sidebar to preview it
-              </p>
+              {!hasDocuments ? (
+                <>
+                  <p>No documents uploaded</p>
+                  <p className={styles.hint}>
+                    Upload your first document to get started
+                  </p>
+                  {selectedPhase === "scoping" && (
+                    <div className={styles.uploadButton}>
+                    <PrimaryButton
+                      startIcon={<Plus size={16} />}
+                      children={"Upload Document"}
+                      onClick={() => fileInputRef.current?.click()}
+                    />
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p>No document selected</p>
+                  <p className={styles.hint}>
+                    Click on a document from the sidebar to preview it
+                  </p>
+                </>
+              )}
             </div>
           )}
-
-          <div className={styles.zoomControls}>
-            <select
-              className={styles.zoomDropdown}
-              value={Math.round(zoomLevel * 100)}
-              onChange={(e) => {
-                const newZoom = Number(e.target.value) / 100;
-                setZoomLevel(newZoom);
-              }}
-            >
-              {Array.from({ length: 15 }, (_, i) => (i + 1) * 10).map((v) => (
-                <option key={v} value={v}>
-                  {v}%
-                </option>
-              ))}
-            </select>
-
-            <div className={styles.zoomButtons}>
-              <button onClick={handleZoomOut} aria-label="Zoom out">
-                –
-              </button>
-              <button onClick={handleZoomIn} aria-label="Zoom in">
-                +
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

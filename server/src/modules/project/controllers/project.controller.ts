@@ -26,7 +26,7 @@ import {
   ProjectUpdateResponseDTO,
 } from "../dtos/projectCreateResponse.dto";
 import { AuditEntity } from "../dtos/auditEntity.dto";
-import { cdeDocument, cdeDocx } from "../dtos/cdeDocx";
+import { cdeDocument, cdeDocx } from "../dtos/cdeDocx.dto";
 import { aestakeholder } from "../dtos/aestakeholder.dto";
 import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
 import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
@@ -212,9 +212,8 @@ async getDeviceFilterOptions(@Param("projectId") projectId: string) {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async updateDceDocs(
     @Param("projectId") projectId: string,
-    @Body() dceData: EvidenceDto
+    @Body() dceData: cdeDocument
   ) {
-    console.log("projectId received:", typeof projectId);
     return await this.projectService.updateDceDocx(projectId, dceData);
   }
 

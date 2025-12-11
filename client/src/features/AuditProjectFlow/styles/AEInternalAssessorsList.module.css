@@ -1,11 +1,11 @@
 .wrapper {
-  width: 85%;
+  width: 100%;
 }
 
 .searchRow {
   display: flex;
   justify-content: flex-end;
-  margin-top: 4rem;
+  /* margin-top: 4rem; */
 }
 
 .searchBox {
