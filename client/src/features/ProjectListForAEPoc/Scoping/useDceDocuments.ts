@@ -125,10 +125,10 @@ export const useDecDocuments = () => {
     if (isLoadingDocument) return;
     
     // Don't reload if already selected
-    if (activeTab === doc.name) return;
+    if (activeTab === doc.fileName) return;
 
-    setActiveTab(doc.name);
-    await fetchAndSetSignedUrl(doc.name);
+    setActiveTab(doc.fileName);
+    await fetchAndSetSignedUrl(doc.fileName);
   }, [activeTab, fetchAndSetSignedUrl, isLoadingDocument]);
 
   // Upload logic (unchanged but with better error handling)
@@ -156,10 +156,10 @@ export const useDecDocuments = () => {
         throw new Error(`S3 upload failed: ${uploadResp.statusText}`);
 
       const newDoc: cdeDocument = {
-        name: file.name,
+        fileName: file.name,
         fileType: FileType.DOCUMENT,
         folderName: "PI-dev-temp",
-        url: s3Path,
+         s3Path,
         status: "uploaded",
         uploadedAt: new Date(),
         uploadedBy: loginUser.id,
@@ -214,7 +214,7 @@ export const useDecDocuments = () => {
 
     const payload = {
       projectId: selectedProjectId,
-      fileNames: uploadedDocs.map((d) => d.name),
+      fileNames: uploadedDocs.map((d) => d.fileName),
     };
 
     const report = await generateDocument(axiosInstance, payload);
