@@ -89,6 +89,8 @@ interface GetQstnrThunkPayload {
   axiosInstance: AxiosInstance;
    currentPage?: number; // add this line
   limit?: number; 
+sort?: Record<string, "asc" | "desc" | 1 | -1> | null;
+
 }
 
 interface EvaluateQstnrPayload {
@@ -137,9 +139,9 @@ export const updateQstnrThunk = createAsyncThunk(
 );
 export const getQstnrThunk = createAsyncThunk(
   "defineQstnr/getQstnrThunk",
-  async ({ filters, axiosInstance ,currentPage,limit}: GetQstnrThunkPayload) => {
+  async ({ filters, axiosInstance ,currentPage,limit,sort}: GetQstnrThunkPayload) => {
     try {
-      const data = await getQuestionnaires(filters, axiosInstance, currentPage,limit);
+      const data = await getQuestionnaires(filters, axiosInstance, currentPage,limit,sort);
       return data;
     } catch (error) {
       console.error("Error in createQstnrThunk:", error);
