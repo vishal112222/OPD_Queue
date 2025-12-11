@@ -73,12 +73,12 @@ const QstnrHeader: FC<QstnrHeaderProps> = ({ handleEditClick }) => {
       <div className={styles.QstnrHeader}>
         <div className={styles.titleSection}>
           <div className={styles.pill}>
-            <Typography variant="h2">{selectedQuestionnaireName}</Typography>
+            <Typography className={styles.selectedQuestionnaireName}>{selectedQuestionnaireName}</Typography>
             <IconButton>
-              <Pencil onClick={handleEditClick} />
+              <Pencil size={18} onClick={handleEditClick} />
             </IconButton>
           </div>
-          <p>{selectedQuestionnaireDesc}</p>
+          <p  className={styles.selectedQuestionnaireDesc}>{selectedQuestionnaireDesc}</p>
         </div>
         <div className={styles.headerActions}>
           <div

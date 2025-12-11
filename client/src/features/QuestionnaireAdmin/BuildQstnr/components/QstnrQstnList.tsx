@@ -61,6 +61,7 @@ const QstnrNoOfQstnList = ({
   };
 
   return (
+    <div className={styles.listContainerScroll}>
     <Card className={styles.listCard} elevation={0}>
       <DragDropContext onDragEnd={handleDragEnd}>
         <Droppable droppableId="questionList">
@@ -104,7 +105,7 @@ const QstnrNoOfQstnList = ({
                           {...provided.dragHandleProps}
                           className={styles.dragHandle}
                         >
-                          <DragIndicatorIcon fontSize="small" />
+                          <DragIndicatorIcon className={styles.DragIndicatorIcon}  />
                         </span>
                       </ListItem>
                     );
@@ -118,6 +119,7 @@ const QstnrNoOfQstnList = ({
         </Droppable>
       </DragDropContext>
     </Card>
+    </div>
   );
 };
 

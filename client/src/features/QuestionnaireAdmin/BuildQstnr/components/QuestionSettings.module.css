@@ -1,7 +1,12 @@
 /* Main container - original styles */
 .container {
-  padding-top: 48px;
-  max-width: 350px;
+  /* padding: 48px; */
+
+  padding-top: 25px !important;
+  padding-right: 25px !important;
+  padding-bottom: 25px !important;
+  width: 300px;
+  max-width: 450px;
   height: 100vh;
   background-color: #F8F8F8;
   margin-right: -1rem;
@@ -14,10 +19,11 @@
 
 /* Header - original styles */
 .header {
+  font-size: 14px !important;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 16px;  
   padding: 1rem;
 }
 
@@ -110,7 +116,7 @@
 .viewRulesButton {
   color: #DB1F42;
   text-transform: none;
-  font-size: 16px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -130,12 +136,30 @@
   padding: 1rem;
 }
 
+
+.select {
+  width: 250px;             /* fixed width */
+  max-width: 250px;
+  display: inline-block;
+  overflow: hidden;          
+  text-overflow: ellipsis;  
+  white-space: nowrap;       /* prevent wrapping */
+}
+
+
+.select .MuiSelect-select {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+}
+
 /* ===== Legacy styles kept for backwards compatibility ===== */
 /* These are from the second developer's version - kept in case they're referenced elsewhere */
 
 .paperContainer {
   padding: 24px;
-  max-width: 350px;
+  max-width: 300px;
   height: 100vh;
   background-color: #f5f5f5;
 }

@@ -1,6 +1,6 @@
 import { IconButton, Snackbar, Typography } from "@mui/material";
-import { CopyPlus } from "lucide-react";
-import { Play, Pencil, Trash } from "lucide-react";
+import { ChevronsUpDown, CopyPlus, Pen, Trash2 } from "lucide-react";
+import { Play } from "lucide-react";
 import { EnhancedTable } from "../../../../common/ui/EnhancedTable";
 import Pagination from "../../../../common/ui/Pagination";
 import { useQstnrAdmin } from "../useQstnrAdmin";
@@ -30,12 +30,14 @@ const QstnrListView = () => {
     handleDuplicate,
     totalPages,
     totalCount,
+    handleSort,
   } = useQstnrAdmin();
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [actionType, setActionType] = useState<"delete" | "duplicate">(
     "delete"
   );
+
   const [selectedQstnrId, setSelectedQstnrId] = useState<string | null>(null);
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
@@ -82,7 +84,16 @@ const QstnrListView = () => {
   const columns = [
     {
       key: "title",
-      header: "Name",
+      header: (
+        <div className={styles.sorticonHeader}>
+          <span>Name</span>{" "}
+          <ChevronsUpDown
+            size={16}
+            className={styles.sorticon}
+            onClick={() => handleSort("title")}
+          />
+        </div>
+      ),
     },
     {
       key: "complianceType",
@@ -97,7 +108,16 @@ const QstnrListView = () => {
     },
     {
       key: "createDtTime",
-      header: "Date Published",
+      header: (
+        <div className={styles.sorticonHeader}>
+          <span>Date Published</span>{" "}
+          <ChevronsUpDown
+            size={16}
+            className={styles.sorticon}
+            onClick={() => handleSort("createDtTime")}
+          />
+        </div>
+      ),
       render: (value: string) => {
         const date = new Date(value);
         const isValidDate = !isNaN(date.getTime());
@@ -118,31 +138,56 @@ const QstnrListView = () => {
     },
     {
       key: "updateDtTime",
-  header: "Last Updated On",
-  render: (_: string, row: any) => {
+      header: (
+        <div className={styles.sorticonHeader}>
+          <span>Last Updated On</span>{" "}
+          <ChevronsUpDown
+            size={16}
+            className={styles.sorticon}
+            onClick={() => handleSort("updateDtTime")}
+          />
+        </div>
+      ),
+      render: (
+        _: string,
+        row: {
+          updateDtTime?: string;
+          createDtTime: string;
+        }
+      ) => {
+        const updated = row.updateDtTime ? new Date(row.updateDtTime) : null;
+        const created = new Date(row.createDtTime);
 
-    const updated = row.updateDtTime ? new Date(row.updateDtTime) : null;
-    const created = new Date(row.createDtTime);
+        const formatted =
+          updated && !isNaN(updated.getTime())
+            ? updated.toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : created.toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              });
 
-    const formatted = updated && !isNaN(updated.getTime())
-      ? updated.toLocaleDateString("en-GB", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                })
-      : created.toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-
-    return <Typography>{formatted}</Typography>;
-  }
+        return <Typography>{formatted}</Typography>;
+      },
     },
 
     {
       key: "status",
       header: "Status",
+
+      render: (_: string, row: { status: string }) => (
+        <div
+          className={
+            row.status === "Draft" ? styles.inactiveStatus : styles.activeStatus
+          }
+        >
+          {row.status === "Draft" ? "Draft" : "Published"}
+        </div>
+      ),
     },
     // { key: "__v", header: "Version" },
     {
@@ -152,19 +197,10 @@ const QstnrListView = () => {
         _: unknown,
         row: { id: string; phase: string; title: string }
       ) => (
-        <div style={{ display: "flex", justifyItems: "stretch", alignItems: "center", gap: 17 }}>
-          <Pencil
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(row.id);
-              dispatch(setSelectedQstnrName(row.title));
-              dispatch(setQstnrPhase(row.phase));
-            }}
-            size={18}
-            strokeWidth={1.5}
-            color="black"
-            style={{ cursor: "pointer",  marginRight: 8 }}
-          />
+        <div
+        className={styles.actionIconContainer}
+        
+        >
           <Play
             onClick={(e) => {
               e.stopPropagation();
@@ -174,28 +210,34 @@ const QstnrListView = () => {
               }, 100);
             }}
             size={18}
-            strokeWidth={1.5}
             color="black"
-            style={{ cursor: "pointer", marginRight: 8 }}
+            className={styles.actionIcon}
           />
           <IconButton
             onClick={() => {
               openModal("duplicate", row.id);
-              console.log("Add clicked");
             }}
-            
-            style={{ cursor: "pointer", marginRight: 8 }}
           >
-            <CopyPlus size={18} color="black" strokeWidth={1.5} />
+            <CopyPlus size={18} color="black"  />
           </IconButton>
-          <Trash
+          <Trash2
             onClick={() => {
               openModal("delete", row.id);
             }}
             size={18}
-            strokeWidth={1.5}
             color="black"
-            style={{ cursor: "pointer" }}
+              className={styles.actionIcon}
+          />
+          <Pen
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(row.id);
+              dispatch(setSelectedQstnrName(row.title));
+              dispatch(setQstnrPhase(row.phase));
+            }}
+            size={18}
+            color="black"
+              className={styles.actionIcon}
           />
         </div>
       ),

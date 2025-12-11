@@ -21,6 +21,7 @@ export const useSearchFilter = () => {
     [dispatch]
   );
 
+  
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setLocalSearchValue(value);
