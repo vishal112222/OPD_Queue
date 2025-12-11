@@ -50,7 +50,7 @@ function DeleteUserModal({ open, onClose, userId,onDeleteSuccess }: DeleteUserMo
         aria-labelledby="parent-modal-title"
         aria-describedby="parent-modal-description"
       >
-        <Box sx={{ ...styles, width: 400 }} className={styles.modalContainer}>
+        <Box className={styles.modalContainer}>
           <p className={styles.modalDescription}>
             Are you sure you want to delete this user?
           </p>
