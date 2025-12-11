@@ -287,6 +287,16 @@ const useDigitalAvatar = () => {
               refName: "",
               testingProcedure: currentQuestion.testingProcedure,
             };
+            const cdeDocumentPayload = {
+              fileName: file.name,
+              fileType: file.type,
+              s3Path: uploadedUrl,
+              status: "",
+              uploadedAt:"",
+              uploadedBy: "",
+              folderName: "",
+            };
+             
             dispatch(setResponses([newEvidence.url]));
             if (selectedProject?.currentAuditStage === "assessment") {
               
@@ -296,7 +306,7 @@ const useDigitalAvatar = () => {
                 newEvidence
               );
             }else{
-              await updateDceDocument(axiosInstance, selectedProject?._id || "", newEvidence);
+              await updateDceDocument(axiosInstance, selectedProject?._id || "", cdeDocumentPayload);
             }
           } catch (error) {
             console.error("Upload failed:", error);

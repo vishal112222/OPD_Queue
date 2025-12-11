@@ -37,7 +37,7 @@
 }
 
 .PLHeading {
-  font-size: 1.5rem;
+  font-size:24px !important;
   font-weight: 700;
 }
 
@@ -49,6 +49,10 @@
 
 .searchbar{
   max-width: 20% !important;
+}
+.searchbar input::placeholder {
+  font-size: 12px !important;
+  color: #686666ff !important;
 }
 
 .PLFilters {
@@ -104,7 +108,7 @@
 }
 
 .activeTab {
-  background-color: #4b4b4b !important;
+  background-color: red !important;
   color: white !important;
 }
 

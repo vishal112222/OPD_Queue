@@ -1,5 +1,4 @@
 import styles from "./ScopeDocuments.module.css";
-import styles1 from "../../DeviceIdentification/DeviceIdentificationView.module.css";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 import { useDecDocuments } from "../useDceDocuments";
 import { useAppSelector } from "../../../../../redux/store";
@@ -33,12 +32,12 @@ const CDEDocuments = () => {
         <div className={styles.sidebar}>
           {uploadedDocs.map((data, index) => (
             <div
-              key={data.s3Path}
+              key={data.url}
               className={`${styles.sidebarItem} ${
-                activeTab === data.fileName ? styles.active : ""
+                activeTab === data.name ? styles.active : ""
               } ${isLoadingDocument ? styles.loading : ""}`}
               onClick={() => handleTabClick(data)}
-              title={data.fileName}
+              title={data.name}
             >
               <div className={styles.docCotainer}>
                 <div className={styles.docInfo}>
@@ -51,13 +50,13 @@ const CDEDocuments = () => {
                     className={styles.editableInput}
                   />
 
-                  <span>{data.fileName}</span>
+                  <span>{data.name}</span>
                 </div>
 
                 <div className={styles.Icon}></div>
               </div>
 
-              {isLoadingDocument && activeTab === data.fileName && (
+              {isLoadingDocument && activeTab === data.name && (
                 <span className={styles.spinner}>⟳</span>
               )}
             </div>
@@ -68,7 +67,7 @@ const CDEDocuments = () => {
         <div className={styles.sidebarButtons}>
           {selectedPhase === "scoping" && (
             <button
-              className={styles1.addDeviceButton}
+              className={styles.addDeviceButton}
               onClick={() => fileInputRef.current?.click()}
             >
               + Upload Document
@@ -96,8 +95,8 @@ const CDEDocuments = () => {
 
           {selectedImageUrl ? (
             isPDF(
-              uploadedDocs.find((doc) => doc.fileName === activeTab)
-                ?.fileName || ""
+              uploadedDocs.find((doc) => doc.name === activeTab)
+                ?.name || ""
             ) ? (
               <iframe
                 src={selectedImageUrl}

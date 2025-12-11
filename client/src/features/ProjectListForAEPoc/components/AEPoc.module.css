@@ -106,7 +106,7 @@
 .cardContainer {
   display: flex;
   flex-wrap: wrap;
-  gap: 3rem !important; /* spacing between cards */
+  gap: 2rem !important; /* spacing between cards */
   justify-content: flex-start; /* keeps them aligned like your screenshot */
 }
 
@@ -153,15 +153,15 @@
 }
 
 .auditTitle {
-  font-size: 0.8rem !important;
+  font-size: 18px !important;
   font-weight: 500 !important;
   color: #000000;
 }
 
 .statusChip {
-  background-color: #e8f5e8 !important;
-  color: #2e7d32 !important;
-  font-size: 12px !important;
+  background-color:#F5F5F5 !important;
+  color: #414651 !important;
+  font-size: 10px !important;
   height: 1.8rem !important;
   border-radius: 0.5 !important;
   font-weight: 500 !important;
