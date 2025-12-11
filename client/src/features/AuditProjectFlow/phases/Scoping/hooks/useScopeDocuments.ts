@@ -45,7 +45,7 @@ export const useScopeDocument = () => {
   const [selectedQuestionIndex, setSelectedQuestionIndex] = useState(0)
   const [scopingDataArray, setScopingDataArray] = useState<scopingQSTRNR[]>([])
   const [expandedAccordions, setExpandedAccordions] = useState<{ [key: number]: boolean }>({
-    0: false, // Keep first accordion expanded by default
+    0: true, // Keep first accordion expanded by default
   })
 
     const selectedProject = useSelector(  

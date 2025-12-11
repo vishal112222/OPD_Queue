@@ -4,7 +4,7 @@
   border-top-right-radius: 8px;
   overflow: hidden;
   width: 100%;
-  height:3rem;
+  height: 3rem;
   max-width: full;
   background-color: #f8e1e5;
   position: relative;
@@ -16,10 +16,10 @@
   display: flex;
   width: 100%;
   position: relative;
-  margin-left: 0rem;              
+  margin-left: 0rem;
   background-color: #f5f5f5;
-  font-family: 'Roboto', sans-serif;
-  overflow-y: hidden;  
+  font-family: "Roboto", sans-serif;
+  overflow-y: hidden;
   height: 80vh;
   overflow: hidden;
   min-height: 34rem;
@@ -27,41 +27,31 @@
   /* flex-shrink: 0; */
 }
 
-        
 .sidebar {
-  width: 16rem;
+  min-width: 16.85rem;
+  max-width: 16.85rem;
   height: auto;
   max-height: 26.5rem;
-  max-width: 16rem; 
-  background-color: #F8F8F8;
+  background-color: #fbfbfb;
   display: flex;
   flex-direction: row;
   overflow-y: auto;
   overflow-x: hidden;
 }
 
-@media (max-width: 1401px) {
-  .sidebar {
-    width: 20rem;
-    max-width: 24rem;
-       
-  }
+.sidebar .accordionContainer {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 0;
 }
 
-@media (min-width: 1201px) and (max-width: 1600px) {
-  .sidebar {
-    width: 16rem;
-    max-width: 22rem;
-  }
-}
 @media (min-width: 1601px) {
   .sidebar {
-    width: 22rem;       /* Spacious layout */
+    width: 22rem; /* Spacious layout */
     max-width: 26rem;
   }
 }
-.sidebar 
-.accordionContainer {
+.sidebar .accordionContainer {
   flex: 1;
   overflow-y: auto;
   padding: 0.5rem 0;
@@ -81,8 +71,9 @@
 .accordion {
   margin: 0 !important;
   border-radius: 0 !important;
-  background: transparent !important;
+  background: #fbfbfb !important;
   box-shadow: none !important;
+  border-bottom: 1px solid #e5e5e5; /* ensure each accordion has a divider */
 }
 .accordion:before {
   display: none;
@@ -91,73 +82,87 @@
 .accordionSummary {
   display: flex;
   align-items: left;
-  padding: 1rem 1.25rem !important;
-  background-color: #F8F8F8;
-  /* border-bottom: 1px solid #f9f9f9; light divider between questionnaires */
+  padding: 0rem 0.5rem !important;
+  margin: 0px !important;
+  background-color: #fbfbfb;
+  border-bottom: none; /* divider moved to .accordion to make it visible between items */
+  /* margin-top: -0.5rem !important; */
 }
 
 .sectionTitle {
-  font-size: 26px;      
+  font-size: 26px;
   font-weight: 800;
   color: #000;
-  flex: 1;
-
   white-space: normal;
   word-break: break-word;
   overflow: visible;
   text-overflow: unset;
+  padding: 0px !important;
 }
 
 .Mui-expanded > .accordionSummary .sectionTitle {
-  color: #DB1F42 !important;
+  color: #db1f42 !important;
 }
 
 .accordionDetails {
   padding: 0 !important;
-  background-color: #F8F8F8;
-  border-top: 1px solid #E5E5E5 !important;
-  /* overflow: visible !important; */
-  /* max-height: none !important; */
+  background-color: #fbfbfb;
+  border-top: none !important; /* avoid double borders when expanded */
+}
+
+/* Remove the bottom divider on the last accordion to avoid a trailing line */
+.accordion:last-child {
+  border-bottom: none !important;
 }
 .questionList {
-  padding: 0;
-  margin: 0;
+  padding: 0 !important;
 }
 
 .listItem {
   display: flex;
   align-items: left;
-  padding: 0.75rem 1.25rem !important;
-  background-color: #F8F8F8;
+  padding: 0.5rem 0.5rem !important;
+  background-color: #fbfbfb;
   color: #000;
-  
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
+  border-bottom: 1px solid #d4d2d2;
 }
-.listItem:hover {
-  color: #DB1F42 !important;
+.listItem:hover .questionText,
+.listItem:hover .questionNumber {
+  color: #db1f42 !important;
 }
 
+.listItem:hover {
+  background-color: #f8e1e5;
+  border-bottom: 2px solid #f8b7c2;
+}
 /* .activeItem {
   background-color: #f0e6e8 !important;
 } */
 .activeItem .questionText,
 .activeItem .questionNumber {
-  color: #DB1F42 !important;
+  color: #db1f42 !important;
   font-weight: 500;
 }
+
+.activeItem {
+  background-color: #f8e1e5 !important;
+  border-bottom: 2px solid #f8b7c2;
+}
+
 .questionNumber {
   font-size: 0.75rem;
-  color: #4B4B4B;
-  margin-right: 0.5rem;
+  color: #4b4b4b;
+  margin-right: 1rem !important;
   min-width: 1.5rem;
   text-align: right;
 }
 .questionText {
-  font-size: 0.875rem;
+  font-size: 12px !important;
   font-weight: 400;
   color: inherit;
-  
+
   white-space: normal;
   word-break: break-word;
   overflow: visible;
@@ -166,7 +171,7 @@
 
 .mainContent {
   flex: 1;
-  height:26.375rem;
+  height: 26.375rem;
   overflow-y: auto;
   padding: 35px;
   background-color: #ffffff;
@@ -186,7 +191,6 @@
   color: #333;
   margin-bottom: 24px !important;
 }
-
 
 .formControl {
   width: 100%;
@@ -213,19 +217,18 @@
 
 /* Unchecked radio */
 .unchecked {
-  background-color: #F1F3F5;
+  background-color: #f1f3f5;
 }
 
 /* Checked radio */
 .checked {
-  background-color: #207D48;
+  background-color: #207d48;
 }
 
 /* Remove MUI ripple completely (optional but cleaner) */
 .radio .MuiTouchRipple-root {
   display: none !important;
 }
-
 
 .noChoices,
 .noQuestion {
@@ -244,14 +247,14 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background-color: #207D48;
+  background-color: #207d48;
   display: inline-block;
 }
 
 .navigationControls {
-  position: absolute;   
-  bottom: 2rem;         
-  right: 2rem;          
+  position: absolute;
+  bottom: 2rem;
+  right: 2rem;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -269,7 +272,6 @@
   }
 }
 
-
 /* Arrow Buttons */
 .navButton {
   display: flex;
@@ -286,7 +288,7 @@
 
 .navArrow {
   font-size: 16px;
-  color: #d64545;                /* red arrow color */
+  color: #d64545; /* red arrow color */
   font-weight: bold;
 }
 
@@ -299,9 +301,8 @@
   height: 30px;
   background: white;
   border-radius: 6px;
-  border: 1.5px solid #ff6b6b;   /* red border like image */
+  border: 1.5px solid #ff6b6b; /* red border like image */
   font-size: 14px;
   font-weight: 600;
-  color: #d64545;                /* red text color */
+  color: #d64545; /* red text color */
 }
-
