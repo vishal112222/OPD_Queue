@@ -62,11 +62,7 @@ const CDEDocuments = () => {
           {/* Sidebar Buttons */}
           <div className={styles.sidebarButtons}>
             {selectedPhase === "scoping" && (
-              <PrimaryButton
-                startIcon={<Plus size={16} />}
-                children={"Upload Document"}
-                onClick={() => fileInputRef.current?.click()}
-              />
+              <a onClick={() => fileInputRef.current?.click()} className={styles.uploadButton}> + Upload Document</a>
             )}
 
             {selectedPhase === "scoping" && uploadedDocs.length > 0 && (

@@ -19,6 +19,7 @@ import { selectSelectedPhase } from "../../../../../redux/phaseSlice";
 import { DropResult } from "@hello-pangea/dnd";
 import { Fullscreen } from "lucide-react";
 import styles from "../components/ScopeDocuments.module.css";
+
 const headings = [
   "1. Objective",
   "2. Business Overview",
@@ -33,16 +34,19 @@ const headings = [
 export const useScopeDocument = () => {
   const axiosInstance = useAxios();
   const dispatch = useDispatch();
-  // const headings = Object.keys(headingToIdMap)
   const [isEditing, setIsEditing] = useState(false);
   const selectedPhase = useAppSelector(selectSelectedPhase);
+  
   const activeTab = useSelector(
     (state: RootState) => state.scopeDocument.activeTab
   );
+  
   const scopingdata = useSelector(
     (state: RootState) => state.projectView.selectedProject?.ScopeDocument
   );
+  
   const [items, setItems] = useState(headings);
+  
   const selectedProjectId = useSelector(
     (state: RootState) => state.projectView.selectedProject?._id
   );
@@ -62,12 +66,13 @@ export const useScopeDocument = () => {
   const [expandedAccordions, setExpandedAccordions] = useState<{
     [key: number]: boolean;
   }>({
-    0: true, // Keep first accordion expanded by default
+    0: true,
   });
 
   const selectedProject = useSelector(
     (state: RootState) => state.projectView.selectedProject
   );
+  
   const scopeDocumentData = useSelector(
     (state: RootState) => state.projectManagement.ScopeDocument
   );
@@ -93,13 +98,22 @@ export const useScopeDocument = () => {
       "Any internally connected systems that interact with the main environment.",
     "5. Third Parties":
       "Vendors, cloud providers, and external services involved in processing.",
-    "Out-of-Scope Systems":
+    "6. Out-of-Scope Systems":
       "Systems intentionally excluded from scope with justification.",
-    "Data Flows":
+    "7. Data Flows":
       "Visual or written explanation of how data flows across environments.",
-    "Risk Assessment": "Summarized risks, likelihood, and mitigations.",
+    "8. Risk Assessment": "Summarized risks, likelihood, and mitigations.",
   };
+  
   const [contentStore] = useState<Record<string, string>>(defaultSections);
+
+  // Store edited content for each section
+  const [sectionContent, setSectionContent] = useState<Record<string, string>>({});
+  
+  // Snackbar state
+  const [showSnackbar, setShowSnackbar] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const formatContent = (content: string) => {
     if (!content) return "<p>No content available for this section.</p>";
@@ -115,11 +129,56 @@ export const useScopeDocument = () => {
       .replace(/^\s*/, "<p>")
       .replace(/\s*$/, "</p>");
   };
+
+  const parseScopeDocument = (content: string) => {
+    const sections: Record<string, string> = {};
+
+    const parts = content.split(/^## /gm);
+    for (let i = 1; i < parts.length; i++) {
+      const part = parts[i];
+      const lines = part.split("\n");
+      const title = lines[0].trim();
+      const sectionContent = lines.slice(1).join("\n").trim();
+
+      // Map section titles to your heading names
+      const sectionMapping: { [key: string]: string } = {
+        Objective: "1. Objective",
+        "Business Overview": "2. Business Overview",
+        "Cardholder Data Environment": "3. Cardholder Data Environment",
+        "Connected Systems": "4. Connected Systems",
+        "Third-Party Services": "5. Third Parties",
+        "Third Parties": "5. Third Parties",
+        "Out-of-Scope Systems": "6. Out-of-Scope Systems",
+        "Data Flows": "7. Data Flows",
+        "Risk Assessment Summary": "8. Risk Assessment",
+        "Risk Assessment": "8. Risk Assessment",
+      };
+
+      const mappedTitle = sectionMapping[title] || title;
+      sections[mappedTitle] = sectionContent;
+    }
+
+    return sections;
+  };
+
+  const getSections = (): Record<string, string> => {
+    if (!scopeDocumentData || typeof scopeDocumentData !== "string") return {};
+    return parseScopeDocument(scopeDocumentData);
+  };
+
   const getActiveContent = (tab: string) => {
-    const uploadedSections = getSections(); // Record<string, string>
+    const uploadedSections = getSections();
     const content = uploadedSections[tab] || defaultSections[tab] || "";
     return formatContent(content);
   };
+
+  // Load sections from database when component mounts or data changes
+  useEffect(() => {
+    if (scopeDocumentData && typeof scopeDocumentData === "string") {
+      const parsed = parseScopeDocument(scopeDocumentData);
+      setSectionContent(parsed);
+    }
+  }, [scopeDocumentData]);
 
   // Load content when activeTab changes
   useEffect(() => {
@@ -127,14 +186,10 @@ export const useScopeDocument = () => {
       const html = getActiveContent(activeTab);
       setEditorContent(html);
     }
-  }, [activeTab]);
+  }, [activeTab, sectionContent]);
 
   const applyFormat = (format: string, value: string | null = null) => {
     document.execCommand(format, false, value || undefined);
-    const contentEl = document.querySelector(".editable-content");
-    if (contentEl) {
-      setEditorContent(contentEl.innerHTML);
-    }
   };
 
   useEffect(() => {
@@ -156,13 +211,11 @@ export const useScopeDocument = () => {
       const isCurrentlyExpanded = prev[index];
 
       if (isCurrentlyExpanded) {
-        // If clicking on an expanded accordion, just close it
         return {
           ...prev,
           [index]: false,
         };
       } else {
-        // If opening a new accordion, close all others and open this one
         const newState: { [key: number]: boolean } = {};
 
         Object.keys(prev).forEach((key) => {
@@ -176,16 +229,18 @@ export const useScopeDocument = () => {
     });
   };
   const handleContentChange = (e: React.FormEvent<HTMLDivElement>) => {
-    const container = e.currentTarget;
-    const innerContent = container.querySelector(`.${styles.innerContent}`);
-    if (innerContent) {
-      setEditorContent(innerContent.innerHTML);
+    const newContent = e.currentTarget.innerHTML;
+    
+    // Only update section content, don't update editorContent during typing
+    if (activeTab) {
+      setSectionContent(prev => ({
+        ...prev,
+        [activeTab]: newContent
+      }));
     }
   };
-  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const toggleFullscreen = () => {
-    setIsFullscreen(!isFullscreen);
     const mainContent = document.querySelector(`.${styles.mainContent}`);
 
     if (!isFullscreen) {
@@ -197,7 +252,6 @@ export const useScopeDocument = () => {
     }
   };
 
-  // Listen for fullscreen changes (e.g., user pressing ESC)
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(!!document.fullscreenElement);
@@ -208,10 +262,10 @@ export const useScopeDocument = () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
 
-  // const handleTabClick = (heading: string) => {
-  //   setActiveTab(heading);
-  //   setIsEditing(true);
-  // };
+  const handleTabClick = (heading: string) => {
+    dispatch(setActiveTab(heading));
+    setIsEditing(true);
+  };
 
   const handleDragStart = (e: React.DragEvent, index: number) => {
     setDraggedIndex(index);
@@ -244,8 +298,20 @@ export const useScopeDocument = () => {
   const saveCurrentSubContent = () => {
     console.log("Saving content for:", activeTab);
     console.log("Content:", editorContent);
-    alert(`Content saved for ${activeTab}!`);
+    
+    // Show snackbar instead of alert
+    setSnackbarMessage(`Content saved for ${activeTab}!`);
+    setShowSnackbar(true);
+    
+    // Hide snackbar after 3 seconds
+    setTimeout(() => {
+      setShowSnackbar(false);
+    }, 3000);
+
+    // Here you would typically make an API call to save the content
+    // await saveDocument(axiosInstance, { section: activeTab, content: editorContent });
   };
+
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
 
@@ -256,35 +322,6 @@ export const useScopeDocument = () => {
     setItems(updated);
   };
 
-  const parseScopeDocument = (content: string) => {
-    const sections: Record<string, string> = {};
-
-    const parts = content.split(/^## /gm);
-    for (let i = 1; i < parts.length; i++) {
-      const part = parts[i];
-      const lines = part.split("\n");
-      const title = lines[0].trim();
-      const sectionContent = lines.slice(1).join("\n").trim();
-
-      // Map section titles to your heading names
-      const sectionMapping: { [key: string]: string } = {
-        Objective: "Objective",
-        "Business Overview": "Business Overview",
-        "Cardholder Data Environment": "Cardholder Data Environment",
-        "Connected Systems": "Connected Systems",
-        "Third-Party Services": "Third Parties",
-        "Out-of-Scope Systems": "Out-of-Scope Systems",
-        "Data Flows": "Data Flows",
-        "Risk Assessment Summary": "Risk Assessment",
-      };
-
-      const mappedTitle = sectionMapping[title] || title;
-      sections[mappedTitle] = sectionContent;
-    }
-
-    return sections;
-  };
-
   const handleQuestionSelect = (
     scopingIndex: number,
     questionIndex: number
@@ -292,7 +329,6 @@ export const useScopeDocument = () => {
     setSelectedScopingIndex(scopingIndex);
     setSelectedQuestionIndex(questionIndex);
 
-    // Set the selected answer based on userResponse
     const question = scopingDataArray[scopingIndex]?.questions?.[questionIndex];
     if (question?.userResponse) {
       if (Array.isArray(question.userResponse)) {
@@ -301,7 +337,7 @@ export const useScopeDocument = () => {
         setSelectedAnswer(question.userResponse);
       }
     } else {
-      setSelectedAnswer(""); // Reset if no userResponse
+      setSelectedAnswer("");
     }
   };
 
@@ -310,7 +346,7 @@ export const useScopeDocument = () => {
       const data = await fetchProjectQuestionairesort(
         axiosInstance,
         selectedProject._id,
-        sort // pass sort to API
+        sort
       );
       setScopingDataArray(data);
     }
@@ -327,16 +363,6 @@ export const useScopeDocument = () => {
       setSelectedAnswer("");
     }
   }, [selectedQuestion]);
-
-  const handleTabClick = (heading: string) => {
-    dispatch(setActiveTab(heading));
-    setIsEditing(true);
-  };
-
-  const getSections = (): Record<string, string> => {
-    if (!scopeDocumentData || typeof scopeDocumentData !== "string") return {};
-    return parseScopeDocument(scopeDocumentData);
-  };
 
   const genrateReport = async () => {
     if (!selectedProjectId) return console.error("No project selected.");
@@ -386,7 +412,6 @@ export const useScopeDocument = () => {
     uploadedDocs,
     scopeDocumentData,
     refetchScopingData,
-
     handleDragEnd,
     getSections,
     handleDrop,
@@ -398,5 +423,9 @@ export const useScopeDocument = () => {
     Fullscreen,
     isFullscreen,
     formatContent,
+    sectionContent,
+    showSnackbar,
+    snackbarMessage,
+    setShowSnackbar
   };
 };

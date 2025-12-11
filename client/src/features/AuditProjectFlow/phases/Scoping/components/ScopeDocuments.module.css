@@ -1,11 +1,11 @@
 .container {
   display: flex;
-  height: 80vh;
+  max-height: 60vh;
   font-family: system-ui, -apple-system, sans-serif;
 }
 
 .sidebar {
-  width: 320px;
+  width: 280px;
   background-color: #FBFBFB;
   border-right: 1px solid #e0e0e0;
   padding: 0 0 20px 0; 
@@ -38,7 +38,6 @@
 .sidebarItem.active {
   color: #DB1F42;
   background-color: #F5F5F5; 
-  
   padding-left: 13px; 
 }
 
@@ -92,9 +91,7 @@
   margin-top: 3px;
   align-items: center;
   gap: 16px;
-  padding: 16px 24px;
-  /* border-bottom: 1px solid #e0e0e0; */
-  /* background-color: #fafafa; */
+  padding: 2px 24px;
 }
 
 .generateButton {
@@ -120,8 +117,6 @@
   gap: 8px;
   padding: 8px 12px;
   background-color: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
 }
 
 .formatButton {
@@ -202,9 +197,7 @@
 
 .contentArea {
   flex: 1;
-  padding: 32px;
-  overflow-y: hidden;
-  
+  padding: 12px;  
 }
 
 .emptyState {
@@ -218,11 +211,12 @@
 
 .editableContainer {
   width: 100%;
-  height: 300px;
-  min-height: 295px;
+  max-height: 45%;
+  min-height: 45%;
+  overflow-y: scroll;
   border-radius: 1rem;
   border: 2px solid #E5E5E5;
-  outline: none; /* Remove default browser outline */
+  outline: none; 
 }
 
 .editableContainer:focus {
@@ -272,7 +266,6 @@
 
 .bottomActions {
   padding-top: 1rem; 
-  margin-top: 1rem;
   display: flex;
   gap: 12px;
   
