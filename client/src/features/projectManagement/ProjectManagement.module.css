@@ -62,8 +62,8 @@
 }
 
 .projectName {
-  font-size: 0.5rem;
-  font-weight: 600;
+  font-size: 14px !important;
+  font-weight: 500 !important;
   color: #1d1d1d;
 }
 .listViewContainer {
@@ -85,6 +85,10 @@
   color: #828282;
   border-radius: 25px;
   padding: 0.4rem 1.65rem;
+}
+
+.createDtTime{
+  font-size: 14px !important;
 }
 
 .name {

@@ -88,14 +88,6 @@ const ProjectManagementListView: React.FC<{
     {
       key: "currentAuditStage",
       header: "Project Stage",
-      render: (_: number, row: Project) => (
-        <Typography className={styles.name}>
-          {row.currentAuditStage
-            ? row.currentAuditStage.charAt(0).toUpperCase() +
-              row.currentAuditStage.slice(1)
-            : ""}
-        </Typography>
-      ),
     },
     {
       key: "QSA",
@@ -115,7 +107,7 @@ const ProjectManagementListView: React.FC<{
         </div>
       ),
       render: (_: number, row: Project) => (
-        <Typography>
+        <Typography className={styles.createDtTime}>
           {row.createDtTime
             ? new Date(row.createDtTime).toLocaleDateString("en-GB", {
                 day: "2-digit",
