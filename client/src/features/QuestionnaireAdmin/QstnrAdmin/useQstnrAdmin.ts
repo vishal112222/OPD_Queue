@@ -23,7 +23,14 @@ export const useQstnrAdmin = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const qstnrFilters = useSelector((state: RootState) => state.qstnrFilters);
-
+  const [sortBy, setSortBy] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  // const {sortBy: currentSortBy, sortOrder: currentSortOrder} = useSelector((state: RootState) => state.qstnrFilters.sorting);
+  console.log("Sorting by:", sortBy);
+  const handleSort = (key: string) => {
+    setSortBy(key);
+    setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+  };
 
   const viewMode = qstnrFilters.viewMode;
 
@@ -37,7 +44,7 @@ export const useQstnrAdmin = () => {
   const search = useSelector(
      (state: RootState) => state.qstnrFilters.search
    );
-  
+   const { sort } = useSelector((state: RootState) => state.userManagement);
   const [questionnaireTypeOptions, setQuestionnaireTypeOptions] = useState<string[]>([]);
   // Removed invalid empty array destructuring
   const [industryOptions, setIndustryOptions] = useState<string[]>([]);
@@ -66,7 +73,7 @@ export const useQstnrAdmin = () => {
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     setLocalSearchValue(value);
-    updateFilter("search", value);
+    debouncedSearch(value); 
   };
 
 
@@ -142,9 +149,10 @@ export const useQstnrAdmin = () => {
         axiosInstance,
         currentPage,
         limit: 5,
+        sort: viewMode === "grid" ? sort : { [sortBy as string]: sortOrder },
       })
     );
-  }, [qstnrFilters, currentPage, dispatch, axiosInstance]);
+  }, [qstnrFilters, sort,currentPage, sortBy, sortOrder]);
 
   return {
     qstnrFilters,
@@ -194,5 +202,9 @@ export const useQstnrAdmin = () => {
     setLocalSearch,
     debouncedSearch,
     setSearchValue,
+    sortBy,
+    setSortBy,
+    sortOrder,
+    handleSort
   };
 };

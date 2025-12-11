@@ -13,7 +13,9 @@ export const createQstn = async (qstnrId: string | undefined, data: object, axio
     throw error;
   }
 }
-export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: AxiosInstance, currentPage?: number, limit?: number) => {
+
+
+export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: AxiosInstance, currentPage?: number, limit?: number, sort?: Record<string, "asc" | "desc" | 1 | -1> | null) => {
   try {
     const queryParams = new URLSearchParams();
 
@@ -29,6 +31,8 @@ export const getQuestionnaires = async (filters: QstnrFilters, axiosInstance: Ax
       queryParams.append("createdEndDate", dayjs(filters.datePublished).endOf("day").toISOString());
     }
     if (filters.deviceType) queryParams.append("deviceType", filters.deviceType);
+
+    if (sort) queryParams.append("sort", JSON.stringify(sort));
 
     const response = await axiosInstance.get(`/api/questionnaires/all-questionnaire`,{withCredentials: true, params:{page:currentPage,limit,...Object.fromEntries(queryParams)}});
     return {

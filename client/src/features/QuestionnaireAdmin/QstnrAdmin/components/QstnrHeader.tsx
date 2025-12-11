@@ -19,7 +19,6 @@ const QstnrHeader = () => {
         <div className={styles.rightSection}>
         
             <PrimaryButton
-              className={styles.createQstnrbutton}
               onClick={handleNewQuestionnaire}
               startIcon={<AddIcon />}
             >

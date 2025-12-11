@@ -119,6 +119,7 @@ const PLListView: React.FC = () => {
         projectStatus,
         search,
         sort: { [sortBy as string]: sortOrder },
+        
       })
     );
   }, [

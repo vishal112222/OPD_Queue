@@ -52,6 +52,14 @@ export class QuestionnaireController {
     totalPages?: number;
     totalCount?: number;
   }> {
+      if (query.sort && typeof query.sort === "string") {
+    try {
+      query.sort = JSON.parse(query.sort);
+    } catch (error) {
+      console.error("Invalid sort JSON:", query.sort);
+      query.sort = undefined;
+    }
+  }
     return await this.questionnaireService.allQuestionnaires(query);
   }
 

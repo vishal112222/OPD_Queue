@@ -16,9 +16,8 @@ import { useQuestionSettings } from "./useQuestionSettings";
 import React, { useEffect } from "react";
 import styles from "./QuestionSettings.module.css";
 import { Settings } from "lucide-react";
-import { Box, Divider, FormControl, MenuItem, Select, Typography } from "@mui/material";
+import { Box, Divider, FormControl, Typography } from "@mui/material";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
-import { ExpandMore } from "@mui/icons-material";
 import BranchingSection from "./BranchingSection";
 
 const QuestionSettings = () => {
@@ -246,7 +245,7 @@ const QuestionSettings = () => {
       <div className={styles.container}>
         <Box className={styles.section}>
           <Typography variant="h2" className={styles.header}>
-            <Settings />
+            <Settings size={16} />
             Question Settings
           </Typography>
           <Divider className={styles.divider} />
@@ -379,22 +378,13 @@ const QuestionSettings = () => {
                 ) && (
                   <div className={styles.noLogicText}>
                     <p>Selected answer(s) will move to the next question.</p>
-                    <Select
-                      onChange={(event) => handleAlwaysGoToChange(event)}
-                      displayEmpty
-                      IconComponent={ExpandMore}
-                      className={styles.select}
-                      value={selectedQuestion?.alwaysGoTo || ""}
-                    >
-                      <MenuItem value="" disabled>
-                        No question selected
-                      </MenuItem>
-                      {questionList.map((question) => (
-                        <MenuItem key={question._id} value={question._id}>
-                          {question.text}
-                        </MenuItem>
-                      ))}
-                    </Select>
+                    <SelectDropdown
+                    placeholder="No question selected"
+                       className={styles.select}
+                     value={selectedQuestion?.alwaysGoTo || ""}
+                     onChange={(event) => handleAlwaysGoToChange(event)}
+                      options={questionList.map((question) => question.text)}/>
+                  
                   </div>
                 )}
               </Box>

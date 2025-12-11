@@ -15,7 +15,11 @@ import { Add, Remove } from "@mui/icons-material";
 import useBuildQstnr from "../useBuildQstnr";
 import CloseIcon from "@mui/icons-material/Close";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState, useAppSelector } from "../../../../redux/store";
+import {
+  AppDispatch,
+  RootState,
+  useAppSelector,
+} from "../../../../redux/store";
 import FeedbackSnackbar from "../../../../common/ui/FeedbackSnackbar";
 import {
   closeUploadModal,
@@ -31,6 +35,7 @@ import { Copy, Trash2 } from "lucide-react";
 import QstnrActionModal from "../../QstnrAdmin/components/QstnrActionModal";
 
 import { fetchQstnrQuestionsThunk } from "../../../../redux/qstnrQuestion";
+import PrimaryButton from "../../../../common/ui/PrimaryButton";
 
 const DefineQstnForQstnr = () => {
   const {
@@ -89,18 +94,18 @@ const DefineQstnForQstnr = () => {
   const [modalType, setModalType] = useState<"delete" | "duplicate" | null>(
     null
   );
-   const qstnrId = useSelector(
+  const qstnrId = useSelector(
     (state: RootState) => state.defineQstnr.qstnr?.questionnaireId
   );
 
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
 
-   const handleOpenModal = (type: "delete" | "duplicate") => {
+  const handleOpenModal = (type: "delete" | "duplicate") => {
     setModalType(type);
     setModalOpen(true);
   };
- 
+
   // Clear fields when questionType changes, but only if newQuestion is true
   useEffect(() => {
     prevNewQuestionRef.current = newQuestion;
@@ -251,27 +256,30 @@ const DefineQstnForQstnr = () => {
   };
 
   const handleConfirmAction = async () => {
-      try {
-        if (modalType === "delete") {
-          await handleQstnDelete();
-          setSnackbarMessage("Question deleted successfully");
-        } else if (modalType === "duplicate") {
-          await handleQstnDuplicate();
-          setSnackbarMessage("Question duplicated successfully");
-        }
-        setModalOpen(false);
-        setSnackbarOpen(true);
-        if (qstnrId) {
-          dispatch(
-            fetchQstnrQuestionsThunk({ qstnrId: qstnrId as string, axiosInstance })
-          );
-        }
-      } catch (error) {
-        setSnackbarMessage(`Failed to ${modalType} question`);
-        setSnackbarOpen(true);
-        console.error(`Error performing ${modalType} action:`, error);
+    try {
+      if (modalType === "delete") {
+        await handleQstnDelete();
+        setSnackbarMessage("Question deleted successfully");
+      } else if (modalType === "duplicate") {
+        await handleQstnDuplicate();
+        setSnackbarMessage("Question duplicated successfully");
       }
-    };
+      setModalOpen(false);
+      setSnackbarOpen(true);
+      if (qstnrId) {
+        dispatch(
+          fetchQstnrQuestionsThunk({
+            qstnrId: qstnrId as string,
+            axiosInstance,
+          })
+        );
+      }
+    } catch (error) {
+      setSnackbarMessage(`Failed to ${modalType} question`);
+      setSnackbarOpen(true);
+      console.error(`Error performing ${modalType} action:`, error);
+    }
+  };
 
   return (
     <>
@@ -336,14 +344,12 @@ const DefineQstnForQstnr = () => {
                   marginTop: "10px",
                 }}
               >
-                <Button
+                <PrimaryButton
+                  children={isCreatingNew ? "Save" : "Update"}
                   onClick={
                     isCreatingNew ? addQuestionInList : updateQuestionInList
                   }
-                  className={styles.addSaveUpdateButton}
-                >
-                  {isCreatingNew ? "Save" : "Update"}
-                </Button>
+                />
               </div>
             </Box>
             <Box
@@ -418,6 +424,7 @@ const DefineQstnForQstnr = () => {
                       variant="standard"
                       fullWidth
                       InputProps={{ disableUnderline: true }}
+                      className={styles.smallInput}
                     />
                   </Box>
                   <Box>
@@ -447,14 +454,13 @@ const DefineQstnForQstnr = () => {
                 >
                   + Add "Other" option
                 </Button>
-                <Button
+                <PrimaryButton
+                children={isCreatingNew ? "Save" : "Update"}
                   onClick={
                     isCreatingNew ? addQuestionInList : updateQuestionInList
                   }
-                  className={styles.addSaveUpdateButton}
-                >
-                  {isCreatingNew ? "Save" : "Update"}
-                </Button>
+                />
+                
               </div>
             </Box>
             <Box
@@ -533,12 +539,10 @@ const DefineQstnForQstnr = () => {
               marginTop: "10px",
             }}
           >
-            <Button
+            <PrimaryButton
+              children={isCreatingNew ? "Save" : "Update"}
               onClick={isCreatingNew ? addQuestionInList : updateQuestionInList}
-              className={styles.addSaveUpdateButton}
-            >
-              {isCreatingNew ? "Save" : "Update"}
-            </Button>
+            />
           </div>
         </Card>
       )}
@@ -633,11 +637,11 @@ const DefineQstnForQstnr = () => {
       />
 
       <Snackbar
-              open={snackbarOpen}
-              autoHideDuration={5000}
-              onClose={() => setSnackbarOpen(false)}
-              message={snackbarMessage}
-            />
+        open={snackbarOpen}
+        autoHideDuration={5000}
+        onClose={() => setSnackbarOpen(false)}
+        message={snackbarMessage}
+      />
     </>
   );
 };

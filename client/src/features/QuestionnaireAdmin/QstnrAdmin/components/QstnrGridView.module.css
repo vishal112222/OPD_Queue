@@ -5,10 +5,6 @@
   padding: 1rem;
   /* padding-bottom: 1rem; */
   gap: 3rem !important;
-  max-height: 45vh;
-  overflow-y: scroll;
-  scrollbar-margin-right: 100px;
-  overflow-x: hidden;
 }
 
 .gridcardContainer {

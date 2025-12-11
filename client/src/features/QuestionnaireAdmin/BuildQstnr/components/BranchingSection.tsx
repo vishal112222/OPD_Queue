@@ -3,7 +3,6 @@ import {
   Typography,
   Select,
   MenuItem,
-  IconButton,
   Slide,
   Paper,
   Divider,
@@ -14,8 +13,8 @@ import {
   TextField,
   Checkbox,
 } from "@mui/material";
-import styles from "../BuildQstnr.module.css";
-import { Add, Close, ExpandMore, Delete, Edit } from "@mui/icons-material";
+import styles from "./BranchingSection.module.css";
+import { Add, Close, ExpandMore } from "@mui/icons-material";
 import useBuildQstnr from "../useBuildQstnr";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { useState } from "react";
@@ -27,6 +26,7 @@ import {
   setSelectedOperation,
 } from "../../../../redux/qstnrQuestion";
 import { BranchingSectionProps } from "../../../../redux/qstnrQuestion";
+import { Pen, Plus, Trash2 } from "lucide-react";
 
 const BranchingSection = ({
   isOpen = false,
@@ -246,78 +246,44 @@ const BranchingSection = ({
 
   return (
     <Slide direction="left" in={isOpen} mountOnEnter unmountOnExit>
-      <Paper
-        elevation={3}
-        sx={{
-          position: "fixed",
-          right: 0,
-          top: 0,
-          width: "50vw",
-          height: "100vh",
-          zIndex: 1200,
-          bgcolor: "background.paper",
-          overflowY: "auto",
-        }}
-      >
-        <Box sx={{ justifyContent: "center" }}>
-          <Box
-            sx={{
-              p: 3,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
-              <Typography
-                variant="h3"
-                sx={{ borderBottom: "2px solid #DB1F42", mr: 2 }}
-              >
+      <Paper elevation={3} className={styles.branchingSectionContainer}>
+        <Box>
+          <Box className={styles.branchingSectionHeader}>
+            <Box className={styles.branchingSectionHeaderText}>
+              <Typography className={styles.ConditionalLogicText}>
                 Conditional Logic
               </Typography>
-              <Typography variant="subtitle1" color="text.secondary">
-                Visual Flow
-              </Typography>
+              <Typography className={styles.VisualText}>Visual Flow</Typography>
             </Box>
-            <IconButton
-              sx={{ position: "absolute", top: 8, right: 8 }}
-              onClick={onClose}
-            >
-              <Close />
-            </IconButton>
+
+            <Close className={styles.closeIcon} onClick={onClose} />
           </Box>
         </Box>
-        <Divider sx={{ mb: 2 }} />
+        <Divider />
 
-        <Box sx={{ p: 2 }}>
-          <Accordion sx={{ m: 2, borderRadius: "20px" }}>
+        <Box>
+          <Accordion className={styles.accordion}>
             <AccordionSummary
               expandIcon={<ExpandMore />}
               onClick={handleAddRule}
             >
-              <Typography variant="h4">
+              <Typography variant="h4" className={styles.accordionText}>
                 {editingRuleIndex !== null ? "Edit Rule" : "Add New Rule"}
               </Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                <Typography variant="h3">If</Typography>
+              <Box className={styles.ifRow}>
+                <Typography variant="h3" className={styles.accordionText}>
+                  If
+                </Typography>
                 <TextField
                   disabled
                   variant="outlined"
                   value={selectedQuestion?.text}
-                  sx={{
-                    borderRadius: "50px",
-                    height: "40px",
-                    flex: 1,
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: "50px",
-                      height: "40px",
-                    },
-                  }}
+                  className={styles.textFieldRounded}
                 />
               </Box>
-              <Box sx={{ display: "flex", gap: 2, mt: 3, mb: 2 }}>
+              <Box className={styles.thenRow}>
                 <Select
                   displayEmpty
                   value={selectedOperator}
@@ -328,11 +294,7 @@ const BranchingSection = ({
                     }
                   }}
                   IconComponent={ExpandMore}
-                  sx={{
-                    borderRadius: "50px",
-                    height: "40px",
-                    width: "30%",
-                  }}
+                  className={styles.selectRounded}
                 >
                   <MenuItem value="EQUALS">Is (Exact Match)</MenuItem>
                   <MenuItem value="CONTAINS_ANY">Contains any</MenuItem>
@@ -349,11 +311,7 @@ const BranchingSection = ({
                   onChange={handleValueChange}
                   IconComponent={ExpandMore}
                   disabled={!selectedOperator}
-                  sx={{
-                    borderRadius: "50px",
-                    height: "40px",
-                    flex: 1,
-                  }}
+                  className={styles.selectWide}
                   renderValue={(selected) =>
                     Array.isArray(selected) &&
                     selected.length > 0 &&
@@ -411,15 +369,12 @@ const BranchingSection = ({
                   {additionalConditions.map((condition, idx) => (
                     <Box
                       key={idx}
-                      sx={{
-                        display: "flex",
-                        gap: 2,
-                        mt: 2,
-                        mb: 2,
-                        alignItems: "center",
-                      }}
+                      className={styles.additionalConditionWrapper}
                     >
-                      <Typography variant="body1" sx={{ mr: 1 }}>
+                      <Typography
+                        variant="body1"
+                        className={styles.accordionText}
+                      >
                         AND
                       </Typography>
                       <Select
@@ -429,11 +384,7 @@ const BranchingSection = ({
                           handleConditionOperatorChange(idx, event.target.value)
                         }
                         IconComponent={ExpandMore}
-                        sx={{
-                          borderRadius: "50px",
-                          height: "40px",
-                          width: "30%",
-                        }}
+                        className={styles.addConditionButton}
                       >
                         <MenuItem value="EQUALS">Is (Exact Match)</MenuItem>
                         <MenuItem value="CONTAINS_ANY">Contains any</MenuItem>
@@ -451,11 +402,7 @@ const BranchingSection = ({
                           handleConditionValueChange(idx, event.target.value)
                         }
                         IconComponent={ExpandMore}
-                        sx={{
-                          borderRadius: "50px",
-                          height: "40px",
-                          flex: 1,
-                        }}
+                        className={styles.containeButton}
                         renderValue={(selected) =>
                           Array.isArray(selected) && selected.length > 0
                             ? selected.join(", ")
@@ -498,96 +445,77 @@ const BranchingSection = ({
                           </MenuItem>
                         ))}
                       </Select>
-                      <IconButton
+
+                      <Trash2
+                        size={20}
                         onClick={() => handleRemoveCondition(idx)}
-                        color="error"
-                        size="small"
-                      >
-                        <Delete />
-                      </IconButton>
+                      />
                     </Box>
                   ))}
-                  <Button
-                    variant="outlined"
+                  <span
                     onClick={handleAddCondition}
-                    startIcon={<Add />}
-                    sx={{
-                      mt: 1,
-                      borderRadius: "50px",
-                      height: "35px",
-                      textTransform: "none",
-                    }}
+                    className={styles.addConditionButtonPlus}
                   >
+                    <Plus size={12} />
                     Add Condition
-                  </Button>
+                  </span>
                 </>
               )}
 
-              <Divider sx={{ mb: 2 }} />
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                <Typography variant="body1">Then Go To</Typography>
+              <Divider className={styles.divider} />
+              <Box className={styles.thenShowDropdown}>
+                <Typography variant="body1" className={styles.accordionText}>
+                  Then Show
+                </Typography>
                 <Select
                   displayEmpty
                   value={selectedNextQuestion || ""}
                   onChange={handleNextQuestionChange}
                   IconComponent={ExpandMore}
-                  sx={{ borderRadius: "50px", height: "40px", flex: 1 }}
+                  className={styles.thenShowDropdownValues}
                 >
-                  {(Array.isArray(questionList) ? questionList : []).map((question) => (
-                    <MenuItem key={question._id} value={question._id}>
-                      {question.text}
-                    </MenuItem>
-                  ))}
+                  {(Array.isArray(questionList) ? questionList : []).map(
+                    (question) => (
+                      <MenuItem key={question._id} value={question._id}>
+                        {question.text}
+                      </MenuItem>
+                    )
+                  )}
                 </Select>
               </Box>
               <PrimaryButton
                 children={
                   editingRuleIndex !== null ? "Update Rule" : "Add Rule"
                 }
-                className={styles.SaveRulebtn}
                 onClick={handleSaveRule}
               />
             </AccordionDetails>
           </Accordion>
-
+          <Divider className={styles.divider} />
           {rulesForFormBranching.map((rule, index) => (
-            <Accordion key={index} sx={{ m: 2, borderRadius: "20px" }}>
+            <Accordion key={index} className={styles.rulesForFormBranching}>
               <AccordionSummary expandIcon={<ExpandMore />}>
                 <Typography variant="h4">Rule {index + 1}</Typography>
-                <Box sx={{ marginLeft: "auto", display: "flex", gap: 1 }}>
-                  <IconButton
-                    onClick={() => handleEditRule(index)}
-                    color="primary"
-                  >
-                    <Edit />
-                  </IconButton>
-                  <IconButton onClick={() => removeRule(index)} color="error">
-                    <Delete />
-                  </IconButton>
+                <Box className={styles.rulesBox}>
+                  <Pen size={20} onClick={() => handleEditRule(index)} />
+
+                  <Trash2 size={20} onClick={() => removeRule(index)} />
                 </Box>
               </AccordionSummary>
               <AccordionDetails>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                <Box className={styles.AccordionDetailsIf}>
                   <Typography variant="h3">If</Typography>
                   <TextField
                     disabled
                     variant="outlined"
                     value={selectedQuestion?.text}
-                    sx={{
-                      borderRadius: "50px",
-                      height: "40px",
-                      flex: 1,
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "50px",
-                        height: "40px",
-                      },
-                    }}
+                    className={styles.textFieldRounded}
                   />
                 </Box>
                 <Box>
                   {rule.conditions.map((condition, conditionIndex) => (
                     <Box key={conditionIndex}>
-                      <Box sx={{ display: "flex", gap: 2, mt: 3, mb: 2 }}>
+                      <Box className={styles.AccordionDetailsCondition}>
                         <Select
                           displayEmpty
                           value={
@@ -598,16 +526,12 @@ const BranchingSection = ({
                           onChange={(event) => {
                             handleOperatorChange(event);
                             if (event.target.value !== "CONTAINS_ANY") {
-                              setAdditionalConditions([]); // Clear additional conditions if not CONTAINS_ANY
+                              setAdditionalConditions([]);
                             }
                           }}
                           disabled={editingRuleIndex !== index}
                           IconComponent={ExpandMore}
-                          sx={{
-                            borderRadius: "50px",
-                            height: "40px",
-                            width: "30%",
-                          }}
+                          className={styles.conditionDropdownMenu}
                         >
                           <MenuItem value="EQUALS">Is (Exact Match)</MenuItem>
                           <MenuItem value="CONTAINS_ANY">Contains any</MenuItem>
@@ -637,11 +561,7 @@ const BranchingSection = ({
                           onChange={handleValueChange}
                           disabled={editingRuleIndex !== index}
                           IconComponent={ExpandMore}
-                          sx={{
-                            borderRadius: "50px",
-                            height: "40px",
-                            flex: 1,
-                          }}
+                          className={styles.conditionsDropdownMenuValue}
                           renderValue={(selected) =>
                             Array.isArray(selected) && selected.length > 0
                               ? selected.join(", ")
@@ -704,15 +624,12 @@ const BranchingSection = ({
                             {additionalConditions.map((cond, idx) => (
                               <Box
                                 key={idx}
-                                sx={{
-                                  display: "flex",
-                                  gap: 2,
-                                  mt: 2,
-                                  mb: 2,
-                                  alignItems: "center",
-                                }}
+                                className={styles.AccordionDetailsContainAny}
                               >
-                                <Typography variant="body1" sx={{ mr: 1 }}>
+                                <Typography
+                                  variant="body1"
+                                  className={styles.accordionText}
+                                >
                                   AND
                                 </Typography>
                                 <Select
@@ -725,11 +642,7 @@ const BranchingSection = ({
                                     )
                                   }
                                   IconComponent={ExpandMore}
-                                  sx={{
-                                    borderRadius: "50px",
-                                    height: "40px",
-                                    width: "30%",
-                                  }}
+                                  className={styles.conditionDropdownMenu}
                                 >
                                   <MenuItem value="EQUALS">
                                     Is (Exact Match)
@@ -758,11 +671,7 @@ const BranchingSection = ({
                                     )
                                   }
                                   IconComponent={ExpandMore}
-                                  sx={{
-                                    borderRadius: "50px",
-                                    height: "40px",
-                                    flex: 1,
-                                  }}
+                                  className={styles.thenShowDropdownValues}
                                   renderValue={(selected) =>
                                     Array.isArray(selected) &&
                                     selected.length > 0
@@ -814,25 +723,23 @@ const BranchingSection = ({
                                     </MenuItem>
                                   ))}
                                 </Select>
-                                <IconButton
+
+                                <Trash2
+                                  size={20}
                                   onClick={() => handleRemoveCondition(idx)}
-                                  color="error"
-                                  size="small"
-                                >
-                                  <Delete />
-                                </IconButton>
+                                />
                               </Box>
                             ))}
+
+                            <span onClick={handleAddCondition}>
+                              <Add />
+                              Add Condition
+                            </span>
                             <Button
                               variant="outlined"
                               onClick={handleAddCondition}
                               startIcon={<Add />}
-                              sx={{
-                                mt: 1,
-                                borderRadius: "50px",
-                                height: "35px",
-                                textTransform: "none",
-                              }}
+                              className={styles.addConditionButtonPlus}
                             >
                               Add Condition
                             </Button>
@@ -841,9 +748,11 @@ const BranchingSection = ({
                     </Box>
                   ))}
                 </Box>
-                <Divider sx={{ mb: 2 }} />
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography variant="body1">Then Go To</Typography>
+                <Divider className={styles.divider} />
+                <Box className={styles.AccordionThenGoTo}>
+                  <Typography variant="body1" className={styles.accordionText}>
+                    Then Show
+                  </Typography>
                   <Select
                     displayEmpty
                     value={
@@ -854,38 +763,26 @@ const BranchingSection = ({
                     onChange={handleNextQuestionChange}
                     disabled={editingRuleIndex !== index}
                     IconComponent={ExpandMore}
-                    sx={{ borderRadius: "50px", height: "40px", flex: 1 }}
+                    className={styles.thenGoToSelect}
                   >
-                   {(Array.isArray(questionList) ? questionList : []).map((question) => (
-                      <MenuItem key={question._id} value={question._id}>
-                        {question.text}
-                      </MenuItem>
-                    ))}
+                    {(Array.isArray(questionList) ? questionList : []).map(
+                      (question) => (
+                        <MenuItem key={question._id} value={question._id}>
+                          {question.text}
+                        </MenuItem>
+                      )
+                    )}
                   </Select>
                 </Box>
                 {editingRuleIndex === index && (
-                  <Box
-                    sx={{
-                      mt: 2,
-                      display: "flex",
-                      gap: 2,
-                      justifyContent: "flex-end",
-                    }}
-                  >
-                    <Button
-                      variant="outlined"
+                  <Box className={styles.editingRuleIndexGoTo}>
+                    <PrimaryButton
+                      children="Cancel"
                       onClick={() => setEditingRuleIndex(null)}
-                      sx={{
-                        borderRadius: "50px",
-                        height: "35px",
-                        transform: "translate(0px, 12px)",
-                      }}
-                    >
-                      Cancel
-                    </Button>
+                    />
+
                     <PrimaryButton
                       children="Update Rule"
-                      className={styles.SaveRulebtn}
                       onClick={handleSaveRule}
                     />
                   </Box>
@@ -893,15 +790,18 @@ const BranchingSection = ({
               </AccordionDetails>
             </Accordion>
           ))}
+          <Divider className={styles.divider} />
 
-          <Box sx={{ p: 3 }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <Typography variant="body1">Other cases</Typography>
+          <Box className={styles.otherCasesContainer}>
+            <Box className={styles.otherCasesInnerConatiner}>
+              <Typography variant="body1" className={styles.accordionText}>
+                Other cases
+              </Typography>
               <Select
                 onChange={(event) => handleAlwaysGoToChange(event)}
                 displayEmpty
                 IconComponent={ExpandMore}
-                sx={{ borderRadius: "50px", height: "40px", flex: 1 }}
+                className={styles.otherCasesInnerSelect}
                 value={selectedQuestion?.alwaysGoTo || ""}
               >
                 {(Array.isArray(questionList) ? questionList : []).map(
@@ -913,12 +813,9 @@ const BranchingSection = ({
                 )}
               </Select>
             </Box>
-            <Box
-              sx={{ display: "flex", justifyContent: "space-between", mt: 2 }}
-            >
+            <Box className={styles.PublishConatiner}>
               <PrimaryButton
                 children="Publish"
-                className={styles.rulePublishbtn}
                 onClick={handlePublishAndClose}
               />
             </Box>
