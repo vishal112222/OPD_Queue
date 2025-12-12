@@ -1,8 +1,6 @@
-"use client";
-
-import type React from "react";
+import React from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useAppSelector, type RootState } from "../../../../../redux/store";
+import { useAppSelector, RootState } from "../../../../../redux/store";
 import { setActiveTab } from "../../../../../redux/scopeDocumentSlice";
 import { useState, useEffect } from "react";
 import {
@@ -113,6 +111,8 @@ export const useScopeDocument = () => {
   // Snackbar state
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error" | "warning" | "info">("success");
+  const [isLoadingReport, setIsLoadingReport] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const formatContent = (content: string) => {
@@ -186,6 +186,7 @@ export const useScopeDocument = () => {
       const html = getActiveContent(activeTab);
       setEditorContent(html);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, sectionContent]);
 
   const applyFormat = (format: string, value: string | null = null) => {
@@ -365,15 +366,34 @@ export const useScopeDocument = () => {
   }, [selectedQuestion]);
 
   const genrateReport = async () => {
-    if (!selectedProjectId) return console.error("No project selected.");
+    if (!selectedProjectId) {
+      setSnackbarMessage("No project selected.");
+      setSnackbarSeverity("error");
+      setShowSnackbar(true);
+      return;
+    }
 
-    const payload = {
-      projectId: selectedProjectId,
-      fileNames: uploadedDocs.map((d) => d.fileName),
-    };
+    setIsLoadingReport(true);
+    try {
+      const payload = {
+        projectId: selectedProjectId,
+        fileNames: uploadedDocs.map((d) => d.fileName),
+      };
 
-    const report = await generateDocument(axiosInstance, payload);
-    dispatch(setScope_document(report.scope_document));
+      const report = await generateDocument(axiosInstance, payload);
+      dispatch(setScope_document(report.scope_document));
+      
+      setSnackbarMessage("Scope document generated successfully!");
+      setSnackbarSeverity("success");
+      setShowSnackbar(true);
+    } catch (error) {
+      console.error("Failed to generate report:", error);
+      setSnackbarMessage("Failed to generate scope document. Please try again.");
+      setSnackbarSeverity("error");
+      setShowSnackbar(true);
+    } finally {
+      setIsLoadingReport(false);
+    }
   };
 
   return {
@@ -426,6 +446,8 @@ export const useScopeDocument = () => {
     sectionContent,
     showSnackbar,
     snackbarMessage,
-    setShowSnackbar
+    snackbarSeverity,
+    setShowSnackbar,
+    isLoadingReport
   };
 };

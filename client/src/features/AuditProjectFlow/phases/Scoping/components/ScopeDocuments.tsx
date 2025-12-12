@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import styles from "../../Scoping/components/ScopeDocuments.module.css"
 import { useScopeDocument } from "../hooks/useScopeDocuments";
 import FeedbackSnackbar from "../../../../../common/ui/FeedbackSnackbar";
+import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 
 const ScopeDocuments: React.FC = () => {
   const {
@@ -21,8 +22,63 @@ const ScopeDocuments: React.FC = () => {
     saveCurrentSubContent,
     showSnackbar,
     snackbarMessage,
-    setShowSnackbar
+    snackbarSeverity,
+    setShowSnackbar,
+    genrateReport,
+    uploadedDocs,
+    isLoadingReport,
+    scopeDocumentData
   } = useScopeDocument();
+
+  const colorInputRef = useRef<HTMLInputElement | null>(null);
+  const [color, setColor] = useState<string>("#000000");
+  const savedRangeRef = useRef<Range | null>(null);
+  const [isBold, setIsBold] = useState(false);
+  const [isItalic, setIsItalic] = useState(false);
+  const [isUnderline, setIsUnderline] = useState(false);
+
+  const handleColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setColor(val);
+    // Restore previous selection (if any) before applying color
+    const sel = document.getSelection();
+    if (savedRangeRef.current && sel) {
+      sel.removeAllRanges();
+      sel.addRange(savedRangeRef.current);
+    }
+    applyFormat("foreColor", val);
+  };
+
+  const saveSelection = () => {
+    const sel = document.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      try {
+        savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+      } catch {
+        savedRangeRef.current = null;
+      }
+    } else {
+      savedRangeRef.current = null;
+    }
+  };
+
+  // update format button states based on selection/caret
+  const updateFormatStates = () => {
+    try {
+      setIsBold(Boolean(document.queryCommandState && document.queryCommandState('bold')));
+      setIsItalic(Boolean(document.queryCommandState && document.queryCommandState('italic')));
+      setIsUnderline(Boolean(document.queryCommandState && document.queryCommandState('underline')));
+    } catch {
+      // ignore
+    }
+  };
+
+  React.useEffect(() => {
+    document.addEventListener('selectionchange', updateFormatStates);
+    // initialize
+    updateFormatStates();
+    return () => document.removeEventListener('selectionchange', updateFormatStates);
+  }, []);
 
   return (
     <div className={styles.container}>
@@ -31,7 +87,7 @@ const ScopeDocuments: React.FC = () => {
         <FeedbackSnackbar
           open={showSnackbar}
           message={snackbarMessage}
-          severity="success"
+          severity={snackbarSeverity}
           onClose={() => setShowSnackbar(false)}
         />
       )}
@@ -61,36 +117,78 @@ const ScopeDocuments: React.FC = () => {
       {/* Main Content */}
       <div className={styles.mainContent}>
         <div className={styles.toolbar}>
+          {/* Generate Report Button */}
+          {uploadedDocs.length > 0 && (
+            <div className={styles.generateButtonWrapper}>
+              <PrimaryButton
+                children={isLoadingReport ? "Generating..." : "Generate Scope Document"}
+                onClick={genrateReport}
+                disabled={isLoadingReport}
+              />
+              {isLoadingReport && <span className={styles.loader} />}
+            </div>
+          )}
+
           {/* Inline Text Editor Toolbar */}
           <div className={styles.editorToolbar}>
             <button
-              onClick={() => applyFormat('bold')}
-              className={`${styles.formatButton} ${styles.bold}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                applyFormat('bold');
+                // update state after exec
+                setTimeout(() => setIsBold(document.queryCommandState('bold')),
+                  0);
+              }}
+              className={`${styles.formatButton} ${isBold ? styles.active : ''}`}
               title="Bold"
             >
               B
             </button>
             <button
-              onClick={() => applyFormat('italic')}
-              className={`${styles.formatButton} ${styles.italic}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                applyFormat('italic');
+                setTimeout(() => setIsItalic(document.queryCommandState('italic')),
+                  0);
+              }}
+              className={`${styles.formatButton} ${isItalic ? styles.active : ''}`}
               title="Italic"
             >
               I
             </button>
             <button
-              onClick={() => applyFormat('underline')}
-              className={`${styles.formatButton} ${styles.underline}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                applyFormat('underline');
+                setTimeout(() => setIsUnderline(document.queryCommandState('underline')),
+                  0);
+              }}
+              className={`${styles.formatButton} ${isUnderline ? styles.active : ''}`}
               title="Underline"
             >
               U
             </button>
             <div className={styles.divider} />
-            <input
-              type="color"
-              onChange={(e) => applyFormat('foreColor', e.target.value)}
-              className={styles.colorPicker}
-              title="Text Color"
-            />
+            <div className={styles.colorControlWrapper} onMouseDown={(e) => { e.preventDefault(); saveSelection(); }}>
+              <input
+                type="color"
+                ref={colorInputRef}
+                onChange={handleColorChange}
+                className={styles.colorPicker}
+                title="Text Color"
+                // keep input visible to browser but overlayed (opacity 0) so picker anchors correctly
+                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" }}
+              />
+              <button
+                type="button"
+                className={styles.colorControl}
+                title="Text Color"
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                <span className={styles.colorLetter} style={{ color }}>{"A"}</span>
+                <span className={styles.colorSwatch} style={{ backgroundColor: color }} />
+              </button>
+            </div>
           </div>
 
           <button
@@ -132,6 +230,7 @@ const ScopeDocuments: React.FC = () => {
               
               <div className={styles.bottomActions}>
                 <button className={styles.approvalButton}>Send For Approval</button>
+               
                 <button onClick={saveCurrentSubContent} className={styles.saveButton}>
                   Save
                 </button>
@@ -139,7 +238,14 @@ const ScopeDocuments: React.FC = () => {
             </>
           ) : (
             <div className={styles.emptyState}>
-              Select a section from the sidebar to view and edit content
+              {!scopeDocumentData ? (
+                <div>
+                  <p>No scope document generated yet</p>
+                  <p className={styles.emptyStateHint}>Generate a scope document to get started</p>
+                </div>
+              ) : (
+                <p>Select a section from the sidebar to view and edit content</p>
+              )}
             </div>
           )}
         </div>

@@ -1,7 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { setActiveTab } from "../../../../redux/scopingSlice";
 import styles from "./ScopingView.module.css";
-import style from "../Scoping/components/Questionnaire.module.css"
 import Questionnaire from "./components/Questionnaire";
 import ScopeGraph from "./components/ScopeGraph";
 import CDEDocuments from "./components/CDEDocuments";
@@ -18,7 +17,7 @@ const ScopingView = () => {
 
   return (
     <div>
-      <div className={style.ScopingtabContainer}>
+      <div className={styles.ScopingtabContainer}>
         {[
           "Questionnaire",
           "Scope Graph",
