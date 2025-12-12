@@ -13,6 +13,7 @@ import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { assignedEntity } from "./assignedEntity.dto";
 import { aeInternalAssessor } from "./aeInternalAssessor.dto";
 import { cdeDocument } from "./cdeDocx.dto";
+import { userChatTranscritionDTO } from "./userChatTranscrition.dto";
   
   export class ProjectDTO extends BaseDTO  {
   @IsOptional()
@@ -131,6 +132,13 @@ import { cdeDocument } from "./cdeDocx.dto";
   @IsString()
   @IsOptional()
   createdByName?:string;
+
+  @IsArray()
+  @IsOptional()
+  chatTranscripts?: Array<{
+    questionnaireId: string;
+    transcript: userChatTranscritionDTO[];
+  }>;
 
 
   }
