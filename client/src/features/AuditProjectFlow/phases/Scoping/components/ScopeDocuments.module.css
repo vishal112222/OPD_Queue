@@ -8,32 +8,30 @@
   width: 280px;
   background-color: #FBFBFB;
   border-right: 1px solid #e0e0e0;
-  padding: 0 0 20px 0; 
+  padding: 0 0 20px 0;
   overflow-y: auto;
 }
 
 .sidebarItem {
   padding: 12px 16px;
-  margin: 0; 
-  background-color: #FBFBFB; 
+  margin: 0;
+  background-color: #fbfbfb;
   border-radius: 0;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 0.5px solid #E5E5E5; /* Thin bottom border */
+  border-bottom: 0.5px solid #e5e5e5; /* Thin bottom border */
   box-shadow: none;
   opacity: 1;
   transition: background-color 0.2s ease;
 }
-
 
 .editableInput {
   width: 80%;
   padding: 2px 4px;
   font-size: 14px;
 }
-
 
 .sidebarItem.active {
   color: #DB1F42;
@@ -45,23 +43,23 @@
 
 .sidebarItem.dragging {
   opacity: 0.6;
-  background-color: #E8E8E8; 
-  border: 1px solid #CCCCCC; 
-  border-radius: 4px; 
-  margin: 2px 8px; 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); 
+  background-color: #e8e8e8;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  margin: 2px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .sidebarItemText {
   font-size: 14px;
-  color: #4B4B4B;
+  color: #4b4b4b;
   font-weight: 400;
   transition: all 0.2s ease;
 }
 
 .sidebarItemText:hover {
   font-size: 14px;
-  color: #DB1F42;
+  color: #db1f42;
   font-weight: 500;
 }
 
@@ -79,11 +77,11 @@
 }
 
 .dragHandle:active {
-  cursor: grabbing; 
+  cursor: grabbing;
 }
 
 .dragHandle:hover {
-  color: #DB1F42;
+  color: #db1f42;
 }
 
 .mainContent {
@@ -226,18 +224,16 @@
   border: none;
   border-radius: 50px;
   cursor: pointer;
-  background:
-    linear-gradient(90deg, #f8dde0, #f8eaec, #e7dcfc);
+  background: linear-gradient(90deg, #f8dde0, #f8eaec, #e7dcfc);
   font-size: 16px;
   font-weight: 500;
   transition: transform 0.2s ease, opacity 0.8s ease;
 }
 .gradientText {
-   background: linear-gradient(50deg, #e66070, #9a45d3);
+  background: linear-gradient(50deg, #e66070, #9a45d3);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
-  
 }
 
 .aiButton:hover {
@@ -344,7 +340,7 @@
 
 .innerContent {
   min-height: 200px;
-   margin-left: 2rem;
+  margin-left: 2rem;
 }
 
 .bottomActions {
@@ -353,13 +349,12 @@
   position:sticky;
   bottom: 0;
   gap: 12px;
-  
 }
 
 .approvalButton {
-  padding: 10px 24px;  
-  background-color: #F6F6F6;
-  color: #4B4B4B;
+  padding: 10px 24px;
+  background-color: #f6f6f6;
+  color: #4b4b4b;
   border: 1px solid #e0e0e0;
   border-radius: 2rem;
   cursor: pointer;

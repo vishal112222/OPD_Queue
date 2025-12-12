@@ -27,9 +27,9 @@ const AEPocQstnr = () => {
   };
 
   const search = useSelector((state: RootState) => state.qstnrFilters.search);
+  const activeTab = useSelector((state: RootState) => state.scoping.activeTab);
 
   const [localSearchValue, setLocalSearchValue] = useState(search);
-  
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -67,15 +67,16 @@ const AEPocQstnr = () => {
       </div>
 
       <AuditProjectPhases />
-
-      <div>
-        <SearchBar
-          value={localSearchValue}
-          placeholder="Search Questionnaire"
-          className={style.searchbar}
-          onChange={handleSearchChange}
-        />
-      </div>
+      {activeTab === "Questionnaire" ? (
+        <div>
+          <SearchBar
+            value={localSearchValue}
+            placeholder="Search Questionnaire"
+            className={style.searchbar}
+            onChange={handleSearchChange}
+          />
+        </div>
+      ) : null}
 
       <ScopingView />
     </>
