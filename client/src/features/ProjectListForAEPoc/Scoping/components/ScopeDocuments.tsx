@@ -5,6 +5,8 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
+import PrimaryButton from "../../../../common/ui/PrimaryButton";
+import { ArrowRight } from "lucide-react";
 
 const ScopeDocuments: React.FC = () => {
   const { activeTab, handleTabClick, headings, handleHeadingDragEnd } =
@@ -71,7 +73,7 @@ const ScopeDocuments: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      {/* Sidebar */}
+      {/* LEFT SIDEBAR */}
       <div className={styles.sidebar}>
         <DragDropContext onDragEnd={handleHeadingDragEnd}>
           <Droppable droppableId="headingsList">
@@ -86,24 +88,22 @@ const ScopeDocuments: React.FC = () => {
                         className={`${styles.sidebarItem} ${
                           activeTab === heading ? styles.active : ""
                         } ${snapshot.isDragging ? styles.dragging : ""}`}
+                        onClick={() => handleTabClick(heading)}
                         style={{
                           ...provided.draggableProps.style,
                           touchAction: "none",
                         }}
-                        onClick={() => handleTabClick(heading)}
                       >
-                        <span className={styles.headingLabel}>
-                          {" "}
-                          {index + 1}. {heading}
+                        <span className={styles.headingNumber}>
+                          {index + 1}.
                         </span>
+
+                        <span className={styles.headingLabel}>{heading}</span>
 
                         <span
                           className={styles.dragIcon}
                           {...provided.dragHandleProps}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleTabClick(heading);
-                          }}
+                          onClick={(e) => e.stopPropagation()}
                         >
                           <DragIndicatorIcon fontSize="small" />
                         </span>
@@ -119,14 +119,53 @@ const ScopeDocuments: React.FC = () => {
         </DragDropContext>
       </div>
 
+      {/* RIGHT CONTENT AREA */}
       <div className={styles.content}>
-        <div className={styles.subContent}>
+        <div className={styles.headerRow}>
+          <span className={styles.reviewBadge}>Review-mode</span>
+          <button
+            className={styles.aiButton}
+            title="Scope prepared by QSA using AI support. Ensure all information is accurate before approving to proceed with the audit."
+          >
+            <span className={styles.gradientText}>AI-Generated Scope </span>
+          </button>
+        </div>
+
+        <div className={styles.contentCard}>
+           <h2 className={styles.sectionTitle}>{activeTab}</h2>
           <div
-            className="document-content"
+            className={styles.documentContent}
             dangerouslySetInnerHTML={{ __html: getActiveContent() }}
           />
         </div>
-        <button className={styles.sendForApproval}>Send for approval</button>
+
+        <div className={styles.footerButtons}>
+          <label className={styles.radioWrapper}>
+            <input
+              type="radio"
+              name="approval"
+              value="approve"
+              className={styles.radioInput}
+            />
+            <span>Approve</span>
+          </label>
+
+          <label className={styles.radioWrapper}>
+            <input
+              type="radio"
+              name="approval"
+              value="reject"
+              className={styles.radioInput}
+            />
+            <span>Reject</span>
+          </label>
+
+          <PrimaryButton
+            children="Send"
+            className={styles.sendButton}
+            endIcon={<ArrowRight />}
+          />
+        </div>
       </div>
     </div>
   );

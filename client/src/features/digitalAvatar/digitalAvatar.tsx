@@ -1,13 +1,12 @@
 import { useEffect } from "react";
-import QuestionSection from "./components/QuestionSection";
 import styles from "./DigitalAvatar.module.css";
 import useDigitalAvatar from "./useDigitalAvatar";
 import ChatTranscript from "./components/ChatTranscript";
-// import PauseIcon from "@mui/icons-material/Pause";
-// import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import MicIcon from "@mui/icons-material/Mic";
 import QuestionHeader from "./components/QuestionHeader";
 import Livekit from "./components/Livekit";
+import { CircularProgress } from "@mui/material";
+import QuestionSection from "./components/QuestionSection";
 
 const DigitalAvatar: React.FC = () => {
   const {
@@ -16,14 +15,13 @@ const DigitalAvatar: React.FC = () => {
     mobileView,
     isMobile,
     setMobileView,
-    // handlePlayPauseClick,
     isRecording,
-    // selectedQSTNR,
     navigate,
     questionsCompleted,
     isUploadModalOpen,
     selectedAvatar,
     fetchQuestion,
+    isQuestionLoading,
   } = useDigitalAvatar();
 
   useEffect(() => {
@@ -32,7 +30,6 @@ const DigitalAvatar: React.FC = () => {
     }
   }, [questionsCompleted, navigate]);
 
-  console.log("Selected Avatar in DA:", selectedAvatar);
 
   useEffect(() => {
     setMobileView(isMobile);
@@ -46,6 +43,14 @@ const DigitalAvatar: React.FC = () => {
   
   return (
     <div className={styles.DigitalAvatar}>
+      {selectedAvatar === "avatar" && isQuestionLoading && (
+        <div className={styles.fullScreenLoader}>
+          <div className={styles.fullScreenLoaderContent} >
+            <CircularProgress size={40} className={styles.fullScreenLoaderFull} />
+            <div className={styles.fullScreenLoaderText}>Loading questions...</div>
+          </div>
+        </div>
+      )}
       {/* first part  */}
       <div className={styles.Section}>
         <QuestionHeader />
@@ -62,20 +67,7 @@ const DigitalAvatar: React.FC = () => {
                 className={styles.daIcon}
               />
             </div>
-            {/* <div
-              className={`${styles.playButton} ${
-                selectedQSTNR?.isCompletedAllQuestions
-                  ? styles.disabledPlayButton
-                  : ""
-              }`}
-              onClick={
-                selectedQSTNR?.isCompletedAllQuestions
-                  ? undefined
-                  : handlePlayPauseClick
-              }
-            >
-              {isRecording ? <PauseIcon /> : <PlayArrowIcon />}
-            </div> */}
+        
 
             {!mobileView && (
               <p className={styles.apiResponseText}>
@@ -85,11 +77,9 @@ const DigitalAvatar: React.FC = () => {
           </div>
         )}
           
-        {!isUploadModalOpen && (
-          <div className={styles.questionSection}>
-            <QuestionSection />
-          </div>
-        )}
+       
+              <QuestionSection />
+          
         {!isUploadModalOpen && isMobile && (
           <div className={styles.apiResponsebottomSection}>
             <p className={styles.userResponseText}>
@@ -133,20 +123,7 @@ const DigitalAvatar: React.FC = () => {
                   className={styles.daIcon}
                 />
               </div>
-              {/* <div
-                className={`${styles.playButton} ${
-                  selectedQSTNR?.isCompletedAllQuestions
-                    ? styles.disabledPlayButton
-                    : ""
-                }`}
-                onClick={
-                  selectedQSTNR?.isCompletedAllQuestions
-                    ? undefined
-                    : handlePlayPauseClick
-                }
-              >
-                {isRecording ? <PauseIcon /> : <PlayArrowIcon />}
-              </div> */}
+             
 
               {!mobileView && (
                 <p className={styles.apiResponseText}>
