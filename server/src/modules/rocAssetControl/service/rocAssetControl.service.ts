@@ -20,6 +20,9 @@ import { AssessmentTaskService } from "src/modules/assessmentTask/service/assess
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
 import { RocAssetControlQstnService } from "src/modules/rocAssetControlQstn/service/rocAssetControlQstn.service";
 import { AxiosResponse } from "axios";
+import { EmailService } from "src/modules/email/mail.service";
+import { SystemTemplate } from "src/modules/systemtemplate/systemTemplate.service";
+
 @Injectable()
 export class RocAssetControlService extends BaseService {
   constructor(
@@ -30,7 +33,9 @@ export class RocAssetControlService extends BaseService {
     @Inject(forwardRef(() => AssessmentTaskService))
     private readonly assessmentTaskService: AssessmentTaskService,
     private readonly rocAssetControlQstnService: RocAssetControlQstnService,
-    private readonly httpService: HttpService
+    private readonly httpService: HttpService,
+    private readonly emailService: EmailService,
+    private readonly systemTemplate: SystemTemplate
   ) {
     super(connection);
   }
@@ -350,6 +355,23 @@ export class RocAssetControlService extends BaseService {
     }
 
     const dataa = await this.RocAssetControlDao.update(getData.id, data);
+
+    const temaplateData =
+      await this.systemTemplate.getTemplate("GapsIdentified");
+
+    console.log("temaplateData", temaplateData);
+    const processedContent = temaplateData.contentTemplate.replace(
+      "[Assessor Name]",
+      dataa.AEInternalAssessor
+    );
+
+    await this.emailService.sendEmail(
+      // "vishumark45@gmail.com",
+       dataa.AEInternalAssessorName, 
+      temaplateData.subject,
+      "",
+      { html: processedContent }
+    );
     return { message: "Identified Gaps Saved Succesfully.", dataa };
   }
 
@@ -656,7 +678,7 @@ export class RocAssetControlService extends BaseService {
           completedGaps: 0,
         };
       }
-      
+
       const gapCount = identifiedGaps.length;
       const completedCount = identifiedGaps.filter(
         (g) => g.status?.toLowerCase() === "completed"
@@ -708,12 +730,11 @@ export class RocAssetControlService extends BaseService {
     }
 let results = Array.from(grouped.values());
 
-
-  // --------------------------------------
-  // ⭐ APPLY SORT (very clean & safe)
-  // --------------------------------------
-  if (query.sort && typeof query.sort === "object") {
-    const sortKey = Object.keys(query.sort)[0];
+    // --------------------------------------
+    // ⭐ APPLY SORT (very clean & safe)
+    // --------------------------------------
+    if (query.sort && typeof query.sort === "object") {
+      const sortKey = Object.keys(query.sort)[0];
     let direction = query.sort[sortKey];
 
     // Normalize direction
@@ -958,9 +979,6 @@ let results = Array.from(grouped.values());
 
     // Step 2: For each group, fetch assessmentTask and match questions
     for (const group of grouped.values()) {
-      console.log(
-        `Processing group: ${group.assessmentId}__${group.deviceType}__${group.deviceRef}__${group.controlNo}`
-      );
 
       // Fetch the assessment task for this specific group
       const assessmentTask =
@@ -968,10 +986,6 @@ let results = Array.from(grouped.values());
           group.assessmentId
         );
       const allQuestions = assessmentTask?.questionnaire?.questions || [];
-      console.log(
-        `Found ${allQuestions.length} questions for assessment ${group.assessmentId} with questionnaire ${assessmentTask?.questionnaire?._id}`
-      );
-
       const matchedQuestionIds = new Set<string>();
 
       for (const gap of group.identifiedGaps) {
@@ -979,12 +993,8 @@ let results = Array.from(grouped.values());
           ...(gap.evidences || []),
           ...(gap.oldEvidence || []),
         ];
-        console.log(`Processing gap with ${allEvidence.length} evidence items`);
-
+    
         for (const ev of allEvidence) {
-          console.log(
-            `Looking for question: ${ev.questionId} with questionnaire: ${ev.qstnrId}`
-          );
 
           // Only match questions that belong to the same assessment task
           let matched = allQuestions.find(
@@ -1031,16 +1041,13 @@ let results = Array.from(grouped.values());
     selectedReviseQstnId: string,
     resolution: string
   ) {
-    console.log("Found Docs:", resolution);
     const docs = await this.RocAssetControlDao.find({ projectId, controlNo });
-
+console.log("docs--->>>", docs);
     for (const doc of docs) {
       let modified = false;
 
       for (const gap of doc.identifiedGaps || []) {
-        const hasMatchingEvidence = (gap.oldEvidence || []).some(
-          (evidence) => evidence.questionId === selectedReviseQstnId
-        );
+       const hasMatchingEvidence = gap.gapId === selectedReviseQstnId;
 
         if (hasMatchingEvidence) {
           // Set or update resolutionComment
@@ -1070,23 +1077,25 @@ let results = Array.from(grouped.values());
     return { message: "Resolution comment updated successfully" };
   }
 
-async GenerateAIResponse(
-  projectId: string,
-  controlNo: string,
-  deviceRef: string,
-  deviceType: string,
-  requirementDesc: string,
-  subRequirementDesc: string, 
-  controlDesc: string
-) {
-  const filter = { projectId, controlNo, deviceRef };
-  const response = await this.RocAssetControlDao.findOne(filter);
+  async GenerateAIResponse(
+    projectId: string,
+    controlNo: string,
+    deviceRef: string,
+    deviceType: string,
+    requirementDesc: string,
+    subRequirementDesc: string,
+    controlDesc: string
+  ) {
+    const filter = { projectId, controlNo, deviceRef };
+    const response = await this.RocAssetControlDao.findOne(filter);
 
-  // Case 1: Already generated — just return it
-  if (response?.AIResponseSummary && response.AIResponseSummary.trim() !== "") {
-    return response.AIResponseSummary;
-  }
-
+    // Case 1: Already generated — just return it
+    if (
+      response?.AIResponseSummary &&
+      response.AIResponseSummary.trim() !== ""
+    ) {
+      return response.AIResponseSummary;
+    }
 
     const questionnaire =
       await this.rocAssetControlQstnService.getQuestionnaireById(
@@ -1095,35 +1104,34 @@ async GenerateAIResponse(
         deviceRef
       );
 
-    const requestBody = { 
-      qas: questionnaire.map((qa: any) => (
-      { text: qa.qstnDesc, userResponse: qa.response })), 
-      control_id: controlNo, 
-      control_description: controlDesc, 
-      asset_type: deviceType, 
-      requirement_description: requirementDesc, 
-      subrequirement_description: subRequirementDesc 
+    const requestBody = {
+      qas: questionnaire.map((qa: any) => ({
+        text: qa.qstnDesc,
+        userResponse: qa.response,
+      })),
+      control_id: controlNo,
+      control_description: controlDesc,
+      asset_type: deviceType,
+      requirement_description: requirementDesc,
+      subrequirement_description: subRequirementDesc,
     };
-  console.log("Request Body for AI Service:", requestBody);
     try {
-    // Call Python FastAPI service
-    const aiRes = await this.httpService.axiosRef.post(
-      "https://pi-audit-app.radpretation.ai/python-model/generate_summary",
-       requestBody,
-      { headers: { "Content-Type": "application/json" } }
-    );
-     const aiSummary = aiRes.data.summary;
-    // Save AI response in DB for future calls
-     await this.RocAssetControlDao.update(response.id, {
-      AIResponseSummary: aiSummary,
-    });
+      // Call Python FastAPI service
+      const aiRes = await this.httpService.axiosRef.post(
+        "https://pi-audit-app.radpretation.ai/python-model/generate_summary",
+        requestBody,
+        { headers: { "Content-Type": "application/json" } }
+      );
+      const aiSummary = aiRes.data.summary;
+      // Save AI response in DB for future calls
+      await this.RocAssetControlDao.update(response.id, {
+        AIResponseSummary: aiSummary,
+      });
 
-    return aiSummary;
-} catch (err) {
-  console.error("Error calling Python AI service:", err.message);
-  throw new Error("Failed to generate AI response");
+      return aiSummary;
+    } catch (err) {
+      console.error("Error calling Python AI service:", err.message);
+      throw new Error("Failed to generate AI response");
+    }
   }
-
-}
- 
 }

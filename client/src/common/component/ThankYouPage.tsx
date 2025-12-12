@@ -2,8 +2,10 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PrimaryButton from "../ui/PrimaryButton";
 import styles from './ThankYouPage.module.css';
 import { useNavigate } from 'react-router-dom';
+import useAssessor from '../../features/ProjectLIstForAssessor/useAssessor';
 
 const ThankYouPage = () => {
+  const {selectedProject} = useAssessor();
   const navigate = useNavigate();
 
   return (
@@ -15,7 +17,7 @@ const ThankYouPage = () => {
         Your contribution is vital in identifying and addressing compliance gaps.
         We appreciate your effort!
       </p>
-      <PrimaryButton className={styles.button} onClick={() => navigate('/landing/project-assessor')}>
+      <PrimaryButton className={styles.button} onClick={() => selectedProject?.currentAuditStage === "assessment"  ? navigate('/landing/project-assessor'): navigate('/landing/project-aepoc')}>
         Go to Dashboard
       </PrimaryButton>
     </div>

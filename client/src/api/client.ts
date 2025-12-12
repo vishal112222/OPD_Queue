@@ -5,7 +5,8 @@ export const getClients = async (
     axiosInstance: AxiosInstance,
     page?:number,
     limit?:number,
-    filters?: ClientDataFilter 
+    filters?: ClientDataFilter,
+    sort?: Record<string, 1 | -1 | "asc" | "desc"> | null
 ) => {
     try {
         const response = await axiosInstance.get('/api/client/all-client', { 
@@ -17,7 +18,8 @@ export const getClients = async (
                 industry:filters?.industry,
                 entitySize:filters?.industrySize,           
                 status:filters?.status,
-                clientName:filters?.search
+                clientName:filters?.search,
+                sort,
             },
            
         });

@@ -5,6 +5,8 @@ import { setSelectedAvatar } from "../../../redux/DigitalAvatarSlice";
 import { useAppDispatch } from "../../../redux/store";
 import { device } from "../../../redux/projectManagementSlice";
 
+
+
 interface DigitalAvatarModelProps {
   openModal: boolean;
   setOpenModal: (open: boolean) => void;

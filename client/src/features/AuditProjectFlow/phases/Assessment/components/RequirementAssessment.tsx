@@ -5,15 +5,12 @@ import {
   Box,
   Typography,
   Collapse,
-  Tooltip,
-  IconButton,
 } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import AssessmentTable from "./AssessmentTable";
 import ExpandablePanel from "./ExpandablePanel";
 import AssessmentDrawer from "./AssessmentDrawer";
 import useAssessment from "../useAssessmentView";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { DataControl } from "../../../../../common/config/controlData";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
@@ -43,8 +40,10 @@ const RequirementAssessment = () => {
     header,
     setHeader,
     dispatch,
-    handleMouseDown,
+    // handleMouseDown,
     topHeight,
+    totalQuestions,
+    answeredQuestions
   } = useAssessment();
   
   const {
@@ -210,14 +209,6 @@ const RequirementAssessment = () => {
                             : ""
                         )}
                     </Typography>
-                    <Tooltip
-                      title={DataControl[selectedControl.title]}
-                      placement="top"
-                    >
-                      <IconButton size="small">
-                        <InfoOutlinedIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
                   </pre>
                 ) : (
                   <Typography className={style.customTypography}>
@@ -226,15 +217,28 @@ const RequirementAssessment = () => {
                 )}
                 <AssessmentTable data={header} />
               </div>
-              <div className={style.dragBar} onMouseDown={handleMouseDown} />
+              {/* <div className={style.dragBar} onMouseDown={handleMouseDown} /> */}
               <Box
-                className={style.expandablePanelContainer}
+                // className={style.expandablePanelContainer}
                 style={{ height: `${100 - topHeight}%` }}
               >
                 <ExpandablePanel />
               </Box>
             </div>
             <div className={style.rightDrawer1}>
+            <div className={style.summaryBox}>
+             <span className={style.summaryLabel}>AE assessors submission</span>
+          <span className={style.summaryValue}>
+            {answeredQuestions > 0 && totalQuestions > 0
+              ? `${((answeredQuestions / totalQuestions) * 100).toFixed(1)}%`
+              : "0%"}
+          </span>
+            </div>
+
+                <div className={style.summaryBox1}>
+                  <span className={style.summaryLabel}>QSA review</span>
+                  <span className={style.summaryValue}>0%</span>
+                </div>
               <AssessmentDrawer />
             </div>
           </div>

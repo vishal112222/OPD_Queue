@@ -5,7 +5,7 @@ import { device } from "../dtos/device.dto";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { assignedEntity } from "../dtos/assignedEntity.dto";
 import { aeInternalAssessor } from "../dtos/aeInternalAssessor.dto";
-import { cdeDocument } from "../dtos/cdeDocx";
+import { cdeDocument } from "../dtos/cdeDocx.dto";
 
 @Schema()
 export class Project extends TenantBaseModel {

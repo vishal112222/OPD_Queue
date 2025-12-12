@@ -3,15 +3,11 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 20rem;
-    height: 12rem;
+    width: 22rem;
     background-color: #fff;
     border: none;
     box-shadow: 24px;
-    padding-top: 35px;
-    padding-left: 24px;
-    padding-right: 24px;
-    padding-bottom: 16px;
+    padding: 24px 36px;
     border-radius: 10px; 
 }
 
@@ -19,7 +15,7 @@
     font-size: 1rem;
     font-weight: 600;
     text-align: left;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
 }
 
 .modalButtonContainer {

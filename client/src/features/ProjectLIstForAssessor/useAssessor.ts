@@ -28,6 +28,7 @@ import {
   getSignedUrlAPIForRead,
   storeUserResponse,
   submitAssessmentResponse,
+  updateDceDocument,
 } from "../../api/project";
 
 import useAxios from "../../api/useAxios";
@@ -84,6 +85,8 @@ export interface Evidence {
 }
 
 export interface IdentifiedGap {
+  gapId: string;
+  gapTitle: string;
   _id: string;
   gapDesc: string;
   status: string;
@@ -99,7 +102,6 @@ export interface ReviseQstnObject {
 }
 
 export interface GapWithQuestion {
-  question: Question;
   gap: IdentifiedGap;
 }
 
@@ -135,7 +137,6 @@ export interface AssessorGap {
 }
 
 export interface EvidenceResolutionProps {
-  question: Question;
   gap: IdentifiedGap;
   onPreviewEvidence: (evidenceName: string) => Promise<void>;
   handleDownloadEvidence: (evidenceName: string) => Promise<void>;
@@ -200,6 +201,7 @@ const useAssessor = () => {
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
   );
+  const [gapsStatus, setGapsStatus] = useState([]); //setGapsStatus
  const [openModal, setOpenModal] = useState(false);
   const [SelectedQstnrItemforAvatar, setSelectedQstnrItemforAvatar] =
     useState<device | null>(null);
@@ -320,7 +322,8 @@ const useAssessor = () => {
         await submitAssessmentResponse(
           axiosInstance,
           selectedProject._id,
-          assessmentId
+          assessmentId,
+          selectedProject?.currentAuditStage as string
         );
         setSubmitted(true);
       }
@@ -329,14 +332,15 @@ const useAssessor = () => {
     }
   };
 
-  console.log("selectedProject", sort);
   const auditTask = async (
   ) => {
+    console.log("complianceType8888", complianceType);
     try {
       const response = await fetchAudittask(
         axiosInstance,
         project?.id as string,
         loginUser?.email as string,
+        complianceType,
         search,
         sort || {},
       );
@@ -400,6 +404,15 @@ const useAssessor = () => {
 
     setFilteredAssessorGaps(filtered);
   };
+
+async function fetchAssessorGapsStatus() {
+  const lookup = await getLookup("GapStatus", axiosInstance);
+
+  // Extract values properly
+  setGapsStatus(lookup.map((item: { label: string; value: string }) => item.value));
+
+  console.log("Lookup result:", lookup);
+}
 
   // Handle search term change
   const handleSearchChange = (value: string) => {
@@ -478,11 +491,22 @@ const useAssessor = () => {
             evidenceCategory,
             testingProcedure,
           };
-          await uploadEvidence(
-            axiosInstance,
-            selectedTask?._id || "",
-            newEvidence
-          );
+          if(selectedProject?.currentAuditStage === "assessment") {
+            await uploadEvidence(
+              axiosInstance,
+              selectedTask?._id || "",
+              newEvidence
+            );
+          }
+          else{
+            await updateDceDocument(
+              axiosInstance,
+              selectedProject?._id || "",
+              newEvidence
+            );
+          }
+       
+         
         } catch (error) {
           console.error("Upload failed:", error);
         }
@@ -630,45 +654,83 @@ const useAssessor = () => {
   };
 
   // Evidence Resolution Functions
-  const getGapWithMatchingQuestion = (
-    data: ReviseQstnObject | null,
-    selectedQuestionId: string
-  ): GapWithQuestion | null => {
-    if (!data || !selectedQuestionId) return null;
+  // const getGapWithMatchingQuestion = (
+  //   data: ReviseQstnObject | null,
+  //   selectedQuestionId: string
+  // ): GapWithQuestion | null => {
+  //   if (!data || !selectedQuestionId) return null;
 
-    const matchedQuestion = data.matchedQuestions?.find(
-      (q) => q._id === selectedQuestionId
-    );
-    if (!matchedQuestion) return null;
+  //   const matchedQuestion = data.matchedQuestions?.find(
+  //     (q) => q._id === selectedQuestionId
+  //   );
+  //   if (!matchedQuestion) return null;
 
-    let matchedGap = data.identifiedGaps?.find((gap) =>
-      (gap.oldEvidence || []).some((ev) => ev.questionId === selectedQuestionId)
-    );
+  //   let matchedGap = data.identifiedGaps?.find((gap) =>
+  //     (gap.oldEvidence || []).some((ev) => ev.questionId === selectedQuestionId)
+  //   );
 
-    if (!matchedGap) {
-      matchedGap = data.identifiedGaps?.find((gap) =>
-        (gap.evidences || []).some((ev) => ev.questionId === selectedQuestionId)
-      );
-    }
+  //   if (!matchedGap) {
+  //     matchedGap = data.identifiedGaps?.find((gap) =>
+  //       (gap.evidences || []).some((ev) => ev.questionId === selectedQuestionId)
+  //     );
+  //   }
 
-    if (!matchedGap) return null;
+  //   if (!matchedGap) return null;
 
-    const filteredOldEvidence = (matchedGap.oldEvidence || []).filter(
-      (ev) => ev.questionId === selectedQuestionId
-    );
-    const filteredEvidences = (matchedGap.evidences || []).filter(
-      (ev) => ev.questionId === selectedQuestionId
-    );
+  //   const filteredOldEvidence = (matchedGap.oldEvidence || []).filter(
+  //     (ev) => ev.questionId === selectedQuestionId
+  //   );
+  //   const filteredEvidences = (matchedGap.evidences || []).filter(
+  //     (ev) => ev.questionId === selectedQuestionId
+  //   );
 
-    return {
-      question: matchedQuestion,
-      gap: {
-        ...matchedGap,
-        oldEvidence: filteredOldEvidence,
-        evidences: filteredEvidences,
-      },
-    };
+  //   return {
+  //     question: matchedQuestion,
+  //     gap: {
+  //       ...matchedGap,
+  //       oldEvidence: filteredOldEvidence,
+  //       evidences: filteredEvidences,
+  //     },
+  //   };
+  // };
+const getGapWithMatchingQuestion = (
+  data: ReviseQstnObject | null,
+  gapId: string
+): GapWithQuestion | null => {
+  if (!data || !gapId) return null;
+
+  // 1️⃣ Find the gap using gapId
+  const matchedGap = data.identifiedGaps?.find(
+    (gap) => gap.gapId === gapId
+  );
+
+  if (!matchedGap) return null;
+
+  // 2️⃣ Extract questionId from the gap (needed for API)
+  const questionId =
+    matchedGap.oldEvidence?.[0]?.questionId ??
+    matchedGap.evidences?.[0]?.questionId ??
+    null;
+
+  
+
+  // 4️⃣ Filter evidence belonging only to this questionId
+  const filteredOldEvidence = (matchedGap.oldEvidence || []).filter(
+    (ev) => ev.questionId === questionId
+  );
+
+  const filteredEvidences = (matchedGap.evidences || []).filter(
+    (ev) => ev.questionId === questionId
+  );
+
+  return {
+    gap: {
+      ...matchedGap,
+      oldEvidence: filteredOldEvidence,
+      evidences: filteredEvidences,
+    },
   };
+};
 
   const handleSubmitResolution = async (
     resolution: string,
@@ -850,7 +912,10 @@ const handleDownloadEvidence = async (evidenceName: string) => {
   const handleBoxClick = () => {
     fileInputRef.current?.click();
   };
-   
+   const removeSelectedFile = () => {
+  setSelectedFile(null);
+};
+
  const debouncedSearchforAuditTask = useCallback(
     createDebounce((...args: unknown[]) => {
       const value = args[0] as string;
@@ -893,6 +958,7 @@ const handleDownloadEvidence = async (evidenceName: string) => {
     currentTab,
     setCurrentTab,
     handleQstnrChange,
+    fetchAssessorGapsStatus,
     project,
     navigate,
     dispatch,
@@ -909,12 +975,14 @@ const handleDownloadEvidence = async (evidenceName: string) => {
     setQuestions,
     uploadedFiles,
     setUploadedFiles,
+    
     dragStates,
     setDragStates,
     isSubmitDisabled,
     setIsSubmitDisabled,
     previewImageUrl,
     setPreviewImageUrl,
+    gapsStatus,
     setSelectedAssesmentId,
     submitted,
     setSubmitted,
@@ -979,7 +1047,8 @@ const handleDownloadEvidence = async (evidenceName: string) => {
     setOpenModal,
     SelectedQstnrItemforAvatar,
     setSelectedQstnrItemforAvatar,
-handleDownloadEvidence
+handleDownloadEvidence,
+removeSelectedFile,
   };
 };
 export default useAssessor;

@@ -8,34 +8,20 @@ import { Plus } from "lucide-react";
 const UserManagementHeader = () => {
   const { handleAddNewUserClick } = useUserManagement();
 
- 
- 
-
   return (
     <>
       <div className={styles.headerContainer}>
         <div className={styles.headerText}>User Management</div>
-
-        <div className={styles.buttonContainer}>
+        <div>
           <PrimaryButton
-            className={styles.primaryButton}
+            children="Add New User"
+            startIcon={<Plus size={16}/>}
             onClick={handleAddNewUserClick}
-          >
-            <div className={styles.plusAdd}><Plus className={styles.plus}/> Add New User</div>
-          </PrimaryButton>
-
-          {/* SearchBar */}
-          {/* <div className={styles.searchBar}>
-            <SearchBar
-              className={styles.searchBar}
-              value={localSearchValue}
-              onChange={handleSearchChange}
-            />
-          </div> */}
+          />
         </div>
       </div>
       <AddNewUser />
-      <EditUser /> {/* Add the modal */}
+      <EditUser />
     </>
   );
 };

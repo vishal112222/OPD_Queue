@@ -1,7 +1,8 @@
 import React from "react";
-import { Modal, Box, Typography, Button, TextField, IconButton } from "@mui/material";
+import { Modal, Box, Typography, Button, IconButton, TextField } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import style from "./gapModal.module.css";
+import { PlusIcon } from "lucide-react";
 
 interface GapDescriptionModalProps {
   open: boolean;
@@ -41,6 +42,7 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
           placeholder="Enter gap title here..."
           fullWidth
           value={title}
+          InputProps={{ classes: { notchedOutline: style.noBorder } }}
           onChange={(e) => onTitleChange(e.target.value)}
           className={style.titleInput}
         />
@@ -56,6 +58,7 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
           multiline
           minRows={3}
           value={description}
+          InputProps={{ classes: { notchedOutline: style.noBorder } }}
           onChange={(e) => onChange(e.target.value)}
           className={style.descriptionInput}
         />
@@ -66,7 +69,7 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
           onClick={() => onSave(title, description)}
           className={style.saveBtn}
         >
-          Add +
+          Add <PlusIcon className={style.plusIcon}/>
         </Button>
       </Box>
     </Modal>

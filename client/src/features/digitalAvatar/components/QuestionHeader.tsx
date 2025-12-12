@@ -7,8 +7,13 @@ import useAssessor from "../../ProjectLIstForAssessor/useAssessor";
 import { openUploadModal } from "../../../redux/DigitalAvatarSlice";
 
 const QuestionHeader: React.FC = () => {
-  const { isMobile, setMobileView, dispatch, navigate, isUploadModalOpen } =
-    useDigitalAvatar();
+  const {
+    isMobile,
+    setMobileView,
+    dispatch,
+    navigate,
+    isUploadModalOpen,
+  } = useDigitalAvatar();
 
   useEffect(() => {
     setMobileView(isMobile);
@@ -35,7 +40,9 @@ const QuestionHeader: React.FC = () => {
             {selectedQSTNR?.industryType}
           </Typography>
         ) : null}
-
+        {/* <p >
+           skghdjiK
+            </p> */}
         {isMobile && (
           <MessageSquareText
             size="1.5rem"

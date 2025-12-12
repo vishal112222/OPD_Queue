@@ -1,0 +1,31 @@
+.modalBox {
+  background: white;
+  width: 40%;
+  top: 20%;
+  margin: 5% auto;
+  padding: 20px;
+  border-radius: 10px;
+  outline: none;
+  position: relative;
+}
+
+.modalTextarea {
+  /* width: 100%; */
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  resize: vertical;
+  font-size: 12px;
+}
+
+.questionNavigatorContainer {
+  padding: 8px;   
+  position: relative;
+  min-height: 180px;
+}
+
+
+ .responseText {
+  margin-top: 16px; /* mt: 2 */
+  font-weight: 500;
+}

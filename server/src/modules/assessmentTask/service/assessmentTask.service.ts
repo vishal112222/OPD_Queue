@@ -61,6 +61,9 @@ export class AssessmentTaskService extends BaseService {
       questionnaireId: auditData.questionnaireId,
       department: response.department,
       primaryAEStakeholderId: auditData.primaryAEStakeholderId,
+      questionnaireTitle: auditData.questionnaireTitle,
+      assessmentName: auditData.assessmentName,
+      questionnaireSent: auditData.questionnaireSent,
       ipAddress: response.ipAddress,
       id: response.id,
     };
@@ -87,7 +90,7 @@ export class AssessmentTaskService extends BaseService {
 async allAssesmentbyAEStakeholder(
   projectId: string,
   primaryAEStakeholderId: string,
-  query: { search?: string; sort?: Record<string, string | number> }
+  query: { complianceType?: string; search?: string; sort?: Record<string, string | number> }
 ) {
   console.log("query------->", query);
 
@@ -102,7 +105,9 @@ async allAssesmentbyAEStakeholder(
   if (query.search) {
     matchStage.deviceRefName = { $regex: query.search, $options: "i" };
   }
-
+  if (query.complianceType) {
+    matchStage["questionnaire.complianceType"] = query.complianceType;
+  }
   // -----------------------------------------
   // ⭐ SORT HANDLING (object, not string)
   // -----------------------------------------
@@ -110,7 +115,7 @@ async allAssesmentbyAEStakeholder(
 
   if (query.sort && typeof query.sort === "object") {
     Object.keys(query.sort).forEach((key) => {
-      let direction = query.sort![key]; // "asc" | "desc" | 1 | -1
+      let direction = query.sort![key]; 
 
       if (typeof direction === "string") {
         direction = direction.toLowerCase();
@@ -636,7 +641,28 @@ async allAssesmentStakeholders(id: string) {
           emailSent: true,
         });
       }
+       const options: Intl.DateTimeFormatOptions = {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata"
+};
 
+const today = new Date().toLocaleDateString("en-GB", options);
+// Result → "22 Dec 2025"
+
+
+const stakeholderDevices = projectDetails.device?.filter(
+  (dev) => dev.primaryAEStakeholderId === email
+);
+
+for (const dev of stakeholderDevices) {
+  await this.projectService.updateDeviceQuestionnaireSent(
+    projectId,
+    dev.id,
+    today
+  );
+}
       processedUsers.add(email);
     }
 

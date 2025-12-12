@@ -1,13 +1,9 @@
-// src/features/AuditProjectFlow/phases/Scoping/hooks/useDecDocuments.tsx
-
-"use client";
-
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useSelector } from "react-redux";
-import { type RootState, useAppDispatch } from "../../../../redux/store";
+import { RootState, useAppDispatch } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 import {
-  type cdeDocument,
+  cdeDocument,
   FileType,
   getSignedUrlAPI,
   getSignedUrlAPIForRead,
@@ -18,12 +14,15 @@ import {
 } from "../../../../api/project";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
 import { showSnackbar } from "../../../../redux/phaseSlice";
-import { type Project, setScope_document } from "../../../../redux/projectManagementSlice";
+import {
+  type Project,
+  setScope_document,
+} from "../../../../redux/projectManagementSlice";
 
 export const useDecDocuments = () => {
   const dispatch = useAppDispatch();
   const axiosInstance = useAxios();
-  
+
   const selectedProjectId = useSelector(
     (s: RootState) => s.projectView.selectedProject?._id
   );
@@ -48,11 +47,11 @@ export const useDecDocuments = () => {
   const fetchAndSetSignedUrl = useCallback(
     async (fileName: string) => {
       if (!selectedProjectId) return;
-      
+
       setIsLoadingDocument(true);
       try {
         setSelectedImageUrl(null); // Clear old preview
-        
+
         const resp = await getSignedUrlAPIForRead(
           axiosInstance,
           fileName,
@@ -66,10 +65,12 @@ export const useDecDocuments = () => {
         }
       } catch (err) {
         console.error("Failed to get signed URL for viewing", err);
-        dispatch(showSnackbar({ 
-          message: "Failed to load document", 
-          severity: "error" 
-        }));
+        dispatch(
+          showSnackbar({
+            message: "Failed to load document",
+            severity: "error",
+          })
+        );
       } finally {
         setIsLoadingDocument(false);
       }
@@ -87,7 +88,7 @@ export const useDecDocuments = () => {
         const sorted = docs
           .slice()
           .sort(
-            (a: cdeDocument, b:cdeDocument) =>
+            (a: cdeDocument, b: cdeDocument) =>
               new Date(b.uploadedAt).getTime() -
               new Date(a.uploadedAt).getTime()
           );
@@ -109,33 +110,78 @@ export const useDecDocuments = () => {
         setDocsLoaded(true);
       } catch (err) {
         console.error("Failed to fetch CDE docs:", err);
-        dispatch(showSnackbar({ 
-          message: "Failed to load documents", 
-          severity: "error" 
-        }));
+        dispatch(
+          showSnackbar({
+            message: "Failed to load documents",
+            severity: "error",
+          })
+        );
       }
     };
 
     loadDocs();
-  }, [selectedProjectId, axiosInstance, dispatch, selectedProject, fetchAndSetSignedUrl, docsLoaded]);
+  }, [
+    selectedProjectId,
+    axiosInstance,
+    dispatch,
+    selectedProject,
+    fetchAndSetSignedUrl,
+    docsLoaded,
+  ]);
 
   // Handle tab clicks with proper async handling
-  const handleTabClick = useCallback(async (doc: cdeDocument) => {
-    // Prevent multiple clicks while loading
-    if (isLoadingDocument) return;
-    
-    // Don't reload if already selected
-    if (activeTab === doc.fileName) return;
+  const handleTabClick = useCallback(
+    async (doc: cdeDocument) => {
+      // Prevent multiple clicks while loading
+      if (isLoadingDocument) return;
 
-    setActiveTab(doc.fileName);
-    await fetchAndSetSignedUrl(doc.fileName);
-  }, [activeTab, fetchAndSetSignedUrl, isLoadingDocument]);
+      // Don't reload if already selected
+      if (activeTab === doc.fileName) return;
+
+      setActiveTab(doc.fileName);
+      await fetchAndSetSignedUrl(doc.fileName);
+    },
+    [activeTab, fetchAndSetSignedUrl, isLoadingDocument]
+  );
 
   const handleUpload = async (file: File) => {
     try {
+      /** -----------------------
+       *  1️⃣ Generate unique filename
+       * ------------------------ */
+      const getFileParts = (filename: string) => {
+        const lastDot = filename.lastIndexOf(".");
+        if (lastDot === -1) return { base: filename, ext: "" };
+        return {
+          base: filename.substring(0, lastDot),
+          ext: filename.substring(lastDot),
+        };
+      };
+
+      const generateUniqueName = (filename: string): string => {
+        const { base, ext } = getFileParts(filename);
+
+        const existingNames = new Set(uploadedDocs.map((d) => d.fileName));
+
+        let finalName = filename;
+        let counter = 1;
+
+        while (existingNames.has(finalName)) {
+          finalName = `${base} (${counter})${ext}`;
+          counter++;
+        }
+
+        return finalName;
+      };
+
+      const uniqueName = generateUniqueName(file.name);
+
+      /** -----------------------
+       *  2️⃣ Get signed URL
+       * ------------------------ */
       const { data } = await getSignedUrlAPI(
         axiosInstance,
-        file.name,
+        uniqueName,
         file.type,
         selectedProjectId || ""
       );
@@ -145,6 +191,9 @@ export const useDecDocuments = () => {
       if (!signedUrl || !s3Path)
         throw new Error("Missing signed URL or file URL from response.");
 
+      /** -----------------------
+       *  3️⃣ Upload to S3
+       * ------------------------ */
       const uploadResp = await fetch(signedUrl, {
         method: "PUT",
         headers: { "Content-Type": file.type },
@@ -154,8 +203,11 @@ export const useDecDocuments = () => {
       if (!uploadResp.ok)
         throw new Error(`S3 upload failed: ${uploadResp.statusText}`);
 
+      /** -----------------------
+       *  4️⃣ Build document object
+       * ------------------------ */
       const newDoc: cdeDocument = {
-        fileName: file.name,
+        fileName: uniqueName,
         fileType: FileType.DOCUMENT,
         folderName: "PI-dev-temp",
         s3Path,
@@ -164,29 +216,55 @@ export const useDecDocuments = () => {
         uploadedBy: loginUser.id,
       };
 
-      const updated = [newDoc, ...uploadedDocs];
+      /** -----------------------
+       *  5️⃣ Prevent duplicates ✔
+       * ------------------------ */
+      const alreadyExists = uploadedDocs.some(
+        (doc) =>
+          doc.fileName === newDoc.fileName || doc.s3Path === newDoc.s3Path
+      );
 
+      let updatedDocs = uploadedDocs;
+
+      if (!alreadyExists) {
+        updatedDocs = [newDoc, ...uploadedDocs]; // add only once
+      }
+
+      /** -----------------------
+       *  6️⃣ Update Redux (no backend overwrite)
+       * ------------------------ */
       dispatch(
         setSelectedProject({
           ...(selectedProject as Project),
-          cdeDocs: updated,
+          cdeDocs: updatedDocs,
         })
       );
 
-      dispatch(showSnackbar({ message: "Document uploaded!", severity: "success" }));
+      dispatch(
+        showSnackbar({
+          message: "Document uploaded!",
+          severity: "success",
+        })
+      );
 
+      /** -----------------------
+       *  7️⃣ Notify backend (but DO NOT re-fetch)
+       * ------------------------ */
       await updateDceDocument(axiosInstance, selectedProjectId || "", newDoc);
 
-      // Preview the uploaded document
-      setActiveTab(file.name);
-      await fetchAndSetSignedUrl(file.name);
-
+      /** -----------------------
+       *  8️⃣ Preview the uploaded doc
+       * ------------------------ */
+      setActiveTab(uniqueName);
+      await fetchAndSetSignedUrl(uniqueName);
     } catch (error) {
       console.error("Upload failed:", error);
-      dispatch(showSnackbar({ 
-        message: "Upload failed", 
-        severity: "error" 
-      }));
+      dispatch(
+        showSnackbar({
+          message: "Upload failed",
+          severity: "error",
+        })
+      );
     }
   };
 
@@ -202,7 +280,9 @@ export const useDecDocuments = () => {
   const removeFile = async (s3Path: string) => {
     try {
       await deleteFile(axiosInstance, selectedProjectId || "", s3Path);
-      dispatch(showSnackbar({ message: "Document deleted!", severity: "success" }));
+      dispatch(
+        showSnackbar({ message: "Document deleted!", severity: "success" })
+      );
     } catch (err) {
       console.error("Delete failed:", err);
     }

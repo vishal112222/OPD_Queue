@@ -19,6 +19,7 @@ import { GalleryThumbnails, CircleCheckBig } from "lucide-react";
 
 import { setSelectedAvatar } from "../../../redux/DigitalAvatarSlice";
 import DigitalAvatarModel from "../../digitalAvatar/components/DigitalAvatarModel";
+import SortDropdown from "../../../common/component/SortDropdown";
 
 const AssessorQstnr = () => {
   const {
@@ -49,6 +50,7 @@ const AssessorQstnr = () => {
     auditTask();
   }, [complianceType, search, sort]);
 
+  console.log("filteredAuditTasks", complianceType);
   return (
     <>
       <div className={style.container}>
@@ -73,7 +75,7 @@ const AssessorQstnr = () => {
         </div>
         {/* Header Section */}
         <div className={style.headerQstnr}>
-           <h1 className={style.PLMobileHeading}>My Projects</h1>
+          <h1 className={style.PLMobileHeading}>My Projects</h1>
           <div className={style.filterClear}>
             <SelectDropdown
               title="Compliance Type"
@@ -82,7 +84,7 @@ const AssessorQstnr = () => {
               onChange={handleQstnrChange}
             />
 
-            <SelectDropdown
+            {/* <SelectDropdown
               value={""}
               title="Sort"
               onChange={(e) => {
@@ -101,6 +103,17 @@ const AssessorQstnr = () => {
                 { label: "A → Z (Project Name)", value: "name_asc" },
                 { label: "Z → A (Project Name)", value: "name_desc" },
               ]}
+            /> */}
+            <SortDropdown
+              onChange={(v) => {
+                if (v === "oldest") dispatch(setSort({ createDtTime: "asc" }));
+                else if (v === "newest")
+                  dispatch(setSort({ createDtTime: "desc" }));
+                else if (v === "name_asc")
+                  dispatch(setSort({ deviceRefName: "asc" }));
+                else if (v === "name_desc")
+                  dispatch(setSort({ deviceRefName: "desc" }));
+              }}
             />
           </div>
 
@@ -132,7 +145,7 @@ const AssessorQstnr = () => {
             <CardContent className={style.cardContentWrapper}>
               <Box>
                 <Typography className={style.titleText}>
-                  {qstnr?.deviceRefName}
+                  {qstnr?.deviceType}
                   <div className={style.thumbnailContainer}>
                     <Tooltip
                       title="View Gallery"
@@ -182,7 +195,7 @@ const AssessorQstnr = () => {
                     <span className={style.CarddetailLabel}>
                       Asset reference:{" "}
                     </span>
-                    {qstnr.deviceType || "N/A"}
+                    {qstnr.deviceRefName || "N/A"}
                   </Typography>
                 </div>
                 <Box className={style.progressSection}>

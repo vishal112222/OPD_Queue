@@ -26,9 +26,10 @@ import {
   ProjectUpdateResponseDTO,
 } from "../dtos/projectCreateResponse.dto";
 import { AuditEntity } from "../dtos/auditEntity.dto";
-import { cdeDocument, cdeDocx } from "../dtos/cdeDocx";
+import { cdeDocument, cdeDocx } from "../dtos/cdeDocx.dto";
 import { aestakeholder } from "../dtos/aestakeholder.dto";
 import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
+import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -163,6 +164,15 @@ export class ProjectController {
     return await this.projectService.getProjectQuestionaire(projectId);
   }
 
+@Permissions("MyProjects")
+@Get("device-filter/:projectId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async getDeviceFilterOptions(@Param("projectId") projectId: string) {
+  return await this.projectService.getDeviceFilterLookups(projectId);
+}
+
+
+
   @Permissions("MyProjects")
   @Get("sortprojectQuestionaire/:projectId")
   @UseGuards(JwtAuthGuard,PermissionsGuard)
@@ -185,14 +195,7 @@ export class ProjectController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async getProjectDevices(
     @Param("projectId") projectId: string,
-    @Query()
-    query: {
-      page?: number;
-      limit?: number;
-      search?: string;
-      deviceType?: string;
-      department?: string;
-    }
+    @Query() query: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string, sort?: string; selectedCategory?: string; selectedQuestionnaire?:string; selectedReference?:string; selectedAssessor?:string; selectedDate?: string; }
   ) {
     return await this.projectService.getProjectDevices(projectId, query);
   }
@@ -211,7 +214,6 @@ export class ProjectController {
     @Param("projectId") projectId: string,
     @Body() dceData: cdeDocument
   ) {
-    console.log("projectId received:", typeof projectId);
     return await this.projectService.updateDceDocx(projectId, dceData);
   }
 
@@ -285,5 +287,19 @@ export class ProjectController {
       projectId,
       deviceRefName
     );
+  }
+
+  @Permissions("ProjectManagement")
+  @Get("/skiped-documents/:projectId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async fetchskipedDocuments(@Param("projectId") projectId: string) {
+    return await this.projectService.fetchSkipedDocuments(projectId);
+  }
+
+  @Permissions("ProjectManagement")
+  @Post("/Submit-response/:projectId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async updateSkipedDocuments(@Param("projectId") projectId: string) {
+    return await this.projectService.isCompletedAllQuestions(projectId);
   }
 }

@@ -12,6 +12,7 @@ import { fetchProjectQuestionaire } from "../../api/project";
 import useAxios from "../../api/useAxios";
 import { selectSelectedPhase, setSelectedPhase } from "../../redux/phaseSlice";
 import { createDebounce } from "../../common/hooks/useDebouncedValue";
+import { getLookup } from "../../api/lookup";
 
 const useAEPoc = () => {
   const axiosInstance = useAxios();
@@ -25,16 +26,13 @@ const useAEPoc = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const selectedPhase = useSelector(selectSelectedPhase);
-
+  const [complianceOptions, setComplianceOptions] = useState<string[]>([]);
+  const [phaseOptions, setPhaseOptions] = useState<string[]>([]);
   const [scopingDataArray, setScopingDataArray] = useState<scopingQSTRNR[]>([]);
   const project =
     useSelector((state: RootState) => state.projectView.selectedProject) ||
     JSON.parse(localStorage.getItem("selectedProject") || "null");
 
-  //   const handleComplianceChange = (
-  //     event: React.ChangeEvent<{ value: unknown }>
-  //   ) => {
-  // dispatch(setSelectedPhase(event.target.value as string))  };
 
   const handleComplianceChange = (
     event: React.ChangeEvent<{ value: unknown }>
@@ -63,6 +61,16 @@ const useAEPoc = () => {
     fetchData();
   }, [project]);
 
+   const fetchComplianceType = async () => {
+      const result = await getLookup("ComplianceType", axiosInstance);
+      setComplianceOptions(result);
+      console.log("Lookup result:", result);
+    };
+   const fetchProjectPhaseLookup = async () => {
+      const result = await getLookup("ProjectStage", axiosInstance);
+      setPhaseOptions(result);
+      console.log("Lookup result:", result);
+    };
   const search = useSelector((state: RootState) => state.qstnrFilters.search);
 
   const [localSearchValue, setLocalSearchValue] = useState(search);
@@ -101,10 +109,13 @@ const useAEPoc = () => {
     handleViewQSTNR,
     scopingDataArray,
     setScopingDataArray,
-
+axiosInstance,
     localSearchValue,
     handleSearchChange,
-
+fetchComplianceType,
+fetchProjectPhaseLookup
+,complianceOptions,
+phaseOptions
   };
 };
 

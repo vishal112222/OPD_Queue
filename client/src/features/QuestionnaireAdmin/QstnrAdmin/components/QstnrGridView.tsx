@@ -189,29 +189,30 @@ const QstnrGridView = () => {
 
                     <Box className={styles.data}>
                       <Typography variant="body1">
-    Last Updated On:{" "}
-    {(() => {
-      const updated = item.updateDtTime ? new Date(item.updateDtTime) : null;
-      const created = new Date(item.createDtTime);
+                        Last Updated On:{" "}
+                        {(() => {
+                          const updated = item.updateDtTime
+                            ? new Date(item.updateDtTime)
+                            : null;
+                          const created = new Date(item.createDtTime);
 
-      const formatted =
-        updated && !isNaN(updated.getTime())
-          ? updated.toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
-          : created.toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            });
+                          const formatted =
+                            updated && !isNaN(updated.getTime())
+                              ? updated.toLocaleDateString("en-GB", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })
+                              : created.toLocaleDateString("en-GB", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                });
 
-      return formatted;
-    })()}
+                          return formatted;
+                        })()}
                       </Typography>
                     </Box>
-
                   </div>
                 </div>
 
@@ -297,7 +298,7 @@ const QstnrGridView = () => {
 
       {/* Pagination OUTSIDE grid (same as Client Grid) */}
       <div className={styles.pagination}>
-        <Pagination 
+        <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
           pageSize={5}

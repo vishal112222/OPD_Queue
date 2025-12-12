@@ -159,7 +159,7 @@ export const useDecDocuments = () => {
         fileName: file.name,
         fileType: FileType.DOCUMENT,
         folderName: "PI-dev-temp",
-        s3Path,
+         s3Path,
         status: "uploaded",
         uploadedAt: new Date(),
         uploadedBy: loginUser.id,
@@ -238,5 +238,7 @@ export const useDecDocuments = () => {
     handleZoomIn,
     handleZoomOut,
     isLoadingDocument, // New state to show loading
+    setActiveTab,
+    setZoomLevel
   };
 };

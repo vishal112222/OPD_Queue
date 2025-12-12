@@ -12,6 +12,10 @@ export class IdentifiedGapDTO {
   gapDesc: string;
 
   @IsString()
+  @IsNotEmpty()
+  gapId: string;
+  
+  @IsString()
   status: string;
 
   @IsArray()

@@ -58,7 +58,7 @@ export const gapEvidenceColumns = (
     }).filter((name, index, arr) => arr.indexOf(name) === index);
   };
  
- 
+ console.log(newEvidenceOptions)
  
    
   return [
@@ -69,7 +69,7 @@ export const gapEvidenceColumns = (
         <Box
         className={styles.statusLabel}
         >
-          {row.controlNumber}
+          {row.controlNumber?.replace("Control-", "")}
         </Box>
       ),
     },
@@ -100,19 +100,19 @@ export const gapEvidenceColumns = (
         />
       ),
     },
-    {
-      key: "currentEvidence",
-      header: "Latest evidence uploaded",
-      render: (_: unknown, row: { evidence: string | string[] | object[] | undefined; id: number; }) => (
-        <SelectDropdown
-          isMultiple={true}
-          options={formatEvidenceOptions(newEvidenceOptions)}
-          value={getEvidenceNames(row.evidence)}
-          onChange={(e) => handleOnChange(e, row.id, "evidence")}
-          placeholder="Select latest evidence"
-        />
-      ),
-    },
+    // {
+    //   key: "currentEvidence",
+    //   header: "Latest evidence uploaded",
+    //   render: (_: unknown, row: { evidence: string | string[] | object[] | undefined; id: number; }) => (
+    //     <SelectDropdown
+    //       isMultiple={true}
+    //       options={formatEvidenceOptions(newEvidenceOptions)}
+    //       value={getEvidenceNames(row.evidence)}
+    //       onChange={(e) => handleOnChange(e, row.id, "evidence")}
+    //       placeholder="Select latest evidence"
+    //     />
+    //   ),
+    // },
     {
       key: "status",
       header: "Status",

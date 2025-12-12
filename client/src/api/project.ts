@@ -256,7 +256,7 @@ export const getSignedUrlAPI = async (
 export const updateDceDocument = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  dceData: cdeDocument 
+  dceData: object 
 ) => {
   try {
     // POST request to update DCE document
@@ -384,6 +384,7 @@ export const fetchAudittask = async (
   axiosInstance: AxiosInstance,
   projectId: string,
   primaryAEStakeholderId: string,
+  complianceType: string,
    search?: string,
    sort?: object
 ) => {
@@ -393,6 +394,7 @@ export const fetchAudittask = async (
       `/api/assesment-task/assesment-task-AEStakeholder/${projectId}/${primaryAEStakeholderId}`,
       { 
         params: {
+          complianceType: complianceType,
           search: search || "",
           sort: JSON.stringify(sort) 
         },
@@ -428,8 +430,26 @@ export const gapEvidence = async (
   assesmentId: string
 )=>{
   try {
+
     const response = await axiosInstance.get(
       `/api/assesment-task/Gap-evidence/${assesmentId}`,
+      { withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  }
+}
+export const gapCDEDocument = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+)=>{
+  try {
+   ;
+    const response = await axiosInstance.get(
+     `/api/project/skiped-documents/${projectId}`,
       { withCredentials: true }
     );
  
@@ -468,11 +488,13 @@ export const fetchCdeDocs = async (axiosInstance: AxiosInstance, projectId: stri
 export const submitAssessmentResponse = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  assessmentId: string
+  assessmentId: string,
+  selectedProjectStage: string
 ) => {
   try {
+    const url = selectedProjectStage ==="assessment" ? `/api/assesment-task/Submit-response/${projectId}/${assessmentId}` : `/api/project/Submit-response/${projectId}`;
     const response = await axiosInstance.post(
-      `/api/assesment-task/Submit-response/${projectId}/${assessmentId}`,{},
+      url,{},
       { withCredentials: true }
     );
     return response.data;
@@ -485,7 +507,7 @@ export const submitAssessmentResponse = async (
 export const fetchProjectDevices = async (
   axiosInstance: AxiosInstance,
   projectId: string,
-  options?: { page?: number; limit?: number; search?: string; deviceType?: string; department?: string }
+  options?: { page?: number; limit?: number; search?: string; deviceType?: string; selectedCategory?: string;  department?: string, sort?: string, selectedQuestionnaire?:string; selectedReference?:string; selectedAssessor?:string; selectedDate?: string;  }
 ) => {
   try {
     const params: Record<string, unknown> = {};
@@ -494,7 +516,13 @@ export const fetchProjectDevices = async (
       if (options.limit) params.limit = options.limit;
       if (options.search) params.search = options.search;
       if (options.deviceType) params.deviceType = options.deviceType;
+      if (options.selectedCategory) params.selectedCategory = options.selectedCategory;
+      if(options.selectedQuestionnaire) params.selectedQuestionnaire = options.selectedQuestionnaire;
+      if(options.selectedReference) params.selectedReference = options.selectedReference;
+      if(options.selectedAssessor) params.selectedAssessor = options.selectedAssessor;
+      if(options.selectedDate) params.selectedDate = options.selectedDate;
       if (options.department) params.department = options.department;
+      if (options.sort) params.sort = options.sort;
     }
     const response = await axiosInstance.get(
       `/api/project/devices/${projectId}`,
@@ -506,6 +534,23 @@ export const fetchProjectDevices = async (
     throw error;
   }
 }
+
+export const fetchDeviceFilterLookups = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/device-filter/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching device filter lookups:", error);
+    throw error;
+  }
+};
+
 export const fetchProjectQuestionaire = async (
   axiosInstance: AxiosInstance,
   projectId: string

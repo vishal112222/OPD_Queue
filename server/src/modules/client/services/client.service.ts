@@ -107,6 +107,58 @@ if (options.clientName && options.clientName.trim() !== "") {
   filter.clientName = { $regex: options.clientName.trim(), $options: "i" };
 }
 
+
+// -------- SORT NORMALIZATION --------
+if (options.sort) {
+  if (typeof options.sort === "string") {
+    try {
+      options.sort = JSON.parse(options.sort);
+    } catch {}
+  }
+
+  // Nested format: sort[field]=asc
+  if (typeof options.sort === "object" && !Array.isArray(options.sort)) {
+    const normalized = {};
+    Object.keys(options.sort).forEach((key) => {
+      normalized[key] = options.sort[key];
+    });
+    options.sort = normalized;
+  }
+}
+
+const allowedSortFields = [
+  "createDtTime",
+  "updateDtTime",
+  "clientName",
+  "pocName",
+  "industry",
+  "entitySize",
+  "status",
+  
+  
+
+];
+
+let sortOption: Record<string, 1 | -1> = { createDtTime: -1 };
+
+if (options.sort && typeof options.sort === "object") {
+  const converted = {};
+
+  Object.keys(options.sort).forEach((field) => {
+    if (!allowedSortFields.includes(field)) return;
+
+    const value = options.sort[field];
+
+    if (value === "asc" || value === 1) converted[field] = 1;
+    else if (value === "desc" || value === -1) converted[field] = -1;
+  });
+
+  if (Object.keys(converted).length > 0) {
+    sortOption = converted;
+  }
+}
+
+
 if (options.createDtTime === 'lastWeek') {
   const now = new Date();
   const lastWeek = new Date();
@@ -129,10 +181,9 @@ if (options.createDtTime === 'lastWeek') {
  console.log("filter",filter);
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
-      ...options,
       limit: isPaginated ? limit : undefined,
       skip: isPaginated ? skip : undefined,
-      sort: { createDtTime: -1, _id: -1 },
+      sort: sortOption, 
        select: [
       'clientName',
       'status',
@@ -160,6 +211,8 @@ if (options.createDtTime === 'lastWeek') {
     if (!isPaginated) {
       return { clients };
     }
+
+    
   
     const totalPages = Math.ceil(totalCount / limit);
     return {

@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import styles from "./Styles/PendingEvidences.module.css";
 import { useSelector } from "react-redux";
 import { selectAssessmentId } from "../../../redux/assessmentSlice";
-import { gapEvidence } from "../../../api/project";
+import { gapCDEDocument, gapEvidence } from "../../../api/project";
 import useAssessor, { Question, UploadedFile } from "../useAssessor";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
@@ -30,11 +30,16 @@ const PendingEvidences: React.FC = () => {
     handleDragLeave,
     handleDrop,
     formatFileSize,
+    selectedProject,
   } = useAssessor();
 
   useEffect(() => {
     const fetchGapEvidence = async () => {
-      const data: Question[] = await gapEvidence(axiosInstance, assessmentId);
+      const response =
+        selectedProject?.currentAuditStage === "assessment"
+          ? await gapEvidence(axiosInstance, assessmentId)
+          : await gapCDEDocument(axiosInstance, selectedProject?._id as string);
+      const data: Question[] = response.data || response;
 
       const initialFilesState: Record<string, UploadedFile[]> = {};
       const initialDragState: Record<string, boolean> = {};
@@ -45,7 +50,6 @@ const PendingEvidences: React.FC = () => {
         initialDragState[q._id] = false;
         refs[q._id] = null;
       });
-
       setQuestions(data);
       setUploadedFiles(initialFilesState);
       setDragStates(initialDragState);
@@ -69,7 +73,9 @@ const PendingEvidences: React.FC = () => {
       ) : (
         <div className={styles.container}>
           <h3 className={styles.title}>
-            Upload evidence for the following questions:
+            {selectedProject?.currentAuditStage === "assessment"
+              ? "  Upload evidence for the following questions:"
+              : "Upload CDE documents"}
           </h3>
           <p className={styles.subtitle}>
             Supported formats include JPG and PNG, with a maximum file size of
@@ -84,7 +90,11 @@ const PendingEvidences: React.FC = () => {
                     <span className={styles.questionNumber}>{index + 1}.</span>{" "}
                     {question.text}
                   </p>
-                  <p className={styles.description}>{question.subControl}</p>
+                  {selectedProject?.currentAuditStage === "assessment" ? (
+                    <p className={styles.description}>{question.subControl}</p>
+                  ) : (
+                    ""
+                  )}
 
                   <div
                     className={`${styles.newUploadArea} ${
@@ -109,7 +119,8 @@ const PendingEvidences: React.FC = () => {
                     multiple
                     accept=".jpg,.jpeg,.png"
                     ref={(el) => (inputRefs.current[question._id] = el)}
-                    style={{ display: "none" }}
+                    className={styles.evidenceGapsField}
+                    
                     onChange={(e) =>
                       handleFileSelect(question._id, e.target.files)
                     }
@@ -120,7 +131,6 @@ const PendingEvidences: React.FC = () => {
                       {uploadedFiles[question._id].map((file) => (
                         <div key={file.id} className={styles.uploadedFile}>
                           <div className={styles.fileInfo}>
-                          
                             <div>
                               <div className={styles.fileName}>{file.name}</div>
                               <div className={styles.fileDate}>

@@ -13,7 +13,8 @@ const AsssessorRevise = () => {
     (state: RootState) => state.gapsRemediation.reviseQstnObject
   ) as ReviseQstnObject;
 
-  console.log("reviseQstn", reviseQstn, reviseQstnObject);
+  console.log("reviseQstn", reviseQstn);
+  console.log("reviseQstnObject", reviseQstnObject);
   useEffect(() => {
     fetchRevise();
   }, []);
@@ -29,48 +30,58 @@ const AsssessorRevise = () => {
       <Typography variant="h3" className={styles.myRevision}>
         {reviseQstnObject.deviceRef}
       </Typography>
-      <p  className={styles.myRevisionDescription}>
-      <span className={styles.spanMyRevisionDescription}>  Reference Name:</span> {reviseQstnObject.deviceRef}
+      <p className={styles.myRevisionDescription}>
+        <span className={styles.spanMyRevisionDescription}>
+          {" "}
+          Reference Name:
+        </span>{" "}
+        {reviseQstnObject.deviceRef}
       </p>
 
       <div className={styles.revisionCardContainer}>
-        {reviseQstn?.map((question) => (
-          <Card
-            className={styles.revisionCard}
-            elevation={1}
-            key={question._id}
-          >
-            <CardContent className={styles.revisionCardContent}>
-              <div className={styles.revisionCardHeader}>
-                <Typography
-                  variant="body1"
-                  className={styles.revisionCardTitle}
-                >
-                  {question.text}
-                </Typography>
-              </div>
-              <div className={styles.revisionCardMeta}>
-                <p
-                  className={styles.revisionCardDescription}                  
-                >
-                  Submitted anti-malware evidence is incomplete. Please provide
-                  a screenshot showing protection status, last update, and
-                  recent scan results.
-                </p>
-              </div>
-              <div className={styles.revisionCardActions}>
-                <PrimaryButton
-                  onClick={() => {
-                    dispatch(setSelectedReviseQstnId(question._id));
-                    navigate(`/landing/Asssessor-log-Revise`);
-                  }}
-                  children="Revise"
-                  className={styles.revisionCardButton}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+        {reviseQstnObject?.identifiedGaps?.map((gaps) => {
+
+          return (
+            <Card
+              className={styles.revisionCard}
+              elevation={1}
+              key={gaps.gapId}
+            >
+              <CardContent className={styles.revisionCardContent}>
+                {/* HEADER */}
+                <div className={styles.revisionCardHeader}>
+                  <Typography
+                    variant="body1"
+                    className={styles.revisionCardTitle}
+                  >
+                    {gaps.gapTitle}
+                  </Typography>
+                </div>
+
+                {/* DESCRIPTION */}
+                <div className={styles.revisionCardMeta}>
+                  <p className={styles.revisionCardDescription}>
+                  {gaps.gapDesc}
+                  </p>
+                </div>
+
+                {/* ACTION BUTTON */}
+                <div className={styles.revisionCardActions}>
+                  <PrimaryButton
+                    onClick={() => {
+                      
+                      dispatch(setSelectedReviseQstnId(gaps.gapId));
+                      navigate("/landing/Asssessor-log-Revise");
+                    }}
+                    className={styles.revisionCardButton}
+                  >
+                    Revise
+                  </PrimaryButton>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </>
   );

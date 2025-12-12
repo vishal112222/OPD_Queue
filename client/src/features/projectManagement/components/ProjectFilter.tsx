@@ -8,8 +8,8 @@ import {
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
-import ListIcon from "@mui/icons-material/List";
-import GridViewIcon from "@mui/icons-material/GridView";
+import { AlignJustify } from "lucide-react";
+import WindowIcon from '@mui/icons-material/Window';
 
 import {
   resetProjectFilters,
@@ -19,6 +19,7 @@ import {
   setOngoingProjectsFilter,
   setQsaFilter,
   setSort,
+  setSortOption,
 } from "../../../redux/projectManagementSlice";
 import styles from "./ProjectFilter.module.css";
 import { useCallback, useEffect, useState } from "react";
@@ -47,7 +48,7 @@ const ProjectFilter = () => {
   );
   const [localSearchValue, setLocalSearchValue] = useState(search);
 
-  const { projectStatus, projectStage, viewMode, qsa } = useSelector(
+  const { projectStatus, projectStage, viewMode, qsa , sortOption } = useSelector(
     (state: RootState) => state.projectManagement
   );
 
@@ -67,7 +68,9 @@ const ProjectFilter = () => {
 
   const axiosInstance = useAxios();
   const [QSA, setQSA] = useState<string[]>([]);
-  const [projectStatusOptions, setProjectStatusOptions] = useState<string[]>([]);
+  const [projectStatusOptions, setProjectStatusOptions] = useState<string[]>(
+    []
+  );
   const [projectStageOptions, setProjectStageOptions] = useState<string[]>([]);
   const [timelineOption, setTimelineOptions] = useState<string[]>([]);
 
@@ -121,16 +124,13 @@ const ProjectFilter = () => {
   };
 
   return (
-    <Stack direction="row" spacing={2} className={styles.filterContainer}>
-      {/* LEFT SIDE FILTER OPTIONS */}
-
-      <Stack direction="row" spacing={2} className={styles.filterOptions}>
+    <Stack direction="row" spacing={2} className={styles.container}>
+      <Stack direction="row" spacing={2} className={styles.rowCenter}>
         <div className={styles.searchBar}>
           <SearchBar
-            className={styles.searchBarInput}
             value={localSearchValue}
             onChange={handleSearchChange}
-            placeholder="Search Project Name" 
+            placeholder="Search Project Name"
           />
         </div>
 
@@ -172,33 +172,39 @@ const ProjectFilter = () => {
         >
           X Clear all
         </Button>
-
-   </Stack>
-
+      </Stack>
 
       {/* RIGHT SIDE VIEW TOGGLE */}
       <Box className={styles.toggleWrapper}>
         <div className={styles.sortOption}>
-                 {viewMode == "grid" && <SelectDropdown
-          value={""}
-          title="Sort"
-          onChange={(e) => {
-            const v = e.target.value;
-            if (v === "oldest") dispatch(setSort({ createDtTime: "asc" }));
-            else if (v === "newest") dispatch(setSort({ createDtTime: "desc" }));
-            else if (v === "name_asc") dispatch(setSort({ projectName: "asc" }));
-            else if (v === "name_desc")
-              dispatch(setSort({ projectName: "desc" }));
-          }}
-          options={[
-            { label: "↑ Oldest First", value: "oldest" },
-            { label: "↓ Newest First", value: "newest" },
-            { label: "A → Z (Project Name)", value: "name_asc" },
-            { label: "Z → A (Project Name)", value: "name_desc" },
-          ]}
-        />
-}
-       </div>
+          {viewMode == "grid" && (
+            <SelectDropdown
+              value={sortOption}
+              title="Sort"
+              onChange={(e) => {
+                const selected = e.target.value;
+                dispatch(setSortOption(selected));
+
+                // 🔽 apply sorting logic
+                if (selected === "oldest") {
+                  dispatch(setSort({ createDtTime: "asc" }));
+                } else if (selected === "newest") {
+                  dispatch(setSort({ createDtTime: "desc" }));
+                } else if (selected === "name_asc") {
+                  dispatch(setSort({ name: "asc" }));
+                } else if (selected === "name_desc") {
+                  dispatch(setSort({ name: "desc" }));
+                }
+              }}
+              options={[
+                { label: "↑ Oldest First", value: "oldest" },
+                { label: "↓ Newest First", value: "newest" },
+                { label: "A → Z (Project Name)", value: "name_asc" },
+                { label: "Z → A (Project Name)", value: "name_desc" },
+              ]}
+            />
+          )}
+        </div>
         <ToggleButtonGroup
           value={viewMode}
           exclusive
@@ -215,7 +221,7 @@ const ProjectFilter = () => {
               viewMode === "list" ? styles.activeToggle : ""
             }`}
           >
-            <ListIcon />
+             <AlignJustify className={styles.icon} />
           </ToggleButton>
 
           <ToggleButton
@@ -225,7 +231,7 @@ const ProjectFilter = () => {
               viewMode === "grid" ? styles.activeToggle : ""
             }`}
           >
-            <GridViewIcon />
+            <WindowIcon className={styles.icon} />
           </ToggleButton>
         </ToggleButtonGroup>
       </Box>

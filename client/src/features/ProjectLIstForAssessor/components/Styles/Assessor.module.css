@@ -236,7 +236,6 @@
 }
 
 .progressIcon {
-  margin-top: 20px !important;
   color: #2e7d32;
 }
 
@@ -355,8 +354,8 @@
   padding: 20px 0px 0px 10px !important;
   font-family: "Roboto", Arial, sans-serif;
   background-color: #f5f5f5;
-  min-height: 100vh;
   display: flex;
+  flex-wrap: wrap !important;
   gap: 16px;
   align-items: flex-start;
 }
@@ -533,6 +532,10 @@
 .PLMobileHeading {
   display: none;
 }
+
+.searchTermAssesstMobile{
+  display: none !important;
+}
 @media (max-width: 768px) {
   .container {
     display: block;
@@ -600,5 +603,25 @@
     align-items: center !important;
     padding-bottom: 50px !important;
     margin-top: -20px !important;
+  }
+  .auditHeaderInfo{
+    display: none !important;
+  }
+  .searchTermAssesst{
+    display: none !important;
+  }
+
+  .searchTermAssesstMobile{
+    display: block !important;
+  }
+  .auditHeader{
+    padding: 20px 20px 0px 20px !important;
+  }
+  .revisionCardContainer{
+    max-height: 80vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-items: center !important;
+    padding: 20px 20px 70px 20px !important;
   }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Stack, Box, Button } from "@mui/material";
+import { Stack, Button, ToggleButtonGroup, ToggleButton } from "@mui/material";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../../redux/store";
 import {
@@ -9,20 +9,23 @@ import {
   setOnboardingFilter,
   setIndustryFilter,
   setIndustrySizeFilter,
+  setSortOption,
+  setSort,
 } from "../../../redux/clientManagementSlice";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
-import styles from "../styles/ClientManagement.module.css";
-import ToggleViewSwitch from "../../../common/ui/ToggleSwitch";
+import styles from "./ClientFilter.module.css";
 import SearchBar from "../../../common/ui/SearchBar";
 import { useSearchFilter } from "../hooks/useSearchFilter";
+import { AlignJustify } from "lucide-react";
+import WindowIcon from '@mui/icons-material/Window';
 
 const ClientFilter = () => {
   const dispatch = useDispatch();
   const axiosInstance = useAxios();
 
-  const { industry, industrySize, status, viewMode } = useSelector(
+  const { industry, industrySize, status, sortOption, viewMode } = useSelector(
     (state: RootState) => state.clientManagement
   );
 
@@ -32,7 +35,8 @@ const ClientFilter = () => {
   const [statusOptions, setStatusOptions] = useState<string[]>([]);
   const [timelineOptions, setTimelineOptions] = useState<string[]>([]);
 
-  const { localSearchValue, handleSearchChange, resetSearch } = useSearchFilter();
+  const { localSearchValue, handleSearchChange, resetSearch } =
+    useSearchFilter();
 
   useEffect(() => {
     async function fetchData() {
@@ -54,7 +58,6 @@ const ClientFilter = () => {
     fetchData();
   }, [axiosInstance]);
 
-
   const handleOngoingClientsChange = (value: string) => {
     setSelectedTimeline(value);
 
@@ -70,22 +73,21 @@ const ClientFilter = () => {
   const handleClearAll = () => {
     dispatch(resetFilters());
     setSelectedTimeline("");
-    resetSearch(); 
+    resetSearch();
   };
 
   return (
-    <Stack direction="row" spacing={2} className={styles.filterContainer}>
-      {/* Search Bar */}
-      <div className={styles.searchBar}>
-        <SearchBar
-          placeholder="Search Client Name"
-          value={localSearchValue}
-          onChange={handleSearchChange}
-        />
-      </div>
+    <Stack direction="row" spacing={2} className={styles.container}>
+      <Stack direction="row" spacing={2} className={styles.rowCenter}>
+        {/* Search Bar */}
+        <div className={styles.searchBar}>
+          <SearchBar
+            placeholder="Search Client Name"
+            value={localSearchValue}
+            onChange={handleSearchChange}
+          />
+        </div>
 
-      {/* Filters */}
-      <Stack direction="row" spacing={2} className={styles.filterOptions}>
         <SelectDropdown
           value={industry}
           onChange={(e) => dispatch(setIndustryFilter(e.target.value))}
@@ -117,24 +119,79 @@ const ClientFilter = () => {
           isMultiple={false}
         />
 
-        <div className={styles.parentContainer}>
-          <Button
-            variant="outlined"
-            onClick={handleClearAll}
-            className={styles.clearButton}
-          >
-            <span className={styles.clearbuttonText}>X Clear All</span>
-          </Button>
-        </div>
+        <Button
+          variant="outlined"
+          onClick={handleClearAll}
+          className={styles.clearButton}
+        >
+          X Clear All
+        </Button>
       </Stack>
 
-      {/* Toggle View */}
-      <Box className={styles.toggleViewContainer}>
-        <ToggleViewSwitch
+      <div className={styles.toggleWrapper}>
+        <div className={styles.sortOption}>
+          {viewMode === "grid" && (
+            <SelectDropdown
+              value={sortOption}
+              title="Sort"
+              onChange={(e) => {
+                const selected = e.target.value;
+                dispatch(setSortOption(selected));
+
+                // 🔽 apply sorting logic
+                if (selected === "oldest") {
+                  dispatch(setSort({ createDtTime: "asc" }));
+                } else if (selected === "newest") {
+                  dispatch(setSort({ createDtTime: "desc" }));
+                } else if (selected === "name_asc") {
+                  dispatch(setSort({ clientName: "asc" }));
+                } else if (selected === "name_desc") {
+                  dispatch(setSort({ clientName: "desc" }));
+                }
+              }}
+              options={[
+                { label: "↑ Oldest First", value: "oldest" },
+                { label: "↓ Newest First", value: "newest" },
+                { label: "A → Z (Project Name)", value: "name_asc" },
+                { label: "Z → A (Project Name)", value: "name_desc" },
+              ]}
+            />
+          )}
+        </div>
+        <ToggleButtonGroup
           value={viewMode}
-          onChange={(newView) => dispatch(setViewMode(newView))}
-        />
-      </Box>
+          exclusive
+          onChange={(_, newView) => {
+            if (newView !== null) {
+              dispatch(setViewMode(newView));
+            }
+          }}
+          aria-label="View Mode Toggle"
+          className={styles.toggleGroup}
+        >
+          {/* List View Button */}
+          <ToggleButton
+            value="list"
+            aria-label="List View"
+            className={`${styles.toggleBtn} ${
+              viewMode === "list" ? styles.activeToggle : ""
+            }`}
+          >
+            <AlignJustify className={styles.icon} />
+          </ToggleButton>
+
+          {/* Grid View Button */}
+          <ToggleButton
+            value="grid"
+            aria-label="Grid View"
+            className={`${styles.toggleBtn} ${
+              viewMode === "grid" ? styles.activeToggle : ""
+            }`}
+          >
+            <WindowIcon className={styles.icon} />
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </div>
     </Stack>
   );
 };

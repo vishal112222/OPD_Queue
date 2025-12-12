@@ -1,91 +1,85 @@
-.filterContainer {
-    margin-top: 20px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding-bottom: 0.8%;
-}
-
-.filterOptions {
-    display: flex;
-    align-items: center !important;
-    gap: 10px !important;
-}
-
-.clearButton {
-    border: none !important;
-    font-size: 13px !important;
-    color: #2c2c2c !important;
-    border-radius: 50px;
-}
-
-
-.toggleIcon{
-    color:#4B4B4B;
-}
-
-.activeIcon{
-    color:white;
-}
-
-.active {
-    background-color: #4b4b4b !important;
-}
-
-
-.filterOptions {
+.sortWrapper {
   display: flex;
-  gap: 16px;
+  align-items: center;
+  gap: 1.5rem;   
+}
+
+.sortOption {
+  display: flex;
   align-items: center;
 }
 
-.searchBar {
-  width: 240px;
+.container {
+  margin-top: 10px;     /* mt: 5 → 5 * 8px = 40px */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.searchBarInput {
-  width: 100%;
+.rowCenter {
+  display: flex;
+  align-items: center;
 }
+
+
 .searchBar{
   margin-right: 2rem !important;
 }
 
-.clearButton {
-  height: 40px;
-  border-color: #d32f2f !important;
-  color: #545454 !important;
+.icon {
+  font-size: 20px;
 }
 
 
+
+
+.clearButton {
+    border: none !important;
+    font-size: 0.8rem !important;
+    font-weight: 400 !important;
+    color: #2c2c2c !important;
+    text-decoration: underline !important;
+     text-underline-offset: 2px; 
+}
+
+/* Toggle button  */
 
 .toggleWrapper {
   display: flex;
   align-items: center;
   gap: 1.5rem !important;
     border-color: #EEEEEE !important;
-
+ 
 }
-
+ 
 /* Outer box -- matches rounded rectangle in the image */
 .toggleGroup {
   background: #ffffff;
   border: 1px !important;
   border-color: #EEEEEE;
-  overflow: hidden;    
+  border-radius: 8px;
+  overflow: hidden;       /* Important: removes spacing between buttons */
   padding: 0;
   height: 40px;
   display: flex;
-  border-radius: 4px !important; 
-
+  border-radius: 4px !important; /* Square inside the group */
+ 
 }
 
+
+/* Remove MUI internal borders */
 .toggleGroup .MuiToggleButtonGroup-grouped {
-  border: none !important; 
+  border: none !important;
   margin: 0 !important;
   padding: 0 !important;
   min-width: 48px;
 }
 
+
+
+
+ 
+/* Default (inactive) button */
 .toggleBtn {
   background: #ffffff;
   color: #444;
@@ -95,30 +89,21 @@
   justify-content: center;
   align-items: center;
   border-color: #EEEEEE;
-
+ 
 }
-
+ 
+/* Hover */
 .toggleBtn:hover {
   background: #eaeaea;
 }
 .toggleBtn:last-child {
   border-right: none !important;
 }
-
+ 
+/* ACTIVE (matches the dark half in your image) */
 .activeToggle {
   background: #4b4b4b !important;
   color: #ffffff !important;
   border-color: #EEEEEE !important;
-
-}
-
-/* Optional: Remove ripple effect for clean UI */
-/* .toggleBtn.MuiButtonBase-root {
-  box-shadow: none !important;
-} */
-
-
-.sortOption {
-  display: flex;
-  align-items: center;
+ 
 }

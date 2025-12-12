@@ -1,17 +1,10 @@
 import styles from "./Styles/EvidenceResolution.module.css";
-import {
-  Alert,
-  Typography,
-  TextField,
-  Box,
-  Paper,
-} from "@mui/material";
+import { Alert, Typography, TextField, Box, Paper } from "@mui/material";
 import { UploadCloud, FileText, ArrowRight } from "lucide-react";
 import useAssessor, { Evidence, EvidenceResolutionProps } from "../useAssessor";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import { ArrowLeft } from "lucide-react";
+import {X, ArrowLeft } from "lucide-react";
 const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
-  question,
   gap,
   onPreviewEvidence,
   onSubmitResolution,
@@ -28,7 +21,9 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
     fileInputRef,
     handleBoxClick,
     navigate,
+    removeSelectedFile  
   } = useAssessor();
+
 
   const handleSubmitResolution = async () => {
     if (!resolution.trim()) {
@@ -57,26 +52,31 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
         fontWeight="bold"
         className={styles.questionTitle}
       >
-        {question?.text}
+        {gap.gapTitle}
       </Typography>
       <Box className={styles.container}>
-        <Typography variant="h3" fontWeight="bold">
-          Gaps Details
-        </Typography>
-
-        {/* Gap Details */}
-        <Alert severity="error" className={styles.alertBox}>
-          <Typography variant="subtitle2" fontWeight="bold">
-            Evidence Insufficient
+        <Box className={styles.GapsDetails}>
+          <Typography
+            variant="h3"
+            fontWeight="bold"
+            className={styles.GapsDetailsTitle}
+          >
+            Gaps Details
           </Typography>
-          <Typography variant="body2">{gap.gapDesc}</Typography>
-        </Alert>
-
+          <Box className={styles.alertBoxSection}>
+            <Alert severity="error" className={styles.alertBox}>
+              <Typography variant="subtitle2" fontWeight="bold">
+                Evidence Insufficient
+              </Typography>
+              <Typography variant="body2">{gap.gapDesc}</Typography>
+            </Alert>
+          </Box>
+        </Box>
         {/* Previously Uploaded Evidence */}
         <Paper className={styles.section}>
           <Typography
-            variant="subtitle1"
-            fontWeight="medium"
+            variant="subtitle2"
+            fontWeight="bold"
             className={styles.PreviewUpload}
           >
             Previously Uploaded Evidence
@@ -86,7 +86,6 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
               {/* File Icon */}
               <FileText className={styles.fileIcon} size={22} />
 
-              {/* File Info */}
               <Box className={styles.fileMeta}>
                 <Typography className={styles.fileName}>{ev.name}</Typography>
 
@@ -117,8 +116,8 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
         {/* Revise Evidence Upload */}
         <Paper className={styles.section}>
           <Typography
-            variant="subtitle1"
-            fontWeight="medium"
+            variant="subtitle2"
+            fontWeight="bold"
             className={styles.Revise}
           >
             Revise Evidence
@@ -133,16 +132,25 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
 
           {/* Show selected file name */}
           {selectedFile && (
-            <Box className={styles.fileRow}>
-              <FileText size={20} className={styles.icon} />
-              <Box className={styles.fileInfo}>
-                <Typography>{selectedFile.name}</Typography>
-                <Typography variant="caption" color="primary">
-                  Ready to upload
-                </Typography>
-              </Box>
-            </Box>
-          )}
+  <Box className={styles.fileRow}>
+    <FileText size={20} className={styles.icon} />
+
+    <Box className={styles.fileInfo}>
+      <Typography>{selectedFile.name}</Typography>
+      <Typography variant="caption" color="primary">
+        Ready to upload
+      </Typography>
+    </Box>
+
+    {/* DELETE ICON */}
+    <X
+      size={20}
+      className={styles.deleteIcon}
+      onClick={removeSelectedFile}
+      style={{ cursor: "pointer", marginLeft: "10px", color: "#d32f2f" }}
+    />
+  </Box>
+)}
 
           {/* Hidden file input */}
           <input
@@ -157,8 +165,8 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
         {/* Resolution Comment */}
         <Paper className={styles.section}>
           <Typography
-            variant="subtitle1"
-            fontWeight="medium"
+            variant="subtitle2"
+            fontWeight="bold"
             className={styles.Revise}
           >
             Resolution Comment

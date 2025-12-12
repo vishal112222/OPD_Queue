@@ -17,7 +17,6 @@ import {
   Project,
   selectComplianceType,
   selectPaginationState,
-
   setCurrentPage,
   // Add this import
 } from "../../../redux/projectManagementSlice";
@@ -36,10 +35,11 @@ const AEPocCard = () => {
   const { currentPage, totalPages, totalCount } = useSelector(
     selectPaginationState
   );
-  const search =  useSelector((state: RootState) => state.projectManagement.search);
+  const search = useSelector(
+    (state: RootState) => state.projectManagement.search
+  );
   const selectedPhase = useSelector(selectSelectedPhase);
   const complianceType = useSelector(selectComplianceType);
-
 
   const projects = useSelector(
     (state: RootState) => state.projectManagement.projects
@@ -90,7 +90,7 @@ const AEPocCard = () => {
               selectedPhase.trim().toLowerCase()
           );
 
-          if (!matchPhase) return false; 
+          if (!matchPhase) return false;
         }
         if (!complianceType) return true;
 
@@ -123,7 +123,7 @@ const AEPocCard = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const openMenu = (event?: React.MouseEvent<HTMLElement>) => {
-    if (!event) return; 
+    if (!event) return;
     event.stopPropagation();
     setAnchorEl(event.currentTarget);
   };
@@ -162,7 +162,7 @@ const AEPocCard = () => {
                     </div>
                     <div>
                       <Chip
-                        label={project.status}
+                        label={project.currentAuditStage}
                         className={style.statusChip}
                         size="small"
                       />
@@ -250,12 +250,12 @@ const AEPocCard = () => {
         )}
       </div>
       <div>
-        {totalCount > 6 && (
+        {filteredProjects.length > 0 && totalCount > 5 && (
           <div className={style.paginationContainer}>
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
-              pageSize={10}
+              pageSize={5}
               totalItems={totalCount}
               onPageChange={handlePageChange}
             />

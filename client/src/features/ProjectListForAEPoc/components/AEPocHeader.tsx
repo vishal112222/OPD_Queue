@@ -1,10 +1,10 @@
 import style from "../components/AEPoc.module.css";
 import SearchBar from "../../../common/ui/SearchBar";
-import { Button, ButtonGroup} from "@mui/material";
+import { Button, ButtonGroup } from "@mui/material";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import useAEPoc from "../useAEPoc";
 import { Building2 } from "lucide-react";
-import React from "react";
+import React, { useEffect } from "react";
 
 const AEPocHeader: React.FC = () => {
   const {
@@ -14,12 +14,17 @@ const AEPocHeader: React.FC = () => {
     activeTab,
     complianceType,
     selectedPhase,
-    
     localSearchValue,
     handleSearchChange,
-
+    fetchComplianceType,
+    fetchProjectPhaseLookup,
+    complianceOptions,
+    phaseOptions,
   } = useAEPoc();
-
+  useEffect(() => {
+    fetchComplianceType();
+    fetchProjectPhaseLookup();
+  }, []);
 
   return (
     <React.Fragment>
@@ -29,7 +34,11 @@ const AEPocHeader: React.FC = () => {
             <h1 className={style.PLHeading}>My Projects</h1>
           </div>
           <div className={style.PLSearch}>
-            <SearchBar value={localSearchValue}  placeholder="Search Projects" onChange={handleSearchChange} />
+            <SearchBar
+              value={localSearchValue}
+              placeholder="Search Projects"
+              onChange={handleSearchChange}
+            />
           </div>
         </div>
         {/* Header Section */}
@@ -37,29 +46,17 @@ const AEPocHeader: React.FC = () => {
           <div className={style.dropdown}>
             <SelectDropdown
               title="Compliance Type"
-              options={[
-                { value: "PCIDSS V4.0", label: "PCIDSS V4.0" },
-                { value: "ISO 27001", label: "ISO 27001" },
-                { value: "SOC", label: "SOC" },
-                { value: "HIPAA", label: "HIPAA" },
-                { value: "GDPR", label: "GDPR" },
-              ]}
+              options={complianceOptions}
               value={complianceType}
               onChange={handleComplianceChange}
             />
 
-         
-
-          <SelectDropdown
+            <SelectDropdown
               title="Project Phase"
-              options={[
-                { value: "preScoping", label: "Pre Scoping" },
-                { value: "scoping", label: "Scoping" },
-              ]}
+              options={phaseOptions}
               value={selectedPhase}
               onChange={handleProjectPhase}
             />
-               
           </div>
 
           <ButtonGroup className={style.tabGroup}>
@@ -112,23 +109,7 @@ const AEPocHeader: React.FC = () => {
           </ButtonGroup>
         </div>
 
-        {/* Mobile Filters */}
-        {/* <div className={style.mobileFilters}>
-          {filters.map((filter) => (
-            <button
-              key={filter}
-              className={`${style.filterButton} ${
-                selectedFilter === filter ? style.filterButtonActive : ""
-              }`}
-              onClick={() => {
-                setSelectedFilter(filter);
-                handleComplianceChange({ target: { value: filter } });
-              }}
-            >
-              {filter}
-            </button>
-          ))}
-        </div> */}
+     
       </div>
     </React.Fragment>
   );
