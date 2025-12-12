@@ -6,6 +6,7 @@ import ScopeGraph from "./components/ScopeGraph";
 import CDEDocuments from "./components/CDEDocuments";
 import { RootState } from "../../../../redux/store";
 import ScopeDocuments from "./components/ScopeDocuments";
+import { useEffect } from "react";
 
 const ScopingView = () => {
   const dispatch = useDispatch();
@@ -14,6 +15,11 @@ const ScopingView = () => {
   const handleTabClick = (tabName: string) => {
     dispatch(setActiveTab(tabName));
   };
+
+  useEffect(() => {
+    // Set default tab on component mount
+    dispatch(setActiveTab("Questionnaire"));
+  }, []);
 
   return (
     <div>

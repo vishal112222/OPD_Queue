@@ -53,6 +53,14 @@ import { cdeDocument } from "./cdeDocx.dto";
   @IsString()
   status?: string;
 
+  @IsOptional()
+  @IsString()
+  rocStatus?: string;
+
+  @IsOptional()
+  @IsString()
+  scopeDocStatus?: "pending" | "approved" | "rejected" | "draft";
+
   @IsDateString()
   @IsOptional()
   startDate?: Date;

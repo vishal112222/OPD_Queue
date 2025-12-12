@@ -27,7 +27,8 @@ const ScopeDocuments: React.FC = () => {
     genrateReport,
     uploadedDocs,
     isLoadingReport,
-    scopeDocumentData
+    scopeDocumentData,
+    updateStatus
   } = useScopeDocument();
 
   const colorInputRef = useRef<HTMLInputElement | null>(null);
@@ -221,6 +222,7 @@ const ScopeDocuments: React.FC = () => {
             <>
               <h2 className={styles.contentTitle}>{activeTab}</h2>
               <div
+                key={activeTab}
                 className={styles.editableContainer}
                 contentEditable={true}
                 suppressContentEditableWarning={true}
@@ -229,7 +231,7 @@ const ScopeDocuments: React.FC = () => {
               />
               
               <div className={styles.bottomActions}>
-                <button className={styles.approvalButton}>Send For Approval</button>
+                <button className={styles.approvalButton} onClick={()=>updateStatus("pending")}>Send For Approval</button>
                
                 <button onClick={saveCurrentSubContent} className={styles.saveButton}>
                   Save

@@ -92,6 +92,12 @@ export class Project extends TenantBaseModel {
     @Prop({type:Array})
     public cdeDocs?: cdeDocument[]
 
+    @Prop()
+    public scopeDocStatus?: "pending" | "approved" | "rejected" | "draft";
+
+    @Prop({type:String})
+    public rocStatus?: string;
+
 
 }
 
