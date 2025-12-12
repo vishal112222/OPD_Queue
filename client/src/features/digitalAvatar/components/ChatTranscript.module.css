@@ -9,22 +9,38 @@
   flex: 1; /* pushes the footer to the bottom */
 }
 /* Make only chat messages scrollable */
-.chatBodyScrollable {
-  flex: 1;
-  overflow-y: auto;
-  padding-right: 8px;
-}
 
-/* hide scrollbar */
-.chatBodyScrollable::-webkit-scrollbar {
-  width: 0;
-}
+
 .chatBodyScrollable {
-  scrollbar-width: none;
+    flex: 1;
+  overflow-y: auto;
+  background-color: white;
+  padding: 15px !important;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  max-height: 500px;
+  scrollbar-width: 12px;
   -ms-overflow-style: none;
 }
 
+.chatBodyScrollable::-webkit-scrollbar {
+  width: 8px; /* visible */
+}
 
+.chatBodyScrollable::-webkit-scrollbar-thumb {
+  background-color: rgba(150, 150, 150, 0.6);
+  border-radius: 10px;
+}
+
+.chatBodyScrollable::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Firefox */
+.chatBodyScrollable {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(150, 150, 150, 0.6) transparent;
+}
 /* Header */
 .header {
   display: flex;

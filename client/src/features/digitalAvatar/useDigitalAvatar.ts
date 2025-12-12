@@ -21,6 +21,7 @@ import {
   chatgptResponse,
   addAgentMessage,
   setUserSpeech as setUserSpeechAction,
+  setQuestionLoading,
 } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
@@ -38,8 +39,8 @@ type AgentMessagePayload = {
   question?: NextQuestion;
 };
 
-const SERVER_URL = "/livekit";
-// const SERVER_URL = "http://127.0.0.1:8003";
+// const SERVER_URL = "/livekit";
+const SERVER_URL = "http://127.0.0.1:8003";
 const LIVEKIT_URL = "wss://voicetest-lzl976kv.livekit.cloud";
 
 const useDigitalAvatar = () => {
@@ -199,7 +200,25 @@ const useDigitalAvatar = () => {
       projectId: selectedProject?._id || "",
     };
 
-    dispatch(evaluateQstnrThunk({ payload, axiosInstance }));
+  
+    const resultAction = await dispatch(
+      evaluateQstnrThunk({ payload, axiosInstance })
+    );
+
+    if (
+      selectedAvatar === "manual" &&
+      evaluateQstnrThunk.fulfilled.match(resultAction) &&
+      resultAction.payload?.text
+    ) {
+      dispatch(
+        addAgentMessage({
+          speaker: "assistant",
+          text: resultAction.payload.text,
+          type: "question",
+        })
+      );
+    }
+
     dispatch(setResponses([]));
   };
 
@@ -208,6 +227,15 @@ const useDigitalAvatar = () => {
 
     if (currentQuestion.type !== "multiple_choice") {
       dispatch(setResponses([value]));
+       if (selectedAvatar === "manual") {
+      dispatch(
+        addAgentMessage({
+          speaker: "user",
+          text: value,
+          type: "chat",
+        })
+      );
+    }
     }
   };
 
@@ -218,17 +246,21 @@ const useDigitalAvatar = () => {
     } else {
       dispatch(addResponse(selectedValue));
     }
+
+     if (selectedAvatar === "manual") {
+      dispatch(
+        addAgentMessage({
+          speaker: "user",
+          text: selectedValue,
+          type: "chat",
+        })
+      );
+    }
   };
 
   const toggleChatWindow = () => {
     setIsChatOpen(!isChatOpen);
   };
-
-  // // Handle play/pause button click
-  // const handlePlayPauseClick = () => {
-  //   // Toggle between avatar and manual modes
-  //   dispatch(toggleRecording());
-  // };
 
   const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -348,12 +380,22 @@ const useDigitalAvatar = () => {
             trackerIndex !== -1
               ? questions[Math.min(trackerIndex + 1, questions.length - 1)]
               : questions[0];
+
         } else {
           question = questions[0];
         }
+if (selectedAvatar === "manual") {
+  dispatch(
+    addAgentMessage({
+      speaker: "assistant",
+      text: question.text,
+      type: "question",
+    })
+  );
+}
 
         dispatch(setQuestion(question));
-
+       
         // NEW: Clear the selected responses for non-saved types
         if (
           question.type === "single_choice" ||
@@ -379,6 +421,7 @@ const useDigitalAvatar = () => {
           dispatch(setQuestion(payload.question));
           dispatch(setResponses(payload.question.currentResponses ?? []));
           dispatch(chatgptResponse(""));
+          dispatch(setQuestionLoading(false));
           dispatch(
             addAgentMessage({
               speaker: "assistant",
@@ -428,7 +471,6 @@ const useDigitalAvatar = () => {
     [dispatch]
   );
 
-  console.log("Current Question Index:", agentHistory);
   const handleNextQuestion = () => {
     if (isReadOnlyMode && readOnlyQuestions.length > 0) {
       const newIndex = Math.min(
@@ -437,6 +479,7 @@ const useDigitalAvatar = () => {
       );
       setCurrentQuestionIndex(newIndex);
       dispatch(setQuestion(readOnlyQuestions[newIndex]));
+   
     } else {
       fetchNextQuestion();
     }
@@ -451,6 +494,14 @@ const useDigitalAvatar = () => {
 
   const handleManualClick = () => {
     dispatch(setSelectedAvatar("manual"));
+      dispatch(
+    addAgentMessage({
+      speaker: "assistant",
+      text: currentQuestion.text,
+      type: "question",
+    })
+  );
+
   };
   const handleTrackSubscribed = useCallback(
     (track: RemoteTrack, publication: RemoteTrackPublication) => {
@@ -482,6 +533,7 @@ const useDigitalAvatar = () => {
 
     try {
       console.log("➡ Requesting LiveKit token...");
+      dispatch(setQuestionLoading(true));
 
       const res = await axios.get(`${SERVER_URL}/get-token`, {
         params: {
@@ -580,7 +632,16 @@ const useDigitalAvatar = () => {
     } catch (err) {
       console.error("❌ LiveKit connect error:", err);
     }
-  }, [handleTrackSubscribed, handleDataReceived, selectedQSTNR]);
+  }, [
+    handleTrackSubscribed,
+    handleDataReceived,
+    selectedQSTNR,
+    axiosInstance,
+    userId,
+    selectedProject?._id,
+    assessmentId,
+    dispatch,
+  ]);
 
   const disconnectFromLiveKit = useCallback(() => {
     if (!roomRef.current) {
@@ -592,7 +653,8 @@ const useDigitalAvatar = () => {
     roomRef.current = null;
     setIsLivekitConnected(false);
     setMicEnabled(false);
-  }, [handleTrackSubscribed, handleDataReceived]);
+    dispatch(setQuestionLoading(false));
+  }, [handleTrackSubscribed, handleDataReceived, dispatch]);
 
   const cleanedChat = agentHistory.filter(
     (msg) =>
