@@ -229,6 +229,7 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
     projectDTO.createdByName = model.createdByName;
     projectDTO.createdByEmail = model.createdByEmail;
     projectDTO.ScopeDocument = model.ScopeDocument;
+    projectDTO.chatTranscripts = model.chatTranscripts;
     return projectDTO;
   }
   
@@ -321,7 +322,9 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
     if (dto.device !== undefined) {
       projectModel.device = dto.device;
     }
-
+    if(dto.chatTranscripts !== undefined){
+      projectModel.chatTranscripts = dto.chatTranscripts;
+    }
     if(dto.AEStakeholders !== undefined){
       projectModel.AEStakeholders = dto.AEStakeholders;
     }

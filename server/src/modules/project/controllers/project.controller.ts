@@ -30,6 +30,8 @@ import { cdeDocument, cdeDocx } from "../dtos/cdeDocx.dto";
 import { aestakeholder } from "../dtos/aestakeholder.dto";
 import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
 import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
+import { userChatTranscritionDTO } from "../dtos/userChatTranscrition.dto";
+import { SubmitTranscriptDTO } from "../dtos/submitTranscript.dto";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -302,4 +304,14 @@ async getDeviceFilterOptions(@Param("projectId") projectId: string) {
   async updateSkipedDocuments(@Param("projectId") projectId: string) {
     return await this.projectService.isCompletedAllQuestions(projectId);
   }
+
+@Permissions("ProjectManagement")
+@Post("/submit-transcription/:projectId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async transcription(
+  @Param("projectId") projectId: string,
+  @Body() body: SubmitTranscriptDTO
+) {
+  return await this.projectService.storeTranscript(projectId, body);
+}
 }

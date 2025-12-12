@@ -56,6 +56,8 @@ import FormData from "form-data";
 import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
 import { EmailService } from "src/modules/email/mail.service";
 import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
+import { userChatTranscritionDTO } from "../dtos/userChatTranscrition.dto";
+import { SubmitTranscriptDTO } from "../dtos/submitTranscript.dto";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -1326,5 +1328,40 @@ export class ProjectService extends BaseService {
       deviceRefNames,
       questionnaireDates,
     };
+  }
+
+  async storeTranscript(projectId: string, submitTranscriptDto: SubmitTranscriptDTO) {
+    const project: any = await this.projectDao.findById(projectId);
+    if (!project) return;
+
+    const existingTranscripts = project.chatTranscripts || [];
+    const existingIndex = existingTranscripts.findIndex(
+      (t: any) => t.questionnaireId === submitTranscriptDto.questionnaireId
+    );
+
+    let updatedTranscripts;
+    if (existingIndex >= 0) {
+      updatedTranscripts = [...existingTranscripts];
+      updatedTranscripts[existingIndex] = {
+        questionnaireId: submitTranscriptDto.questionnaireId,
+        transcript: submitTranscriptDto.transcript,
+      };
+    } else {
+     
+      updatedTranscripts = [
+        ...existingTranscripts,
+        {
+          questionnaireId: submitTranscriptDto.questionnaireId,
+          transcript: submitTranscriptDto.transcript,
+        },
+      ];
+    }
+
+    const updatedProject = {
+      ...project,
+      chatTranscripts: updatedTranscripts,
+    };
+
+    return this.projectDao.update(projectId, updatedProject);
   }
 }
