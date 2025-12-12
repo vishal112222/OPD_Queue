@@ -5,7 +5,7 @@ interface ScopingState {
 }
  
 const initialState: ScopingState = {
-  activeTab: "Objective",
+  activeTab: "1. Objective",
 };
  
 const scopingSlice = createSlice({

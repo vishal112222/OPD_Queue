@@ -136,6 +136,7 @@
 .listItem:hover {
   background-color: #f8e1e5;
   border-bottom: 2px solid #f8b7c2;
+  border-top: 2px solid #f8b7c2;
 }
 /* .activeItem {
   background-color: #f0e6e8 !important;
@@ -149,6 +150,7 @@
 .activeItem {
   background-color: #f8e1e5 !important;
   border-bottom: 2px solid #f8b7c2;
+  border-top: 2px solid #f8b7c2;
 }
 
 .questionNumber {

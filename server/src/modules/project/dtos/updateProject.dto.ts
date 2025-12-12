@@ -111,7 +111,9 @@ export class UpdateProjectDto {
   @IsOptional()
   aeInternalAssessors?: aeInternalAssessor[];
 
-  
+  @IsOptional()
+  @IsObject()
+  ScopeDocument?: object;
 }
 
 export class userResponseDto {

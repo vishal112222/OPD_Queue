@@ -76,6 +76,34 @@ export class ProjectService extends BaseService {
     super(connection);
   }
 
+  // Convert a simple Markdown-like string to sanitized HTML.
+  private convertMarkdownToHtml(md: string | undefined): string | undefined {
+    if (!md || typeof md !== 'string') return undefined;
+
+    let html = md
+      .replace(/### (.*?)(?=\n|$)/g, '<h3>$1</h3>')
+      .replace(/## (.*?)(?=\n|$)/g, '<h2>$1</h2>')
+      .replace(/# (.*?)(?=\n|$)/g, '<h1>$1</h1>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/- (.*?)(?=\n|$)/g, '<li>$1</li>')
+      .replace(/(\n|^)(\s*<li>.*?<\/li>)(?=\n|$)/g, '<ul>$2</ul>')
+      .replace(/---/g, '<hr/>')
+      .replace(/\n\n/g, '</p><p>')
+      .replace(/^\s*/m, '<p>')
+      .replace(/\s*$/m, '</p>');
+
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const DOMPurify = require('isomorphic-dompurify');
+      html = DOMPurify.sanitize(html);
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.warn('DOMPurify sanitize failed, proceeding without sanitize', e);
+    }
+
+    return html;
+  }
+
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
     projectData.status = ProjectStatus.DRAFT;
@@ -97,6 +125,7 @@ export class ProjectService extends BaseService {
     id: string,
     projectData: UpdateProjectDto | ProjectDTO
   ): Promise<ProjectUpdateResponseDTO> {
+    
     const existingProject = (await this.projectDao.findById(id)) as ProjectDTO;
     if (projectData.client) {
       projectData.clientInfo = await this.getClientDetails(projectData.client);
@@ -231,6 +260,30 @@ export class ProjectService extends BaseService {
       return {
         message: "AE Internal Assessor added successfully",
       };
+    }
+
+    // If a ScopeDocument is provided and contains a markdown-style scope_document string,
+    // convert it to HTML before persisting so clients receive HTML-ready content.
+    try {
+      if (
+        projectData &&
+        (projectData as any).ScopeDocument &&
+        typeof (projectData as any).ScopeDocument === 'object'
+      ) {
+        const sdObj = (projectData as any).ScopeDocument as Record<string, unknown>;
+        const raw = sdObj['scope_document'] as unknown as string | undefined;
+        const converted = this.convertMarkdownToHtml(raw);
+        if (converted) {
+          (projectData as any).ScopeDocument = {
+            ...sdObj,
+            scope_document: converted,
+          };
+        }
+      }
+    } catch (e) {
+      // don't block update on conversion failure
+      // eslint-disable-next-line no-console
+      console.warn('Failed to convert ScopeDocument to HTML', e);
     }
 
     await this.projectDao.update(id, projectData);
@@ -935,6 +988,22 @@ export class ProjectService extends BaseService {
       data: project.cdeDocs ?? [],
     };
   }
+  async getScopeDoc(projectId: string) {
+    // Fetch the project by ID
+    const project = await this.projectDao.findById(projectId);
+
+    if (!project) {
+      throw new Error("Project not found");
+    }
+
+    // Return only the cdeDocs array (or an empty array if not present)
+    return {
+      success: true,
+      data: project.ScopeDocument ?? "No Scope Document Found",
+    };
+  }
+
+
   async generateReportx(
     cdeDocument: cdeDocx
   ): Promise<ProjectUpdateResponseDTO> {
@@ -975,13 +1044,10 @@ export class ProjectService extends BaseService {
           // Continue with other files
         }
       }
-      console.log("Array of files:", { s3_urls: array });
       const response = await this.httpService.axiosRef.post(
         "https://pi-audit-app.radpretation.ai/python-model/upload_files",
         { s3_urls: array }
       );
-
-      console.log("File upload response:", response.data);
 
       if (!response.data || !response.data.content_hash) {
         throw new Error("File upload failed - no content hash received");
@@ -991,8 +1057,6 @@ export class ProjectService extends BaseService {
         "https://pi-audit-app.radpretation.ai/python-model/generate_full_report",
         {
           content_hash: response.data.content_hash,
-          project_name: existingProject.projectName || "",
-          qsa_name: "", // You might want to get this from somewhere
           date: new Date().toISOString().split("T")[0], // Current date in YYYY-MM-DD format
         },
         {
@@ -1005,11 +1069,29 @@ export class ProjectService extends BaseService {
         }
       );
       const report = finalReport.data;
-
+      
       if (!existingProject.ScopeDocument) {
         existingProject.ScopeDocument = {};
       }
+      // If the report contains a markdown-like scope_document, convert it to HTML
+      try {
+        if (report && typeof report === 'object' && report.scope_document) {
+          const convertedReportHtml = this.convertMarkdownToHtml(
+            report.scope_document as unknown as string
+          );
+          console.log("Final Report received: ☁️☁️☁️☁️☁️☁️☁️", convertedReportHtml);
+          if (convertedReportHtml) {
+            (report as any).scope_document = convertedReportHtml;
+          }
+        }
+      } catch (e) {
+        // don't block saving if conversion fails
+        // eslint-disable-next-line no-console
+        console.warn('Failed to convert generated report to HTML', e);
+      }
+
       existingProject.ScopeDocument = report;
+      existingProject.scopeDocStatus = "draft";
       await this.projectDao.update(existingProject.id, existingProject);
 
       return {
@@ -1364,4 +1446,32 @@ export class ProjectService extends BaseService {
 
     return this.projectDao.update(projectId, updatedProject);
   }
+  
+  async publishRoc(projectId: string) {
+    const projectDetails = await this.projectDao.findById(projectId);
+    if (!projectDetails) {
+      throw new Error(`Project with ID ${projectId} not found`);
+    }
+    projectDetails.rocStatus = "published";
+    await this.projectDao.update(projectId, projectDetails);
+    return { success: true, message: "ROC published successfully." };
+  }
+
+  async updateScopeDocStatus(
+    projectId: string,
+    status: "pending" | "approved" | "rejected" | "draft"
+  ): Promise<{ message: string }> {
+    
+    console.log("scopeDocStatus in controller: ✨✨✨✨✨✨✨✨✨✨", status);
+    const projectDetails = await this.projectDao.findById(projectId);
+    if (!projectDetails) {
+      throw new Error(`Project with ID ${projectId} not found`);
+    }
+    projectDetails.scopeDocStatus = status;
+    await this.projectDao.update(projectId, projectDetails);
+    return { message: "Scope Document status updated successfully." };
+}
+
+async 
+
 }

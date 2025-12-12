@@ -46,8 +46,16 @@
 }
 
 .sidebarItem.active {
-  background-color: #e3f2fd;
-  border-color: #2196f3;
+  background-color: #f8e1e5 !important;
+  border-bottom: 2px solid #f8b7c2;
+  border-top: 2px solid #f8b7c2;
+}
+
+.sidebarItem.active .fileName{
+  color: #DB1F42;
+}
+.sidebarItem.active .documentNumber{
+  color: #DB1F42;
 }
 
 .sidebarItem.loading {
@@ -88,7 +96,11 @@
 }
 
 .uploadButton{
-    margin-bottom: 1rem;
+  color: #d01a3c;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+
 }
 
 .editableInput {
@@ -150,6 +162,7 @@
   padding: 12px;
   background-color: #ffffff;
   border-top: 1px solid #e9ecef;
+  
 }
 
 /* RIGHT CONTENT */
@@ -170,10 +183,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: auto;
+  overflow-y: scroll;
   background-color: #fafafa;
   border-radius: 6px;
   border: 1px solid #e9ecef;
+  min-height: 60vh;
 }
 
 /* Document View - Constrained */
@@ -209,6 +223,32 @@
 .hint {
   font-size: 14px;
   color: #adb5bd;
+}
+
+/* Error State */
+.errorState {
+  text-align: center;
+  color: #dc3545;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 24px;
+}
+
+.errorState p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.errorMessage {
+  font-size: 14px;
+  color: #999;
+  max-width: 300px;
+  line-height: 1.4;
 }
 
 /* Zoom Controls */

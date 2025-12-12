@@ -1,12 +1,14 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import styles from "../../Scoping/components/ScopeDocuments.module.css"
 import { useScopeDocument } from "../hooks/useScopeDocuments";
+import FeedbackSnackbar from "../../../../../common/ui/FeedbackSnackbar";
+import PrimaryButton from "../../../../../common/ui/PrimaryButton";
 
 const ScopeDocuments: React.FC = () => {
-  const {     activeTab,
+  const {
+    activeTab,
     handleTabClick,
     items,
-    isEditing,
     editorContent,
     applyFormat,
     draggedIndex, 
@@ -15,15 +17,82 @@ const ScopeDocuments: React.FC = () => {
     handleContentChange,
     toggleFullscreen,
     handleDrop,  
-   handleDragStart,
-   handleDragOver,
-   generateReport,
-  saveCurrentSubContent,
-  
-   } = useScopeDocument();
+    handleDragStart,
+    handleDragOver,
+    saveCurrentSubContent,
+    showSnackbar,
+    snackbarMessage,
+    snackbarSeverity,
+    setShowSnackbar,
+    genrateReport,
+    uploadedDocs,
+    isLoadingReport,
+    scopeDocumentData,
+    updateStatus
+  } = useScopeDocument();
+
+  const colorInputRef = useRef<HTMLInputElement | null>(null);
+  const [color, setColor] = useState<string>("#000000");
+  const savedRangeRef = useRef<Range | null>(null);
+  const [isBold, setIsBold] = useState(false);
+  const [isItalic, setIsItalic] = useState(false);
+  const [isUnderline, setIsUnderline] = useState(false);
+
+  const handleColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setColor(val);
+    // Restore previous selection (if any) before applying color
+    const sel = document.getSelection();
+    if (savedRangeRef.current && sel) {
+      sel.removeAllRanges();
+      sel.addRange(savedRangeRef.current);
+    }
+    applyFormat("foreColor", val);
+  };
+
+  const saveSelection = () => {
+    const sel = document.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      try {
+        savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+      } catch {
+        savedRangeRef.current = null;
+      }
+    } else {
+      savedRangeRef.current = null;
+    }
+  };
+
+  // update format button states based on selection/caret
+  const updateFormatStates = () => {
+    try {
+      setIsBold(Boolean(document.queryCommandState && document.queryCommandState('bold')));
+      setIsItalic(Boolean(document.queryCommandState && document.queryCommandState('italic')));
+      setIsUnderline(Boolean(document.queryCommandState && document.queryCommandState('underline')));
+    } catch {
+      // ignore
+    }
+  };
+
+  React.useEffect(() => {
+    document.addEventListener('selectionchange', updateFormatStates);
+    // initialize
+    updateFormatStates();
+    return () => document.removeEventListener('selectionchange', updateFormatStates);
+  }, []);
 
   return (
     <div className={styles.container}>
+      {/* Snackbar */}
+      {showSnackbar && (
+        <FeedbackSnackbar
+          open={showSnackbar}
+          message={snackbarMessage}
+          severity={snackbarSeverity}
+          onClose={() => setShowSnackbar(false)}
+        />
+      )}
+
       {/* Sidebar */}
       <div className={styles.sidebar}>
         {items.map((heading, index) => (
@@ -46,56 +115,88 @@ const ScopeDocuments: React.FC = () => {
         ))}
       </div>
 
-{/* Main Content */}
+      {/* Main Content */}
       <div className={styles.mainContent}>
-        
         <div className={styles.toolbar}>
-          <button
-            onClick={generateReport}
-            className={`${styles.generateButton} ${
-              isEditing ? styles.editing : ''
-            }`}
-          >
-            Generate Scope Document
-          </button>
+          {/* Generate Report Button */}
+          {uploadedDocs.length > 0 && (
+            <div className={styles.generateButtonWrapper}>
+              <PrimaryButton
+                children={isLoadingReport ? "Generating..." : "Generate Scope Document"}
+                onClick={genrateReport}
+                disabled={isLoadingReport}
+              />
+              {isLoadingReport && <span className={styles.loader} />}
+            </div>
+          )}
 
           {/* Inline Text Editor Toolbar */}
           <div className={styles.editorToolbar}>
             <button
-              onClick={() => applyFormat('bold')}
-              className={`${styles.formatButton} ${styles.bold}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                applyFormat('bold');
+                // update state after exec
+                setTimeout(() => setIsBold(document.queryCommandState('bold')),
+                  0);
+              }}
+              className={`${styles.formatButton} ${isBold ? styles.active : ''}`}
               title="Bold"
             >
               B
             </button>
             <button
-              onClick={() => applyFormat('italic')}
-              className={`${styles.formatButton} ${styles.italic}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                applyFormat('italic');
+                setTimeout(() => setIsItalic(document.queryCommandState('italic')),
+                  0);
+              }}
+              className={`${styles.formatButton} ${isItalic ? styles.active : ''}`}
               title="Italic"
             >
               I
             </button>
             <button
-              onClick={() => applyFormat('underline')}
-              className={`${styles.formatButton} ${styles.underline}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                applyFormat('underline');
+                setTimeout(() => setIsUnderline(document.queryCommandState('underline')),
+                  0);
+              }}
+              className={`${styles.formatButton} ${isUnderline ? styles.active : ''}`}
               title="Underline"
             >
               U
             </button>
             <div className={styles.divider} />
-            <input
-              type="color"
-              onChange={(e) => applyFormat('foreColor', e.target.value)}
-              className={styles.colorPicker}
-              title="Text Color"
-            />
+            <div className={styles.colorControlWrapper} onMouseDown={(e) => { e.preventDefault(); saveSelection(); }}>
+              <input
+                type="color"
+                ref={colorInputRef}
+                onChange={handleColorChange}
+                className={styles.colorPicker}
+                title="Text Color"
+                // keep input visible to browser but overlayed (opacity 0) so picker anchors correctly
+                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" }}
+              />
+              <button
+                type="button"
+                className={styles.colorControl}
+                title="Text Color"
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                <span className={styles.colorLetter} style={{ color }}>{"A"}</span>
+                <span className={styles.colorSwatch} style={{ backgroundColor: color }} />
+              </button>
+            </div>
           </div>
 
           <button
             className={styles.aiButton}
             title="Scope prepared by QSA using AI support. Ensure all information is accurate before approving to proceed with the audit."
           >
-            <span className={styles.gradientText}>AI-Generated Scope </span>
+            <span className={styles.gradientText}>AI-Generated Scope</span>
           </button>
 
           {/* Fullscreen Toggle Button */}
@@ -105,12 +206,10 @@ const ScopeDocuments: React.FC = () => {
             title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
           >
             {isFullscreen ? (
-              // Exit fullscreen icon
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
               </svg>
             ) : (
-              // Enter fullscreen icon
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
               </svg>
@@ -118,43 +217,40 @@ const ScopeDocuments: React.FC = () => {
           </button>
         </div>
 
-    
-        
-
-<div className={styles.contentArea}>
-  {activeTab ? (
-    <>
-      <div
-        className={styles.editableContainer}
-        contentEditable={true}
-        suppressContentEditableWarning={true}
-        onInput={handleContentChange}
-        onBlur={handleContentChange}
-      >
-        <h2 className={styles.contentTitle}>{activeTab}</h2>
-        <div 
-          className={styles.innerContent}
-          dangerouslySetInnerHTML={{ __html: editorContent || "" }}
-        />
-      </div>
-      
-      <div className={styles.bottomActions}>
-        <button className={styles.approvalButton}>Send For Approval</button>
-        <button onClick={saveCurrentSubContent} className={styles.saveButton}>
-          Save
-        </button>
-      </div>
-    </>
-  ) : (
-    <div className={styles.emptyState}>
-      Click on generate scope document to review scope
-    </div>
-  )}
-</div>
-
-
-        {/* Bottom Actions */}
-        
+        <div className={styles.contentArea}>
+          {activeTab ? (
+            <>
+              <h2 className={styles.contentTitle}>{activeTab}</h2>
+              <div
+                key={activeTab}
+                className={styles.editableContainer}
+                contentEditable={true}
+                suppressContentEditableWarning={true}
+                onInput={handleContentChange}
+                dangerouslySetInnerHTML={{ __html: editorContent || "" }}
+              />
+              
+              <div className={styles.bottomActions}>
+                <button className={styles.approvalButton} onClick={()=>updateStatus("pending")}>Send For Approval</button>
+               
+                <button onClick={saveCurrentSubContent} className={styles.saveButton}>
+                  Save
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className={styles.emptyState}>
+              {!scopeDocumentData ? (
+                <div>
+                  <p>No scope document generated yet</p>
+                  <p className={styles.emptyStateHint}>Generate a scope document to get started</p>
+                </div>
+              ) : (
+                <p>Select a section from the sidebar to view and edit content</p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
