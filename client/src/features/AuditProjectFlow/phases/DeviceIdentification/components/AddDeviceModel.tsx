@@ -20,6 +20,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     setDeviceRefName,
     deviceType,
     questionnaire,
+    questionnaires,
     setQuestionnaire,
     primaryAEStakeholder,
     setPrimaryAEStakeholder,
@@ -33,7 +34,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     selectedProject,
     deviceOptions,
     setdeviceType,
-    scopingDataArray,
+    questionnaireDropdownOptions,
   } = useDeviceIdentification();
 
   const [error, setError] = useState("");
@@ -41,6 +42,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
   const [AEInternal, setAEInternal] = useState<{ name: string; email: string }[]>(
     []
   );
+ 
   const axiosInstance = useAxios();
 
   useEffect(() => {
@@ -52,7 +54,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       setAEInternal(response);
     };
     fetchAE();
-  }, []);
+  }, [axiosInstance, selectedProject?._id]);
 
   useEffect(() => {
     if (isOpen) {
@@ -64,7 +66,14 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       // setIpAddress("");
       setError("");
     }
-  }, [isOpen]);
+  }, [
+    isOpen,
+    setDepartment,
+    setDeviceRefName,
+    setPrimaryAEStakeholder,
+    setQuestionnaire,
+    setdeviceType,
+  ]);
 
   if (!isOpen) return null;
 
@@ -151,18 +160,11 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
           <div className={styles.inputWrapper}>
             <label>Questionnaire Name</label>
             <SelectDropdown
-              options={
-                scopingDataArray
-                  ?.filter((q) => q.title && q.id) // ensure both exist
-                  .map((q) => ({
-                    label: q.title as string,
-                    value: q.id as string,
-                  })) ?? []
-              }
+              options={questionnaireDropdownOptions}
               value={questionnaire?.id || ""}
               onChange={(e) => {
                 const selectedId = e.target.value;
-                const selectedQ = scopingDataArray.find(
+                const selectedQ = questionnaires.find(
                   (q) => q.id === selectedId
                 );
                 if (selectedQ) setQuestionnaire(selectedQ);

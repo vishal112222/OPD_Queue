@@ -1,6 +1,7 @@
 import { IsArray, IsBoolean, IsDate, IsNotEmpty, IsNumber, IsObject, IsOptional, IsString} from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
+import { userChatTranscritionDTO } from "./userChatTranscrition.dto";
 
 export class EvidenceDto {
   @IsString()
@@ -104,6 +105,13 @@ export class AssessmentTaskDTO extends BaseDTO{
   @IsOptional()
   questionsCompleted: number;
  
+  @IsArray()
+  @IsOptional()
+  chatTranscripts?: Array<{
+    questionnaireId: string;
+    transcript: userChatTranscritionDTO[];
+  }>;
+
   @IsString()
   @IsOptional()
   currentQuestionTracker: string;

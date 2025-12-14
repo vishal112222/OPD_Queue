@@ -3,6 +3,7 @@ import { NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
 import { EvidenceType } from "../features/AuditProjectFlow/phases/Assessment/components/useEvidenceUpload";
 
+
 export interface cdeDocument {
   fileName: string;
   fileType: FileType;
@@ -41,6 +42,18 @@ export enum CdeType {
 export enum FileType {
   EVIDENCE = 'evidence',
   DOCUMENT = 'document',
+}
+
+// src/shared/interfaces/agent-message.interface.ts
+export type AgentSpeaker = "assistant" | "user" | "system";
+export type AgentMessageType = "question" | "chat" | "system";
+
+export interface AgentMessage {
+  speaker: AgentSpeaker;
+  text: string;
+  type: AgentMessageType;
+  // optional metadata
+  timestamp?: string; 
 }
 
 export const getProjects = async (
@@ -361,6 +374,73 @@ export const storeUserResponse = async (
   }
 }
 
+
+export const submitTranscript = async (axiosInstance: AxiosInstance , ProjectId: string, transcript: object) => {
+
+try {
+  const response = await axiosInstance.post(
+    `/api/project/submit-transcription/${ProjectId}`,
+    transcript,
+    { withCredentials: true }
+  );
+  console.log("response", response);
+  return response.data;
+} catch (error) {
+  console.error("Error storing user response:", error);
+  throw error;
+
+}
+}
+export const submitTranscriptForAssessment = async (axiosInstance: AxiosInstance , assesmentId: string, transcript: object) => {
+
+try {
+  
+  console.log("response called");
+  const response = await axiosInstance.post(
+    `/api/assesment-task/submit-transcription/${assesmentId}`,
+    transcript,
+    { withCredentials: true }
+  );
+  return response.data;
+} catch (error) {
+  console.error("Error storing user response:", error);
+  throw error;
+
+}
+}
+
+export const fetchProjectTranscript = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  questionnaireId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/transcript/${projectId}/${questionnaireId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching project transcript:", error);
+    throw error;
+  }
+};
+
+export const fetchAssessmentTranscript = async (
+  axiosInstance: AxiosInstance,
+  assessmentId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/transcript/${assessmentId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching assessment transcript:", error);
+    throw error;
+  }
+};
 
 export const fetchAssessorGaps = async (
   axiosInstance: AxiosInstance,

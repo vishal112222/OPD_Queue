@@ -79,6 +79,7 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
   options,
   title,
   placeholder, // No default value - only show when explicitly provided
+  MenuProps,
   ...props
 }) => {
   // Check if the value is an array or a string to determine if it's multiple selection or not

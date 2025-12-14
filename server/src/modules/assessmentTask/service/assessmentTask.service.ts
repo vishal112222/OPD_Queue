@@ -24,6 +24,7 @@ import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { UserRole, UserStatus } from "src/modules/authentication/Constant";
+import { SubmitTranscriptDTO } from "../dtos/submitTranscript.dto";
 
 @Injectable()
 export class AssessmentTaskService extends BaseService {
@@ -744,6 +745,137 @@ for (const dev of stakeholderDevices) {
 
     return result;
   }
+
+   async storeTranscript(assesmentId: string, submitTranscriptDto: SubmitTranscriptDTO) {
+      const assesment: any = await this.AssessmentTaskDAO.findById(assesmentId);
+      if (!assesment) return;
+  
+      const existingTranscripts = assesment.chatTranscripts || [];
+      const existingIndex = existingTranscripts.findIndex(
+        (t: any) => t.questionnaireId === submitTranscriptDto.questionnaireId
+      );
+  
+      let updatedTranscripts;
+      if (existingIndex >= 0) {
+        updatedTranscripts = [...existingTranscripts];
+        updatedTranscripts[existingIndex] = {
+          questionnaireId: submitTranscriptDto.questionnaireId,
+          transcript: submitTranscriptDto.transcript,
+        };
+      } else {
+       
+        updatedTranscripts = [
+          ...existingTranscripts,
+          {
+            questionnaireId: submitTranscriptDto.questionnaireId,
+            transcript: submitTranscriptDto.transcript,
+          },
+        ];
+      }
+  
+      const updatedAssessment = {
+        ...assesment,
+        chatTranscripts: updatedTranscripts,
+      };
+  
+      return this.AssessmentTaskDAO.update(assesmentId, updatedAssessment);
+    }
+
+      async getTranscript(assessmentId: string) {
+    const assesment = await this.AssessmentTaskDAO.findById(assessmentId);
+    if (!assesment) return;
+
+    const transcript = assesment.chatTranscripts
+    return transcript[0].transcript;
+  }
+
+async getAssessorCardsByProject(projectId: string) {
+  return this.AssessmentTaskDAO.aggregate([
+    {
+      $match: {
+        projectId,
+      },
+    },
+
+    {
+      $group: {
+        _id: "$primaryAEStakeholderId",
+
+        assessorName: { $first: "$primaryAEStakeholderId" },
+
+        totalAssignments: { $sum: 1 },
+
+        lastAssignedDate: { $max: "$createDtTime" },
+
+        assessments: {
+          $push: {
+            tracker: "$questionnaire.currentQuestionTracker",
+            completed: "$questionnaire.isCompletedAllQuestions",
+          },
+        },
+      },
+    },
+
+    {
+      $addFields: {
+        status: {
+          $switch: {
+            branches: [
+              {
+                
+                case: {
+                  $anyElementTrue: {
+                    $map: {
+                      input: "$assessments",
+                      as: "a",
+                      in: {
+                        $and: [
+                          { $ne: ["$$a.tracker", ""] },
+                          { $eq: ["$$a.completed", false] },
+                        ],
+                      },
+                    },
+                  },
+                },
+                then: "In Progress",
+              },
+              {
+               
+                case: {
+                  $allElementsTrue: {
+                    $map: {
+                      input: "$assessments",
+                      as: "a",
+                      in: {
+                        $and: [
+                          { $eq: ["$$a.tracker", ""] },
+                          { $eq: ["$$a.completed", true] },
+                        ],
+                      },
+                    },
+                  },
+                },
+                then: "Completed",
+              },
+            ],
+
+            default: "Not Started",
+          },
+        },
+      },
+    },
+
+    {
+      $project: {
+        _id: 0,
+        assessorName: 1,
+        totalAssignments: 1,
+        lastAssignedDate: 1,
+        status: 1,
+      },
+    },
+  ]);
+}
 
 
 }
