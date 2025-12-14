@@ -314,4 +314,11 @@ async transcription(
 ) {
   return await this.projectService.storeTranscript(projectId, body);
 }
+
+@Permissions("ProjectManagement")
+@Get("/transcript/:projectId/:questionnaireId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async getTranscript(@Param("projectId") projectId: string, @Param("questionnaireId") questionnaireId: string) {
+  return await this.projectService.getTranscript(projectId,questionnaireId);
+}
 }
