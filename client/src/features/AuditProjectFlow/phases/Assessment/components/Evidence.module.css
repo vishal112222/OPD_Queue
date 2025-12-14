@@ -1,108 +1,102 @@
 .container {
-    display: flex;
-  }
-  
-  .leftSection {
-    width: 70%;
-    padding: 16px;
-  }
-  
-  .documentRow {
-    cursor: pointer;
-    margin-bottom: 12px;
-    font-size: 16px;
-    display: flex;
-    align-items: center;
-    color: #333;
-    font-weight: normal;
-  }
-  
-  .selectedDocumentRow {
-    color: #d32f2f;
-    font-weight: bold;
-  }
-  
-  .typeText {
-    font-size: 14px;
-    color: #888;
-    margin-left: 4px;
-    font-weight: normal;
-  }
-  
-  .rightSection {
-    flex-grow: 1;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    border-left: 1px solid #eee;
-  }
-  
-  .previewBox {
-    width: 100%;
-    height: 100%;
-    margin-top: 2rem;
-    font-size: 18px;
-    overflow: hidden;
-  }
-  
-  .emptyPreview {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #999;
-  }
-  
-  .previewImage {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  
-  .previewIframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-  }
+  display: flex;
+}
 
-  .statusLabel {
-    background-color: #E6F5FF;
-    padding: 0.6rem 1.5rem;
-    border-radius: 22px;
-    display: inline-block;
-    font-size: 0.8rem;
-    color: #007bff;
-    font-weight: 500;
-  }
+.leftSection {
+  width: 30%;
+  padding: 16px;
+}
 
-  .iconStyle {
-    color: #9e9e9e;
-    transition: color 0.2s ease;
-  }
-  
-  .iconStyle:hover {
-    color: #d32f2f;
-  }
+.documentRow {
+  cursor: pointer;
+  margin-bottom: 12px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  color: #333;
+  font-weight: normal;
+}
 
-  .addDescriptionText {
-    color: #d32f2f;
-    cursor: pointer;
-    font-size: 12px;
-    background-color: #DEF6FF99;
-  }
-  
- 
+.selectedDocumentRow {
+  color: #d32f2f;
+  font-weight: bold;
+}
+
+.typeText {
+  font-size: 14px;
+  color: #888;
+  margin-left: 4px;
+  font-weight: normal;
+}
+
+.rightSection {
+  flex-grow: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.previewBox {
+  width: 100%;
+  height: calc(100vh - 200px); /* adjust as needed */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: #f8f8f8;
+}
+
+.emptyPreview {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+}
+
+.previewIframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.statusLabel {
+  background-color: #e6f5ff;
+  padding: 0.6rem 1.5rem;
+  border-radius: 22px;
+  display: inline-block;
+  font-size: 0.8rem;
+  color: #007bff;
+  font-weight: 500;
+}
+
+.iconStyle {
+  color: #9e9e9e;
+  transition: color 0.2s ease;
+}
+
+.iconStyle:hover {
+  color: #d32f2f;
+}
+
+.addDescriptionText {
+  color: #d32f2f;
+  cursor: pointer;
+  font-size: 12px;
+  background-color: #def6ff99;
+}
 
 .addDescriptionText {
   color: #757575;
   cursor: pointer;
   font-size: 0.8rem;
-  background: none !important;   /* remove old small background */
+  background: none !important; /* remove old small background */
 }
 
-.docmentlist{
+.docmentlist {
   margin-top: 1.5rem;
 }
 
@@ -120,3 +114,84 @@
 .boxMarginTop {
   margin-top: 64px;
 }
+
+.ellipsis {
+  display: inline-block;
+  max-width: 180px; /* adjust width as needed */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.addDeviceButton {
+  color: #d32f2f;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline !important;
+}
+
+.zoomControls {
+  display: flex;
+  position: absolute;
+  /* top: 12px; */
+  right: 12px;
+  bottom: 2rem;
+  flex-direction: flex-end !important;
+  margin: 12px;
+  background: #444;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: white;
+}
+
+.zoomDropdown {
+  background: #444;
+  color: white;
+  border: none;
+  font-size: 14px;
+  padding: 4px;
+  outline: none;
+}
+
+.zoomButtons button {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 20px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+
+.previewImage {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+}
+
+.previewIframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.emptyPreview {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 16px;
+}
+
+.truncateValue {
+  display: inline-block;
+  max-width: 180px;      /* adjust based on layout */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+

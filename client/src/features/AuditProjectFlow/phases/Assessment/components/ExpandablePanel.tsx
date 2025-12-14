@@ -56,29 +56,27 @@ const ExpandablePanel = () => {
               description={gapText}
               title={gapTitle}
               onTitleChange={setGapTitle}
-
               onChange={setGapText}
               onClose={() => setModalOpen(false)}
-              onSave={handleModalSave} 
+              onSave={handleModalSave}
             />
             <div className={style.tablecontainer}>
-            <EnhancedTable
-              columns={gapEvidenceColumns(
-                handleDeleteGap,
-                handleAddDescription,
-                handleOnChange,
-                handleOnChangeStatus,
-                newEvidenceOptions,
-                oldEvidenceOptions,
-                statusOptions
-              )}
-              data={gapRows}
-              onRowClick={(row) => console.log("Row clicked:", row)}
-              idField="id"
-            />
-</div>
-            <Box className={style.adddapbox}
-            >
+              <EnhancedTable
+                columns={gapEvidenceColumns(
+                  handleDeleteGap,
+                  handleAddDescription,
+                  handleOnChange,
+                  handleOnChangeStatus,
+                  newEvidenceOptions,
+                  oldEvidenceOptions,
+                  statusOptions
+                )}
+                data={gapRows}
+                onRowClick={(row) => console.log("Row clicked:", row)}
+                idField="id"
+              />
+            </div>
+            <Box className={style.adddapbox}>
               <button className={style.addDeviceButton} onClick={handleAddGap}>
                 + Add gap
               </button>
@@ -94,9 +92,7 @@ const ExpandablePanel = () => {
             {assessmentQuestions?.length > 0 ? (
               <QuestionNavigator assessmentQuestions={assessmentQuestions} />
             ) : (
-              <Typography variant="body2">
-                No questions available.
-              </Typography>
+              <Typography variant="body2">No questions available.</Typography>
             )}
           </Box>
         );
@@ -108,7 +104,16 @@ const ExpandablePanel = () => {
   return (
     <>
       {isExpanded && (
-        <div className={style.backdrop} onClick={toggleExpand}></div>
+        <>
+          <style>{`
+            .MuiMenu-root,
+            .MuiPaper-root.MuiMenu-paper,
+            .MuiPopover-root {
+              z-index: 3000 !important;
+            }
+          `}</style>
+          <div className={style.backdrop} onClick={toggleExpand}></div>
+        </>
       )}
       <div
         className={isExpanded ? style.expandablePanel : style.collapsedPanel}
@@ -144,9 +149,9 @@ const ExpandablePanel = () => {
             }}
           >
             Identified Gaps
-             {gapRows.length > 0 && (
-                <span className={style.badge}>{gapRows.length}</span>
-              )}
+            {gapRows.length > 0 && (
+              <span className={style.badge}>{gapRows.length}</span>
+            )}
           </div>
 
           <div className={style.expandIcon} onClick={toggleExpand}>

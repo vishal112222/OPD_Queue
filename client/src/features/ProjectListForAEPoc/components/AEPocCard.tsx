@@ -74,7 +74,13 @@ const AEPocCard = () => {
 
   const handleViewProject = (project: Project) => {
     dispatch(setSelectedProject(project));
-    navigate("/landing/aepoc-qstnr");
+
+    if (project.currentAuditStage === "assessment") {
+      // navigate("/landing/aepoc-assessment");
+      navigate("/landing/aepoc-qstnr");
+    } else {
+      navigate("/landing/aepoc-qstnr");
+    }
   };
 
   const filteredProjects =

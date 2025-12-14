@@ -24,7 +24,13 @@ const GapDescriptionModal: React.FC<GapDescriptionModalProps> = ({
   onSave,
 }) => {
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal 
+      open={open} 
+      onClose={onClose}
+      sx={{
+        zIndex: 3000, // Higher than expanded panel (2001)
+      }}
+    >
       <Box className={style.modalBox}>
 
         {/* Close Icon */}

@@ -22,11 +22,24 @@ import {
   addAgentMessage,
   setUserSpeech as setUserSpeechAction,
   setQuestionLoading,
+  setAgentHistory,
 } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState, useAppSelector } from "../../redux/store";
+import store, {
+  AppDispatch,
+  RootState,
+  useAppSelector,
+} from "../../redux/store";
 import { useMediaQuery } from "@mui/material";
-import { getSignedUrlAPI, storeUserResponse, updateDceDocument } from "../../api/project";
+import {
+  getSignedUrlAPI,
+  storeUserResponse,
+  submitTranscript,
+  submitTranscriptForAssessment,
+  updateDceDocument,
+  fetchProjectTranscript,
+  fetchAssessmentTranscript,
+} from "../../api/project";
 import { selectAssessmentId } from "../../redux/assessmentSlice";
 import { useDecDocuments } from "../AuditProjectFlow/phases/Scoping/useDceDocuments";
 import { uploadEvidence } from "../../api/digitalAvatar";
@@ -37,6 +50,13 @@ type AgentMessagePayload = {
   text?: string;
   type?: string;
   question?: NextQuestion;
+};
+
+type AgentTranscriptMessage = {
+  speaker: string;
+  text: string;
+  type: string;
+  timestamp: string;
 };
 
 // const SERVER_URL = "/livekit";
@@ -135,6 +155,71 @@ const useDigitalAvatar = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const loadTranscript = async () => {
+      const projectId = selectedProject?._id;
+      const questionnaireId = selectedQSTNR?.id;
+
+      if (!questionnaireId || agentHistory.length > 0) return;
+
+      try {
+        let transcript;
+        if (selectedProject?.currentAuditStage === "assessment" && assessmentId) {
+          transcript = await fetchAssessmentTranscript(axiosInstance, assessmentId);
+        } else if (projectId) {
+          transcript = await fetchProjectTranscript(
+            axiosInstance,
+            projectId,
+            questionnaireId
+          );
+        }
+
+        if (Array.isArray(transcript) && transcript.length > 0) {
+          dispatch(setAgentHistory(transcript));
+        }
+      } catch (error) {
+        console.error("Failed to load transcript:", error);
+      }
+    };
+
+    loadTranscript();
+  }, [
+    agentHistory.length,
+    assessmentId,
+    axiosInstance,
+    dispatch,
+    selectedProject?._id,
+    selectedProject?.currentAuditStage,
+    selectedQSTNR?.id,
+  ]);
+
+  const saveTranscriptMessage = useCallback(
+    async (message: AgentTranscriptMessage) => {
+      const latestState = store.getState();
+
+      const latestHistory = latestState.digitalAvatar.agentHistory;
+      const qstnrId = latestState.projectManagement.selectedQstnr?.id;
+      const projectId = latestState.projectView.selectedProject?._id;
+
+      if (!qstnrId || !projectId) return;
+
+      const updatedTranscript = [...latestHistory, message];
+      console.log("updatedTranscript", selectedProject?.currentAuditStage);
+      if (selectedProject?.currentAuditStage === "assessment") {
+        await submitTranscriptForAssessment(axiosInstance, assessmentId, {
+          questionnaireId: qstnrId,
+          transcript: updatedTranscript,
+        });
+      } else {
+        await submitTranscript(axiosInstance, projectId, {
+          questionnaireId: qstnrId,
+          transcript: updatedTranscript,
+        });
+      }
+    },
+    [axiosInstance]
+  );
+
   const fetchNextQuestion = async () => {
     if (!userLogin) {
       console.error("User login is undefined");
@@ -186,10 +271,22 @@ const useDigitalAvatar = () => {
         assessmentId,
       };
 
+      const storeTranscriptPayload = {
+        questionnaireId: selectedQSTNR?.id,
+        transcript: agentHistory,
+      };
+
       await storeUserResponse(userLogin, axiosInstance, userResponseToStore);
+      // Ensure we have a valid project id before submitting the transcript
+      const projectId = selectedProject?._id;
+      if (!projectId) return;
+      if (selectedProject?.currentAuditStage === "assessment") {
+        await submitTranscriptForAssessment(axiosInstance, assessmentId, storeTranscriptPayload);
+      } else {
+        await submitTranscript(axiosInstance, projectId, storeTranscriptPayload);
+      }
     }
 
-    // Prepare and dispatch evaluation
     const payload = {
       questionnaireId,
       currentQuestionId: currentQuestion._id,
@@ -200,7 +297,6 @@ const useDigitalAvatar = () => {
       projectId: selectedProject?._id || "",
     };
 
-  
     const resultAction = await dispatch(
       evaluateQstnrThunk({ payload, axiosInstance })
     );
@@ -215,6 +311,7 @@ const useDigitalAvatar = () => {
           speaker: "assistant",
           text: resultAction.payload.text,
           type: "question",
+          timestamp: new Date().toISOString(),
         })
       );
     }
@@ -227,15 +324,16 @@ const useDigitalAvatar = () => {
 
     if (currentQuestion.type !== "multiple_choice") {
       dispatch(setResponses([value]));
-       if (selectedAvatar === "manual") {
-      dispatch(
-        addAgentMessage({
-          speaker: "user",
-          text: value,
-          type: "chat",
-        })
-      );
-    }
+      if (selectedAvatar === "manual") {
+        dispatch(
+          addAgentMessage({
+            speaker: "user",
+            text: value,
+            type: "chat",
+            timestamp: new Date().toISOString(),
+          })
+        );
+      }
     }
   };
 
@@ -247,12 +345,13 @@ const useDigitalAvatar = () => {
       dispatch(addResponse(selectedValue));
     }
 
-     if (selectedAvatar === "manual") {
+    if (selectedAvatar === "manual") {
       dispatch(
         addAgentMessage({
           speaker: "user",
           text: selectedValue,
           type: "chat",
+          timestamp: new Date().toISOString(),
         })
       );
     }
@@ -326,21 +425,24 @@ const useDigitalAvatar = () => {
               s3Path: uploadedUrl,
 
               status: "uploaded",
-              uploadedAt:new Date(),
+              uploadedAt: new Date(),
               uploadedBy: userLoginid,
               folderName: "PI-dev-temp",
             };
-             
+
             dispatch(setResponses([newEvidence.url]));
             if (selectedProject?.currentAuditStage === "assessment") {
-              
               await uploadEvidence(
                 axiosInstance,
                 selectedTask?._id || "",
                 newEvidence
               );
-            }else{
-              await updateDceDocument(axiosInstance, selectedProject?._id || "", cdeDocumentPayload);
+            } else {
+              await updateDceDocument(
+                axiosInstance,
+                selectedProject?._id || "",
+                cdeDocumentPayload
+              );
             }
           } catch (error) {
             console.error("Upload failed:", error);
@@ -380,22 +482,22 @@ const useDigitalAvatar = () => {
             trackerIndex !== -1
               ? questions[Math.min(trackerIndex + 1, questions.length - 1)]
               : questions[0];
-
         } else {
           question = questions[0];
         }
-if (selectedAvatar === "manual") {
-  dispatch(
-    addAgentMessage({
-      speaker: "assistant",
-      text: question.text,
-      type: "question",
-    })
-  );
-}
+        if (selectedAvatar === "manual") {
+          dispatch(
+            addAgentMessage({
+              speaker: "assistant",
+              text: question.text,
+              type: "question",
+              timestamp: new Date().toISOString(),
+            })
+          );
+        }
 
         dispatch(setQuestion(question));
-       
+
         // NEW: Clear the selected responses for non-saved types
         if (
           question.type === "single_choice" ||
@@ -409,7 +511,7 @@ if (selectedAvatar === "manual") {
     }
   };
   const handleAgentData = useCallback(
-    (payload: AgentMessagePayload | null) => {
+    async (payload: AgentMessagePayload | null) => {
       if (!payload) return;
 
       // 1. Question events
@@ -427,8 +529,16 @@ if (selectedAvatar === "manual") {
               speaker: "assistant",
               text: payload.question.text ?? "",
               type: "question",
+              timestamp: new Date().toISOString(),
             })
           );
+
+          await saveTranscriptMessage({
+            speaker: "assistant",
+            text: payload.question.text ?? "",
+            type: "question",
+            timestamp: new Date().toISOString(),
+          });
         }
         return;
       }
@@ -442,8 +552,15 @@ if (selectedAvatar === "manual") {
               speaker: "assistant",
               text: payload.text,
               type: "system",
+              timestamp: new Date().toISOString(),
             })
           );
+          await saveTranscriptMessage({
+            speaker: "assistant",
+            text: payload.text ?? "",
+            type: "system",
+            timestamp: new Date().toISOString(),
+          });
         }
         return;
       }
@@ -465,8 +582,15 @@ if (selectedAvatar === "manual") {
           speaker,
           text,
           type: "chat",
+          timestamp: new Date().toISOString(),
         })
       );
+      await saveTranscriptMessage({
+        speaker: speaker ?? "",
+        text: text ?? "",
+        type: "chat",
+        timestamp: new Date().toISOString(),
+      });
     },
     [dispatch]
   );
@@ -479,7 +603,6 @@ if (selectedAvatar === "manual") {
       );
       setCurrentQuestionIndex(newIndex);
       dispatch(setQuestion(readOnlyQuestions[newIndex]));
-   
     } else {
       fetchNextQuestion();
     }
@@ -494,14 +617,14 @@ if (selectedAvatar === "manual") {
 
   const handleManualClick = () => {
     dispatch(setSelectedAvatar("manual"));
-      dispatch(
-    addAgentMessage({
-      speaker: "assistant",
-      text: currentQuestion.text,
-      type: "question",
-    })
-  );
-
+    dispatch(
+      addAgentMessage({
+        speaker: "assistant",
+        text: currentQuestion.text,
+        type: "question",
+        timestamp: new Date().toISOString(),
+      })
+    );
   };
   const handleTrackSubscribed = useCallback(
     (track: RemoteTrack, publication: RemoteTrackPublication) => {
@@ -529,8 +652,6 @@ if (selectedAvatar === "manual") {
   );
 
   const connectToLiveKit = useCallback(async () => {
-   
-
     try {
       console.log("➡ Requesting LiveKit token...");
       dispatch(setQuestionLoading(true));
@@ -583,7 +704,6 @@ if (selectedAvatar === "manual") {
 
       if (selectedQSTNR) {
         try {
-          console.log("📤 Uploading questionnaire to backend...");
           const selectedQuestionnaire = selectedQSTNR; // your selected questionnaire object
           const questions = selectedQuestionnaire.questions || [];
 
@@ -604,7 +724,6 @@ if (selectedAvatar === "manual") {
             questions: [questionToSend],
           };
 
-          // 🔥 Final payload
           const payload = {
             ...questionnairePayload,
             roomName,

@@ -750,6 +750,7 @@ export class ProjectService extends BaseService {
             "updateDtTime",
             "aeInternalAssessors",
             "scopingQSTRNR",
+            "chatTranscripts"
           ],
         }
       ),
@@ -1331,7 +1332,7 @@ export class ProjectService extends BaseService {
   }
 
   async storeTranscript(projectId: string, submitTranscriptDto: SubmitTranscriptDTO) {
-    const project: any = await this.projectDao.findById(projectId);
+    const project= await this.projectDao.findById(projectId);
     if (!project) return;
 
     const existingTranscripts = project.chatTranscripts || [];
@@ -1363,5 +1364,13 @@ export class ProjectService extends BaseService {
     };
 
     return this.projectDao.update(projectId, updatedProject);
+  }
+
+  async getTranscript(projectId: string, questionnaireId: string) {
+    const project = await this.projectDao.findById(projectId);
+    if (!project) return;
+
+    const transcript = project.chatTranscripts?.find((t) => t.questionnaireId === questionnaireId);
+    return transcript?.transcript;
   }
 }
