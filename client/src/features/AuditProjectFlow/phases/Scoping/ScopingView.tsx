@@ -1,12 +1,12 @@
 import { useDispatch, useSelector } from "react-redux";
 import { setActiveTab } from "../../../../redux/scopingSlice";
 import styles from "./ScopingView.module.css";
-import style from "../Scoping/components/Questionnaire.module.css"
 import Questionnaire from "./components/Questionnaire";
 import ScopeGraph from "./components/ScopeGraph";
 import CDEDocuments from "./components/CDEDocuments";
 import { RootState } from "../../../../redux/store";
 import ScopeDocuments from "./components/ScopeDocuments";
+import { useEffect } from "react";
 
 const ScopingView = () => {
   const dispatch = useDispatch();
@@ -16,9 +16,14 @@ const ScopingView = () => {
     dispatch(setActiveTab(tabName));
   };
 
+  useEffect(() => {
+    // Set default tab on component mount
+    dispatch(setActiveTab("Questionnaire"));
+  }, []);
+
   return (
     <div>
-      <div className={style.ScopingtabContainer}>
+      <div className={styles.ScopingtabContainer}>
         {[
           "Questionnaire",
           "Scope Graph",

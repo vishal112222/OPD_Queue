@@ -16,6 +16,13 @@ export interface cdeDocument {
   tags?: string[];
 }
 
+export interface scopeDocument{
+  id: string;
+  project_name: string;
+  qsa_name: string;
+  scope_document: string;
+}
+
 export interface userResponseDto {
   choiceValue: string[];
   questionId: string;
@@ -564,6 +571,45 @@ export const fetchCdeDocs = async (axiosInstance: AxiosInstance, projectId: stri
   const response = await axiosInstance.get(`/api/project/dce-docs/${projectId}`, { withCredentials: true });
   return response.data.data; // assuming your backend returns { success: true, data: [...] }
 };
+
+export const fetchScopeDoc = async (axiosInstance: AxiosInstance, projectId: string) => {
+  const response = await axiosInstance.get(`/api/project/scope-doc/${projectId}`, { withCredentials: true });
+  return response.data; 
+};
+
+export const updateScopeDocStatus = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  scopeDocStatus: "pending" | "approved" | "rejected" | "draft"
+) => {
+  try {
+    const response = await axiosInstance.patch(
+      `/api/project/updateScopeDocStatus/${projectId}`,
+      {scopeDocStatus: scopeDocStatus},
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) { 
+    console.error("Error updating scope doc status:", error);
+    throw error;
+  }
+}
+
+export const publishRoc = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.patch(
+      `/api/project/publishRoc/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error publishing ROC:", error);
+    throw error;
+  }
+}
 
 export const submitAssessmentResponse = async (
   axiosInstance: AxiosInstance,

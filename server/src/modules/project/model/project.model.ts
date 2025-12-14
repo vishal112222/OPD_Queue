@@ -99,6 +99,12 @@ export class Project extends TenantBaseModel {
       transcript: userChatTranscritionDTO[];
     }>
 
+    @Prop()
+    public scopeDocStatus?: "pending" | "approved" | "rejected" | "draft";
+
+    @Prop({type:String})
+    public rocStatus?: string;
+
 
 }
 

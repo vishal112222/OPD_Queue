@@ -1,12 +1,12 @@
 .container {
   display: flex;
-  height: 80vh;
+  max-height: 70vh;
   font-family: system-ui, -apple-system, sans-serif;
 }
 
 .sidebar {
-  width: 320px;
-  background-color: #fbfbfb;
+  width: 280px;
+  background-color: #FBFBFB;
   border-right: 1px solid #e0e0e0;
   padding: 0 0 20px 0;
   overflow-y: auto;
@@ -34,10 +34,11 @@
 }
 
 .sidebarItem.active {
-  color: #db1f42;
-  background-color: #f5f5f5;
-
-  padding-left: 13px;
+  color: #DB1F42;
+  background-color: #f8e1e5; 
+  border-bottom: 2px solid #f8b7c2;
+  border-top: 2px solid #f8b7c2;
+  padding-left: 13px; 
 }
 
 .sidebarItem.dragging {
@@ -60,6 +61,11 @@
   font-size: 14px;
   color: #db1f42;
   font-weight: 500;
+}
+
+.sidebarItem.active .sidebarItemText {
+  color:#db1f42;
+  font-weight: 600;
 }
 
 .dragHandle {
@@ -87,12 +93,10 @@
 
 .toolbar {
   display: flex;
-  margin-top: 3px;
+  margin-top: 8px;
   align-items: center;
   gap: 16px;
-  padding: 16px 24px;
-  /* border-bottom: 1px solid #e0e0e0; */
-  /* background-color: #fafafa; */
+  padding: 6px 20px;
 }
 
 .generateButton {
@@ -115,11 +119,12 @@
 .editorToolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 12px;
+  padding: 6px 10px;
   background-color: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
+  border: 1px solid #eee;
+  border-radius: 999px;
+  box-shadow: none;
 }
 
 .formatButton {
@@ -128,11 +133,23 @@
   background-color: transparent;
   cursor: pointer;
   font-size: 14px;
-  border-radius: 4px;
+  border-radius: 6px;
+  color: #9a9a9a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
 }
 
 .formatButton:hover {
-  background-color: #f0f0f0;
+  background-color: #f6f6f6;
+  color: #333;
+}
+
+.formatButton.active {
+  background-color: #f0e8e8;
+  color: #db1f42;
 }
 
 .formatButton.bold {
@@ -149,17 +166,57 @@
 
 .divider {
   width: 1px;
-  height: 20px;
-  background-color: #e0e0e0;
-  margin: 0 4px;
+  height: 18px;
+  background-color: #eee;
+  margin: 0 6px;
+  border-radius: 2px;
 }
 
 .colorPicker {
-  width: 32px;
-  height: 28px;
+  width: 28px;
+  height: 22px;
   border: none;
   cursor: pointer;
   border-radius: 4px;
+  padding: 0;
+}
+
+.editorToolbar .colorPicker {
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.06);
+}
+
+.colorControlWrapper {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 34px;
+}
+
+.colorControl {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0 6px;
+}
+
+.colorLetter {
+  font-weight: 600;
+  color: #666;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.colorSwatch {
+  margin-top: 4px;
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  display: block;
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,0.06);
 }
 
 .aiButton {
@@ -198,8 +255,7 @@
 
 .contentArea {
   flex: 1;
-  padding: 32px;
-  overflow-y: hidden;
+  padding: 0px 12px;  
 }
 
 .emptyState {
@@ -211,23 +267,45 @@
   color: #666;
 }
 
+.emptyStateHint {
+  font-size: 14px;
+  color: #999;
+  margin-top: 8px;
+}
+
 .editableContainer {
   width: 100%;
-  height: 300px;
-  min-height: 295px;
-  border-radius: 1rem;
-  border: 2px solid #e5e5e5;
-  outline: none; /* Remove default browser outline */
+  height: auto;
+  min-height: 30vh;
+  max-height: 30vh;
+  overflow-y: scroll;
+  border-radius: 7.82px;
+  border: 1px solid #E5E5E5;
+  outline: none; 
+  padding: 1rem;
+}
+
+.editableContainer::-webkit-scrollbar {
+  width: 8px; 
+}
+
+.editableContainer::-webkit-scrollbar-track {
+  background: transparent !important; 
+}
+
+.editableContainer::-webkit-scrollbar-thumb {
+  background-color: #d8d8d8; 
+  border-radius: 10px;
 }
 
 .editableContainer:focus {
-  border: 2px solid #e5e5e5; /* Keep same border on focus */
-  outline: none; /* Ensure no outline appears */
+  border: 2px solid #d8e2ff; 
+  outline: none; 
 }
 
 .editableContent:focus {
   border: 1px solid #f9f7f7;
-  outline: none; /* Remove outline here too */
+  outline: none; 
 }
 .fullscreenButton {
   background: none;
@@ -240,7 +318,7 @@
   justify-content: center;
   color: #333;
   transition: all 0.2s;
-  margin-left: auto; /* Push to the right side */
+  margin-left: auto; 
 }
 
 .fullscreenButton:hover {
@@ -266,9 +344,10 @@
 }
 
 .bottomActions {
-  padding-top: 1rem;
-  margin-top: 1rem;
+  padding: 1rem; 
   display: flex;
+  position:sticky;
+  bottom: 0;
   gap: 12px;
 }
 
@@ -291,4 +370,31 @@
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
+}
+
+.generateButtonWrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 8px;
+}
+
+.generateButtonWrapper button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.loader {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #db1f42;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
