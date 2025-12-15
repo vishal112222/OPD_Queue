@@ -98,7 +98,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       questionnaireSent: "",
       department,
       primaryAEStakeholderId: primaryAEStakeholder[0],
-      assessmentName: primaryAEStakeholderName[0],
+      assessorName: primaryAEStakeholderName[0],
       questionsCompleted: 0,
       currentQuestionTracker: "",
     };
