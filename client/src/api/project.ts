@@ -960,4 +960,29 @@ export const deleteAEInternalAssessor = async (
     console.error("Error deleting AE Internal Assessor:", error);
     throw error;
   }
+
+};
+
+export const getAssignedTasks = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  sort?:  Record<string, 1 | -1 | "asc" | "desc"> | null | undefined,
+  search?:string,
+  page = 1,
+  limit = 5
+) => {
+  const response = await axiosInstance.get(
+    `/api/assesment-task/get-assigned-tasks/${projectId}`,
+    {
+      params: {
+        ...(sort ? { sort: JSON.stringify(sort) } : {}),
+        search: search || "",
+        page,
+        limit,
+      },
+      withCredentials: true,
+    }
+  );
+
+  return response.data;
 };

@@ -148,9 +148,25 @@ export class AssessmentTaskController {
   async getTranscript(@Param("assessmentId") assessmentId: string) {
     return await this.assesmentService.getTranscript(assessmentId);
   }
-  @Get("/get-assigned-tasks/:projectId")
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async gettaskAsigned( @Param("projectId") projectId: string) {
-    return await this.assesmentService.getAssessorCardsByProject(projectId);
-  }
+@Get("/get-assigned-tasks/:projectId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async gettaskAsigned(
+  @Param("projectId") projectId: string,
+  @Query("sort") sort?: string,
+  @Query("search") search?: string,
+  @Query("page") page = "1",
+  @Query("limit") limit = "5"
+) {
+  const parsedSort = sort ? JSON.parse(sort) : undefined;
+
+  return await this.assesmentService.getAssessorCardsByProject(
+    projectId,
+    parsedSort,
+    search,
+    Number(page),
+    Number(limit)
+  );
+}
+
+
 }

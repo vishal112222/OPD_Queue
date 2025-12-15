@@ -15,7 +15,7 @@ export class AssessmentTask extends TenantBaseModel {
   public questionnaireTitle?: string;
 
   @Prop({ required: false })
-  public assessmentName?: string;
+  public assessorName?: string;
 
   @Prop({ required: false})
   public questionnaireSent?: string;

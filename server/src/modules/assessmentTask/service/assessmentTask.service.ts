@@ -1,7 +1,7 @@
 import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
-import { Connection, QueryOptions } from "mongoose";
+import { Connection, QueryOptions, Types } from "mongoose";
 import { Transactional } from "src/core/decorators/transaction-decorator";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { QuestionnaireService } from "src/modules/questionaire/services/questionnaire.service";
@@ -45,6 +45,7 @@ export class AssessmentTaskService extends BaseService {
 
   @Transactional()
   async createAssesment(auditData: AssessmentTaskDTO) {
+    console.log("Creating assessment with data:", auditData);
     const questionair = await this.questionairService.getQuestionnaireById(
       auditData.questionnaireId
     );
@@ -63,7 +64,7 @@ export class AssessmentTaskService extends BaseService {
       department: response.department,
       primaryAEStakeholderId: auditData.primaryAEStakeholderId,
       questionnaireTitle: auditData.questionnaireTitle,
-      assessmentName: auditData.assessmentName,
+      assessorName: auditData.assessorName,
       questionnaireSent: auditData.questionnaireSent,
       ipAddress: response.ipAddress,
       id: response.id,
@@ -789,24 +790,42 @@ for (const dev of stakeholderDevices) {
     return transcript[0].transcript;
   }
 
-async getAssessorCardsByProject(projectId: string) {
-  return this.AssessmentTaskDAO.aggregate([
+async getAssessorCardsByProject(
+  projectId: string,
+  sort?: Record<string, 1 | -1 | "asc" | "desc">,
+  search?: string,
+  page = 1,
+  limit = 5
+) {
+  const mongoSort: Record<string, 1 | -1> = {};
+
+  if (sort) {
+    for (const key of Object.keys(sort)) {
+      const value = sort[key];
+      mongoSort[key] =
+        value === "desc" || value === -1 ? -1 : 1;
+    }
+  }
+
+  const skip = (page - 1) * limit;
+
+  const pipeline: Record<string, unknown>[] = [
     {
       $match: {
-        projectId,
+        $or: [
+          { projectId: new Types.ObjectId(projectId) },
+          { projectId: projectId },
+        ],
       },
     },
 
     {
       $group: {
         _id: "$primaryAEStakeholderId",
-
-        assessorName: { $first: "$primaryAEStakeholderId" },
-
+        primaryAEStakeholderId: { $first: "$primaryAEStakeholderId" },
+        assessorName: { $first: "$assessorName" },
         totalAssignments: { $sum: 1 },
-
         lastAssignedDate: { $max: "$createDtTime" },
-
         assessments: {
           $push: {
             tracker: "$questionnaire.currentQuestionTracker",
@@ -822,7 +841,6 @@ async getAssessorCardsByProject(projectId: string) {
           $switch: {
             branches: [
               {
-                
                 case: {
                   $anyElementTrue: {
                     $map: {
@@ -840,7 +858,6 @@ async getAssessorCardsByProject(projectId: string) {
                 then: "In Progress",
               },
               {
-               
                 case: {
                   $allElementsTrue: {
                     $map: {
@@ -858,7 +875,6 @@ async getAssessorCardsByProject(projectId: string) {
                 then: "Completed",
               },
             ],
-
             default: "Not Started",
           },
         },
@@ -869,13 +885,47 @@ async getAssessorCardsByProject(projectId: string) {
       $project: {
         _id: 0,
         assessorName: 1,
+        primaryAEStakeholderId: 1,
         totalAssignments: 1,
         lastAssignedDate: 1,
         status: 1,
       },
     },
-  ]);
+  ];
+    if (search && search.trim()) {
+    pipeline.push({
+      $match: {
+        assessorName: {
+          $regex: search,
+          $options: "i", 
+        },
+      },
+    });
+  }
+
+  if (Object.keys(mongoSort).length > 0) {
+    pipeline.push({ $sort: mongoSort });
+  }
+
+
+  pipeline.push({
+    $facet: {
+      data: [{ $skip: skip }, { $limit: limit }],
+      meta: [{ $count: "total" }],
+    },
+  });
+
+
+  const result = await this.AssessmentTaskDAO.aggregate(pipeline);
+
+  return {
+    data: result[0]?.data || [],
+    totalCount: result[0]?.meta[0]?.total || 0,
+    page,
+    limit,
+  };
 }
+
 
 
 }
