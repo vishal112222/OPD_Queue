@@ -218,9 +218,9 @@ const useExpandPanel = () => {
   const handleSave = async () => {
     const hasInvalidRows = gapRows.some(
       (row) =>
-        !row.gapDescription?.trim() || !Array.isArray(row.evidence) || row.evidence.length === 0
+        !row.gapDescription?.trim() || !Array.isArray(row.evidence)
     );
- 
+ console.log("hasInvalidRows", gapRows);
     if (hasInvalidRows) {
       alert("Please fill in gap description and select at least one evidence for all entries.");
       return;
@@ -276,7 +276,7 @@ const useExpandPanel = () => {
         gapTitle: row.gaptitle,
         status: row.status,
         oldEvidence: convertEvidenceData(row.oldEvidence),
-        evidences: convertEvidenceData(row.evidence),
+        // evidences: convertEvidenceData(row.evidence),
       }))
     };
  

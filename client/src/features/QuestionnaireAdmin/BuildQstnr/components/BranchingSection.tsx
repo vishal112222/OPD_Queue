@@ -6,7 +6,6 @@ import {
   Slide,
   Paper,
   Divider,
-  Button,
   AccordionSummary,
   AccordionDetails,
   Accordion,
@@ -14,7 +13,7 @@ import {
   Checkbox,
 } from "@mui/material";
 import styles from "./BranchingSection.module.css";
-import { Add, Close, ExpandMore } from "@mui/icons-material";
+import { Close, ExpandMore } from "@mui/icons-material";
 import useBuildQstnr from "../useBuildQstnr";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { useState } from "react";
@@ -624,7 +623,7 @@ const BranchingSection = ({
                             {additionalConditions.map((cond, idx) => (
                               <Box
                                 key={idx}
-                                className={styles.AccordionDetailsContainAny}
+                                className={styles.additionalConditionWrapper}
                               >
                                 <Typography
                                   variant="body1"
@@ -730,19 +729,13 @@ const BranchingSection = ({
                                 />
                               </Box>
                             ))}
-
-                            <span onClick={handleAddCondition}>
-                              <Add />
-                              Add Condition
-                            </span>
-                            <Button
-                              variant="outlined"
+                            <span
                               onClick={handleAddCondition}
-                              startIcon={<Add />}
                               className={styles.addConditionButtonPlus}
                             >
+                              <Plus size={12} />
                               Add Condition
-                            </Button>
+                            </span>
                           </>
                         )}
                     </Box>
