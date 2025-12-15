@@ -1,46 +1,33 @@
-import React from "react";
 import styles from "./InScopeAssets.module.css";
-import { Server, Database, ShieldCheck, Globe } from "lucide-react";
+import { Server, Database, ShieldCheck, Router, HardDrive } from "lucide-react";
+import useDashboard from "../useDashboard";
 
-interface AssetItem {
-  title: string;
-  type: string;
-  justification: string;
-  icon: React.ReactNode;
-}
-
-const assetsData: AssetItem[] = [
-  {
-    title: "Payment Gateway Server",
-    type: "Server",
-    justification:
-      "Processes and stores cardholder data. Critical component identified through network flow analysis.",
-    icon: <Server className={styles.assetIcon} />,
-  },
-  {
-    title: "Database Server – DB01",
-    type: "Database",
-    justification:
-      "Stores customer payment information and transaction records. Contains PAN data in encrypted format.",
-    icon: <Database className={styles.assetIcon} />,
-  },
-  {
-    title: "Firewall – FW-DMZ-01",
-    type: "Firewall",
-    justification:
-      "Protects CDE perimeter. Controls traffic flow between payment systems and external networks.",
-    icon: <ShieldCheck className={styles.assetIcon} />,
-  },
-  {
-    title: "Web Application - Checkout",
-    type: "Application",
-    justification:
-      "Captures payment card data during customer checkout process. Front-end interface for payment processing.",
-    icon: <Globe className={styles.assetIcon} />,
-  },
-];
+const getIconByType = (type: string) => {
+  switch (type.toLowerCase()) {
+    case "server":
+      return <Server className={styles.assetIcon} />;
+    case "database":
+      return <Database className={styles.assetIcon} />;
+    case "firewall":
+      return <ShieldCheck className={styles.assetIcon} />;
+    case "switch":
+      return <Router className={styles.assetIcon} />;
+    default:
+      return <HardDrive className={styles.assetIcon} />;
+  }
+};
 
 const InScopeAssets = () => {
+  const { devices } = useDashboard();
+
+  const assetsData = devices.map((d) => ({
+    title: d?.deviceRefName ?? "Unnamed Device",
+    type: d?.deviceType ?? "Unknown",
+    justification:
+      "Processes and stores cardholder data. Critical component identified through network flow analysis.",
+    icon: getIconByType(d.deviceType ?? ""),
+  }));
+
   return (
     <div className={styles.container}>
       <div className={styles.headRow}>
@@ -50,15 +37,17 @@ const InScopeAssets = () => {
 
       {assetsData.map((asset, idx) => (
         <div className={styles.assetCard} key={idx}>
-          <div className={styles.assetTop}>
-            {asset.icon}
-            <p className={styles.assetTitle}>{asset.title}</p>
-            <span className={styles.assetTag}>{asset.type}</span>
-          </div>
+          <div className={styles.iconWrapper}>{asset.icon}</div>
+          <div>
+            <div className={styles.assetTop}>
+                <p className={styles.assetTitle}>{asset.title}</p>
+                <p className={styles.assetTag}>{asset.type}</p>
+            </div>
 
-          <div className={styles.aiJustification}>
-            <span className={styles.aiLabel}>AI Justification:</span>
-            <p className={styles.justificationText}>{asset.justification}</p>
+            <div className={styles.aiJustification}>
+              <span className={styles.aiLabel}>AI Justification:</span>
+              <p className={styles.justificationText}>{asset.justification}</p>
+            </div>
           </div>
         </div>
       ))}

@@ -5,6 +5,7 @@ import useAxios from "../../api/useAxios";
 import { fetchAllAudittask } from "../../api/project";
 import useAEPoc from "../ProjectListForAEPoc/useAEPoc";
 import { fetchProjectById } from "../../redux/projectManagementSlice";
+import { downloadRoc } from "../../api/rocData";
 
 type DepartmentStats = {
   name: string;
@@ -23,8 +24,15 @@ type department = {
 };
 
 type Device = {
+  id?: string;
   department?: string;
+  deviceRefName?: string;
+  deviceType?: string;   
   questionnaire?: {
+    id?: string;
+    title?: string;
+    description?: string;
+    deviceType?: string;
     createDtTime?: string;
     updateDtTime?: string;
     questions?: {
@@ -33,18 +41,33 @@ type Device = {
   };
 };
 
+type AssessorStatus = "occupied" | "partial" | "available";
+
+
 type Gaps = {
   filteredGaps?: {
     createDtTime: string;
     updateDtTime: string;
     department: string;
+    deviceType: string;
     identifiedGaps: {
       status: string;
     }[];
   }[];
   totalNoOfGaps?: number;
-  data?: { completedGaps?: number }[];
+ data?: {
+    AEInternalAssessor: string;
+    totalGaps: number;
+    completedGaps: number;
+  }[];
 };
+interface CDEDoc {
+  fileName: string;
+  fileType: string;       
+  folderName: string;
+  s3Path: string;
+  status: string;         
+}
 
 type Project = {
   _id: string;
@@ -63,6 +86,8 @@ type Project = {
     updateDtTime: string;
     questions: { userResponse: string }[];
   }[];
+  cdeDocs?: CDEDoc[] | null;
+  aeInternalAssessors: [] | null
 };
 
    type AuditPhase = {
@@ -95,6 +120,9 @@ export default function useDashboard() {
   const [gapPhaseEnded, setGapPhaseEnded] = useState<string | null>(null);
   const [completedGaps, setCompletedGaps] = useState(0);
   const [totalGaps, setTotalGaps] = useState(0);
+  const [activeProjects, setActiveProjects] = useState(0);
+  const [sqSubmitted, setSqSubmitted] = useState(0);
+  const [sqPending, setSqPending] = useState(0);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -109,7 +137,7 @@ export default function useDashboard() {
             limit: 5,
           })
         ).unwrap();
-
+        setActiveProjects(resultAction?.totalCount || 0);
         const firstProject = resultAction?.projects?.[0];
         if (!firstProject?._id) return;
 
@@ -162,7 +190,6 @@ export default function useDashboard() {
         setGapPhaseStarted(sortedGapsByCreate[0]?.createDtTime || null);
         setGapPhaseEnded(sortedGapsByUpdate[0]?.updateDtTime || null);
 
-        // Department stats
         const stats = computeDepartmentStats(devs);
         setDepartments(stats);
         setSubmittedCount(stats.filter((d) => d.pending === 0).length);
@@ -175,7 +202,7 @@ export default function useDashboard() {
     };
 
     fetchDashboardData();
-  }, [useAxios]);
+  }, [axiosInstance]);
 
   const computeDepartmentStats = (devices: Device[]): DepartmentStats[] => {
     const map: Record<string, department> = {};
@@ -207,6 +234,7 @@ export default function useDashboard() {
 
     return Object.values(map).map((dept) => {
       const avgCompletion = Math.round(dept.totalCompletion / dept.devicesCount);
+
       return {
         name: dept.name,
         submitted: dept.submitted,
@@ -220,14 +248,24 @@ export default function useDashboard() {
   const getPercentage = (completed: number, total: number) =>
     total > 0 ? Math.round((completed / total) * 100) : 0;
 
-  // Progress indicators
-  const scopingQuestions = project?.scopingQSTRNRData?.[0]?.questions ?? [];
-  const answeredScoping = scopingQuestions.filter(
-    (q) => q.userResponse?.trim() !== ""
-  ).length;
-  console.log("Scoping Questions:", scopingQuestions, answeredScoping);
+useEffect(() => {
+  if (!project) return;
 
-  const scopingProgress = getPercentage(answeredScoping, scopingQuestions.length);
+  const scopingData = project.scopingQSTRNRData ?? [];
+
+  const allQuestions = scopingData.flatMap(item => item.questions ?? []);
+
+  const answered = allQuestions.filter(
+    q => q.userResponse?.trim() !== ""
+  ).length;
+
+  setSqSubmitted(answered);
+  setSqPending(allQuestions.length - answered);
+
+}, [project]);
+
+
+  const scopingProgress = getPercentage(sqSubmitted, (sqSubmitted+sqPending));
   const assessmentProgress = getPercentage(submittedCount, totalAssessments);
   const gapProgress = getPercentage(completedGaps, totalGaps);
   const rocProgress = project?.status?.toLowerCase() === "completed" ? 100 : 0;
@@ -298,6 +336,53 @@ export default function useDashboard() {
   };
 
 
+  const assessorsData = gaps?.data?.map((item) => {
+  const name = item?.AEInternalAssessor || "Unknown Assessor";
+  const total = item?.totalGaps || 0;
+  const assessed = item.completedGaps || 0;
+
+  // Status logic
+  let status: AssessorStatus = "occupied";
+
+  if (assessed === total && total !== 0) {
+    status = "available";
+  } else if (assessed >= total / 2) {
+    status = "partial"; 
+  } else {
+    status = "occupied"; 
+  }
+
+  return {
+    name,
+    assessed,
+    total,
+    status,
+  };
+}) ?? [];
+
+
+const handleDownload = async () => {
+    try {
+      if (project && typeof project._id === "string" && project._id) {
+        const response = await downloadRoc(axiosInstance, project._id);
+ 
+        const blob = new Blob([response.data]);
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+ 
+        link.href = url;
+        link.setAttribute("download", `roc-${project.projectName}.docx`);
+        document.body.appendChild(link);
+ 
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+      }
+    } catch (error) {
+      console.error("ROC Download Failed:", error);
+    }
+  };
+
 
   return {
     project,
@@ -328,5 +413,10 @@ export default function useDashboard() {
     todayFormatted,
     isCompleted,
     getDynamicStatus,
+    activeProjects,
+    sqSubmitted,
+    sqPending,
+    assessorsData,
+    handleDownload
   };
 }

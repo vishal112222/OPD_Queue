@@ -1,72 +1,76 @@
-import { CheckCircle, Clock } from 'lucide-react';
-import styles from './ScopingQuestionOverview.module.css';
-import useDashboard from '../useDashboard';
-
-const DepartmentProgress1 = () => {
-  const { project } = useDashboard();
-
-  const currentStage = project?.currentAuditStage?.toLowerCase();
-  const isScopingStage = currentStage === 'scoping';
-
-//   if (!isScopingStage) {
-//     return null; // 👈 return fallback so component is valid
-//   }
-
-  const total = project?.scopingQSTRNRData?.[0]?.length || 4;
-  const completed = project?.completedQuestionnaires || 1;
-  const pending = total - completed;
-  const completedPercent = total ? Math.round((completed / total) * 100) : 0;
-  const pendingPercent = 100 - completedPercent;
-
+import { CheckCircle, Clock } from "lucide-react";
+import styles from "./ScopingQuestionOverview.module.css";
+import useDashboard from "../useDashboard";
+ 
+const ScopingQuestionOverview = () => {
+  const { sqPending, sqSubmitted } = useDashboard();
+  const totalScopingQuestions = sqSubmitted + sqPending;
+ 
+  const submittedPercentage =
+    totalScopingQuestions > 0
+      ? Math.round((sqSubmitted / totalScopingQuestions) * 100)
+      : 0;
+ 
+  const pendingPercentage =
+    totalScopingQuestions > 0
+      ? Math.round((sqPending / totalScopingQuestions) * 100)
+      : 0;
+ 
   return (
     <div className={styles.scopingWrapper}>
-      <h2 className={styles.mainTitle}>Scoping Questionnaire Overview</h2>
-
+      <div className={styles.mainTitle}>Scoping Questionnaire Overview</div>
+ 
       <div className={styles.scopingGrid}>
         {/* Completed */}
         <div className={styles.scopingCardNew}>
           <div className={styles.cardHeaderRow}>
-            <CheckCircle className={styles.completedIcon} />
-            <span className={styles.count}>{completed}</span>
+            <div className={styles.iconContainerComplete}>
+              <CheckCircle className={styles.completedIcon} />
+            </div>
+            <div>
+              <span className={styles.countCompleted}>{sqSubmitted}</span>
+              <p className={styles.label}>Completed Questionnaires</p>
+            </div>
           </div>
-
-          <p className={styles.label}>Completed Questionnaires</p>
-
+ 
           <div className={styles.progressTrack}>
             <div
               className={styles.progressGreen}
-              style={{ width: `${completedPercent}%` }}
+              style={{ width: `${submittedPercentage}%` }}
             />
           </div>
-
+ 
           <p className={styles.percentText}>
-            {completedPercent}% of total questionnaires
+            {submittedPercentage}% of total questionnaires
           </p>
         </div>
-
+ 
         {/* Pending */}
         <div className={styles.scopingCardNew}>
           <div className={styles.cardHeaderRow}>
-            <Clock className={styles.pendingIcon} />
-            <span className={styles.count}>{pending}</span>
+            <div className={styles.iconContainerPend}>
+              <Clock className={styles.pendingIcon} />
+            </div>
+            <div>
+              <span className={styles.count}>{sqPending}</span>
+              <p className={styles.label}>Pending Questionnaires</p>
+            </div>
           </div>
-
-          <p className={styles.label}>Pending Questionnaires</p>
-
+ 
           <div className={styles.progressTrack}>
             <div
               className={styles.progressOrange}
-              style={{ width: `${pendingPercent}%` }}
+              style={{ width: `${sqPending}%` }}
             />
           </div>
-
+ 
           <p className={styles.percentText}>
-            {pendingPercent}% of total questionnaires
+            {pendingPercentage}% of total questionnaires
           </p>
         </div>
       </div>
     </div>
   );
 };
-
-export default DepartmentProgress1;
+ 
+export default ScopingQuestionOverview;

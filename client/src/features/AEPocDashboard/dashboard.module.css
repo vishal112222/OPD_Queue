@@ -1,13 +1,14 @@
 .container {
-  height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: 60px;
+  margin-top: 2rem;
+  /* padding-bottom: 60px; */
+  
 }
 
 .wrapper {
   margin: 0 auto;
-  width: 95%;
+  width: 100%;
   padding-bottom: 50px;
   height: auto;
   overflow: hidden;
@@ -17,7 +18,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 4px;
+  margin-bottom: 1rem;
 }
 
 .headerLeft {
@@ -25,6 +26,13 @@
   align-items: center;
   gap: 16px;
 }
+
+.avatar {
+  width: 35px !important;
+  height: 35px !important;
+  background-color: #4caf50 !important;
+}
+
 .headerprojectdata{
   display: flex;
   align-items: center;
@@ -84,7 +92,7 @@
   background-color: #FFFFFF;
   border-radius: 9px;
   padding: 16px;
-  height: 12rem;
+  height: 7rem;
 }
 
 .cardHeader {
@@ -92,28 +100,55 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
+  justify-content: space-between;
 }
 
+.iconWrapper1 {
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.iconWrapper2 {
+  /* padding: 3px; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.folderIcon {
+  height: 1rem;
+  color: #5a6ee1;               /* light blue icon color */
+}
+.alerticon {
+  height: 1rem;
+  color: #5a6ee1;;  
+  margin-right: -0.4rem; 
+}
 .cardIcon {
   color: #3666E3;
   margin-left: -0.6rem !important;
 }
 
 .cardTitle {
-  font-weight: 600;
+  font-weight: 400;
   color: #111827;
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 0.8rem;
 }
 
-.cardContent {
-  margin-left: 22px;
+.cardStatus {
+  margin-top: -0.2rem;
+  font-size: 12px;
+  color: rgb(8, 188, 8)
 }
+
 
 .statusText {
-  font-size: 14px;
-  color: #6B7280;
-  margin: 0 0 8px 0;
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-top: -0.5rem;
+  /* margin-left: -1rem; */
 }
 
 .statusBadge {
@@ -189,15 +224,17 @@
 }
 
 .progressSubtext {
-  font-size: 12px;
-  color: #6B7280;
+  font-size: 2rem;
+  font-weight: 600;
+  margin-top: -0.5rem;
+  /* margin-left: -1rem; */
 }
 
 .assessmentContent {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-left: 22px;
+  gap: 0.3rem;
+  /* margin-left: 0px; */
 }
 
 .assessmentRow {
@@ -206,14 +243,33 @@
   align-items: center;
 }
 
+
+.iconWrapper {
+  background: #dee7f9;
+  padding: 4px;
+  color: blue !important;
+  border-radius: 8px;
+  display: flex;
+  /* align-items: right;
+  justify-content: right; */
+}
+
+.icon1 {
+  width: 18px !important;
+  height: 18px !important;
+}
+
 .assessmentLabel {
-  font-size: 14px;
+  font-size: 12px;
   color: #6B7280;
-  font-weight: 600;
+  font-weight: 500;
+  margin-top: -0.5rem;
 }
 
 .assessmentValue {
-  font-weight: 600;
+  font-weight: 500;
+  font-size: 12px;
+    margin-top: -0.5rem;
 }
 
 .assessmentIconLabel {
@@ -236,13 +292,13 @@
 }
 
 .assessmentTextGreen {
-  font-size: 14px;
+  font-size: 12px;
   color: #207D48;
   font-weight: 600;
 }
 
 .assessmentTextYellow {
-  font-size: 14px;
+  font-size: 12px;
   color: #CC7700;
   font-weight: 600;
 }
@@ -250,11 +306,13 @@
 .assessmentValueGreen {
   font-weight: 600;
   color: #207D48;
+   font-size: 12px;
 }
 
 .assessmentValueYellow {
   font-weight: 600;
   color: #CC7700;
+  font-size: 12px;
 }
 
 .componentCard {

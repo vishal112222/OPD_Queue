@@ -1,6 +1,6 @@
 .container {
   background: #fff;
-  padding: 0.5rem 2rem;
+  padding: 0.8rem 2rem !important;
   border-radius: 8px;
   margin-bottom: 2rem;
   overflow: hidden;
@@ -10,7 +10,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 18px;
+  /* margin-bottom: 1px; */
 }
 
 .heading {
@@ -33,54 +33,75 @@
 }
 
 .assetCard {
+  display: flex;
+  gap: 4px;
   border: 1px solid #e8e8e8;
   border-radius: 12px;
-  padding: 16px;
+  padding: 4px 1rem;
   margin-bottom: 14px;
 }
 
 .assetTop {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
+  margin-left: 0.5rem;
+}
+
+.iconWrapper {
+  background: #f0f4ff;
+  padding: 2px 4px;
+  border-radius: 8px;
+  height: 15%;
+  margin-top: 1rem;
 }
 
 .assetIcon {
-  width: 32px;
-  height: 32px;
-  color: #6f6f6f;
+  height: 26px;
+  color: #4a6fe8;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: row;
 }
 
 .assetTitle {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  margin-right: auto;
+  /* margin-bottom: 2rem; */
 }
 
 .assetTag {
-  font-size: 13px;
-  background: #f1f5ff;
-  color: #4a6fe8;
-  padding: 4px 10px;
-  border-radius: 8px;
+  font-size: 10px;
+  background: #f8f8f9;
+  color: #484a4a;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+  /* width: fit-content; */
 }
 
 .aiJustification {
+  display: flex;
   background: #f7faff;
   border-radius: 10px;
-  padding: 10px 14px;
-  margin-top: 12px;
-  border: 1px solid #e8edf7;
+  padding: 0px 14px !important;
+  align-items: center;
+  margin-left: 0.5rem;
+  margin-top: -0.8rem;
 }
 
 .aiLabel {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: #3f51b5;
+  align-items: center;
 }
 
 .justificationText {
-  font-size: 13px;
+  font-size: 12px;
   color: #444;
-  margin-top: 4px;
+  margin-left: 0.5rem;
+  font-weight: 400;
 }
