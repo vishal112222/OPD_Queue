@@ -61,9 +61,18 @@
   display: none;
 }
 
+.tabContent{
+  background-color: #F8F8F8;
+}
 
 .iconUpDown{
   cursor: pointer;
   margin-top: 4px !important;
   margin-left: 4px !important;
+}
+
+@media (max-width: 768px) {
+  .ScopingtabContainer {
+    display: none;
+  }
 }
