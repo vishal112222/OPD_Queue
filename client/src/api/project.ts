@@ -966,15 +966,23 @@ export const deleteAEInternalAssessor = async (
 export const getAssignedTasks = async (
   axiosInstance: AxiosInstance,
   projectId: string,
+  sort?:  Record<string, 1 | -1 | "asc" | "desc"> | null | undefined,
+  search?:string,
+  page = 1,
+  limit = 5
 ) => {
-  try {
-    const response = await axiosInstance.get(
-      `/api/assesment-task/get-assigned-tasks/${projectId}`,
-      { withCredentials: true }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching assigned tasks:", error);
-    throw error;
-  }
-}
+  const response = await axiosInstance.get(
+    `/api/assesment-task/get-assigned-tasks/${projectId}`,
+    {
+      params: {
+        ...(sort ? { sort: JSON.stringify(sort) } : {}),
+        search: search || "",
+        page,
+        limit,
+      },
+      withCredentials: true,
+    }
+  );
+
+  return response.data;
+};
