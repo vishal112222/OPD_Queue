@@ -1,4 +1,4 @@
-import style from "./AssessmentComponents.module.css";
+import style from "./ExpandablePanel.module.css";
 import { Box, Typography } from "@mui/material";
 import Evidence from "./Evidence";
 import useExpandPanel from "../useExpandPanel";
@@ -105,13 +105,7 @@ const ExpandablePanel = () => {
     <>
       {isExpanded && (
         <>
-          <style>{`
-            .MuiMenu-root,
-            .MuiPaper-root.MuiMenu-paper,
-            .MuiPopover-root {
-              z-index: 3000 !important;
-            }
-          `}</style>
+         
           <div className={style.backdrop} onClick={toggleExpand}></div>
         </>
       )}
@@ -129,7 +123,7 @@ const ExpandablePanel = () => {
           </div>
 
           <div
-            className={`${style.tabButton} ${
+            className={`${style.tabButton1} ${
               selectedButton === "All assessment Questions"
                 ? style.activeTab
                 : ""
@@ -140,7 +134,7 @@ const ExpandablePanel = () => {
           </div>
 
           <div
-            className={`${style.tabButton} ${
+            className={`${style.tabButton1} ${
               selectedButton === "Identified gaps" ? style.activeTab : ""
             }`}
             onClick={async () => {

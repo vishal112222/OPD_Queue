@@ -309,6 +309,21 @@ async GenerateAIResponse(
   );
 }
 
-
-
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@Get('get-assessor-gaps-aepoc/:projectId')
+async getAssessorGapsForAepoc(
+  @Param("projectId") projectId: string,
+  @Query("sort") sort?: string,
+  @Query("search") search?: string,
+  @Query("page") page = "1",
+  @Query("limit") limit = "5"
+) {
+  return await this.rocAssetControlService.getAssessorGapsForAepoc(
+    projectId,
+    sort ? JSON.parse(sort) : undefined,
+    search,
+    Number(page),
+    Number(limit)
+  );
+}
 }

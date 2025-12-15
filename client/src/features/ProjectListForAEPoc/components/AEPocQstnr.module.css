@@ -369,8 +369,11 @@
   display: flex;
   gap: 20px;
 }
+.disabledWrapper{
+  pointer-events: none;  
+  cursor: not-allowed;
+}
 /* Add at the end of your existing CSS file, within the mobile media query */
-
 @media (max-width: 480px) {
   .container {
     display: none;
