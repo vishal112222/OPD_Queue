@@ -14,3 +14,11 @@
      color: #999 !important;
      font-size: 12px !important;
  }
+
+ @media (max-width: 768px) {
+     .headerContainer{
+        margin:1rem;
+        gap:1rem;
+     }
+
+ }

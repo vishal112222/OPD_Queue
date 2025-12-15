@@ -1,8 +1,8 @@
 import style from "./AEPocQstnr.module.css";
 import SearchBar from "../../../common/ui/SearchBar";
-import { Avatar, Divider } from "@mui/material";
+import { Avatar } from "@mui/material";
 import useAEPoc from "../useAEPoc";
-import { Building, ChevronLeft, UserPlus } from "lucide-react";
+import { ChevronLeft, UserPlus } from "lucide-react";
 
 import AuditProjectPhases from "./AuditProjectPhases";
 import ScopingView from "../Scoping/ScopingView";
@@ -19,7 +19,9 @@ const AEPocQstnr = () => {
   const { project } = useAEPoc();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
 
   const handleback = () => {
     navigate("/landing/project-aepoc");
@@ -51,16 +53,6 @@ const AEPocQstnr = () => {
   return (
     <>
       <div className={style.container}>
-        <div className={style.mobileSearchbar} >
-          <Building className={style.buildingIcon} />
-          <SearchBar
-            value={localSearchValue}
-            placeholder="Search Questionnaire"
-            className={style.searchbar}
-            onChange={handleSearchChange}
-          />
-        </div>
-        <Divider className={style.divider}/> 
         <div className={style.PLHeader}>
           <ChevronLeft className={style.leftarrow} onClick={handleback} />
           <Avatar className={style.avatar}>
@@ -79,16 +71,28 @@ const AEPocQstnr = () => {
         </div>
       </div>
       <div className={style.phaseContainer}>
-      <div className={style.mobileContainer}>
-        <span className={style.projectName}>My Questionnaires</span><br/>
-        <span>Ongoing phase: {selectedProject?.currentAuditStage}</span>
+        <div className={style.mobileContainer}>
+          <span className={style.projectName}>
+            {project?.currentAuditStage === "assessment" &&
+              `${project?.projectName}`}
+            {project?.currentAuditStage === "scoping" && "My Questionnaires"}
+            {project?.currentAuditStage === "gapAndRemediation" &&
+              `${project?.projectName}`}
+          </span>
+          <br />
+          <span>
+            Ongoing phase:{" "}
+            {selectedProject?.currentAuditStage === "gapAndRemediation"
+              ? "Gap "
+              : selectedProject?.currentAuditStage}
+          </span>
         </div>
-     <div className={style.disabledWrapper}>
-  <AuditProjectPhases />
+        <div className={style.disabledWrapper}>
+          <AuditProjectPhases />
+        </div>
       </div>
-
-</div>
-      {activeTab === "Questionnaire" && project.currentAuditStage === "scoping" ? (
+      {activeTab === "Questionnaire" &&
+      project.currentAuditStage === "scoping" ? (
         <div className={style.searchBarContainer}>
           <SearchBar
             value={localSearchValue}
@@ -103,11 +107,16 @@ const AEPocQstnr = () => {
       ) : null}
       {project.currentAuditStage === "scoping" ? <ScopingView /> : null}
 
-      <div className={style.noteContainer}>
-
-      <p className={style.note}>• Mandatory to complete all attached questionnaires. </p>
-      </div>
-      {project.currentAuditStage === "gapAndRemediation" ? <GapAndRemediationView /> : null}
+      {project.currentAuditStage === "scoping" ? (
+        <div className={style.noteContainer}>
+          <p className={style.note}>
+            • Mandatory to complete all attached questionnaires.{" "}
+          </p>
+        </div>
+      ) : null}
+      {project.currentAuditStage === "gapAndRemediation" ? (
+        <GapAndRemediationView />
+      ) : null}
     </>
   );
 };
