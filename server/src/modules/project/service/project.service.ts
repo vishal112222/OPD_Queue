@@ -606,23 +606,7 @@ export class ProjectService extends BaseService {
     // Need to check questionairId is valid or not once questionair module is made using dummy data right now
     let projectUpdateDetails: UpdateProjectDto = { __v: projectDetails.__v };
 
-    // projectUpdateDetails.scopingQSTRNRData = {
-    //   title: "Dummy Questionnaire",
-    //   questions: [
-    //     {
-    //       id: "1",
-    //       question: "What is your favorite color?",
-    //       options: ["Red", "Blue", "Green", "Yellow"],
-    //       answer: null,
-    //     },
-    //     {
-    //       id: "2",
-    //       question: "Do you like programming?",
-    //       options: ["Yes", "No"],
-    //       answer: null,
-    //     },
-    //   ],
-    // };
+
 
     // Update the project with new data
     await this.updateProject(projectId, projectUpdateDetails);
@@ -803,7 +787,8 @@ export class ProjectService extends BaseService {
             "updateDtTime",
             "aeInternalAssessors",
             "scopingQSTRNR",
-            "chatTranscripts"
+            "chatTranscripts",
+            "ScopeDocument",
           ],
         }
       ),
