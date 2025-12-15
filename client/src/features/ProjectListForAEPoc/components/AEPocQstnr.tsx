@@ -13,6 +13,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setSearchFilter } from "../../../redux/qstnrFilterSlice";
 import { RootState } from "../../../redux/store";
 import AEPocAssessmentView from "../assessment/AEPocAssessmentView";
+import GapAndRemediationView from "../gapAndRemediation/GapAndRemediationView";
 
 const AEPocQstnr = () => {
   const { project } = useAEPoc();
@@ -67,7 +68,9 @@ const AEPocQstnr = () => {
         </div>
       </div>
 
-      <AuditProjectPhases />
+     <div className={style.disabledWrapper}>
+  <AuditProjectPhases />
+</div>
       {activeTab === "Questionnaire" && project.currentAuditStage === "scoping" ? (
         <div>
           <SearchBar
@@ -82,6 +85,7 @@ const AEPocQstnr = () => {
         <AEPocAssessmentView />
       ) : null}
       {project.currentAuditStage === "scoping" ? <ScopingView /> : null}
+      {project.currentAuditStage === "gapAndRemediation" ? <GapAndRemediationView /> : null}
     </>
   );
 };
