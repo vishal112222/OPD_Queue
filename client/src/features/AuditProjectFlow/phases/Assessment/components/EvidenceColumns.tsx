@@ -102,12 +102,21 @@ export const gapEvidenceColumns = (
           isMultiple={true}
           options={formatEvidenceOptions(oldEvidenceOptions)}
           value={getEvidenceNames(row.oldEvidence)}
-          onChange={(e) => handleOnChange(e, row.id, "oldEvidence")}
           placeholder="Select previous evidence"
+          onChange={(e) => handleOnChange(e, row.id, "oldEvidence")}
           renderValue={(selected: unknown) => {
             const selectedArray = Array.isArray(selected)
               ? (selected as string[])
               : [];
+
+            if (selectedArray.length === 0) {
+              return (
+                <span className={styles.placeholder}>
+                  Select previous evidence
+                </span>
+              );
+            }
+
             return (
               <span className={styles.truncateValue}>
                 {selectedArray.join(", ")}

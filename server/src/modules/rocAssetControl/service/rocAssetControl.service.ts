@@ -355,7 +355,6 @@ export class RocAssetControlService extends BaseService {
     }
 
     const dataa = await this.RocAssetControlDao.update(getData.id, data);
-
     const temaplateData =
       await this.systemTemplate.getTemplate("GapsIdentified");
 
