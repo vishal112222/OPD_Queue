@@ -85,7 +85,6 @@ await this.userService.createUser(leadershipData)
     leadershipName?:string;
     leadershipEmailId?:string;
   }> {
-    console.log("options",options);
     const isPaginated = options.limit !== undefined || options.page !== undefined;
   
     const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
@@ -178,7 +177,6 @@ if (options.createDtTime === 'lastWeek') {
   filter.createDtTime = options.createDtTime;
 }
 
- console.log("filter",filter);
     const mergedOptions: QueryOptions = {
       ...DEFAULT_QUERY_OPTIONS,
       limit: isPaginated ? limit : undefined,
@@ -201,6 +199,7 @@ if (options.createDtTime === 'lastWeek') {
       'leadershipName',
       'leadershipContactNo',
       'leadershipEmailId',
+      'companyLogo'
     ],
     };
   

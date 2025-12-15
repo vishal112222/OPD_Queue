@@ -5,12 +5,13 @@ import {
   selectSelectedQuestionnaires,
   selectViewMode,
 } from "../../../../redux/salesScopingSlice";
-import { RootState, useAppSelector} from "../../../../redux/store";
+import { RootState, useAppSelector } from "../../../../redux/store";
 import useAxios from "../../../../api/useAxios";
 import { scopingOnboardAEPOC, updateProject } from "../../../../api/project";
 import { useNavigate } from "react-router-dom";
 import { useScopeDocument } from "../Scoping/hooks/useScopeDocuments";
 import { getUserById } from "../../../../api/user";
+import { AlertColor } from "@mui/material";
 
 export const useSalesScoping = (pageSize: number) => {
   const axiosInstance = useAxios();
@@ -33,40 +34,39 @@ export const useSalesScoping = (pageSize: number) => {
   const isSortMenuOpen = Boolean(sortAnchorEl);
   const navigate = useNavigate();
 
-
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
-   const [userMap, setUserMap] = useState<Record<string, string>>({});
-   const viewMode = useSelector(selectViewMode);
-   const dispatch = useDispatch();
-    const [modalOpen, setModalOpen] = useState(false);
-     const [actionType, setActionType] = useState<"delete" | "duplicate">(
-       "delete"
-     );
-     const [selectedQstnrId, setSelectedQstnrId] = useState<string | null>(null);
- 
-   const { scopingDataArray, refetchScopingData } = useScopeDocument();
-   const isDetailsVisible = useAppSelector(
-     (state: RootState) => state.projectView.isDetailsOpen
-   );
- 
-   const handleSortIconClick = (event: React.MouseEvent<HTMLElement>) => {
-     setSortAnchorEl(event.currentTarget); // opens SortMenu
-   };
- 
-   const handleSortSelect = async (value: string) => {
-     setSortOption(value);
-     setSortAnchorEl(null);
-     await refetchScopingData(value); // Fetch sorted data
-   };
- 
-   const openModal = (type: "delete" | "duplicate", id: string) => {
-     setSelectedQstnrId(id);
-     setActionType(type);
-     setModalOpen(true);
-   };
-   const project = useSelector((state: RootState) => state.projectView.selectedProject);
- 
+  const [userMap, setUserMap] = useState<Record<string, string>>({});
+  const viewMode = useSelector(selectViewMode);
+  const dispatch = useDispatch();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [actionType, setActionType] = useState<"delete" | "duplicate">(
+    "delete"
+  );
+  const [selectedQstnrId, setSelectedQstnrId] = useState<string | null>(null);
 
+  const { scopingDataArray, refetchScopingData } = useScopeDocument();
+  const isDetailsVisible = useAppSelector(
+    (state: RootState) => state.projectView.isDetailsOpen
+  );
+
+  const handleSortIconClick = (event: React.MouseEvent<HTMLElement>) => {
+    setSortAnchorEl(event.currentTarget); // opens SortMenu
+  };
+
+  const handleSortSelect = async (value: string) => {
+    setSortOption(value);
+    setSortAnchorEl(null);
+    await refetchScopingData(value); // Fetch sorted data
+  };
+
+  const openModal = (type: "delete" | "duplicate", id: string) => {
+    setSelectedQstnrId(id);
+    setActionType(type);
+    setModalOpen(true);
+  };
+  const project = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
 
   const [currentPageAll, setCurrentPageAll] = useState(1);
   const [currentPageSelected, setCurrentPageSelected] = useState(1);
@@ -86,65 +86,57 @@ export const useSalesScoping = (pageSize: number) => {
     return memoizedSelectedData.slice(startIndex, startIndex + pageSize);
   }, [memoizedSelectedData, currentPageSelected, pageSize]);
 
-    const handleSend = async () => {
-      if (
-        selectedProject?._id
-      ) {
-        try {
-          const response = await scopingOnboardAEPOC(
-            axiosInstance,
-            selectedProject._id
-          );
-          console.log("Scoping Onboard AE POC Response:", response.data);
-        } catch (error) {
-          console.error("Failed to onboard AE POC:", error);
-        }
-      } else {
-        console.error("Missing project ID or AE POC details.");
+  const handleSend = async () => {
+    if (selectedProject?._id) {
+      try {
+        await scopingOnboardAEPOC(axiosInstance, selectedProject._id);
+
+        showSnackbar("Questionnaire sent successfully", "success");
+      } catch (error) {
+        console.error("Failed to onboard AE POC:", error);
+        showSnackbar("Failed to send questionnaire", "error");
       }
-    };
-    
-
-     
-const handleDelete = async (idToDelete: string) => {
-  if (!project?._id) return;
-
-  try {
-    const existingIds = scopingDataArray
-      .map(item => item.id)
-      .filter((id): id is string => typeof id === "string");
-
-    const updatedIds = existingIds.filter(id => id !== idToDelete);
-
-    const payload = {
-      scopingQSTRNR: updatedIds,
-      __v: project.__v ?? 1
-    };
-
-    console.log("FINAL DELETE PAYLOAD:", payload);
-
-    await updateProject(axiosInstance, project._id, payload);
-    await refetchScopingData();
-
-  } catch (error) {
-    console.error("Failed to delete questionnaire:", error);
-  }
-};
-
-
-const confirmAction = async () => {
-  try {
-    if (selectedQstnrId && actionType === "delete") {
-      await handleDelete(selectedQstnrId);
+    } else {
+      console.error("Missing project ID or AE POC details.");
+      showSnackbar("Missing project information", "error");
     }
+  };
 
-    setModalOpen(false);
+  const handleDelete = async (idToDelete: string) => {
+    if (!project?._id) return;
 
-  } catch (error) {
-    console.error(`Error performing ${actionType} action:`, error);
-  }
-};
+    try {
+      const existingIds = scopingDataArray
+        .map((item) => item.id)
+        .filter((id): id is string => typeof id === "string");
 
+      const updatedIds = existingIds.filter((id) => id !== idToDelete);
+
+      const payload = {
+        scopingQSTRNR: updatedIds,
+        __v: project.__v ?? 1,
+      };
+
+      console.log("FINAL DELETE PAYLOAD:", payload);
+
+      await updateProject(axiosInstance, project._id, payload);
+      await refetchScopingData();
+    } catch (error) {
+      console.error("Failed to delete questionnaire:", error);
+    }
+  };
+
+  const confirmAction = async () => {
+    try {
+      if (selectedQstnrId && actionType === "delete") {
+        await handleDelete(selectedQstnrId);
+      }
+
+      setModalOpen(false);
+    } catch (error) {
+      console.error(`Error performing ${actionType} action:`, error);
+    }
+  };
 
   // Fetch user names for createdBy
   useEffect(() => {
@@ -174,6 +166,20 @@ const confirmAction = async () => {
     fetchUsers();
   }, [scopingDataArray, axiosInstance]);
 
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] =
+    useState<AlertColor>("success");
+
+  const showSnackbar = (message: string, severity: AlertColor = "success") => {
+    setSnackbarMessage(message);
+    setSnackbarSeverity(severity);
+    setSnackbarOpen(true);
+  };
+
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false);
+  };
 
   return {
     paginatedAllData,
@@ -189,8 +195,10 @@ const confirmAction = async () => {
     handleSend,
     navigate,
     isSortMenuOpen,
-    sortOption, setSortOption,
-    sortAnchorEl, setSortAnchorEl,
+    sortOption,
+    setSortOption,
+    sortAnchorEl,
+    setSortAnchorEl,
     modalOpen,
     actionType,
     selectedQstnrId,
@@ -204,7 +212,11 @@ const confirmAction = async () => {
     viewMode,
     isDetailsVisible,
     dispatch,
-    selectedRows, 
-    setSelectedRows
+    selectedRows,
+    setSelectedRows,
+    snackbarOpen,
+    snackbarMessage,
+    snackbarSeverity,
+    handleSnackbarClose,
   };
 };
