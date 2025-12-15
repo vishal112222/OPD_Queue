@@ -986,3 +986,26 @@ export const getAssignedTasks = async (
 
   return response.data;
 };
+export const getgapsForAEPoc = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  sort?:  Record<string, 1 | -1 | "asc" | "desc"> | null | undefined,
+  search?:string,
+  page = 1,
+  limit = 5
+) => {
+  const response = await axiosInstance.get(
+    `/api/RocAssetControl/get-assessor-gaps-aepoc/${projectId}`,
+    {
+      params: {
+        ...(sort ? { sort: JSON.stringify(sort) } : {}),
+        search: search || "",
+        page,
+        limit,
+      },
+      withCredentials: true,
+    }
+  );
+
+  return response.data;
+};

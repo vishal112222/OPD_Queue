@@ -8,7 +8,7 @@ import {
 import { BaseService } from "src/core/service/base.service";
 import { HttpService } from "@nestjs/axios";
 import { InjectConnection } from "@nestjs/mongoose";
-import { Connection } from "mongoose";
+import { Connection, Types } from "mongoose";
 import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import {
   IdentifiedGapDTO,
@@ -1134,4 +1134,135 @@ console.log("docs--->>>", docs);
       throw new Error("Failed to generate AI response");
     }
   }
+
+
+
+async getAssessorGapsForAepoc(
+  projectId: string,
+  sort?: Record<string, 1 | -1 | "asc" | "desc">,
+  search?: string,
+  page = 1,
+  limit = 5
+) {
+  const mongoSort: Record<string, 1 | -1> = {};
+
+  if (sort) {
+    for (const key of Object.keys(sort)) {
+      mongoSort[key] =
+        sort[key] === "desc" || sort[key] === -1 ? -1 : 1;
+    }
+  }
+
+  const skip = (page - 1) * limit;
+
+  const pipeline: Record<string, unknown>[] = [
+    {
+      $match: {
+        $or: [
+          { projectId: new Types.ObjectId(projectId) },
+          { projectId: projectId },
+        ],
+      },
+    },
+
+    {
+      $unwind: {
+        path: "$identifiedGaps",
+        preserveNullAndEmptyArrays: false,
+      },
+    },
+
+    {
+      $group: {
+        _id: "$AEInternalAssessor",
+
+        AEInternalAssessor: { $first: "$AEInternalAssessor" },
+        AEInternalAssessorName: { $first: "$AEInternalAssessorName" },
+
+        totalGapsIdentified: { $sum: 1 },
+
+        lastGapIdentifiedOn: { $max: "$updateDtTime" },
+
+        gapStatuses: {
+          $push: "$identifiedGaps.status",
+        },
+      },
+    },
+
+    {
+      $addFields: {
+        status: {
+          $cond: [
+            {
+              $allElementsTrue: {
+                $map: {
+                  input: "$gapStatuses",
+                  as: "s",
+                  in: { $eq: ["$$s", "Resolved"] },
+                },
+              },
+            },
+            "Completed",
+            "In Progress",
+          ],
+        },
+      },
+    },
+
+    {
+      $project: {
+        _id: 0,
+        AEInternalAssessor: 1,
+        AEInternalAssessorName: 1,
+        totalGapsIdentified: 1,
+        lastGapIdentifiedOn: 1,
+        status: 1,
+      },
+    },
+  ];
+
+  if (search && search.trim()) {
+    pipeline.push({
+      $match: {
+        $or: [
+          {
+            AEInternalAssessorName: {
+              $regex: search,
+              $options: "i",
+            },
+          },
+          {
+            AEInternalAssessor: {
+              $regex: search,
+              $options: "i",
+            },
+          },
+        ],
+      },
+    });
+  }
+
+  // 7️⃣ Sort
+  if (Object.keys(mongoSort).length > 0) {
+    pipeline.push({ $sort: mongoSort });
+  }
+
+  // 8️⃣ Pagination + count
+  pipeline.push({
+    $facet: {
+      data: [{ $skip: skip }, { $limit: limit }],
+      meta: [{ $count: "total" }],
+    },
+  });
+
+  const result = await this.RocAssetControlDao.aggregate(pipeline);
+
+  return {
+    data: result[0]?.data || [],
+    totalCount: result[0]?.meta[0]?.total || 0,
+    page,
+    limit,
+  };
+}
+
 }
