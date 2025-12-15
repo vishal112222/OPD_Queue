@@ -82,7 +82,7 @@ const AEPocHeader: React.FC = () => {
 
       <div className={style.mobileContainer}>
         <div className={style.PLHeader}>
-          <Building2 size={29} />
+          <Building2 size={28} className={style.mobileProjectLogo} />
           <div className={style.PLSearch}>
             <SearchBar value="search" onChange={() => {}} />
           </div>
@@ -108,8 +108,6 @@ const AEPocHeader: React.FC = () => {
             </Button>
           </ButtonGroup>
         </div>
-
-     
       </div>
     </React.Fragment>
   );

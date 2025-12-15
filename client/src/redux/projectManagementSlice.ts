@@ -45,6 +45,7 @@ interface SelectedClient {
   leadershipName?: string;
   leadershipContactNo?: string;
   leadershipEmailId?: string;
+  companyLogo?: string;
 }
 
 export interface scopingQSTRNR {

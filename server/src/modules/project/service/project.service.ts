@@ -1080,7 +1080,6 @@ export class ProjectService extends BaseService {
           const convertedReportHtml = this.convertMarkdownToHtml(
             report.scope_document as unknown as string
           );
-          console.log("Final Report received: ☁️☁️☁️☁️☁️☁️☁️", convertedReportHtml);
           if (convertedReportHtml) {
             (report as any).scope_document = convertedReportHtml;
           }
