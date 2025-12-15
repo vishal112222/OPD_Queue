@@ -566,7 +566,7 @@ export const generateDocument = async (
   }
 };
 
-// src/api/project.ts
+
 export const fetchCdeDocs = async (axiosInstance: AxiosInstance, projectId: string) => {
   const response = await axiosInstance.get(`/api/project/dce-docs/${projectId}`, { withCredentials: true });
   return response.data.data; // assuming your backend returns { success: true, data: [...] }
