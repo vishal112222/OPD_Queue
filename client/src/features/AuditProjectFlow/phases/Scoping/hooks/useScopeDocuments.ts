@@ -180,6 +180,7 @@ export const useScopeDocument = () => {
       const lines = part.split("\n");
       const title = lines[0].trim();
       const sectionContent = lines.slice(1).join("\n").trim();
+      
 
       const sectionMapping: { [key: string]: string } = {
         Objective: "1. Objective",
