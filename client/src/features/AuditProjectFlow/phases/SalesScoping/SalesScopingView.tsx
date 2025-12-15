@@ -15,6 +15,7 @@ import { setIsDetailsOpen } from "../../../../redux/projectViewSlice";
 import SortMenu from "../../../../common/ui/SortMenu";
 import { addQstnrId } from "../../../../redux/defineQstnrSlice";
 import QstnrActionModal from "../../../QuestionnaireAdmin/QstnrAdmin/components/QstnrActionModal";
+import FeedbackSnackbar from "../../../../common/ui/FeedbackSnackbar";
 
 const SalesScopingView: React.FC = () => {
   // ⭐ ADDED: Sort menu states
@@ -42,6 +43,10 @@ const SalesScopingView: React.FC = () => {
     setSelectedRows,
     scopingDataArray,
     actionType,
+    snackbarOpen,
+    snackbarMessage,
+    snackbarSeverity,
+    handleSnackbarClose,
   } = useSalesScoping(5);
 
   const columns = [
@@ -135,7 +140,7 @@ const SalesScopingView: React.FC = () => {
     <div className={styles.container}>
       {viewMode === "VIEW" && (
         <div>
-          <Typography  className={styles.titlequest}>Questionnaire</Typography>
+          <Typography className={styles.titlequest}>Questionnaire</Typography>
           <EnhancedTable
             columns={columns}
             data={scopingDataArray || []}
@@ -176,11 +181,11 @@ const SalesScopingView: React.FC = () => {
 
           {/* Send button at bottom */}
           <div className={styles.sendWrapper}>
-            <PrimaryButton onClick={handleSend}>
-              <div className={styles.arrownext}>
-                Send <ArrowRight className={styles.arrow} />
-              </div>
-            </PrimaryButton>
+            <PrimaryButton
+              onClick={handleSend}
+              children="Send"
+              endIcon={<ArrowRight className={styles.arrow} />}
+            />
           </div>
         </div>
       )}
@@ -190,6 +195,12 @@ const SalesScopingView: React.FC = () => {
           <SalesScopingAddEdit />
         </div>
       )}
+      <FeedbackSnackbar
+        open={snackbarOpen}
+        onClose={handleSnackbarClose}
+        severity={snackbarSeverity}
+        message={snackbarMessage}
+      />
     </div>
   );
 };

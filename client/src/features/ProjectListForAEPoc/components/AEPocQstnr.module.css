@@ -11,6 +11,7 @@
   color: white;
   background-color: #DB1F42;
   border-radius: 0.5rem;
+  cursor: pointer;
 }
 
 .PLHeader {

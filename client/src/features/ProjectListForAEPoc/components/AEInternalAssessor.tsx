@@ -106,8 +106,8 @@ const AEInternalAssessor = () => {
   return (
     <>
       <div className={style.container}>
-        <div className={style.header}>
-          <ChevronLeft onClick={handleback} />{" "}
+        <div className={style.header}  onClick={handleback}>
+          <ChevronLeft />{" "}
           <div className={style.goback}>Go Back </div>
         </div>
         <div className={style.headerContainer}>
