@@ -48,7 +48,7 @@ const [searchValue, setSearchValue] = useState("");
    const fetchAEPocData = async () => {
     const response: AEPocAssessorGapResponse = await getgapsForAEPoc(
       axiosInstance,
-       "691c465b4b34d01dcc0ad3de",
+       selectedProject?._id || "",
       sort,
       search,
       currentPage,
