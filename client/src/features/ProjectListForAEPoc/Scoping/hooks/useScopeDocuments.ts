@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import { fetchProjectQuestionaire } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
 import type { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
+import { DropResult } from "@hello-pangea/dnd";
 
 const headingToIdMap: Record<string, string> = {
   Objective: "objective",
@@ -135,7 +136,7 @@ export const useScopeDocument = () => {
     }
   };
 
-  const handleHeadingDragEnd = (result: any) => {
+  const handleHeadingDragEnd = (result: DropResult) => {
     if (!result.destination) return;
 
     const newOrder = Array.from(headings);
@@ -143,6 +144,56 @@ export const useScopeDocument = () => {
     newOrder.splice(result.destination.index, 0, moved);
 
     setHeadings(newOrder);
+  };
+  const extractHtml = (data: unknown): string => {
+    if (!data) return "";
+    if (typeof data === "string") return data;
+
+    if (
+      typeof data === "object" &&
+      "scope_document" in data &&
+      typeof (data as Record<string, unknown>).scope_document === "string"
+    ) {
+      return (data as Record<string, unknown>).scope_document as string;
+    }
+
+    return "";
+  };
+  const getSectionContent = (html: string, tab?: string) => {
+    if (!html || !tab) return "<p>Loading section…</p>";
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+
+    const h2s = Array.from(doc.querySelectorAll("h2"));
+
+    const normalize = (v: string) =>
+      v
+        .replace(/\u00A0/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const index = h2s.findIndex((h) =>
+      normalize(h.textContent || "").includes(normalize(tab))
+    );
+
+    if (index === -1) {
+      console.warn("Section not found:", tab);
+      return "<p>No content available.</p>";
+    }
+
+    const start = h2s[index];
+    const end = h2s[index + 1] ?? null;
+
+    const container = document.createElement("div");
+    let node = start.nextSibling;
+
+    while (node && node !== end) {
+      container.appendChild(node.cloneNode(true));
+      node = node.nextSibling;
+    }
+
+    return container.innerHTML || "<p>No content available.</p>";
   };
 
   return {
@@ -161,5 +212,7 @@ export const useScopeDocument = () => {
     handleQuestionSelect,
     scopingdata,
     handleHeadingDragEnd,
+    extractHtml,
+    getSectionContent,
   };
 };
