@@ -9,6 +9,7 @@
   position: relative;
   padding-left: 2rem !important;
   padding-right: 2rem !important;
+  z-index: 3001 !important;
 }
 
 /* Close button positioning */
