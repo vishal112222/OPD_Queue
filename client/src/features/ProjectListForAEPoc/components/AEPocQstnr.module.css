@@ -18,11 +18,20 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  justify-content: space-between;
 }
 
 .leftarrow{
-  margin-left: -1.5rem !important;
   cursor: pointer;
+}
+
+.searchbar{
+  max-width: 20% !important;
+}
+
+.searchbar input::placeholder {
+  font-size: 12px !important;
+  color: #686666ff !important;
 }
 
 .avatar {
@@ -38,478 +47,129 @@
 }
 
 .PLHeading {
-  font-size:24px !important;
+  font-size: 24px !important;
   font-weight: 700;
 }
 
-.PLDesc {
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 20px;
-}
-
-.searchbar{
-  max-width: 20% !important;
-}
-.searchbar input::placeholder {
-  font-size: 12px !important;
-  color: #686666ff !important;
-}
-
-.PLFilters {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 2rem;
-}
-
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  margin-top: 2rem;
-}
-
-.dropdown {
-  display: flex !important;
-  flex-direction: row !important;
-  gap: 1rem;
-  width: fit-content;
-  align-items: center;
-}
-
-.topcontainer {
-  display: block;
-  padding-top: 1.8rem !important;
-  background-color: #f5f5f5;
-}
-
-.mobileContainer {
+.mobileContainer{
   display: none;
 }
 
-.currentprior {
-  font-size: small;
+.mobileSearchbar{
+  display: none;
 }
 
-.tabGroup {
-  border-radius: 1rem;
-  background-color: #f0f0f0;
-  border-radius: 3rem !important;
-  height: 2rem;
-
+.buildingIcon {
+  display: none;
 }
 
-.tabButton {
-  padding: 8px 16px;
-  text-transform: none;
-  border: none !important;
-  border-radius: 25px !important;
+.phaseContainer {
+  margin: 2rem;
 }
 
-.activeTab {
-  background-color: red !important;
-  color: white !important;
+.divider{
+  display: none;
 }
 
-.inactiveTab {
-  background-color: transparent !important;
-  color: #666666 !important;
+.noteContainer{
+  display: none;
 }
 
-/* Card styling */
-
-.borderline {
-  border-bottom: 1px solid #f1f3f5;
-  margin-top: 0.8rem;
-  margin-bottom: 0.4rem;
-  margin-left: -20px;     /* match parent padding */
-  margin-right: -20px;
+.note{
+  position: absolute;
+  bottom: 56px;
+  text-align: center;
+  padding:0.25rem;
+  border-radius: 25px;
+  background-color: #F5F5F5;
+  margin: 0.25rem;
 }
 
-.borderline2 {
-  border-bottom: 1px solid #f1f3f5;
-  margin-top: 0.4rem;
-  margin-bottom: 0.8rem;
-  margin-left: -20px;     /* match parent padding */
-  margin-right: -20px;
-}
-
-.auditCard {
-  width: 22rem;
-  border-radius: 12px;
-  border-radius: 8px !important;
-  background-color: #ffffff;
-}
-
-.cardContent {
-  padding: 20px !important;
-  padding-bottom: 10px !important;
-}
-
-
-.titleSection {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: space-between;
-}
-
-
-
-.titleInfo {
-  display: flex !important;
-  gap: 0.8rem;
-  align-items: center !important;
-}
-
-.auditTitle {
-  font-size: 0.8rem !important;
-  font-weight: 500 !important;
-  color: #000000;
-}
-
-.statusChip {
-  background-color: #e8f5e8 !important;
-  color: #2e7d32 !important;
-  font-size: 12px !important;
-  height: 1.8rem !important;
-  border-radius: 0.5 !important;
-  font-weight: 500 !important;
-  display: flex !important;
-  justify-content: end !important;
-}
-
-.arrowRight {
-  height: 1rem !important;
-}
-
-.detailsSection {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem !important;
-}
-
-.detailRow {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.detailLabel {
-  font-size: 0.8rem !important;
-  color: #666666 !important;
-  font-weight: 400 !important;
-}
-
-.detailValue {
-  font-size: 14px !important;
-  color: #333333 !important;
-  font-weight: 500 !important;
-}
-
-.actionSection {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.continueButton {
-  background-color: #e91e63 !important;
-  color: white !important;
-  text-transform: none !important;
-  font-weight: 500 !important;
-  padding: 8px 24px !important;
-  border-radius: 6px !important;
-  font-size: 14px !important;
-  box-shadow: none !important;
-}
-
-.continueButton:hover {
-  background-color: #c2185b !important;
-  box-shadow: 0 2px 4px rgba(233, 30, 99, 0.3) !important;
-}
-
-/* Responsive design */
-@media (max-width: 768px) {
-  .header {
-    flex-direction: row;
-    gap: 16px;
-    align-items: stretch;
-  }
-
-  .auditCard {
-    max-width: 334px;
-  }
-
-  .dropdown {
-    min-width: 100%;
-  }
-}
-
-/* styles.css */
-.questionnaireContainer {
-  display: flex;
-  width: 100%;
-  gap: 0.8rem;
-}
-
-.questionnaireCard {
-  min-width: 334px;
-  border-radius: 8px !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e0e0e0;
-  background-color: #ffffff;
-}
-
-.assignmentSection {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  padding: 16px 0px !important;
-  justify-content: center !important;
-}
-
-.titleText {
-  height: 3rem !important;
-  font-size: 18px;
-  font-weight: 600;
-  color: #333;
-  padding: 24px;
-}
-
-.assignmentInfo {
-  font-size: 14px;
-  color: #666;
-  padding: 0 24px;
-}
-
-.progressSection {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-  padding: 0 24px 12px 0px;
-}
-
-.progressBarWrapper {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.progressBar {
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background-color: #f5f5f5;
-}
-
-.progressFill {
-  height: 100%;
-  width: 0%;
-  background-color: #e0e0e0;
-  border-radius: 3px;
-}
-
-.percentageText {
-  font-size: 14px;
-  color: #e53e3e;
-  font-weight: 500;
-  min-width: 25px;
-}
-
-.beginButton {
-  background-color: #e53e3e;
-  color: white;
-  text-transform: none;
-  border-radius: 20px;
-  padding: 8px 12px;
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: none;
-  border: none;
-  cursor: pointer;
-}
-
-.beginButton:hover {
-  background-color: #d32f2f;
-  box-shadow: none;
-}
-
-.divider {
-  border-top: 1px solid #e0e0e0;
-}
-
-/*  */
-.modalCenterWrapper {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  outline: none;
-}
-
-.modalContainer {
-  background: white;
-  padding: 28px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 20px;
-}
-.modalButtons {
-  display: flex;
-  gap: 20px;
-}
 .disabledWrapper{
   pointer-events: none;  
   cursor: not-allowed;
 }
-/* Add at the end of your existing CSS file, within the mobile media query */
-@media (max-width: 480px) {
+
+@media (max-width: 768px) {
   .container {
+    flex-direction: column;
+  }
+
+  .userplusIcon{
     display: none;
   }
 
-  .mobileContainer {
+  .PLHeader{
+    display: none;
+  }
+  
+  .mobileContainer{
     display: block;
-    background-color: #f8f8f8;
+    flex: 1;
   }
 
-  .PLSearch {
-    max-width: 290px;
-  }
-
-  .PLHeader {
-    margin-top: 6px;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .headerContainer {
+  .phaseContainer{
     display: flex;
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
+    margin: 1rem 0.5rem !important;
+    gap: 1rem;
     justify-content: space-between;
-    margin-top: 12px;
   }
 
-  .PLHeading {
-    font-size: 16px;
-    font-weight: 600;
+  .projectName{
+    font-weight: 600; 
+    font-size: 14px;
+    color: #000;
   }
 
-  /* Mobile Filters Styling */
-  .mobileFilters {
-    display: flex;
-    gap: 8px;
-    margin-top: 16px;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    -webkit-overflow-scrolling: touch;
-    margin-bottom: 1rem;
-    align-items: center;
-    justify-content: center;
+  .mobileContainer span:last-child {
+    font-size: 12px;
+    color: #666;
   }
 
-  .mobileFilters::-webkit-scrollbar {
+  .searchBarContainer{
     display: none;
   }
 
-  .filterButton {
-    padding: 4px 10px;
-    border-radius: 20px;
-    border: 1px solid #e0e0e0;
-    background-color: white;
-    color: #666666;
-    font-size: 12px;
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: all 0.2s ease;
+  .mobileSearchbar{
+    display: flex;
+    margin: 1rem 0.5rem;
+    gap: 0.5rem;
+    align-items: center;
   }
 
-  .filterButtonActive {
-    border: 1px solid #db1f42;
-    color: #db1f42;
+  .buildingIcon {
+    display: block;
+    color: #DB1F42;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
   }
 
-  .filterButton:hover {
-    background-color: #f5f5f5;
+  .searchbar {
+    flex: 1;
+    max-width: 100% !important;
+    min-width: 0 !important;
   }
 
-  .filterButtonActive:hover {
-    border: 1px solid #db1f42;
+  .searchbar input {
+    font-size: 14px !important;
   }
 
-  .cardContainer {
-    display: grid;
-    place-items: center;
+  .searchbar input::placeholder {
+    font-size: 14px !important;
   }
 
-  .auditCard {
-    min-width: 100%;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    border: 1px solid #e0e0e0;
-    padding: none;
-  }
+  .divider{
+    display: block;
+  height: 1px;
+  background-color: #E5E5E5;
+  margin: 0 2rem;
+}
 
-  .auditTitle {
-    font-size: 12px;
-  }
-
-  .titleSection {
-    display: flex !important;
-    justify-content: space-between !important;
-    font-size: 12px !important;
-    align-items: center !important;
-    width: 100% !important;
-  }
-
-  .avatar {
-    width: 25px !important;
-    height: 25px !important;
-  }
-
-  .detailsSection {
-    gap: 1px;
-  }
-
-  .bold {
-    font-weight: 400;
-    color: #4b4b4b;
-  }
-
-  .questionnaireContainer {
-    place-content: center !important;
-    flex-wrap: wrap;
-    gap: 0.6rem !important;
-  }
-
-  .questionnaireCard {
-    max-width: 304px !important;
-    margin: 1rem !important;
-    border-radius: 8px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    border: 1px solid #e0e0e0;
-  }
-
-  .cardContentWrapper {
-    min-width: 304px !important;
-  }
-
-  .paginationContainer {
-    margin-left: -40px !important;
-    margin-right: -40px !important;
-  }
+.noteContainer{
+  display: flex;
+  justify-content: center;
+}
 }

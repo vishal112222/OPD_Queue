@@ -8,6 +8,7 @@ import { downloadRoc } from "../../../api/rocData";
 import useAxios from "../../../api/useAxios";
 import { aeInternalAssessor } from "../../../redux/projectManagementSlice";
 import { resetIsGapremediation } from "../../../redux/GapsRemediationSlice";
+import { publishRoc } from "../../../api/project";
 
 type SnackbarSeverity = "success" | "error" | "info" | "warning";
 
@@ -98,7 +99,7 @@ const usePVHeader = () => {
   const handleSnackbarClose = () => dispatch(closeSnackbar());
 
   /* ------------ ROC DOWNLOAD ------------ */
-  const handlePublish = async () => {
+  const handleDownloadROC = async () => {
     try {
       if (project && typeof project._id === "string" && project._id) {
         const response = await downloadRoc(axiosInstance, project._id);
@@ -122,6 +123,34 @@ const usePVHeader = () => {
       showSnackbarMessage("Failed to download ROC.", "error");
     }
   };
+
+  // ROC PUBLISH
+  const handlePublishROC=async (projectId: string | undefined ) => {
+    if (projectId){
+     try {
+       
+            const response = await publishRoc(axiosInstance, projectId)
+            dispatch(showSnackbar({
+              message: 'ROC published successfully!',
+              severity: 'success'
+            }));
+            return response;
+
+    }catch{
+      dispatch(showSnackbar({
+        message: 'Failed to publish ROC. Please try again later.',
+        severity: 'error'
+      }));
+    }
+    }
+    else{
+      dispatch(showSnackbar({
+        message: 'No project selected for ROC publish.',
+        severity: 'error'
+      }))
+      throw new Error("No project selected");
+    }
+  }
 
   return {
     /* State */
@@ -149,9 +178,10 @@ const usePVHeader = () => {
     AEListView,
     AssessmentEvidencetracker,
     navigate,
-    handlePublish,
+    handleDownloadROC,
     handleBack,
     handleResetGapRemediation,
+    handlePublishROC
   };
 };
 
