@@ -960,4 +960,21 @@ export const deleteAEInternalAssessor = async (
     console.error("Error deleting AE Internal Assessor:", error);
     throw error;
   }
+
 };
+
+export const getAssignedTasks = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/get-assigned-tasks/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching assigned tasks:", error);
+    throw error;
+  }
+}

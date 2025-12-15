@@ -45,6 +45,7 @@ export class AssessmentTaskService extends BaseService {
 
   @Transactional()
   async createAssesment(auditData: AssessmentTaskDTO) {
+    console.log("Creating assessment with data:", auditData);
     const questionair = await this.questionairService.getQuestionnaireById(
       auditData.questionnaireId
     );
@@ -63,7 +64,7 @@ export class AssessmentTaskService extends BaseService {
       department: response.department,
       primaryAEStakeholderId: auditData.primaryAEStakeholderId,
       questionnaireTitle: auditData.questionnaireTitle,
-      assessmentName: auditData.assessmentName,
+      assessorName: auditData.assessorName,
       questionnaireSent: auditData.questionnaireSent,
       ipAddress: response.ipAddress,
       id: response.id,
@@ -800,8 +801,9 @@ async getAssessorCardsByProject(projectId: string) {
     {
       $group: {
         _id: "$primaryAEStakeholderId",
-
-        assessorName: { $first: "$primaryAEStakeholderId" },
+        
+        primaryAEStakeholderId: { $first: "$primaryAEStakeholderId" },
+        assessorName: { $first: "$assessorName" },
 
         totalAssignments: { $sum: 1 },
 

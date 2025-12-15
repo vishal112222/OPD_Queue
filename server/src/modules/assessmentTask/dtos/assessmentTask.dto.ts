@@ -63,7 +63,7 @@ export class AssessmentTaskDTO extends BaseDTO{
 
   @IsString()
   @IsOptional()
-  assessmentName?: string;
+  assessorName?: string;
 
   @IsString()
   @IsOptional()

@@ -100,7 +100,7 @@ export interface device {
   _id?: string;
   identifiedGaps?: [];
   assessmentId?: string;
-  assessmentName?: string;
+  assessorName?: string;
   deviceRef?: string;
 }
 

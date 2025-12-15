@@ -29,6 +29,7 @@ import EvidenceResolutionContainer from "../ProjectLIstForAssessor/components/Ev
 import AssessmentEvidenceTracker from "../AuditProjectFlow/phases/Assessment/components/AssessmentEvidenceTracker";
 import DashboardRoute from "./DashboardRoute";
 import AEInternalAssessor from "../ProjectListForAEPoc/components/AEInternalAssessor";
+import AEPocAssessmentView from "../ProjectListForAEPoc/assessment/AEPocAssessmentView";
 
 const LandingPage: React.FC = () => {
   return (
@@ -55,6 +56,7 @@ const LandingPage: React.FC = () => {
               <Route path="/project-aepoc" element={<ProjectListForAEPoc/>} />
               <Route path="/project-aepoc/aeia" element={<AEInternalAssessor/>} />
               <Route path= "/aepoc-qstnr" element={<AEPocQstnr/>} />
+              <Route path= "/aepoc-assessment-view" element={<AEPocAssessmentView/>} />
               <Route path= "/assessor-qstnr" element={<AssessorQstnr/>} />
               <Route path= "/assessor-gaps" element={<AssessorGaps/>} />
               <Route path="/project-assessor" element={<ProjectListForAssessor />} />

@@ -12,6 +12,7 @@ import { createDebounce } from "../../../common/hooks/useDebouncedValue";
 import { useDispatch, useSelector } from "react-redux";
 import { setSearchFilter } from "../../../redux/qstnrFilterSlice";
 import { RootState } from "../../../redux/store";
+import AEPocAssessmentView from "../assessment/AEPocAssessmentView";
 
 const AEPocQstnr = () => {
   const { project } = useAEPoc();
@@ -67,7 +68,7 @@ const AEPocQstnr = () => {
       </div>
 
       <AuditProjectPhases />
-      {activeTab === "Questionnaire" ? (
+      {activeTab === "Questionnaire" && project.currentAuditStage === "scoping" ? (
         <div>
           <SearchBar
             value={localSearchValue}
@@ -77,8 +78,10 @@ const AEPocQstnr = () => {
           />
         </div>
       ) : null}
-
-      <ScopingView />
+      {project.currentAuditStage === "assessment" ? (
+        <AEPocAssessmentView />
+      ) : null}
+      {project.currentAuditStage === "scoping" ? <ScopingView /> : null}
     </>
   );
 };
