@@ -4,6 +4,7 @@ import { IsArray, IsOptional, ValidateNested } from "class-validator";
 import { TenantBaseModel } from "src/core/model/base-model";
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 import { EvidenceDto } from "../dtos/assessmentTask.dto";
+import { userChatTranscritionDTO } from "../dtos/userChatTranscrition.dto";
 
 @Schema()
 export class AssessmentTask extends TenantBaseModel {
@@ -14,7 +15,7 @@ export class AssessmentTask extends TenantBaseModel {
   public questionnaireTitle?: string;
 
   @Prop({ required: false })
-  public assessmentName?: string;
+  public assessorName?: string;
 
   @Prop({ required: false})
   public questionnaireSent?: string;
@@ -53,6 +54,12 @@ export class AssessmentTask extends TenantBaseModel {
   @Prop({ required: false })
   evidences?: EvidenceDto[];
 
+
+  @Prop({type:Array})
+      public chatTranscripts?: Array<{
+        questionnaireId: string;
+        transcript: userChatTranscritionDTO[];
+      }>
 }
 
 export type AssessmentTaskDocument = AssessmentTask & Document;

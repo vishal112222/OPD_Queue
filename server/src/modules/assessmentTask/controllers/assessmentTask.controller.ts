@@ -16,6 +16,7 @@ import { AssessmentTaskService } from "../service/assessmentTask.service";
 import { userResponseDto } from "src/modules/project/dtos/updateProject.dto";
 import { EvaluateDto } from "src/modules/questionaire/dto/EvaluateDto.dto";
 import { console } from "inspector";
+import { SubmitTranscriptDTO } from "../dtos/submitTranscript.dto";
 
 @Controller("assesment-task") // This sets the base route for the controller
 export class AssessmentTaskController {
@@ -130,4 +131,42 @@ export class AssessmentTaskController {
   async assessmentEvidenceTracker(@Param("projectId") projectId: string) {
     return await this.assesmentService.assessmentEvidenceTracker(projectId);
   }
+
+  
+  @Post("/submit-transcription/:assessmentId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async transcription(
+    @Param("assessmentId") assessmentId: string,
+    @Body() body: SubmitTranscriptDTO
+  ) {
+    return await this.assesmentService.storeTranscript(assessmentId, body);
+  }
+
+
+  @Get("/transcript/:assessmentId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getTranscript(@Param("assessmentId") assessmentId: string) {
+    return await this.assesmentService.getTranscript(assessmentId);
+  }
+@Get("/get-assigned-tasks/:projectId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async gettaskAsigned(
+  @Param("projectId") projectId: string,
+  @Query("sort") sort?: string,
+  @Query("search") search?: string,
+  @Query("page") page = "1",
+  @Query("limit") limit = "5"
+) {
+  const parsedSort = sort ? JSON.parse(sort) : undefined;
+
+  return await this.assesmentService.getAssessorCardsByProject(
+    projectId,
+    parsedSort,
+    search,
+    Number(page),
+    Number(limit)
+  );
+}
+
+
 }

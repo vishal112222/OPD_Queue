@@ -30,12 +30,13 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     auditDTO.primaryAEStakeholderName = model.primaryAEStakeholderName;
     auditDTO.questionnaire = model.questionnaire;
     auditDTO.questionnaireTitle = model.questionnaireTitle;
-    auditDTO.assessmentName = model.assessmentName;
+    auditDTO.assessorName = model.assessorName;
     auditDTO.questionnaireSent = model.questionnaireSent;
     auditDTO.__v = model.__v;
     auditDTO.projectId = model.projectId;
     auditDTO.evidences = model.evidences;
     auditDTO.emailSent = model.emailSent;
+    auditDTO.chatTranscripts = model.chatTranscripts;
     return auditDTO;
   }
   
@@ -54,7 +55,7 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     if (dto.questionnaire !== undefined) auditModel.questionnaire = dto.questionnaire;
     
     if (dto.questionnaireTitle !== undefined) auditModel.questionnaireTitle = dto.questionnaireTitle;
-    if (dto.assessmentName !== undefined) auditModel.assessmentName = dto.assessmentName;
+    if (dto.assessorName !== undefined) auditModel.assessorName = dto.assessorName;
     if (dto.questionnaireSent !== undefined) auditModel.questionnaireSent = dto.questionnaireSent;
     
     if (dto.primaryAEStakeholderId !== undefined) {
@@ -66,7 +67,9 @@ export class AssessmentTaskDAO extends TenantDAO<AssessmentTask, AssessmentTaskD
     if (dto.primaryAEStakeholderName !== undefined) {
       auditModel.primaryAEStakeholderName = dto.primaryAEStakeholderName;
     }
+
     if (dto.createdBy !== undefined) auditModel.createdBy = dto.createdBy;
+    if (dto.chatTranscripts !== undefined) auditModel.chatTranscripts = dto.chatTranscripts;
     if(dto.createDtTime !== undefined) auditModel.createDtTime = dto.createDtTime;
     if (dto.ipAddress !== undefined) auditModel.ipAddress = dto.ipAddress;
     if (dto.projectId !== undefined) auditModel.projectId = dto.projectId;

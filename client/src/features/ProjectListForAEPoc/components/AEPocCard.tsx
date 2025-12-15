@@ -79,7 +79,7 @@ const AEPocCard = () => {
 
   const filteredProjects =
     projects
-      ?.filter((p) => p.projectName)
+      ?.filter((p) => p?.projectName)
       .filter((p) => {
         if (selectedPhase) {
           const scopingList = p.scopingQSTRNRData || [];
@@ -139,7 +139,7 @@ const AEPocCard = () => {
     <>
       <div className={style.cardContainer}>
         {filteredProjects && filteredProjects.length > 0 ? (
-          filteredProjects.map((project) => (
+          filteredProjects?.map((project) => (
             <div key={project._id} className={style.auditCard}>
               <CardContent className={style.cardContent}>
                 <div className={style.cardHeader}>

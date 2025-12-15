@@ -19,6 +19,7 @@
   border-radius: 15px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   max-height: 500px;
+  min-height: 500px;
   scrollbar-width: 12px;
   -ms-overflow-style: none;
 }

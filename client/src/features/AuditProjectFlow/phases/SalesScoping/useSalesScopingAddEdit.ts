@@ -16,7 +16,7 @@ import {
   fetchSortQuestionnaires,
   getScopingQstnr,
 } from "../../../../api/qstnr";
-import store, { RootState, AppDispatch } from "../../../../redux/store";
+import { RootState, AppDispatch } from "../../../../redux/store";
 import { updateProject } from "../../../../api/project";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
 import { getUserById } from "../../../../api/user";
@@ -162,10 +162,7 @@ export const useSalesScopingAddEdit = () => {
       setSnackbarSeverity("error");
       throw Error(error instanceof Error ? error.message : String(error));
     }
-    console.log(
-      "This is the updated Project",
-      store.getState().projectView.selectedProject
-    );
+    
     setOpenSnackbar(true);
     setTimeout(() => setOpenSnackbar(false), 1500);
   };

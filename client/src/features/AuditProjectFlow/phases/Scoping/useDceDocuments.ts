@@ -33,6 +33,7 @@ export const useDecDocuments = () => {
 
   const [activeTab, setActiveTab] = useState<string>();
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+  const [imageLoadError, setImageLoadError] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [docsLoaded, setDocsLoaded] = useState(false);
   const [isLoadingDocument, setIsLoadingDocument] = useState(false);
@@ -43,6 +44,16 @@ export const useDecDocuments = () => {
     [selectedProject?.cdeDocs]
   );
 
+  const handleImageLoadError = useCallback(() => {
+    setImageLoadError(true);
+    dispatch(
+      showSnackbar({
+        message: "Error loading document. The file may no longer exist.",
+        severity: "error",
+      })
+    );
+  }, [dispatch]);
+
   // Fetch signed URL with proper error handling
   const fetchAndSetSignedUrl = useCallback(
     async (fileName: string) => {
@@ -51,6 +62,7 @@ export const useDecDocuments = () => {
       setIsLoadingDocument(true);
       try {
         setSelectedImageUrl(null); // Clear old preview
+        setImageLoadError(false); // Clear any previous error
 
         const resp = await getSignedUrlAPIForRead(
           axiosInstance,
@@ -59,18 +71,47 @@ export const useDecDocuments = () => {
         );
 
         if (resp.data) {
-          setSelectedImageUrl(resp.data);
+          // Check if response contains error message instead of URL
+          const respData = resp.data;
+          if (typeof respData === 'string' && (respData.includes('NoSuchKey') || respData.includes('does not exist'))) {
+            setImageLoadError(true);
+            dispatch(
+              showSnackbar({
+                message: "Document no longer exists. The file may have been deleted or moved.",
+                severity: "error",
+              })
+            );
+          } else {
+            setSelectedImageUrl(respData);
+          }
         } else {
           console.warn(`No signed URL received for ${fileName}`);
         }
       } catch (err) {
         console.error("Failed to get signed URL for viewing", err);
-        dispatch(
-          showSnackbar({
-            message: "Failed to load document",
-            severity: "error",
-          })
-        );
+        
+        // Check if it's a NoSuchKey error (file doesn't exist in S3)
+        const errorObj = err as { response?: { data?: { message?: string } }; message?: string };
+        const errorMessage = errorObj?.response?.data?.message || errorObj?.message || "";
+        const isNoSuchKeyError = errorMessage.includes("NoSuchKey") || 
+                                errorMessage.includes("does not exist");
+        
+        if (isNoSuchKeyError) {
+          setImageLoadError(true);
+          dispatch(
+            showSnackbar({
+              message: "Document no longer exists. The file may have been deleted or moved.",
+              severity: "error",
+            })
+          );
+        } else {
+          dispatch(
+            showSnackbar({
+              message: "Failed to load document",
+              severity: "error",
+            })
+          );
+        }
       } finally {
         setIsLoadingDocument(false);
       }
@@ -317,6 +358,8 @@ export const useDecDocuments = () => {
     handleZoomIn,
     handleZoomOut,
     setZoomLevel,
-    isLoadingDocument, // New state to show loading
+    isLoadingDocument,
+    imageLoadError,
+    handleImageLoadError,
   };
 };

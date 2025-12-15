@@ -30,7 +30,6 @@ const DigitalAvatar: React.FC = () => {
     }
   }, [questionsCompleted, navigate]);
 
-
   useEffect(() => {
     setMobileView(isMobile);
   }, [isMobile]);
@@ -40,14 +39,19 @@ const DigitalAvatar: React.FC = () => {
       fetchQuestion();
     }
   }, [selectedAvatar]);
-  
+
   return (
     <div className={styles.DigitalAvatar}>
       {selectedAvatar === "avatar" && isQuestionLoading && (
         <div className={styles.fullScreenLoader}>
-          <div className={styles.fullScreenLoaderContent} >
-            <CircularProgress size={40} className={styles.fullScreenLoaderFull} />
-            <div className={styles.fullScreenLoaderText}>Loading questions...</div>
+          <div className={styles.fullScreenLoaderContent}>
+            <CircularProgress
+              size={40}
+              className={styles.fullScreenLoaderFull}
+            />
+            <div className={styles.fullScreenLoaderText}>
+              Loading questions...
+            </div>
           </div>
         </div>
       )}
@@ -67,7 +71,6 @@ const DigitalAvatar: React.FC = () => {
                 className={styles.daIcon}
               />
             </div>
-        
 
             {!mobileView && (
               <p className={styles.apiResponseText}>
@@ -76,10 +79,11 @@ const DigitalAvatar: React.FC = () => {
             )}
           </div>
         )}
-          
-       
-              <QuestionSection />
-          
+
+        <div className={styles.questionSection}>
+          <QuestionSection />
+        </div>
+
         {!isUploadModalOpen && isMobile && (
           <div className={styles.apiResponsebottomSection}>
             <p className={styles.userResponseText}>
@@ -88,7 +92,7 @@ const DigitalAvatar: React.FC = () => {
             <div className={styles.micButtonContainer}>
               {isRecording && (
                 <>
-                  <div className={styles.animatedCircle}></div>
+                  <div className={styles.animatedCircle}></div> 
                   <div className={styles.animatedCircle1}></div>
                 </>
               )}
@@ -123,7 +127,6 @@ const DigitalAvatar: React.FC = () => {
                   className={styles.daIcon}
                 />
               </div>
-             
 
               {!mobileView && (
                 <p className={styles.apiResponseText}>

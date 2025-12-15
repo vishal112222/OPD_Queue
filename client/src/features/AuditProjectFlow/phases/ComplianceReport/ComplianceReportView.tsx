@@ -58,7 +58,7 @@ const ComplianceReportView: React.FC = () => {
     handleModalCancel,
     // NEW: Snackbar related props
     snackbar,
-    hideSnackbar,
+    hideSnackbar
   } = useComplianceReportView();
 
   // Component mapping - now using the helper function from hook

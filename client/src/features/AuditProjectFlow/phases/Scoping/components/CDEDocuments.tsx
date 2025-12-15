@@ -13,12 +13,13 @@ const CDEDocuments = () => {
     handleTabClick,
     selectedImageUrl,
     uploadedDocs,
-    genrateReport,
     zoomLevel,
     handleZoomIn,
     handleZoomOut,
     setZoomLevel,
     isLoadingDocument,
+    imageLoadError,
+    handleImageLoadError,
   } = useDecDocuments();
 
   const selectedPhase = useAppSelector(selectSelectedPhase);
@@ -62,18 +63,7 @@ const CDEDocuments = () => {
           {/* Sidebar Buttons */}
           <div className={styles.sidebarButtons}>
             {selectedPhase === "scoping" && (
-              <PrimaryButton
-                startIcon={<Plus size={16} />}
-                children={"Upload Document"}
-                onClick={() => fileInputRef.current?.click()}
-              />
-            )}
-
-            {selectedPhase === "scoping" && uploadedDocs.length > 0 && (
-              <PrimaryButton
-                children={"Generate report"}
-                onClick={genrateReport}
-              />
+              <a onClick={() => fileInputRef.current?.click()} className={styles.uploadButton}> + Upload Document</a>
             )}
           </div>
         </div>
@@ -91,7 +81,14 @@ const CDEDocuments = () => {
 
           {selectedImageUrl && hasDocuments ? (
             <>
-              {isPDF(
+              {imageLoadError ? (
+                <div className={styles.errorState}>
+                  <p>❌ Error Loading Document</p>
+                  <p className={styles.errorMessage}>
+                    The image no longer exists or could not be loaded. The file may have been deleted or moved.
+                  </p>
+                </div>
+              ) : isPDF(
                 uploadedDocs.find((doc) => doc.fileName === activeTab)
                   ?.fileName || ""
               ) ? (
@@ -107,6 +104,7 @@ const CDEDocuments = () => {
                   alt="Uploaded Document"
                   className={styles.documentView}
                   style={{ transform: `scale(${zoomLevel})` }}
+                  onError={handleImageLoadError}
                 />
               )}
 

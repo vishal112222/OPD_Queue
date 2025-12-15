@@ -307,7 +307,7 @@ export const saveIdentifiedGaps = async (
   axiosInstance: AxiosInstance,
   deviceRefType: string,
   controlNo: string,
-  data: { identifiedGaps: { gapDesc: string, status: string, evidences: EvidenceDto[], oldEvidence?: EvidenceDto[] }[] }
+  data: { identifiedGaps: { gapDesc: string, status: string, oldEvidence?: EvidenceDto[] }[] }
 ) => {
   try {
     const response = await axiosInstance.post(

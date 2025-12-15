@@ -115,11 +115,11 @@ const Device: React.FC = () => {
       ),
     },
     {
-      key: "assessmentName",
+      key: "assessorName",
       header: (
         <div
           className={styles.sortHeader}
-          onClick={(e) => handleSortClick(e, "assessmentName")}
+          onClick={(e) => handleSortClick(e, "assessorName")}
         >
           AE Assessor Name
           <ChevronsUpDown size={16} className={styles.sortIcon} />
@@ -150,7 +150,7 @@ const Device: React.FC = () => {
             ) : (
               <span className={styles.stakeholder}>N/A</span>
             )}
-            <p>{row.assessmentName}</p>
+            <p>{row.assessorName}</p>
           </div>
         );
       },

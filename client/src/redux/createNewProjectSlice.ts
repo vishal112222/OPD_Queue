@@ -55,6 +55,7 @@ export interface NewProject{
       scopingQSTRNR?:string[];
       assignedTo?: assignedEntity[];
       aeInternalAssessors ?: aeInternalAssessor[];
+      ScopeDocument?:object;
       __v:number;
 }
 

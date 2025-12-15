@@ -59,7 +59,7 @@ export interface NextQuestion {
   userSpeech?: string;
   isQuestionLoading?: boolean;
   isUploadModalOpen?: boolean;
-  agentHistory: { speaker: string; text: string; type?: string }[];
+  agentHistory: { speaker: string; text: string; type?: string ;timestamp: string }[];
 }
 
 // Payload type for our thunk
@@ -93,7 +93,7 @@ const initialState: NextQuestion = {
   isQuestionLoading: true,
   isUploadModalOpen: false,
   selectedAvatar: undefined,
-  agentHistory: [] as { speaker: string; text: string; type?: string }[],
+  agentHistory: [] as { speaker: string; text: string; type?: string ;timestamp: string }[],
 
 };
 export const evaluateQstnrThunk = createAsyncThunk(
@@ -173,11 +173,11 @@ const DigitalAvatarSlice = createSlice({
       state.selectedAvatar = action.payload;
       state.isRecording = action.payload === "avatar";
     },
-setAgentHistory(state, action: PayloadAction<{ speaker: string; text: string; type?: string }[]>) {
+setAgentHistory(state, action: PayloadAction<{ speaker: string; text: string; type?: string ; timestamp: string }[]>) {
   state.agentHistory = action.payload;  // full replace
 },
 
-addAgentMessage(state, action: PayloadAction<{ speaker: string; text: string; type?: string }>) {
+addAgentMessage(state, action: PayloadAction<{ speaker: string; text: string; type?: string ; timestamp: string }>) {
   if (!state.agentHistory) {
     state.agentHistory = [];
   }

@@ -226,9 +226,12 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
     projectDTO.assignedTo = model.assignedTo;
     projectDTO.aeInternalAssessors = model.aeInternalAssessors;
     projectDTO.cdeDocs = model.cdeDocs;
+    projectDTO.scopeDocStatus = model.scopeDocStatus;
+    projectDTO.rocStatus = model.rocStatus;
     projectDTO.createdByName = model.createdByName;
     projectDTO.createdByEmail = model.createdByEmail;
     projectDTO.ScopeDocument = model.ScopeDocument;
+    projectDTO.chatTranscripts = model.chatTranscripts;
     return projectDTO;
   }
   
@@ -321,7 +324,9 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
     if (dto.device !== undefined) {
       projectModel.device = dto.device;
     }
-
+    if(dto.chatTranscripts !== undefined){
+      projectModel.chatTranscripts = dto.chatTranscripts;
+    }
     if(dto.AEStakeholders !== undefined){
       projectModel.AEStakeholders = dto.AEStakeholders;
     }
@@ -335,6 +340,8 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
     }
 
     if (dto.cdeDocs !== undefined) projectModel.cdeDocs = dto.cdeDocs;
+    if (dto.scopeDocStatus !== undefined) projectModel.scopeDocStatus = dto.scopeDocStatus;
+    if (dto.rocStatus !== undefined) projectModel.rocStatus = dto.rocStatus;
 
     if(dto.createdByName !== undefined) projectModel.createdByName = dto.createdByName;
     if(dto.createdByEmail !== undefined) projectModel.createdByEmail = dto.createdByEmail;

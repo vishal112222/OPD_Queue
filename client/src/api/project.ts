@@ -3,6 +3,7 @@ import { NewProject } from "../redux/createNewProjectSlice";
 import { device } from "../redux/projectManagementSlice";
 import { EvidenceType } from "../features/AuditProjectFlow/phases/Assessment/components/useEvidenceUpload";
 
+
 export interface cdeDocument {
   fileName: string;
   fileType: FileType;
@@ -13,6 +14,13 @@ export interface cdeDocument {
   uploadedBy: string;
   cdeType?: CdeType;
   tags?: string[];
+}
+
+export interface scopeDocument{
+  id: string;
+  project_name: string;
+  qsa_name: string;
+  scope_document: string;
 }
 
 export interface userResponseDto {
@@ -34,6 +42,18 @@ export enum CdeType {
 export enum FileType {
   EVIDENCE = 'evidence',
   DOCUMENT = 'document',
+}
+
+// src/shared/interfaces/agent-message.interface.ts
+export type AgentSpeaker = "assistant" | "user" | "system";
+export type AgentMessageType = "question" | "chat" | "system";
+
+export interface AgentMessage {
+  speaker: AgentSpeaker;
+  text: string;
+  type: AgentMessageType;
+  // optional metadata
+  timestamp?: string; 
 }
 
 export const getProjects = async (
@@ -355,6 +375,73 @@ export const storeUserResponse = async (
 }
 
 
+export const submitTranscript = async (axiosInstance: AxiosInstance , ProjectId: string, transcript: object) => {
+
+try {
+  const response = await axiosInstance.post(
+    `/api/project/submit-transcription/${ProjectId}`,
+    transcript,
+    { withCredentials: true }
+  );
+  console.log("response", response);
+  return response.data;
+} catch (error) {
+  console.error("Error storing user response:", error);
+  throw error;
+
+}
+}
+export const submitTranscriptForAssessment = async (axiosInstance: AxiosInstance , assesmentId: string, transcript: object) => {
+
+try {
+  
+  console.log("response called");
+  const response = await axiosInstance.post(
+    `/api/assesment-task/submit-transcription/${assesmentId}`,
+    transcript,
+    { withCredentials: true }
+  );
+  return response.data;
+} catch (error) {
+  console.error("Error storing user response:", error);
+  throw error;
+
+}
+}
+
+export const fetchProjectTranscript = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  questionnaireId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/project/transcript/${projectId}/${questionnaireId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching project transcript:", error);
+    throw error;
+  }
+};
+
+export const fetchAssessmentTranscript = async (
+  axiosInstance: AxiosInstance,
+  assessmentId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/transcript/${assessmentId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching assessment transcript:", error);
+    throw error;
+  }
+};
+
 export const fetchAssessorGaps = async (
   axiosInstance: AxiosInstance,
   projectId: string,
@@ -479,11 +566,50 @@ export const generateDocument = async (
   }
 };
 
-// src/api/project.ts
+
 export const fetchCdeDocs = async (axiosInstance: AxiosInstance, projectId: string) => {
   const response = await axiosInstance.get(`/api/project/dce-docs/${projectId}`, { withCredentials: true });
   return response.data.data; // assuming your backend returns { success: true, data: [...] }
 };
+
+export const fetchScopeDoc = async (axiosInstance: AxiosInstance, projectId: string) => {
+  const response = await axiosInstance.get(`/api/project/scope-doc/${projectId}`, { withCredentials: true });
+  return response.data; 
+};
+
+export const updateScopeDocStatus = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  scopeDocStatus: "pending" | "approved" | "rejected" | "draft"
+) => {
+  try {
+    const response = await axiosInstance.patch(
+      `/api/project/updateScopeDocStatus/${projectId}`,
+      {scopeDocStatus: scopeDocStatus},
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) { 
+    console.error("Error updating scope doc status:", error);
+    throw error;
+  }
+}
+
+export const publishRoc = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.patch(
+      `/api/project/publishRoc/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error publishing ROC:", error);
+    throw error;
+  }
+}
 
 export const submitAssessmentResponse = async (
   axiosInstance: AxiosInstance,
@@ -834,4 +960,52 @@ export const deleteAEInternalAssessor = async (
     console.error("Error deleting AE Internal Assessor:", error);
     throw error;
   }
+
+};
+
+export const getAssignedTasks = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  sort?:  Record<string, 1 | -1 | "asc" | "desc"> | null | undefined,
+  search?:string,
+  page = 1,
+  limit = 5
+) => {
+  const response = await axiosInstance.get(
+    `/api/assesment-task/get-assigned-tasks/${projectId}`,
+    {
+      params: {
+        ...(sort ? { sort: JSON.stringify(sort) } : {}),
+        search: search || "",
+        page,
+        limit,
+      },
+      withCredentials: true,
+    }
+  );
+
+  return response.data;
+};
+export const getgapsForAEPoc = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  sort?:  Record<string, 1 | -1 | "asc" | "desc"> | null | undefined,
+  search?:string,
+  page = 1,
+  limit = 5
+) => {
+  const response = await axiosInstance.get(
+    `/api/RocAssetControl/get-assessor-gaps-aepoc/${projectId}`,
+    {
+      params: {
+        ...(sort ? { sort: JSON.stringify(sort) } : {}),
+        search: search || "",
+        page,
+        limit,
+      },
+      withCredentials: true,
+    }
+  );
+
+  return response.data;
 };

@@ -6,6 +6,7 @@ import { UserDTO } from "src/modules/user/dtos/User.dto";
 import { assignedEntity } from "../dtos/assignedEntity.dto";
 import { aeInternalAssessor } from "../dtos/aeInternalAssessor.dto";
 import { cdeDocument } from "../dtos/cdeDocx.dto";
+import { userChatTranscritionDTO } from "../dtos/userChatTranscrition.dto";
 
 @Schema()
 export class Project extends TenantBaseModel {
@@ -91,6 +92,18 @@ export class Project extends TenantBaseModel {
 
     @Prop({type:Array})
     public cdeDocs?: cdeDocument[]
+
+    @Prop({type:Array})
+    public chatTranscripts?: Array<{
+      questionnaireId: string;
+      transcript: userChatTranscritionDTO[];
+    }>
+
+    @Prop()
+    public scopeDocStatus?: "pending" | "approved" | "rejected" | "draft";
+
+    @Prop({type:String})
+    public rocStatus?: string;
 
 
 }

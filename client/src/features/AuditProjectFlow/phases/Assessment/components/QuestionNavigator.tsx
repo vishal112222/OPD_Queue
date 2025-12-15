@@ -47,11 +47,11 @@ const QuestionNavigator = ({ assessmentQuestions }: QuestionNavigatorProps) => {
 
       {/* Bottom-right Navigation */}
       <div className={styles.navigationControls}>
-        {/* NEXT */}
+        {/* PREVIOUS */}
         <button
           className={styles.navButton}
-          onClick={handleNext}
-          disabled={currentIndex === assessmentQuestions.length - 1}
+          onClick={handlePrev}
+          disabled={currentIndex === 0}
         >
           <span className={styles.navArrow}>
             <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
@@ -69,11 +69,11 @@ const QuestionNavigator = ({ assessmentQuestions }: QuestionNavigatorProps) => {
         {/* NUMBER */}
         <div className={styles.questionCounter}>{currentIndex + 1}</div>
 
-        {/* PREVIOUS */}
+        {/* NEXT */}
         <button
           className={styles.navButton}
-          onClick={handlePrev}
-          disabled={currentIndex === 0}
+          onClick={handleNext}
+          disabled={currentIndex === assessmentQuestions.length - 1}
         >
           <span className={styles.navArrow}>
             <svg width="12" height="8" viewBox="0 0 12 8" fill="none">

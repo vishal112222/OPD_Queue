@@ -39,7 +39,7 @@ import {
   sendAssessmentTaskEmails,
 } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
-import { getQstnrQuestions } from "../../../../api/qstnr";
+import { getQstnrQuestions, getQuestionnaires } from "../../../../api/qstnr";
 import { showSnackbar } from "../../../../redux/phaseSlice";
 
 export interface DeviceOption {
@@ -114,7 +114,7 @@ export const useDeviceIdentification = () => {
   const [qstnLoading, setQstnLoading] = useState(false);
   const [qstnError, setQstnError] = useState<string | null>(null);
   const [qstnIndex, setQstnIndex] = useState(0);
-
+  const [questionnaires, setQuestionnaires] = useState<scopingQSTRNR[]>([]);
   const axiosInstance = useAxios();
 
   const loadFilterLookups = useCallback(async () => {
@@ -142,6 +142,19 @@ export const useDeviceIdentification = () => {
     }
   }, [axiosInstance, selectedProject?._id]);
 
+  const fetchQuestionnaires = useCallback(async (deviceType: string) => {
+    try {
+      const filters = {
+        phase: "Assessment",
+        deviceType: deviceType,
+      };
+      const response = await getQuestionnaires(filters, axiosInstance);
+      setQuestionnaires(response.data || []);
+    } catch (error) {
+      console.error("Failed to fetch questionnaires", error);
+    }
+  }, [axiosInstance]);
+ 
   const fetchDevices = useCallback(async () => {
     if (!selectedProject?._id) return;
     const options = {
@@ -196,7 +209,7 @@ export const useDeviceIdentification = () => {
     };
 
     fetchData();
-  }, [selectedProject]);
+  }, [selectedProject, axiosInstance]);
 
   const handleTabClick = (tabName: string) => {
     dispatch(setActiveTab(tabName));
@@ -338,8 +351,23 @@ export const useDeviceIdentification = () => {
   }, [fetchDeviceOptions]);
 
   const handleDeviceCategoryChange = (selected: string) => {
-    setdeviceType(selected);
+    fetchQuestionnaires(selected);
   };
+
+  // Fetch questionnaires when deviceType changes
+  useEffect(() => {
+    if (deviceType) {
+      fetchQuestionnaires(deviceType);
+    }
+  }, [deviceType, fetchQuestionnaires]);
+
+  // Create questionnaire options from fetched questionnaires
+  const questionnaireOptions = questionnaires
+    .filter((q) => q.id && q.title)
+    .map((q) => ({
+      label: q.title ?? "Untitled questionnaire",
+      value: q.id ?? "",
+    }));
 
   const handlePlayClick = async (questionnaireId?: string) => {
     if (!questionnaireId) return;
@@ -409,7 +437,15 @@ export const useDeviceIdentification = () => {
       });
     }
   };
-
+  const filteredQuestionnaireOptions =
+  questionnaireOptions?.filter(
+    (option): option is { label: string; value: string } =>
+      option.label !== undefined && option.value !== undefined
+  ) ?? [];
+const hasQuestionnaires = filteredQuestionnaireOptions.length > 0;
+const questionnaireDropdownOptions = hasQuestionnaires
+  ? filteredQuestionnaireOptions
+  : [{ label: "No questionnaire available", value: "" }];
   return {
     activeTab,
     searchTerm,
@@ -440,6 +476,7 @@ export const useDeviceIdentification = () => {
     fetchDevices,
     // ipAddress,
     // setIpAddress,
+    
     devices,
     loading,
     error,
@@ -451,7 +488,7 @@ export const useDeviceIdentification = () => {
     deviceOptions,
     setDeviceOptions,
     handleDeviceCategoryChange,
-
+    questionnaireDropdownOptions,
     scopingDataArray,
     handleSendClick,
     snackbar,
@@ -484,5 +521,7 @@ export const useDeviceIdentification = () => {
     referenceOptions,
     dateOptions,
     resetFilters,
+    questionnaires,
+    questionnaireOptions,
   };
 };

@@ -1,6 +1,7 @@
 .PLHeader {
   display: flex;
   place-content: space-between;
+  align-items: center;
 }
 
 .PLHeading {
@@ -15,20 +16,13 @@
 }
 
 .PLSearch {
-  height: 3rem;
-  width: 15rem;
+  max-height: 3rem;
 }
 
 .PLFilters {
   display: flex;
   gap: 0.5rem;
   margin-top: 2rem;
-}
-
-.container {
-  /* display: block;
-  padding: 20px;
-  background-color: #f5f5f5; */
 }
 
 .header {
@@ -49,8 +43,8 @@
 
 .topcontainer {
   display: block;
-  padding-top: 1.8rem !important;
-  background-color: #f5f5f5;
+  background-color: #f8f8f8;
+  margin:1rem;
 }
 
 .mobileContainer {
@@ -110,12 +104,6 @@
   justify-content: flex-start; /* keeps them aligned like your screenshot */
 }
 
-
-
-
-
-
-
 .auditCard {
   width: 22rem;
   border-radius: 12px;
@@ -159,7 +147,7 @@
 }
 
 .statusChip {
-  background-color:#F5F5F5 !important;
+  background-color: #f5f5f5 !important;
   color: #414651 !important;
   font-size: 10px !important;
   height: 1.8rem !important;
@@ -174,12 +162,11 @@
 }
 
 .menuPaper {
-  box-shadow: none !important;       /* removes MUI shadow */
-  border: 1px solid #E0E0E0 !important;
+  box-shadow: none !important; /* removes MUI shadow */
+  border: 1px solid #e0e0e0 !important;
   border-radius: 0.5rem !important;
   margin-top: 1rem !important;
 }
-
 
 .detailsSection {
   display: flex;
@@ -374,10 +361,6 @@
     background-color: #f8f8f8;
   }
 
-  .PLSearch {
-    max-width: 290px;
-  }
-
   .PLHeader {
     margin-top: 6px;
     display: flex;
@@ -385,12 +368,15 @@
     align-items: center;
   }
 
+  .mobileProjectLogo{
+    margin:1rem;
+  }
+
   .headerContainer {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin-top: 12px;
   }
 
   .PLHeading {
@@ -442,8 +428,9 @@
   }
 
   .cardContainer {
-    display: grid;
-    place-items: center;
+    margin-top: 1rem;
+    gap: 1rem !important; 
+  justify-content: center; 
   }
 
   .auditCard {
