@@ -17,7 +17,7 @@
   user-select: none;
 }
 
-.sortButton span {
+.sortButton span {  
   font-weight: 500;
 }
 .sortButton:hover {

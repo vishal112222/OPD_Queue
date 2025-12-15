@@ -1,8 +1,13 @@
-
-import AssessmentAssessorCard from './components/AssessmentAssessorCard';
+import AssessmentAssessorCard from "./components/AssessmentAssessorCard";
+import AssessmentHeader from "./components/AssessmentHeader";
 
 const AEPocAssessmentView = () => {
-  return <AssessmentAssessorCard />;
-}
+  return (
+    <>
+      <AssessmentHeader />
+      <AssessmentAssessorCard />
+    </>
+  );
+};
 
-export default AEPocAssessmentView
+export default AEPocAssessmentView;
