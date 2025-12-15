@@ -97,4 +97,18 @@
   font-weight: normal;
 }
 
-/* Add styles for phaseContainer, connector, etc., as needed */
+/* Hide mobile container on desktop */
+.mobileContainer {
+  display: none;
+}
+
+/* Show mobile container and hide desktop on mobile */
+@media (max-width: 768px) {
+  .container {
+    display: none;
+  }
+  
+  .mobileContainer {
+    display: block;
+  }
+}

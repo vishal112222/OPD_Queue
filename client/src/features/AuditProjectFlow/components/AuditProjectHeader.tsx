@@ -42,10 +42,11 @@ const AuditProjectHeader: React.FC = () => {
     AEListView,
     AssessmentEvidencetracker,
     navigate,
-    handlePublish,
+    handleDownloadROC,
     openAEInternalAssesssorsModal,
     handleResetGapRemediation,
     sortOptions,
+    handlePublishROC
   } = usePVHeader();
 
   const sortBy = useSelector(selectSortBy);
@@ -165,7 +166,7 @@ const AuditProjectHeader: React.FC = () => {
             </Tooltip>
             {/* Publish or Arrow */}
             {selectedPhase === "complianceReport" ? (
-              <PrimaryButton children="Publish" onClick={handlePublish} />
+              <PrimaryButton children="Publish" onClick={() => handlePublishROC(project?._id)} />
             ) : (
               <ArrowRight className={styles.headerArrowIcon} />
             )}
@@ -214,7 +215,7 @@ const AuditProjectHeader: React.FC = () => {
 
           <div className={styles.downloadContainer}>
             <Download
-              onClick={handlePublish}
+              onClick={handleDownloadROC}
               className={styles.downloadButton}
             />
           </div>

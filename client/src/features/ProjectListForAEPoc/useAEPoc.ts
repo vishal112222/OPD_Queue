@@ -33,7 +33,6 @@ const useAEPoc = () => {
     useSelector((state: RootState) => state.projectView.selectedProject) ||
     JSON.parse(localStorage.getItem("selectedProject") || "null");
 
-
   const handleComplianceChange = (
     event: React.ChangeEvent<{ value: unknown }>
   ) => {
@@ -61,16 +60,15 @@ const useAEPoc = () => {
     fetchData();
   }, [project]);
 
-   const fetchComplianceType = async () => {
-      const result = await getLookup("ComplianceType", axiosInstance);
-      setComplianceOptions(result);
-      console.log("Lookup result:", result);
-    };
-   const fetchProjectPhaseLookup = async () => {
-      const result = await getLookup("ProjectStage", axiosInstance);
-      setPhaseOptions(result);
-      console.log("Lookup result:", result);
-    };
+  const fetchComplianceType = async () => {
+    const result = await getLookup("ComplianceType", axiosInstance);
+    setComplianceOptions(result);
+  };
+  const fetchProjectPhaseLookup = async () => {
+    const result = await getLookup("ProjectStage", axiosInstance);
+    setPhaseOptions(result);
+    console.log("Lookup result:", result);
+  };
   const search = useSelector((state: RootState) => state.qstnrFilters.search);
 
   const [localSearchValue, setLocalSearchValue] = useState(search);
@@ -109,13 +107,13 @@ const useAEPoc = () => {
     handleViewQSTNR,
     scopingDataArray,
     setScopingDataArray,
-axiosInstance,
+    axiosInstance,
     localSearchValue,
     handleSearchChange,
-fetchComplianceType,
-fetchProjectPhaseLookup
-,complianceOptions,
-phaseOptions
+    fetchComplianceType,
+    fetchProjectPhaseLookup,
+    complianceOptions,
+    phaseOptions,
   };
 };
 
