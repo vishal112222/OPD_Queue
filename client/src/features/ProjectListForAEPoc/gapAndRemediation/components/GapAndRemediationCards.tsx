@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import  { useEffect } from "react";
 import useGapAndRemediationView from "../useGapAndRemediationView";
 import { Card, CardContent, Typography, Chip, Box } from "@mui/material";
 import styles from "../styles/GapAndRemediationCards.module.css";

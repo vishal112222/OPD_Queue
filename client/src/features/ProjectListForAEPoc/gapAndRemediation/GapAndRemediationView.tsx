@@ -1,4 +1,3 @@
-import React from 'react'
 import GapAndRemediationCards from './components/GapAndRemediationCards'
 import GapAndRemediationHeader from './components/GapAndRemediationHeader'
 

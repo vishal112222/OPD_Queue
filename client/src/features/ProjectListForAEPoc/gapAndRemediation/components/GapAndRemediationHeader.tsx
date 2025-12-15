@@ -1,4 +1,3 @@
-import React from 'react'
 import useGapAndRemediationView from '../useGapAndRemediationView';
 import styles from '../styles/GapAndRemediationHeader.module.css';
 import SortDropdown from '../../../../common/component/SortDropdown';
