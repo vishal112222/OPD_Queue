@@ -8,7 +8,7 @@ import {
   Server,
   User,
 } from "lucide-react";
-import SelectDropdown from "../../common/ui/SelectDropdown";
+// import SelectDropdown from "../../common/ui/SelectDropdown";
 import AuditTimeline from "./components/AuditTimeline";
 import Stakeholders from "./components/Stakeholders";
 import styles from "./DashboardQSA.module.css";
@@ -26,8 +26,8 @@ const DashboardQSA = () => {
     project,
     submittedCount,
     totalAssessments,
-    complianceType,
-    handleComplianceChange,
+    // complianceType,
+    // handleComplianceChange,
     totalGaps,
     completedGaps,
     activeProjects,
@@ -81,14 +81,14 @@ const DashboardQSA = () => {
             <div className={styles.headerTitle}>{project.projectName}</div>
           </div>
 
-          <div className={styles.headerRight}>
+          {/* <div className={styles.headerRight}>
             <SelectDropdown
               title="This Month"
               options={[]}
               value={complianceType}
               onChange={handleComplianceChange}
             />
-          </div>
+          </div> */}
         </div>
         <div className={styles.mainGrid}>
           <div className={styles.card}>
@@ -104,7 +104,7 @@ const DashboardQSA = () => {
             </div>
           </div>
 
-          {currentPhase === "assessment" || currentPhase === "gap" ? (
+          {currentPhase === "assessment" || currentPhase === "gapAndRemediation" ? (
             <div className={styles.card}>
               <div className={styles.cardHeader}>
                 <h3 className={styles.cardTitleStatus}>AE Assessors</h3>
@@ -142,7 +142,7 @@ const DashboardQSA = () => {
           <div className={styles.card}>
             <div className={styles.cardHeader}>
               <h3 className={styles.cardTitleStatus}>
-                {currentPhase === "gap" || currentPhase === "roc"
+                {currentPhase === "gapAndRemediation" || currentPhase === "complianceReport"
                   ? "Gap Status overview"
                   : currentPhase === "assessment"
                   ? "Assessment status overview"
@@ -158,14 +158,14 @@ const DashboardQSA = () => {
                   <Server className={styles.alerticon} />
                 </div>
               )}
-              {currentPhase === "gap" && (
+              {currentPhase === "gapAndRemediation" && (
                 <div className={styles.iconWrapper2}>
                   <Bell className={styles.alerticon} />
                 </div>
               )}
             </div>
 
-            {currentPhase === "gap" ? (
+            {currentPhase === "gapAndRemediation" ? (
               <div className={styles.assessmentContent}>
                 <div className={styles.assessmentRow}>
                   <span className={styles.assessmentLabel}>Total Gaps</span>
@@ -256,8 +256,7 @@ const DashboardQSA = () => {
                   </span>
                 </div>
               </div>
-            ) : currentPhase === "roc" ? (
-              // ---------------- ROC BLOCK (NEW) ----------------
+            ) : currentPhase === "complianceReport" ? (
               <div className={styles.assessmentContent}>
                 <div className={styles.assessmentRow}></div>
                 <div className={styles.assessmentRow}>
@@ -308,12 +307,11 @@ const DashboardQSA = () => {
           <AuditTimeline />
         </div>
         <div>
-          {(project.currentAuditStage === "scoping" ||
-            project.currentAuditStage === "assessment") && (
+          {project.currentAuditStage === "scoping" &&(
             <ScopingQuestionOverview />
           )}
         </div>
-        {project.currentAuditStage === "roc" && (
+        {project.currentAuditStage === "complianceReport" && (
           <div>
             <ROCStatusCard
               status={rocProgress === 100 ? "completed" : "in_progress"}
@@ -324,8 +322,8 @@ const DashboardQSA = () => {
           </div>
         )}
 
-        {(project.currentAuditStage === "gap" ||
-          project.currentAuditStage === "roc") && (
+        {(project.currentAuditStage === "gapAndRemediation" ||
+          project.currentAuditStage === "complianceReport") && (
           <GapSubmissionTable
             gaps={gaps}
             currentAuditStage={currentPhase}
@@ -333,8 +331,7 @@ const DashboardQSA = () => {
           />
         )}
         <div>
-          {(project.currentAuditStage === "scoping" ||
-            project.currentAuditStage === "assessment") && <CDEDocuments />}
+          {project.currentAuditStage === "scoping" && <CDEDocuments />}
         </div>
 
         {project.currentAuditStage === "assessment" && (
@@ -342,8 +339,7 @@ const DashboardQSA = () => {
             <InScopeAssets />
           </div>
         )}
-        {(project.currentAuditStage === "scoping" ||
-          project.currentAuditStage === "assessment") && (
+        {project.currentAuditStage === "scoping" && (
           <div>
             <ScopeDocumentStatus
               status={scopeStatus}
@@ -352,7 +348,7 @@ const DashboardQSA = () => {
           </div>
         )}
 
-        {project.currentAuditStage !== "roc" && (
+        {project.currentAuditStage !== "complianceReport" && (
           <div>
             <Stakeholders />
           </div>

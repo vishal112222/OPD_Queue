@@ -1,7 +1,14 @@
-import { Search, Layers, Wrench, FileCheck, Clock, Play } from "lucide-react";
+import {   Search,
+  Layers,
+  Wrench,
+  FileCheck,
+  Clock,
+  Play,
+  CircleCheckBig
+} from "lucide-react";
 import styles from "./auditTimeline.module.css";
 import useDashboardQSA from "../useDashboardQSA";
-
+ 
 const AuditTimeline = () => {
   const {
     ended,
@@ -14,10 +21,10 @@ const AuditTimeline = () => {
     assesmentstarted,
     gapPhaseEnded,
     gapPhaseStarted,
-    getConnectingLineGradient,
-    getDynamicStatus,
+     getConnectingLineGradient,
+    getDynamicStatus
   } = useDashboardQSA();
-
+ 
   const auditPhases = [
     {
       title: "Scoping",
@@ -35,7 +42,7 @@ const AuditTimeline = () => {
       started: assesmentstarted,
       ended: assesmentEnded,
       note: "Ends after Gap Report is sent",
-      icon: Layers,
+       icon: Layers,
     },
     {
       title: "G&R",
@@ -56,9 +63,11 @@ const AuditTimeline = () => {
       icon: FileCheck,
     },
   ];
-
+ 
+ 
   return (
     <div className={styles.auditcontainer}>
+ 
       <h3 className={styles.phasesTitle}>Audit Phases Progress</h3>
       <div className={styles.phasesContainer}>
         {auditPhases.map((phase, idx) => {
@@ -82,26 +91,25 @@ const AuditTimeline = () => {
                     ? styles.phaseIconPending
                     : styles.phaseIconActive
                 }`}
-                style={{ backgroundColor: dynamicStatus.color }}
+                style={{ backgroundColor: dynamicStatus.iconBg }}
               >
                 {dynamicStatus.status === "Complete" ? (
-                  "✓"
+                  <CircleCheckBig className={styles.circlecheckbig} size={20} />
                 ) : dynamicStatus.status === "Ongoing" ? (
-                  <Play size={22} />
+                  <Play size={20} />
                 ) : (
-                  <Clock size={22} />
+                  <Clock size={16} />
                 )}
               </div>
-              <div className={styles.phaseTitle}>
-                <div>{phase.title}</div>{" "}
-              </div>
+              <div className={styles.phaseTitle} >
+                <phase.icon className={styles.icon}/>  <div>{phase.title}</div> </div>
               <div className={styles.phaseDesc}>{phase.desc}</div>
               <div className={styles.phaseProgressContainer}>
                 <div
                   className={styles.phaseProgressBar}
                   style={{
                     width: `${phase.percent}%`,
-                    backgroundColor: dynamicStatus.color,
+                    backgroundColor: dynamicStatus.progressColor,
                   }}
                 ></div>
               </div>
@@ -133,7 +141,7 @@ const AuditTimeline = () => {
                   <>In Progress</>
                 )}
               </div>
-
+ 
               <div className={styles.phaseNote}>{phase.note}</div>
             </div>
           );
@@ -142,5 +150,7 @@ const AuditTimeline = () => {
     </div>
   );
 };
-
+ 
 export default AuditTimeline;
+ 
+ 

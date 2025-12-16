@@ -35,6 +35,7 @@ type Device = {
     deviceType?: string;
     createDtTime?: string;
     updateDtTime?: string;
+    isCompletedAllQuestions?: boolean;
     questions?: {
       userResponse?: string | null;
     }[];
@@ -70,12 +71,21 @@ type Project = {
     createDtTime: string;
     updateDtTime: string;
     questions: { userResponse: string }[];
+    isCompletedAllQuestions?: boolean;
   }[];
   cdeDocs: {
     fileName: string;
     uploadedAt: string;
   };
-  aeInternalAssessors: [] | null;
+  aeInternalAssessors:
+    | {
+        name: string;
+        email: string;
+        role: string;
+        department: string;
+        mobileNumber: string;
+      }[]
+    | null;
 };
 
 type AuditPhase = {
@@ -178,7 +188,11 @@ export default function useDashboardQSA() {
         setGapPhaseEnded(sortedGapsByUpdate[0]?.updateDtTime || null);
         const stats = computeDepartmentStats(devs);
         setDepartments(stats);
-        setSubmittedCount(stats.filter((d) => d.pending === 0).length);
+        const completedAssessments = devs.filter(
+          (d: Device) => d.questionnaire?.isCompletedAllQuestions === true
+        ).length;
+
+        setSubmittedCount(completedAssessments);
       } catch (error) {
         console.error("Dashboard data fetch failed:", error);
       } finally {
@@ -239,17 +253,17 @@ export default function useDashboardQSA() {
 
     const scopingData = project.scopingQSTRNRData ?? [];
 
-    const allQuestions = scopingData.flatMap((item) => item.questions ?? []);
-
-    const answered = allQuestions.filter(
-      (q) => q.userResponse?.trim() !== ""
+    const submitted = scopingData.filter(
+      (item) => item?.isCompletedAllQuestions === true
     ).length;
 
-    setSqSubmitted(answered);
-    setSqPending(allQuestions.length - answered);
+    const pending = scopingData.length - submitted;
+
+    setSqSubmitted(submitted);
+    setSqPending(pending);
   }, [project]);
 
-  const scopingProgress = getPercentage(sqSubmitted, sqSubmitted + sqPending);
+  const scopingProgress = getPercentage(sqSubmitted, project?.scopingQSTRNRData?.length || 0);
   const assessmentProgress = getPercentage(submittedCount, totalAssessments);
   const gapProgress = getPercentage(completedGaps, totalGaps);
   const rocProgress = project?.status?.toLowerCase() === "completed" ? 100 : 0;
@@ -277,9 +291,15 @@ export default function useDashboardQSA() {
   });
 
   const getDynamicStatus = (percent: number) => {
-    if (percent === 100) return { status: "Complete", color: "#22C55E" };
-    if (percent > 0) return { status: "Ongoing", color: "#F97316" };
-    return { status: "Pending", color: "#E5E7EB" };
+    if (percent === 100)
+      return {
+        status: "Complete",
+        iconBg: "#e2fbe8",
+        progressColor: "#22c55e",
+      };
+    if (percent > 0)
+      return { status: "Ongoing", iconBg: "#fcedd8", progressColor: "#f97316" };
+    return { status: "Pending", iconBg: "#E5E7EB" };
   };
   const startDate = project?.createDtTime
     ? new Date(project.createDtTime)
@@ -315,6 +335,8 @@ export default function useDashboardQSA() {
       return "linear-gradient(to right, #D1D5DB, #D1D5DB)";
     }
   };
+
+  
 
   const handleDownload = async () => {
     try {

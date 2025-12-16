@@ -67,7 +67,7 @@
 }
 
 .todayText {
-  color: #306BF7;
+  color: #30f730;
 }
 
 .dayLabel {
@@ -109,6 +109,9 @@
   position: relative;
 }
 
+.circlecheckbig{
+  color: #22c55e;
+}
 .connectingLine {
   position: absolute;
   top: 18px;
@@ -120,8 +123,8 @@
 }
 
 .phaseIcon {
-  width: 45px;
-  height: 45px;
+  width: 36px;
+  height: 36px;
   margin: 0 auto;
   border-radius: 50%;
   display: flex;
@@ -136,7 +139,7 @@
 }
 
 .phaseIconActive {
-  color: #fff;
+  color: #f97316;
 }
 
 .phaseTitle {

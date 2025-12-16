@@ -390,3 +390,15 @@
   font-size: 18;
   margin-right: 0.5;
 }
+
+
+.clearButton{
+   border: none !important;
+    font-size: 0.8rem !important;
+    font-weight: 400 !important;
+    color: #2c2c2c !important;
+    text-decoration: underline !important;
+     text-underline-offset: 2px; 
+     cursor: pointer;
+     background-color: transparent !important;
+}
