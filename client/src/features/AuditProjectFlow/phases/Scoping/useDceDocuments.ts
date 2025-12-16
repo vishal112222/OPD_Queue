@@ -11,6 +11,7 @@ import {
   updateDceDocument,
   generateDocument,
   deleteFile,
+  deleteCdeDoc, // Import the new API function
 } from "../../../../api/project";
 import { setSelectedProject } from "../../../../redux/projectViewSlice";
 import { showSnackbar } from "../../../../redux/phaseSlice";
@@ -185,6 +186,67 @@ export const useDecDocuments = () => {
     [activeTab, fetchAndSetSignedUrl, isLoadingDocument]
   );
 
+  // Delete document handler
+  const handleDeleteDocument = useCallback(
+    async (s3Path: string) => {
+      if (!selectedProjectId) return;
+
+      try {
+        // Call the delete API
+        await deleteCdeDoc(axiosInstance, selectedProjectId, s3Path);
+
+        // Update Redux state by removing the deleted document
+        const updatedDocs = uploadedDocs.filter((doc) => doc.s3Path !== s3Path);
+        
+        dispatch(
+          setSelectedProject({
+            ...(selectedProject as Project),
+            cdeDocs: updatedDocs,
+          })
+        );
+
+        // If the deleted document was active, select another one or clear
+        const deletedDoc = uploadedDocs.find((doc) => doc.s3Path === s3Path);
+        if (deletedDoc && activeTab === deletedDoc.fileName) {
+          if (updatedDocs.length > 0) {
+            // Select the first available document
+            const firstDoc = updatedDocs[0];
+            setActiveTab(firstDoc.fileName);
+            await fetchAndSetSignedUrl(firstDoc.fileName);
+          } else {
+            // No documents left
+            setActiveTab(undefined);
+            setSelectedImageUrl(null);
+          }
+        }
+
+        dispatch(
+          showSnackbar({
+            message: "Document deleted successfully!",
+            severity: "success",
+          })
+        );
+      } catch (err) {
+        console.error("Failed to delete document:", err);
+        dispatch(
+          showSnackbar({
+            message: "Failed to delete document",
+            severity: "error",
+          })
+        );
+      }
+    },
+    [
+      axiosInstance,
+      selectedProjectId,
+      uploadedDocs,
+      activeTab,
+      dispatch,
+      selectedProject,
+      fetchAndSetSignedUrl,
+    ]
+  );
+
   const handleUpload = async (file: File) => {
     try {
       /** -----------------------
@@ -317,7 +379,6 @@ export const useDecDocuments = () => {
     }
   };
 
-  // Rest of your functions remain the same...
   const removeFile = async (s3Path: string) => {
     try {
       await deleteFile(axiosInstance, selectedProjectId || "", s3Path);
@@ -361,5 +422,6 @@ export const useDecDocuments = () => {
     isLoadingDocument,
     imageLoadError,
     handleImageLoadError,
+    handleDeleteDocument, // Export the new delete handler
   };
 };

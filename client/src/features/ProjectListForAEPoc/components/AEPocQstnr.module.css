@@ -90,6 +90,10 @@
   cursor: not-allowed;
 }
 
+.searchBarContainer{
+  padding:1rem
+}
+
 @media (max-width: 768px) {
   .container {
     flex-direction: column;
@@ -126,10 +130,6 @@
   .mobileContainer span:last-child {
     font-size: 12px;
     color: #666;
-  }
-
-  .searchBarContainer{
-    display: none;
   }
 
   .mobileSearchbar{

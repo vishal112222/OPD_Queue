@@ -81,10 +81,13 @@
   .questionnaireContainer {
     background-color: #f8f8f8;
     flex-direction: column;
-    align-items: center;
   gap: 2rem;
   padding-inline: 1rem;
   padding-top: 1rem;
   padding-bottom: 0px;
+  }
+
+  .questionnaireCard {
+    width: 100% !important;
   }
 }

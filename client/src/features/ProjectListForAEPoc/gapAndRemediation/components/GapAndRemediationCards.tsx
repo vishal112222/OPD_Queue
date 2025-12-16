@@ -74,13 +74,17 @@ const GapAndRemediationCards = () => {
       </div>
 
       {/* PAGINATION */}
+      {assessors && assessors.length > 0 &&
+      <div className={styles.paginationContainer}>
       <Pagination
         currentPage={currentPage}
         totalPages={Math.ceil(totalCount / pageSize)}
         pageSize={pageSize}
         totalItems={totalCount}
         onPageChange={setCurrentPage}
-      />
+        />
+      </div>
+      }
     </div>
   );
 };

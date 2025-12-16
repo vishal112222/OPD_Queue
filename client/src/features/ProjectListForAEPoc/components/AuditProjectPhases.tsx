@@ -56,8 +56,8 @@ const AuditProjectPhases: React.FC = () => {
         <div className={styles.mobileContainer}>
           <SelectDropdown
             title="Project Phase"
-            options={phases.map((phase) => phase.phaseName)}
-            value={currentAuditStage}
+            options={phases.map((phase) => phase.phaseName === "gapAndRemediation" ? "Gap" : phase.phaseName)}
+            value={currentAuditStage=== "gapAndRemediation" ? "Gap" : currentAuditStage}
             disabled
             onChange={(event) => handlePhaseClick(event?.target.value)}
           />

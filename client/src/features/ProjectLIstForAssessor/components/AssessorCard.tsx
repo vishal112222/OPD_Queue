@@ -12,8 +12,8 @@ const AssessorCard = () => {
   return (
     <div className={style.gridCardProject}>
       {projects && projects.length > 0 ? (
-        projects.map((project) => (
-          <Card key={project._id} className={style.auditCard}>
+        projects?.map((project) => (
+          <Card key={project?._id} className={style.auditCard}>
             <CardContent className={style.cardContent}>
               <div className={style.cardHeader}>
                 <div className={style.headerRow}>
@@ -25,12 +25,12 @@ const AssessorCard = () => {
                     />
 
                     <Typography variant="h6" className={style.auditTitle}>
-                      {project.projectName}
+                      {project?.projectName}
                     </Typography>
                   </div>
 
                   <Chip
-                    label={project.currentAuditStage}
+                    label={project?.currentAuditStage}
                     className={style.statusChip}
                     size="small"
                   />
@@ -41,22 +41,22 @@ const AssessorCard = () => {
                 <div className={style.detailRow}>
                   <Typography className={style.detailLabel}>
                     <span className={style.CarddetailLabel}>Assigned On:</span>{" "}
-                    {project.createDtTime
-                      ? new Date(project.createDtTime).toLocaleDateString()
+                    {project?.createDtTime
+                      ? new Date(project?.createDtTime).toLocaleDateString()
                       : "N/A"}
                   </Typography>
                 </div>
 
                 <div className={style.detailRow}>
                   <Typography className={style.detailLabel}>
-                    <span className={style.CarddetailLabel}>PMO/Business Team:</span> {project.clientInfo?.pocName}
+                    <span className={style.CarddetailLabel}>PMO/Business Team:</span> {project?.clientInfo?.pocName}
                   </Typography>
                 </div>
 
                 <div className={style.detailRow}>
                   <Typography className={style.detailLabel}>
                     <span className={style.CarddetailLabel}>Auditor assigned:</span>{" "}
-                    {project.assignedTo
+                    {project?.assignedTo
                       ?.filter((auditor) => auditor.role === "QSA")
                       .map((auditor) => auditor.name)
                       .join(", ") || "N/A"}
