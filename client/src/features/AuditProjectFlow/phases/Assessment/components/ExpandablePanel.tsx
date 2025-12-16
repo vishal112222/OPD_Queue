@@ -133,8 +133,9 @@ const ExpandablePanel = () => {
             All Assessment Questions
           </div>
 
+
           <div
-            className={`${style.tabButton1} ${
+            className={`${style.tabButton} ${
               selectedButton === "Identified gaps" ? style.activeTab : ""
             }`}
             onClick={async () => {
