@@ -164,7 +164,7 @@ const [snackbarSeverity, setSnackbarSeverity] = useState<
     return "";
   };
   const getSectionContent = (html: string, tab?: string) => {
-    if (!html || !tab) return "<p>Loading section…</p>";
+    if (!html || !tab) return "<p>No data available yet</p>";
 
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
