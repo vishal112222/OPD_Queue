@@ -136,7 +136,7 @@
 }
 
 .phaseIconActive {
-  color: #fff;
+  color:  #f97316;;
 }
 
 .phaseTitle {
@@ -151,7 +151,9 @@
 .icon{
   height: 1.2rem;
 }
-
+.circlecheckbig{
+  color: green !important;
+}
 .phaseDesc {
   font-size: 12px;
   color: #6B7280;

@@ -20,6 +20,15 @@
   color: #000;
 }
 
+.titleheader {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  color: #111827;
+  float: left;
+  
+}
+
 .actions {
   display: flex;
   gap: 12px;
@@ -339,6 +348,7 @@
   padding: 16px;
   border-radius: 10px;
   margin-top: 12px;
+  margin-bottom: 20px;
 }
 
 /* inside content layout */
@@ -386,3 +396,16 @@
   font-size: 18;
   margin-right: 0.5;
 }
+
+
+.clearButton{
+   border: none !important;
+    font-size: 0.8rem !important;
+    font-weight: 400 !important;
+    color: #2c2c2c !important;
+    text-decoration: underline !important;
+     text-underline-offset: 2px;
+     cursor: pointer;
+     background-color: transparent !important;
+}
+ 

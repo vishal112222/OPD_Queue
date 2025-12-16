@@ -62,7 +62,7 @@
  
 .descriptionRow {
   display: flex;
-  gap: 6px;
+  gap: 5rem;
   color: #374151;
   font-size: 14px;
   margin-bottom: 0.5rem;

@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./GapSubmission.module.css";
-import FilterListIcon from "@mui/icons-material/FilterList";
-import SortIcon from "@mui/icons-material/Sort";
+// import FilterListIcon from "@mui/icons-material/FilterList";
+// import SortIcon from "@mui/icons-material/Sort";
 import { CheckCircle, FileText } from "lucide-react";
-
+import SelectDropdown from "../../../common/ui/SelectDropdown";
+ 
 interface GapSubmissionTableProps {
   gaps: {
     filteredGaps?: {
@@ -19,7 +20,7 @@ interface GapSubmissionTableProps {
   currentAuditStage: string;
   rocProgress: number;
 }
-
+ 
 interface GroupedGapRow {
   department: string;
   deviceType: string;
@@ -30,22 +31,26 @@ interface GroupedGapRow {
   gapPendingByAssessor: number;
   gapPendingByQSA: number;
 }
-
+ 
 const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
   gaps,
   currentAuditStage,
   rocProgress,
 }) => {
+  const [selectedDepartment, setSelectedDepartment] = useState("");
+  const [selectedAssetRef, setSelectedAssetRef] = useState("");
+ 
+ 
+ 
   const filtered = gaps?.filteredGaps ?? [];
-
-  // Grouping logic – works for GAP & ROC both
+ 
   const grouped = filtered.reduce<Record<string, GroupedGapRow>>(
     (acc, item) => {
       const dept = item.deviceType || "Unknown";
-
+ 
       if (!acc[dept]) {
         acc[dept] = {
-          department: dept,
+          department: item.department,
           deviceType: item.deviceType ?? "Unknown",
           aeAssessor: item.AEInternalAssessor ?? "Not Assigned",
           assetReference: item.deviceRef ?? "N/A",
@@ -55,7 +60,7 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
           gapPendingByQSA: 0,
         };
       }
-
+ 
       const resolved = item.identifiedGaps.filter(
         (g) => g.status === "Resolved"
       ).length;
@@ -65,19 +70,19 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
       const pendingQSA = item.identifiedGaps.filter(
         (g) => g.status === "Pending QSA"
       ).length;
-
+ 
       acc[dept].totalGapIdentified += item.identifiedGaps.length;
       acc[dept].gapResolved += resolved;
       acc[dept].gapPendingByAssessor += pendingAssessor;
       acc[dept].gapPendingByQSA += pendingQSA;
-
+ 
       return acc;
     },
     {}
   );
-
+ 
   const data = Object.values(grouped);
-
+ 
   const totalGaps = data.reduce((s, r) => s + r.totalGapIdentified, 0);
   const totalResolved = data.reduce((s, r) => s + r.gapResolved, 0);
   const totalPendingAssessor = data.reduce(
@@ -88,26 +93,73 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
     (sum: number, row: GroupedGapRow) => sum + row.gapPendingByQSA,
     0
   );
-
-  if (currentAuditStage === "roc") {
+ 
+// Department dropdown options
+const departmentOptions = useMemo(() => {
+  const uniqueDepartments = Array.from(
+    new Set(data.map((row) => row.department))
+  );
+ 
+  return [
+    { label: "All", value: "" },
+    ...uniqueDepartments.map((dept) => ({
+      label: dept,
+      value: dept,
+    })),
+  ];
+}, [data]);
+ 
+// Asset Reference dropdown options
+const assetRefOptions = useMemo(() => {
+  const uniqueAssets = Array.from(
+    new Set(data.map((row) => row.assetReference))
+  );
+ 
+  return [
+    { label: "All", value: "" },
+    ...uniqueAssets.map((asset) => ({
+      label: asset,
+      value: asset,
+    })),
+  ];
+}, [data]);
+ 
+ 
+const filteredTableData = useMemo(() => {
+  return data.filter((row) => {
+    const departmentMatch =
+      !selectedDepartment || row.department === selectedDepartment;
+ 
+    const assetMatch =
+      !selectedAssetRef || row.assetReference === selectedAssetRef;
+ 
+    return departmentMatch && assetMatch;
+  });
+}, [data, selectedDepartment, selectedAssetRef]);
+ 
+ 
+ 
+ 
+  if (currentAuditStage === "complianceReport") {
     return (
       <div className={styles.rocContainer}>
+        <div className={styles.title}>Gap Submission By Department</div>
         {/* Banner */}
         <div
           className={
-            rocProgress === 100 ? styles.rocBannerDisabled : styles.rocBanner
+            rocProgress !== 100 ? styles.rocBannerDisabled : styles.rocBanner
           }
         >
           <div className={styles.rocBannerContent}>
             <CheckCircle className={styles.rocIcon} />
-
+ 
             <div className={styles.rocTextBlock}>
-              <div className={styles.rocBannerTitle}>
+              <div className={ rocProgress === 100 ? styles.rocBannerD : styles.rocBannerTitle}>
                 {rocProgress === 100
                   ? "ROC Successfully Completed"
                   : "All Gaps Successfully Resolved"}
               </div>
-
+ 
               <div className={styles.rocBannerSub}>
                 All {totalGaps} identified gaps have been resolved and submitted
                 for review.
@@ -115,8 +167,7 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
             </div>
           </div>
         </div>
-
-        {/* ROC Table */}
+ 
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
             <thead>
@@ -129,19 +180,19 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
                 <th>Status</th>
               </tr>
             </thead>
-
+ 
             <tbody>
               {data.map((row, i) => (
                 <tr key={i}>
                   <td>{row.department}</td>
                   <td>{row.aeAssessor}</td>
                   <td>{row.assetReference}</td>
-
+ 
                   <td className={styles.boldNumber}>
                     {row.totalGapIdentified}
                   </td>
                   <td className={styles.greenNumber}>{row.gapResolved}</td>
-
+ 
                   <td>
                     <span
                       className={
@@ -155,7 +206,7 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
                   </td>
                 </tr>
               ))}
-
+ 
               <tr className={styles.totalRow}>
                 <td>
                   <strong>Total</strong>
@@ -172,46 +223,64 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
       </div>
     );
   }
-
   return (
     <div className={styles.container}>
       <div className={styles.header}>
         <h2 className={styles.title}>Gap Submission By Department</h2>
-
+ 
         <div className={styles.actions}>
-          <button className={styles.filterButton}>
-            <FilterListIcon className={styles.iconcontainer} /> Filter By
-          </button>
-
-          <button className={styles.sortButton}>
-            <SortIcon className={styles.iconcontainer} /> Sort
-          </button>
-
+          {/* Department */}
+          <SelectDropdown
+            value={selectedDepartment}
+            onChange={(e) => setSelectedDepartment(e.target.value)}
+            options={departmentOptions}
+            title="Department"
+          />
+ 
+          {/* Asset Reference */}
+          <SelectDropdown
+            value={selectedAssetRef}
+            onChange={(e) => setSelectedAssetRef(e.target.value)}
+            options={assetRefOptions}
+            title="Asset Reference"
+          />
+ 
+          {/* Clear All – SAME as UserFilter */}
+          {(selectedDepartment || selectedAssetRef) && (
+            <button
+              className={styles.clearButton}
+              onClick={() => {
+                setSelectedDepartment("");
+                setSelectedAssetRef("");
+              }}
+            >
+              X Clear All
+            </button>
+          )}
+ 
+          {/* Export */}
           <div className={styles.exportButton}>
             <FileText className={styles.fileIcon} />
           </div>
         </div>
       </div>
-
-      {/* Legend */}
       <div className={styles.legend}>
         <div className={styles.legendItem}>
           <span className={`${styles.dot} ${styles.dotGreen}`} />
           <span>Gap Resolved</span>
         </div>
-
+ 
         <div className={styles.legendItem}>
           <span className={`${styles.dot} ${styles.dotBlue}`} />
           <span>Gap Pending by Assessor</span>
         </div>
-
+ 
         <div className={styles.legendItem}>
           <span className={`${styles.dot} ${styles.dotOrange}`} />
           <span>Gap Pending by QSA</span>
         </div>
       </div>
-
-      {/* GAP Table */}
+ 
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <thead>
@@ -224,17 +293,17 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
               <th>Gap Pending</th>
             </tr>
           </thead>
-
+ 
           <tbody>
-            {data.map((row, i) => (
+            {filteredTableData.map((row, i) => (
               <tr key={i} className={styles.tablerowmain}>
                 <td>{row.department}</td>
                 <td>{row.aeAssessor}</td>
                 <td>{row.assetReference}</td>
                 <td>{row.totalGapIdentified}</td>
-
+ 
                 <td className={styles.resolved}>{row.gapResolved}</td>
-
+ 
                 <td>
                   <div className={styles.pendingGrid}>
                     <div className={styles.labelRow}>
@@ -245,7 +314,7 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
                         Gap Pending by QSA
                       </span>
                     </div>
-
+ 
                     <div className={styles.valueRow}>
                       <span className={styles.assessorValue}>
                         {row.gapPendingByAssessor}
@@ -258,8 +327,6 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
                 </td>
               </tr>
             ))}
-
-            {/* Total Row */}
             <tr className={styles.totalRow}>
               <td>
                 <strong>Total</strong>
@@ -277,7 +344,7 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
                       Pending by Assessor
                     </span>
                   </div>
-
+ 
                   <div className={styles.totalPendingItem}>
                     <strong>{totalPendingQSA}</strong>
                     <span className={styles.totalLabel}>Pending by QSA</span>
@@ -291,5 +358,7 @@ const GapSubmissionTable: React.FC<GapSubmissionTableProps> = ({
     </div>
   );
 };
-
+ 
 export default GapSubmissionTable;
+ 
+ 

@@ -6,7 +6,7 @@ import {
   Folder,
   User,
 } from "lucide-react";
-import SelectDropdown from "../../common/ui/SelectDropdown";
+// import SelectDropdown from "../../common/ui/SelectDropdown";
 import AuditTimeline from "./components/AuditTimeline";
 import Stakeholders from "./components/Stakeholders";
 import styles from "./dashboard.module.css";
@@ -24,8 +24,8 @@ const DashboardAEPoC = () => {
     project,
     submittedCount,
     totalAssessments,
-    complianceType,
-    handleComplianceChange,
+    // complianceType,
+    // handleComplianceChange,
     totalGaps,
     completedGaps,
     activeProjects,
@@ -58,7 +58,7 @@ const DashboardAEPoC = () => {
             <div className={styles.headerTitle}>{project.projectName}</div>
           </div>
 
-          <div className={styles.headerRight}>
+          {/* <div className={styles.headerRight}>
             <SelectDropdown
               title="This Month"
               options={[
@@ -67,7 +67,7 @@ const DashboardAEPoC = () => {
               value={complianceType}
               onChange={handleComplianceChange}
             />
-          </div>
+          </div> */}
         </div>
 
         {/* Main Grid */}
@@ -87,13 +87,13 @@ const DashboardAEPoC = () => {
             </div>
           </div>
 
-          {currentPhase === "assessment" || currentPhase === "gap" ? (
+          {currentPhase === "assessment" || currentPhase === "gapAndRemediation" ? (
             <div className={styles.card}>
               <div className={styles.cardHeader}>
                 <h3 className={styles.cardTitle}>AE Assessors</h3>
 
-                <div className={styles.iconWrapper}>
-                  <User className={styles.icon1} />
+                <div className={styles.iconWrapper1}>
+                  <User className={styles.folderIcon} />
                 </div>
               </div>
 
@@ -123,20 +123,20 @@ const DashboardAEPoC = () => {
           <div className={styles.card}>
             <div className={styles.cardHeader}>
               <h3 className={styles.cardTitle}>
-                {currentPhase === "gap" || currentPhase === "roc"
+                {currentPhase === "gapAndRemediation" || currentPhase === "complianceReport"
                   ? "Gap status overview"
                   : currentPhase === "assessment"
                   ? "Assessment status overview"
                   : "Scoping Questionnaire"}
               </h3>
-              {(currentPhase === "assessment" || currentPhase === "gap") && (
+              {(currentPhase === "assessment" || currentPhase === "gapAndRemediation") && (
                 <div className={styles.iconWrapper2}>
                   <AlertTriangle className={styles.alerticon} />
                 </div>
               )}
             </div>
 
-            {currentPhase === "gap" ? (
+            {currentPhase === "gapAndRemediation" ? (
               <div className={styles.assessmentContent}>
                 <div className={styles.assessmentRow}>
                   <span className={styles.assessmentLabel}>Total Gaps</span>
@@ -227,7 +227,7 @@ const DashboardAEPoC = () => {
                   </span>
                 </div>
               </div>
-            ) : currentPhase === "roc" ? (
+            ) : currentPhase === "complianceReport" ? (
               // ---------------- ROC BLOCK (NEW) ----------------
               <div className={styles.assessmentContent}>
                 <div className={styles.assessmentRow}></div>
@@ -276,7 +276,7 @@ const DashboardAEPoC = () => {
           <AuditTimeline />
         </div>
 
-        {project.currentAuditStage === "roc" && (
+        {project.currentAuditStage === "complianceReport" && (
           <div>
             <ROCStatusCard
               status={rocProgress === 100 ? "completed" : "in_progress"}
@@ -289,7 +289,7 @@ const DashboardAEPoC = () => {
 
         <div>
           {(project.currentAuditStage === "assessment" ||
-            project.currentAuditStage === "gap") && (
+            project.currentAuditStage === "gapAndRemediation") && (
             <AEAssessorsStatus assessors={assessorsData} />
           )}
         </div>
@@ -299,8 +299,8 @@ const DashboardAEPoC = () => {
             <ScopingQuestionOverview />
           </div>
         )}
-        {(project.currentAuditStage === "gap" ||
-          project.currentAuditStage === "roc") && (
+        {(project.currentAuditStage === "gapAndRemediation" ||
+          project.currentAuditStage === "complianceReport") && (
           <GapSubmissionTable
             gaps={gaps}
             currentAuditStage={currentPhase}
@@ -319,7 +319,7 @@ const DashboardAEPoC = () => {
         )}
 
         {project.currentAuditStage !== "scoping" &&
-          project.currentAuditStage !== "roc" && (
+          project.currentAuditStage !== "complianceReport" && (
             <div>
               <Stakeholders />
             </div>

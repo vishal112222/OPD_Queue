@@ -25,7 +25,7 @@ const STATUS_CONFIG: Record<StatusType, StatusConfig> = {
     title: "ROC Creation In Progress",
     description:
       "The Report on Compliance is currently being prepared by our team.",
-    extra: "All audit phases have been completed successfully.",
+    extra: ".All audit phases have been completed successfully.",
     icon: Clock,
     theme: "orange",
     statusLabel: "Active",
@@ -35,7 +35,7 @@ const STATUS_CONFIG: Record<StatusType, StatusConfig> = {
     title: "ROC Successfully Completed",
     description:
       "The Report on Compliance has been completed and is now available for download.",
-    extra: "All audit phases have been successfully completed.",
+    extra: ".All audit phases have been successfully completed.",
     icon: CheckCircle,
     theme: "green",
     statusLabel: "Completed",
@@ -50,7 +50,15 @@ const ROCStatusCard: React.FC<ROCStatusCardProps> = ({
 }) => {
   const cfg = STATUS_CONFIG[status];
   const Icon = cfg.icon;
- 
+  const formatToIST = (date: string | Date) =>
+  new Date(date).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+
   return (
     <div className={`${styles.card} ${styles[cfg.theme]}`}>
       <div className={styles.header}>
@@ -68,12 +76,13 @@ const ROCStatusCard: React.FC<ROCStatusCardProps> = ({
  
           <div className={styles.metaRow}>
             <span>
-              <strong className={styles.completedDate}>Start Date:</strong> {startDate}
+              <strong className={styles.completedDate}>Start Date:</strong> {formatToIST(startDate)}
+
             </span>
  
-            {completedDate && (
+            {(status !== "in_progress" && completedDate) &&(
               <span>
-                <strong className={styles.completedDate}>Completed Date:</strong> {completedDate}
+                <strong className={styles.completedDate}>Completed Date:</strong> {formatToIST(completedDate)}
               </span>
             )}
             <span>

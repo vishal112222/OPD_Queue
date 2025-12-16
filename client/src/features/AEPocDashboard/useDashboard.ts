@@ -35,6 +35,7 @@ type Device = {
     deviceType?: string;
     createDtTime?: string;
     updateDtTime?: string;
+    isCompletedAllQuestions?: boolean;
     questions?: {
       userResponse?: string | null;
     }[];
@@ -85,9 +86,17 @@ type Project = {
     createDtTime: string;
     updateDtTime: string;
     questions: { userResponse: string }[];
+    isCompletedAllQuestions?: boolean;
+
   }[];
   cdeDocs?: CDEDoc[] | null;
-  aeInternalAssessors: [] | null
+  aeInternalAssessors: {
+  name: string;
+  email: string;
+  role: string;
+  department: string;
+  mobileNumber: string;
+  }[] | null;
 };
 
    type AuditPhase = {
@@ -192,7 +201,12 @@ export default function useDashboard() {
 
         const stats = computeDepartmentStats(devs);
         setDepartments(stats);
-        setSubmittedCount(stats.filter((d) => d.pending === 0).length);
+        const completedAssessments = devs.filter(
+  (d: Device) => d.questionnaire?.isCompletedAllQuestions === true
+).length;
+
+setSubmittedCount(completedAssessments);
+
 
       } catch (error) {
         console.error("Dashboard data fetch failed:", error);
@@ -253,19 +267,20 @@ useEffect(() => {
 
   const scopingData = project.scopingQSTRNRData ?? [];
 
-  const allQuestions = scopingData.flatMap(item => item.questions ?? []);
-
-  const answered = allQuestions.filter(
-    q => q.userResponse?.trim() !== ""
+  const submitted = scopingData.filter(
+    item => item?.isCompletedAllQuestions === true
   ).length;
 
-  setSqSubmitted(answered);
-  setSqPending(allQuestions.length - answered);
+  const pending = scopingData.length - submitted;
+
+  setSqSubmitted(submitted);
+  setSqPending(pending);
+
 
 }, [project]);
 
 
-  const scopingProgress = getPercentage(sqSubmitted, (sqSubmitted+sqPending));
+  const scopingProgress = getPercentage(sqSubmitted, project?.scopingQSTRNRData?.length || 0);
   const assessmentProgress = getPercentage(submittedCount, totalAssessments);
   const gapProgress = getPercentage(completedGaps, totalGaps);
   const rocProgress = project?.status?.toLowerCase() === "completed" ? 100 : 0;
@@ -293,9 +308,9 @@ useEffect(() => {
     });
   
   const getDynamicStatus = (percent: number) => {
-    if (percent === 100) return { status: "Complete", color: "#22C55E" };
-    if (percent > 0) return { status: "Ongoing", color: "#F97316" };
-    return { status: "Pending", color: "#E5E7EB" };
+    if (percent === 100) return { status: "Complete", iconBg: "#e2fbe8",  progressColor: "#22c55e"};
+    if (percent > 0) return { status: "Ongoing", iconBg: "#fcedd8", progressColor: "#f97316" };
+    return { status: "Pending", iconBg: "#E5E7EB" };
   };
     const startDate = project?.createDtTime
     ? new Date(project.createDtTime)
@@ -336,29 +351,34 @@ useEffect(() => {
   };
 
 
-  const assessorsData = gaps?.data?.map((item) => {
-  const name = item?.AEInternalAssessor || "Unknown Assessor";
-  const total = item?.totalGaps || 0;
-  const assessed = item.completedGaps || 0;
+const assessorsData =
+  project?.aeInternalAssessors?.map((assessor) => {
+    const gapItem = gaps?.data?.find(
+      (g) => g.AEInternalAssessor === assessor?.email
+    );
 
-  // Status logic
-  let status: AssessorStatus = "occupied";
+    const total = gapItem?.totalGaps ?? 0;
+    const assessed = gapItem?.completedGaps ?? 0;
 
-  if (assessed === total && total !== 0) {
-    status = "available";
-  } else if (assessed >= total / 2) {
-    status = "partial"; 
-  } else {
-    status = "occupied"; 
-  }
+    // status logic
+    let status: AssessorStatus = "occupied";
 
-  return {
-    name,
-    assessed,
-    total,
-    status,
-  };
-}) ?? [];
+    if (total !== 0 && assessed === total) {
+      status = "available";
+    } else if (assessed >= total / 2 && total !== 0) {
+      status = "partial";
+    } else if (assessed == total) {
+      status = "available";
+    }
+
+    return {
+      name: assessor.name,
+      email: assessor.email,
+      assessed,
+      total,
+      status,
+    };
+  }) ?? [];
 
 
 const handleDownload = async () => {

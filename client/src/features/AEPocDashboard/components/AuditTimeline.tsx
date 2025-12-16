@@ -3,7 +3,8 @@ import {   Search,
   Wrench,
   FileCheck,
   Clock,
-  Play 
+  Play, 
+  CircleCheckBig
 } from "lucide-react";
 import styles from "./auditTimeline.module.css";
 import useDashboard from "../useDashboard";
@@ -90,12 +91,12 @@ const AuditTimeline = () => {
                     ? styles.phaseIconPending
                     : styles.phaseIconActive
                 }`}
-                style={{ backgroundColor: dynamicStatus.color }}
+                style={{ backgroundColor: dynamicStatus.iconBg }}
               >
                 {dynamicStatus.status === "Complete" ? (
-                  "✓"
+                  <CircleCheckBig className={styles.circlecheckbig} size={20} />
                 ) : dynamicStatus.status === "Ongoing" ? (
-                  <Play size={16} />
+                  <Play size={20} />
                 ) : (
                   <Clock size={16} />
                 )}
@@ -108,7 +109,7 @@ const AuditTimeline = () => {
                   className={styles.phaseProgressBar}
                   style={{
                     width: `${phase.percent}%`,
-                    backgroundColor: dynamicStatus.color,
+                    backgroundColor: dynamicStatus.progressColor,
                   }}
                 ></div>
               </div>
