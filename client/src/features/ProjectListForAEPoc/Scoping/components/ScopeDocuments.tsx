@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
 import PrimaryButton from "../../../../common/ui/PrimaryButton";
 import { ArrowRight } from "lucide-react";
+import FeedbackSnackbar from "../../../../common/ui/FeedbackSnackbar";
 
 const ScopeDocuments: React.FC = () => {
   const {
@@ -13,6 +14,13 @@ const ScopeDocuments: React.FC = () => {
     handleTabClick,
     extractHtml,
     getSectionContent,
+    approvalStatus,
+    setApprovalStatus,
+    handleSend,
+    snackbarOpen,
+    setSnackbarOpen,
+    snackbarMessage,
+    snackbarSeverity,
   } = useScopeDocument();
 
   const scopeDocumentState = useSelector(
@@ -63,18 +71,42 @@ const ScopeDocuments: React.FC = () => {
         {/* FOOTER */}
         <div className={styles.footerButtons}>
           <label className={styles.radioWrapper}>
-            <input type="radio" name="approval" value="approve" />
+            <input
+              type="radio"
+              name="approval"
+              value="approve"
+              checked={approvalStatus === "approved"}
+              onChange={() => setApprovalStatus("approved")}
+            />
             <span>Approve</span>
           </label>
 
           <label className={styles.radioWrapper}>
-            <input type="radio" name="approval" value="reject" />
+            <input
+              type="radio"
+              name="approval"
+              value="reject"
+              checked={approvalStatus === "rejected"}
+              onChange={() => setApprovalStatus("rejected")}
+            />
             <span>Reject</span>
           </label>
 
-          <PrimaryButton className={styles.sendButton} endIcon={<ArrowRight />}>
+          <PrimaryButton
+            className={styles.sendButton}
+            endIcon={<ArrowRight />}
+            onClick={handleSend}
+            disabled={!approvalStatus}
+          >
             Send
           </PrimaryButton>
+
+          <FeedbackSnackbar
+            open={snackbarOpen}
+            message={snackbarMessage}
+            severity={snackbarSeverity}
+            onClose={() => setSnackbarOpen(false)}
+          />
         </div>
       </div>
     </div>

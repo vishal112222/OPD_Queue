@@ -789,6 +789,7 @@ export class ProjectService extends BaseService {
             "scopingQSTRNR",
             "chatTranscripts",
             "ScopeDocument",
+            "scopeDocStatus"
           ],
         }
       ),
@@ -1447,7 +1448,6 @@ export class ProjectService extends BaseService {
     status: "pending" | "approved" | "rejected" | "draft"
   ): Promise<{ message: string }> {
     
-    console.log("scopeDocStatus in controller: ✨✨✨✨✨✨✨✨✨✨", status);
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);

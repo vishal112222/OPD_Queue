@@ -688,6 +688,23 @@ export const useScopeDocument = () => {
     }
   }
 
+  const scopeStatus = selectedProject?.scopeDocStatus ?? "pending";
+
+const statusLabelMap: Record<typeof scopeStatus, string> = {
+  approved: "Approved",
+  rejected: "Rejected",
+  pending: "Pending",
+  draft: "Pending",
+};
+
+const statusClassMap: Record<typeof scopeStatus, string> = {
+  approved: styles.approved,
+  rejected: styles.rejected,
+  pending: styles.pending,
+  draft: styles.pending,
+};
+
+
   return {
     activeTab,
     handleTabClick,
@@ -742,5 +759,8 @@ export const useScopeDocument = () => {
     setShowSnackbar,
     isLoadingReport,
     updateStatus,
+    statusLabelMap,
+    statusClassMap,
+    scopeStatus
   };
 };
