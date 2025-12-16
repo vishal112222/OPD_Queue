@@ -1,12 +1,9 @@
-"use client";
-
 import type React from "react";
-
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "../../../../redux/store";
 import { setActiveTab } from "../../../../redux/scopeDocumentSlice";
 import { useState, useEffect } from "react";
-import { fetchProjectQuestionaire } from "../../../../api/project";
+import { fetchProjectQuestionaire, updateScopeDocStatus } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
 import type { scopingQSTRNR } from "../../../../redux/projectManagementSlice";
 import { DropResult } from "@hello-pangea/dnd";
@@ -50,6 +47,13 @@ export const useScopeDocument = () => {
   const currentScopingData = scopingDataArray[selectedScopingIndex] ?? {};
   const selectedQuestion =
     currentScopingData?.questions?.[selectedQuestionIndex];
+
+    const [snackbarOpen, setSnackbarOpen] = useState(false);
+const [snackbarMessage, setSnackbarMessage] = useState("");
+const [snackbarSeverity, setSnackbarSeverity] = useState<
+  "success" | "error" | "info" | "warning"
+>("success");
+
 
   const handleAnswerChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -195,6 +199,38 @@ export const useScopeDocument = () => {
 
     return container.innerHTML || "<p>No content available.</p>";
   };
+  console.log("selectedProject?.scopeDocStatus", selectedProject);
+
+  const [approvalStatus, setApprovalStatus] = useState<
+    "approved" | "rejected" | "draft" | "pending" | null
+  >(selectedProject?.scopeDocStatus || null);
+
+  const axios = useAxios();
+
+  const handleSend = async () => {
+  if (!approvalStatus || !selectedProject?._id) {
+   setSnackbarSeverity("warning");
+    setSnackbarMessage("Please select Approve or Reject before sending.");
+    setSnackbarOpen(true);
+    return;
+  }
+  try {
+    await updateScopeDocStatus(axios, selectedProject?._id, approvalStatus);
+    setSnackbarSeverity("success");
+    setSnackbarMessage(
+      approvalStatus === "approved"
+        ? "Scope document approved successfully."
+        : "Scope document rejected successfully."
+    );
+    setSnackbarOpen(true);
+  } catch (error) {
+    console.error("Failed to update scope document status", error);
+    setSnackbarSeverity("error");
+    setSnackbarMessage("Failed to update scope document status.");
+    setSnackbarOpen(true);
+  }
+};
+        
 
   return {
     activeTab,
@@ -214,5 +250,12 @@ export const useScopeDocument = () => {
     handleHeadingDragEnd,
     extractHtml,
     getSectionContent,
+    approvalStatus,
+    setApprovalStatus,
+    handleSend,
+    snackbarOpen,
+    setSnackbarOpen,
+    snackbarMessage,
+    snackbarSeverity,
   };
 };

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import styles from "../../Scoping/components/ScopeDocuments.module.css"
+import styles from "../../Scoping/components/ScopeDocuments.module.css";
 import { useScopeDocument } from "../hooks/useScopeDocuments";
 import FeedbackSnackbar from "../../../../../common/ui/FeedbackSnackbar";
 import PrimaryButton from "../../../../../common/ui/PrimaryButton";
@@ -11,12 +11,12 @@ const ScopeDocuments: React.FC = () => {
     items,
     editorContent,
     applyFormat,
-    draggedIndex, 
+    draggedIndex,
     dragOverIndex,
     isFullscreen,
     handleContentChange,
     toggleFullscreen,
-    handleDrop,  
+    handleDrop,
     handleDragStart,
     handleDragOver,
     saveCurrentSubContent,
@@ -28,7 +28,10 @@ const ScopeDocuments: React.FC = () => {
     uploadedDocs,
     isLoadingReport,
     scopeDocumentData,
-    updateStatus
+    updateStatus,
+    statusLabelMap,
+    statusClassMap,
+    scopeStatus,
   } = useScopeDocument();
 
   const colorInputRef = useRef<HTMLInputElement | null>(null);
@@ -66,19 +69,32 @@ const ScopeDocuments: React.FC = () => {
   // update format button states based on selection/caret
   const updateFormatStates = () => {
     try {
-      setIsBold(Boolean(document.queryCommandState && document.queryCommandState('bold')));
-      setIsItalic(Boolean(document.queryCommandState && document.queryCommandState('italic')));
-      setIsUnderline(Boolean(document.queryCommandState && document.queryCommandState('underline')));
+      setIsBold(
+        Boolean(
+          document.queryCommandState && document.queryCommandState("bold")
+        )
+      );
+      setIsItalic(
+        Boolean(
+          document.queryCommandState && document.queryCommandState("italic")
+        )
+      );
+      setIsUnderline(
+        Boolean(
+          document.queryCommandState && document.queryCommandState("underline")
+        )
+      );
     } catch {
       // ignore
     }
   };
 
   React.useEffect(() => {
-    document.addEventListener('selectionchange', updateFormatStates);
+    document.addEventListener("selectionchange", updateFormatStates);
     // initialize
     updateFormatStates();
-    return () => document.removeEventListener('selectionchange', updateFormatStates);
+    return () =>
+      document.removeEventListener("selectionchange", updateFormatStates);
   }, []);
 
   return (
@@ -104,9 +120,9 @@ const ScopeDocuments: React.FC = () => {
             onDrop={(e) => handleDrop(e, index)}
             onClick={() => handleTabClick(heading)}
             className={`${styles.sidebarItem} ${
-              activeTab === heading ? styles.active : ''
-            } ${dragOverIndex === index ? styles.dragOver : ''} ${
-              draggedIndex === index ? styles.dragging : ''
+              activeTab === heading ? styles.active : ""
+            } ${dragOverIndex === index ? styles.dragOver : ""} ${
+              draggedIndex === index ? styles.dragging : ""
             }`}
           >
             <span className={styles.sidebarItemText}>{heading}</span>
@@ -122,7 +138,9 @@ const ScopeDocuments: React.FC = () => {
           {uploadedDocs.length > 0 && (
             <div className={styles.generateButtonWrapper}>
               <PrimaryButton
-                children={isLoadingReport ? "Generating..." : "Generate Scope Document"}
+                children={
+                  isLoadingReport ? "Generating..." : "Generate Scope Document"
+                }
                 onClick={genrateReport}
                 disabled={isLoadingReport}
               />
@@ -135,12 +153,16 @@ const ScopeDocuments: React.FC = () => {
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
-                applyFormat('bold');
+                applyFormat("bold");
                 // update state after exec
-                setTimeout(() => setIsBold(document.queryCommandState('bold')),
-                  0);
+                setTimeout(
+                  () => setIsBold(document.queryCommandState("bold")),
+                  0
+                );
               }}
-              className={`${styles.formatButton} ${isBold ? styles.active : ''}`}
+              className={`${styles.formatButton} ${
+                isBold ? styles.active : ""
+              }`}
               title="Bold"
             >
               B
@@ -148,11 +170,15 @@ const ScopeDocuments: React.FC = () => {
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
-                applyFormat('italic');
-                setTimeout(() => setIsItalic(document.queryCommandState('italic')),
-                  0);
+                applyFormat("italic");
+                setTimeout(
+                  () => setIsItalic(document.queryCommandState("italic")),
+                  0
+                );
               }}
-              className={`${styles.formatButton} ${isItalic ? styles.active : ''}`}
+              className={`${styles.formatButton} ${
+                isItalic ? styles.active : ""
+              }`}
               title="Italic"
             >
               I
@@ -160,17 +186,27 @@ const ScopeDocuments: React.FC = () => {
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
-                applyFormat('underline');
-                setTimeout(() => setIsUnderline(document.queryCommandState('underline')),
-                  0);
+                applyFormat("underline");
+                setTimeout(
+                  () => setIsUnderline(document.queryCommandState("underline")),
+                  0
+                );
               }}
-              className={`${styles.formatButton} ${isUnderline ? styles.active : ''}`}
+              className={`${styles.formatButton} ${
+                isUnderline ? styles.active : ""
+              }`}
               title="Underline"
             >
               U
             </button>
             <div className={styles.divider} />
-            <div className={styles.colorControlWrapper} onMouseDown={(e) => { e.preventDefault(); saveSelection(); }}>
+            <div
+              className={styles.colorControlWrapper}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                saveSelection();
+              }}
+            >
               <input
                 type="color"
                 ref={colorInputRef}
@@ -178,7 +214,14 @@ const ScopeDocuments: React.FC = () => {
                 className={styles.colorPicker}
                 title="Text Color"
                 // keep input visible to browser but overlayed (opacity 0) so picker anchors correctly
-                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" }}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  opacity: 0,
+                  cursor: "pointer",
+                }}
               />
               <button
                 type="button"
@@ -186,8 +229,13 @@ const ScopeDocuments: React.FC = () => {
                 title="Text Color"
                 onMouseDown={(e) => e.preventDefault()}
               >
-                <span className={styles.colorLetter} style={{ color }}>{"A"}</span>
-                <span className={styles.colorSwatch} style={{ backgroundColor: color }} />
+                <span className={styles.colorLetter} style={{ color }}>
+                  {"A"}
+                </span>
+                <span
+                  className={styles.colorSwatch}
+                  style={{ backgroundColor: color }}
+                />
               </button>
             </div>
           </div>
@@ -200,17 +248,34 @@ const ScopeDocuments: React.FC = () => {
           </button>
 
           {/* Fullscreen Toggle Button */}
+          <span className={`${styles.status} ${statusClassMap[scopeStatus]}`}>
+            {statusLabelMap[scopeStatus]}
+          </span>
           <button
             onClick={toggleFullscreen}
             className={styles.fullscreenButton}
             title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
           >
             {isFullscreen ? (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
               </svg>
             ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
               </svg>
             )}
@@ -229,11 +294,19 @@ const ScopeDocuments: React.FC = () => {
                 onInput={handleContentChange}
                 dangerouslySetInnerHTML={{ __html: editorContent || "" }}
               />
-              
+
               <div className={styles.bottomActions}>
-                <button className={styles.approvalButton} onClick={()=>updateStatus("pending")}>Send For Approval</button>
-               
-                <button onClick={saveCurrentSubContent} className={styles.saveButton}>
+                <button
+                  className={styles.approvalButton}
+                  onClick={() => updateStatus("pending")}
+                >
+                  Send For Approval
+                </button>
+
+                <button
+                  onClick={saveCurrentSubContent}
+                  className={styles.saveButton}
+                >
                   Save
                 </button>
               </div>
@@ -243,10 +316,14 @@ const ScopeDocuments: React.FC = () => {
               {!scopeDocumentData ? (
                 <div>
                   <p>No scope document generated yet</p>
-                  <p className={styles.emptyStateHint}>Generate a scope document to get started</p>
+                  <p className={styles.emptyStateHint}>
+                    Generate a scope document to get started
+                  </p>
                 </div>
               ) : (
-                <p>Select a section from the sidebar to view and edit content</p>
+                <p>
+                  Select a section from the sidebar to view and edit content
+                </p>
               )}
             </div>
           )}
@@ -254,6 +331,6 @@ const ScopeDocuments: React.FC = () => {
       </div>
     </div>
   );
-}
+};
 
 export default ScopeDocuments;

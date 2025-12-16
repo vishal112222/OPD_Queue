@@ -789,6 +789,7 @@ export class ProjectService extends BaseService {
             "scopingQSTRNR",
             "chatTranscripts",
             "ScopeDocument",
+            "scopeDocStatus"
           ],
         }
       ),
