@@ -382,8 +382,11 @@ const QuestionSettings = () => {
                     placeholder="No question selected"
                        className={styles.select}
                      value={selectedQuestion?.alwaysGoTo || ""}
-                     onChange={(event) => handleAlwaysGoToChange(event)}
-                      options={questionList.map((question) => question.text)}/>
+                     onChange={(option) => handleAlwaysGoToChange(option)}
+                      options={questionList.map((question) => ({
+  label: question.text,   
+  value: question._id || "",  
+}))}/>
                   
                   </div>
                 )}

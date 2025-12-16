@@ -365,45 +365,45 @@ const useAssessor = () => {
   };
 
   // Filter assessor gaps based on search term and filters
-  const filterAssessorGaps = () => {
-    let filtered = assessorGaps as AssessorGap[];
+  // const filterAssessorGaps = () => {
+  //   let filtered = assessorGaps as AssessorGap[];
 
-    // Filter by search term
-    if (searchTerm.trim()) {
-      filtered = filtered.filter((gap: AssessorGap) => {
-        const deviceType = gap.deviceType?.toLowerCase() || "";
-        const deviceRef = gap.deviceRef?.toLowerCase() || "";
-        const assessmentId = gap.assessmentId?.toLowerCase() || "";
+  //   // Filter by search term
+  //   if (searchTerm.trim()) {
+  //     filtered = filtered.filter((gap: AssessorGap) => {
+  //       const deviceType = gap.deviceType?.toLowerCase() || "";
+  //       const deviceRef = gap.deviceRef?.toLowerCase() || "";
+  //       const assessmentId = gap.assessmentId?.toLowerCase() || "";
 
-        return (
-          deviceType.includes(searchTerm.toLowerCase()) ||
-          deviceRef.includes(searchTerm.toLowerCase()) ||
-          assessmentId.includes(searchTerm.toLowerCase())
-        );
-      });
-    }
+  //       return (
+  //         deviceType.includes(searchTerm.toLowerCase()) ||
+  //         deviceRef.includes(searchTerm.toLowerCase()) ||
+  //         assessmentId.includes(searchTerm.toLowerCase())
+  //       );
+  //     });
+  //   }
 
-    // Filter by device type
-    if (deviceTypeFilter) {
-      filtered = filtered.filter(
-        (gap: AssessorGap) =>
-          gap.deviceType?.toLowerCase() === deviceTypeFilter.toLowerCase()
-      );
-    }
+  //   // Filter by device type
+  //   if (deviceTypeFilter) {
+  //     filtered = filtered.filter(
+  //       (gap: AssessorGap) =>
+  //         gap.deviceType?.toLowerCase() === deviceTypeFilter.toLowerCase()
+  //     );
+  //   }
 
-    // Filter by gap status
-    if (gapStatusFilter) {
-      filtered = filtered.filter((gap: AssessorGap) => {
-        return gap.identifiedGaps?.some(
-          (identifiedGap: AssessorIdentifiedGap) =>
-            identifiedGap.status?.toLowerCase() ===
-            gapStatusFilter.toLowerCase()
-        );
-      });
-    }
+  //   // Filter by gap status
+  //   if (gapStatusFilter) {
+  //     filtered = filtered.filter((gap: AssessorGap) => {
+  //       return gap.identifiedGaps?.some(
+  //         (identifiedGap: AssessorIdentifiedGap) =>
+  //           identifiedGap.status?.toLowerCase() ===
+  //           gapStatusFilter.toLowerCase()
+  //       );
+  //     });
+  //   }
 
-    setFilteredAssessorGaps(filtered);
-  };
+  //   setFilteredAssessorGaps(filtered);
+  // };
 
 async function fetchAssessorGapsStatus() {
   const lookup = await getLookup("GapStatus", axiosInstance);
@@ -437,9 +437,9 @@ async function fetchAssessorGapsStatus() {
   };
 
   // Apply filters whenever search term or filters change
-  useEffect(() => {
-    filterAssessorGaps();
-  }, [searchTerm, deviceTypeFilter, gapStatusFilter, assessorGaps]);
+  // useEffect(() => {
+  //   filterAssessorGaps();
+  // }, [searchTerm, deviceTypeFilter, gapStatusFilter, assessorGaps]);
 
   const onFileUploadGaps = async (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -646,7 +646,7 @@ async function fetchAssessorGapsStatus() {
       loginUser?.email as string,
       assessmentId
     );
-
+    console.log("fetchAssessorRevises response", response);
     if (response && response.length > 0) {
       dispatch(setReviseQstnObject(response[0]));
       setReviseQstn(response[0].matchedQuestions);

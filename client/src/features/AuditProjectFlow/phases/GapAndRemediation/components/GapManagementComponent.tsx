@@ -16,6 +16,7 @@ import {
   useGapAndRemediationView,
 } from "../useGapAndRemediationView";
 import CommentModal from "./CommentModal";
+import { setSelectedPhase } from "../../../../../redux/phaseSlice";
 
 const GapManagementComponent = () => {
   const {
@@ -133,7 +134,9 @@ const GapManagementComponent = () => {
       <nav className={styles.breadcrumb}>
         <span
           className={styles.crumb}
-          onClick={() => navigate("/landing/ProjectView")}
+          onClick={() => {navigate("/landing/ProjectView")
+            dispatch(setSelectedPhase("gapAndRemediation"));
+           }}
         >
           Gap overview
         </span>

@@ -8,12 +8,12 @@ import { ChevronLeft } from "lucide-react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
 const AsssessorRevise = () => {
-  const { reviseQstn, navigate, fetchRevise, dispatch } = useAssessor();
+  const {  navigate, fetchRevise, dispatch } = useAssessor();
   const reviseQstnObject = useSelector(
     (state: RootState) => state.gapsRemediation.reviseQstnObject
   ) as ReviseQstnObject;
 
-  console.log("reviseQstn", reviseQstn);
+
   console.log("reviseQstnObject", reviseQstnObject);
   useEffect(() => {
     fetchRevise();
