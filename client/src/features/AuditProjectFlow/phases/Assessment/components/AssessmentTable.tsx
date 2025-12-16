@@ -229,6 +229,7 @@ const AssessmentTable = ({ data = [] as SidebarItem[] }) => {
 
   return (
     <div className={style.tableContainer}>
+    
       <EnhancedTable
         columns={columns}
         data={processedData}

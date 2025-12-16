@@ -87,14 +87,7 @@ export class QuestionnaireController {
     return await this.questionnaireService.duplicateQuestionnaire(id);
   }
 
-  @Permissions("Questionnaire")
-  @Get(":id")
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async getQuestionnaireById(
-    @Param("id") id: string
-  ): Promise<QuestionnaireDto> {
-    return await this.questionnaireService.getQuestionnaireById(id);
-  }
+ 
 
   @Permissions("Questionnaire")
   @Post(":id/questions")
@@ -153,5 +146,20 @@ export class QuestionnaireController {
   return this.questionnaireService.updateOrder(questionnaireId, body);
   }
 
-}
+  @Permissions("Questionnaire")
+  @Get('assessmentqstnr')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+    async getAssessmentQuestionnaire() {
+      return this.questionnaireService.getAssessmentQuestionnaire();
+    }
 
+     @Permissions("Questionnaire")
+  @Get(":id")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getQuestionnaireById(
+    @Param("id") id: string
+  ): Promise<QuestionnaireDto> {
+    return await this.questionnaireService.getQuestionnaireById(id);
+  }
+}
+  

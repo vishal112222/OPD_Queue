@@ -425,6 +425,7 @@ const addQuestionInList = async () => {
 };
 
   const handlePublish = async () => {
+    console.log("Publishing questionnaire...",questionList);
     // Get the current state from Redux store and strip _id from choices
     const currentQuestionList = questionList.map((q) => {
       // Create a copy of the question without modifying the original

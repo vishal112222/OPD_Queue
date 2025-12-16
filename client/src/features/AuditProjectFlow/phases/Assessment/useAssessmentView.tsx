@@ -33,6 +33,7 @@ import {
   fetchRocData,
 } from "../../../../api/rocData";
 import { fetchAuditDevices } from "../../../../api/project";
+import { useNavigate } from "react-router-dom";
 
 export interface Control {
   title: string;
@@ -78,6 +79,7 @@ interface AuditDevice {
 }
 
 const useAssessment = () => {
+  const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const selectedProject = useSelector(
     (state: RootState) => state.projectView.selectedProject
@@ -288,8 +290,9 @@ const useAssessment = () => {
     handleMouseDown,
     topHeight,
     totalQuestions,
-    answeredQuestions
-  };
+    answeredQuestions,
+    navigate,
+      };
 };
 
 export default useAssessment;

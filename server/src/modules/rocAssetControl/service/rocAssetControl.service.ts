@@ -694,67 +694,85 @@ export class RocAssetControlService extends BaseService {
     };
   }
 
-  async getOneStakeholderRevise(projectId: string, AEInternalAssessor: string, query: { search?: string; sort?: Record<string, string | number> }) {
-    const filter = { projectId, AEInternalAssessor };
-    const docs = await this.RocAssetControlDao.find(filter);
+ async getOneStakeholderRevise(
+  projectId: string,
+  AEInternalAssessor: string,
+  query: { search?: string; sort?: Record<string, string | number> }
+) {
+  const filter = { projectId, AEInternalAssessor };
+  const docs = await this.RocAssetControlDao.find(filter);
 
-    // Filter docs with at least one identifiedGap
-    const filteredDocs = docs.filter(
-      (doc) =>
-        Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  // Only docs with gaps
+  const filteredDocs = docs.filter(
+    (doc) => Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
+
+  // ⭐ Group by assessmentId + projectId + deviceRef
+  const grouped = new Map<string, any>();
+
+  for (const doc of filteredDocs) {
+    const key = `${doc.assessmentId}__${doc.projectId}__${doc.deviceRef}`;
+
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        assessmentId: doc.assessmentId,
+        projectId: doc.projectId,
+        deviceType: doc.deviceType,
+        deviceRef: doc.deviceRef,
+        qstnrId: doc.qstnrID,
+
+        // 👇 NEW
+        totalControls: 0,
+
+        identifiedGaps: [],
+        evidences: [],
+      });
+    }
+
+    const group = grouped.get(key);
+
+    // Count each control once
+    group.totalControls += 1;
+
+    // Merge arrays
+    group.identifiedGaps.push(
+      ...(doc.identifiedGaps || []).map((gap) => ({
+        ...gap,
+        controlNo: doc.controlNo, // optional but useful
+      }))
     );
 
-    // Group by assessmentId + deviceType + deviceRef
-    const grouped = new Map<string, any>();
+    group.evidences.push(
+      ...(doc.evidences || []).map((ev) => ({
+        ...ev,
+        controlNo: doc.controlNo,
+      }))
+    );
+  }
 
-    for (const doc of filteredDocs) {
-      const key = `${doc.assessmentId}__${doc.deviceType}__${doc.deviceRef}__${doc.controlNo}`;
+  let results = Array.from(grouped.values());
 
-      if (!grouped.has(key)) {
-        grouped.set(key, {
-          assessmentId: doc.assessmentId,
-          deviceType: doc.deviceType,
-          deviceRef: doc.deviceRef,
-          projectId: doc.projectId,
-          qstnrId: doc.qstnrID,
-          controlNo: doc.controlNo,
-          identifiedGaps: [],
-          evidences: [],
-        });
-      }
-
-      const group = grouped.get(key);
-      group.identifiedGaps.push(...(doc.identifiedGaps || []));
-      group.evidences.push(...(doc.evidences || []));
-    }
-let results = Array.from(grouped.values());
-
-    // --------------------------------------
-    // ⭐ APPLY SORT (very clean & safe)
-    // --------------------------------------
-    if (query.sort && typeof query.sort === "object") {
-      const sortKey = Object.keys(query.sort)[0];
+  // --------------------------------------
+  // ⭐ SORT (optional)
+  // --------------------------------------
+  if (query.sort && typeof query.sort === "object") {
+    const sortKey = Object.keys(query.sort)[0];
     let direction = query.sort[sortKey];
 
-    // Normalize direction
     if (typeof direction === "string") {
       direction = direction.toLowerCase() === "asc" ? 1 : -1;
     }
 
     results.sort((a, b) => {
-      const valueA = a[sortKey];
-      const valueB = b[sortKey];
-
-      if (valueA < valueB) return -1 * Number(direction);
-      if (valueA > valueB) return 1 * Number(direction);
+      if (a[sortKey] < b[sortKey]) return -1 * Number(direction);
+      if (a[sortKey] > b[sortKey]) return 1 * Number(direction);
       return 0;
     });
   }
 
   return results;
-    // Convert map values to array
-    // return Array.from(grouped.values());
-  }
+}
+
   async getStakeholderGaps(projectId: string) {
     const filter = { projectId };
     const docs = await this.RocAssetControlDao.find(filter);
@@ -938,101 +956,114 @@ let results = Array.from(grouped.values());
     return results;
   }
 
-  async getAsssessorReviseByAssessment(
-    projectId: string,
-    AEInternalAssessor: string,
-    assessmentId: string
-  ) {
-    const filter = { projectId, AEInternalAssessor, assessmentId };
-    const docs = await this.RocAssetControlDao.find(filter);
+async getAsssessorReviseByAssessment(
+  projectId: string,
+  AEInternalAssessor: string,
+  assessmentId: string
+) {
+  const filter = { projectId, AEInternalAssessor, assessmentId };
+  const docs = await this.RocAssetControlDao.find(filter);
 
-    const filteredDocs = docs.filter(
-      (doc) =>
-        Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
-    );
+  // Only docs with gaps
+  const filteredDocs = docs.filter(
+    (doc) => Array.isArray(doc.identifiedGaps) && doc.identifiedGaps.length > 0
+  );
 
-    const grouped = new Map<string, any>();
 
-    for (const doc of filteredDocs) {
-      const key = `${doc.assessmentId}__${doc.deviceType}__${doc.deviceRef}__${doc.controlNo}`;
+  const grouped = new Map<string, any>();
 
-      if (!grouped.has(key)) {
-        grouped.set(key, {
-          assessmentId: doc.assessmentId,
-          deviceType: doc.deviceType,
-          deviceRef: doc.deviceRef,
-          projectId: doc.projectId,
-          qstnrId: doc.qstnrID,
-          controlNo: doc.controlNo,
-          identifiedGaps: [],
-          evidences: [],
-        });
-      }
+  for (const doc of filteredDocs) {
+    const key = `${doc.assessmentId}__${doc.projectId}__${doc.deviceRef}`;
 
-      const group = grouped.get(key);
-      group.identifiedGaps.push(...(doc.identifiedGaps || []));
-      group.evidences.push(...(doc.evidences || []));
-    }
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        assessmentId: doc.assessmentId,
+        projectId: doc.projectId,
+        deviceType: doc.deviceType,
+        deviceRef: doc.deviceRef,
+        qstnrId: doc.qstnrID,
 
-    const results = [];
+        // 👇 Counters
+        totalControls: 0,
+        totalGaps: 0,
 
-    // Step 2: For each group, fetch assessmentTask and match questions
-    for (const group of grouped.values()) {
-
-      // Fetch the assessment task for this specific group
-      const assessmentTask =
-        await this.assessmentTaskService.AssessmentTaskfindById(
-          group.assessmentId
-        );
-      const allQuestions = assessmentTask?.questionnaire?.questions || [];
-      const matchedQuestionIds = new Set<string>();
-
-      for (const gap of group.identifiedGaps) {
-        const allEvidence = [
-          ...(gap.evidences || []),
-          ...(gap.oldEvidence || []),
-        ];
-    
-        for (const ev of allEvidence) {
-
-          // Only match questions that belong to the same assessment task
-          let matched = allQuestions.find(
-            (q) => q._id === ev.questionId && q.questionnaireId === ev.qstnrId
-          );
-
-          // If no match found, try matching just by questionId but only within this assessment's questions
-          if (!matched) {
-            matched = allQuestions.find((q) => q._id === ev.questionId);
-          }
-
-          if (matched) {
-            console.log(
-              `Matched question: ${matched._id} - ${matched.text?.substring(0, 50)}...`
-            );
-            matchedQuestionIds.add(matched._id);
-          } else {
-            console.log(
-              `No match found for question: ${ev.questionId} in assessment ${group.assessmentId}`
-            );
-          }
-        }
-      }
-
-      const matchedQuestions = allQuestions.filter((q) =>
-        matchedQuestionIds.has(q._id)
-      );
-      console.log(
-        `Final matched questions count: ${matchedQuestions.length} for assessment ${group.assessmentId}`
-      );
-
-      results.push({
-        ...group,
-        matchedQuestions,
+        identifiedGaps: [],
+        evidences: [],
       });
     }
 
-    return results;
+    const group = grouped.get(key);
+
+    // Count each control
+    group.totalControls += 1;
+
+    // Merge gaps + attach controlNo
+    for (const gap of doc.identifiedGaps || []) {
+      group.identifiedGaps.push({
+        ...gap,
+        controlNo: doc.controlNo,
+      });
+      group.totalGaps += 1;
+    }
+
+    // Merge evidences
+    group.evidences.push(
+      ...(doc.evidences || []).map((ev) => ({
+        ...ev,
+        controlNo: doc.controlNo,
+      }))
+    );
   }
+
+  // 🔹 Fetch assessment task ONCE
+  const assessmentTask =
+    await this.assessmentTaskService.AssessmentTaskfindById(assessmentId);
+
+  const allQuestions = assessmentTask?.questionnaire?.questions || [];
+
+  const results = [];
+
+  // 🔁 Match questions per grouped device
+  for (const group of grouped.values()) {
+    const matchedQuestionIds = new Set<string>();
+
+    for (const gap of group.identifiedGaps) {
+      const allEvidence = [
+        ...(gap.evidences || []),
+        ...(gap.oldEvidence || []),
+      ];
+
+      for (const ev of allEvidence) {
+        let matched = allQuestions.find(
+          (q) =>
+            q._id === ev.questionId &&
+            (!ev.qstnrId || q.questionnaireId === ev.qstnrId)
+        );
+
+        if (!matched) {
+          matched = allQuestions.find((q) => q._id === ev.questionId);
+        }
+
+        if (matched) {
+          matchedQuestionIds.add(matched._id);
+        }
+      }
+    }
+
+    const matchedQuestions = allQuestions.filter((q) =>
+      matchedQuestionIds.has(q._id)
+    );
+
+    results.push({
+      ...group,
+      matchedQuestions,
+      matchedQuestionCount: matchedQuestions.length,
+    });
+  }
+
+  return results;
+}
+
 
   async submitresolutionComment(
     projectId: string,
