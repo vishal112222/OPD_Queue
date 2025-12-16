@@ -21,7 +21,7 @@ const phases = [
   {
     id: 5,
     phaseName: "gapAndRemediation",
-    title: "Gap & Remediation",
+    title: "Gap",
   },
   {
     id: 6,

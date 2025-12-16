@@ -77,6 +77,21 @@
 .detail span {
   color: #6b7280;
 }
-.footerBox{
-    padding: 16px !important;
+.footerBox {
+  padding: 16px !important;
+}
+
+@media (max-width: 768px) {
+  .cardGrid {
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .card {
+    width: 100% !important;
+  }
+
+  .paginationContainer {
+    padding: 1rem;
+  }
 }

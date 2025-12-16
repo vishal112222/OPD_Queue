@@ -1,5 +1,5 @@
 import { Card, CardContent, Typography, Chip, Box } from "@mui/material";
-import styles from "../styles/AssessmentAssosserCard.module.css";
+import styles from "../styles/AssessmentAssessorCard.module.css";
 import { useEffect } from "react";
 import useAEPocAssessmentView from "../useAEPocAssessmentView";
 import Pagination from "../../../../common/ui/Pagination";
@@ -22,7 +22,7 @@ const AssessmentAssessorCard = () => {
   return (
     <div className={styles.cardGridContainer}>
       <div className={styles.cardGrid}>
-        {assessors.map((item, index) => (
+        {assessors?.map((item, index) => (
           <Card key={index} className={styles.card}>
             <CardContent className={styles.cardContent}>
               {/* Header */}
@@ -68,13 +68,24 @@ const AssessmentAssessorCard = () => {
           </Card>
         ))}
       </div>
-      <Pagination
+      <div className={styles.paginationContainer}>
+
+      {assessors.length === 0 && (
+        <Typography className={styles.noDataText}>
+          No assessors found.
+        </Typography>
+      )}
+      {assessors.length > 0 && (
+        <Pagination
         currentPage={currentPage}
         totalPages={Math.ceil(totalCount / pageSize)}
         pageSize={pageSize}
         totalItems={totalCount}
         onPageChange={setCurrentPage}
-      />
+        />
+      )}
+      </div>
+      
     </div>
   );
 };
