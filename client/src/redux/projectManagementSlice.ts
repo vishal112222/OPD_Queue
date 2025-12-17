@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import {createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosInstance } from "axios";
 import {
   cdeDocument,
@@ -166,6 +166,7 @@ interface ProjectFilter {
   readOnlyViewQuestion?: NextQuestion[];
   sort?: Record<string, 1 | -1 | "asc" | "desc"> | null;
   sortOption: string;
+  activeTab?: "Current" | "Prior";
 }
 const initialState: ProjectFilter = {
   search: "",
@@ -193,6 +194,7 @@ const initialState: ProjectFilter = {
   selectedReviseQstnId: "",
   readOnlyViewQuestion: [],
   sort: null,
+  activeTab: "Current",
 };
 
 // **🔹 Fetch Projects from API**
@@ -441,6 +443,9 @@ const projectManagementSlice = createSlice({
     resetDraftStatus: (state) => {
       state.draftStatus = "";
     },
+    setActiveTab: (state, action: PayloadAction<"Current"| "Prior">) => {
+      state.activeTab = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -629,7 +634,8 @@ export const {
   setSelectedReviseQstnId,
   setReadOnlyViewQuestion,
   setSort,
-  setSortOption
+  setSortOption,
+  setActiveTab
 } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;
