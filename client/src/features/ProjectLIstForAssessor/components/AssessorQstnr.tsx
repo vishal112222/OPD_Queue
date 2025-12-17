@@ -13,13 +13,18 @@ import {
 import SelectDropdown from "../../../common/ui/SelectDropdown";
 import { device, setSort } from "../../../redux/projectManagementSlice";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import useAssessor from "../useAssessor";
 import { GalleryThumbnails, CircleCheckBig } from "lucide-react";
 
 import { setSelectedAvatar } from "../../../redux/DigitalAvatarSlice";
 import DigitalAvatarModel from "../../digitalAvatar/components/DigitalAvatarModel";
 import SortDropdown from "../../../common/component/SortDropdown";
+import useAxios from "../../../api/useAxios";
+import { getClientSignedGetUrl } from "../../../api/client";
+
+const PLACEHOLDER_IMAGE =
+  "https://img.icons8.com/?size=100&id=25391&format=png&color=000000";
 
 const AssessorQstnr = () => {
   const {
@@ -46,11 +51,37 @@ const AssessorQstnr = () => {
     setSelectedQstnrItemforAvatar,
   } = useAssessor();
 
+  const axiosInstance = useAxios();
+  const [clientLogoUrl, setClientLogoUrl] = useState<string>(PLACEHOLDER_IMAGE);
+
+  /** ======================
+   * Fetch client logo
+   ====================== */
+  useEffect(() => {
+    const logo = project?.clientInfo?.companyLogo;
+
+    if (!logo) {
+      setClientLogoUrl(PLACEHOLDER_IMAGE);
+      return;
+    }
+
+    const fetchLogo = async () => {
+      try {
+        const response = await getClientSignedGetUrl(axiosInstance, logo);
+        setClientLogoUrl(response.data.signedUrl);
+      } catch (error) {
+        console.error("Failed to fetch client logo", error);
+        setClientLogoUrl(PLACEHOLDER_IMAGE);
+      }
+    };
+
+    fetchLogo();
+  }, []);
+
   useEffect(() => {
     auditTask();
   }, [complianceType, search, sort]);
 
-  console.log("filteredAuditTasks", complianceType);
   return (
     <>
       <div className={style.container}>
@@ -59,12 +90,14 @@ const AssessorQstnr = () => {
             <h1 className={style.PLHeading}>{project?.projectName}</h1>
           </div>
 
+          {/* Client Logo */}
           <img
             className={style.mobileProjectLogo}
-            src="https://cdn.pixabay.com/photo/2023/04/15/05/48/woman-7927039_1280.png"
-            alt=""
+            src={clientLogoUrl ? clientLogoUrl : PLACEHOLDER_IMAGE}
+            alt={project?.projectName || "Client Logo"}
             width={40}
           />
+
           <div className={style.PLSearch}>
             <SearchBar
               placeholder="Search Assessments"
@@ -73,9 +106,11 @@ const AssessorQstnr = () => {
             />
           </div>
         </div>
+
         {/* Header Section */}
         <div className={style.headerQstnr}>
           <h1 className={style.PLMobileHeading}>My Projects</h1>
+
           <div className={style.filterClear}>
             <SelectDropdown
               title="Compliance Type"
@@ -84,29 +119,10 @@ const AssessorQstnr = () => {
               onChange={handleQstnrChange}
             />
 
-            {/* <SelectDropdown
-              value={""}
-              title="Sort"
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v === "oldest") dispatch(setSort({ createDtTime: "asc" }));
-                else if (v === "newest")
-                  dispatch(setSort({ createDtTime: "desc" }));
-                else if (v === "name_asc")
-                  dispatch(setSort({ deviceRefName: "asc" }));
-                else if (v === "name_desc")
-                  dispatch(setSort({ deviceRefName: "desc" }));
-              }}
-              options={[
-                { label: "↑ Oldest First", value: "oldest" },
-                { label: "↓ Newest First", value: "newest" },
-                { label: "A → Z (Project Name)", value: "name_asc" },
-                { label: "Z → A (Project Name)", value: "name_desc" },
-              ]}
-            /> */}
             <SortDropdown
               onChange={(v) => {
-                if (v === "oldest") dispatch(setSort({ createDtTime: "asc" }));
+                if (v === "oldest")
+                  dispatch(setSort({ createDtTime: "asc" }));
                 else if (v === "newest")
                   dispatch(setSort({ createDtTime: "desc" }));
                 else if (v === "name_asc")
@@ -128,9 +144,12 @@ const AssessorQstnr = () => {
             >
               In Progress
             </Button>
+
             <Button
               className={`${style.tabButton} ${
-                currentTab === "Completed" ? style.activeTab : style.inactiveTab
+                currentTab === "Completed"
+                  ? style.activeTab
+                  : style.inactiveTab
               }`}
               onClick={() => setCurrentTab("Completed")}
             >
@@ -139,20 +158,21 @@ const AssessorQstnr = () => {
           </ButtonGroup>
         </div>
       </div>
+
+      {/* Questionnaire Cards */}
       <div className={style.questionnaireContainer}>
-        {filteredAuditTasks?.map((qstnr: device) => (
-          <Card className={style.questionnaireCard} key={qstnr.id || qstnr._id}>
+        {filteredAuditTasks.map((qstnr: device) => (
+          <Card
+            className={style.questionnaireCard}
+            key={qstnr.id || qstnr._id}
+          >
             <CardContent className={style.cardContentWrapper}>
               <Box>
                 <Typography className={style.titleText}>
-                  {qstnr?.deviceType}
+                  {qstnr.deviceType}
+
                   <div className={style.thumbnailContainer}>
-                    <Tooltip
-                      title="View Gallery"
-                      arrow
-                      placement="top"
-                      enterDelay={300}
-                    >
+                    <Tooltip title="View Gallery" arrow placement="top">
                       <div>
                         <GalleryThumbnails
                           size={18}
@@ -176,10 +196,13 @@ const AssessorQstnr = () => {
                   </div>
                 </Typography>
               </Box>
+
               <div>
                 <div className={style.assignmentSection}>
                   <Typography className={style.assignmentInfo}>
-                    <span className={style.CarddetailLabel}>Assigned on: </span>
+                    <span className={style.CarddetailLabel}>
+                      Assigned on:
+                    </span>{" "}
                     {qstnr.createDtTime
                       ? new Date(qstnr.createDtTime).toLocaleDateString(
                           "en-GB",
@@ -191,13 +214,15 @@ const AssessorQstnr = () => {
                         )
                       : "N/A"}
                   </Typography>
+
                   <Typography className={style.assignmentInfo}>
                     <span className={style.CarddetailLabel}>
-                      Asset reference:{" "}
-                    </span>
+                      Asset reference:
+                    </span>{" "}
                     {qstnr.deviceRefName || "N/A"}
                   </Typography>
                 </div>
+
                 <Box className={style.progressSection}>
                   {qstnr.hasAllUserResponses ? (
                     <CircleCheckBig
@@ -209,36 +234,41 @@ const AssessorQstnr = () => {
                     />
                   ) : (
                     <PrimaryButton
-                      children={
-                        qstnr.currentQuestionTracker ||
-                        qstnr.questionsCompleted > 0
-                          ? "Resume"
-                          : "Begin"
-                      }
                       onClick={() => {
                         if (qstnr.hasAllUserResponses) {
                           dispatch(
-                            setSelectedAssesmentId(qstnr._id ?? qstnr.id ?? "")
+                            setSelectedAssesmentId(
+                              qstnr._id ?? qstnr.id ?? ""
+                            )
                           );
-                          navigate("/landing/pending-evidences-assessor");
+                          navigate(
+                            "/landing/pending-evidences-assessor"
+                          );
                         } else {
                           setSelectedQstnrItemforAvatar(qstnr);
                           setOpenModal(true);
                         }
                       }}
-                    />
+                    >
+                      {qstnr.currentQuestionTracker ||
+                      qstnr.questionsCompleted > 0
+                        ? "Resume"
+                        : "Begin"}
+                    </PrimaryButton>
                   )}
                 </Box>
               </div>
             </CardContent>
           </Card>
         ))}
+
         {filteredAuditTasks.length === 0 && (
           <Typography variant="body1" className={style.noProjects}>
             No {currentTab.toLowerCase()} assessments found.
           </Typography>
         )}
       </div>
+
       <DigitalAvatarModel
         openModal={openModal}
         setOpenModal={setOpenModal}

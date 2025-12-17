@@ -22,7 +22,7 @@ const AssessorHeader = () => {
           <h1 className={style.PLHeading}>My Projects</h1>
           <img
             className={style.mobileProjectLogo}
-            src="https://cdn.pixabay.com/photo/2023/04/15/05/48/woman-7927039_1280.png"
+            src="https://img.icons8.com/?size=100&id=25391&format=png&color=000000"
             alt=""
             width={40}
           />
