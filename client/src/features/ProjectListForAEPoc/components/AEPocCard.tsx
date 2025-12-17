@@ -33,6 +33,7 @@ const AEPocCard = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const axiosInstance = useAxios();
+  const activeTab = useSelector((state: RootState) => state.projectManagement.activeTab);
 
   const loginUser = useSelector((state: RootState) => state.login.user);
   const { currentPage, totalPages, totalCount } = useSelector(
@@ -91,6 +92,15 @@ const AEPocCard = () => {
   const filteredProjects =
     projects
       ?.filter((p) => p?.projectName)
+      // Add activeTab filter
+      .filter((p) => {
+        if (activeTab === "Prior") {
+          return p.status === "completed";
+        } 
+        if (activeTab === "Current") {
+          return p.status !== "completed";
+        }
+      })
       .filter((p) => {
         if (selectedPhase) {
           const scopingList = p.scopingQSTRNRData || [];
@@ -161,7 +171,7 @@ const AEPocCard = () => {
     };
 
     loadImages();
-  }, []);
+  }, [filteredProjects]);
 
   /** ======================
    * Menu
