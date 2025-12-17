@@ -1,0 +1,104 @@
+.wrapper {
+  background: #fff;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.noDataContainer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.noData {
+  font-size: 0.8rem;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.cardContainer {
+  flex: 1 1 calc(33.33% - 18px);
+  display: flex;
+}
+
+.card {
+  width: 100%;
+  padding: 6px 16px;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cardHeader {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.iconContainer {
+  background-color: #e2fbe8;
+  padding: 0.6rem 0.4rem;
+  border-radius: 14%;
+  display: flex;
+  align-items: center;
+}
+
+.icon {
+  color: #4ca054;
+  width: 30px;
+  height: 30px;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 0.1rem;
+}
+
+.cardSub {
+  margin-top: 0.1rem;
+  font-size: 13px;
+  color: #808080;
+}
+
+.successText {
+  font-size: 14px;
+  color: #2da872;
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+.uploadBtn {
+  background: #2d6ae8;
+  color: white;
+  padding: 10px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.uploadBtn:hover {
+  background: #1f5ace;
+}

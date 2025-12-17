@@ -4,9 +4,10 @@ import { RootState } from "../../redux/store";
 
 // import DashboardSuperAdmin from "./roles/DashboardSuperAdmin";
 // import DashboardAdmin from "./roles/DashboardAdmin";
-// import DashboardQSA from "./roles/DashboardQSA";
 // import DashboardQA from "./roles/DashboardQA";
 import Dashboard from "../AELeadership/Dashboard";
+import DashboardQSA from "../QSADashboard/DashboardQSA";
+// import DashboardAEPoC from "./roles/DashboardAEPoC";
 import DashboardAEPoC from "../AEPocDashboard/Dashboard";
 // import DashboardAEStakeholder from "./roles/DashboardAEStakeholder";
 
@@ -18,7 +19,7 @@ const DashboardRouter = () => {
   const dashboardMap: Record<string, JSX.Element> = {
     // DashboardSuperAdmin: <DashboardSuperAdmin />,
     // DashboardAdmin: <DashboardAdmin />,
-    // DashboardQSA: <DashboardQSA />,
+    QSA: <DashboardQSA />,
     // DashboardQA: <DashboardQA />,
     AELeadership : <Dashboard />,
     AEPoC: <DashboardAEPoC />,

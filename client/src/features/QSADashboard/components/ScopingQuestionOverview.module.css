@@ -1,0 +1,113 @@
+.auditcontainer {
+  background: #fff;
+  padding: 0.5rem 2rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.scopingWrapper {
+  background: #fff;
+  padding: 0.2rem 2rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.mainTitle {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.scopingGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.scopingCardNew {
+  background: white;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.cardHeaderRow {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.iconContainerComplete {
+  background-color: #e2fbe8;
+  padding: 0.4rem;
+  border-radius: 50%;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.completedIcon {
+  color: #22c55e;
+  width: 28px;
+  height: 28px;
+}
+
+.iconContainerPend {
+  background-color: #fcedd8;
+  padding: 0.4rem;
+  border-radius: 50%;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.pendingIcon {
+  color: #f97316;
+  width: 28px;
+  height: 28px;
+}
+
+.countCompleted{
+  color: #22c55e;
+  font-size: 22px;
+  font-weight: 700;
+
+}
+
+.count {
+  color: #f97316;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.label {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 8px;
+  background: #f0f0f0;
+  border-radius: 3px;
+  margin: 14px 0;
+}
+
+.progressGreen {
+  background: #22c55e;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.progressOrange {
+  background: #f97316;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.percentText {
+  font-size: 13px;
+  color: #6b7280;
+}
