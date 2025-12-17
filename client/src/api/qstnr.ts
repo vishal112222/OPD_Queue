@@ -265,3 +265,19 @@ export const getSignedUrlQuest = async (
     throw error;
   }
 };
+
+export const fetchAssessmentQuestionaire = async (
+  axiosInstance: AxiosInstance,
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/questionnaires/assessmentqstnr`,
+      { withCredentials: true }
+    );
+ 
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching audit tasks:", error);
+   return error;
+  } 
+}

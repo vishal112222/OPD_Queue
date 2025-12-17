@@ -462,6 +462,7 @@ const BranchingSection = ({
               )}
 
               <Divider className={styles.divider} />
+
               <Box className={styles.thenShowDropdown}>
                 <Typography variant="body1" className={styles.accordionText}>
                   Then Show
@@ -490,7 +491,9 @@ const BranchingSection = ({
               />
             </AccordionDetails>
           </Accordion>
-          <Divider className={styles.divider} />
+           
+                <Divider className={styles.divider} />
+           
           {rulesForFormBranching.map((rule, index) => (
             <Accordion key={index} className={styles.rulesForFormBranching}>
               <AccordionSummary expandIcon={<ExpandMore />}>
@@ -783,8 +786,9 @@ const BranchingSection = ({
               </AccordionDetails>
             </Accordion>
           ))}
-          <Divider className={styles.divider} />
-
+          {rulesForFormBranching.length > 0 ? (
+                <Divider className={styles.divider} />
+              ) : null}
           <Box className={styles.otherCasesContainer}>
             <Box className={styles.otherCasesInnerConatiner}>
               <Typography variant="body1" className={styles.accordionText}>

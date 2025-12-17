@@ -8,6 +8,7 @@ import { RootState } from "../../redux/store";
 import Dashboard from "../AELeadership/Dashboard";
 import DashboardQSA from "../QSADashboard/DashboardQSA";
 // import DashboardAEPoC from "./roles/DashboardAEPoC";
+import DashboardAEPoC from "../AEPocDashboard/Dashboard";
 // import DashboardAEStakeholder from "./roles/DashboardAEStakeholder";
 
 const DashboardRouter = () => {
@@ -21,7 +22,7 @@ const DashboardRouter = () => {
     QSA: <DashboardQSA />,
     // DashboardQA: <DashboardQA />,
     AELeadership : <Dashboard />,
-    // DashboardAEPoC: <DashboardAEPoC />,
+    AEPoC: <DashboardAEPoC />,
     // DashboardAEStakeholder: <DashboardAEStakeholder />,
   };
 

@@ -35,11 +35,10 @@ import {
 import {
   deviceLookUp,
   fetchDeviceFilterLookups,
-  fetchProjectQuestionaire,
   sendAssessmentTaskEmails,
 } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
-import { getQstnrQuestions, getQuestionnaires } from "../../../../api/qstnr";
+import { fetchAssessmentQuestionaire, getQstnrQuestions, getQuestionnaires } from "../../../../api/qstnr";
 import { showSnackbar } from "../../../../redux/phaseSlice";
 
 export interface DeviceOption {
@@ -200,10 +199,10 @@ export const useDeviceIdentification = () => {
   useEffect(() => {
     const fetchData = async () => {
       if (selectedProject?._id) {
-        const data = await fetchProjectQuestionaire(
+        const data = await fetchAssessmentQuestionaire(
           axiosInstance,
-          selectedProject._id
         );
+         console.log("Scoping Data:", data);
         setScopingDataArray(data);
       }
     };

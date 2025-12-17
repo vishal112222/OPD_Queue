@@ -13,6 +13,7 @@ interface ProjectDetailsProps {
 interface DropdownOption {
   label: string;
   value: string;
+  email: string;
 }
 
 const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
@@ -32,10 +33,12 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
         const QSAvalues = responseOfQSA.map((user: User) => ({
           label: `${user.name} (${user.email})`,
           value: user.id,
+          email: user.email, 
         }));
         const QAvalues = responseofQA.map((user: User) => ({
           label: `${user.name} (${user.email})`,
           value: user.id,
+          email: user.email, 
         }));
 
 
@@ -57,12 +60,14 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
               id: matchedLeadership.id,
               role: "AELeadership",
               name: matchedLeadership.name,
+              email: leadershipEmail,
             },
           ];
           handleChange("assignedTo", updatedAssignedEntities);
         }
       }
     }
+    console.log("Leadership assignment check completed.",responseOfQSA);
 
         setQSA(QSAvalues);
         setQA(QAvalues);
@@ -82,7 +87,7 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
       ? formData.assignedTo.filter((entity) => entity.role !== role)
       : [];
 
-    updatedAssignedEntities.push({ id: selectedUserId, role, name: selectedUser.label.split(" (")[0] });
+    updatedAssignedEntities.push({ id: selectedUserId, role, name: selectedUser.label.split(" (")[0] , email: selectedUser.email});
     handleChange("assignedTo", updatedAssignedEntities);
   };
   return (

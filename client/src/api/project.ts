@@ -569,8 +569,25 @@ export const generateDocument = async (
 
 export const fetchCdeDocs = async (axiosInstance: AxiosInstance, projectId: string) => {
   const response = await axiosInstance.get(`/api/project/dce-docs/${projectId}`, { withCredentials: true });
-  return response.data.data; // assuming your backend returns { success: true, data: [...] }
+  return response.data.data; 
 };
+
+export const deleteCdeDoc = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  s3Path: string
+) => {
+  const response = await axiosInstance.delete(
+    `/api/project/dce-docs/${projectId}`,
+    {
+      data: { s3Path },
+      withCredentials: true,
+    }
+  );
+
+  return response.data;
+};
+
 
 export const fetchScopeDoc = async (axiosInstance: AxiosInstance, projectId: string) => {
   const response = await axiosInstance.get(`/api/project/scope-doc/${projectId}`, { withCredentials: true });

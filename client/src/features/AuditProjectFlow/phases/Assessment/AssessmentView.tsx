@@ -1,37 +1,54 @@
 import { AppBar } from "@mui/material";
+import styles from "./AssessmentView.module.css";
 import RequirementAssessment from "./components/RequirementAssessment";
 import StakeholderAssessment from "./components/StakeholderAssessment";
 import DeviceAssessment from "./components/DeviceAssessment";
 import { useSelector, useDispatch } from "react-redux";
-import { selectSortBy, setSortBy, resetControlFinding, clearAllSubReqs, setSelectedReq, setSelectedControl, setDrawerOpen, setSidebarOpen, setTableLoading } from "../../../../redux/assessmentSlice";
+import {
+  selectSortBy,
+  setSortBy,
+  resetControlFinding,
+  clearAllSubReqs,
+  setSelectedReq,
+  setSelectedControl,
+  setDrawerOpen,
+  setSidebarOpen,
+  setTableLoading,
+} from "../../../../redux/assessmentSlice";
 import { useEffect, useRef } from "react";
 import { RootState } from "../../../../redux/store";
 import useAssessment from "./useAssessmentView";
+import { setSelectedPhase } from "../../../../redux/phaseSlice";
 
 const AssessmentView = () => {
   const sortBy = useSelector(selectSortBy);
   const dispatch = useDispatch();
-  const selectedProject = useSelector((state: RootState) => state.projectView.selectedProject);
+  const selectedProject = useSelector(
+    (state: RootState) => state.projectView.selectedProject
+  );
   const prevProjectId = useRef<string | null>(null);
-  // Remove unused setSelectedReq and assessmentDispatch
-  // const { setSelectedReq, reqConfig, dispatch: assessmentDispatch } = useAssessment();
-  const { reqConfig } = useAssessment();
+  const { reqConfig, navigate } = useAssessment();
   const {
     selectedControlNoGap,
     selectedSubReqNoGap,
     selectedReqNoGap,
     selectedAEInternalAssessorGap,
     ActiveFilter,
+    isGapremediation,
   } = useSelector((state: RootState) => state.gapsRemediation);
 
+  console.log("isGapremediation:", isGapremediation);
   // Clear assessment state when project changes
   useEffect(() => {
     if (!selectedProject?._id) return;
-    if (prevProjectId.current && prevProjectId.current !== selectedProject._id) {
+    if (
+      prevProjectId.current &&
+      prevProjectId.current !== selectedProject._id
+    ) {
       dispatch(resetControlFinding());
       dispatch(clearAllSubReqs());
       dispatch(setSelectedReq("Req-1"));
-      dispatch(setSelectedControl({ title: "" })); // Fix: pass empty control object
+      dispatch(setSelectedControl({ title: "" })); 
       dispatch(setSortBy("Requirement"));
       dispatch(setDrawerOpen(false));
       dispatch(setSidebarOpen(true));
@@ -52,7 +69,6 @@ const AssessmentView = () => {
 
     if (ActiveFilter?.value === "Stakeholder" && selectedAEInternalAssessor) {
       dispatch(setSortBy("AE Internal Assessors"));
-
     } else if (
       [
         "Asset",
@@ -67,12 +83,10 @@ const AssessmentView = () => {
       dispatch(setSortBy("Device"));
     } else if (ActiveFilter?.value === "Requirement") {
       dispatch(setSortBy("Requirement"));
-    
     } else {
       dispatch(setSortBy("Requirement"));
       // setSelectedReq(reqNo); // removed unused
     }
-  
   }, [
     selectedReqNoGap,
     selectedControlNoGap,
@@ -88,8 +102,34 @@ const AssessmentView = () => {
       <AppBar
         position="static"
         elevation={0}
-        sx={{ bgcolor: "transparent", color: "black" }}
-      ></AppBar>
+        className={styles.AppBar}
+      >
+        {isGapremediation ? 
+          
+        <nav className={styles.breadcrumb}>
+          <span
+            className={styles.crumb}
+            onClick={() => {
+              navigate("/landing/ProjectView");
+              dispatch(setSelectedPhase("gapAndRemediation"));
+            }}
+          >
+            Gap overview
+          </span>
+          <span className={styles.separator}>/</span>
+          <span
+            className={`${styles.crumb} `}
+            onClick={() => navigate("/landing/ProjectView/gap-remediation")}
+          >
+            Identified gaps
+          </span>
+          <span className={styles.separator}>/</span>
+          <span className={`${styles.crumb} ${styles.active}`}>
+            Gap remediation
+          </span>
+        </nav>
+        : null}
+      </AppBar>
       {sortBy === "Device" && <DeviceAssessment />}
       {sortBy === "AE Internal Assessors" && <StakeholderAssessment />}
       {sortBy === "Requirement" && <RequirementAssessment />}

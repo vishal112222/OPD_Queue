@@ -232,6 +232,7 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
     projectDTO.createdByEmail = model.createdByEmail;
     projectDTO.ScopeDocument = model.ScopeDocument;
     projectDTO.chatTranscripts = model.chatTranscripts;
+    projectDTO.scopeDocStatus = model.scopeDocStatus;
     return projectDTO;
   }
   

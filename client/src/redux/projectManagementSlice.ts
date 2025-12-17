@@ -129,6 +129,7 @@ export interface Project {
   cdeDocs?: cdeDocument[];
   ScopeDocument?: object;
   scopingQSTRNR?: string[];
+  scopeDocStatus?: "approved" | "rejected" | "pending" | "draft";
 }
 
 export interface PaginatedProjectResponse {

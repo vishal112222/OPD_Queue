@@ -380,6 +380,11 @@ if (Array.isArray(incoming.branchingLogic)) {
   };
   }
 
-
-
+async getAssessmentQuestionnaire() {
+  const filter = { 
+    phase: 'Assessment', 
+    isDeleted: false 
+  };
+  return this.questionnaireDao.find(filter);
+}
 }

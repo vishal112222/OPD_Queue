@@ -59,8 +59,8 @@ type AgentTranscriptMessage = {
   timestamp: string;
 };
 
-// const SERVER_URL = "/livekit";
-const SERVER_URL = "http://127.0.0.1:8003";
+const SERVER_URL = "/livekit";
+// const SERVER_URL = "http://127.0.0.1:8003";
 const LIVEKIT_URL = "wss://voicetest-lzl976kv.livekit.cloud";
 
 const useDigitalAvatar = () => {
