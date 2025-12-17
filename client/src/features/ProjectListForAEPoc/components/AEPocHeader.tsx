@@ -8,7 +8,7 @@ import React, { useEffect } from "react";
 
 const AEPocHeader: React.FC = () => {
   const {
-    setActiveTab,
+    setCurrentActiveTab,
     handleComplianceChange,
     handleProjectPhase,
     activeTab,
@@ -64,7 +64,7 @@ const AEPocHeader: React.FC = () => {
               className={`${style.tabButton} ${
                 activeTab === "Current" ? style.activeTab : style.inactiveTab
               }`}
-              onClick={() => setActiveTab("Current")}
+              onClick={() => setCurrentActiveTab("Current")}
             >
               <div className={style.currentprior}> Current</div>
             </Button>
@@ -72,7 +72,7 @@ const AEPocHeader: React.FC = () => {
               className={`${style.tabButton} ${
                 activeTab === "Prior" ? style.activeTab : style.inactiveTab
               }`}
-              onClick={() => setActiveTab("Prior")}
+              onClick={() => setCurrentActiveTab("Prior")}
             >
               <div className={style.currentprior}> Prior</div>
             </Button>
@@ -94,7 +94,7 @@ const AEPocHeader: React.FC = () => {
               className={`${style.tabButton} ${
                 activeTab === "Current" ? style.activeTab : style.inactiveTab
               }`}
-              onClick={() => setActiveTab("Current")}
+              onClick={() => setCurrentActiveTab("Current")}
             >
               Current
             </Button>
@@ -102,7 +102,7 @@ const AEPocHeader: React.FC = () => {
               className={`${style.tabButton} ${
                 activeTab === "Prior" ? style.activeTab : style.inactiveTab
               }`}
-              onClick={() => setActiveTab("Prior")}
+              onClick={() => setCurrentActiveTab("Prior")}
             >
               Prior
             </Button>

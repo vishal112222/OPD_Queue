@@ -7,12 +7,14 @@ import {
   setComplianceTypeFilter,
   setSearchFilter,
   setSelectedQSTNR,
+  setActiveTab
 } from "../../redux/projectManagementSlice";
 import { fetchProjectQuestionaire } from "../../api/project";
 import useAxios from "../../api/useAxios";
 import { selectSelectedPhase, setSelectedPhase } from "../../redux/phaseSlice";
 import { createDebounce } from "../../common/hooks/useDebouncedValue";
 import { getLookup } from "../../api/lookup";
+import { setCurrentPage } from "../../redux/userManagementSlice";
 
 const useAEPoc = () => {
   const axiosInstance = useAxios();
@@ -20,7 +22,10 @@ const useAEPoc = () => {
     (state: RootState) => state.projectManagement.complianceType
   );
 
-  const [activeTab, setActiveTab] = useState("Current");
+  const activeTab = useSelector((state: RootState) => state.projectManagement.activeTab);
+  const setCurrentActiveTab = (tab: "Current" | "Prior") => {
+    dispatch(setActiveTab(tab));
+  };
   const [currentTab, setCurrentTab] = useState("In Progress");
 
   const navigate = useNavigate();
@@ -60,6 +65,10 @@ const useAEPoc = () => {
     fetchData();
   }, [project]);
 
+  useEffect(() => {
+  dispatch(setCurrentPage(1)); // Reset to first page when tab changes
+}, [activeTab, dispatch]);
+
   const fetchComplianceType = async () => {
     const result = await getLookup("ComplianceType", axiosInstance);
     setComplianceOptions(result);
@@ -96,7 +105,7 @@ const useAEPoc = () => {
     selectedPhase,
     complianceType,
     activeTab,
-    setActiveTab,
+    setCurrentActiveTab,
     handleComplianceChange,
     handleProjectPhase,
     currentTab,
