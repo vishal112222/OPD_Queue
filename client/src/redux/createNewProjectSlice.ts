@@ -20,6 +20,7 @@ export interface assignedEntity{
   id:string;
   role:string;
   name:string;
+  email?:string;
 }
 
 export interface SelectedClient{

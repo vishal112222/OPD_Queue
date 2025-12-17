@@ -1,0 +1,325 @@
+.container {
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-top: 2rem;
+  /* padding-bottom: 60px; */
+  
+}
+
+.wrapper {
+  margin: 0 auto;
+  width: 100%;
+  padding-bottom: 50px;
+  height: auto;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar {
+  width: 35px !important;
+  height: 35px !important;
+  background-color: #4caf50 !important;
+}
+
+.headerprojectdata{
+  display: flex;
+  align-items: center;
+  margin-left: 2.5rem;
+  margin-bottom: 2rem;
+  font-weight: 400;
+
+}
+
+.headerIcon {
+  width: 24px;
+  height: 24px;
+  background-color: #14B8A6;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.headerIconText {
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.headerTitle {
+  font-size: 2rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+
+.headerSubtitle {
+  font-size: 13px;
+  color: #4B4B4B;
+  margin: 0;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.searchContainer {
+   width: 16rem;
+}
+
+.mainGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.card {
+  background-color: #FFFFFF;
+  border-radius: 9px;
+  padding: 16px;
+  height: 7rem;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  justify-content: space-between;
+}
+
+.iconWrapper1 {
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.iconWrapper2 {
+  /* padding: 3px; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.folderIcon {
+  height: 1rem;
+  color: #5a6ee1;               /* light blue icon color */
+}
+.alerticon {
+  height: 1rem;
+  color: #5a6ee1;;  
+  margin-right: -0.4rem; 
+}
+.cardIcon {
+  color: #3666E3;
+  margin-left: -0.6rem !important;
+}
+
+.cardTitle {
+  font-weight: 400;
+  color: #111827;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.cardStatus {
+  margin-top: -0.2rem;
+  font-size: 12px;
+  color: rgb(8, 188, 8)
+}
+
+
+.statusText {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-top: -0.5rem;
+  /* margin-left: -1rem; */
+}
+
+.statusBadge {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 30px;
+  border-radius: 9999px;
+  background-color: #FCEDD8;
+}
+
+
+.statusBadgeGreen {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 30px;
+  border-radius: 9999px;
+  background-color: #90e77e; /* green-100 */
+}
+
+.statusBadgeText {
+  font-size: 14px;
+  color: #CC7700;
+  font-weight: 500;
+}
+
+.trendingupicon{
+  height: 1rem;
+  color: #3666E3;
+  margin-left: -0.6rem !important;
+}
+
+.progressIcon {
+  width: 16px;
+  height: 16px;
+  background-color: #9CA3AF;
+  border-radius: 2px;
+}
+
+.progressHeader {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  color: #6B7280;
+}
+
+.progressPercentage {
+  font-size: 14px;
+  font-weight: bold;
+  color: #111827;
+  margin-bottom: 4px;
+  float: right;
+}
+
+.progressBar {
+  width: 100%;
+  height: 1rem;
+  background-color: #E5E7EB;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progressFill {
+  height: 100%;
+  background-color: #306BF7;
+  border-radius: 4px;
+}
+
+.progressSubtext {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-top: -0.5rem;
+  /* margin-left: -1rem; */
+}
+
+.assessmentContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  /* margin-left: 0px; */
+}
+
+.assessmentRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+
+.iconWrapper {
+  background: #dee7f9;
+  padding: 4px;
+  color: blue !important;
+  border-radius: 8px;
+  display: flex;
+  /* align-items: right;
+  justify-content: right; */
+}
+
+.icon1 {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.assessmentLabel {
+  font-size: 12px;
+  color: #6B7280;
+  font-weight: 500;
+  margin-top: -0.5rem;
+}
+
+.assessmentValue {
+  font-weight: 500;
+  font-size: 12px;
+    margin-top: -0.5rem;
+}
+
+.assessmentIconLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.assessmentIcon {
+  width: 12px;
+  height: 12px;
+}
+
+.assessmentIconGreen {
+  color: #207D48;
+}
+
+.assessmentIconYellow {
+  color: #CC7700;
+}
+
+.assessmentTextGreen {
+  font-size: 12px;
+  color: #207D48;
+  font-weight: 600;
+}
+
+.assessmentTextYellow {
+  font-size: 12px;
+  color: #CC7700;
+  font-weight: 600;
+}
+
+.assessmentValueGreen {
+  font-weight: 600;
+  color: #207D48;
+   font-size: 12px;
+}
+
+.assessmentValueYellow {
+  font-weight: 600;
+  color: #CC7700;
+  font-size: 12px;
+}
+
+.componentCard {
+  background: #fff;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  margin-bottom: 25px;
+  overflow: hidden;
+}
