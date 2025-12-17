@@ -8,7 +8,6 @@ import {
   Server,
   User,
 } from "lucide-react";
-// import SelectDropdown from "../../common/ui/SelectDropdown";
 import AuditTimeline from "./components/AuditTimeline";
 import Stakeholders from "./components/Stakeholders";
 import styles from "./DashboardQSA.module.css";
@@ -26,8 +25,6 @@ const DashboardQSA = () => {
     project,
     submittedCount,
     totalAssessments,
-    // complianceType,
-    // handleComplianceChange,
     totalGaps,
     completedGaps,
     activeProjects,
@@ -39,32 +36,12 @@ const DashboardQSA = () => {
     rocProgress,
     gapPhaseStarted,
     gapPhaseEnded,
+    currentPhase,
+    scopeStatus,
+    scopeProgress,
   } = useDashboardQSA();
 
-  const currentPhase: string = project?.currentAuditStage || "asessment";
   if (!project) return <div>Loading...</div>;
-
-  const totalScopingQuestions = sqSubmitted + sqPending;
-  const hasAssets = devices.length > 0;
-  const hasQuestionnaires = totalScopingQuestions > 0;
-
-  const scopingProgress =
-    totalScopingQuestions > 0
-      ? Math.round((sqSubmitted / totalScopingQuestions) * 100)
-      : 0;
-
-  let scopeStatus: "not_started" | "in_progress" | "completed" = "not_started";
-  let scopeProgress = 0;
-
-  if (hasQuestionnaires || hasAssets) {
-    scopeStatus = "in_progress";
-    scopeProgress = scopingProgress;
-  }
-
-  if (hasAssets && totalScopingQuestions > 0 && sqPending === 0) {
-    scopeStatus = "completed";
-    scopeProgress = 100;
-  }
 
   return (
     <div className={styles.container}>
@@ -80,15 +57,6 @@ const DashboardQSA = () => {
             </Avatar>
             <div className={styles.headerTitle}>{project.projectName}</div>
           </div>
-
-          {/* <div className={styles.headerRight}>
-            <SelectDropdown
-              title="This Month"
-              options={[]}
-              value={complianceType}
-              onChange={handleComplianceChange}
-            />
-          </div> */}
         </div>
         <div className={styles.mainGrid}>
           <div className={styles.card}>

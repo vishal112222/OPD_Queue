@@ -23,6 +23,7 @@ import {
   setUserSpeech as setUserSpeechAction,
   setQuestionLoading,
   setAgentHistory,
+  setUserSpeech,
 } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
 import store, {
@@ -71,7 +72,6 @@ const useDigitalAvatar = () => {
   const { onFileChange } = useDecDocuments();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [userSpeech, setUserSpeech] = useState<string>("");
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -135,6 +135,10 @@ const useDigitalAvatar = () => {
   const isQuestionLoading = useSelector(
     (state: RootState) => state.digitalAvatar.isQuestionLoading
   );
+  const userSpeech = useSelector(
+  (state: RootState) => state.digitalAvatar.userSpeech
+);
+
   const userLoginid = useSelector((state: RootState) => state.login.user?.id);
   const roomRef = useRef<Room | null>(null);
   const [isLivekitConnected, setIsLivekitConnected] = useState(false);
@@ -572,7 +576,7 @@ const useDigitalAvatar = () => {
 
       if (speaker === "user") {
         dispatch(setUserSpeechAction(text));
-        setUserSpeech(text);
+        dispatch(setUserSpeech(text)); //setUserSpeech(text);
       }
 
       if (speaker === "assistant") dispatch(chatgptResponse(text));

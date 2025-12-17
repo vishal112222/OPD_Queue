@@ -6,6 +6,7 @@ import { fetchAllAudittask } from "../../api/project";
 import useAEPoc from "../ProjectListForAEPoc/useAEPoc";
 import { fetchProjectById } from "../../redux/projectManagementSlice";
 import { downloadRoc } from "../../api/rocData";
+import { FileCheck, FileText, Search, TriangleAlert } from "lucide-react";
 
 type DepartmentStats = {
   name: string;
@@ -146,13 +147,18 @@ export default function useDashboardQSA() {
         const proj = res.projectDetails;
         const devs = res.devices;
         const gapsData = res.gaps;
-
+        console.log("Fetched Dashboard Data:", { res });
         setProject(proj);
         setDevices(devs);
         setGaps(gapsData);
         setTotalAssessments(devs?.length || 0);
         setTotalGaps(gapsData?.totalNoOfGaps || 0);
-        setCompletedGaps(gapsData?.data?.[0]?.completedGaps || 0);
+        setCompletedGaps(
+          (gapsData?.data as Array<{ completedGaps?: number }>)?.reduce(
+            (acc, item) => acc + (item.completedGaps || 0),
+            0
+          ) || 0
+        );
 
         const scopingData = proj.scopingQSTRNRData?.[0];
         setStarted(scopingData?.createDtTime || "");
@@ -360,6 +366,74 @@ export default function useDashboardQSA() {
     }
   };
 
+
+  // 
+  const currentPhase: string = project?.currentAuditStage || "asessment";
+
+  const totalScopingQuestions = sqSubmitted + sqPending;
+  const hasAssets = devices.length > 0;
+  const hasQuestionnaires = totalScopingQuestions > 0;
+
+  const scopingProgressBar =
+    totalScopingQuestions > 0
+      ? Math.round((sqSubmitted / totalScopingQuestions) * 100)
+      : 0;
+
+  let scopeStatus: "not_started" | "in_progress" | "completed" = "not_started";
+  let scopeProgress = 0;
+
+  if (hasQuestionnaires || hasAssets) {
+    scopeStatus = "in_progress";
+    scopeProgress = scopingProgress;
+  }
+
+  if (hasAssets && totalScopingQuestions > 0 && sqPending === 0) {
+    scopeStatus = "completed";
+    scopeProgress = 100;
+  }
+
+
+// 
+ const auditPhases = [
+    {
+      title: "Scoping",
+      desc: "Asset identification and scope definition",
+      percent: scopingProgress,
+      started: started,
+      ended: ended,
+      note: "Ends after asset identification is complete",
+      icon: Search,
+    },
+    {
+      title: "Assessment",
+      desc: "Gap analysis and assessment activities",
+      percent: assessmentProgress,
+      started: assesmentstarted,
+      ended: assesmentEnded,
+      note: "Ends after Gap Report is sent",
+       icon: FileText ,
+    },
+    {
+      title: "G&R",
+      desc: "Gap remediation and validation",
+      percent: gapProgress,
+      started: gapPhaseStarted,
+      ended: gapPhaseEnded,
+      note: "Ends after ROC is sent for review",
+      icon: TriangleAlert ,
+    },
+    {
+      title: "ROC Submission",
+      desc: "ROC Submission and Approval",
+      percent: rocProgress,
+      started: gapPhaseStarted,
+      ended: gapPhaseEnded,
+      note: "Ends when ROC is approved by all stakeholders",
+      icon: FileCheck,
+    },
+  ];
+ 
+
   return {
     project,
     submittedCount,
@@ -393,5 +467,12 @@ export default function useDashboardQSA() {
     sqSubmitted,
     sqPending,
     handleDownload,
+
+    scopeStatus,
+    scopeProgress,
+    currentPhase,
+    totalScopingQuestions,
+    scopingProgressBar,
+auditPhases,
   };
 }

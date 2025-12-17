@@ -60,7 +60,6 @@ const radioValue = (() => {
 })();
 
 
-console.log("Radio Value:", currentQuestion?.userResponse, radioValue);
   return (
     <Card className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ''}`}>
     <CardContent className={styles.cardContent}>
