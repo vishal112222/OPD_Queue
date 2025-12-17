@@ -808,7 +808,7 @@ export class RocAssetControlService extends BaseService {
 
       const gapCount = identifiedGaps.length;
       const completedCount = identifiedGaps.filter(
-        (g) => g.status?.toLowerCase() === "completed"
+        (g) => g.status?.toLowerCase() === "resolved"
       ).length;
 
       deviceSummary[AEInternalAssessor].totalGaps += gapCount;
@@ -912,12 +912,8 @@ export class RocAssetControlService extends BaseService {
           ...(gap.evidences || []),
           ...(gap.oldEvidence || []),
         ];
-        console.log(`Processing gap with ${allEvidence.length} evidence items`);
-
         for (const ev of allEvidence) {
-          console.log(
-            `Looking for question: ${ev.questionId} with questionnaire: ${ev.qstnrId}`
-          );
+        
 
           // Only match questions that belong to the same assessment task
           let matched = allQuestions.find(
@@ -930,9 +926,7 @@ export class RocAssetControlService extends BaseService {
           }
 
           if (matched) {
-            console.log(
-              `Matched question: ${matched._id} - ${matched.text?.substring(0, 50)}...`
-            );
+         
             matchedQuestionIds.add(matched._id);
           } else {
             console.log(
@@ -981,6 +975,7 @@ async getAsssessorReviseByAssessment(
         projectId: doc.projectId,
         deviceType: doc.deviceType,
         deviceRef: doc.deviceRef,
+        controlNo: doc.controlNo,
         qstnrId: doc.qstnrID,
 
         // 👇 Counters
@@ -1006,7 +1001,7 @@ async getAsssessorReviseByAssessment(
       group.totalGaps += 1;
     }
 
-    // Merge evidences
+    
     group.evidences.push(
       ...(doc.evidences || []).map((ev) => ({
         ...ev,
@@ -1015,7 +1010,6 @@ async getAsssessorReviseByAssessment(
     );
   }
 
-  // 🔹 Fetch assessment task ONCE
   const assessmentTask =
     await this.assessmentTaskService.AssessmentTaskfindById(assessmentId);
 
@@ -1072,7 +1066,7 @@ async getAsssessorReviseByAssessment(
     resolution: string
   ) {
     const docs = await this.RocAssetControlDao.find({ projectId, controlNo });
-console.log("docs--->>>", docs);
+
     for (const doc of docs) {
       let modified = false;
 

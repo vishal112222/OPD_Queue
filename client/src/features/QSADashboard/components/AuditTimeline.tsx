@@ -1,73 +1,18 @@
-import {   Search,
-  Layers,
-  Wrench,
-  FileCheck,
+import {
+
   Clock,
   Play,
-  CircleCheckBig
+  CircleCheckBig,
 } from "lucide-react";
 import styles from "./auditTimeline.module.css";
 import useDashboardQSA from "../useDashboardQSA";
- 
+
 const AuditTimeline = () => {
-  const {
-    ended,
-    started,
-    scopingProgress,
-    assessmentProgress,
-    gapProgress,
-    rocProgress,
-    assesmentEnded,
-    assesmentstarted,
-    gapPhaseEnded,
-    gapPhaseStarted,
-     getConnectingLineGradient,
-    getDynamicStatus
-  } = useDashboardQSA();
- 
-  const auditPhases = [
-    {
-      title: "Scoping",
-      desc: "Asset identification and scope definition",
-      percent: scopingProgress,
-      started: started,
-      ended: ended,
-      note: "Ends after asset identification is complete",
-      icon: Search,
-    },
-    {
-      title: "Assessment",
-      desc: "Gap analysis and assessment activities",
-      percent: assessmentProgress,
-      started: assesmentstarted,
-      ended: assesmentEnded,
-      note: "Ends after Gap Report is sent",
-       icon: Layers,
-    },
-    {
-      title: "G&R",
-      desc: "Gap remediation and validation",
-      percent: gapProgress,
-      started: gapPhaseStarted,
-      ended: gapPhaseEnded,
-      note: "Ends after ROC is sent for review",
-      icon: Wrench,
-    },
-    {
-      title: "ROC Submission",
-      desc: "ROC Submission and Approval",
-      percent: rocProgress,
-      started: gapPhaseStarted,
-      ended: gapPhaseEnded,
-      note: "Ends when ROC is approved by all stakeholders",
-      icon: FileCheck,
-    },
-  ];
- 
- 
+  const { auditPhases, getConnectingLineGradient, getDynamicStatus } =
+    useDashboardQSA();
+
   return (
     <div className={styles.auditcontainer}>
- 
       <h3 className={styles.phasesTitle}>Audit Phases Progress</h3>
       <div className={styles.phasesContainer}>
         {auditPhases.map((phase, idx) => {
@@ -101,8 +46,9 @@ const AuditTimeline = () => {
                   <Clock size={16} />
                 )}
               </div>
-              <div className={styles.phaseTitle} >
-                <phase.icon className={styles.icon}/>  <div>{phase.title}</div> </div>
+              <div className={styles.phaseTitle}>
+                <phase.icon className={styles.icon} /> <div>{phase.title}</div>{" "}
+              </div>
               <div className={styles.phaseDesc}>{phase.desc}</div>
               <div className={styles.phaseProgressContainer}>
                 <div
@@ -141,7 +87,7 @@ const AuditTimeline = () => {
                   <>In Progress</>
                 )}
               </div>
- 
+
               <div className={styles.phaseNote}>{phase.note}</div>
             </div>
           );
@@ -150,7 +96,5 @@ const AuditTimeline = () => {
     </div>
   );
 };
- 
+
 export default AuditTimeline;
- 
- 

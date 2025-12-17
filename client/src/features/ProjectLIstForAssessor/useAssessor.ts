@@ -604,13 +604,13 @@ async function fetchAssessorGapsStatus() {
 
   const handleImagePreview = async (img: Question) => {
     try {
+      console.log("evidence2");
       const res = await getSignedUrlAPIForRead(
         axiosInstance,
         img.name,
         project?._id as string
       );
 
-      console.log("res", res);
       const url = res?.data;
       if (url) {
         setSelectedImage(url);
@@ -738,6 +738,9 @@ const getGapWithMatchingQuestion = (
     reviseQstnObject: ReviseQstnObject | null
   ) => {
     try {
+      console.log("selectedReviseQstnId", selectedReviseQstnId);
+      console.log("reviseQstnObject", reviseQstnObject);
+      console.log("resolution", resolution);
       const response = await submitResolutionComment(
         axiosInstance,
         project?.id as string,
@@ -755,6 +758,7 @@ const getGapWithMatchingQuestion = (
 
   const handlePreviewEvidence = async (evidenceName: string) => {
     try {
+      console.log("evidenceName1", evidenceName);
       const url = await getSignedUrlAPIForRead(
         axiosInstance,
         evidenceName,
