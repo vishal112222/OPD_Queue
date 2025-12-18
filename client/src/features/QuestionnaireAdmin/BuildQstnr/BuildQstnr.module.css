@@ -99,25 +99,30 @@
   margin-top: 32px !important;
   min-width: 600px;
 }
+.questionNumber {
+  font-weight: 600;
+  color: #555555;
+  line-height: 1.5;     
+  padding-top: 14px;   
+}
 
 .questionInput {
   font-size: 14px !important;
   font-weight: bold;
   margin-bottom: 8px !important;
-  padding: 12px !important;
-  border-radius: 12px;
-  max-width: 80%;
+  padding: 0 !important;  /* ✅ remove outer padding */
+  max-width: 90%;
 }
-.questionInput input {
+
+.questionInput textarea {
+  padding: 12px !important;  /* ✅ move padding here */
   font-size: 14px !important;
   font-weight: 600;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 
-}
-.questionNumber {
-  font-weight: 600;
-  color: #555555;
-  margin-bottom: 8px !important;
-}
 
 .description {
   margin-bottom: 16px !important;
