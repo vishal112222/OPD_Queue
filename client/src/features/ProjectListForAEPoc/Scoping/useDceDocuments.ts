@@ -52,7 +52,7 @@ export const useDecDocuments = () => {
       setIsLoadingDocument(true);
       try {
         setSelectedImageUrl(null); // Clear old preview
-        
+        console.log("evidenceName4", fileName);
         const resp = await getSignedUrlAPIForRead(
           axiosInstance,
           fileName,

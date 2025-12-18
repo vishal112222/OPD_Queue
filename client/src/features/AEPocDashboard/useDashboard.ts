@@ -161,7 +161,12 @@ export default function useDashboard() {
         setGaps(gapsData);
         setTotalAssessments(devs?.length || 0);
         setTotalGaps(gapsData?.totalNoOfGaps || 0);
-        setCompletedGaps(gapsData?.data?.[0]?.completedGaps || 0);
+        setCompletedGaps(
+          (gapsData?.data as Array<{ completedGaps?: number }>)?.reduce(
+            (acc, item) => acc + (item.completedGaps || 0),
+            0
+          ) || 0
+        );
 
         // Scoping dates
         const scopingData = proj.scopingQSTRNRData?.[0];

@@ -2,34 +2,35 @@ import { Card, CardContent, FormControl, Typography } from "@mui/material";
 import useDigitalAvatar from "../useDigitalAvatar";
 import styles from "../DigitalAvatar.module.css";
 const LongAndShortType = () => {
-  const { 
-    currentQuestion, 
-    userSpeech, 
-    dispatch, 
-    setResponses, 
-    setUserSpeech, 
-    isRecording 
+  const {
+    currentQuestion,
+    userSpeech,
+    dispatch,
+    setResponses,
+    setUserSpeech,
+    isRecording,
   } = useDigitalAvatar();
 
-  // Correct priority logic
   const textValue = (() => {
     if (userSpeech && userSpeech.trim().length > 0) return userSpeech;
-    if (typeof currentQuestion?.userResponse === "string" &&
-        currentQuestion.userResponse.trim().length > 0)
+    if (
+      typeof currentQuestion?.userResponse === "string" &&
+      currentQuestion.userResponse.trim().length > 0
+    )
       return currentQuestion.userResponse;
     return "";
   })();
 
   return (
-    <Card className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ''}`}>
+    <Card
+      className={`${styles.qstnCard} ${isRecording ? styles.disabledCard : ""}`}
+    >
       <CardContent className={styles.cardContent}>
-        
         <Typography className={styles.questionText}>
           {currentQuestion?.text || "Loading..."}
         </Typography>
 
         <FormControl className={styles.formControl}>
-          
           {isRecording && (
             <Typography sx={{ mb: 2, fontStyle: "italic" }}>
               Please use voice commands while recording is active

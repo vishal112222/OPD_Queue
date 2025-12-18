@@ -144,6 +144,7 @@
 
 .phaseTitle {
   display: flex;
+  gap: 5px !important;
   font-size: 14px;
   font-weight: 600;
   margin-top: 1.5rem;
@@ -151,6 +152,7 @@
   color: #111827;
   justify-content: center;
 }
+
 .icon{
   height: 1.2rem;
 }

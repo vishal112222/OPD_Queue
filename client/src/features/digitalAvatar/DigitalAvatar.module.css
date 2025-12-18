@@ -286,6 +286,11 @@
   font-weight: 500 !important;
   margin-bottom: 12px !important;
 }
+
+.textarea{
+  height: 50px !important;
+  width: 250px !important;
+}
 /* ================= MOBILE FIXES ================= */
 @media (max-width: 768px) {
   .DigitalAvatar {

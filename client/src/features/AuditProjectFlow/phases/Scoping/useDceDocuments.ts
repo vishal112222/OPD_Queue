@@ -64,7 +64,7 @@ export const useDecDocuments = () => {
       try {
         setSelectedImageUrl(null); // Clear old preview
         setImageLoadError(false); // Clear any previous error
-
+        console.log("evidenceName3", fileName);
         const resp = await getSignedUrlAPIForRead(
           axiosInstance,
           fileName,
@@ -74,11 +74,16 @@ export const useDecDocuments = () => {
         if (resp.data) {
           // Check if response contains error message instead of URL
           const respData = resp.data;
-          if (typeof respData === 'string' && (respData.includes('NoSuchKey') || respData.includes('does not exist'))) {
+          if (
+            typeof respData === "string" &&
+            (respData.includes("NoSuchKey") ||
+              respData.includes("does not exist"))
+          ) {
             setImageLoadError(true);
             dispatch(
               showSnackbar({
-                message: "Document no longer exists. The file may have been deleted or moved.",
+                message:
+                  "Document no longer exists. The file may have been deleted or moved.",
                 severity: "error",
               })
             );
@@ -90,18 +95,24 @@ export const useDecDocuments = () => {
         }
       } catch (err) {
         console.error("Failed to get signed URL for viewing", err);
-        
+
         // Check if it's a NoSuchKey error (file doesn't exist in S3)
-        const errorObj = err as { response?: { data?: { message?: string } }; message?: string };
-        const errorMessage = errorObj?.response?.data?.message || errorObj?.message || "";
-        const isNoSuchKeyError = errorMessage.includes("NoSuchKey") || 
-                                errorMessage.includes("does not exist");
-        
+        const errorObj = err as {
+          response?: { data?: { message?: string } };
+          message?: string;
+        };
+        const errorMessage =
+          errorObj?.response?.data?.message || errorObj?.message || "";
+        const isNoSuchKeyError =
+          errorMessage.includes("NoSuchKey") ||
+          errorMessage.includes("does not exist");
+
         if (isNoSuchKeyError) {
           setImageLoadError(true);
           dispatch(
             showSnackbar({
-              message: "Document no longer exists. The file may have been deleted or moved.",
+              message:
+                "Document no longer exists. The file may have been deleted or moved.",
               severity: "error",
             })
           );
@@ -142,12 +153,12 @@ export const useDecDocuments = () => {
           })
         );
 
-        // Auto-select first document if available
-        if (sorted.length > 0) {
-          const firstDoc = sorted[0];
-          setActiveTab(firstDoc.fileName);
-          await fetchAndSetSignedUrl(firstDoc.fileName);
-        }
+        // // Auto-select first document if available
+        // if (sorted.length > 0) {
+        //   const firstDoc = sorted[0];
+        //   setActiveTab(firstDoc.fileName);
+        //   await fetchAndSetSignedUrl(firstDoc.fileName);
+        // }
 
         setDocsLoaded(true);
       } catch (err) {
@@ -162,14 +173,7 @@ export const useDecDocuments = () => {
     };
 
     loadDocs();
-  }, [
-    selectedProjectId,
-    axiosInstance,
-    dispatch,
-    selectedProject,
-    fetchAndSetSignedUrl,
-    docsLoaded,
-  ]);
+  }, []);
 
   // Handle tab clicks with proper async handling
   const handleTabClick = useCallback(
@@ -183,7 +187,7 @@ export const useDecDocuments = () => {
       setActiveTab(doc.fileName);
       await fetchAndSetSignedUrl(doc.fileName);
     },
-    [activeTab, fetchAndSetSignedUrl, isLoadingDocument]
+    [activeTab, isLoadingDocument]
   );
 
   // Delete document handler
@@ -197,7 +201,7 @@ export const useDecDocuments = () => {
 
         // Update Redux state by removing the deleted document
         const updatedDocs = uploadedDocs.filter((doc) => doc.s3Path !== s3Path);
-        
+
         dispatch(
           setSelectedProject({
             ...(selectedProject as Project),

@@ -236,6 +236,7 @@ async allAssesmentStakeholders(id: string) {
   return {
     devices,
     projectDetails,
+    
     gaps: {
       ...gaps,
       filteredGaps: enrichedFilteredGaps
