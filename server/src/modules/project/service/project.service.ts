@@ -320,7 +320,7 @@ export class ProjectService extends BaseService {
 
     // Check if project is in Pre-scoping stage and has Draft status
     if (project.currentAuditStage !== ProjectAuditStage.PRE_SCOPING) {
-      throw new ForbiddenException(
+      throw new Error(
         "Project cannot be deleted as it has moved to Scoping phase"
       );
     }
