@@ -1331,7 +1331,7 @@ export class ProjectService extends BaseService {
   }
 
   async isCompletedAllQuestions(projectId: string) {
-    const project: any = await this.projectDao.findById(projectId);
+    const project = await this.projectDao.findById(projectId);
 
     if (!project) {
       throw new Error("Project not found");
@@ -1345,6 +1345,7 @@ export class ProjectService extends BaseService {
     const updatedQSTRNR = project.scopingQSTRNRData.map((qstnr: any) => ({
       ...qstnr,
       isCompletedAllQuestions: true,
+      currentQuestionTracker: null,
     }));
     await this.projectDao.update(projectId, {
       scopingQSTRNRData: updatedQSTRNR,
