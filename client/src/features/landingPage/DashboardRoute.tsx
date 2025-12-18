@@ -9,6 +9,9 @@ import Dashboard from "../AELeadership/Dashboard";
 import DashboardQSA from "../QSADashboard/DashboardQSA";
 // import DashboardAEPoC from "./roles/DashboardAEPoC";
 import DashboardAEPoC from "../AEPocDashboard/Dashboard";
+import UserManagement from "../userManagement/UserManagement";
+import ProjectManagement from "../projectManagement/ProjectManagement";
+import ProjectListForAssessor from "../ProjectLIstForAssessor/ProjectListForAssessor";
 // import DashboardAEStakeholder from "./roles/DashboardAEStakeholder";
 
 const DashboardRouter = () => {
@@ -20,9 +23,12 @@ const DashboardRouter = () => {
     // DashboardSuperAdmin: <DashboardSuperAdmin />,
     // DashboardAdmin: <DashboardAdmin />,
     QSA: <DashboardQSA />,
+    Admin: <ProjectManagement />,
+    SuperAdmin: <UserManagement />,
     // DashboardQA: <DashboardQA />,
     AELeadership : <Dashboard />,
     AEPoC: <DashboardAEPoC />,
+    AEStakeholder : <ProjectListForAssessor />,
     // DashboardAEStakeholder: <DashboardAEStakeholder />,
   };
 
