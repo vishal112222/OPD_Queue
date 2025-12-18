@@ -143,6 +143,11 @@ const DefineQstnForQstnr = () => {
     setUploadImageKey,
   ]);
 
+  // Clear selected file when switching between questions
+  useEffect(() => {
+    setSelectedFile(null);
+  }, [selectedQuestion]);
+
   // Fetch preview URL for existing images
   useEffect(() => {
     const fetchSignedUrl = async () => {
