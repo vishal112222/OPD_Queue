@@ -296,19 +296,23 @@ const DefineQstnForQstnr = () => {
             mb={1}
             gap={2}
           >
-            <Box display="flex" alignItems="center" gap={1} flex={1}>
+            <Box display="flex" alignItems="flex-start" gap={1} flex={1}>
               <Typography className={styles.questionNumber}>
                 {currentQuestionNumber}.
               </Typography>
+
               <TextField
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 fullWidth
+                multiline
+                minRows={2}
                 variant="standard"
                 InputProps={{ disableUnderline: true }}
                 className={styles.questionInput}
               />
             </Box>
+
             <div className={styles.questionActionPill}>
               <IconButton
                 size="small"
@@ -379,19 +383,23 @@ const DefineQstnForQstnr = () => {
             mb={1}
             gap={2}
           >
-            <Box display="flex" alignItems="center" gap={1} flex={1}>
+            <Box display="flex" alignItems="flex-start" gap={1} flex={1}>
               <Typography className={styles.questionNumber}>
                 {currentQuestionNumber}.
               </Typography>
+
               <TextField
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 fullWidth
+                multiline
+                minRows={2}
                 variant="standard"
                 InputProps={{ disableUnderline: true }}
                 className={styles.questionInput}
               />
             </Box>
+
             <div className={styles.questionActionPill}>
               <IconButton
                 size="small"
@@ -455,12 +463,11 @@ const DefineQstnForQstnr = () => {
                   + Add "Other" option
                 </Button>
                 <PrimaryButton
-                children={isCreatingNew ? "Save" : "Update"}
+                  children={isCreatingNew ? "Save" : "Update"}
                   onClick={
                     isCreatingNew ? addQuestionInList : updateQuestionInList
                   }
                 />
-                
               </div>
             </Box>
             <Box

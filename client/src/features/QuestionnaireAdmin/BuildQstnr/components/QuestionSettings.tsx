@@ -51,7 +51,7 @@ const QuestionSettings = () => {
     setAvailableSubRequirements,
     setAvailableControls,
     setAvailableTestingProcedures,
-    setAvailableEvidenceReferences
+    setAvailableEvidenceReferences,
   } = useQuestionSettings();
 
   const dispatch = useDispatch();
@@ -60,7 +60,7 @@ const QuestionSettings = () => {
     selectedSubReq,
     selectedSubControl,
     selectedEvidenceReference,
-    selectedTestingProcedure
+    selectedTestingProcedure,
   } = useAppSelector((state: RootState) => state.qstnrQuestion);
 
   useEffect(() => {
@@ -125,7 +125,9 @@ const QuestionSettings = () => {
       if (requirement) {
         setAvailableSubRequirements(requirement.subReq);
         if (
-          !requirement.subReq.some((sub) => sub.title === selectedSubRequirement)
+          !requirement.subReq.some(
+            (sub) => sub.title === selectedSubRequirement
+          )
         ) {
           setSelectedSubRequirement("");
           setSelectedControl("");
@@ -250,7 +252,7 @@ const QuestionSettings = () => {
           </Typography>
           <Divider className={styles.divider} />
           <div className={styles.addMediaContainer}>
-            <a 
+            <a
               className={styles.addButton}
               onClick={() => dispatch(openUploadModal())}
             >
@@ -268,7 +270,10 @@ const QuestionSettings = () => {
                   <SelectDropdown
                     title="Requirement"
                     placeholder="Select Requirement"
-                    disabled={!selectedQuestion && !store.getState().qstnrQuestion.disableReq}
+                    disabled={
+                      !selectedQuestion &&
+                      !store.getState().qstnrQuestion.disableReq
+                    }
                     value={selectedRequirement}
                     onChange={handleRequirementChange}
                     options={reqConfig.map((req) => ({
@@ -308,8 +313,8 @@ const QuestionSettings = () => {
                   />
                 </FormControl>
               </div>
-              {(selectedQuestion && selectedQuestion.type === "file_type") || 
-               (questionType === "file_type" && !selectedQuestion) ? (
+              {(selectedQuestion && selectedQuestion.type === "file_type") ||
+              (questionType === "file_type" && !selectedQuestion) ? (
                 <>
                   <div className={styles.reqContainer}>
                     <FormControl className={styles.formControl}>
@@ -350,14 +355,26 @@ const QuestionSettings = () => {
         <Box>
           <div className={styles.logicHeader}>
             <Typography variant="h3" className={styles.header}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M8 10C6.89543 10 6 10.8954 6 12C6 13.1046 6.89543 14 8 14C9.10457 14 10 13.1046 10 12C10 10.8954 9.10457 10 8 10ZM8 10V8M4 6C5.10457 6 6 5.10457 6 4C6 2.89543 5.10457 2 4 2C2.89543 2 2 2.89543 2 4C2 5.10457 2.89543 6 4 6ZM4 6V7.33333C4 7.73333 4.26667 8 4.66667 8H11.3333C11.7333 8 12 7.73333 12 7.33333V6M12 6C13.1046 6 14 5.10457 14 4C14 2.89543 13.1046 2 12 2C10.8954 2 10 2.89543 10 4C10 5.10457 10.8954 6 12 6Z" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+              >
+                <path
+                  d="M8 10C6.89543 10 6 10.8954 6 12C6 13.1046 6.89543 14 8 14C9.10457 14 10 13.1046 10 12C10 10.8954 9.10457 10 8 10ZM8 10V8M4 6C5.10457 6 6 5.10457 6 4C6 2.89543 5.10457 2 4 2C2.89543 2 2 2.89543 2 4C2 5.10457 2.89543 6 4 6ZM4 6V7.33333C4 7.73333 4.26667 8 4.66667 8H11.3333C11.7333 8 12 7.73333 12 7.33333V6M12 6C13.1046 6 14 5.10457 14 4C14 2.89543 13.1046 2 12 2C10.8954 2 10 2.89543 10 4C10 5.10457 10.8954 6 12 6Z"
+                  stroke="black"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
               Logic
             </Typography>
             <div>
               {selectedQuestion?.type &&
-               ["single_choice", "multiple_choice"].includes(
+                ["single_choice", "multiple_choice"].includes(
                   selectedQuestion?.type
                 ) && (
                   <a
@@ -379,15 +396,15 @@ const QuestionSettings = () => {
                   <div className={styles.noLogicText}>
                     <p>Selected answer(s) will move to the next question.</p>
                     <SelectDropdown
-                    placeholder="No question selected"
-                       className={styles.select}
-                     value={selectedQuestion?.alwaysGoTo || ""}
-                     onChange={(option) => handleAlwaysGoToChange(option)}
+                      placeholder="No question selected"
+                      className={styles.select}
+                      value={selectedQuestion?.alwaysGoTo || ""}
+                      onChange={(option) => handleAlwaysGoToChange(option)}
                       options={questionList.map((question) => ({
-  label: question.text,   
-  value: question._id || "",  
-}))}/>
-                  
+                        label: question.text,
+                        value: question._id || "",
+                      }))}
+                    />
                   </div>
                 )}
               </Box>

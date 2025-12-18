@@ -62,6 +62,7 @@ export class QuestionnaireService extends BaseService {
       limit: isPaginated ? limit : undefined,
       skip: isPaginated ? skip : undefined,
       select: getSelect,
+       sort: { createDtTime: -1 },
     };
 
     const filter = buildQuestionnaireFilters(options);
@@ -70,6 +71,7 @@ export class QuestionnaireService extends BaseService {
       this.questionnaireDao.find(filter, mergedOptions),
       this.questionnaireDao.count(filter),
     ]);
+
 
     const totalPages = Math.ceil(totalCount / limit);
     return {
