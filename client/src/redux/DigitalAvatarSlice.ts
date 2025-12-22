@@ -54,6 +54,8 @@ export interface NextQuestion {
   questionsCompleted?: boolean;
   evidenceReference?: string;
   isRecording?: boolean;
+  previewUrl?: string | null;
+  fileName?: string | null;
   selectedAvatar?: "avatar" | "manual";
   testingProcedure?: string;
   userSpeech?: string;
@@ -93,6 +95,8 @@ const initialState: NextQuestion = {
   isQuestionLoading: true,
   isUploadModalOpen: false,
   selectedAvatar: undefined,
+  previewUrl: null,
+  fileName: null,
   agentHistory: [] as { speaker: string; text: string; type?: string ;timestamp: string }[],
 
 };
@@ -136,7 +140,12 @@ const DigitalAvatarSlice = createSlice({
     openUploadModal(state) {
       state.isUploadModalOpen = !state.isUploadModalOpen;
     },
-
+setPreviewUrl(state, action: PayloadAction<string | null>) {
+      state.previewUrl = action.payload;
+    },
+    setFileName(state, action: PayloadAction<string | null>) {
+      state.fileName = action.payload;
+    },
     // closeUploadModal(state) {
     //   state.isUploadModalOpen = false;
     // },
@@ -220,6 +229,8 @@ export const {
   setSelectedAvatar,
   setAgentHistory,
   addAgentMessage,
+  setPreviewUrl,
+  setFileName,
   // toggleRecording,
   setUserSpeech,
   setQuestionLoading,  openUploadModal,

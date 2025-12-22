@@ -7,6 +7,7 @@ import { DatabaseExceptionFilter } from "./core/filters/database-exception.filte
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import compression from "compression";
+import { CryptoInterceptor } from "./utils/crypto.interceptor";
 
 
 async function bootstrap() {
@@ -19,6 +20,7 @@ async function bootstrap() {
     "localhost:8000",
     "http://localhost:8000"
   ];
+app.useGlobalInterceptors(new CryptoInterceptor());
 
   app.use((req, res, next) => {
     const incomingHost = req.headers.host?.toLowerCase();

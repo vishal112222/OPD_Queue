@@ -6,6 +6,7 @@ import {
   MinLength,
   IsNumber,
   IsBoolean,
+  Matches,
 } from "class-validator";
 import { BaseDTO } from "src/core/dto/base-dto";
 
@@ -14,7 +15,10 @@ export class UserDTO extends BaseDTO{
   @IsString()
   username: string;
 
-  @IsEmail()
+  @IsEmail({}, { message: "Invalid email format" })
+  @Matches(/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, {
+    message: "Email contains invalid characters",
+  })
   email: string;
 
   @IsString()

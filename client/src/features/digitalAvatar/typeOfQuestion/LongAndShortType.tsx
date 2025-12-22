@@ -9,6 +9,7 @@ const LongAndShortType = () => {
     setResponses,
     setUserSpeech,
     isRecording,
+    handleChange,
   } = useDigitalAvatar();
 
   const textValue = (() => {
@@ -20,6 +21,12 @@ const LongAndShortType = () => {
       return currentQuestion.userResponse;
     return "";
   })();
+
+  const handleBlurWrapper = (value: string) => {
+    handleChange({
+      target: { value },
+    } as React.ChangeEvent<HTMLInputElement>);
+  };
 
   return (
     <Card
@@ -44,6 +51,9 @@ const LongAndShortType = () => {
               const val = e.target.value;
               setUserSpeech(val);
               dispatch(setResponses([val]));
+            }}
+            onBlur={(e) => {
+              handleBlurWrapper(e.target.value);
             }}
             disabled={isRecording}
           />
