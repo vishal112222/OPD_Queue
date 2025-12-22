@@ -24,6 +24,8 @@ import {
   setQuestionLoading,
   setAgentHistory,
   setUserSpeech,
+  setPreviewUrl,
+  setFileName,
 } from "../../redux/DigitalAvatarSlice";
 import { useDispatch, useSelector } from "react-redux";
 import store, {
@@ -70,8 +72,8 @@ const useDigitalAvatar = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const axiosInstance = useAxios();
   const { onFileChange } = useDecDocuments();
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string | null>(null);
+ 
+
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -83,7 +85,12 @@ const useDigitalAvatar = () => {
   const agentHistory = useSelector(
     (state: RootState) => state.digitalAvatar.agentHistory
   );
-
+ const previewUrl = useSelector(
+    (state: RootState) => state.digitalAvatar.previewUrl
+  );
+    const fileName = useSelector(
+    (state: RootState) => state.digitalAvatar.fileName
+  );
   const selectedQSTNR = useAppSelector(
     (state: RootState) => state.projectManagement.selectedQstnr
   );
@@ -208,7 +215,6 @@ const useDigitalAvatar = () => {
       if (!qstnrId || !projectId) return;
 
       const updatedTranscript = [...latestHistory, message];
-      console.log("updatedTranscript", selectedProject?.currentAuditStage);
       if (selectedProject?.currentAuditStage === "assessment") {
         await submitTranscriptForAssessment(axiosInstance, assessmentId, {
           questionnaireId: qstnrId,
@@ -240,7 +246,6 @@ const useDigitalAvatar = () => {
     }
     // Normalize choiceValue based on question type
     let choiceValue: string[] = [];
-    setPreviewUrl(null);
     if (currentQuestion.type === "multiple_choice") {
       if (chatGptResponse) {
         choiceValue = chatGptResponse.split(",").map((option) => option.trim());
@@ -327,6 +332,7 @@ const useDigitalAvatar = () => {
     const value = event.target.value;
 
     if (currentQuestion.type !== "multiple_choice") {
+      console.log("handleChange value=======", value);
       dispatch(setResponses([value]));
       if (selectedAvatar === "manual") {
         dispatch(
@@ -368,14 +374,14 @@ const useDigitalAvatar = () => {
   const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      setFileName(file.name);
+      dispatch(setFileName(file.name));
 
       // Show preview for image types
       if (file.type.startsWith("image/")) {
         const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
+        dispatch(setPreviewUrl(url));
       } else {
-        setPreviewUrl(null); // or show PDF/doc icon etc.
+        dispatch(setPreviewUrl(null)); // or show PDF/doc icon etc.
       }
 
       if (
@@ -576,7 +582,7 @@ const useDigitalAvatar = () => {
 
       if (speaker === "user") {
         dispatch(setUserSpeechAction(text));
-        dispatch(setUserSpeech(text)); //setUserSpeech(text);
+        dispatch(setUserSpeech(text));
       }
 
       if (speaker === "assistant") dispatch(chatgptResponse(text));
@@ -608,6 +614,9 @@ const useDigitalAvatar = () => {
       setCurrentQuestionIndex(newIndex);
       dispatch(setQuestion(readOnlyQuestions[newIndex]));
     } else {
+      dispatch(setFileName(null));
+         dispatch(setPreviewUrl(null));
+        dispatch(setUserSpeech(""));
       fetchNextQuestion();
     }
   };

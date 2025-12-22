@@ -16,6 +16,8 @@ import { PermissionsGuard } from "../../../core/guards/permissions.guards";
 import { TenantDTO } from "../dto/Tenant.dto";
 import { VerifyOtpDTO } from "../dto/verify-otp.dto";
 import { ResendOtpDTO } from "../dto/resend-otp.dto";
+import { isCompanyEmail } from "src/utils/email.util";
+import { LoginDto } from "../dto/login.dto";
 
 interface Response extends ExpressResponse {
   cookie(name: string, value: string, options?: any): this;
@@ -27,8 +29,11 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post("login")
-  async login(@Body() loginDto: { userEmail: string; password: string },
+  async login(@Body() loginDto:LoginDto,
   @Res({ passthrough: true }) response: Response) {
+     if (!isCompanyEmail(loginDto.userEmail)) {
+      throw new UnauthorizedException("Personal email addresses are not allowed");
+    }
     const user = await this.authService.validateUser(
       loginDto.userEmail,
       loginDto.password,
@@ -115,7 +120,7 @@ getAuthInfo(@Request() req) {
 
   @Post('forgot-password')
   @UseGuards(PermissionsGuard)
-  async forgotPassword(@Body("userEmail") userEmail:string)
+  async forgotPassword(@Body("userEmail") userEmail:LoginDto["userEmail"])
   {
     const response = this.authService.forgotPassword(userEmail)
     return response;
@@ -124,7 +129,7 @@ getAuthInfo(@Request() req) {
   @Post('reset-password/:token')
   async resetPassword(
     @Param('token') token: string,
-    @Body('password') password: string,
+    @Body('password') password: LoginDto["password"],
   ) {
     const response = await this.authService.resetPassword(token, password);
     return response;
