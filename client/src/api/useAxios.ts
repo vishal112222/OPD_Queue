@@ -1,14 +1,14 @@
-'use client';
-import { useMemo } from 'react';
-import axios, { AxiosInstance, AxiosResponse, AxiosError } from 'axios';
-import { useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { setMessage } from '../redux/loginSlice';
-import { setForbidden } from '../redux/forbiddenSlice';
+"use client";
+import { useMemo } from "react";
+import axios, { AxiosInstance, AxiosResponse, AxiosError } from "axios";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setMessage } from "../redux/loginSlice";
+import { setForbidden } from "../redux/forbiddenSlice";
+import { decrypt, encrypt } from "../common/utilities/crypto.util";
 
-
-const API_BASE_URL = '/api'; 
-//  const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = '/api';
+// const API_BASE_URL = "http://localhost:8000";
 // const API_BASE_URL = 'https://8614-13-126-133-4.ngrok-free.app/';
 
 interface ErrorResponse {
@@ -25,8 +25,22 @@ const useAxios = (): AxiosInstance => {
       withCredentials: true,
     });
 
+    instance.interceptors.request.use((config) => {
+      if (config.data) {
+        config.data = {
+          payload: encrypt(config.data),
+        };
+      }
+      return config;
+    });
+
     instance.interceptors.response.use(
-      (response: AxiosResponse) => response,
+      (response: AxiosResponse) => {
+        if (response.data?.payload) {
+          response.data = decrypt(response.data.payload);
+        }
+        return response;
+      },
       (error: AxiosError) => {
         const status = error.response?.status;
         const errorMessage = (error.response?.data as ErrorResponse)?.message;
@@ -45,7 +59,7 @@ const useAxios = (): AxiosInstance => {
 
         // 403 (Forbidden)
         if (status === 403) {
-           dispatch(setForbidden());
+          dispatch(setForbidden());
         }
 
         return Promise.reject(error);

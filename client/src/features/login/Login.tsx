@@ -12,6 +12,7 @@ import useLogin from "./useLogin";
 import PrimaryButtonLogin from "../../common/ui/PrimaryButtonLogin";
 import LoginSignupLeftPage from "../../common/component/LoginSignupLeftPage";
 import logo from "../../common/assets/LPlogo.png";
+import { validateEmail } from "../../common/utilities/validateEmail";
 
 const Login = () => {
   const {
@@ -25,10 +26,7 @@ const Login = () => {
     handleTogglePassword,
   } = useLogin();
 
-  const isFormValid =
-  username.trim() !== "" &&
-  password.trim() !== "";
-
+  const isFormValid = username.trim() !== "" && password.trim() !== "";
 
   return (
     <section>
@@ -67,6 +65,12 @@ const Login = () => {
                   fullWidth
                   variant="outlined"
                   size="small"
+                  error={username.length > 0 && !validateEmail(username)}
+                  helperText={
+                    username.length > 0 && !validateEmail(username)
+                      ? "Enter a valid company email"
+                      : ""
+                  }
                   sx={{
                     "& .MuiOutlinedInput-root": {
                       fontSize: "0.9375rem",
@@ -148,7 +152,9 @@ const Login = () => {
                 Forgot password ?
               </a>
 
-              <PrimaryButtonLogin type="submit" disabled={!isFormValid}>Log in</PrimaryButtonLogin>
+              <PrimaryButtonLogin type="submit" disabled={!isFormValid}>
+                Log in
+              </PrimaryButtonLogin>
 
               <p className={styles.signupText}>
                 Don't have an account?{" "}

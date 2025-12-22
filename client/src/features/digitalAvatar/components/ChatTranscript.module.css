@@ -150,6 +150,9 @@
   font-size: 14px;
   border-radius: 12px;
   max-width: 70%;
+  white-space: pre-wrap;      /* keeps line breaks */
+  word-wrap: break-word;      /* legacy support */
+  overflow-wrap: break-word; 
 }
 
 .btnContainer {

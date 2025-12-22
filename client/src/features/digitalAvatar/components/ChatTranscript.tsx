@@ -9,7 +9,6 @@ const ChatTranscript = () => {
   const { cleanedChat } = useDigitalAvatar();
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
-  // 🔥 Auto-scroll to bottom when a new message arrives
   useEffect(() => {
     if (chatEndRef.current) {
       chatEndRef.current.scrollIntoView({ behavior: "smooth" });
