@@ -1,6 +1,6 @@
 import CryptoJS from "crypto-js";
 
-const SECRET_KEY = "simple-demo-key-32chars"; // move to env later
+const SECRET_KEY = "simple-demo-key-32chars"; 
 
 export const encrypt = (data: unknown) =>
   CryptoJS.AES.encrypt(JSON.stringify(data), SECRET_KEY).toString();

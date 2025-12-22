@@ -1,10 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  Dialog,
-  DialogContent,
-  Typography,
-  IconButton,
-} from "@mui/material";
+import { Dialog, DialogContent, Typography, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
 import { useDispatch, useSelector } from "react-redux";
@@ -66,49 +61,102 @@ const EditUser = () => {
     setPhoneError(false);
   }, [open, editingUser]);
   const handleUpdateUser = async () => {
-    let hasError = false;
+    setEmailError(false);
+    setPhoneError(false);
+
+    if (!formData.name?.trim()) {
+      dispatch(
+        showSnackbar({
+          message: "Name is required",
+          severity: "error",
+        })
+      );
+      return;
+    }
+
+    if (!formData.email?.trim()) {
+      dispatch(
+        showSnackbar({
+          message: "Email is required",
+          severity: "error",
+        })
+      );
+      return;
+    }
+
+    if (!formData.mobileNumber) {
+      dispatch(
+        showSnackbar({
+          message: "Mobile number is required",
+          severity: "error",
+        })
+      );
+      return;
+    }
+
     if (!validateEmail(formData.email)) {
       setEmailError(true);
-      hasError = true;
+      dispatch(
+        showSnackbar({
+          message: "Enter a valid email address",
+          severity: "error",
+        })
+      );
+      return;
     }
+
     if (!validatePhone(formData.mobileNumber.toString())) {
       setPhoneError(true);
-      hasError = true;
+      dispatch(
+        showSnackbar({
+          message: "Enter a valid mobile number",
+          severity: "error",
+        })
+      );
+      return;
     }
-    if (hasError) return;
+
     const updatedUser = {
-      name: formData.name,
-      email: formData.email,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
       countryCode: formData.countryCode,
       mobileNumber: Number(formData.mobileNumber),
       __v: formData.__v,
     };
-    console.log("Updating user:", formData);
-    await updateUsers(axiosInstance, updatedUser, editUserID);
 
-    // Show snackbar on success
-    dispatch(
-      showSnackbar({
-        message: `User details for ${formData.name}  updated successfully.`,
-        severity: "success",
-      })
-    );
+    try {
+      await updateUsers(axiosInstance, updatedUser, editUserID);
 
-    // Optionally re-fetch the users list to reflect changes
-    dispatch(
-      fetchUsers({
-        axiosInstance,
-        page: currentPage,
-        limit: 5,
-        filters: {
-          search,
-          status,
-          usersOnboarded,
-          roles: Array.isArray(roles) ? roles.join(",") : roles,
-        },
-      })
-    );
-    dispatch(closeEditUserModal());
+      dispatch(
+        showSnackbar({
+          message: `User details for ${formData.name} updated successfully.`,
+          severity: "success",
+        })
+      );
+
+      dispatch(
+        fetchUsers({
+          axiosInstance,
+          page: currentPage,
+          limit: 5,
+          filters: {
+            search,
+            status,
+            usersOnboarded,
+            roles: Array.isArray(roles) ? roles.join(",") : roles,
+          },
+        })
+      );
+
+      dispatch(closeEditUserModal());
+    } catch (error) {
+      dispatch(
+        showSnackbar({
+          message: "Failed to update user. Please try again.",
+          severity: error instanceof Error ? "error" : "warning",
+        })
+      );
+    }
   };
 
   return (
@@ -179,9 +227,8 @@ const EditUser = () => {
                 )}
               </div>
             </div>
-            
-           <div className={styles.userRole}>
-         
+
+            <div className={styles.userRole}>
               <SelectDropdown
                 sx={{ marginTop: 0.5 }}
                 isMultiple={true}

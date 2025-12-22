@@ -62,7 +62,7 @@ const AddNewUser = () => {
           <Typography
             className={styles.AddNewUserText}
           >
-            Add new user
+            Add new user 
           </Typography>
 
            <IconButton
