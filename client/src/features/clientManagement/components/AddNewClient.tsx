@@ -104,6 +104,7 @@ const AddNewClient = () => {
                 </Typography>
                 <CommonTextField
                   value={clientName}
+                
                   placeholder="Enter client name"
                   onChange={(e) => {
                     setClientName(e.target.value);

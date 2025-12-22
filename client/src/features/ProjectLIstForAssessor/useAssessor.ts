@@ -940,9 +940,9 @@ const handleDownloadEvidence = async (evidenceName: string) => {
     
         // Filter by completion status only
         if (currentTab === "In Progress") {
-          return auditTasks?.filter((task: device) => !task.hasAllUserResponses);
+          return auditTasks?.filter((task: device) => !task.questionnaire?.isCompletedAllQuestions);
         } else if (currentTab === "Completed") {
-          return auditTasks?.filter((task: device) => task.hasAllUserResponses);
+          return auditTasks?.filter((task: device) => task.questionnaire?.isCompletedAllQuestions);
         }
     
         return auditTasks;
