@@ -18,7 +18,9 @@ async function bootstrap() {
     "https://pi-audit-app.radpretation.ai",
     
     "localhost:8000",
-    "http://localhost:8000"
+    "http://localhost:8000",
+    "http://localhost:5173",
+    "localhost:5173",
   ];
 app.useGlobalInterceptors(new CryptoInterceptor());
 

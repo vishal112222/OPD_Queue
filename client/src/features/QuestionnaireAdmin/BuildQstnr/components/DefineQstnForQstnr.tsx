@@ -75,9 +75,14 @@ const DefineQstnForQstnr = () => {
     (state: RootState) => state.qstnrQuestion.isUploadModalOpen
   );
 
-  const currentQuestionNumber = selectedQuestion
-    ? (questions.findIndex((q) => q._id === selectedQuestion._id) ?? -1) + 1
-    : questions.length + 1;
+  const selectedQuestionIndex = selectedQuestion
+    ? questions.findIndex((q) => q._id === selectedQuestion._id)
+    : -1;
+
+  const currentQuestionNumber =
+    selectedQuestion && selectedQuestionIndex >= 0
+      ? selectedQuestionIndex + 1
+      : questions.length + 1;
 
   const isCreatingNew = !!newQuestion && !selectedQuestion;
 
@@ -137,6 +142,11 @@ const DefineQstnForQstnr = () => {
     updateQuestionInList,
     setUploadImageKey,
   ]);
+
+  // Clear selected file when switching between questions
+  useEffect(() => {
+    setSelectedFile(null);
+  }, [selectedQuestion]);
 
   // Fetch preview URL for existing images
   useEffect(() => {
