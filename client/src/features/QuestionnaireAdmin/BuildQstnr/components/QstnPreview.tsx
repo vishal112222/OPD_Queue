@@ -164,7 +164,8 @@ const QstnPreview = () => {
     return (
       <div className={styles.welcomeContainer}>
         {/* TOP BAR */}
-        <div className={styles.previewTopBar}
+        <div
+          className={styles.previewTopBar}
           onClick={() => window.history.back()}
         >
           <ArrowBackIcon className={styles.arrowbck} />
@@ -177,16 +178,16 @@ const QstnPreview = () => {
         <Card className={styles.welcomeCard}>
           <div className={styles.previewProgressHeader}></div>
           <Typography className={styles.welcomeTitle}>
-            Welcome to the scoping phase!
+            Welcome to the questionnaire!
           </Typography>
 
           <Typography className={styles.welcomeText}>
             All information provided in this questionnaire will remain strictly
-            confidential and will only be used for the successful completion of
-            your payment security audit. Your responses will help us accurately
-            define the scope of the audit and ensure compliance with the
-            required standards. If you have any questions or need assistance
-            during this process, feel free to reach out.
+            confidential and will be used solely to support the assessment and
+            compliance process. Your responses help us accurately understand
+            your environment and evaluate alignment with applicable security
+            requirements. If you have any questions or need assistance while
+            completing this questionnaire, please feel free to reach out.
           </Typography>
 
           <div className={styles.timeRow}>
@@ -208,7 +209,8 @@ const QstnPreview = () => {
   return (
     <div className={styles.previewContainer}>
       {/* BACK BUTTON */}
-      <div  className={styles.previewTopBar1}
+      <div
+        className={styles.previewTopBar1}
         onClick={() => window.history.back()}
       >
         <ArrowBackIcon />
@@ -282,7 +284,6 @@ const QstnPreview = () => {
               onChange={(e) => setTextValue(e.target.value)}
             />
           ) : null}
-
 
           <div className={styles.previewButtonContainer}>
             <div className={styles.navControls}>

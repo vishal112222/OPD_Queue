@@ -38,7 +38,11 @@ import {
   sendAssessmentTaskEmails,
 } from "../../../../api/project";
 import useAxios from "../../../../api/useAxios";
-import { fetchAssessmentQuestionaire, getQstnrQuestions, getQuestionnaires } from "../../../../api/qstnr";
+import {
+  fetchAssessmentQuestionaire,
+  getQstnrQuestions,
+  getQuestionnaires,
+} from "../../../../api/qstnr";
 import { showSnackbar } from "../../../../redux/phaseSlice";
 
 export interface DeviceOption {
@@ -67,6 +71,20 @@ export const useDeviceIdentification = () => {
   const [selectedReference, setSelectedReference] = useState("");
   const [selectedAssessor, setSelectedAssessor] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
+
+  // Reset page to 1 when filters change
+  useEffect(() => {
+    dispatch(setCurrentPage(1));
+  }, [
+    selectedQuestionnaire,
+    selectedCategory,
+    selectedReference,
+    selectedAssessor,
+    selectedDate,
+    searchTerm,
+    filteredCategory,
+    dispatch,
+  ]);
 
   const [assessmentOptions, setAssessmentOptions] = useState<DeviceOption[]>(
     []
@@ -141,23 +159,27 @@ export const useDeviceIdentification = () => {
     }
   }, [axiosInstance, selectedProject?._id]);
 
-  const fetchQuestionnaires = useCallback(async (deviceType: string) => {
-    try {
-      const filters = {
-        phase: "Assessment",
-        deviceType: deviceType,
-      };
-      const response = await getQuestionnaires(filters, axiosInstance);
-      setQuestionnaires(response.data || []);
-    } catch (error) {
-      console.error("Failed to fetch questionnaires", error);
-    }
-  }, [axiosInstance]);
- 
-  const fetchDevices = useCallback(async () => {
+  const fetchQuestionnaires = useCallback(
+    async (deviceType: string) => {
+      try {
+        const filters = {
+          phase: "Assessment",
+          deviceType: deviceType,
+        };
+        const response = await getQuestionnaires(filters, axiosInstance);
+        setQuestionnaires(response.data || []);
+      } catch (error) {
+        console.error("Failed to fetch questionnaires", error);
+      }
+    },
+    [axiosInstance]
+  );
+
+  const fetchDevices = useCallback(async (pageOverride?: number) => {
     if (!selectedProject?._id) return;
     const options = {
-      page: currentPage,
+      page: pageOverride ?? currentPage,
+      limit: rowsPerPage,
       search: searchTerm,
       deviceType: filteredCategory !== "All" ? filteredCategory : undefined,
       selectedQuestionnaire: selectedQuestionnaire,
@@ -177,6 +199,7 @@ export const useDeviceIdentification = () => {
   }, [
     selectedProject?._id,
     currentPage,
+    rowsPerPage,
     searchTerm,
     filteredCategory,
     axiosInstance,
@@ -199,10 +222,8 @@ export const useDeviceIdentification = () => {
   useEffect(() => {
     const fetchData = async () => {
       if (selectedProject?._id) {
-        const data = await fetchAssessmentQuestionaire(
-          axiosInstance,
-        );
-         console.log("Scoping Data:", data);
+        const data = await fetchAssessmentQuestionaire(axiosInstance);
+        console.log("Scoping Data:", data);
         setScopingDataArray(data);
       }
     };
@@ -216,13 +237,15 @@ export const useDeviceIdentification = () => {
 
   const handlePageChange = (page: number) => {
     dispatch(setCurrentPage(page));
-    fetchDevices();
+    fetchDevices(page);
   };
 
   const addNewDevice = async (device: device) => {
     try {
       if (selectedProject?._id) {
         device.projectId = selectedProject._id;
+        // Ensure newest device surfaces to the top when sorted by creation time
+        device.createDtTime = new Date().toISOString();
         const response = await dispatch(
           addDeviceAsync({
             device,
@@ -239,7 +262,9 @@ export const useDeviceIdentification = () => {
             })
           );
 
-          await fetchDevices();
+          // After add → force refresh first page so new device shows at top
+          dispatch(setCurrentPage(1));
+          await fetchDevices(1);
         } else {
           dispatch(
             showSnackbar({ message: "Failed to add device", severity: "error" })
@@ -326,9 +351,6 @@ export const useDeviceIdentification = () => {
     setSelectedReference("");
     setSelectedAssessor("");
     setSelectedDate("");
-
-    // After clearing → fetch devices again
-    fetchDevices();
   };
 
   const fetchDeviceOptions = useCallback(async () => {
@@ -437,14 +459,14 @@ export const useDeviceIdentification = () => {
     }
   };
   const filteredQuestionnaireOptions =
-  questionnaireOptions?.filter(
-    (option): option is { label: string; value: string } =>
-      option.label !== undefined && option.value !== undefined
-  ) ?? [];
-const hasQuestionnaires = filteredQuestionnaireOptions.length > 0;
-const questionnaireDropdownOptions = hasQuestionnaires
-  ? filteredQuestionnaireOptions
-  : [{ label: "No questionnaire available", value: "" }];
+    questionnaireOptions?.filter(
+      (option): option is { label: string; value: string } =>
+        option.label !== undefined && option.value !== undefined
+    ) ?? [];
+  const hasQuestionnaires = filteredQuestionnaireOptions.length > 0;
+  const questionnaireDropdownOptions = hasQuestionnaires
+    ? filteredQuestionnaireOptions
+    : [{ label: "No questionnaire available", value: "" }];
   return {
     activeTab,
     searchTerm,
@@ -475,7 +497,7 @@ const questionnaireDropdownOptions = hasQuestionnaires
     fetchDevices,
     // ipAddress,
     // setIpAddress,
-    
+
     devices,
     loading,
     error,
