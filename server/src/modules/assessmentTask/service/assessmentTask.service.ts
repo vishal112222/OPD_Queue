@@ -110,9 +110,7 @@ async allAssesmentbyAEStakeholder(
   if (query.complianceType) {
     matchStage["questionnaire.complianceType"] = query.complianceType;
   }
-  // -----------------------------------------
-  // ⭐ SORT HANDLING (object, not string)
-  // -----------------------------------------
+
   const sortStage: Record<string, 1 | -1> = {};
 
   if (query.sort && typeof query.sort === "object") {
@@ -127,12 +125,9 @@ async allAssesmentbyAEStakeholder(
         direction === "asc" || direction === 1 ? 1 : -1;
     });
 
-    console.log("Applying sort:", sortStage);
   }
 
-  // -----------------------------------------
-  // ⭐ AGGREGATION PIPELINE
-  // -----------------------------------------
+
   const pipeline: Record<string, unknown>[] = [
     { $match: matchStage },
   ];

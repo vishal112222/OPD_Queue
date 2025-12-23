@@ -15,12 +15,10 @@ export class UpdateUserDto {
   username: string;
 
   @IsEmail()
-  @IsOptional()
   email: string;
 
 
   @IsString()
-  @IsOptional()
   name: string;
 
   @IsNotEmpty()
@@ -32,6 +30,5 @@ export class UpdateUserDto {
   countryCode:number;
 
   @IsNumber()
-  @IsOptional()
   mobileNumber?:number;
 }

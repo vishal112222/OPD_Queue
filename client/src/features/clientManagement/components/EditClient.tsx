@@ -60,7 +60,7 @@ const EditClient = () => {
             </IconButton>
             <DialogContent dividers sx={{ padding: 5 }}>
                 <Typography variant="subtitle1" gutterBottom>
-                    Edit User
+                    Edit User 
                 </Typography>
                 <TextField
                     fullWidth

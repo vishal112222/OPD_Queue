@@ -44,6 +44,7 @@ export class UsersController {
     @Param("id") id: string, 
     @Body() userDto: UpdateUserDto
   ): Promise<{message:string}> {
+    console.log("UpdateUserDto:----", userDto);
     return await this.userService.updateUser(id, userDto);
   }
 

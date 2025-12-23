@@ -54,6 +54,7 @@ const AssessorQstnr = () => {
   const axiosInstance = useAxios();
   const [clientLogoUrl, setClientLogoUrl] = useState<string>(PLACEHOLDER_IMAGE);
 
+  console.log("Filtered Audit Tasks:", filteredAuditTasks);
   /** ======================
    * Fetch client logo
    ====================== */
@@ -224,7 +225,7 @@ const AssessorQstnr = () => {
                 </div>
 
                 <Box className={style.progressSection}>
-                  {qstnr.hasAllUserResponses ? (
+                  {qstnr.questionnaire?.isCompletedAllQuestions ? (
                     <CircleCheckBig
                       className={style.progressIcon}
                       onClick={() => {
@@ -235,7 +236,7 @@ const AssessorQstnr = () => {
                   ) : (
                     <PrimaryButton
                       onClick={() => {
-                        if (qstnr.hasAllUserResponses) {
+                        if (qstnr.questionnaire?.isCompletedAllQuestions) {
                           dispatch(
                             setSelectedAssesmentId(
                               qstnr._id ?? qstnr.id ?? ""
