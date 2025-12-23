@@ -278,7 +278,8 @@ const useDigitalAvatar = () => {
         questionId: currentQuestion._id,
         choiceValue,
         assessmentId,
-      };
+        projectId: selectedProject?._id || "",
+      };  
 
       const storeTranscriptPayload = {
         questionnaireId: selectedQSTNR?.id,

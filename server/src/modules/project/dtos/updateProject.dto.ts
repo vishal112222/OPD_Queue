@@ -121,6 +121,10 @@ export class userResponseDto {
   @IsNotEmpty()
   questionId: string;
 
+  @IsString()
+  @IsNotEmpty()
+  projectId: string;
+
   @IsArray()
   @IsOptional()
   choiceValue?: string[];  
