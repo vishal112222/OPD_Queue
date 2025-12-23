@@ -5,6 +5,7 @@ import {
   IsArray,
   ValidateNested,
   isString,
+  ValidateIf,
 } from "class-validator";
 import { Type } from "class-transformer";
 import { QuestionType } from "../model/Question.type";
@@ -33,8 +34,13 @@ export class QuestionDto {
   @IsString()
   text!: string;
 
+  @IsOptional()
+  @ValidateIf((o) => typeof o.userResponse === "string")
   @IsString()
-  userResponse!: string;
+  @ValidateIf((o) => Array.isArray(o.userResponse))
+  @IsArray()
+  @IsString({ each: true })
+  userResponse?: string | string[];
 
   @IsArray()
   @ValidateNested({ each: true })

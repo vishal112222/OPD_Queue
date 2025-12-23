@@ -116,7 +116,7 @@ export class QuestionnaireDao extends TenantDAO<Questionnaire, QuestionnaireDto>
           isDeleted: q.isDeleted ?? false,
           requirements: q.requirements ?? null,
           subRequirements: q.subRequirements ?? null,
-          userResponse: q.userResponse ?? "",
+          userResponse: Array.isArray(q.userResponse) ? q.userResponse.join(", ") : (q.userResponse ?? ""),
           subControl: q.subControl ?? null,
           alwaysGoTo: q.alwaysGoTo && Types.ObjectId.isValid(q.alwaysGoTo)
             ? new Types.ObjectId(q.alwaysGoTo.toString())
