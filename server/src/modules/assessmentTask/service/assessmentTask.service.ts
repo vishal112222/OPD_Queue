@@ -254,23 +254,28 @@ async allAssesmentStakeholders(id: string) {
     questionnaire.currentQuestionTracker = questionId;
     const updatedQuestions: QuestionDto[] = questionnaire.questions.map(
       (question) => {
-        if (question._id === questionId) {
-          let response: string;
+         if (question._id === questionId) {
+            const isArray = Array.isArray(choiceValue);
+            let userResponse;
 
-          if (Array.isArray(choiceValue)) {
-            response =
-              question.type === "multiple_choice"
-                ? choiceValue.join(", ")
-                : choiceValue[0];
-          } else {
-            response = choiceValue;
+            switch (question.type) {
+              case "short_text":
+              case "long_text":
+              case "single_choice":
+              case "file_type":
+                userResponse = isArray ? choiceValue[0] : choiceValue;
+                break;
+
+              case "multiple_choice":
+                userResponse = isArray ? choiceValue : [choiceValue];
+                break;
+
+              default:
+                userResponse = question.userResponse;
+            }
+
+            return { ...question, userResponse };
           }
-
-          return {
-            ...question,
-            userResponse: response,
-          };
-        }
         return question;
       }
     );
