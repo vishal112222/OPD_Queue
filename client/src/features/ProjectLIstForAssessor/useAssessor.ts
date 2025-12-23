@@ -517,12 +517,14 @@ async function fetchAssessorGapsStatus() {
         questionId: currentQuestionId,
         choiceValue: [file.name],
         assessmentId,
+        projectId: selectedProject?._id || "",
       };
 
       await storeUserResponse(
         userLogin ?? "",
         axiosInstance,
-        userResponseToStore
+        userResponseToStore,
+        
       );
     }
     // Reset input so same file can be re-selected later if needed

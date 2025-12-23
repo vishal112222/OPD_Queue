@@ -613,17 +613,15 @@ export class ProjectService extends BaseService {
     return { success: true, message: "Successfully Questionair Added." };
   }
   async userResponse(updateDto: userResponseDto): Promise<ProjectDTO> {
-    const { questionId, choiceValue } = updateDto;
+    const { questionId, choiceValue  ,projectId} = updateDto;
 
-    const project = await this.projectDao.findOne({
-      "scopingQSTRNR.questions._id": questionId,
-    });
-
-    if (!project) {
-      throw new Error("Project not found");
+    const projectDetails = await this.projectDao.findById(projectId);
+    if (!projectDetails) {
+      throw new Error(`Project with ID ${projectId} not found`);
     }
+  
 
-    const updatedScopingQSTRNRData = (project.scopingQSTRNRData || []).map(
+    const updatedScopingQSTRNRData = (projectDetails.scopingQSTRNRData || []).map(
       (questionnaire: QuestionnaireDto) => {
         const questions = questionnaire.questions || [];
 
@@ -669,7 +667,7 @@ export class ProjectService extends BaseService {
       }
     );
 
-    return await this.projectDao.update(project.id, {
+    return await this.projectDao.update(projectDetails.id, {
       scopingQSTRNRData: updatedScopingQSTRNRData,
     });
   }
