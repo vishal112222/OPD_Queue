@@ -371,7 +371,7 @@ async allAssesmentStakeholders(id: string) {
         controlNo: q.subControl,
         qstnID: q._id,
         qstnDesc: q.text,
-        response: q.userResponse || "NA",
+        response: Array.isArray(q.userResponse) ? q.userResponse.join(", ") : (q.userResponse || "NA"),
         evidences: matchingEvidences.length > 0 ? matchingEvidences : [],
         evidenceReference: q.evidenceReference,
       });
@@ -472,7 +472,7 @@ async allAssesmentStakeholders(id: string) {
     const fileUploadGaps = questions.filter(
       (q) =>
         q.type === "file_type" &&
-        (!q.userResponse || q.userResponse.trim() === "")
+        (!q.userResponse || (typeof q.userResponse === "string" && q.userResponse.trim() === ""))
     );
 
     return fileUploadGaps;
