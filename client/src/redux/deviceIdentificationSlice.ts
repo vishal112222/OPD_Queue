@@ -195,12 +195,8 @@ const deviceIdentificationSlice = createSlice({
           state.totalCount += 1;
           const newTotalPages = Math.ceil(state.totalCount / state.rowsPerPage);
           state.totalPages = newTotalPages;
-          if (
-            state.currentPage === newTotalPages - 1 &&
-            state.devices.length >= state.rowsPerPage
-          ) {
-            state.currentPage = newTotalPages;
-          }
+          // Reset to page 1 when new device is added so it appears on top
+          state.currentPage = 1;
         }
       })
       .addCase(addDeviceAsync.rejected, (state, action) => {

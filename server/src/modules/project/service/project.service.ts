@@ -1370,7 +1370,7 @@ export class ProjectService extends BaseService {
     const assessmentNames = [
       ...new Set(
         devices
-          .map((d) => d.assessmentName)
+          .map((d) => d.assessorName)
           .filter((v) => typeof v === "string" && v.trim() !== "")
       ),
     ];
