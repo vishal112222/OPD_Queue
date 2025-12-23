@@ -165,6 +165,7 @@ jobs:
                 cd /home/ubuntu/server/ &&
                 npm install jsdom@21.1.2 &&
                 npm install isomorphic-dompurify@0.22.0
+                sudo systemctl restart pi-audit-app.service
           "
 
           echo "🔄 Restarting nginx.service on server"

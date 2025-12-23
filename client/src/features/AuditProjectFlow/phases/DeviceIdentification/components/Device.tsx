@@ -17,6 +17,7 @@ import {
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { addQstnrId } from "../../../../../redux/defineQstnrSlice";
+import Pagination from "../../../../../common/ui/Pagination";
 
 const Device: React.FC = () => {
   const {
@@ -35,6 +36,11 @@ const Device: React.FC = () => {
     qstnError,
     qstnIndex,
     setQstnIndex,
+    currentPage,
+    totalPages,
+    rowsPerPage,
+    totalCount,
+    handlePageChange,
   } = useDeviceIdentification();
 
   const dispatch = useDispatch();
@@ -214,6 +220,15 @@ const Device: React.FC = () => {
         onRowSelect={() => {}}
         idField="id"
       />
+      {totalCount > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={rowsPerPage}
+          totalItems={totalCount}
+          onPageChange={handlePageChange}
+        />
+      )}
       <SortMenu
         anchorEl={anchorEl}
         open={isSortOpen}
