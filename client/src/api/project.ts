@@ -26,6 +26,7 @@ export interface scopeDocument{
 export interface userResponseDto {
   choiceValue: string[];
   questionId: string;
+  projectId: string;
   
 }
 interface GenerateDocumentPayload {
