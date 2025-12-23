@@ -399,12 +399,12 @@ const useClientManagement = () => {
     }
 
    
-    if (validateEmail(pocEmailId)) {
+    if (!validateEmail(pocEmailId)) {
       showSnackbarMessage("Enter valid POC email id", "error");
       return;
     }
 
-    if (validateEmail(leadershipEmailId)) {
+    if (!validateEmail(leadershipEmailId)) {
       showSnackbarMessage("Enter valid leadership email id", "error");
       return;
     }
