@@ -29,9 +29,7 @@ import { AppDispatch, RootState } from "../../../../redux/store";
 import reqConfig from "./configFiles/reqConfig";
 import { useCallback, useEffect, useState } from "react";
 import useAxios from "../../../../api/useAxios";
-import {
-  fetchRocData,
-} from "../../../../api/rocData";
+import { fetchRocData } from "../../../../api/rocData";
 import { fetchAuditDevices } from "../../../../api/project";
 import { useNavigate } from "react-router-dom";
 
@@ -72,7 +70,7 @@ interface AuditDevice {
       _id: string;
       type: string;
       text: string;
-      userResponse: string;
+      userResponse: string | string[];
       choices: { value: string }[];
     }[];
   };
@@ -156,45 +154,54 @@ const useAssessment = () => {
 
   useEffect(() => {
     if (!findingData?.projectId) return;
-  
+
     const loadAuditDevices = async () => {
       try {
         const result = await fetchAuditDevices(
           axiosInstance,
           findingData.projectId
         );
-  
-        setAuditDevices(result);  
+
+        setAuditDevices(result);
       } catch (error) {
         console.error("Failed to load audit devices:", error);
       }
     };
-  
+
     loadAuditDevices();
   }, [findingData]);
-  
-  
+
   useEffect(() => {
     if (!auditDevices || auditDevices.length === 0) return;
-  
+
     let total = 0;
     let answered = 0;
-  
-    auditDevices.forEach(device => {
+
+    auditDevices.forEach((device) => {
       const questions = device?.questionnaire?.questions || [];
-  
+
       total += questions.length;
-  
-      answered += questions.filter(
-        q => q.userResponse && q.userResponse.trim() !== ""
-      ).length;
+
+      answered += questions.filter((q) => {
+        const res = q.userResponse;
+
+        // string response (short_text / long_text)
+        if (typeof res === "string") {
+          return res.trim() !== "";
+        }
+
+        // array response (single_choice / multiple_choice)
+        if (Array.isArray(res)) {
+          return res.length > 0;
+        }
+
+        return false;
+      }).length;
     });
-  
+
     setTotalQuestions(total);
     setAnsweredQuestions(answered);
   }, [auditDevices]);
-  
-  
 
   const handleControlClick = (control: Control | string) => {
     const isStr = typeof control === "string";
@@ -269,7 +276,8 @@ const useAssessment = () => {
     deviceData,
     updateDeviceData: (data: string) => dispatch(setDeviceData(data)),
     selectedReq,
-    setSelectedReq: (id: string) => {dispatch(setSelectedReq(id));
+    setSelectedReq: (id: string) => {
+      dispatch(setSelectedReq(id));
     },
     selectedControl,
     handleControlClick,
@@ -292,7 +300,7 @@ const useAssessment = () => {
     totalQuestions,
     answeredQuestions,
     navigate,
-      };
+  };
 };
 
 export default useAssessment;
