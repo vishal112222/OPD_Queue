@@ -56,7 +56,7 @@ jobs:
               SECONDS=0
 
               echo "😶‍🌫️😶‍🌫️ Removing Existing Files😶‍🌫️😶‍🌫️"
-              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 'find /home/ubuntu -mindepth 1 -maxdepth 1 ! -name pi-ai-asmt-conv-agent ! -name Livekit-for-digital-avatar ! -name ".*" -exec rm -rf {} +'
+              ssh -o StrictHostKeyChecking=no ubuntu@43.205.10.52 'find /home/ubuntu -mindepth 1 -maxdepth 1 ! -name pi-ai-asmt-conv-agent ! -name Livekit-for-digital-avatar ! -name ".*" -exec rm -rf {} +'
               
               echo "✅ Done in ${SECONDS} seconds"
               step1_time=$SECONDS
@@ -64,9 +64,9 @@ jobs:
 
               ###### Copy deploy script and Nginx config
               echo "🛩️🛩️copying deploy.sh"
-              scp -o StrictHostKeyChecking=no ./scripts/deploy.sh ubuntu@13.126.133.4:deploy.sh
+              scp -o StrictHostKeyChecking=no ./scripts/deploy.sh ubuntu@43.205.10.52:deploy.sh
               echo "🛩️🛩️copying nginx.conf"
-              scp -o StrictHostKeyChecking=no nginx.conf ubuntu@13.126.133.4:nginx.conf
+              scp -o StrictHostKeyChecking=no nginx.conf ubuntu@43.205.10.52:nginx.conf
 
               echo "✅ Done in ${SECONDS} seconds"
               step2_time=$SECONDS
@@ -74,11 +74,11 @@ jobs:
 
               ###### Create required directories on the server
               echo " 🌨️🌨️Creating server and client directory"
-              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "mkdir -p /home/ubuntu/server /home/ubuntu/client"
+              ssh -o StrictHostKeyChecking=no ubuntu@43.205.10.52 "mkdir -p /home/ubuntu/server /home/ubuntu/client"
           
               ###### Copy server files
               echo "🛩️🛩️copying /server/dist"
-              scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@13.126.133.4:/home/ubuntu/server
+              scp -o StrictHostKeyChecking=no -r ./server/dist ubuntu@43.205.10.52:/home/ubuntu/server
 
 
               echo "🛩️🛩️copying /server/dist"
@@ -95,20 +95,20 @@ jobs:
 
               
               echo "🛩️🛩️copying /server/src"
-              ###### scp -o StrictHostKeyChecking=no -r ./server/src ubuntu@13.126.133.4:/home/ubuntu/server/src
+              ###### scp -o StrictHostKeyChecking=no -r ./server/src ubuntu@43.205.10.52:/home/ubuntu/server/src
 
               echo "🛩️🛩️copying /server/.env"
-              scp -o StrictHostKeyChecking=no -r ./server/.env ubuntu@13.126.133.4:/home/ubuntu/server/.env
+              scp -o StrictHostKeyChecking=no -r ./server/.env ubuntu@43.205.10.52:/home/ubuntu/server/.env
 
               echo "🛩️🛩️copying /server/tsconfig.json"
-              scp -o StrictHostKeyChecking=no -r ./server/tsconfig.json ubuntu@13.126.133.4:/home/ubuntu/server/tsconfig.json
+              scp -o StrictHostKeyChecking=no -r ./server/tsconfig.json ubuntu@43.205.10.52:/home/ubuntu/server/tsconfig.json
               
               
               echo "🛩️🛩️copying /server/package.json"
-              scp -o StrictHostKeyChecking=no ./server/package.json ubuntu@13.126.133.4:/home/ubuntu/server/package.json
+              scp -o StrictHostKeyChecking=no ./server/package.json ubuntu@43.205.10.52:/home/ubuntu/server/package.json
               
               echo "🛩️🛩️copying /server/pm2.config.js"
-              scp -o StrictHostKeyChecking=no ./server/pm2.config.js ubuntu@13.126.133.4:/home/ubuntu/server/pm2.config.js
+              scp -o StrictHostKeyChecking=no ./server/pm2.config.js ubuntu@43.205.10.52:/home/ubuntu/server/pm2.config.js
 
               echo "🛩️🛩️copy complete server files"
               echo "✅ Done in ${SECONDS} seconds"
@@ -121,24 +121,24 @@ jobs:
               
               ##### Copy client files
               echo "🛩️🛩️copying /client/dist"
-              scp -o StrictHostKeyChecking=no -r ./client/dist ubuntu@13.126.133.4:/home/ubuntu/client
+              scp -o StrictHostKeyChecking=no -r ./client/dist ubuntu@43.205.10.52:/home/ubuntu/client
 
               echo "🛩️🛩️copying /client/src"
-              ###### scp -o StrictHostKeyChecking=no -r ./client/src ubuntu@13.126.133.4:/home/ubuntu/client/src
+              ###### scp -o StrictHostKeyChecking=no -r ./client/src ubuntu@43.205.10.52:/home/ubuntu/client/src
 
               echo "✅ Done in ${SECONDS} seconds"
               step5_time=$SECONDS
               SECONDS=0
 
               echo "🛩️🛩️copying /client/package.json"
-              scp -o StrictHostKeyChecking=no -r ./client/package.json ubuntu@13.126.133.4:/home/ubuntu/client/package.json
+              scp -o StrictHostKeyChecking=no -r ./client/package.json ubuntu@43.205.10.52:/home/ubuntu/client/package.json
               
-              scp -o StrictHostKeyChecking=no -r ./client/tsconfig.json ubuntu@13.126.133.4:/home/ubuntu/client/tsconfig.json
+              scp -o StrictHostKeyChecking=no -r ./client/tsconfig.json ubuntu@43.205.10.52:/home/ubuntu/client/tsconfig.json
 
               #### Execute the deployment script on the server
               
               echo "🛩️🛩️executing deploy.sh"
-              ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "cd /home/ubuntu && bash deploy.sh"
+              ssh -o StrictHostKeyChecking=no ubuntu@43.205.10.52 "cd /home/ubuntu && bash deploy.sh"
 
               echo "Connected to the server!"
 
@@ -160,7 +160,7 @@ jobs:
       - name: Restart Services
         run: |
           echo "🔄 Restarting pi-audit-app.service on server"
-          ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "
+          ssh -o StrictHostKeyChecking=no ubuntu@43.205.10.52 "
                 source ~/.nvm/nvm.sh &&
                 cd /home/ubuntu/server/ &&
                 npm install jsdom@21.1.2 &&
@@ -169,7 +169,7 @@ jobs:
           "
 
           echo "🔄 Restarting nginx.service on server"
-          # ssh -o StrictHostKeyChecking=no ubuntu@13.126.133.4 "sudo systemctl restart nginx.service
+          # ssh -o StrictHostKeyChecking=no ubuntu@43.205.10.52 "sudo systemctl restart nginx.service
           # echo "✅ Services restarted successfully!"
 
 
