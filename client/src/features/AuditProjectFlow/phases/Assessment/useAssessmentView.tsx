@@ -208,7 +208,8 @@ const useAssessment = () => {
     const title = isStr ? control : control.title;
     const subReq =
       "Sub-req-" +
-      (title.split("-")[1]?.split(".").slice(0, -1).join(".") || "");
+      (title.split("-")[1]?.split(".").slice(0, 2).join(".") || "");
+
     if (typeof control != "string") {
       // Reset control finding when selecting a new control
       dispatch(resetControlFinding());

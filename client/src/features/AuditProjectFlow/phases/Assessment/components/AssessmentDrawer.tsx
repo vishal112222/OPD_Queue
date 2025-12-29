@@ -43,7 +43,6 @@ const AssessmentDrawer = () => {
     options,
     modeOfAssessmentOptions,
     selectedControl,
-    deviceRefKey,
     evideceRef,
     setEvideceRef,
     hasChanges,
@@ -91,7 +90,7 @@ useEffect(() => {
     // Clear evidences when no control is selected
     setEvidenceNo([]);
   }
-}, [deviceRefKey, selectedControl]);
+}, [selectedControl, axios]);
 
   // Show message when no control is selected
   if (!selectedControl?.title) {
@@ -126,9 +125,7 @@ useEffect(() => {
     <div className={style.rightDrawer}>
       {/* <Box className={styles.drawerContainer}> */}
       <Box
-        className={`${styles.drawerContainer} ${
-          !deviceRefKey ? styles.disabledWrapper : ""
-        }`}
+        className={styles.drawerContainer}
       >
         <Box className={styles.drawerHeader}>
           <Box className={styles.titleBox}>
