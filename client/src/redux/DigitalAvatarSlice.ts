@@ -61,7 +61,12 @@ export interface NextQuestion {
   userSpeech?: string;
   isQuestionLoading?: boolean;
   isUploadModalOpen?: boolean;
-  agentHistory: { speaker: string; text: string; type?: string ;timestamp: string }[];
+  agentHistory: {
+    speaker: string;
+    text: string;
+    type?: string;
+    timestamp: string;
+  }[];
 }
 
 // Payload type for our thunk
@@ -91,14 +96,18 @@ const initialState: NextQuestion = {
   chatgptResponse: "",
   isRecording: true,
   isReadOnly: true,
-  userSpeech: '',
+  userSpeech: "",
   isQuestionLoading: true,
   isUploadModalOpen: false,
   selectedAvatar: undefined,
   previewUrl: null,
   fileName: null,
-  agentHistory: [] as { speaker: string; text: string; type?: string ;timestamp: string }[],
-
+  agentHistory: [] as {
+    speaker: string;
+    text: string;
+    type?: string;
+    timestamp: string;
+  }[],
 };
 export const evaluateQstnrThunk = createAsyncThunk(
   "digitalAvatar/evaluateQstnrThunk",
@@ -140,7 +149,7 @@ const DigitalAvatarSlice = createSlice({
     openUploadModal(state) {
       state.isUploadModalOpen = !state.isUploadModalOpen;
     },
-setPreviewUrl(state, action: PayloadAction<string | null>) {
+    setPreviewUrl(state, action: PayloadAction<string | null>) {
       state.previewUrl = action.payload;
     },
     setFileName(state, action: PayloadAction<string | null>) {
@@ -169,12 +178,12 @@ setPreviewUrl(state, action: PayloadAction<string | null>) {
     chatgptResponse: (state, action: PayloadAction<string>) => {
       state.chatgptResponse = action.payload;
     },
-      setUserSpeech: (state, action: PayloadAction<string>) => {
-        state.userSpeech = action.payload;
-      },
-      setQuestionLoading: (state, action: PayloadAction<boolean>) => {
-        state.isQuestionLoading = action.payload;
-      },
+    setUserSpeech: (state, action: PayloadAction<string>) => {
+      state.userSpeech = action.payload;
+    },
+    setQuestionLoading: (state, action: PayloadAction<boolean>) => {
+      state.isQuestionLoading = action.payload;
+    },
     setRecordingState: (state, action: PayloadAction<boolean>) => {
       state.isRecording = action.payload;
     },
@@ -182,21 +191,30 @@ setPreviewUrl(state, action: PayloadAction<string | null>) {
       state.selectedAvatar = action.payload;
       state.isRecording = action.payload === "avatar";
     },
-setAgentHistory(state, action: PayloadAction<{ speaker: string; text: string; type?: string ; timestamp: string }[]>) {
-  state.agentHistory = action.payload;  // full replace
-},
+    resetExample: () => initialState,
+    setAgentHistory(
+      state,
+      action: PayloadAction<
+        { speaker: string; text: string; type?: string; timestamp: string }[]
+      >
+    ) {
+      state.agentHistory = action.payload; // full replace
+    },
 
-addAgentMessage(state, action: PayloadAction<{ speaker: string; text: string; type?: string ; timestamp: string }>) {
-  if (!state.agentHistory) {
-    state.agentHistory = [];
-  }
-  state.agentHistory.push(action.payload); // push new message
-},
-
-
-    // toggleRecording: (state) => {
-    //   state.isRecording = !state.isRecording;
-    // },
+    addAgentMessage(
+      state,
+      action: PayloadAction<{
+        speaker: string;
+        text: string;
+        type?: string;
+        timestamp: string;
+      }>
+    ) {
+      if (!state.agentHistory) {
+        state.agentHistory = [];
+      }
+      state.agentHistory.push(action.payload); // push new message
+    },
   },
   extraReducers: (builder) => {
     builder.addCase(
@@ -231,9 +249,10 @@ export const {
   addAgentMessage,
   setPreviewUrl,
   setFileName,
-  // toggleRecording,
+  resetExample,
   setUserSpeech,
-  setQuestionLoading,  openUploadModal,
+  setQuestionLoading,
+  openUploadModal,
 } = DigitalAvatarSlice.actions;
 
 export default DigitalAvatarSlice.reducer;

@@ -7,6 +7,7 @@ import QuestionHeader from "./components/QuestionHeader";
 import Livekit from "./components/Livekit";
 import { CircularProgress } from "@mui/material";
 import QuestionSection from "./components/QuestionSection";
+import { resetExample } from "../../redux/DigitalAvatarSlice";
 
 const DigitalAvatar: React.FC = () => {
   const {
@@ -22,6 +23,7 @@ const DigitalAvatar: React.FC = () => {
     selectedAvatar,
     fetchQuestion,
     isQuestionLoading,
+    dispatch,
   } = useDigitalAvatar();
 
   useEffect(() => {
@@ -39,7 +41,12 @@ const DigitalAvatar: React.FC = () => {
       fetchQuestion();
     }
   }, [selectedAvatar]);
-
+  
+ useEffect(() => {
+    return () => {
+      dispatch(resetExample());
+    };
+  }, [dispatch]);
   return (
     <div className={styles.DigitalAvatar}>
       {selectedAvatar === "avatar" && isQuestionLoading && (
