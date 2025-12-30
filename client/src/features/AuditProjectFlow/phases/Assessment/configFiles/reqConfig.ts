@@ -70,7 +70,7 @@ const reqConfig = [
           {
             "title": "Control-1.2.7",
             "testingProcedure": ["1.2.7a", "1.2.7b", "1.2.7c"],
-            "evidenceReference": ["document", "interview", "others"]
+            "evidenceReference": ["document", "interview", "others-config"]
           },
           {
             "title": "Control-1.2.8",
@@ -249,7 +249,9 @@ const reqConfig = [
               "others-systemConfigSt",
               "others-observationOfAdminLog",
               "others-systemConfig",
-              "others-systemComponentAuthSetting"
+              "others-systemComponentAuthSetting",
+              "document",
+              "interview"
             ]
           }
         ]
@@ -340,7 +342,7 @@ const reqConfig = [
           {
             "title": "Control-3.3.1.3",
             "testingProcedure": ["3.3.1.3"],
-            "evidenceReference": []
+            "evidenceReference": ["others-dataSources"]
           },
           {
             "title": "Control-3.3.2",
@@ -411,7 +413,7 @@ const reqConfig = [
               "3.5.1.1c",
               "3.5.1.1d"
             ],
-            "evidenceReference": ["document", "others-dataRepositories"]
+            "evidenceReference": ["document", "others-dataRepositories", "others-auditLogs"]
           },
           {
             "title": "Control-3.5.1.2",
@@ -498,8 +500,8 @@ const reqConfig = [
             "title": "Control-3.7.3",
             "testingProcedure": ["3.7.3a", "3.7.3b"],
             "evidenceReference": [
-              "policies&Procedures",
-              "keyStoringMethodObservations"
+              "others-policies&Procedures",
+              "others-keyStoringMethodObservations"
             ]
           },
           {
@@ -862,7 +864,8 @@ const reqConfig = [
             "evidenceReference": [
               "others-policies&Procedures",
               "others-inventory",
-              "others-systemConfig"
+              "others-systemConfig",
+              "interview"
             ]
           }
         ]
@@ -977,7 +980,7 @@ const reqConfig = [
           },
           {
             "title": "Control-7.2.3",
-            "testingProcedure": ["7.2.3"],
+            "testingProcedure": ["7.2.3a", "7.2.3b"],
             "evidenceReference": [
               "document",
               "others-policies&Procedures",
@@ -1255,12 +1258,14 @@ const reqConfig = [
         "controls": [
           {
             "title": "Control-8.5.1",
-            "testingProcedure": ["8.5.1a", "8.5.1b", "8.5.1c", "8.5.1d"],
+            "testingProcedure": ["8.5.1a", "8.5.1b", "8.5.1c", "8.5.1d", "8.5.1e"],
             "evidenceReference": [
               "document",
               "others-systemConfig",
               "interview",
-              "others-observationOfProcesses"
+              "others-observationOfProcesses",
+              "others-personnelLoggingInSystemCompInCDE",
+              "others-personnelConnectingRemotelyFromOutside"
             ]
           }
         ]
@@ -1399,7 +1404,10 @@ const reqConfig = [
               "document",
               "interview",
               "others-visitorPresentInCDEObservations",
-              "others-useOfVisitorBadge"
+              "others-allObservations",
+              "others-useOfVisitorBadge",
+              "others-visitorBadges",
+              "others-evidenceInBadgingSystem"
             ]
           },
           {
@@ -1466,7 +1474,7 @@ const reqConfig = [
           },
           {
             "title": "Control-9.4.5",
-            "testingProcedure": ["9.4.5"],
+            "testingProcedure": ["9.4.5a", "9.4.5b"],
             "evidenceReference": [
               "document",
               "interview",
@@ -1489,7 +1497,7 @@ const reqConfig = [
               "others-periodicMediaDesctructionPolicy",
               "interview",
               "others-ObservationOfProcesses",
-              "others-destructionOfContainerObservations "
+              "others-destructionOfContainerObservations"
             ]
           },
           {
@@ -1523,7 +1531,7 @@ const reqConfig = [
           },
           {
             "title": "Control-9.5.1.2",
-            "testingProcedure": ["9.5.1.2"],
+            "testingProcedure": ["9.5.1.2a", "9.5.1.2b"],
             "evidenceReference": [
               "document",
               "interview",
@@ -1795,7 +1803,7 @@ const reqConfig = [
           {
             "title": "Control-10.7.3",
             "testingProcedure": ["10.7.3a", "10.7.3b"],
-            "evidenceReference": ["document", "interview"]
+            "evidenceReference": ["document", "interview", "others-allRecordsExamined"]
           }
         ]
       }
@@ -1832,7 +1840,8 @@ const reqConfig = [
               "others-policies&Procedures",
               "document",
               "interview",
-              "others-wirelessAssessmentResults"
+              "others-wirelessAssessmentResults",
+              "others-configSetting"
             ]
           },
           {
@@ -1984,7 +1993,7 @@ const reqConfig = [
             "title": "Control-11.5.1.1",
             "testingProcedure": ["11.5.1.1a", "11.5.1.1b", "11.5.1.1c"],
             "evidenceReference": [
-              "configSetting",
+              "others-configSetting",
               "document",
               "others-incidentResponsePlan",
               "interview",
@@ -2095,7 +2104,7 @@ const reqConfig = [
           {
             "title": "Control-12.3.4",
             "testingProcedure": ["12.3.4"],
-            "evidenceReference": []
+            "evidenceReference": ["document", "interview"]
           }
         ]
       },
@@ -2106,7 +2115,7 @@ const reqConfig = [
           {
             "title": "Control-12.4.1",
             "testingProcedure": ["12.4.1"],
-            "evidenceReference": []
+            "evidenceReference": ["document"]
           },
           {
             "title": "Control-12.4.2",
