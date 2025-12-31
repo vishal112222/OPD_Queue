@@ -541,6 +541,102 @@ export class AssessmentTaskService extends BaseService {
     return assessment.evidences;
   }
 
+  async getInterviewEvidences(projectId: string) {
+    const assessments = await this.AssessmentTaskDAO.find({ projectId });
+    if (!assessments || assessments.length === 0) {
+      throw new NotFoundException(
+        `No assessments found for project ID "${projectId}"`
+      );
+    }
+
+    const allEvidences: EvidenceDto[] = [];
+    for (const assessment of assessments) {
+      if (assessment.evidences && assessment.evidences.length > 0) {
+        allEvidences.push(...assessment.evidences);
+      }
+    }
+
+    // Filter by category and remove duplicates based on URL
+    const evidenceMap = new Map<string, EvidenceDto>();
+    for (const evidence of allEvidences) {
+      if (
+        evidence.evidenceCategory &&
+        evidence.evidenceCategory.toLowerCase() === "interview" &&
+        evidence.url
+      ) {
+        if (!evidenceMap.has(evidence.url)) {
+          evidenceMap.set(evidence.url, evidence);
+        }
+      }
+    }
+
+    return Array.from(evidenceMap.values());
+  }
+
+  async getDocumentEvidences(projectId: string) {
+    const assessments = await this.AssessmentTaskDAO.find({ projectId });
+    if (!assessments || assessments.length === 0) {
+      throw new NotFoundException(
+        `No assessments found for project ID "${projectId}"`
+      );
+    }
+
+    const allEvidences: EvidenceDto[] = [];
+    for (const assessment of assessments) {
+      if (assessment.evidences && assessment.evidences.length > 0) {
+        allEvidences.push(...assessment.evidences);
+      }
+    }
+
+    // Filter by category and remove duplicates based on URL
+    const evidenceMap = new Map<string, EvidenceDto>();
+    for (const evidence of allEvidences) {
+      if (
+        evidence.evidenceCategory &&
+        evidence.evidenceCategory.toLowerCase() === "document" &&
+        evidence.url
+      ) {
+        if (!evidenceMap.has(evidence.url)) {
+          evidenceMap.set(evidence.url, evidence);
+        }
+      }
+    }
+
+    return Array.from(evidenceMap.values());
+  }
+
+  async getOtherEvidences(projectId: string) {
+    const assessments = await this.AssessmentTaskDAO.find({ projectId });
+    if (!assessments || assessments.length === 0) {
+      throw new NotFoundException(
+        `No assessments found for project ID "${projectId}"`
+      );
+    }
+
+    const allEvidences: EvidenceDto[] = [];
+    for (const assessment of assessments) {
+      if (assessment.evidences && assessment.evidences.length > 0) {
+        allEvidences.push(...assessment.evidences);
+      }
+    }
+
+    // Filter by category and remove duplicates based on URL
+    const evidenceMap = new Map<string, EvidenceDto>();
+    for (const evidence of allEvidences) {
+      if (
+        evidence.evidenceCategory &&
+        evidence.evidenceCategory.toLowerCase().startsWith("other-") &&
+        evidence.url
+      ) {
+        if (!evidenceMap.has(evidence.url)) {
+          evidenceMap.set(evidence.url, evidence);
+        }
+      }
+    }
+
+    return Array.from(evidenceMap.values());
+  }
+
   async sendEmailsToStakeholders(
     projectId: string,
     sendType: "latest" | "all",

@@ -1,4 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { RootState, useAppSelector } from '../../../../redux/store';
+import useAxios from '../../../../api/useAxios';
+import { getInterviewEvidences, getDocumentEvidences, getOtherEvidences } from '../../../../api/AssetControl';
+import { Evidence } from '../../../../redux/assessmentSlice';
 
 // Types for the form data
 interface SampleSetRow {
@@ -100,6 +104,11 @@ const initialFormData: SamplingEvidenceFormData = {
 
 export const useSamplingEvidence = () => {
   const [formData, setFormData] = useState<SamplingEvidenceFormData>(initialFormData);
+  const selectedProjectId = useAppSelector(
+    (state: RootState) => state.projectView.selectedProject?._id
+  );
+  const axiosInstance = useAxios();
+  const [isLoading, setIsLoading] = useState(false);
 
   // Handle regular input changes
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -259,6 +268,73 @@ export const useSamplingEvidence = () => {
     return JSON.stringify(formData, null, 2);
   }, [formData]);
 
+  // Fetch evidences from API and populate tables
+  useEffect(() => {
+    const fetchEvidences = async () => {
+      if (!selectedProjectId) return;
+
+      setIsLoading(true);
+      try {
+        // Fetch all three evidence types in parallel
+        const [interviewEvidences, documentEvidences, otherEvidences] = await Promise.all([
+          getInterviewEvidences(axiosInstance, selectedProjectId).catch(() => []),
+          getDocumentEvidences(axiosInstance, selectedProjectId).catch(() => []),
+          getOtherEvidences(axiosInstance, selectedProjectId).catch(() => [])
+        ]);
+
+        // Map interview evidences to table format
+        const mappedInterviewEvidence: InterviewEvidenceRow[] = interviewEvidences.length > 0
+          ? interviewEvidences.map((evidence: Evidence, index: number) => ({
+              InterviewEvidenceReferenceNumber: evidence.refName || `Int-${String(index + 1).padStart(2, '0')}`,
+              InterviewEvidenceWorkpaperTitle: evidence.name || '',
+              InterviewTopicsDescription: evidence.testingProcedure || '',
+              IntervieweeRoles: '' // This field might need to be extracted from evidence data if available
+            }))
+          : [];
+
+        // Map document evidences to table format
+        const mappedDocumentEvidence: DocumentEvidenceRow[] = documentEvidences.length > 0
+          ? documentEvidences.map((evidence: Evidence, index: number) => ({
+              DocumentReviewEvidenceReferenceNumber: evidence.refName || `Doc-${String(index + 1).padStart(2, '0')}`,
+              DocumentNameAndVersion: evidence.name || '',
+              DocumentPurposeDescription: evidence.testingProcedure || '',
+              DocumentRevisionDate: evidence.uploadedAt 
+                ? new Date(evidence.uploadedAt).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: '2-digit', 
+                    day: '2-digit' 
+                  })
+                : ''
+            }))
+          : [];
+
+        // Map other evidences to table format
+        const mappedAssessmentEvidence: AssessmentEvidenceRow[] = otherEvidences.length > 0
+          ? otherEvidences.map((evidence: Evidence, index: number) => ({
+              AEvidenceRefNo: evidence.refName || `Evidence-${String(index + 1).padStart(2, '0')}`,
+              ATitle_Evidence: evidence.name || '',
+              ATopicsCovered: evidence.testingProcedure || '',
+              ASampleSetRefNo: '' // This might need to be linked to sample sets if available
+            }))
+          : [];
+
+        // Update form data with fetched evidences
+        setFormData(prev => ({
+          ...prev,
+          interviewEvidence: mappedInterviewEvidence.length > 0 ? mappedInterviewEvidence : prev.interviewEvidence,
+          documentEvidence: mappedDocumentEvidence.length > 0 ? mappedDocumentEvidence : prev.documentEvidence,
+          assessmentEvidence: mappedAssessmentEvidence.length > 0 ? mappedAssessmentEvidence : prev.assessmentEvidence
+        }));
+      } catch (error) {
+        console.error('Error fetching evidences:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchEvidences();
+  }, [selectedProjectId, axiosInstance]);
+
   return {
     formData,
     handleInputChange,
@@ -267,6 +343,7 @@ export const useSamplingEvidence = () => {
     removeTableRow,
     handleSubmit,
     resetForm,
-    getFormDataAsJSON
+    getFormDataAsJSON,
+    isLoading
   };
 };

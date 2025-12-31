@@ -113,6 +113,24 @@ export class AssessmentTaskController {
     return await this.assesmentService.getEvidenceUploaded(assessmentId);
   }
 
+  @Get("get-interview-evidences/:projectId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getInterviewEvidences(@Param("projectId") projectId: string) {
+    return await this.assesmentService.getInterviewEvidences(projectId);
+  }
+
+  @Get("get-document-evidences/:projectId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getDocumentEvidences(@Param("projectId") projectId: string) {
+    return await this.assesmentService.getDocumentEvidences(projectId);
+  }
+
+  @Get("get-other-evidences/:projectId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getOtherEvidences(@Param("projectId") projectId: string) {
+    return await this.assesmentService.getOtherEvidences(projectId);
+  }
+
   @Post("send-emails/:projectId")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async sendEmails(
