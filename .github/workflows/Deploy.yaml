@@ -95,7 +95,7 @@ jobs:
 
               
               echo "🛩️🛩️copying /server/src"
-              scp -o StrictHostKeyChecking=no -r ./server/src ubuntu@43.205.10.52:/home/ubuntu/server/src
+              ###### scp -o StrictHostKeyChecking=no -r ./server/src ubuntu@43.205.10.52:/home/ubuntu/server/src
 
               echo "🛩️🛩️copying /server/.env"
               scp -o StrictHostKeyChecking=no -r ./server/.env ubuntu@43.205.10.52:/home/ubuntu/server/.env
@@ -124,7 +124,7 @@ jobs:
               scp -o StrictHostKeyChecking=no -r ./client/dist ubuntu@43.205.10.52:/home/ubuntu/client
 
               echo "🛩️🛩️copying /client/src"
-              scp -o StrictHostKeyChecking=no -r ./client/src ubuntu@43.205.10.52:/home/ubuntu/client/src
+              ###### scp -o StrictHostKeyChecking=no -r ./client/src ubuntu@43.205.10.52:/home/ubuntu/client/src
 
               echo "✅ Done in ${SECONDS} seconds"
               step5_time=$SECONDS
