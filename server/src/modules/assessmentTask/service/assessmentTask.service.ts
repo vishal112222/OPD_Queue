@@ -38,7 +38,7 @@ export class AssessmentTaskService extends BaseService {
     private readonly rocAssetControlQstn: RocAssetControlQstnService,
     private readonly userService: UserService,
     private readonly outBoxService: OutboxService,
-    private readonly RocAssetControlService : RocAssetControlService
+    private readonly RocAssetControlService: RocAssetControlService
   ) {
     super(connection);
   }
@@ -89,156 +89,154 @@ export class AssessmentTaskService extends BaseService {
     return await this.AssessmentTaskDAO.find(filter);
   }
 
-async allAssesmentbyAEStakeholder(
-  projectId: string,
-  primaryAEStakeholderId: string,
-  query: { complianceType?: string; search?: string; sort?: Record<string, string | number> }
-) {
-  console.log("query------->", query);
+  async allAssesmentbyAEStakeholder(
+    projectId: string,
+    primaryAEStakeholderId: string,
+    query: {
+      complianceType?: string;
+      search?: string;
+      sort?: Record<string, string | number>;
+    }
+  ) {
+    console.log("query------->", query);
 
-  // -----------------------------------------
-  // ⭐ MATCH FILTER (TS-safe dynamic object)
-  // -----------------------------------------
-  const matchStage: Record<string, unknown> = {
-    projectId,
-    primaryAEStakeholderId,
-  };
+    // -----------------------------------------
+    // ⭐ MATCH FILTER (TS-safe dynamic object)
+    // -----------------------------------------
+    const matchStage: Record<string, unknown> = {
+      projectId,
+      primaryAEStakeholderId,
+    };
 
-  if (query.search) {
-    matchStage.deviceRefName = { $regex: query.search, $options: "i" };
-  }
-  if (query.complianceType) {
-    matchStage["questionnaire.complianceType"] = query.complianceType;
-  }
+    if (query.search) {
+      matchStage.deviceRefName = { $regex: query.search, $options: "i" };
+    }
+    if (query.complianceType) {
+      matchStage["questionnaire.complianceType"] = query.complianceType;
+    }
 
-  const sortStage: Record<string, 1 | -1> = {};
+    const sortStage: Record<string, 1 | -1> = {};
 
-  if (query.sort && typeof query.sort === "object") {
-    Object.keys(query.sort).forEach((key) => {
-      let direction = query.sort![key]; 
+    if (query.sort && typeof query.sort === "object") {
+      Object.keys(query.sort).forEach((key) => {
+        let direction = query.sort![key];
 
-      if (typeof direction === "string") {
-        direction = direction.toLowerCase();
-      }
+        if (typeof direction === "string") {
+          direction = direction.toLowerCase();
+        }
 
-      sortStage[key] =
-        direction === "asc" || direction === 1 ? 1 : -1;
+        sortStage[key] = direction === "asc" || direction === 1 ? 1 : -1;
+      });
+    }
+
+    const pipeline: Record<string, unknown>[] = [{ $match: matchStage }];
+
+    if (Object.keys(sortStage).length > 0) {
+      pipeline.push({ $sort: sortStage });
+    }
+
+    pipeline.push({
+      $facet: {
+        items: [
+          {
+            $addFields: {
+              totalQuestionCount: {
+                $size: { $ifNull: ["$questionnaire.questions", []] },
+              },
+              answeredQuestionCount: {
+                $size: {
+                  $filter: {
+                    input: "$questionnaire.questions",
+                    as: "question",
+                    cond: {
+                      $and: [
+                        { $ne: ["$$question.userResponse", null] },
+                        { $ne: ["$$question.userResponse", ""] },
+                        { $ne: ["$$question.userResponse", undefined] },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          },
+          {
+            $addFields: {
+              hasAllUserResponses: {
+                $eq: ["$totalQuestionCount", "$answeredQuestionCount"],
+              },
+            },
+          },
+          {
+            $project: {
+              id: "$_id",
+              projectId: 1,
+              department: 1,
+              deviceRefName: 1,
+              deviceType: 1,
+              primaryAEStakeholderId: 1,
+              evidences: 1,
+              createDtTime: 1,
+              hasAllUserResponses: 1,
+              "questionnaire.questions": 1,
+              "questionnaire.currentQuestionTracker": 1,
+              "questionnaire.isCompletedAllQuestions": 1,
+              "questionnaire.complianceType": 1,
+              "questionnaire.title": 1,
+              "questionnaire.description": 1,
+              "questionnaire.id": 1,
+            },
+          },
+        ],
+        totalCount: [{ $count: "count" }],
+      },
     });
 
-  }
+    const data = await this.AssessmentTaskDAO.aggregate(pipeline);
 
-
-  const pipeline: Record<string, unknown>[] = [
-    { $match: matchStage },
-  ];
-
-  if (Object.keys(sortStage).length > 0) {
-    pipeline.push({ $sort: sortStage });
-  }
-
-  pipeline.push({
-    $facet: {
-      items: [
-        {
-          $addFields: {
-            totalQuestionCount: {
-              $size: { $ifNull: ["$questionnaire.questions", []] }
-            },
-            answeredQuestionCount: {
-              $size: {
-                $filter: {
-                  input: "$questionnaire.questions",
-                  as: "question",
-                  cond: {
-                    $and: [
-                      { $ne: ["$$question.userResponse", null] },
-                      { $ne: ["$$question.userResponse", ""] },
-                      { $ne: ["$$question.userResponse", undefined] }
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        {
-          $addFields: {
-            hasAllUserResponses: {
-              $eq: ["$totalQuestionCount", "$answeredQuestionCount"]
-            }
-          }
-        },
-        {
-          $project: {
-            id: "$_id",
-            projectId: 1,
-            department: 1,
-            deviceRefName: 1,
-            deviceType: 1,
-            primaryAEStakeholderId: 1,
-            evidences: 1,
-            createDtTime: 1,
-            hasAllUserResponses: 1,
-            "questionnaire.questions": 1,
-            "questionnaire.currentQuestionTracker": 1,
-            "questionnaire.isCompletedAllQuestions": 1,
-            "questionnaire.complianceType": 1,
-            "questionnaire.title": 1,
-            "questionnaire.description": 1,
-            "questionnaire.id": 1
-          }
-        }
-      ],
-      totalCount: [{ $count: "count" }]
-    }
-  });
-
-  const data = await this.AssessmentTaskDAO.aggregate(pipeline);
-
-  const items = data[0].items;
-  const totalCount = data[0].totalCount[0]?.count || 0;
-
-  return {
-    items,
-    totalCount
-  };
-}
-
-  
-async allAssesmentStakeholders(id: string) {
-  const filter = {
-    projectId: id
-  };
-
-  const projectDetails = await this.projectService.getProjectById(id);
-  const devices = await this.AssessmentTaskDAO.find(filter);
-  const gaps = await this.RocAssetControlService.getStakeholderGaps(id);
-
-  const assessorList = projectDetails?.aeInternalAssessors || [];
-
-  // Add department to each filteredGap based on AEInternalAssessor
-  const enrichedFilteredGaps = gaps?.filteredGaps?.map((gap) => {
-    const assessor = assessorList.find(
-      (a) => a.email.toLowerCase() === gap.AEInternalAssessor.toLowerCase()
-    );
+    const items = data[0].items;
+    const totalCount = data[0].totalCount[0]?.count || 0;
 
     return {
-      ...gap,
-      department: assessor?.department || null
+      items,
+      totalCount,
     };
-  }) || [];
+  }
 
-  return {
-    devices,
-    projectDetails,
-    
-    gaps: {
-      ...gaps,
-      filteredGaps: enrichedFilteredGaps
-    }
-  };
-}
+  async allAssesmentStakeholders(id: string) {
+    const filter = {
+      projectId: id,
+    };
 
+    const projectDetails = await this.projectService.getProjectById(id);
+    const devices = await this.AssessmentTaskDAO.find(filter);
+    const gaps = await this.RocAssetControlService.getStakeholderGaps(id);
+
+    const assessorList = projectDetails?.aeInternalAssessors || [];
+
+    // Add department to each filteredGap based on AEInternalAssessor
+    const enrichedFilteredGaps =
+      gaps?.filteredGaps?.map((gap) => {
+        const assessor = assessorList.find(
+          (a) => a.email.toLowerCase() === gap.AEInternalAssessor.toLowerCase()
+        );
+
+        return {
+          ...gap,
+          department: assessor?.department || null,
+        };
+      }) || [];
+
+    return {
+      devices,
+      projectDetails,
+
+      gaps: {
+        ...gaps,
+        filteredGaps: enrichedFilteredGaps,
+      },
+    };
+  }
 
   async userResponse(updateDto: userResponseDto): Promise<AssessmentTaskDTO> {
     const { questionId, choiceValue, assessmentId } = updateDto;
@@ -254,28 +252,28 @@ async allAssesmentStakeholders(id: string) {
     questionnaire.currentQuestionTracker = questionId;
     const updatedQuestions: QuestionDto[] = questionnaire.questions.map(
       (question) => {
-         if (question._id === questionId) {
-            const isArray = Array.isArray(choiceValue);
-            let userResponse;
+        if (question._id === questionId) {
+          const isArray = Array.isArray(choiceValue);
+          let userResponse;
 
-            switch (question.type) {
-              case "short_text":
-              case "long_text":
-              case "single_choice":
-              case "file_type":
-                userResponse = isArray ? choiceValue[0] : choiceValue;
-                break;
+          switch (question.type) {
+            case "short_text":
+            case "long_text":
+            case "single_choice":
+            case "file_type":
+              userResponse = isArray ? choiceValue[0] : choiceValue;
+              break;
 
-              case "multiple_choice":
-                userResponse = isArray ? choiceValue : [choiceValue];
-                break;
+            case "multiple_choice":
+              userResponse = isArray ? choiceValue : [choiceValue];
+              break;
 
-              default:
-                userResponse = question.userResponse;
-            }
-
-            return { ...question, userResponse };
+            default:
+              userResponse = question.userResponse;
           }
+
+          return { ...question, userResponse };
+        }
         return question;
       }
     );
@@ -296,20 +294,26 @@ async allAssesmentStakeholders(id: string) {
     if (!existing) {
       throw new NotFoundException(`Assessment Task with id ${id} not found`);
     }
-  let refName = "";
+    let refName = "";
 
-if (evidenceDTO.evidenceCategory.toLowerCase() === "document") {
-  refName = `Doc-${randomUUID()}`;
-} else if (evidenceDTO.evidenceCategory.toLowerCase() === "interview") {
-  refName = `Int-${randomUUID()}`;
-} else {
-  refName = `Evidence-${randomUUID()}`;
-}
+    if (evidenceDTO.evidenceCategory.toLowerCase() === "document") {
+      refName = `Doc-${(Date.now() + Math.floor(Math.random() * 100))
+        .toString()
+        .slice(-5)}`;
+    } else if (evidenceDTO.evidenceCategory.toLowerCase() === "interview") {
+      refName = `Int-${(Date.now() + Math.floor(Math.random() * 100))
+        .toString()
+        .slice(-5)}`;
+    } else {
+      refName = `Evidence-${(Date.now() + Math.floor(Math.random() * 100))
+        .toString()
+        .slice(-5)}`;
+    }
     const evidenceWithCategory = {
       ...evidenceDTO,
       evidenceCategory: evidenceDTO.evidenceCategory || "document",
       refName: refName || "",
-      testingProcedure: evidenceDTO.testingProcedure|| "",
+      testingProcedure: evidenceDTO.testingProcedure || "",
       uploadedAt: evidenceDTO.uploadedAt || new Date(),
     };
 
@@ -335,9 +339,17 @@ if (evidenceDTO.evidenceCategory.toLowerCase() === "document") {
       primaryAEStakeholderId,
       evidences,
     } = data;
-    const  primaryAEStakeholdername = await this.userService.findUserByEmail(primaryAEStakeholderId);
-    if(questionnaire){
-      this.AssessmentTaskDAO.update(assessmentId, {questionnaire: {...questionnaire,isCompletedAllQuestions: true, currentQuestionTracker: ""}});
+    const primaryAEStakeholdername = await this.userService.findUserByEmail(
+      primaryAEStakeholderId
+    );
+    if (questionnaire) {
+      this.AssessmentTaskDAO.update(assessmentId, {
+        questionnaire: {
+          ...questionnaire,
+          isCompletedAllQuestions: true,
+          currentQuestionTracker: "",
+        },
+      });
     }
     for (const q of questionnaire.questions || []) {
       const isExisting = await this.rocAssetControl.getFilterData({
@@ -384,7 +396,9 @@ if (evidenceDTO.evidenceCategory.toLowerCase() === "document") {
         controlNo: q.subControl,
         qstnID: q._id,
         qstnDesc: q.text,
-        response: Array.isArray(q.userResponse) ? q.userResponse.join(", ") : (q.userResponse || "NA"),
+        response: Array.isArray(q.userResponse)
+          ? q.userResponse.join(", ")
+          : q.userResponse || "NA",
         evidences: matchingEvidences.length > 0 ? matchingEvidences : [],
         evidenceReference: q.evidenceReference,
       });
@@ -485,7 +499,8 @@ if (evidenceDTO.evidenceCategory.toLowerCase() === "document") {
     const fileUploadGaps = questions.filter(
       (q) =>
         q.type === "file_type" &&
-        (!q.userResponse || (typeof q.userResponse === "string" && q.userResponse.trim() === ""))
+        (!q.userResponse ||
+          (typeof q.userResponse === "string" && q.userResponse.trim() === ""))
     );
 
     return fileUploadGaps;
@@ -567,7 +582,7 @@ if (evidenceDTO.evidenceCategory.toLowerCase() === "document") {
 
     const processedUsers = new Set<string>();
     const processedTasks = new Set<string>();
-    const usersToAddToProject = new Set<string>(); 
+    const usersToAddToProject = new Set<string>();
 
     for (const task of tasksToProcess) {
       const email = task.primaryAEStakeholderId;
@@ -652,28 +667,27 @@ if (evidenceDTO.evidenceCategory.toLowerCase() === "document") {
           emailSent: true,
         });
       }
-       const options: Intl.DateTimeFormatOptions = {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  timeZone: "Asia/Kolkata"
-};
+      const options: Intl.DateTimeFormatOptions = {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kolkata",
+      };
 
-const today = new Date().toLocaleDateString("en-GB", options);
-// Result → "22 Dec 2025"
+      const today = new Date().toLocaleDateString("en-GB", options);
+      // Result → "22 Dec 2025"
 
+      const stakeholderDevices = projectDetails.device?.filter(
+        (dev) => dev.primaryAEStakeholderId === email
+      );
 
-const stakeholderDevices = projectDetails.device?.filter(
-  (dev) => dev.primaryAEStakeholderId === email
-);
-
-for (const dev of stakeholderDevices) {
-  await this.projectService.updateDeviceQuestionnaireSent(
-    projectId,
-    dev.id,
-    today
-  );
-}
+      for (const dev of stakeholderDevices) {
+        await this.projectService.updateDeviceQuestionnaireSent(
+          projectId,
+          dev.id,
+          today
+        );
+      }
       processedUsers.add(email);
     }
 
@@ -756,185 +770,181 @@ for (const dev of stakeholderDevices) {
     return result;
   }
 
-   async storeTranscript(assesmentId: string, submitTranscriptDto: SubmitTranscriptDTO) {
-      const assesment: any = await this.AssessmentTaskDAO.findById(assesmentId);
-      if (!assesment) return;
-  
-      const existingTranscripts = assesment.chatTranscripts || [];
-      const existingIndex = existingTranscripts.findIndex(
-        (t: any) => t.questionnaireId === submitTranscriptDto.questionnaireId
-      );
-  
-      let updatedTranscripts;
-      if (existingIndex >= 0) {
-        updatedTranscripts = [...existingTranscripts];
-        updatedTranscripts[existingIndex] = {
+  async storeTranscript(
+    assesmentId: string,
+    submitTranscriptDto: SubmitTranscriptDTO
+  ) {
+    const assesment: any = await this.AssessmentTaskDAO.findById(assesmentId);
+    if (!assesment) return;
+
+    const existingTranscripts = assesment.chatTranscripts || [];
+    const existingIndex = existingTranscripts.findIndex(
+      (t: any) => t.questionnaireId === submitTranscriptDto.questionnaireId
+    );
+
+    let updatedTranscripts;
+    if (existingIndex >= 0) {
+      updatedTranscripts = [...existingTranscripts];
+      updatedTranscripts[existingIndex] = {
+        questionnaireId: submitTranscriptDto.questionnaireId,
+        transcript: submitTranscriptDto.transcript,
+      };
+    } else {
+      updatedTranscripts = [
+        ...existingTranscripts,
+        {
           questionnaireId: submitTranscriptDto.questionnaireId,
           transcript: submitTranscriptDto.transcript,
-        };
-      } else {
-       
-        updatedTranscripts = [
-          ...existingTranscripts,
-          {
-            questionnaireId: submitTranscriptDto.questionnaireId,
-            transcript: submitTranscriptDto.transcript,
-          },
-        ];
-      }
-  
-      const updatedAssessment = {
-        ...assesment,
-        chatTranscripts: updatedTranscripts,
-      };
-  
-      return this.AssessmentTaskDAO.update(assesmentId, updatedAssessment);
+        },
+      ];
     }
 
-      async getTranscript(assessmentId: string) {
+    const updatedAssessment = {
+      ...assesment,
+      chatTranscripts: updatedTranscripts,
+    };
+
+    return this.AssessmentTaskDAO.update(assesmentId, updatedAssessment);
+  }
+
+  async getTranscript(assessmentId: string) {
     const assesment = await this.AssessmentTaskDAO.findById(assessmentId);
     if (!assesment) return;
 
-    const transcript = assesment.chatTranscripts
+    const transcript = assesment.chatTranscripts;
     return transcript[0].transcript;
   }
 
-async getAssessorCardsByProject(
-  projectId: string,
-  sort?: Record<string, 1 | -1 | "asc" | "desc">,
-  search?: string,
-  page = 1,
-  limit = 5
-) {
-  const mongoSort: Record<string, 1 | -1> = {};
+  async getAssessorCardsByProject(
+    projectId: string,
+    sort?: Record<string, 1 | -1 | "asc" | "desc">,
+    search?: string,
+    page = 1,
+    limit = 5
+  ) {
+    const mongoSort: Record<string, 1 | -1> = {};
 
-  if (sort) {
-    for (const key of Object.keys(sort)) {
-      const value = sort[key];
-      mongoSort[key] =
-        value === "desc" || value === -1 ? -1 : 1;
+    if (sort) {
+      for (const key of Object.keys(sort)) {
+        const value = sort[key];
+        mongoSort[key] = value === "desc" || value === -1 ? -1 : 1;
+      }
     }
-  }
 
-  const skip = (page - 1) * limit;
+    const skip = (page - 1) * limit;
 
-  const pipeline: Record<string, unknown>[] = [
-    {
-      $match: {
-        $or: [
-          { projectId: new Types.ObjectId(projectId) },
-          { projectId: projectId },
-        ],
+    const pipeline: Record<string, unknown>[] = [
+      {
+        $match: {
+          $or: [
+            { projectId: new Types.ObjectId(projectId) },
+            { projectId: projectId },
+          ],
+        },
       },
-    },
 
-    {
-      $group: {
-        _id: "$primaryAEStakeholderId",
-        primaryAEStakeholderId: { $first: "$primaryAEStakeholderId" },
-        assessorName: { $first: "$assessorName" },
-        totalAssignments: { $sum: 1 },
-        lastAssignedDate: { $max: "$createDtTime" },
-        assessments: {
-          $push: {
-            tracker: "$questionnaire.currentQuestionTracker",
-            completed: "$questionnaire.isCompletedAllQuestions",
+      {
+        $group: {
+          _id: "$primaryAEStakeholderId",
+          primaryAEStakeholderId: { $first: "$primaryAEStakeholderId" },
+          assessorName: { $first: "$assessorName" },
+          totalAssignments: { $sum: 1 },
+          lastAssignedDate: { $max: "$createDtTime" },
+          assessments: {
+            $push: {
+              tracker: "$questionnaire.currentQuestionTracker",
+              completed: "$questionnaire.isCompletedAllQuestions",
+            },
           },
         },
       },
-    },
 
-    {
-      $addFields: {
-        status: {
-          $switch: {
-            branches: [
-              {
-                case: {
-                  $anyElementTrue: {
-                    $map: {
-                      input: "$assessments",
-                      as: "a",
-                      in: {
-                        $and: [
-                          { $ne: ["$$a.tracker", ""] },
-                          { $eq: ["$$a.completed", false] },
-                        ],
+      {
+        $addFields: {
+          status: {
+            $switch: {
+              branches: [
+                {
+                  case: {
+                    $anyElementTrue: {
+                      $map: {
+                        input: "$assessments",
+                        as: "a",
+                        in: {
+                          $and: [
+                            { $ne: ["$$a.tracker", ""] },
+                            { $eq: ["$$a.completed", false] },
+                          ],
+                        },
                       },
                     },
                   },
+                  then: "In Progress",
                 },
-                then: "In Progress",
-              },
-              {
-                case: {
-                  $allElementsTrue: {
-                    $map: {
-                      input: "$assessments",
-                      as: "a",
-                      in: {
-                        $and: [
-                          { $eq: ["$$a.tracker", ""] },
-                          { $eq: ["$$a.completed", true] },
-                        ],
+                {
+                  case: {
+                    $allElementsTrue: {
+                      $map: {
+                        input: "$assessments",
+                        as: "a",
+                        in: {
+                          $and: [
+                            { $eq: ["$$a.tracker", ""] },
+                            { $eq: ["$$a.completed", true] },
+                          ],
+                        },
                       },
                     },
                   },
+                  then: "Completed",
                 },
-                then: "Completed",
-              },
-            ],
-            default: "Not Started",
+              ],
+              default: "Not Started",
+            },
           },
         },
       },
-    },
 
-    {
-      $project: {
-        _id: 0,
-        assessorName: 1,
-        primaryAEStakeholderId: 1,
-        totalAssignments: 1,
-        lastAssignedDate: 1,
-        status: 1,
+      {
+        $project: {
+          _id: 0,
+          assessorName: 1,
+          primaryAEStakeholderId: 1,
+          totalAssignments: 1,
+          lastAssignedDate: 1,
+          status: 1,
+        },
       },
-    },
-  ];
+    ];
     if (search && search.trim()) {
-    pipeline.push({
-      $match: {
-        assessorName: {
-          $regex: search,
-          $options: "i", 
+      pipeline.push({
+        $match: {
+          assessorName: {
+            $regex: search,
+            $options: "i",
+          },
         },
+      });
+    }
+
+    if (Object.keys(mongoSort).length > 0) {
+      pipeline.push({ $sort: mongoSort });
+    }
+
+    pipeline.push({
+      $facet: {
+        data: [{ $skip: skip }, { $limit: limit }],
+        meta: [{ $count: "total" }],
       },
     });
+
+    const result = await this.AssessmentTaskDAO.aggregate(pipeline);
+
+    return {
+      data: result[0]?.data || [],
+      totalCount: result[0]?.meta[0]?.total || 0,
+      page,
+      limit,
+    };
   }
-
-  if (Object.keys(mongoSort).length > 0) {
-    pipeline.push({ $sort: mongoSort });
-  }
-
-
-  pipeline.push({
-    $facet: {
-      data: [{ $skip: skip }, { $limit: limit }],
-      meta: [{ $count: "total" }],
-    },
-  });
-
-
-  const result = await this.AssessmentTaskDAO.aggregate(pipeline);
-
-  return {
-    data: result[0]?.data || [],
-    totalCount: result[0]?.meta[0]?.total || 0,
-    page,
-    limit,
-  };
-}
-
-
-
 }
