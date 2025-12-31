@@ -81,3 +81,51 @@ export const GenerateAIResponse = async (
     throw error;
   }
 };
+
+export const getInterviewEvidences = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/get-interview-evidences/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching interview evidences:", error);
+    throw error;
+  }
+};
+
+export const getDocumentEvidences = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/get-document-evidences/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching document evidences:", error);
+    throw error;
+  }
+};
+
+export const getOtherEvidences = async (
+  axiosInstance: AxiosInstance,
+  projectId: string
+) => {
+  try {
+    const response = await axiosInstance.get(
+      `/api/assesment-task/get-other-evidences/${projectId}`,
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching other evidences:", error);
+    throw error;
+  }
+};
