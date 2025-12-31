@@ -25,7 +25,7 @@ import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { UserRole, UserStatus } from "src/modules/authentication/Constant";
 import { SubmitTranscriptDTO } from "../dtos/submitTranscript.dto";
-
+import { randomUUID } from "crypto";
 @Injectable()
 export class AssessmentTaskService extends BaseService {
   constructor(
@@ -296,12 +296,20 @@ async allAssesmentStakeholders(id: string) {
     if (!existing) {
       throw new NotFoundException(`Assessment Task with id ${id} not found`);
     }
+  let refName = "";
 
+if (evidenceDTO.evidenceCategory.toLowerCase() === "document") {
+  refName = `Doc-${randomUUID()}`;
+} else if (evidenceDTO.evidenceCategory.toLowerCase() === "interview") {
+  refName = `Int-${randomUUID()}`;
+} else {
+  refName = `Evidence-${randomUUID()}`;
+}
     const evidenceWithCategory = {
       ...evidenceDTO,
       evidenceCategory: evidenceDTO.evidenceCategory || "document",
       refName: evidenceDTO.refName || "",
-      testingProcedure: evidenceDTO.testingProcedure || "",
+      testingProcedure: refName|| "",
       uploadedAt: evidenceDTO.uploadedAt || new Date(),
     };
 
