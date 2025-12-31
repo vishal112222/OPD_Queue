@@ -16,13 +16,12 @@ async function bootstrap() {
   const allowedHosts = [
     "pi-audit-app.radpretation.ai",
     "https://pi-audit-app.radpretation.ai",
-    
     "localhost:8000",
     "http://localhost:8000",
     "http://localhost:5173",
     "localhost:5173",
   ];
-app.useGlobalInterceptors(new CryptoInterceptor());
+// app.useGlobalInterceptors(new CryptoInterceptor());
 
   app.use((req, res, next) => {
     const incomingHost = req.headers.host?.toLowerCase();
