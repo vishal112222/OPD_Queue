@@ -308,8 +308,8 @@ if (evidenceDTO.evidenceCategory.toLowerCase() === "document") {
     const evidenceWithCategory = {
       ...evidenceDTO,
       evidenceCategory: evidenceDTO.evidenceCategory || "document",
-      refName: evidenceDTO.refName || "",
-      testingProcedure: refName|| "",
+      refName: refName || "",
+      testingProcedure: evidenceDTO.testingProcedure|| "",
       uploadedAt: evidenceDTO.uploadedAt || new Date(),
     };
 
