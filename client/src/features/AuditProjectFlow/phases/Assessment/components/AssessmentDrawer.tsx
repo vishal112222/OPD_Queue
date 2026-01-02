@@ -83,6 +83,7 @@ useEffect(() => {
       selectedControl.title
     ).then((allEvidences) => {
       if (Array.isArray(allEvidences) && allEvidences.length > 0) {
+        
         setEvidenceNo(allEvidences);
       } else {
         console.log("No evidences found for", selectedControl.title);

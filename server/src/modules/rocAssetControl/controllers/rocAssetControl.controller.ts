@@ -144,6 +144,7 @@ export class RocAssetControlController {
   async getAllControlEvidences(
   @Param("projectId") projectId: string,
   @Param("controlNo") controlNo: string) {
+    
     return await this.rocAssetControlService.getAllControlEvidences(projectId,controlNo);
   }
 
