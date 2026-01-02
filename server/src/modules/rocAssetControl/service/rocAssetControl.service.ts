@@ -465,7 +465,6 @@ async getAllControlEvidences(
 ): Promise<EvidenceDto[]> {
 
   const filter = { projectId, controlNo };
-
   const assessments: RocAssetControlDTO[] =
     await this.RocAssetControlDao.find(filter);
 

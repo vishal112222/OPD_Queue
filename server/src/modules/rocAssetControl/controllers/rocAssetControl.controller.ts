@@ -140,7 +140,7 @@ export class RocAssetControlController {
   }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @Get('assessmnt-control-evidences/:projectId/:controlNo')
+    @Get('assessmnt-control-evidences/:projectId/:controlNo')
   async getAllControlEvidences(
   @Param("projectId") projectId: string,
   @Param("controlNo") controlNo: string) {
