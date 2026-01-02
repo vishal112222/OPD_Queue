@@ -459,8 +459,12 @@ export class RocAssetControlService extends BaseService {
     return fullAssessment?.evidences ?? [];
   }
 
-  async getAllControlEvidences(controlNo: string): Promise<EvidenceDto[]> {
-  const filter = { controlNo };
+async getAllControlEvidences(
+  projectId: string,
+  controlNo: string
+): Promise<EvidenceDto[]> {
+
+  const filter = { projectId, controlNo };
 
   const assessments: RocAssetControlDTO[] =
     await this.RocAssetControlDao.find(filter);
@@ -469,13 +473,15 @@ export class RocAssetControlService extends BaseService {
     throw new Error("Assessments not found");
   }
 
-  // Flatten + filter evidences
+  // 🔑 Extract numeric control (Control-3.1.1 → 3.1.1)
+  const numericControl = controlNo.replace(/^Control-/, "");
+
   const filteredEvidences: EvidenceDto[] = [];
 
   assessments.forEach((assessment) => {
     if (Array.isArray(assessment.evidences)) {
       const matched = assessment.evidences.filter((evidence) =>
-        evidence.testingProcedure?.startsWith(controlNo)
+        evidence.testingProcedure?.startsWith(numericControl)
       );
 
       filteredEvidences.push(...matched);
@@ -484,6 +490,7 @@ export class RocAssetControlService extends BaseService {
 
   return filteredEvidences;
 }
+
 
 
   async getUniqueReqNo(projectId: string, reqNo: string) {
