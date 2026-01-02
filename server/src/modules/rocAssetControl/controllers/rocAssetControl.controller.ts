@@ -140,10 +140,12 @@ export class RocAssetControlController {
   }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @Get('assessmnt-control-evidences/:controlNo')
+    @Get('assessmnt-control-evidences/:projectId/:controlNo')
   async getAllControlEvidences(
+  @Param("projectId") projectId: string,
   @Param("controlNo") controlNo: string) {
-    return await this.rocAssetControlService.getAllControlEvidences(controlNo);
+    
+    return await this.rocAssetControlService.getAllControlEvidences(projectId,controlNo);
   }
 
 //find-alldevice-gaps based on category
