@@ -460,24 +460,31 @@ export class RocAssetControlService extends BaseService {
   }
 
   async getAllControlEvidences(controlNo: string): Promise<EvidenceDto[]> {
-    const filter = {
-      controlNo,
-    };
-    const assessments: RocAssetControlDTO[] =
-      await this.RocAssetControlDao.find(filter);
-    if (!assessments || assessments.length === 0)
-      throw new Error("Assessments not found");
+  const filter = { controlNo };
 
-    // Flatten all evidences from all assessments
-    const allEvidences: EvidenceDto[] = [];
-    assessments.forEach((assessment) => {
-      if (assessment.evidences && Array.isArray(assessment.evidences)) {
-        allEvidences.push(...assessment.evidences);
-      }
-    });
+  const assessments: RocAssetControlDTO[] =
+    await this.RocAssetControlDao.find(filter);
 
-    return allEvidences;
+  if (!assessments || assessments.length === 0) {
+    throw new Error("Assessments not found");
   }
+
+  // Flatten + filter evidences
+  const filteredEvidences: EvidenceDto[] = [];
+
+  assessments.forEach((assessment) => {
+    if (Array.isArray(assessment.evidences)) {
+      const matched = assessment.evidences.filter((evidence) =>
+        evidence.testingProcedure?.startsWith(controlNo)
+      );
+
+      filteredEvidences.push(...matched);
+    }
+  });
+
+  return filteredEvidences;
+}
+
 
   async getUniqueReqNo(projectId: string, reqNo: string) {
     const filter = { projectId, reqNo };
