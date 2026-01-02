@@ -80,7 +80,12 @@ useEffect(() => {
       selectedControl.title
     ).then((allEvidences) => {
       if (Array.isArray(allEvidences) && allEvidences.length > 0) {
-        setEvidenceNo(allEvidences);
+        // Filter evidences where testingProcedure starts with selectedControl.title
+        // e.g., "1.1.2" should match "1.1.2a", "1.1.2b", etc.
+        const filteredEvidences = allEvidences.filter((evidence) => {
+          return evidence.testingProcedure?.startsWith(selectedControl.title);
+        });
+        setEvidenceNo(filteredEvidences);
       } else {
         console.log("No evidences found for", selectedControl.title);
         setEvidenceNo([]);

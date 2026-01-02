@@ -5,14 +5,12 @@ import ImageIcon from "@mui/icons-material/Image";
 import CloseIcon from "@mui/icons-material/Close";
 import { UploadedEvidence } from "../../../api/AssetControl";
 import { useSelector } from "react-redux";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { selectAssessmentId } from "../../../redux/assessmentSlice";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import { RootState } from "../../../redux/store";
 
 const EvidencesGallery = () => {
   const assessmentId = useSelector(selectAssessmentId);
-  const selectedControl = useSelector((state: RootState) => state.assessment.selectedControl);
   const {
     selectedImage,
     selectedImageName,
@@ -35,18 +33,6 @@ const EvidencesGallery = () => {
     getEvidenceUploaded();
   }, [assessmentId, axiosInstance]);
 
-  // Filter evidences based on selected control
-  const filteredEvidences = useMemo(() => {
-    if (!selectedControl || !selectedControl.title) {
-      return EvidenceUploaded;
-    }
-    
-    // Filter by checking if testingProcedure starts with the control title
-    return EvidenceUploaded.filter((evidence) => {
-      return evidence.testingProcedure?.startsWith(selectedControl.title);
-    });
-  }, [EvidenceUploaded, selectedControl]);
-
   return (
     <div className={styles.enhancedImageReview}>
       <div className={styles.reviewHeader}>
@@ -54,20 +40,15 @@ const EvidencesGallery = () => {
         <div>
           <h4 className={styles.reviewTitle}>Evidence Gallery</h4>
           <p className={styles.reviewSubtitle}>
-            Review uploaded evidence files ({filteredEvidences.length} files
+            Review uploaded evidence files ({EvidenceUploaded.length} files
             available)
-            {selectedControl && (
-              <span className={styles.filterIndicator}>
-                {" "}• Filtered by: {selectedControl.title}
-              </span>
-            )}
           </p>
         </div>
       </div>
 
-      {filteredEvidences.length > 0 ? (
+      {EvidenceUploaded.length > 0 ? (
         <div className={styles.imageGallery}>
-          {filteredEvidences.map((img, i) => (
+          {EvidenceUploaded.map((img, i) => (
             <div key={i} className={styles.imageCard}>
               <div className={styles.imageCardHeader}>
                 <ImageIcon className={styles.imageCardIcon} />
@@ -89,10 +70,7 @@ const EvidencesGallery = () => {
           <ImageIcon className={styles.emptyGalleryIcon} />
           <h5 className={styles.emptyGalleryTitle}>No Evidence Files Found</h5>
           <p className={styles.emptyGalleryText}>
-            {selectedControl 
-              ? `No evidence files found for control ${selectedControl.title}`
-              : `Upload evidence files to review them here`
-            }
+            Upload evidence files to review them here
           </p>
         </div>
       )}
