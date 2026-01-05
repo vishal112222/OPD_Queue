@@ -402,6 +402,52 @@ export class RocAssetControlService extends BaseService {
     });
   }
 
+async updateRevisedEvidences(
+  deviceRef: string,
+  controlNo: string,
+  gapId: string,
+  evidences: EvidenceDto[],
+) {
+  const filter = { controlNo, deviceRef };
+
+  const assessment: RocAssetControlDTO =
+    await this.RocAssetControlDao.findOne(filter);
+
+  if (!assessment) {
+    throw new Error("Assessment not found");
+  }
+
+  if (!assessment.identifiedGaps || assessment.identifiedGaps.length === 0) {
+    throw new Error("No gaps found for this assessment");
+  }
+
+  const gapIndex = assessment.identifiedGaps.findIndex(
+    (gap) => gap.gapId === gapId,
+  );
+
+  if (gapIndex === -1) {
+    throw new Error("Gap not found");
+  }
+
+  const normalizedEvidences = evidences.map((evidence) => ({
+    ...evidence,
+    evidenceCategory: evidence.evidenceCategory || "document",
+    refName: evidence.refName || "",
+    uploadedAt: evidence.uploadedAt || new Date(),
+  }));
+
+  // ✅ Merge into oldEvidence
+  assessment.identifiedGaps[gapIndex].oldEvidence = [
+    ...(assessment.identifiedGaps[gapIndex].oldEvidence || []),
+    ...normalizedEvidences,
+  ];
+
+  // ✅ Update ONLY identifiedGaps
+  return await this.RocAssetControlDao.update(assessment.id, {
+    identifiedGaps: assessment.identifiedGaps,
+  });
+}
+
   async getAssessmentEvidences(
     controlNo: string,
     deviceRef: string

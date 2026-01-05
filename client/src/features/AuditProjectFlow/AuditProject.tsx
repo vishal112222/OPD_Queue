@@ -6,6 +6,7 @@ import AEInternalAssessorsList from "./components/AEInternalAssessorsList";
 import { Route, Routes } from "react-router-dom";
 import AssessmentEvidenceTracker from "./phases/Assessment/components/AssessmentEvidenceTracker";
 import GapManagementComponent from "./phases/GapAndRemediation/components/GapManagementComponent";
+import ProtectedRoute from "../../common/component/ProtectedRoute";
 
 const AuditProject: React.FC = () => {
   const { project } = useProjectView();
@@ -17,13 +18,16 @@ const AuditProject: React.FC = () => {
     <>
       <AuditProjectHeader />
       <Routes>
-        <Route index element={<PhaseContainer />} />
-        <Route path="aelist" element={<AEInternalAssessorsList />} />
-        <Route
-          path="/AssessmentEvidencetracker"
-          element={<AssessmentEvidenceTracker />}
-        />
-        <Route path="/gap-remediation" element={<GapManagementComponent />} />
+        <Route element={<ProtectedRoute allowedRoles={["QSA"]} />}>
+         <Route index element={<PhaseContainer />} />
+          <Route path="aelist" element={<AEInternalAssessorsList />} />
+          <Route
+            path="/AssessmentEvidencetracker"
+            element={<AssessmentEvidenceTracker />}
+          />
+          <Route path="/gap-remediation" element={<GapManagementComponent />} />
+        </Route>
+       
       </Routes>
     </>
   );

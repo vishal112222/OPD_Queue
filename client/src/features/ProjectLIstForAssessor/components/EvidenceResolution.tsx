@@ -3,7 +3,7 @@ import { Alert, Typography, TextField, Box, Paper } from "@mui/material";
 import { UploadCloud, FileText, ArrowRight } from "lucide-react";
 import useAssessor, { Evidence, EvidenceResolutionProps } from "../useAssessor";
 import PrimaryButton from "../../../common/ui/PrimaryButton";
-import {X, ArrowLeft } from "lucide-react";
+import { X, ArrowLeft } from "lucide-react";
 const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
   gap,
   onPreviewEvidence,
@@ -21,9 +21,8 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
     fileInputRef,
     handleBoxClick,
     navigate,
-    removeSelectedFile  
+    removeSelectedFile,
   } = useAssessor();
-
 
   const handleSubmitResolution = async () => {
     if (!resolution.trim()) {
@@ -81,8 +80,8 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
           >
             Previously Uploaded Evidence
           </Typography>
-          {(gap.oldEvidence || []).map((ev: Evidence, idx: number) => (
-            <Box className={styles.fileRowoldEvidence} key={idx}>
+          {(gap.oldEvidence || []).map((ev: Evidence) => (
+            <Box className={styles.fileRowoldEvidence} key={gap.gapId}>
               {/* File Icon */}
               <FileText className={styles.fileIcon} size={22} />
 
@@ -132,25 +131,29 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
 
           {/* Show selected file name */}
           {selectedFile && (
-  <Box className={styles.fileRow}>
-    <FileText size={20} className={styles.icon} />
+            <Box className={styles.fileRow}>
+              <FileText size={20} className={styles.icon} />
 
-    <Box className={styles.fileInfo}>
-      <Typography>{selectedFile.name}</Typography>
-      <Typography variant="caption" color="primary">
-        Ready to upload
-      </Typography>
-    </Box>
+              <Box className={styles.fileInfo}>
+                <Typography>{selectedFile.name}</Typography>
+                <Typography variant="caption" color="primary">
+                  Ready to upload
+                </Typography>
+              </Box>
 
-    {/* DELETE ICON */}
-    <X
-      size={20}
-      className={styles.deleteIcon}
-      onClick={removeSelectedFile}
-      style={{ cursor: "pointer", marginLeft: "10px", color: "#d32f2f" }}
-    />
-  </Box>
-)}
+              {/* DELETE ICON */}
+              <X
+                size={20}
+                className={styles.deleteIcon}
+                onClick={removeSelectedFile}
+                style={{
+                  cursor: "pointer",
+                  marginLeft: "10px",
+                  color: "#d32f2f",
+                }}
+              />
+            </Box>
+          )}
 
           {/* Hidden file input */}
           <input
@@ -195,7 +198,7 @@ const EvidenceResolution: React.FC<EvidenceResolutionProps> = ({
 
         <PrimaryButton
           children="Save"
-          onClick={handleSave}
+          onClick={() => handleSave(gap.gapId)}
           disabled={!selectedFile || isUploading}
           endIcon={<ArrowRight />}
         />
