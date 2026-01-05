@@ -12,6 +12,8 @@ const SamplingEvidence: React.FC = () => {
     addTableRow,
     removeTableRow,
     handleSubmit,
+    isSaving,
+    saveMessage,
   } = useSamplingEvidence();
 
   return (
@@ -19,7 +21,23 @@ const SamplingEvidence: React.FC = () => {
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.formHead}>
           <h3 className={styles.subsectionTitle}>6. Sampling and Evidence</h3>
-          <PrimaryButton children={"Save"} type="submit" noBorder={true}/>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {saveMessage && (
+              <span style={{ 
+                color: saveMessage.type === 'success' ? 'green' : 'red',
+                fontSize: '14px',
+                fontWeight: '500'
+              }}>
+                {saveMessage.text}
+              </span>
+            )}
+            <PrimaryButton 
+              children={isSaving ? "Saving..." : "Save"} 
+              type="submit" 
+              noBorder={true}
+              disabled={isSaving}
+            />
+          </div>
         </div>
 
         <div className={styles.container}>

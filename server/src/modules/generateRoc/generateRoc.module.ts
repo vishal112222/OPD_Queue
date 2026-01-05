@@ -4,6 +4,7 @@ import { AuthModule } from '../authentication/AuthModule';
 import { UserModule } from '../user/user.module';
 import { RocDataPartOneModule } from '../part-I-assessment-overview/roc-data-part-one.module';
 import { RocControlFindingModule } from '../RocControlFinding/rocControlFinding.module';
+import { SamplingEvidenceModule } from '../samplingEvidence/sampling-evidence.module';
 import { GenerateRocController } from './controllers/generateRoc.controller';
 import { GenerateRocService } from './service/generateRoc.service';
 import { RocDataFetcher } from './service/rocDataFetcher';
@@ -15,6 +16,7 @@ import { WordDocumentRenderer } from './service/wordDocumentRenderer';
     RocDataPartOneModule,
     RocControlFindingModule,
     AppendixModule,
+    SamplingEvidenceModule,
     AuthModule,
     UserModule,
   ],
