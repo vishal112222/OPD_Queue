@@ -260,5 +260,66 @@
   "testingProcedure2": "appendixData[2].testingProcedure2",
   "whatTested2": "appendixData[2].whatTested2",
   "evidenceExamined2": "appendixData[2].evidenceExamined2",
-  "testingResults2": "appendixData[2].testingResults2"
+  "testingResults2": "appendixData[2].testingResults2",
+
+  "EvidenceRepoDetails": "samplingEvidence.EvidenceRepoDetails",
+  "EvidenceRepoControlEntities": "samplingEvidence.EvidenceRepoControlEntities",
+  "EvidenceRetention_3Years_Yes": "samplingEvidence.EvidenceRetention_3Years_Yes",
+  "EvidenceRetention_3Years_No": "samplingEvidence.EvidenceRetention_3Years_No",
+  "EvidenceAttestingAssessor": "samplingEvidence.EvidenceAttestingAssessor",
+
+  "Sampling_Used_Yes": "samplingEvidence.Sampling_Used_Yes",
+  "Sampling_Used_No": "samplingEvidence.Sampling_Used_No",
+  "Attesting_Assessor": "samplingEvidence.Attesting_Assessor",
+  "Sampling_Rationale_Desc": "samplingEvidence.Sampling_Rationale_Desc",
+  "Sampling_Method_justification": "samplingEvidence.Sampling_Method_justification",
+  "StandardSampleControls_Yes": "samplingEvidence.StandardSampleControls_Yes",
+  "StandardSampleControls_No": "samplingEvidence.StandardSampleControls_No",
+  "StandardSample_Desc": "samplingEvidence.StandardSample_Desc",
+
+  "SampleSets": {
+    "repeat": true,
+    "source": "samplingEvidence.sampleSets",
+    "fields": {
+      "TestedSampleSetRefNumber": "TestedSampleSetRefNumber",
+      "SampleTypeDescription": "SampleTypeDescription",
+      "SampleSetItemsList": "SampleSetItemsList",
+      "SelectionMethod": "SelectionMethod",
+      "TotalSampledCount": "TotalSampledCount",
+      "TotalPopulationCount": "TotalPopulationCount"
+    }
+  },
+
+  "DocumentEvidence": {
+    "repeat": true,
+    "source": "samplingEvidence.documentEvidence",
+    "fields": {
+      "DocumentReviewEvidenceReferenceNumber": "DocumentReviewEvidenceReferenceNumber",
+      "DocumentNameAndVersion": "DocumentNameAndVersion",
+      "DocumentPurposeDescription": "DocumentPurposeDescription",
+      "DocumentRevisionDate": "DocumentRevisionDate"
+    }
+  },
+
+  "InterviewEvidence": {
+    "repeat": true,
+    "source": "samplingEvidence.interviewEvidence",
+    "fields": {
+      "InterviewEvidenceReferenceNumber": "InterviewEvidenceReferenceNumber",
+      "InterviewEvidenceWorkpaperTitle": "InterviewEvidenceWorkpaperTitle",
+      "InterviewTopicsDescription": "InterviewTopicsDescription",
+      "IntervieweeRoles": "IntervieweeRoles"
+    }
+  },
+
+  "AssessmentEvidence": {
+    "repeat": true,
+    "source": "samplingEvidence.assessmentEvidence",
+    "fields": {
+      "AEvidenceRefNo": "AEvidenceRefNo",
+      "ATitle_Evidence": "ATitle_Evidence",
+      "ATopicsCovered": "ATopicsCovered",
+      "ASampleSetRefNo": "ASampleSetRefNo"
+    }
+  }
 }
