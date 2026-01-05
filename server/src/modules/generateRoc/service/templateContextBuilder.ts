@@ -51,13 +51,49 @@ export class TemplateContextBuilder {
     const mapping = this.loadMapping();
     const ctx: TemplateContext = {};
 
-    // Populate context from mapping file
+    // First, manually process sampling evidence mappings
+    const samplingMappingKeys = ["EvidenceRepoDetails", "EvidenceRepoControlEntities", "EvidenceRetention_3Years_Yes", 
+                                  "EvidenceRetention_3Years_No", "EvidenceAttestingAssessor", "Sampling_Used_Yes", 
+                                  "Sampling_Used_No", "Attesting_Assessor", "Sampling_Rationale_Desc", 
+                                  "Sampling_Method_justification", "StandardSampleControls_Yes", "StandardSampleControls_No", 
+                                  "StandardSample_Desc", "SampleSets", "DocumentEvidence", "InterviewEvidence", "AssessmentEvidence"];
+    
+    samplingMappingKeys.forEach(key => {
+      if (key in mapping) {
+        const entry = mapping[key];
+        try {
+          const result = this.processMapping(rocData, entry as MappingEntry, key);
+          ctx[key] = result;
+        } catch (error) {
+          console.error(`❌ Error manually processing "${key}":`, error);
+          ctx[key] = typeof entry === "string" ? DEFAULT_PLACEHOLDER : [];
+        }
+      }
+    });
+    
     for (const [varName, entry] of Object.entries(mapping)) {
-      ctx[varName] = this.processMapping(rocData, entry as MappingEntry, varName);
+      // Skip if we already processed it manually
+      if (samplingMappingKeys.includes(varName)) {
+        continue;
+      }
+      
+      try {
+        const result = this.processMapping(rocData, entry as MappingEntry, varName);
+        ctx[varName] = result;
+      } catch (error) {
+        console.error(`❌ Error processing mapping for ${varName}:`, error);
+        // Set default value on error
+        ctx[varName] = typeof entry === "string" 
+          ? DEFAULT_PLACEHOLDER 
+          : (entry as any).repeat 
+            ? [] 
+            : DEFAULT_PLACEHOLDER;
+      }
     }
 
     // Add extra computed data
     this.addSpecialData(ctx, rocData);
+    
     return ctx;
   }
 
@@ -78,17 +114,29 @@ export class TemplateContextBuilder {
   private processMapping(rocData: RocData, entry: MappingEntry, varName: string) {
     if (typeof entry === "string") {
       const value = this.resolvePath(rocData, entry);
-      return this.isCheckboxField(varName)
+      // Debug sampling evidence paths
+      if (entry.includes("samplingEvidence")) {
+        console.log(`🔍 [STRING] Resolving path "${entry}" for "${varName}":`, {
+          resolvedValue: value,
+          samplingEvidenceExists: !!rocData.samplingEvidence,
+          samplingEvidenceType: typeof rocData.samplingEvidence,
+          directAccess: rocData.samplingEvidence?.[entry.split(".")[1]],
+        });
+      }
+      const result = this.isCheckboxField(varName)
         ? this.checkbox(value)
         : value ?? DEFAULT_PLACEHOLDER;
+      
+      return result;
     }
 
     if (entry.repeat) {
       const sourceData = this.resolvePath(rocData, entry.source);
-      if (Array.isArray(sourceData)) {
-        return sourceData.map((item) => this.mapRow(item, entry.fields));
+      if (Array.isArray(sourceData) && sourceData.length > 0) {
+        const mapped = sourceData.map((item) => this.mapRow(item, entry.fields));
+        return mapped;
       }
-      if (sourceData && typeof sourceData === "object") {
+      if (sourceData && typeof sourceData === "object" && !Array.isArray(sourceData)) {
         return Object.entries(sourceData).map(([key, item]) =>
           this.mapRow({ ...(item as object), key }, entry.fields)
         );
@@ -102,7 +150,14 @@ export class TemplateContextBuilder {
   /** Maps a row's fields based on mapping definition */
   private mapRow(item: any, fields: Record<string, string>) {
     return Object.entries(fields).reduce((acc, [key, path]) => {
-      const val = this.resolvePath(item, path) ?? DEFAULT_PLACEHOLDER;
+      // For direct property access (when path is the same as key), try direct access first
+      let val;
+      if (path === key && item && typeof item === "object" && path in item) {
+        val = item[path];
+      } else {
+        val = this.resolvePath(item, path);
+      }
+      val = val ?? DEFAULT_PLACEHOLDER;
       acc[key] = this.isCheckboxField(key) ? this.checkbox(val) : val;
       return acc;
     }, {} as Record<string, any>);
@@ -229,10 +284,23 @@ export class TemplateContextBuilder {
 
   /** Resolves a nested property path like "a.b[0].c" safely */
   private resolvePath(obj: any, p: string) {
-    return p.split(".").reduce((o, k) => {
-      const match = k.match(/^(.+)\[(\d+)\]$/);
-      return match ? o?.[match[1]]?.[+match[2]] : o?.[k];
-    }, obj);
+    if (!obj || !p) {
+      return undefined;
+    }
+    try {
+      const result = p.split(".").reduce((o, k) => {
+        if (o === null || o === undefined) {
+          return undefined;
+        }
+        const match = k.match(/^(.+)\[(\d+)\]$/);
+        return match ? o?.[match[1]]?.[+match[2]] : o?.[k];
+      }, obj);
+      
+      return result;
+    } catch (error) {
+      console.error(`❌ Error resolving path "${p}":`, error);
+      return undefined;
+    }
   }
 
   /** Extracts control number from an ID like "Control-1.2.3" */

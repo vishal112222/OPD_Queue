@@ -19,6 +19,7 @@ import { RocAssetControlQstnModule } from "./modules/rocAssetControlQstn/rocAsse
 import { RocDataPartOneModule } from "./modules/part-I-assessment-overview/roc-data-part-one.module";
 import { AppendixModule } from "./modules/appendix/appendix.module";
 import { GenerateRocModule } from "./modules/generateRoc/generateRoc.module";
+import { SamplingEvidenceModule } from "./modules/samplingEvidence/sampling-evidence.module";
 import { SanitizeMiddleware } from "./core/guards/sanitize.middleware";
 
 @Module({
@@ -42,7 +43,8 @@ import { SanitizeMiddleware } from "./core/guards/sanitize.middleware";
     RocAssetControlQstnModule,
     RocDataPartOneModule,
     AppendixModule,
-    GenerateRocModule
+    GenerateRocModule,
+    SamplingEvidenceModule
   ],
 })
 export class AppModule {

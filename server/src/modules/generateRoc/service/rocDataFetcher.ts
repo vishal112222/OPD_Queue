@@ -6,12 +6,15 @@ import { RocControlDataResponse } from "src/modules/RocControlFinding/dtos/RocCo
 import { AppendixADTO } from "src/modules/appendix/dtos/appendix-a.dto";
 import { AppendixCDTO } from "src/modules/appendix/dtos/appendix-c.dto";
 import { AppendixEDTO } from "src/modules/appendix/dtos/appendix-e.dto";
+import { SamplingEvidenceService } from "src/modules/samplingEvidence/service/sampling-evidence.service";
+import { SamplingEvidenceDTO } from "src/modules/samplingEvidence/dtos/sampling-evidence.dto";
 
 export interface RocData {
   projectId: string;
   partOneData: any | null;
   controlFindings: RocControlDataResponse[];
   appendixData: [AppendixADTO | null, AppendixCDTO | null, AppendixEDTO | null];
+  samplingEvidence: SamplingEvidenceDTO | null;
 }
 
 @Injectable()
@@ -19,20 +22,23 @@ export class RocDataFetcher {
   constructor(
     private readonly partOneService: RocDataPartOneService,
     private readonly controlFindingService: RocControlFindingService,
-    private readonly appendixService: AppendixService
+    private readonly appendixService: AppendixService,
+    private readonly samplingEvidenceService: SamplingEvidenceService
   ) {}
 
   async fetch(projectId: string): Promise<RocData> {
-    const [partOne, findings, appendixList] = await Promise.all([
-      this.partOneService.getByProjectId(projectId),
-      this.controlFindingService.getAllControlData(projectId),
-      this.appendixService.getAppendixByProjectId(projectId),
+    const [partOne, findings, appendixList, samplingEvidence] = await Promise.all([
+      this.partOneService.getByProjectId(projectId).catch(() => null),
+      this.controlFindingService.getAllControlData(projectId).catch(() => []),
+      this.appendixService.getAppendixByProjectId(projectId).catch(() => []),
+      this.samplingEvidenceService.getSamplingEvidenceByProjectId(projectId).catch(() => null),
     ]);
 
     const noData =
       !partOne &&
       (!findings || findings.length === 0) &&
-      (!appendixList || appendixList.length === 0);
+      (!appendixList || appendixList.length === 0) &&
+      !samplingEvidence;
 
     if (noData) {
       throw new NotFoundException(`No ROC data found for project: ${projectId}`);
@@ -64,6 +70,7 @@ export class RocDataFetcher {
         appendixMap["appendix-c"] as AppendixCDTO | null,
         appendixMap["appendix-e"] as AppendixEDTO | null,
       ],
+      samplingEvidence: samplingEvidence || null,
     };
   }
 }
