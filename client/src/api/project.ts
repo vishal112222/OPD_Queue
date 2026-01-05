@@ -835,6 +835,26 @@ export const uploadNewEvidence = async(
       throw error;
   }
 };
+export const uploadReviseEvidence = async(
+    axiosInstance: AxiosInstance,
+    controlNo: string,
+    deviceRef: string,
+    gapId: string,
+    data: EvidenceType[]
+) => {
+  console.log("data", data,controlNo,deviceRef);
+  try {
+      const response = await axiosInstance.patch(
+          `/api/RocAssetControl/evidencerevised/${controlNo}/${deviceRef}/${gapId}`,
+          data,
+          { withCredentials: true }
+      );
+      return response.data;
+  } catch (error) {
+      console.error('Error updating client:', error);
+      throw error;
+  }
+};
 
 export const getNewEvidence = async(
   axiosInstance: AxiosInstance,

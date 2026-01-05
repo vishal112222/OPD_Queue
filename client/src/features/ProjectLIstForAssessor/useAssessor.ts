@@ -29,6 +29,7 @@ import {
   storeUserResponse,
   submitAssessmentResponse,
   updateDceDocument,
+  uploadReviseEvidence,
 } from "../../api/project";
 
 import useAxios from "../../api/useAxios";
@@ -44,7 +45,7 @@ import { setReviseQstnObject } from "../../redux/GapsRemediationSlice";
 import {
   getAssessmentSignedUploadUrl,
   getSignedUrlAssessment,
-  uploadNewEvidence,
+
 } from "../../api/project";
 import { showSnackbar } from "../../redux/userManagementSlice";
 import { EvidenceType } from "../AuditProjectFlow/phases/Assessment/components/useEvidenceUpload";
@@ -364,46 +365,6 @@ const useAssessor = () => {
     setFilteredAssessorGaps(response);
   };
 
-  // Filter assessor gaps based on search term and filters
-  // const filterAssessorGaps = () => {
-  //   let filtered = assessorGaps as AssessorGap[];
-
-  //   // Filter by search term
-  //   if (searchTerm.trim()) {
-  //     filtered = filtered.filter((gap: AssessorGap) => {
-  //       const deviceType = gap.deviceType?.toLowerCase() || "";
-  //       const deviceRef = gap.deviceRef?.toLowerCase() || "";
-  //       const assessmentId = gap.assessmentId?.toLowerCase() || "";
-
-  //       return (
-  //         deviceType.includes(searchTerm.toLowerCase()) ||
-  //         deviceRef.includes(searchTerm.toLowerCase()) ||
-  //         assessmentId.includes(searchTerm.toLowerCase())
-  //       );
-  //     });
-  //   }
-
-  //   // Filter by device type
-  //   if (deviceTypeFilter) {
-  //     filtered = filtered.filter(
-  //       (gap: AssessorGap) =>
-  //         gap.deviceType?.toLowerCase() === deviceTypeFilter.toLowerCase()
-  //     );
-  //   }
-
-  //   // Filter by gap status
-  //   if (gapStatusFilter) {
-  //     filtered = filtered.filter((gap: AssessorGap) => {
-  //       return gap.identifiedGaps?.some(
-  //         (identifiedGap: AssessorIdentifiedGap) =>
-  //           identifiedGap.status?.toLowerCase() ===
-  //           gapStatusFilter.toLowerCase()
-  //       );
-  //     });
-  //   }
-
-  //   setFilteredAssessorGaps(filtered);
-  // };
 
 async function fetchAssessorGapsStatus() {
   const lookup = await getLookup("GapStatus", axiosInstance);
@@ -436,11 +397,7 @@ async function fetchAssessorGapsStatus() {
     setGapStatusFilter("");
   };
 
-  // Apply filters whenever search term or filters change
-  // useEffect(() => {
-  //   filterAssessorGaps();
-  // }, [searchTerm, deviceTypeFilter, gapStatusFilter, assessorGaps]);
-
+ 
   const onFileUploadGaps = async (
     event: React.ChangeEvent<HTMLInputElement>,
     currentQuestionId: string
@@ -655,46 +612,7 @@ async function fetchAssessorGapsStatus() {
     }
   };
 
-  // Evidence Resolution Functions
-  // const getGapWithMatchingQuestion = (
-  //   data: ReviseQstnObject | null,
-  //   selectedQuestionId: string
-  // ): GapWithQuestion | null => {
-  //   if (!data || !selectedQuestionId) return null;
 
-  //   const matchedQuestion = data.matchedQuestions?.find(
-  //     (q) => q._id === selectedQuestionId
-  //   );
-  //   if (!matchedQuestion) return null;
-
-  //   let matchedGap = data.identifiedGaps?.find((gap) =>
-  //     (gap.oldEvidence || []).some((ev) => ev.questionId === selectedQuestionId)
-  //   );
-
-  //   if (!matchedGap) {
-  //     matchedGap = data.identifiedGaps?.find((gap) =>
-  //       (gap.evidences || []).some((ev) => ev.questionId === selectedQuestionId)
-  //     );
-  //   }
-
-  //   if (!matchedGap) return null;
-
-  //   const filteredOldEvidence = (matchedGap.oldEvidence || []).filter(
-  //     (ev) => ev.questionId === selectedQuestionId
-  //   );
-  //   const filteredEvidences = (matchedGap.evidences || []).filter(
-  //     (ev) => ev.questionId === selectedQuestionId
-  //   );
-
-  //   return {
-  //     question: matchedQuestion,
-  //     gap: {
-  //       ...matchedGap,
-  //       oldEvidence: filteredOldEvidence,
-  //       evidences: filteredEvidences,
-  //     },
-  //   };
-  // };
 const getGapWithMatchingQuestion = (
   data: ReviseQstnObject | null,
   gapId: string
@@ -814,7 +732,7 @@ const handleDownloadEvidence = async (evidenceName: string) => {
       setSelectedFile(file);
     }
   };
-  const handleSave = async () => {
+  const handleSave = async (gapId: string) => {
     if (!selectedFile) {
       dispatch(
         showSnackbar({
@@ -864,11 +782,13 @@ const handleDownloadEvidence = async (evidenceName: string) => {
         evidenceCategory,
         refName: "",
       };
+      console.log("reviseQstnObject.deviceRef", reviseQstnObject.deviceRef);
 
-      const res = await uploadNewEvidence(
+      const res = await uploadReviseEvidence(
         axiosInstance,
         reviseQstnObject.controlNo || "",
         reviseQstnObject.deviceRef || "",
+        gapId,
         [data]
       );
 
