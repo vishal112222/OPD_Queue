@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { Evidence } from "../../../../../redux/assessmentSlice";
 import { getAllControlEvidences } from "../../../../../api/project";
 import useAxios from "../../../../../api/useAxios";
+import { RootState, useAppSelector } from "../../../../../redux/store";
 
 const AssessmentDrawer = () => {
   const {
@@ -48,6 +49,7 @@ const AssessmentDrawer = () => {
     hasChanges,
   } = useAssessmentDrawer();
 
+  const selectedProject = useAppSelector((state: RootState) => state.projectView.selectedProject);
   // Snackbar state
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -77,15 +79,12 @@ useEffect(() => {
   if (selectedControl?.title) {
     getAllControlEvidences(
       axios,
+      selectedProject?._id || "",
       selectedControl.title
     ).then((allEvidences) => {
       if (Array.isArray(allEvidences) && allEvidences.length > 0) {
-        // Filter evidences where testingProcedure starts with selectedControl.title
-        // e.g., "1.1.2" should match "1.1.2a", "1.1.2b", etc.
-        const filteredEvidences = allEvidences.filter((evidence) => {
-          return evidence.testingProcedure?.startsWith(selectedControl.title);
-        });
-        setEvidenceNo(filteredEvidences);
+        
+        setEvidenceNo(allEvidences);
       } else {
         console.log("No evidences found for", selectedControl.title);
         setEvidenceNo([]);

@@ -459,25 +459,37 @@ export class RocAssetControlService extends BaseService {
     return fullAssessment?.evidences ?? [];
   }
 
-  async getAllControlEvidences(controlNo: string): Promise<EvidenceDto[]> {
-    const filter = {
-      controlNo,
-    };
-    const assessments: RocAssetControlDTO[] =
-      await this.RocAssetControlDao.find(filter);
-    if (!assessments || assessments.length === 0)
-      throw new Error("Assessments not found");
+async getAllControlEvidences(
+  projectId: string,
+  controlNo: string
+): Promise<EvidenceDto[]> {
+  const filter = { projectId, controlNo };
+  const assessments: RocAssetControlDTO[] =
+    await this.RocAssetControlDao.find(filter);
 
-    // Flatten all evidences from all assessments
-    const allEvidences: EvidenceDto[] = [];
-    assessments.forEach((assessment) => {
-      if (assessment.evidences && Array.isArray(assessment.evidences)) {
-        allEvidences.push(...assessment.evidences);
-      }
-    });
-
-    return allEvidences;
+  if (!assessments || assessments.length === 0) {
+    throw new Error("Assessments not found");
   }
+
+  // 🔑 Extract numeric control (Control-3.1.1 → 3.1.1)
+  const numericControl = controlNo.replace(/^Control-/, "");
+
+  const filteredEvidences: EvidenceDto[] = [];
+
+  assessments.forEach((assessment) => {
+    if (Array.isArray(assessment.evidences)) {
+      const matched = assessment.evidences.filter((evidence) =>
+        evidence.testingProcedure?.startsWith(numericControl)
+      );
+
+      filteredEvidences.push(...matched);
+    }
+  });
+
+  return filteredEvidences;
+}
+
+
 
   async getUniqueReqNo(projectId: string, reqNo: string) {
     const filter = { projectId, reqNo };
