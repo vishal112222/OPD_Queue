@@ -5,9 +5,10 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setMessage } from "../redux/loginSlice";
 import { setForbidden } from "../redux/forbiddenSlice";
+import { decrypt, encrypt } from "../common/utilities/crypto.util";
 
 const API_BASE_URL = '/api';
-//const API_BASE_URL = "http://localhost:8000";
+// const API_BASE_URL = "http://localhost:8000";
 // const API_BASE_URL = 'https://8614-13-126-133-4.ngrok-free.app/';
 
 interface ErrorResponse {
@@ -24,19 +25,19 @@ const useAxios = (): AxiosInstance => {
       withCredentials: true,
     });
 
-    // instance.interceptors.request.use((config) => {
-    //   if (config.data) {
-    //     config.data = {
-    //       payload: encrypt(config.data),
-    //     };
-    //   }
-    //   return config;
-    // });
+    instance.interceptors.request.use((config) => {
+      if (config.data) {
+        config.data = {
+          payload: encrypt(config.data),
+        };
+      }
+      return config;
+    });
 
     instance.interceptors.response.use(
       (response: AxiosResponse) => {
         if (response.data?.payload) {
-          response.data = response.data.payload;
+          response.data = decrypt(response.data.payload);
         }
         return response;
       },

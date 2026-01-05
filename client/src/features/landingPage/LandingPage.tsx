@@ -132,8 +132,23 @@ const LandingPage: React.FC = () => {
                 element={<ProjectListForAssessor />}
               />
             </Route>
-
-            <Route path="/dashboard" element={<DashboardRoute />} />
+            <Route
+              element={
+                <ProtectedRoute
+                  allowedRoles={[
+                    "AEStakeholder",
+                    "AEPoC",
+                    "QA",
+                    "QSA",
+                    "Admin",
+                    "SuperAdmin",
+                    "AELeadership",
+                  ]}
+                />
+              }
+            >
+              <Route path="/dashboard" element={<DashboardRoute />} />
+            </Route>
           </Routes>
         </div>
       </div>
