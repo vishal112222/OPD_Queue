@@ -82,11 +82,12 @@ export class AuthController {
 
   @Post('logout')
   logout(@Res({ passthrough: true }) response: Response) {
-     response.clearCookie("Authentication", {
+    response.clearCookie("Authentication", {
     httpOnly: true,
     secure: true,      
     sameSite: "strict",
-    path: "/",         
+    path: "/",   
+    expires: new Date(0),      
   });
     return { sucess: true,message: 'Logged out successfully',nextStep:"LOGIN" };
   }
