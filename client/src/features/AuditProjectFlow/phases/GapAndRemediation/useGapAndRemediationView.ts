@@ -220,8 +220,10 @@ export const useGapAndRemediationView = () => {
   const flattenedGaps = filteredData.flatMap((item) =>
     Array.isArray(item.identifiedGaps) && item.identifiedGaps.length > 0
       ? (item.identifiedGaps as unknown as IdentifiedGap[]).map((gap) => {
-          const previousEvidences = gap.oldEvidence;
-          const latestEvidences = gap.evidences || [];
+          const previousEvidences = gap.oldEvidence.filter((ev) => ev.questionId !== "new") || [];
+         const latestEvidences =
+  gap.oldEvidence?.filter((ev) => ev.questionId === "new") || [];
+
 
           return {
             id: `GAP-${String(globalGapCounter++).padStart(3, "0")}`,

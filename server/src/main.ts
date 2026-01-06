@@ -21,7 +21,7 @@ async function bootstrap() {
     "http://localhost:5173",
     "localhost:5173",
   ];
-// app.useGlobalInterceptors(new CryptoInterceptor());
+app.useGlobalInterceptors(new CryptoInterceptor());
 
   app.use((req, res, next) => {
     const incomingHost = req.headers.host?.toLowerCase();

@@ -114,6 +114,16 @@ export class RocAssetControlController {
   ) {
     return await this.rocAssetControlService.updateAssessmentEvidences(deviceRef,controlNo,evidences);
   }
+  @Patch("evidencerevised/:controlNo/:deviceRef/:gapId")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async updateRevisedEvidences(
+    @Param("controlNo") controlNo: string,
+    @Param("deviceRef") deviceRef: string,
+    @Param("gapId") gapId: string,
+    @Body() evidences: EvidenceDto[]
+  ) {
+    return await this.rocAssetControlService.updateRevisedEvidences(deviceRef,controlNo,gapId,evidences);
+  }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Get('assessmntevidences/:controlNo/:deviceRef')

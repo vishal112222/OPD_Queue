@@ -48,9 +48,9 @@ export class AuthController {
     // Set JWT in HTTP-only cookie
     response.cookie('Authentication', access_token, {
       httpOnly: true,
-      secure: true, // Only HTTPS
-      sameSite: 'strict', // Prevents CSRF
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      secure: true,
+      sameSite: 'strict', 
+      maxAge: 24 * 60 * 60 * 1000 
     });
     const nextStep = "SHOW_DASHBOARD";
     
@@ -82,7 +82,12 @@ export class AuthController {
 
   @Post('logout')
   logout(@Res({ passthrough: true }) response: Response) {
-    response.clearCookie('Authentication');
+    response.clearCookie("Authentication", {
+    httpOnly: true,
+    secure: true,      
+    sameSite: "strict",
+    maxAge: 0     
+  });
     return { sucess: true,message: 'Logged out successfully',nextStep:"LOGIN" };
   }
 
@@ -122,6 +127,9 @@ getAuthInfo(@Request() req) {
   @UseGuards(PermissionsGuard)
   async forgotPassword(@Body("userEmail") userEmail:LoginDto["userEmail"])
   {
+       if (!isCompanyEmail(userEmail)) {
+      throw new UnauthorizedException("Personal email addresses are not allowed");
+    }
     const response = this.authService.forgotPassword(userEmail)
     return response;
   }
