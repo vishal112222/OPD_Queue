@@ -48,9 +48,9 @@ export class AuthController {
     // Set JWT in HTTP-only cookie
     response.cookie('Authentication', access_token, {
       httpOnly: true,
-      secure: true, // Only HTTPS
-      sameSite: 'strict', // Prevents CSRF
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      secure: true,
+      sameSite: 'strict', 
+      maxAge: 24 * 60 * 60 * 1000 
     });
     const nextStep = "SHOW_DASHBOARD";
     
@@ -87,7 +87,7 @@ export class AuthController {
     secure: true,      
     sameSite: "strict",
     path: "/",   
-    expires: new Date(0),      
+    maxAge: 0     
   });
     return { sucess: true,message: 'Logged out successfully',nextStep:"LOGIN" };
   }
