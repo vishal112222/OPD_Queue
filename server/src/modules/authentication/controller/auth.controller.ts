@@ -86,7 +86,6 @@ export class AuthController {
     httpOnly: true,
     secure: true,      
     sameSite: "strict",
-    path: "/",   
     maxAge: 0     
   });
     return { sucess: true,message: 'Logged out successfully',nextStep:"LOGIN" };
