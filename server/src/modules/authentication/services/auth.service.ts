@@ -1,4 +1,9 @@
-import { Injectable, Inject, NotFoundException, ForbiddenException } from "@nestjs/common";
+import {
+  Injectable,
+  Inject,
+  NotFoundException,
+  ForbiddenException,
+} from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { DATABASE_CONSTANTS } from "../../../core/database/constant";
 import { BaseService } from "../../../core/service/base.service";
@@ -25,9 +30,8 @@ import { RegisterTenant } from "src/core/domain-events/registerTenant-events";
 @Injectable()
 export class AuthService extends BaseService {
   constructor(
-    
     @InjectConnection() connection: Connection,
-   private readonly userService: UserService,
+    private readonly userService: UserService,
     @Inject(DATABASE_CONSTANTS.TENANT_DAO)
     private readonly tenantDAO: ITenantDAO,
     private readonly jwtService: JwtService,
@@ -41,20 +45,27 @@ export class AuthService extends BaseService {
     super(connection);
   }
 
-  async validateUser(email: string, password: string): Promise<Omit<UserDTO, "password">> {
-    
-    const user: UserDTO = await this.userService.validateCredentials(email, password);
+  async validateUser(
+    email: string,
+    password: string
+  ): Promise<Omit<UserDTO, "password">> {
+    const user: UserDTO = await this.userService.validateCredentials(
+      email,
+      password
+    );
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
-    
+
     if (user.status === UserStatus.InActive) {
-      throw new ForbiddenException('User is inactive');
+      throw new ForbiddenException("User is inactive");
     }
-    
+
     const getRoleName = await this.roleService.findRoleNameById(user.roles);
-    user.roles = getRoleName.map((role)=>{return role.name})
+    user.roles = getRoleName.map((role) => {
+      return role.name;
+    });
 
     const { password: _, ...result } = user;
 
@@ -62,7 +73,6 @@ export class AuthService extends BaseService {
   }
 
   async login(user: Omit<UserDTO, "password">) {
-    
     const payload = {
       sub: user.id,
       email: user.email,
@@ -72,28 +82,29 @@ export class AuthService extends BaseService {
 
     const menuItems = await this.roleService.getMenuItemsForRoles(user.roles);
     const uniqueMenuItems = [...new Set(menuItems)];
-    const mappedMenuItems= uniqueMenuItems.map((menu, index) => ({
+    const mappedMenuItems = uniqueMenuItems.map((menu, index) => ({
       id: menu.id,
       path: menu.path,
-      icon: menu.icon ,
+      icon: menu.icon,
       label: menu.label,
       tooltip: menu.tooltip,
     }));
 
-
     return {
       success: true,
       message: "Login successful.",
-      access_token: this.jwtService.sign(payload),
+      access_token: this.jwtService.sign(payload, {
+        expiresIn: "24h",
+      }),
       user: {
         id: user.id,
-        name:user.name,
+        name: user.name,
         email: user.email,
         roles: user.roles,
         tenantId: user.tenantId,
-        __v: user.__v
+        __v: user.__v,
       },
-      menuItem: mappedMenuItems
+      menuItem: mappedMenuItems,
     };
   }
 
@@ -106,19 +117,21 @@ export class AuthService extends BaseService {
 
     if (userData.password) {
       userData.password = await this.passwordHashingService.hashPassword(
-        userData.password,
+        userData.password
       );
     }
 
     if (!userData.status) {
-      userData.status = UserStatus.InActive
+      userData.status = UserStatus.InActive;
     }
 
     const response: TenantDTO = await this.tenantDAO.create(userData);
 
-    const getRoles: RoleDTO[] = await this.roleService.findRoleByName([UserRole.SuperAdmin])
-    const roleIds: string[] = getRoles.map(role => role.id);
-    const otpValue = this.otpService.generateOtp(response.id)
+    const getRoles: RoleDTO[] = await this.roleService.findRoleByName([
+      UserRole.SuperAdmin,
+    ]);
+    const roleIds: string[] = getRoles.map((role) => role.id);
+    const otpValue = this.otpService.generateOtp(response.id);
 
     const userCreate: UserDTO = {
       username: response.tenantEmail,
@@ -131,29 +144,38 @@ export class AuthService extends BaseService {
       tenantId: response.id,
       status: response.status,
       createdBy: "system",
-      otp: otpValue
+      otp: otpValue,
     };
 
     const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
 
- const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
- const temaplateDataunderreview = await this.systemTemplate.getTemplate("UserCreated");
+    const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
+    const temaplateDataunderreview =
+      await this.systemTemplate.getTemplate("UserCreated");
 
-    await this.emailService.sendEmail(SuperAdminData.email,temaplateData.subject,temaplateData.contentTemplate+otpValue)
-    await this.emailService.sendEmail(SuperAdminData.email,temaplateDataunderreview.subject,temaplateDataunderreview.contentTemplate)
-   
+    await this.emailService.sendEmail(
+      SuperAdminData.email,
+      temaplateData.subject,
+      temaplateData.contentTemplate + otpValue
+    );
+    await this.emailService.sendEmail(
+      SuperAdminData.email,
+      temaplateDataunderreview.subject,
+      temaplateDataunderreview.contentTemplate
+    );
+
     const userResponse = {
-      "success": true,
-      "message": "OTP sent to registered email and phone.",
-      "tenantId": response.id.toString(),
-      "emailOtpSent": true,
-      "phoneOtpSent": true,
-      "nextStep": "VERIFY_OTP",
-      "__v": response.__v,
-    }
+      success: true,
+      message: "OTP sent to registered email and phone.",
+      tenantId: response.id.toString(),
+      emailOtpSent: true,
+      phoneOtpSent: true,
+      nextStep: "VERIFY_OTP",
+      __v: response.__v,
+    };
     return userResponse;
   }
-   @Transactional()
+  @Transactional()
   async aepocregister(userData: Partial<TenantDTO>): Promise<LoginResponseDto> {
     const existingUser = await this.tenantDAO.findByEmail(userData.tenantEmail);
     if (existingUser) {
@@ -162,19 +184,21 @@ export class AuthService extends BaseService {
 
     if (userData.password) {
       userData.password = await this.passwordHashingService.hashPassword(
-        userData.password,
+        userData.password
       );
     }
 
     if (!userData.status) {
-      userData.status = UserStatus.InActive
+      userData.status = UserStatus.InActive;
     }
 
     const response: TenantDTO = await this.tenantDAO.create(userData);
 
-    const getRoles: RoleDTO[] = await this.roleService.findRoleByName([UserRole.AEPOC])
-    const roleIds: string[] = getRoles.map(role => role.id);
-    const otpValue = this.otpService.generateOtp(response.id)
+    const getRoles: RoleDTO[] = await this.roleService.findRoleByName([
+      UserRole.AEPOC,
+    ]);
+    const roleIds: string[] = getRoles.map((role) => role.id);
+    const otpValue = this.otpService.generateOtp(response.id);
 
     const userCreate: UserDTO = {
       username: response.tenantEmail,
@@ -187,148 +211,148 @@ export class AuthService extends BaseService {
       tenantId: response.id,
       status: response.status,
       createdBy: "system",
-      otp: otpValue
+      otp: otpValue,
     };
 
     const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
 
- const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
-    await this.emailService.sendEmail(response.tenantEmail,temaplateData.subject,temaplateData.contentTemplate+otpValue)
-   
+    const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
+    await this.emailService.sendEmail(
+      response.tenantEmail,
+      temaplateData.subject,
+      temaplateData.contentTemplate + otpValue
+    );
+
     const userResponse = {
-      "success": true,
-      "message": "OTP sent to registered email and phone.",
-      "tenantId": response.id.toString(),
-      "emailOtpSent": true,
-      "phoneOtpSent": true,
-      "nextStep": "VERIFY_OTP",
-      "__v": response.__v,
-    }
+      success: true,
+      message: "OTP sent to registered email and phone.",
+      tenantId: response.id.toString(),
+      emailOtpSent: true,
+      phoneOtpSent: true,
+      nextStep: "VERIFY_OTP",
+      __v: response.__v,
+    };
     return userResponse;
   }
 
-
-  async otpVerify(tenantId: string, otp: string )
-  {
+  async otpVerify(tenantId: string, otp: string) {
     const responseOtp = this.otpService.verifyOtp(tenantId, otp);
 
     const tenant = await this.tenantDAO.findById(tenantId);
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
     }
-    const roleID: RoleDTO[] = await this.roleService.findRoleByName([UserRole.SuperAdmin]);
-    const roleIds = roleID.map(role => role.id);
+    const roleID: RoleDTO[] = await this.roleService.findRoleByName([
+      UserRole.SuperAdmin,
+    ]);
+    const roleIds = roleID.map((role) => role.id);
     const uniquePermissions: string[] = Array.from(
-      new Set(roleID.flatMap(r => r.permissions))
+      new Set(roleID.flatMap((r) => r.permissions))
     );
-    
-  
+
     const filter = {
       roles: { $in: roleIds },
-      tenantId: tenant.id
+      tenantId: tenant.id,
     };
 
     const superadminData = await this.userService.getUserWithouthTenant(filter);
     superadminData.status = UserStatus.Active;
     superadminData.roles = [UserRole.SuperAdmin];
 
-    await this.userService.updateUser(superadminData.id,superadminData);
+    await this.userService.updateUser(superadminData.id, superadminData);
 
-    await UserContext.getInstance().run({
-      userId: superadminData.id,
-      roles: [UserRole.SuperAdmin],
-      permissions: uniquePermissions,
-      isProductAdmin: false
-    }, async () => {
+    await UserContext.getInstance().run(
+      {
+        userId: superadminData.id,
+        roles: [UserRole.SuperAdmin],
+        permissions: uniquePermissions,
+        isProductAdmin: false,
+      },
+      async () => {
         await TenantContext.getInstance().run(tenantId, async () => {
-          
           const event = new RegisterTenant([superadminData.id]);
-          await this.outBoxService.publishDomainEvent(event)
+          await this.outBoxService.publishDomainEvent(event);
         });
-    });
-    
-    if(responseOtp)
-    {
-      await this.tenantDAO.update(tenantId,{status: UserStatus.Active})
-      
-      return {
-        "success": true,
-        "message": "OTP verified, Check email for Login credentials.",
-        "tenantId": tenantId,
-        "nextStep": "UPDATE_PASSWORD",
-        "__v": tenant.__v
       }
+    );
+
+    if (responseOtp) {
+      await this.tenantDAO.update(tenantId, { status: UserStatus.Active });
+
+      return {
+        success: true,
+        message: "OTP verified, Check email for Login credentials.",
+        tenantId: tenantId,
+        nextStep: "UPDATE_PASSWORD",
+        __v: tenant.__v,
+      };
     }
   }
 
-  async resendOTP(tenantId: string, otp: string )
-  {
+  async resendOTP(tenantId: string, otp: string) {
     const tenant = await this.tenantDAO.findById(tenantId);
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
     }
     const responseOtp = await this.otpService.reSendOtp(tenantId, otp);
 
-    if(responseOtp)
-    {
+    if (responseOtp) {
       return {
-        "success": true,
-        "message": "OTP resent succesfully",
-        "tenantId": tenant.id,
-        "emailOtpSent": true,
-        "phoneOtpSent": true,
-        "nextStep": "VERIFY_OTP",
-        "__v": tenant.__v
-      }
+        success: true,
+        message: "OTP resent succesfully",
+        tenantId: tenant.id,
+        emailOtpSent: true,
+        phoneOtpSent: true,
+        nextStep: "VERIFY_OTP",
+        __v: tenant.__v,
+      };
     }
   }
 
-
   async forgotPassword(email: string) {
-  const user = await this.userService.findUserByEmail(email);
-  if (!user) throw new NotFoundException("Email not found");
+    const user = await this.userService.findUserByEmail(email);
+    if (!user) throw new NotFoundException("Email not found");
 
-  const token = this.jwtService.sign(
-    { userId: user.id },
-    { expiresIn: "15m" }
-  );
+    const token = this.jwtService.sign(
+      { userId: user.id },
+      { expiresIn: "15m" }
+    );
 
-  const resetLink = `https://pi-audit-app.radpretation.ai/update-password?token=${token}`;
-  // const resetLink = `http://localhost:5173/update-password?token=${token}`;
+    const resetLink = `https://pi-audit-app.radpretation.ai/update-password?token=${token}`;
+    // const resetLink = `http://localhost:5173/update-password?token=${token}`;
 
-  await this.emailService.sendEmail(
-    user.email,
-    "Reset Password",
-    `Click here to reset your password: ${resetLink}`
-  );
+    await this.emailService.sendEmail(
+      user.email,
+      "Reset Password",
+      `Click here to reset your password: ${resetLink}`
+    );
 
-  return {
-    success: true,
-    message: "Password reset link sent",
-    nextStep: "RESET_PASSWORD",
-  };
-}
-
-  async resetPassword(token: string, password: string) {
-  let decoded;
-
-  try {
-    decoded = this.jwtService.verify(token);
-  } catch (e) {
-    throw new ForbiddenException("Invalid or expired reset token");
+    return {
+      success: true,
+      message: "Password reset link sent",
+      nextStep: "RESET_PASSWORD",
+    };
   }
 
-  const user = await this.userService.findUserById(decoded.userId);
+  async resetPassword(token: string, password: string) {
+    let decoded;
 
-  // const hashed = await this.passwordHashingService.hashPassword(password);
+    try {
+      decoded = this.jwtService.verify(token);
+    } catch (e) {
+      throw new ForbiddenException("Invalid or expired reset token");
+    }
 
-  await this.userService.updatePassword(user.id, password );
+    const user = await this.userService.findUserById(decoded.userId);
 
-  return {
-    success: true,
-    message: "Password updated successfully",
-    nextStep: "LOGIN",
-  };
-}
+    // const hashed = await this.passwordHashingService.hashPassword(password);
 
+    await this.userService.updatePassword(user.id, password);
+
+    return {
+      success: true,
+      message: "Password updated successfully",
+      nextStep: "LOGIN",
+    };
+  }
 }
