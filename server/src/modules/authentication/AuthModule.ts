@@ -21,6 +21,8 @@ import { EmailService } from "../email/mail.service";
 import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
 import { UserModule } from "../user/user.module";
 import { forwardRef } from "@nestjs/common";
+import { RedisService } from "../token-blacklist/redis.service";
+import { TokenBlacklistService } from "../token-blacklist/token-blacklist.service";
 
 @Module({
   imports: [
@@ -47,6 +49,8 @@ import { forwardRef } from "@nestjs/common";
     EmailService,
     UserContextService,
     EmailService,
+      RedisService,
+  TokenBlacklistService,
     {
       provide: DATABASE_CONSTANTS.USER_DAO,
       useClass: UserDAO,

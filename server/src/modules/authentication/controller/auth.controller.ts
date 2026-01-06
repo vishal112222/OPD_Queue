@@ -8,6 +8,7 @@ import {
   Get,
   UnauthorizedException,
   Param,
+  Req,
 } from "@nestjs/common";
 import { Response as ExpressResponse} from 'express'
 import { AuthService } from "../services/auth.service";
@@ -18,7 +19,8 @@ import { VerifyOtpDTO } from "../dto/verify-otp.dto";
 import { ResendOtpDTO } from "../dto/resend-otp.dto";
 import { isCompanyEmail } from "src/utils/email.util";
 import { LoginDto } from "../dto/login.dto";
-
+import { JwtService } from '@nestjs/jwt';
+import { TokenBlacklistService } from "src/modules/token-blacklist/token-blacklist.service";
 interface Response extends ExpressResponse {
   cookie(name: string, value: string, options?: any): this;
   clearCookie(name: string, options?: any): this;
@@ -26,7 +28,11 @@ interface Response extends ExpressResponse {
 
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService,
+     private readonly jwtService: JwtService, 
+     private readonly tokenBlacklistService: TokenBlacklistService,
+    
+  ) {}
 
   @Post("login")
   async login(@Body() loginDto:LoginDto,
@@ -80,16 +86,37 @@ export class AuthController {
     return { message: "This is protected admin data" };
   }
 
-  @Post('logout')
-  logout(@Res({ passthrough: true }) response: Response) {
-    response.clearCookie("Authentication", {
-    httpOnly: true,
-    secure: true,      
-    sameSite: "strict",
-    maxAge: 0     
-  });
-    return { sucess: true,message: 'Logged out successfully',nextStep:"LOGIN" };
+@Post('logout')
+@UseGuards(JwtAuthGuard)
+async logout(
+  @Req() req,
+  @Res({ passthrough: true }) response: Response,
+) {
+  const token = req.cookies?.Authentication;
+
+  if (token) {
+    const decoded: any = this.jwtService.decode(token);
+    if (decoded?.jti && decoded?.exp) {
+      await this.tokenBlacklistService.blacklist(
+        decoded.jti,
+        decoded.exp,
+      );
+    }
   }
+
+  response.clearCookie('Authentication', {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'strict',
+    path: '/',
+  });
+
+  return {
+    success: true,
+    message: 'Logged out successfully',
+    nextStep: 'LOGIN',
+  };
+}
 
   
 
