@@ -1226,6 +1226,10 @@ async getAssessorGapsForAepoc(
   page = 1,
   limit = 5
 ) {
+      if (limit >10) {
+    console.error("Invalid limit value:", limit);
+  return ; // or return [], or throw error
+}
   const mongoSort: Record<string, 1 | -1> = {};
 
   if (sort) {

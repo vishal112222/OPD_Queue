@@ -88,6 +88,10 @@ await this.userService.createUser(leadershipData)
     const isPaginated = options.limit !== undefined || options.page !== undefined;
   
     const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+      if (limit > 10) {
+    console.error("Invalid limit value:", limit);
+  return ; 
+}
     const page = options.page ?? 1;
     const skip = options.skip ?? ((page - 1) * limit);
    const filter: any = {};

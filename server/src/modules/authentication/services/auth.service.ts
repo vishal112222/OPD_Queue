@@ -26,7 +26,7 @@ import { SystemTemplate } from "src/modules/systemtemplate/systemTemplate.servic
 import { TenantContext } from "src/core/contexts/tenant.context";
 import { UserContext } from "src/core/contexts/user.context";
 import { RegisterTenant } from "src/core/domain-events/registerTenant-events";
-
+import { randomUUID } from 'crypto';
 @Injectable()
 export class AuthService extends BaseService {
   constructor(
@@ -78,6 +78,7 @@ export class AuthService extends BaseService {
       email: user.email,
       roles: user.roles,
       tenantId: user.tenantId,
+      jti: randomUUID(),
     };
 
     const menuItems = await this.roleService.getMenuItemsForRoles(user.roles);
@@ -234,6 +235,7 @@ export class AuthService extends BaseService {
     };
     return userResponse;
   }
+
 
   async otpVerify(tenantId: string, otp: string) {
     const responseOtp = this.otpService.verifyOtp(tenantId, otp);
