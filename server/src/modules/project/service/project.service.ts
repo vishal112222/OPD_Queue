@@ -104,13 +104,35 @@ export class ProjectService extends BaseService {
     return html;
   }
 
+  // Escape special regex characters for safe dynamic regex usage.
+  private escapeRegex(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
   @Transactional()
   async createProject(projectData: ProjectDTO): Promise<ProjectResponseDTO> {
+    const trimmedName = projectData.projectName?.trim();
+
+    if (!trimmedName) {
+      throw new BadRequestException("Project name is required");
+    }
+
+    const existingProject = await this.projectDao.findOne({
+      projectName: {
+        $regex: `^${this.escapeRegex(trimmedName)}$`,
+        $options: "i",
+      },
+    });
+
+    if (existingProject) {
+      throw new BadRequestException("A project with this name already exists");
+    }
+
+    projectData.projectName = trimmedName;
     projectData.status = ProjectStatus.DRAFT;
     projectData.currentAuditStage = ProjectAuditStage.PRE_SCOPING;
     const response = await this.projectDao.create(projectData);
     const userId = UserContext.getInstance().getUserId();
-    console.log("userId checking bro", userId);
     const event = new CreateProjectEvent([userId]);
     await this.outBoxService.publishDomainEvent(event);
     if (response) {

@@ -23,6 +23,7 @@ import { RootState, useAppSelector } from "../../../redux/store";
 import { ArrowRight } from "lucide-react";
 import { useSelector } from "react-redux";
 import SelectDropdown from "../../../common/ui/SelectDropdown";
+import { NewProject } from "../../../redux/createNewProjectSlice";
 
 const sections = [
   { id: 0, title: "1. Project Description", component: ProjectDetails },
@@ -232,8 +233,9 @@ const CreateNewProject: React.FC = () => {
       <div>
         <ActiveComponent
           formData={Project}
-          handleChange={(field, value) =>
-            dispatch(updateFormField({ field, value }))
+          handleChange={
+            <K extends keyof NewProject>(field: K, value: NewProject[K]) =>
+              dispatch(updateFormField({ field, value }))
           }
         />
 

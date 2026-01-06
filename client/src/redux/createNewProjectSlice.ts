@@ -123,9 +123,23 @@ export const submitProject = createAsyncThunk(
       return response.data;
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
-        return rejectWithValue(
-          error.response?.data || "Error submitting project"
-        );
+        const data = error.response?.data as unknown;
+        let message = "Error submitting project";
+
+        if (typeof data === "string") {
+          message = data;
+        } else if (data && typeof data === "object") {
+          const dataObj = data as { message?: unknown; error?: unknown };
+          if (Array.isArray(dataObj.message)) {
+            message = dataObj.message.join(", ");
+          } else if (typeof dataObj.message === "string") {
+            message = dataObj.message;
+          } else if (typeof dataObj.error === "string") {
+            message = dataObj.error;
+          }
+        }
+
+        return rejectWithValue(message);
       }
       return rejectWithValue("An unexpected error occurred");
     }
@@ -158,9 +172,23 @@ export const updateProjectAsync = createAsyncThunk(
       return response.data;
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
-        return rejectWithValue(
-          error.response?.data || "Error updating project"
-        );
+        const data = error.response?.data;
+        let message = "Error updating project";
+
+        if (typeof data === "string") {
+          message = data;
+        } else if (data && typeof data === "object") {
+          const dataObj = data as { message?: unknown; error?: unknown };
+          if (Array.isArray(dataObj.message)) {
+            message = dataObj.message.join(", ");
+          } else if (typeof dataObj.message === "string") {
+            message = dataObj.message;
+          } else if (typeof dataObj.error === "string") {
+            message = dataObj.error;
+          }
+        }
+
+        return rejectWithValue(message);
       }
       return rejectWithValue("An unexpected error occurred");
     }
