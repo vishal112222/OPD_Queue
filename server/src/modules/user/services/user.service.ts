@@ -181,7 +181,7 @@ async allUser(
 //  console.log("filter",filter);
   const isPaginated = options?.limit !== undefined || options?.page !== undefined;
   const limit = options?.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
-  if (limit !== 5) {
+  if (limit > 10) {
     console.error("Invalid limit value:", limit);
   return ; // or return [], or throw error
 }
