@@ -5,10 +5,12 @@ import { QuestionnaireDao } from './Dao/questionnaire.dao';
 import { QuestionnaireService } from './services/questionnaire.service';
 import { QuestionnaireController } from './controller/questionnaire.controller';
 import { AssessmentTaskModule } from '../assessmentTask/assessmentTask.module';
+import { AuthModule } from '../authentication/AuthModule';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Questionnaire.name, schema: QuestionnaireSchema }])
+    MongooseModule.forFeature([{ name: Questionnaire.name, schema: QuestionnaireSchema }]),
+    AuthModule,
   ],
   controllers: [QuestionnaireController],
   providers: [QuestionnaireService, QuestionnaireDao],

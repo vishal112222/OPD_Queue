@@ -5,10 +5,12 @@ import { DATABASE_CONSTANTS } from "src/core/database/constant";
 import { LookupDAO } from "./dao/lookup.dao";
 import { LookupController } from "./controller/lookup.controller";
 import { LookupService } from "./service/lookup.service";
+import { AuthModule } from "../authentication/AuthModule";
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Lookup.name, schema: LookupSchema }])
+    MongooseModule.forFeature([{ name: Lookup.name, schema: LookupSchema }]),
+    AuthModule
   ],
   controllers: [LookupController],
   providers: [

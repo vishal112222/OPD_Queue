@@ -71,7 +71,8 @@ import { TokenBlacklistService } from "../token-blacklist/token-blacklist.servic
     PermissionsGuard,
     JwtModule,
     UserContextService,
-    EmailService
+    EmailService,
+    TokenBlacklistService
   ],
 })
 export class AuthModule {}

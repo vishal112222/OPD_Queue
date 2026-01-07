@@ -62,6 +62,7 @@ import { DistributedLockService } from 'src/core/service/distributed-lock.servic
 import { EmailChannelService } from './services/email-channel.service';
 import { UserModule } from '../user/user.module';
 import { JwtService } from '@nestjs/jwt';
+import { AuthModule } from '../authentication/AuthModule';
 
 @Module({
   imports: [
@@ -75,7 +76,8 @@ import { JwtService } from '@nestjs/jwt';
     ]),
     // Import outbox module
     OutboxModule,
-    forwardRef(() =>UserModule)
+    forwardRef(() =>UserModule),
+    forwardRef(() => AuthModule),
   ],
   
   controllers: [
@@ -92,7 +94,7 @@ import { JwtService } from '@nestjs/jwt';
     ErrorService,
     DigestService,
     DistributedLockService,
-    JwtService,
+    
     // Channel services
     EmailChannelService,
     InAppChannelService,
