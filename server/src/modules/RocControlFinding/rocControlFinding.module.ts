@@ -5,10 +5,12 @@ import { RocControlFinding, RocControlFindingSchema } from "./model/RocControlFi
 import { RocControlFindingController } from "./controllers/roc.controller";
 import { RocControlFindingDAO } from "./dao/RocControlFinding.DAO";
 import { RocControlFindingService } from "./service/rocControlFinding.service";
+import { AuthModule } from "../authentication/AuthModule";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: RocControlFinding.name, schema: RocControlFindingSchema }]),
+    AuthModule
   ],
   controllers: [RocControlFindingController],
   providers: [

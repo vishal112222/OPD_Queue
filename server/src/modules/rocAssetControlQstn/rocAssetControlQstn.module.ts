@@ -5,10 +5,12 @@ import { RocAssetControlQstnService } from "./service/rocAssetControlQstn.servic
 import { RocAssetControlQstnDAO } from "./dao/rocAssetControlQstn.DAO";
 import { RocAssetControlQstn, RocAssetControlQstnSchema } from "./model/rocAssetControlQstn.model";
 import { RocAssetControlQstnController } from "./controllers/rocAssetControlQstn.controller";
+import { AuthModule } from "../authentication/AuthModule";
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: RocAssetControlQstn.name, schema: RocAssetControlQstnSchema }]),
+    AuthModule
   ],
   controllers: [RocAssetControlQstnController],
   providers: [

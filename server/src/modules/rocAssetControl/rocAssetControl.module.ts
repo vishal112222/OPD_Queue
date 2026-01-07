@@ -9,6 +9,7 @@ import { AssessmentTaskService } from "../assessmentTask/service/assessmentTask.
 import { AssessmentTaskModule } from "../assessmentTask/assessmentTask.module";
 import { HttpModule } from "@nestjs/axios";
 import { QuestionnaireModule } from "../questionaire/questionnaire.module";
+import { AuthModule } from "../authentication/AuthModule";
 import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetControlQstn.module";
 import { EmailModule } from "../email/mail.module";
 import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
@@ -19,6 +20,7 @@ import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
     HttpModule,
     forwardRef(() => AssessmentTaskModule),
     QuestionnaireModule,
+    forwardRef(() => AuthModule),
     RocAssetControlQstnModule,
     EmailModule,
     SystemTemplateModule
