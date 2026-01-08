@@ -102,7 +102,23 @@ export const useProjectManagementTable = () => {
             }));
         }
 
-        // Close the menu after selecting the edit option
+      
+        const scopingSource = project.scopingQSTRNRData || project.scopingQSTRNR || [];
+        if (scopingSource && scopingSource.length > 0) {
+            const ids = scopingSource
+                .map((item: string | { id?: string }) => (typeof item === 'string' ? item : item?.id))
+                .filter((id: string | undefined): id is string => Boolean(id));
+
+            if (ids.length > 0) {
+                dispatch(
+                    updateFormField({
+                        field: "scopingQSTRNR",
+                        value: ids,
+                    })
+                );
+            }
+        }
+
         handleMenuClose();
     };
 

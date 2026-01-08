@@ -17,6 +17,7 @@ const PLFilters: React.FC = () => {
     handleOngoingProjectsChange,
     handleSearchChange,
     localSearchValue,
+    setLocalSearchValue,
   } = usePLFilters();
 
   return (
@@ -43,6 +44,8 @@ const PLFilters: React.FC = () => {
         onClick={() => {
           dispatch(resetProjectFilters());
           setSelectedTimeline("");
+          setLocalSearchValue("");
+          
         }}
         className={style.ClearAllButton}
       >

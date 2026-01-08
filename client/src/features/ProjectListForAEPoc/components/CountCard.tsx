@@ -19,7 +19,6 @@ const GapsTabs = ({ assessorsCount, departmentCount }: GapsTabsProps) => {
       count: assessorsCount,
       type: "assessors",
     },
-    { label: "Total asset Category", count: 4, type: "category" },
     { label: "Total Departments", count: departmentCount, type: "department" },
   ];
 
