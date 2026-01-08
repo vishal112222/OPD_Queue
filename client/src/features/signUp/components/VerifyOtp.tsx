@@ -39,8 +39,8 @@ const VerifyOtp = () => {
         }
         subtitle={
           activestepper === 2
-            ? "We've sent a code to sameersaxena@panacea.com"
-            : "Enter the 6-digit code we sent to +9199********"
+            ? "We've sent a code to your email"
+            : "Enter the 6-digit code we sent to your registered mobile number"
         }
         otp={otp}
         errorMessage={errorMessage}
