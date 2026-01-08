@@ -77,6 +77,11 @@ export const useProjectManagementTable = () => {
                 leadershipContactNo: project.clientInfo?.leadershipContactNo || "",
                 leadershipEmailId: project.clientInfo?.leadershipEmailId || "",
                 leadershipName: project.clientInfo?.leadershipName || "",
+                demography: project.clientInfo?.demography || "",
+                entitySize: project.clientInfo?.entitySize || "",
+                industry: project.clientInfo?.industry || "",
+                businessEntity: project.clientInfo?.businessEntity || "",
+                companyLogo: project.clientInfo?.companyLogo || "",
 
             }));
         }

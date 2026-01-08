@@ -41,7 +41,6 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid or expired token');
     }
 
-    // 🔥 THIS STOPS REPLAY
     if (await this.tokenBlacklistService.isBlacklisted(payload.jti)) {
       throw new UnauthorizedException('Session revoked');
     }

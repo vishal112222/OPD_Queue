@@ -9,11 +9,11 @@ import {
 } from "../../../../redux/createNewProjectSlice";
 import { getClients } from "../../../../api/client";
 import useAxios from "../../../../api/useAxios";
-import { useAppDispatch } from "../../../../redux/store";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../redux/store";
 import CommonTextField from "../../../../common/ui/CommonTextField";
 import SelectDropdown from "../../../../common/ui/SelectDropdown";
+import { useCreateNewProject } from "../../hooks/useCreateNewProject";
 
 interface Client {
   clientName: string;
@@ -37,24 +37,27 @@ interface ProjectDetailsProps {
   handleChange: (field: keyof NewProject, value: string) => void;
 }
 
-const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
+const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange}) => {
+  
   const [clients, setClients] = useState<Client[]>([]);
   // const [filteredClients, setFilteredClients] = useState<Client[]>([]);
   const axiosInstance = useAxios();
-  const dispatch = useAppDispatch();
+  // const dispatch = useAppDispatch();
 
   const [isAddingNewClient, setIsAddingNewClient] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const selectedClientData = useSelector(
     (state: RootState) => state.createNewProject.client
   );
-
+  const { activeStep, dispatch } = useCreateNewProject();
 
   useEffect(() => {
     const fetchClients = async () => {
       try {
         const clientList = await getClients(axiosInstance);
         setClients(clientList.clients);
+        
+
       } catch (error) {
         console.error("Error fetching clients:", error);
       }
@@ -62,10 +65,23 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
     fetchClients();
   }, []);
 
+  // If component receives existing selected client data, populate the
+  // autocomplete input and ensure add-new-client fields are hidden.
+  useEffect(() => {
+     
+    if (selectedClientData && selectedClientData.clientName) {
+        console.log("value---------------------",selectedClientData);
+      setInputValue(selectedClientData.clientName);
+      setIsAddingNewClient(false);
+    }
+  }, [selectedClientData]);
+
   // When user selects a client from search
   const handleClientSelect = (value: Client | null) => {
+   
     if (value) {
       setIsAddingNewClient(false); // Hide dropdowns
+      setInputValue(value.clientName || "");
       handleChange("client", value.clientId);
 
       dispatch(
@@ -88,10 +104,86 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
       );
     }
   };
-
+  console.log("selectedClientData,", selectedClientData);
   return (
     <>
       <div className={styles.details}>
+        <div className={styles.header2Container}>
+          {activeStep === 1 ? (
+            <div className={styles.titleWithDropdown}>
+              <Typography variant="h3" className={styles.formTitle}>
+                2. Client Details
+              </Typography>
+              <div className={styles.dropdownWrapperBox}>
+                <div className={styles.dropdownWrapper}>
+                  <SelectDropdown
+                    title="Demography"
+                    disabled
+                    value={selectedClientData?.demography || ""}
+                    options={["India", "Africa", "North America"]}
+                    onChange={(value: string) => {
+                      dispatch(
+                        updateSelectedClient({
+                          ...selectedClientData,
+                          demography: value,
+                        })
+                      );
+                    }}
+                  />
+                </div>
+                <div className={styles.dropdownWrapper}>
+                  <SelectDropdown
+                    title="Industry"
+                    disabled
+                    value={selectedClientData?.industry || ""}
+                    options={["Banking", "eCommerce", "Healthcare"]}
+                    onChange={(value: string) => {
+                      dispatch(
+                        updateSelectedClient({
+                          ...selectedClientData,
+                          demography: value,
+                        })
+                      );
+                    }}
+                  />
+                </div>
+                <div className={styles.dropdownWrapper}>
+                  <SelectDropdown
+                    title="Business entity"
+                    disabled
+                    value={selectedClientData?.businessEntity || ""}
+                    options={["Merchant", "Acquirer", "Payment gateway"]}
+                    onChange={(value: string) => {
+                      dispatch(
+                        updateSelectedClient({
+                          ...selectedClientData,
+                          demography: value,
+                        })
+                      );
+                    }}
+                  />
+                </div>
+                <div className={styles.dropdownWrapper}>
+                  <SelectDropdown
+                    title="Industry size"
+                    disabled
+                    value={selectedClientData?.entitySize || ""}
+                    options={["Small", "Medium", "Large"]}
+                    onChange={(value: string) => {
+                      dispatch(
+                        updateSelectedClient({
+                          ...selectedClientData,
+                          demography: value,
+                        })
+                      );
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
         {/* ROW 1 */}
         <div className={styles.formRow}>
           <div>
@@ -155,9 +247,9 @@ const ClientDetails: React.FC<ProjectDetailsProps> = ({ handleChange }) => {
                 className={styles.addClient}
                 onClick={() => {
                   setIsAddingNewClient(true);
+                  setInputValue("");
                   dispatch(updateSelectedClient({}));
                   handleChange("client", "");
-                
                 }}
               >
                 + Add new client

@@ -13,7 +13,6 @@ import styles from "../ProjectManagement.module.css";
 import { useCreateNewProject } from "../hooks/useCreateNewProject";
 import {
   updateFormField,
-  updateSelectedClient,
 } from "../../../redux/createNewProjectSlice";
 import { useState } from "react";
 import DraftWarningModal from "./CreateNewProjectForm/DraftWarningModal";
@@ -22,7 +21,6 @@ import { resetDraftStatus } from "../../../redux/projectManagementSlice";
 import { RootState, useAppSelector } from "../../../redux/store";
 import { ArrowRight } from "lucide-react";
 import { useSelector } from "react-redux";
-import SelectDropdown from "../../../common/ui/SelectDropdown";
 import { NewProject } from "../../../redux/createNewProjectSlice";
 
 const sections = [
@@ -150,85 +148,6 @@ const CreateNewProject: React.FC = () => {
 
       </div>
 
-      <div className={styles.header2Container}>
-        {activeStep === 1 ? (
-          <div className={styles.titleWithDropdown}>
-            <Typography variant="h3" className={styles.formTitle}>
-              {sections[activeStep].title}
-            </Typography>
-            <div className={styles.dropdownWrapperBox}>
-              <div className={styles.dropdownWrapper}>
-                <SelectDropdown
-                  title="Demography"
-                  disabled
-                  value={selectedClientData?.demography || ""}
-                  options={["India", "Africa", "North America"]}
-                  onChange={(value: string) => {
-                    dispatch(
-                      updateSelectedClient({
-                        ...selectedClientData,
-                        demography: value,
-                      })
-                    );
-                  }}
-                />
-              </div>
-              <div className={styles.dropdownWrapper}>
-                <SelectDropdown
-                  title="Industry"
-                  disabled
-                  value={selectedClientData?.industry || ""}
-                  options={["Banking", "eCommerce", "Healthcare"]}
-                  onChange={(value: string) => {
-                    dispatch(
-                      updateSelectedClient({
-                        ...selectedClientData,
-                        demography: value,
-                      })
-                    );
-                  }}
-                />
-              </div>
-              <div className={styles.dropdownWrapper}>
-                <SelectDropdown
-                  title="Business entity"
-                  disabled
-                  value={selectedClientData?.businessEntity || ""}
-                  options={["Merchant", "Acquirer", "Payment gateway"]}
-                  onChange={(value: string) => {
-                    dispatch(
-                      updateSelectedClient({
-                        ...selectedClientData,
-                        demography: value,
-                      })
-                    );
-                  }}
-                />
-              </div>
-              <div className={styles.dropdownWrapper}>
-                <SelectDropdown
-                  title="Industry size"
-                  disabled
-                  value={selectedClientData?.entitySize || ""}
-                  options={["Small", "Medium", "Large"]}
-                  onChange={(value: string) => {
-                    dispatch(
-                      updateSelectedClient({
-                        ...selectedClientData,
-                        demography: value,
-                      })
-                    );
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        ) : (
-          <Typography variant="h3" className={styles.formTitle}>
-            {sections[activeStep].title}
-          </Typography>
-        )}
-      </div>
 
       <div>
         <ActiveComponent

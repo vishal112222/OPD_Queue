@@ -89,7 +89,7 @@
 }
 
   .dropdownMenu li {
-    padding: 0.4rem;   /* spacing inside items */
+      /* spacing inside items */
     cursor: pointer;
     display: block;         /* makes hover cover full width */
     width: 100%;            /* ensures full dropdown hover area */

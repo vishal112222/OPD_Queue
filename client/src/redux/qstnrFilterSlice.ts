@@ -60,7 +60,18 @@ const qstnrFilterSlice = createSlice({
     },
 
     resetFilters: (state) => {
-      Object.assign(state, initialState);
+     
+      state.search = "";
+      state.sortOption = "";
+      state.loading = false;
+      state.error = null;
+      state.datePublished = "";
+      state.compliance = "";
+      state.industry = "";
+      state.industrySize = "";
+      state.status = "";
+      state.Phase = "";
+
     },
 
     setViewMode: (state, action: PayloadAction<"list" | "grid">) => {

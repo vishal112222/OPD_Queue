@@ -165,6 +165,7 @@ const ProjectFilter = () => {
         <Button
           variant="outlined"
           onClick={() => {
+            setLocalSearchValue("");
             dispatch(resetProjectFilters());
             setSelectedTimeline("");
           }}

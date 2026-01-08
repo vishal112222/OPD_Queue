@@ -46,6 +46,10 @@ interface SelectedClient {
   leadershipContactNo?: string;
   leadershipEmailId?: string;
   companyLogo?: string;
+  entitySize?: string;
+  demography?: string;
+  industry?: string;
+  businessEntity?: string;
 }
 
 export interface scopingQSTRNR {

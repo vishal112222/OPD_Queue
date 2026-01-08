@@ -49,8 +49,8 @@ return (
       {dropdownVisible && (
         <div className={styles.dropdownMenu}>
           <ul>
-            <li onClick={() => { console.log('Profile clicked'); setDropdownVisible(false); }}>Profile</li>
-            <li onClick={() => { console.log('Settings clicked'); setDropdownVisible(false); }}>Settings</li>
+            {/* <li onClick={() => { console.log('Profile clicked'); setDropdownVisible(false); }}>Profile</li>
+            <li onClick={() => { console.log('Settings clicked'); setDropdownVisible(false); }}>Settings</li> */}
             <li onClick={handleMenuOpen}>Logout</li>
           </ul>
         </div>

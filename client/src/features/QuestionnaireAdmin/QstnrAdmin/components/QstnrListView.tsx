@@ -197,10 +197,7 @@ const QstnrListView = () => {
         _: unknown,
         row: { id: string; phase: string; title: string }
       ) => (
-        <div
-        className={styles.actionIconContainer}
-        
-        >
+        <div className={styles.actionIconContainer}>
           <Play
             onClick={(e) => {
               e.stopPropagation();
@@ -218,7 +215,7 @@ const QstnrListView = () => {
               openModal("duplicate", row.id);
             }}
           >
-            <CopyPlus size={18} color="black"  />
+            <CopyPlus size={18} color="black" />
           </IconButton>
           <Trash2
             onClick={() => {
@@ -226,7 +223,7 @@ const QstnrListView = () => {
             }}
             size={18}
             color="black"
-              className={styles.actionIcon}
+            className={styles.actionIcon}
           />
           <Pen
             onClick={(e) => {
@@ -237,7 +234,7 @@ const QstnrListView = () => {
             }}
             size={18}
             color="black"
-              className={styles.actionIcon}
+            className={styles.actionIcon}
           />
         </div>
       ),

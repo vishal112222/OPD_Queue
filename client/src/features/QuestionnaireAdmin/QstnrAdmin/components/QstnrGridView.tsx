@@ -227,7 +227,7 @@ const QstnrGridView = () => {
                         : styles.inactiveStatusGrid
                     }
                   >
-                    {item.status === "Draft" ? "Pubished" : "Draft"}
+                    {item.status === "Published" ? "Pubished" : "Draft"}
                   </div>
 
                   <IconButton onClick={(e) => handleMenuOpen(e, item)}>
