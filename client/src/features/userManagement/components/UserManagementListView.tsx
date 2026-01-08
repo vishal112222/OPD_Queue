@@ -136,7 +136,7 @@ const UserManagementListView = () => {
       ),
     },
     { key: "roles", header: "Role" },
-    { key: "mobileNumber", header: "Contact Number" },
+    { key: "mobileNumber", header: "Contact Number", render: (_: number, row: User) => <p>{row.mobileNumber || "N/A"} </p> },
     { key: "email", header: "Email" },
     {
       key: "status",

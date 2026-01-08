@@ -1,9 +1,9 @@
 export enum UserRole {
     SuperAdmin = "SuperAdmin",
-    AEPOC= "AEPoC",
+    AEPOC= "AE POC",
     TENANT_ADMIN = "TENANT_ADMIN",
     PRODUCT_ADMIN = "PRODUCT_ADMIN",
-    AEStakeholder = "AEStakeholder",
+    AEStakeholder = "AE Internal Assessor",
     Admin = "Admin",
     QSA = "QSA"
   }

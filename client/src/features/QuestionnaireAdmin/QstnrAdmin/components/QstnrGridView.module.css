@@ -15,7 +15,7 @@
   border-radius: 10px !important;
   /* background-color: #fff; */
   
-  height: 13rem;
+  /* height: 13rem; */
   padding: 1rem 0rem;
   width: 22rem;
 }
@@ -35,16 +35,7 @@
   margin-right: 4rem;
   margin-left: 0.5rem;
 }
-/* 
-  .roleContainer{
-    display: inline;
-    background-color: #f6f6f6;
-    color: #4B4B4B;
-    border-radius: 100px;
-    padding: 0.2rem 1.1rem;
-    font-size: 0.7rem;
-    font-weight: 500;
-  } */
+
 
 .contentHeader {
   display: inline-flex;

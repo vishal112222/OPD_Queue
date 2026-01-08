@@ -41,7 +41,7 @@ export class ClientService
       "email": clientData.leadershipEmailId,
       "name": clientData.leadershipName,
       "mobileNumber": Number(clientData.leadershipContactNo),
-      "roles": ["AELeadership"],
+      "roles": ["AE Leadership"],
       "username": clientData.leadershipEmailId,
       "countryCode": 91,
     }
@@ -137,8 +137,7 @@ const allowedSortFields = [
   "industry",
   "entitySize",
   "status",
-  
-  
+  "demography",
 
 ];
 
@@ -216,7 +215,7 @@ if (options.createDtTime === 'lastWeek') {
     }
 
     
-  
+  console.log("clients", clients);
     const totalPages = Math.ceil(totalCount / limit);
     return {
       clients,

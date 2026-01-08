@@ -44,47 +44,95 @@ export class QuestionnaireService extends BaseService {
   }
 
   async allQuestionnaires(options: QueryOptions): Promise<{
-    questionnaires: QuestionnaireResponseDto[];
-    currentPage?: number;
-    totalPages?: number;
-    totalCount?: number;
-  }> {
-    const getSelect = ['id', 'complianceType', 'title','status','phase','createDtTime','createdAt','updatedAt','updateDtTime',"__v","tenantId","createdBy","updatedBy","_id"];
-    const isPaginated = options.limit !== undefined || options.page !== undefined;
+  questionnaires: QuestionnaireResponseDto[];
+  currentPage?: number;
+  totalPages?: number;
+  totalCount?: number;
+}> {
 
-    const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
-        if (limit >10) {
+  console.log("options---->>>", options);
+
+  const getSelect = [
+    'id',
+    'complianceType',
+    'title',
+    'status',
+    'phase',
+    'createDtTime',
+    'createdAt',
+    'updatedAt',
+    'updateDtTime',
+    '__v',
+    'tenantId',
+    'createdBy',
+    'updatedBy',
+    '_id',
+  ];
+
+  const isPaginated = options.limit !== undefined || options.page !== undefined;
+
+  const limit = options.limit ?? DEFAULT_QUERY_OPTIONS.limit!;
+  if (limit > 10) {
     console.error("Invalid limit value:", limit);
-  return ; // or return [], or throw error
-}
-    const page = options.page ?? 1;
-    const skip = options.skip ?? ((page - 1) * limit);
-
-    const mergedOptions: QueryOptions = {
-      ...DEFAULT_QUERY_OPTIONS,
-      ...options,
-      limit: isPaginated ? limit : undefined,
-      skip: isPaginated ? skip : undefined,
-      select: getSelect,
-       sort: { createDtTime: -1 },
-    };
-
-    const filter = buildQuestionnaireFilters(options);
-
-    const [questionnaires, totalCount] = await Promise.all([
-      this.questionnaireDao.find(filter, mergedOptions),
-      this.questionnaireDao.count(filter),
-    ]);
-
-
-    const totalPages = Math.ceil(totalCount / limit);
-    return {
-      questionnaires,
-      currentPage: page,
-      totalPages,
-      totalCount,
-    };
+    return;
   }
+
+  const page = options.page ?? 1;
+  const skip = options.skip ?? ((page - 1) * limit);
+
+  // 🔥 SORT LOGIC
+  const allowedSortFields = [
+    'title',
+    'status',
+    'phase',
+    'createdAt',
+    'updatedAt',
+    'createDtTime',
+    'updateDtTime',
+  ];
+
+  let sort: Record<string, 1 | -1> = { createDtTime: -1 };
+
+  if (options.sort && typeof options.sort === 'object') {
+    sort = {};
+
+    for (const [field, direction] of Object.entries(options.sort)) {
+      if (!allowedSortFields.includes(field)) continue;
+
+      if (direction === 'asc' || direction === 1) sort[field] = 1;
+      if (direction === 'desc' || direction === -1) sort[field] = -1;
+    }
+
+    if (Object.keys(sort).length === 0) {
+      sort = { createDtTime: -1 };
+    }
+  }
+
+  const mergedOptions: QueryOptions = {
+    ...DEFAULT_QUERY_OPTIONS,
+    ...options,
+    limit: isPaginated ? limit : undefined,
+    skip: isPaginated ? skip : undefined,
+    select: getSelect,
+    sort,
+  };
+
+  const filter = buildQuestionnaireFilters(options);
+
+  const [questionnaires, totalCount] = await Promise.all([
+    this.questionnaireDao.find(filter, mergedOptions),
+    this.questionnaireDao.count(filter),
+  ]);
+
+  const totalPages = Math.ceil(totalCount / limit);
+
+  return {
+    questionnaires,
+    currentPage: page,
+    totalPages,
+    totalCount,
+  };
+}
 
   async getScopingQuestionnaires(): Promise<ScopingQstnrDTO[]> {
        const filter: any = { 

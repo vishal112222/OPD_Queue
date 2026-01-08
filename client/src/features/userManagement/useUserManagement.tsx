@@ -108,24 +108,10 @@ export const useUserManagement = () => {
         search,
         status,
         usersOnboarded,
-        roles: "", // ← important fix
+        roles: "", 
       },
     })
   );
-
-    dispatch(
-      fetchUsers({
-        axiosInstance,
-        page: currentPage,
-        limit: 5,
-        filters: {
-          search,
-          status,
-          usersOnboarded,
-          roles: Array.isArray(roles) ? roles.join(",") : roles,
-        },
-      })
-    );
     dispatch(
       showSnackbar({
         message: `${name} added as ${roles.join(", ")}.`,
