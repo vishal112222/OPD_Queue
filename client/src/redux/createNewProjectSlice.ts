@@ -237,6 +237,7 @@ const createNewProjectSlice = createSlice({
       state.ProjectId = "";
       state.isLoading = false;
       state.error = null;
+      state.formType = "add";
     }
 
   },
