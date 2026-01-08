@@ -221,8 +221,11 @@ export const useDecDocuments = () => {
     dispatch(setScope_document(report.scope_document));
   };
 
-  const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 0.1, 3));
-  const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 0.1, 0.2));
+  const MAX_ZOOM = 1.5;
+const MIN_ZOOM = 0.1;
+
+  const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 0.1, MAX_ZOOM));
+  const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 0.1, MIN_ZOOM));
 
   return {
     selectedProject,
