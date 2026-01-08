@@ -41,7 +41,8 @@ const SalesScopingView: React.FC = () => {
     dispatch,
     selectedRows,
     setSelectedRows,
-    scopingDataArray,
+    // scopingDataArray,
+    selectedProjectScopingData,
     actionType,
     snackbarOpen,
     snackbarMessage,
@@ -143,7 +144,7 @@ const SalesScopingView: React.FC = () => {
           <Typography className={styles.titlequest}>Questionnaire</Typography>
           <EnhancedTable
             columns={columns}
-            data={scopingDataArray || []}
+            data={selectedProjectScopingData || []}
             showCheckbox={false}
             selectedRows={selectedRows}
             onRowSelect={setSelectedRows}
