@@ -343,19 +343,19 @@
 }
 
 .primarybtnsave{
-  display: "flex";
-  justify-content: "space-between";
-  margin-top: "4rem";
+
+  margin-top: "4rem" !important;
 }
 
 .tablecontainer{
-  margin-top: 1rem;
+  margin-top: 1rem !important;
+  margin-bottom: 1rem !important;
 }
 .addmorequestionnaire{
    font-weight: "600" 
   }
 .titlequest{
-   margin-bottom: "1rem" 
+   margin-bottom: "1rem" !important;
   }
 
 .playtrashicon{

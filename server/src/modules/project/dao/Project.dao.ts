@@ -126,7 +126,7 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
     filtered = filtered.filter((d:any) => d.deviceRefName === selectedReference);
   }
     if(selectedAssessor){
-    filtered = filtered.filter((d:any) => d.assessmentName === selectedAssessor);
+    filtered = filtered.filter((d:any) => d.assessorName === selectedAssessor);
   }
     if(selectedDate){
     filtered = filtered.filter((d:any) => d.questionnaireSent === selectedDate);

@@ -918,10 +918,10 @@ export class AssessmentTaskService extends BaseService {
     page = 1,
     limit = 5
   ) {
-        if (limit >10) {
-    console.error("Invalid limit value:", limit);
-  return ; // or return [], or throw error
-}
+    if (limit > 10) {
+      console.error("Invalid limit value:", limit);
+      return; // or return [], or throw error
+    }
     const mongoSort: Record<string, 1 | -1> = {};
 
     if (sort) {
@@ -964,35 +964,60 @@ export class AssessmentTaskService extends BaseService {
           status: {
             $switch: {
               branches: [
+                // 1️⃣ In Progress:
+                // Any task started OR mix of completed + not started
                 {
                   case: {
-                    $anyElementTrue: {
-                      $map: {
-                        input: "$assessments",
-                        as: "a",
-                        in: {
-                          $and: [
-                            { $ne: ["$$a.tracker", ""] },
-                            { $eq: ["$$a.completed", false] },
-                          ],
+                    $or: [
+                      {
+                        $anyElementTrue: {
+                          $map: {
+                            input: "$assessments",
+                            as: "a",
+                            in: {
+                              $and: [
+                                { $ne: ["$$a.tracker", ""] },
+                                { $eq: ["$$a.completed", false] },
+                              ],
+                            },
+                          },
                         },
                       },
-                    },
+                      {
+                        $and: [
+                          {
+                            $anyElementTrue: {
+                              $map: {
+                                input: "$assessments",
+                                as: "a",
+                                in: { $eq: ["$$a.completed", true] },
+                              },
+                            },
+                          },
+                          {
+                            $anyElementTrue: {
+                              $map: {
+                                input: "$assessments",
+                                as: "a",
+                                in: { $eq: ["$$a.completed", false] },
+                              },
+                            },
+                          },
+                        ],
+                      },
+                    ],
                   },
                   then: "In Progress",
                 },
+
+                // 2️⃣ Completed: all completed
                 {
                   case: {
                     $allElementsTrue: {
                       $map: {
                         input: "$assessments",
                         as: "a",
-                        in: {
-                          $and: [
-                            { $eq: ["$$a.tracker", ""] },
-                            { $eq: ["$$a.completed", true] },
-                          ],
-                        },
+                        in: { $eq: ["$$a.completed", true] },
                       },
                     },
                   },

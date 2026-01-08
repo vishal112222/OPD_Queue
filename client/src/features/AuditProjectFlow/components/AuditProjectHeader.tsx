@@ -9,7 +9,6 @@ import {
   KeyboardArrowLeft as ArrowLeft,
 } from "@mui/icons-material";
 import { ArrowRight, FileText, Download, Users } from "lucide-react";
-import AddNewAEInternalAssesssors from "./AddNewAEInternalAssesssors";
 import AuditProjectPhases from "./AuditProjectPhases";
 import FeedbackSnackbar from "../../../common/ui/FeedbackSnackbar";
 import { useSelector, useDispatch } from "react-redux";
@@ -35,18 +34,15 @@ const AuditProjectHeader: React.FC = () => {
     project,
     isDetailsVisible,
     toggleDetails,
-    showAEInternalAssesssorsModal,
-    closeAEInternalAssesssorsModal,
     snackbar,
     handleSnackbarClose,
     AEListView,
     AssessmentEvidencetracker,
     navigate,
     handleDownloadROC,
-    openAEInternalAssesssorsModal,
     handleResetGapRemediation,
     sortOptions,
-    handlePublishROC
+    handlePublishROC,
   } = usePVHeader();
 
   const sortBy = useSelector(selectSortBy);
@@ -107,23 +103,23 @@ const AuditProjectHeader: React.FC = () => {
       <div className={styles.container}>
         {/* LEFT SECTION */}
         <div className={styles.headingContainr}>
-          
-
           <div className={styles.headingContainer} onClick={toggleDetails}>
-            {!showIcons && <ArrowLeft onClick={handleBack} />}<h1 className={styles.heading}>{project.projectName}</h1>
+            {!showIcons && <ArrowLeft onClick={handleBack} />}
+            <h1 className={styles.heading}>{project.projectName}</h1>
 
-            
-              <p className={styles.details}>
-                <span>
-                  Project Start Date: {project.createDtTime?.split("T")[0]}
-                </span>
-                <span>|</span>
-                <span>AE POC: {project.clientInfo?.pocName}</span>
-                <span>|</span>
-                <span>PMO:</span>
-              </p>
+            <p className={styles.details}>
+              <span>
+                Project Start Date: {project.createDtTime?.split("T")[0]}
+              </span>
+              <span>|</span>
+              <span>AE POC: {project.clientInfo?.pocName}</span>
+              <span>|</span>
+              <span>PMO:</span>
+            </p>
 
-            {selectedPhase !== "complianceReport" && selectedPhase !== "assessment" && selectedPhase !== "GapManagementComponent" &&
+            {selectedPhase !== "complianceReport" &&
+              selectedPhase !== "assessment" &&
+              selectedPhase !== "GapManagementComponent" &&
               (isDetailsVisible ? <ArrowUp /> : <ArrowDown />)}
           </div>
         </div>
@@ -132,7 +128,8 @@ const AuditProjectHeader: React.FC = () => {
         {viewMode === "VIEW" ? (
           <div className={styles.topRightRow}>
             {/* Phase Dropdown (except complianceReport) */}
-            {selectedPhase !== "complianceReport" && selectedPhase !== "assessment" &&
+            {selectedPhase !== "complianceReport" &&
+              selectedPhase !== "assessment" &&
               renderDropdown({
                 value: selectedPhase,
                 onChange: handlePhaseClick,
@@ -141,32 +138,35 @@ const AuditProjectHeader: React.FC = () => {
               })}
 
             {/* Assessment-only filters */}
-            {selectedPhase !== "complianceReport" &&  (
+            {selectedPhase !== "complianceReport" && (
               <>
-              {selectedPhase === "assessment" &&(
-               <Tooltip
-                  title={
-                    selectedPhase === "assessment"
-                      ? "Evidence tracker"
-                      : "Gap tracker"
-                  }
-                >
-                  <FileText
-                    onClick={AssessmentEvidencetracker}
-                    className={styles.aeButton}
-                  />
-                </Tooltip>
-              )}
+                {selectedPhase === "assessment" && (
+                  <Tooltip
+                    title={
+                      selectedPhase === "assessment"
+                        ? "Evidence tracker"
+                        : "Gap tracker"
+                    }
+                  >
+                    <FileText
+                      onClick={AssessmentEvidencetracker}
+                      className={styles.aeButton}
+                    />
+                  </Tooltip>
+                )}
               </>
             )}
 
             {/* AE icon */}
-           <Tooltip title="View Stakeholders">
-            <Users onClick={AEListView} className={styles.aeButton} />
+            <Tooltip title="View Stakeholders">
+              <Users onClick={AEListView} className={styles.aeButton} />
             </Tooltip>
             {/* Publish or Arrow */}
             {selectedPhase === "complianceReport" ? (
-              <PrimaryButton children="Publish" onClick={() => handlePublishROC(project?._id)} />
+              <PrimaryButton
+                children="Publish"
+                onClick={() => handlePublishROC(project?._id)}
+              />
             ) : (
               <ArrowRight className={styles.headerArrowIcon} />
             )}
@@ -180,19 +180,7 @@ const AuditProjectHeader: React.FC = () => {
               label: "Phase",
               items: phaseItems,
             })}
-            <PrimaryButton
-              children="+ Add AE Internal Assessors"
-              onClick={openAEInternalAssesssorsModal}
-            />
           </div>
-        )}
-
-        {/* MODAL */}
-        {showAEInternalAssesssorsModal && (
-          <AddNewAEInternalAssesssors
-            open
-            onClose={closeAEInternalAssesssorsModal}
-          />
         )}
       </div>
 
@@ -221,25 +209,23 @@ const AuditProjectHeader: React.FC = () => {
           </div>
         </div>
       )}
-<div className={styles.dropdownitemassessement}>
-            { selectedPhase === "assessment" &&
-              renderDropdown({
-                value: selectedPhase,
-                onChange: handlePhaseClick,
-                label: "Phase",
-                items: phaseItems,
-              })}
+      <div className={styles.dropdownitemassessement}>
+        {selectedPhase === "assessment" &&
+          renderDropdown({
+            value: selectedPhase,
+            onChange: handlePhaseClick,
+            label: "Phase",
+            items: phaseItems,
+          })}
 
-            {/* Assessment-only filters */}
-            {selectedPhase === "assessment" && 
-        
-                renderDropdown({
-                  value: sortBy,
-                  onChange: (v: string) => dispatch(setSortBy(v)),
-                  label: "Sort by",
-                  items: sortOptions,
-                })}
-          
+        {/* Assessment-only filters */}
+        {selectedPhase === "assessment" &&
+          renderDropdown({
+            value: sortBy,
+            onChange: (v: string) => dispatch(setSortBy(v)),
+            label: "Sort by",
+            items: sortOptions,
+          })}
       </div>
       {/* SNACKBAR */}
       <FeedbackSnackbar {...snackbar} onClose={handleSnackbarClose} />
