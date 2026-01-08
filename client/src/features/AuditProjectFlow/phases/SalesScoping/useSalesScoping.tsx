@@ -20,6 +20,7 @@ export const useSalesScoping = (pageSize: number) => {
   const selectedProject = useSelector(
     (state: RootState) => state.projectView.selectedProject
   );
+  const selectedProjectScopingData = selectedProject?.scopingQSTRNRData || [];
   const memoizedAllData = useMemo(
     () => allQuestionnaires || [],
     [allQuestionnaires]
@@ -218,5 +219,6 @@ export const useSalesScoping = (pageSize: number) => {
     snackbarMessage,
     snackbarSeverity,
     handleSnackbarClose,
+    selectedProjectScopingData
   };
 };
