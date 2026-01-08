@@ -109,9 +109,10 @@ export class AssessmentTaskService extends BaseService {
     };
 
     if (query.search) {
-      matchStage.deviceRefName = { $regex: query.search, $options: "i" };
+      matchStage.deviceType = { $regex: query.search, $options: "i" };
     }
-    if (query.complianceType) {
+    if (query.complianceType &&
+  query.complianceType.toUpperCase() !== "ALL") {
       matchStage["questionnaire.complianceType"] = query.complianceType;
     }
 
