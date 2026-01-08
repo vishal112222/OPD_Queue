@@ -645,7 +645,7 @@ export class ProjectService extends BaseService {
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
     }
-  
+   
 
     const updatedScopingQSTRNRData = (projectDetails.scopingQSTRNRData || []).map(
       (questionnaire: QuestionnaireDto) => {

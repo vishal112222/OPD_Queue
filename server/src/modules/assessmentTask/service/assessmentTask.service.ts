@@ -418,11 +418,11 @@ export class AssessmentTaskService extends BaseService {
     let assessment;
     let questionnaire;
 
-    if (roles.includes("AEStakeholder")) {
+    if (roles.includes("AE Internal Assessor")) {
       assessment = (await this.AssessmentTaskDAO.findById(assesmentId))
         .questionnaire;
       questionnaire = assessment;
-    } else if (roles.includes("AEPoC")) {
+    } else if (roles.includes("AE POC")) {
       assessment = (await this.projectService.getProjectById(projectId))
         .scopingQSTRNRData;
       questionnaire = assessment.find((q) => q.id === questionnaireId);
