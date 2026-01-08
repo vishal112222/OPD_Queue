@@ -26,6 +26,9 @@
   margin-bottom: 2rem;
 }
 
+.titlequest{
+  margin-bottom: 0.5rem !important; 
+}
 
 .arrow {
   height: 1rem;

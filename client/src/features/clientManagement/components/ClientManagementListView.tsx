@@ -70,7 +70,6 @@ const ClientManagementListView: React.FC = () => {
       name_asc: { clientName: "asc" },
       name_desc: { clientName: "desc" },
     };
-    console.log("hskjlahshakh",sortMapping[value])
     dispatch(setSort(sortMapping[value] || {}));
     setAnchorEl(null);
   };

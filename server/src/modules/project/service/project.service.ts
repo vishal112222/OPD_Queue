@@ -1282,8 +1282,9 @@ export class ProjectService extends BaseService {
       "assessmentName",
       "deviceRefName",
       "questionnaireSent",
+      "selectedAssessor",
     ];
-
+console.log("options*****************",options.selectedAssessor)
     // default sort → newest first
     let sortOption: Record<string, 1 | -1> = { createDtTime: -1 };
 

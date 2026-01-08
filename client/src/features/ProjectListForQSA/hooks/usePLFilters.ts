@@ -62,5 +62,5 @@ const calculateDateRanges = () => {
     setLocalSearchValue(value);
     debouncedSearch(value);
   };
-  return { filters,handleViewChange,currentView, handleFilterChange,calculateDateRanges,dispatch,projectStatus ,selectedTimeline, setSelectedTimeline,handleOngoingProjectsChange,localSearchValue, setLocalSearchValue, debouncedSearch, handleSearchChange };
+  return { filters,handleViewChange,currentView, handleFilterChange,calculateDateRanges,dispatch,projectStatus ,selectedTimeline,setLocalSearchValue, setSelectedTimeline,handleOngoingProjectsChange,localSearchValue, debouncedSearch, handleSearchChange };
 };

@@ -348,8 +348,8 @@ export const useScopeDocument = () => {
       mounted = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedProject?._id]);
-
+  }, []);
+console.log("scopingDataArray", scopingDataArray);
   const currentScopingData = scopingDataArray[selectedScopingIndex] ?? {};
   const selectedQuestion =
     currentScopingData?.questions?.[selectedQuestionIndex];

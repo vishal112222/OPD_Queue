@@ -89,7 +89,7 @@ const LandingPage: React.FC = () => {
             <Route element={<ProtectedRoute allowedRoles={["QA"]} />}></Route>
             <Route
               element={
-                <ProtectedRoute allowedRoles={["AEStakeholder", "AEPoC"]} />
+                <ProtectedRoute allowedRoles={["AE Internal Assessor", "AE POC"]} />
               }
             >
               <Route path="/digital-avatar" element={<DigitalAvatar />} />
@@ -99,11 +99,11 @@ const LandingPage: React.FC = () => {
 
             {/* Route for AELeadership */}
             <Route
-              element={<ProtectedRoute allowedRoles={["AELeadership"]} />}
+              element={<ProtectedRoute allowedRoles={["AE Leadership"]} />}
             ></Route>
 
             {/* Route for AEpoc */}
-            <Route element={<ProtectedRoute allowedRoles={["AEPoC"]} />}>
+            <Route element={<ProtectedRoute allowedRoles={["AE POC"]} />}>
               <Route path="/project-aepoc" element={<ProjectListForAEPoc />} />
               <Route
                 path="/project-aepoc/aeia"
@@ -118,7 +118,7 @@ const LandingPage: React.FC = () => {
 
             {/* Route for AEStakeholder */}
             <Route
-              element={<ProtectedRoute allowedRoles={["AEStakeholder"]} />}
+              element={<ProtectedRoute allowedRoles={["AE Internal Assessor"]} />}
             >
               <Route path="/AsssessorRevise" element={<AsssessorRevise />} />
               <Route
@@ -136,13 +136,13 @@ const LandingPage: React.FC = () => {
               element={
                 <ProtectedRoute
                   allowedRoles={[
-                    "AEStakeholder",
-                    "AEPoC",
+                    "AE Internal Assessor",
+                    "AE POC",
                     "QA",
                     "QSA",
                     "Admin",
                     "SuperAdmin",
-                    "AELeadership",
+                    "AE Leadership",
                   ]}
                 />
               }
