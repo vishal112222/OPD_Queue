@@ -25,6 +25,13 @@ export interface gapRow {
   status: string;
   
 }
+export interface gap{
+  gapDesc: string;
+  gapId: string;
+  gapTitle:string;
+  oldEvidence: object[];
+  status: string;
+}
  
 const useExpandPanel = () => {
  
@@ -84,14 +91,13 @@ const useExpandPanel = () => {
          
           const res = response.data;
           if (res ) {
-            const enrichedGaps = res.map((gap: gapRow, index: number) => ({
+            const enrichedGaps = res.map((gap: gap, index: number) => ({
               ...gap,
               id:`${Date.now()}-${index}`,
               controlNumber: selectedControl.title,
               gapDescription: gap.gapDesc || "",
-              gaptitle: gap.gaptitle || "",
+              gaptitle: gap.gapTitle || "",
               oldEvidence: gap.oldEvidence || [],
-              evidence: gap.evidences || [],
               status: gap.status || "",
             }));
             setGapRows(enrichedGaps);
@@ -134,9 +140,9 @@ const useExpandPanel = () => {
   };
  
  
-  useEffect(() => {
-    setGapRows([]);
-  },[selectedControl])
+  // useEffect(() => {
+  //   setGapRows([]);
+  // },[selectedControl])
  
   const handleModalSave = () => {
     setGapRows(prev =>
