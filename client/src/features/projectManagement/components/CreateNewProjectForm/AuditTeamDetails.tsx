@@ -28,7 +28,7 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
       try {
         const responseOfQSA = await getUserByRole(axiosInstance, "QSA");
         const responseofQA = await getUserByRole(axiosInstance, "QA");
-        const responseAELeadership = await getUserByRole(axiosInstance, "AELeadership");
+        const responseAELeadership = await getUserByRole(axiosInstance, "AE Leadership");
 
         const QSAvalues = responseOfQSA.map((user: User) => ({
           label: `${user.name} (${user.email})`,
@@ -50,7 +50,7 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
 
       if (matchedLeadership) {
         const alreadyAssigned = formData.assignedTo?.some(
-          (entity) => entity.role === "AELeadership"
+          (entity) => entity.role === "AE Leadership"
         );
 
         if (!alreadyAssigned) {
@@ -58,7 +58,7 @@ const AuditTeamDetails: React.FC<ProjectDetailsProps> = ({
             ...(formData.assignedTo || []),
             {
               id: matchedLeadership.id,
-              role: "AELeadership",
+              role: "AE Leadership",
               name: matchedLeadership.name,
               email: leadershipEmail,
             },
