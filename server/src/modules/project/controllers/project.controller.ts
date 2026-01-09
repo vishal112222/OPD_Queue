@@ -34,6 +34,7 @@ import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto"
 import { userChatTranscritionDTO } from "../dtos/userChatTranscrition.dto";
 import { SubmitTranscriptDTO } from "../dtos/submitTranscript.dto";
 import { UpdateScopeDocStatusDto } from "../dtos/updateScopeDocStatus.dto";
+import { ProjectAuditStage } from "src/modules/authentication/Constant";
 @Controller("project") // This sets the base route for the controller
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
@@ -129,8 +130,8 @@ export class ProjectController {
   @Permissions("ProjectManagement")
   @Post("project-stage-change/:id")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async projectStageChange(@Param("id") projectId: string) {
-    const response = await this.projectService.projectStageChange(projectId);
+  async projectStageChange(@Param("id") projectId: string, @Param("stage") stage: ProjectAuditStage) {
+    const response = await this.projectService.projectStageChange(projectId, stage);
     return { success: true, messgae: "Send To AEPOC Succesfully" };
   }
 
