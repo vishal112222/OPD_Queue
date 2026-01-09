@@ -23,7 +23,7 @@ import { UserService } from "src/modules/user/services/user.service";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
-import { UserRole, UserStatus } from "src/modules/authentication/Constant";
+import { ProjectAuditStage, UserRole, UserStatus } from "src/modules/authentication/Constant";
 import { SubmitTranscriptDTO } from "../dtos/submitTranscript.dto";
 import { randomUUID } from "crypto";
 @Injectable()
@@ -802,9 +802,9 @@ export class AssessmentTaskService extends BaseService {
             )
           : [],
       });
-      await this.projectService.projectStageChange(projectId);
     }
-
+    
+    await this.projectService.projectStageChange(projectId, ProjectAuditStage.ASSESSMENT);
     return {
       message: `Emails have been sent to ${processedUsers.size} stakeholders regarding ${tasksToProcess.length} tasks.${usersToAddToProject.size > 0 ? ` ${usersToAddToProject.size} users added to project assignment.` : ""}`,
       processedUsers: processedUsers.size,

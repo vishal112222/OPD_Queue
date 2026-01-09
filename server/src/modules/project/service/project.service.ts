@@ -307,7 +307,6 @@ export class ProjectService extends BaseService {
       // eslint-disable-next-line no-console
       console.warn('Failed to convert ScopeDocument to HTML', e);
     }
-
     await this.projectDao.update(id, projectData);
     return { message: "Project details updated successfully" };
   }
@@ -599,7 +598,7 @@ export class ProjectService extends BaseService {
     return userDetails;
   }
   @Transactional()
-  async projectStageChange(projectId: string) {
+  async projectStageChange(projectId: string, stage: ProjectAuditStage) {
     const projectDetails = await this.projectDao.findById(projectId);
     if (!projectDetails) {
       throw new Error(`Project with ID ${projectId} not found`);
@@ -620,7 +619,7 @@ export class ProjectService extends BaseService {
     //  const response = await this.userService.createUser(userCreate);
 
     let projectUpdateDetails: UpdateProjectDto = { __v: projectDetails.__v };
-    projectUpdateDetails.currentAuditStage = ProjectAuditStage.SCOPING;
+    projectUpdateDetails.currentAuditStage = stage;
     await this.updateProject(projectId, projectUpdateDetails);
   }
   @Transactional()
@@ -892,7 +891,7 @@ export class ProjectService extends BaseService {
       await this.sendAepocCreatedEmail(aepocUser.id, aepocData.pocEmail);
     }
     await this.sendTaskEmailToAEPOC(aepocUser.id, aepocData.pocEmail);
-    await this.projectStageChange(projectId);
+    await this.projectStageChange(projectId, ProjectAuditStage.SCOPING);
     return `Email will be sent to AE POC regarding scoping tasks.`;
   }
   async getProjectById(projectId: string) {
@@ -1176,7 +1175,7 @@ export class ProjectService extends BaseService {
     }
 
     await this.projectDao.update(projectId, projectDetails);
-    await this.projectStageChange(projectId);
+    await this.projectStageChange(projectId, ProjectAuditStage.SCOPING);
 
     return `Emails have been sent to AE Stakeholders regarding scoping tasks.`;
   }
