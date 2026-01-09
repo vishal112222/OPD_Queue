@@ -257,12 +257,10 @@ const useAssessor = () => {
   const handleComplianceChange = (
     event: React.ChangeEvent<{ value: unknown }>
   ) => {
-    const newComplianceType = event.target.value as string;
-    setComplianceType(newComplianceType);
+    const value = event.target.value as string;
+    setComplianceType(value);
     // Dispatch compliance type filter to Redux
-    dispatch(setComplianceTypeFilter(newComplianceType));
-    // Trigger audit task with new compliance type
-    auditTask();
+    dispatch(setComplianceTypeFilter(value));
   };
   const debouncedSearch = useCallback(
     createDebounce((...args: unknown[]) => {
@@ -287,8 +285,6 @@ const useAssessor = () => {
   const handleClearFilters = () => {
     setComplianceType("");
     dispatch(resetProjectFilters());
-    // Trigger audit task with cleared filters
-    auditTask();
   };
 
   // Evidence Resolution
@@ -305,8 +301,6 @@ const useAssessor = () => {
     const newComplianceType = event.target.value as string;
     console.log("Selected compliance type:", newComplianceType);
     setComplianceType(newComplianceType);
-    // Trigger audit task with new compliance type
-    auditTask();
   };
 
   const handleViewQSTNR = (qstnr: device) => {
@@ -846,10 +840,8 @@ const handleDownloadEvidence = async (evidenceName: string) => {
     createDebounce((...args: unknown[]) => {
       const value = args[0] as string;
       dispatch(setSearchFilter(value));
-      // Trigger audit task with search term and current compliance type
-      auditTask();
     }, 1000),
-    [dispatch, auditTask, complianceType]
+    [dispatch]
   );
     const handleSearchChangeForAuditTask = (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
