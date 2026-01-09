@@ -1,4 +1,10 @@
-import { Injectable, Inject, NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  Inject,
+  NotFoundException,
+  BadRequestException,
+  forwardRef,
+} from "@nestjs/common";
 import { BaseService } from "src/core/service/base.service";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Connection, QueryOptions, Types } from "mongoose";
@@ -33,8 +39,9 @@ export class AssessmentTaskService extends BaseService {
     @Inject(DATABASE_CONSTANTS.AUDIT_DAO)
     private readonly AssessmentTaskDAO: AssessmentTaskDAO,
     private readonly questionairService: QuestionnaireService,
-    private readonly projectService: ProjectService,
-    private readonly rocAssetControl: RocAssetControlService,
+    @Inject(forwardRef(() => ProjectService))
+  private readonly projectService: ProjectService,
+    // private readonly rocAssetControl: RocAssetControlService,
     private readonly rocAssetControlQstn: RocAssetControlQstnService,
     private readonly userService: UserService,
     private readonly outBoxService: OutboxService,
@@ -46,6 +53,19 @@ export class AssessmentTaskService extends BaseService {
   @Transactional()
   async createAssesment(auditData: AssessmentTaskDTO) {
     console.log("Creating assessment with data:", auditData);
+
+    // Ensure deviceRefName is unique per project
+    const existing = await this.AssessmentTaskDAO.find({
+      projectId: auditData.projectId,
+      deviceRefName: auditData.deviceRefName,
+    });
+
+    if (existing && existing.length > 0) {
+      throw new BadRequestException(
+        "Device reference name already exists for this project"
+      );
+    }
+
     const questionair = await this.questionairService.getQuestionnaireById(
       auditData.questionnaireId
     );
@@ -74,12 +94,19 @@ export class AssessmentTaskService extends BaseService {
       auditData.projectId,
       projectDetails
     );
-    if (response) {
+    if (!response) {
+      
       return {
-        message: "Audit Created successfully",
-        audit: response,
+        message: "Failed to create audit",
+        success: false,
       };
     }
+
+    return {
+      message: "Audit Created successfully",
+      audit: response,
+      success: true,
+    };
   }
 
   async allAssesment(id: string): Promise<AssessmentTaskDTO[]> {
@@ -353,7 +380,7 @@ export class AssessmentTaskService extends BaseService {
       });
     }
     for (const q of questionnaire.questions || []) {
-      const isExisting = await this.rocAssetControl.getFilterData({
+      const isExisting = await this.RocAssetControlService.getFilterData({
         projectId,
         reqNo: q.requirements,
         subReqNo: q.subRequirements,
@@ -366,7 +393,7 @@ export class AssessmentTaskService extends BaseService {
       });
 
       if ((isExisting?.length || 0) === 0) {
-        await this.rocAssetControl.create({
+        await this.RocAssetControlService.create({
           assessmentId,
           projectId,
           reqNo: q.requirements,
@@ -912,6 +939,32 @@ export class AssessmentTaskService extends BaseService {
     return transcript[0].transcript;
   }
 
+  async deleteAssessmentsByProjectAndDevice(
+    projectId: string,
+    deviceRefName: string
+  ) {
+    const assessments = await this.AssessmentTaskDAO.find({
+      projectId,
+      deviceRefName,
+    });
+
+    if (!assessments || assessments.length === 0) {
+      return {
+        message: "No assessments found for the specified device",
+      };
+    }
+
+    for (const assessment of assessments) {
+      if (assessment.id) {
+        await this.AssessmentTaskDAO.delete(assessment.id);
+      }
+    }
+
+    return {
+      message: "Assessments deleted successfully",
+    };
+  }
+
   async getAssessorCardsByProject(
     projectId: string,
     sort?: Record<string, 1 | -1 | "asc" | "desc">,
@@ -1071,6 +1124,18 @@ export class AssessmentTaskService extends BaseService {
       totalCount: result[0]?.meta[0]?.total || 0,
       page,
       limit,
+    };
+  }
+
+  async deleteAssessment(assessmentId: string) {
+    const deleted = await this.AssessmentTaskDAO.delete(assessmentId);
+
+    if (!deleted) {
+      throw new NotFoundException("Assessment not found");
+    }
+
+    return {
+      message: "Assessment deleted successfully",
     };
   }
 }

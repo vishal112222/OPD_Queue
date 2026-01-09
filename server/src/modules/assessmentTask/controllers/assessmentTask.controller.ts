@@ -186,5 +186,9 @@ async gettaskAsigned(
   );
 }
 
-
+@Delete("delete-assessment/:assessmentId")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+async deleteAssessment(@Param("assessmentId") assessmentId: string) {
+  return await this.assesmentService.deleteAssessment(assessmentId);
+}
 }
