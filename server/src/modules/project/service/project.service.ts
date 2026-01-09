@@ -37,7 +37,6 @@ import { QuestionnaireService } from "src/modules/questionaire/services/question
 import { QuestionnaireDto } from "src/modules/questionaire/dto/questionnaire.dto";
 import { UpdateClientDTO } from "src/modules/client/dto/updateClient.dto";
 import { CreateProjectEvent } from "src/core/domain-events/createproject-events";
-import { AuditEntity } from "../dtos/auditEntity.dto";
 import { AssignTaskEvent } from "src/core/domain-events/assignTask-events";
 import { AepocCreated } from "src/core/domain-events/aepocCreate-events";
 import { OutboxService } from "src/core/outbox";
@@ -45,19 +44,11 @@ import { UserContext } from "src/core/contexts/user.context";
 import { cdeDocument, cdeDocx } from "../dtos/cdeDocx.dto";
 import { S3Service } from "src/modules/s3/service/s3.service";
 import { HttpService } from "@nestjs/axios";
-import {
-  Controller,
-  Post,
-  UploadedFiles,
-  UseInterceptors,
-} from "@nestjs/common";
-import { AnyFilesInterceptor } from "@nestjs/platform-express";
 import FormData from "form-data";
 import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
 import { EmailService } from "src/modules/email/mail.service";
-import { EvidenceDto } from "src/modules/assessmentTask/dtos/assessmentTask.dto";
-import { userChatTranscritionDTO } from "../dtos/userChatTranscrition.dto";
 import { SubmitTranscriptDTO } from "../dtos/submitTranscript.dto";
+import { AssessmentTaskService } from "../../assessmentTask/service/assessmentTask.service";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -71,7 +62,8 @@ export class ProjectService extends BaseService {
     private readonly outBoxService: OutboxService,
     private readonly s3Service: S3Service,
     private readonly httpService: HttpService,
-    private readonly emailService: EmailService
+    private readonly emailService: EmailService,
+    private readonly assesmentService: AssessmentTaskService
   ) {
     super(connection);
   }
@@ -925,6 +917,11 @@ export class ProjectService extends BaseService {
     deviceRefName: string
   ): Promise<{ message: string }> {
     const deleted = await this.projectDao.deleteDeviceFromProject(
+      projectId,
+      deviceRefName
+    );
+    console.log("deleted device", deleted);
+    await this.assesmentService.deleteAssessmentsByProjectAndDevice(
       projectId,
       deviceRefName
     );

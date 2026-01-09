@@ -18,11 +18,11 @@ import { OutboxModule } from "src/core/outbox/outbox.module";
     MongooseModule.forFeature([{ name: AssessmentTask.name, schema: AssessmentTaskSchema }]),
     QuestionnaireModule,
     forwardRef(() => AuthModule),
-    ProjectModule,
+   forwardRef(() => ProjectModule),
      forwardRef(() => RocAssetControlModule),
     RocAssetControlQstnModule,
     UserModule,
-    OutboxModule
+    OutboxModule,
   ],
   controllers: [AssessmentTaskController],
   providers: [

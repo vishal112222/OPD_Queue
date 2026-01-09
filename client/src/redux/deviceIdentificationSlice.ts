@@ -6,7 +6,7 @@ import {
   addDevice,
   deleteDeviceFromProject,
 } from "../api/project";
-import { AxiosInstance } from "axios";
+import { AxiosInstance, AxiosError } from "axios";
 
 interface DeviceIdentificationState {
   activeTab: string;
@@ -97,9 +97,18 @@ export const addDeviceAsync = createAsyncThunk(
       const response = await addDevice(axiosInstance, { ...device, projectId });
       return response;
     } catch (error) {
-      return rejectWithValue(
-        error instanceof Error ? error.message : "Failed to add device"
-      );
+      let message = "Failed to add device";
+      
+      if (error && typeof error === "object" && "response" in error) {
+        const axiosError = error as AxiosError<{ message?: string }>;
+        message =
+          axiosError.response?.data?.message ||
+          (error instanceof Error ? error.message : "Failed to add device");
+      } else if (error instanceof Error) {
+        message = error.message;
+      }
+
+      return rejectWithValue(message);
     }
   }
 );

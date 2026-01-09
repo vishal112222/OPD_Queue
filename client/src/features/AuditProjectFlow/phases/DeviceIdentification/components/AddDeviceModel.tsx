@@ -77,7 +77,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  const handleAddDevice = () => {
+  const handleAddDevice = async () => {
     const missing: string[] = [];
 
     if (!deviceRefName) missing.push("deviceRefName");
@@ -103,7 +103,18 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
       currentQuestionTracker: "",
     };
 
-    addNewDevice(newDeviceObj);
+    const result = await addNewDevice(newDeviceObj);
+
+    if (!result.success) {
+      const backendMessage =
+        result.errorMessage || "Failed to add device. Please try again.";
+
+      // Always show backend error under the Asset reference Name field
+      setError(backendMessage);
+      setMissingFields(["deviceRefName"]);
+      return;
+    }
+
     setError("");
     setMissingFields([]);
     onClose();

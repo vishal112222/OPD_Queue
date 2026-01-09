@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 import { Project, ProjectSchema } from "./model/project.model";
 import { MongooseModule } from "@nestjs/mongoose";
 import { ProjectService } from "./service/project.service";
@@ -15,6 +15,7 @@ import { QuestionnaireModule } from "../questionaire/questionnaire.module";
 import { OutboxModule } from "src/core/outbox";
 import { S3Module } from "../s3/s3.module";
 import { HttpModule } from '@nestjs/axios';
+import { AssessmentTaskModule } from "../assessmentTask/assessmentTask.module";
 
 @Module({
   imports: [
@@ -25,7 +26,8 @@ import { HttpModule } from '@nestjs/axios';
     QuestionnaireModule,
     OutboxModule,
     S3Module,
-    HttpModule
+    HttpModule,
+    forwardRef(() => AssessmentTaskModule)
   ],
   controllers: [ProjectController],
   providers: [
