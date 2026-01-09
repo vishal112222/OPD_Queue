@@ -9,6 +9,7 @@ import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
 import {
   QueryOptions,
 } from "src/core/database/query-options.interface";
+import { device } from "../dtos/device.dto";
 
 @Injectable()
 export class ProjectDAO extends TenantDAO<Project, ProjectDTO> implements IProjectDAO {
@@ -189,7 +190,7 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
   /**
    * Delete a device from a project by projectId and deviceRefName
    */
-  async deleteDeviceFromProject(projectId: string, deviceRefName: string): Promise<boolean> {
+  async deleteDeviceFromProject(projectId: string, deviceRefName: string): Promise<device[] | false> {
     const project = await this.model.findById(projectId);
     if (!project || !Array.isArray(project.device)) {
       return false;
@@ -201,7 +202,7 @@ async findAllForAdmin(filter: any, options: QueryOptions): Promise<adminProjectR
       return false;
     }
     await project.save();
-    return true;
+    return project.device;
   }
 
   protected modelToDTO(model: Project | null): ProjectDTO | null {

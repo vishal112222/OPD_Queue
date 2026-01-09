@@ -240,7 +240,9 @@ export const useDeviceIdentification = () => {
     fetchDevices(page);
   };
 
-  const addNewDevice = async (device: device) => {
+  const addNewDevice = async (
+    device: device
+  ): Promise<{ success: boolean; errorMessage?: string }> => {
     try {
       if (selectedProject?._id) {
         device.projectId = selectedProject._id;
@@ -265,28 +267,46 @@ export const useDeviceIdentification = () => {
           // After add → force refresh first page so new device shows at top
           dispatch(setCurrentPage(1));
           await fetchDevices(1);
+
+          // Clear form state after successful add
+          setDeviceRefName("");
+          setdeviceType("");
+          setQuestionnaire(undefined);
+          setDepartment("");
+          setPrimaryAEStakeholder([]);
+          setPrimaryAEStakeholderName([]);
+
+          return { success: true };
         } else {
-          dispatch(
-            showSnackbar({ message: "Failed to add device", severity: "error" })
-          );
+          const rejected = response as { payload?: string };
+          const errorMessage = rejected.payload ?? "Failed to add device";
+
+          return { success: false, errorMessage };
         }
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error occurred while adding device", error);
-      dispatch(
-        showSnackbar({
-          message: "Error occurred while adding device",
-          severity: "error",
-        })
-      );
+
+      let errorMessage = "Error occurred while adding device";
+
+      if (error && typeof error === "object") {
+        const maybeAxiosError = error as {
+          response?: { data?: { message?: string } };
+        };
+
+        if (typeof maybeAxiosError.response?.data?.message === "string") {
+          errorMessage = maybeAxiosError.response.data.message;
+        } else if (error instanceof Error) {
+          errorMessage = error.message;
+        }
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+
+      return { success: false, errorMessage };
     }
 
-    setDeviceRefName("");
-    setdeviceType("");
-    setQuestionnaire(undefined);
-    setDepartment("");
-    setPrimaryAEStakeholder([]);
-    setPrimaryAEStakeholderName([]);
+    return { success: false, errorMessage: "Project not selected" };
   };
 
   const deleteDevice = (deviceRefName: string) => {
