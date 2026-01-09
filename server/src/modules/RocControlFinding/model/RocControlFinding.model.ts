@@ -25,7 +25,7 @@ export class RocControlFinding extends TenantBaseModel {
   public assessmentId: string;
 
 
-  @Prop({ required: true, unique:true})
+  @Prop({ required: true })
   public controlNo: string;
 
   @Prop({
@@ -35,7 +35,7 @@ export class RocControlFinding extends TenantBaseModel {
   })
   public controlAssessmentFinding: ControlFinding;
 
-  @Prop({ required: true, unique: false })
+  @Prop({ required: true }) 
   public detailed_finding: string;
 
   // @Prop(raw({
