@@ -867,6 +867,7 @@ export class ProjectService extends BaseService {
       id: aepocUser.id,
       name: aepocUser.name,
       role: UserRole.AEPOC,
+      email: aepocUser.email,
     };
 
     // Ensure the AEPOC user is not already assigned to the project
@@ -1148,6 +1149,7 @@ export class ProjectService extends BaseService {
         id: aeStakeHolder.id,
         name: aeStakeHolder.name,
         role: UserRole.AEStakeholder,
+        email: aeStakeHolder.email,
       };
 
       const alreadyAssigned = projectDetails.assignedTo.some(

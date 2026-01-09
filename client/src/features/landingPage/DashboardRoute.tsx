@@ -26,9 +26,9 @@ const DashboardRouter = () => {
     Admin: <ProjectManagement />,
     SuperAdmin: <UserManagement />,
     // DashboardQA: <DashboardQA />,
-    AELeadership : <Dashboard />,
-    AEPoC: <DashboardAEPoC />,
-    AEStakeholder : <ProjectListForAssessor />,
+    "AE Leadership": <Dashboard />,
+    "AE POC": <DashboardAEPoC />,
+    "AE Internal Assessor": <ProjectListForAssessor />,
     // DashboardAEStakeholder: <DashboardAEStakeholder />,
   };
 
