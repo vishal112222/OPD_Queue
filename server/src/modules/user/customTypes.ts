@@ -7,8 +7,8 @@ export enum RolesEnum {
   Admin = "Admin",
   QSA = "QSA",
   QA = "QA",
-  AELeadership = "AELeadership",
-  AEPoC = "AEPoC",
-  AEStakeholder = "AEStakeholder",
+  AELeadership = "AE Leadership",
+  AEPoC = "AE POC",
+  AEStakeholder = "AE Internal Assessor",
 }
   
