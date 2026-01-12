@@ -177,7 +177,7 @@ const usePVHeader = () => {
     try {
       // TODO: Replace this with your actual API endpoint to update project phase
       // Example:
-      await updateProjectStage(axiosInstance, project?._id || "", "GAP_AND_REMEDIATION");
+      await updateProjectStage(axiosInstance, project?._id || "", "gapAndRemediation");
 
       showSnackbarMessage(
         "Assessment complete! Moving to next phase.",
