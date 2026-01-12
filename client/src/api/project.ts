@@ -1057,8 +1057,7 @@ export const updateProjectStage = async (
 ) => {
   try {
     const response = await axiosInstance.patch(
-      `/api/project/project-stage-change/${projectId}`,
-      { stage },
+      `/api/project/project-stage-change/${projectId}/${stage}`,
       { withCredentials: true }
     );
     return response.data;
