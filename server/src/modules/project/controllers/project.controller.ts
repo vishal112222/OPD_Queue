@@ -128,7 +128,7 @@ export class ProjectController {
   }
 
   @Permissions("MyProjects")
-  @Patch("project-stage-change/:id")
+  @Patch("project-stage-change/:id/:stage")
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   async projectStageChange(@Param("id") projectId: string, @Param("stage") stage: ProjectAuditStage) {
     const response = await this.projectService.projectStageChange(projectId, stage);
