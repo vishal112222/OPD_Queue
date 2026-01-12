@@ -8,7 +8,7 @@ import { downloadRoc } from "../../../api/rocData";
 import useAxios from "../../../api/useAxios";
 import { aeInternalAssessor } from "../../../redux/projectManagementSlice";
 import { resetIsGapremediation } from "../../../redux/GapsRemediationSlice";
-import { publishRoc, fetchAuditDevices } from "../../../api/project";
+import { publishRoc, fetchAuditDevices, updateProjectStage } from "../../../api/project";
 
 type SnackbarSeverity = "success" | "error" | "info" | "warning";
 
@@ -177,9 +177,7 @@ const usePVHeader = () => {
     try {
       // TODO: Replace this with your actual API endpoint to update project phase
       // Example:
-      await axiosInstance.put(`/projects/project-stage-change/${project?._id}`, {
-        currentPhase: 'gapAndRemediation',
-      });
+      await updateProjectStage(axiosInstance, project?._id || "", "gapAndRemediation");
 
       showSnackbarMessage(
         "Assessment complete! Moving to next phase.",
