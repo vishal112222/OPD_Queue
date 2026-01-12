@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { RootState, useAppSelector, AppDispatch } from "../../../redux/store";
 import { useDispatch } from "react-redux";
 import { closeSnackbar, showSnackbar } from "../../../redux/phaseSlice";
@@ -8,7 +8,7 @@ import { downloadRoc } from "../../../api/rocData";
 import useAxios from "../../../api/useAxios";
 import { aeInternalAssessor } from "../../../redux/projectManagementSlice";
 import { resetIsGapremediation } from "../../../redux/GapsRemediationSlice";
-import { publishRoc } from "../../../api/project";
+import { publishRoc, fetchAuditDevices } from "../../../api/project";
 
 type SnackbarSeverity = "success" | "error" | "info" | "warning";
 
@@ -16,6 +16,26 @@ export type DropdownItem = {
   label: string;
   value: string;
 };
+
+interface AuditDevice {
+  department: string;
+  deviceRefName: string;
+  deviceType: string;
+  id: string;
+  projectId: string;
+  questionnaire: {
+    id: string;
+    title: string;
+    phase: string;
+    questions: {
+      _id: string;
+      type: string;
+      text: string;
+      userResponse: string | string[];
+      choices: { value: string }[];
+    }[];
+  };
+}
 
 const usePVHeader = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -42,6 +62,10 @@ const usePVHeader = () => {
   const [filteredAEInternal, setFilteredAEInternal] = useState<
     aeInternalAssessor[]
   >([]);
+  const [auditDevices, setAuditDevices] = useState<AuditDevice[]>([]);
+  const [totalQuestions, setTotalQuestions] = useState(0);
+  const [answeredQuestions, setAnsweredQuestions] = useState(0);
+  const [percentage, setPercentage] = useState("0%");
 
   /* ------------ CONSTANTS ------------ */
   const sortOptions: DropdownItem[] = [
@@ -57,6 +81,65 @@ const usePVHeader = () => {
     { key: "department", header: "Department" },
     { key: "assignedDevice", header: "Assigned Device Category" },
   ];
+
+  /* ------------ PERCENTAGE CALCULATION ------------ */
+  useEffect(() => {
+    if (!project?._id) return;
+
+    const loadAuditDevices = async () => {
+      try {
+        const result = await fetchAuditDevices(axiosInstance, project._id);
+        setAuditDevices(result);
+      } catch (error) {
+        console.error("Failed to load audit devices:", error);
+      }
+    };
+
+    loadAuditDevices();
+  }, [project?._id, axiosInstance]);
+
+  useEffect(() => {
+    if (!auditDevices || auditDevices.length === 0) {
+      setTotalQuestions(0);
+      setAnsweredQuestions(0);
+      setPercentage("0%");
+      return;
+    }
+
+    let total = 0;
+    let answered = 0;
+
+    auditDevices.forEach((device) => {
+      const questions = device?.questionnaire?.questions || [];
+      total += questions.length;
+
+      answered += questions.filter((q) => {
+        const res = q.userResponse;
+
+        // string response (short_text / long_text)
+        if (typeof res === "string") {
+          return res.trim() !== "";
+        }
+
+        // array response (single_choice / multiple_choice)
+        if (Array.isArray(res)) {
+          return res.length > 0;
+        }
+
+        return false;
+      }).length;
+    });
+
+    setTotalQuestions(total);
+    setAnsweredQuestions(answered);
+
+    if (total > 0) {
+      const calculatedPercentage = ((answered / total) * 100).toFixed(1);
+      setPercentage(`${calculatedPercentage}%`);
+    } else {
+      setPercentage("0%");
+    }
+  }, [auditDevices]);
 
   /* ------------ NAVIGATION HANDLERS ------------ */
   const AEListView = () => {
@@ -76,6 +159,43 @@ const usePVHeader = () => {
 
   const handleResetGapRemediation = () => {
     dispatch(resetIsGapremediation());
+  };
+
+  /* ------------ PHASE TRANSITION ------------ */
+  const handleNextPhase = async () => {
+    // Check if assessment is 100% complete
+    const completionPercentage = parseFloat(percentage.replace('%', ''));
+    
+    if (completionPercentage < 100) {
+      showSnackbarMessage(
+        `Assessment is ${percentage} complete. Please review all questions before proceeding to the next phase.`,
+        "warning"
+      );
+      return;
+    }
+
+    try {
+      // TODO: Replace this with your actual API endpoint to update project phase
+      // Example:
+      await axiosInstance.put(`/projects/project-stage-change/${project?._id}`, {
+        currentPhase: 'gapAndRemediation',
+      });
+
+      showSnackbarMessage(
+        "Assessment complete! Moving to next phase.",
+        "success"
+      );
+      
+      // Navigate to next phase or refresh project data
+      // navigate to the next appropriate phase
+      
+    } catch (error) {
+      console.error("Failed to update project phase:", error);
+      showSnackbarMessage(
+        "Failed to update project phase. Please try again.",
+        "error"
+      );
+    }
   };
 
   /* ------------ AE INTERNAL ASSESSORS MODAL ------------ */
@@ -124,33 +244,36 @@ const usePVHeader = () => {
     }
   };
 
-  // ROC PUBLISH
-  const handlePublishROC=async (projectId: string | undefined ) => {
-    if (projectId){
-     try {
-       
-            const response = await publishRoc(axiosInstance, projectId)
-            dispatch(showSnackbar({
-              message: 'ROC published successfully!',
-              severity: 'success'
-            }));
-            return response;
-
-    }catch{
-      dispatch(showSnackbar({
-        message: 'Failed to publish ROC. Please try again later.',
-        severity: 'error'
-      }));
-    }
-    }
-    else{
-      dispatch(showSnackbar({
-        message: 'No project selected for ROC publish.',
-        severity: 'error'
-      }))
+  /* ------------ ROC PUBLISH ------------ */
+  const handlePublishROC = async (projectId: string | undefined) => {
+    if (projectId) {
+      try {
+        const response = await publishRoc(axiosInstance, projectId);
+        dispatch(
+          showSnackbar({
+            message: "ROC published successfully!",
+            severity: "success",
+          })
+        );
+        return response;
+      } catch {
+        dispatch(
+          showSnackbar({
+            message: "Failed to publish ROC. Please try again later.",
+            severity: "error",
+          })
+        );
+      }
+    } else {
+      dispatch(
+        showSnackbar({
+          message: "No project selected for ROC publish.",
+          severity: "error",
+        })
+      );
       throw new Error("No project selected");
     }
-  }
+  };
 
   return {
     /* State */
@@ -168,6 +291,9 @@ const usePVHeader = () => {
     setFilteredAEInternal,
     sortOptions,
     axiosInstance,
+    totalQuestions,
+    answeredQuestions,
+    percentage,
 
     /* Actions */
     toggleDetails,
@@ -181,7 +307,8 @@ const usePVHeader = () => {
     handleDownloadROC,
     handleBack,
     handleResetGapRemediation,
-    handlePublishROC
+    handlePublishROC,
+    handleNextPhase,
   };
 };
 
