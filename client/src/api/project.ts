@@ -1048,3 +1048,22 @@ export const getgapsForAEPoc = async (
 
   return response.data;
 };
+
+
+export const updateProjectStage = async (
+  axiosInstance: AxiosInstance,
+  projectId: string,
+  stage: string
+) => {
+  try {
+    const response = await axiosInstance.patch(
+      `/api/project/project-stage-change/${projectId}`,
+      { stage },
+      { withCredentials: true }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating project stage:", error);
+    throw error;
+  }
+};

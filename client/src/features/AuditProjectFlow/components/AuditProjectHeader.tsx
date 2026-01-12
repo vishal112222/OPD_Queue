@@ -43,6 +43,8 @@ const AuditProjectHeader: React.FC = () => {
     handleResetGapRemediation,
     sortOptions,
     handlePublishROC,
+    percentage,
+    handleNextPhase,
   } = usePVHeader();
 
   const sortBy = useSelector(selectSortBy);
@@ -98,6 +100,9 @@ const AuditProjectHeader: React.FC = () => {
     </FormControl>
   );
 
+  // Determine if arrow should be enabled (100% completion)
+  const isAssessmentComplete = parseFloat(percentage.replace('%', '')) === 100;
+
   return (
     <>
       <div className={styles.container}>
@@ -115,6 +120,12 @@ const AuditProjectHeader: React.FC = () => {
               <span>AE POC: {project.clientInfo?.pocName}</span>
               <span>|</span>
               <span>PMO:</span>
+              {selectedPhase === "assessment" && (
+                <>
+                  <span>|</span>
+                  <span>Completion: {percentage}</span>
+                </>
+              )}
             </p>
 
             {selectedPhase !== "complianceReport" &&
@@ -161,6 +172,7 @@ const AuditProjectHeader: React.FC = () => {
             <Tooltip title="View Stakeholders">
               <Users onClick={AEListView} className={styles.aeButton} />
             </Tooltip>
+            
             {/* Publish or Arrow */}
             {selectedPhase === "complianceReport" ? (
               <PrimaryButton
@@ -168,7 +180,26 @@ const AuditProjectHeader: React.FC = () => {
                 onClick={() => handlePublishROC(project?._id)}
               />
             ) : (
-              <ArrowRight className={styles.headerArrowIcon} />
+              <Tooltip 
+                title={
+                  selectedPhase === "assessment" 
+                    ? isAssessmentComplete 
+                      ? "Proceed to next phase" 
+                      : `Complete all questions (${percentage}) to proceed`
+                    : "Next phase"
+                }
+              >
+                <span>
+                  <ArrowRight 
+                    className={styles.headerArrowIcon} 
+                    onClick={selectedPhase === "assessment" ? handleNextPhase : () => console.log("Next phase")}
+                    style={{
+                      cursor: selectedPhase === "assessment" && !isAssessmentComplete ? "not-allowed" : "pointer",
+                      opacity: selectedPhase === "assessment" && !isAssessmentComplete ? 0.5 : 1
+                    }}
+                  />
+                </span>
+              </Tooltip>
             )}
           </div>
         ) : (
@@ -227,6 +258,7 @@ const AuditProjectHeader: React.FC = () => {
             items: sortOptions,
           })}
       </div>
+      
       {/* SNACKBAR */}
       <FeedbackSnackbar {...snackbar} onClose={handleSnackbarClose} />
 
