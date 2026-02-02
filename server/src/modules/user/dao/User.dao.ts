@@ -37,6 +37,7 @@ export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
      userDTO.defaultPasswordchange = model.defaultPasswordchange;
     userDTO.__v=model.__v;
     userDTO.password =model.password
+    userDTO.otp = model.otp;
     
     return userDTO;
   }
@@ -69,8 +70,9 @@ export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
      if(userModel.password){
       dto.password = userModel.password;
      }
-     if(dto.otp){
-      userModel.otp = dto.otp;
+     // allow clearing otp by passing empty string/null
+     if (dto.otp !== undefined) {
+      userModel.otp = dto.otp as any;
      }
      
      userModel.__v = dto.__v;

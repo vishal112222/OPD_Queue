@@ -3,11 +3,12 @@ import {
   Inject,
   NotFoundException,
   ForbiddenException,
+  BadRequestException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { DATABASE_CONSTANTS } from "../../../core/database/constant";
 import { BaseService } from "../../../core/service/base.service";
-import { Connection } from "mongoose";
+import { Connection, Types } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 import { Transactional } from "../../../core/decorators/transaction-decorator";
 import { UserDTO } from "src/modules/user/dtos/User.dto";
@@ -154,10 +155,20 @@ export class AuthService extends BaseService {
     const temaplateDataunderreview =
       await this.systemTemplate.getTemplate("UserCreated");
 
+    const rawOtpTemplate = `${temaplateData?.contentTemplate ?? ""}`;
+    const otpEmailContent =
+      rawOtpTemplate.includes("{{otp}}") || rawOtpTemplate.includes("{{OTP}}")
+        ? rawOtpTemplate.replaceAll("{{otp}}", otpValue).replaceAll("{{OTP}}", otpValue)
+        : // If template already contains a hardcoded "otp 123456" style snippet, replace it.
+          // This prevents the email from showing two OTPs.
+          rawOtpTemplate.match(/\botp\b[^0-9]{0,10}\d{6}\b/i)
+          ? rawOtpTemplate.replace(/\botp\b([^0-9]{0,10})\d{6}\b/i, `otp$1${otpValue}`)
+          : `${rawOtpTemplate}\n\nYour 6-digit OTP is: ${otpValue}`;
+
     await this.emailService.sendEmail(
       SuperAdminData.email,
       temaplateData.subject,
-      temaplateData.contentTemplate + otpValue
+      otpEmailContent
     );
     await this.emailService.sendEmail(
       SuperAdminData.email,
@@ -218,10 +229,19 @@ export class AuthService extends BaseService {
     const SuperAdminData = await this.userService.createSuperAdmin(userCreate);
 
     const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
+
+    const rawOtpTemplate = `${temaplateData?.contentTemplate ?? ""}`;
+    const otpEmailContent =
+      rawOtpTemplate.includes("{{otp}}") || rawOtpTemplate.includes("{{OTP}}")
+        ? rawOtpTemplate.replaceAll("{{otp}}", otpValue).replaceAll("{{OTP}}", otpValue)
+        : rawOtpTemplate.match(/\botp\b[^0-9]{0,10}\d{6}\b/i)
+          ? rawOtpTemplate.replace(/\botp\b([^0-9]{0,10})\d{6}\b/i, `otp$1${otpValue}`)
+          : `${rawOtpTemplate}\n\nYour 6-digit OTP is: ${otpValue}`;
+
     await this.emailService.sendEmail(
       response.tenantEmail,
       temaplateData.subject,
-      temaplateData.contentTemplate + otpValue
+      otpEmailContent
     );
 
     const userResponse = {
@@ -238,8 +258,9 @@ export class AuthService extends BaseService {
 
 
   async otpVerify(tenantId: string, otp: string) {
-    const responseOtp = this.otpService.verifyOtp(tenantId, otp);
-
+    if (!Types.ObjectId.isValid(tenantId)) {
+      throw new BadRequestException("Invalid tenantId");
+    }
     const tenant = await this.tenantDAO.findById(tenantId);
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
@@ -258,8 +279,21 @@ export class AuthService extends BaseService {
     };
 
     const superadminData = await this.userService.getUserWithouthTenant(filter);
+    if (!superadminData) {
+      throw new NotFoundException("User not found");
+    }
+
+    // ✅ Verify against OTP stored on the user record (DB), not in-memory storage.
+    if (!superadminData.otp || superadminData.otp !== otp) {
+      throw new BadRequestException("Invalid or expired OTP");
+    }
+
     superadminData.status = UserStatus.Active;
-    superadminData.roles = [UserRole.SuperAdmin];
+    // roles is an ObjectId[] field; do not overwrite with role name strings.
+    // Keep the existing role ids (or ensure it contains SuperAdmin role id).
+    superadminData.roles = roleIds as any;
+    // clear OTP after successful verification
+    superadminData.otp = "";
 
     await this.userService.updateUser(superadminData.id, superadminData);
 
@@ -278,37 +312,77 @@ export class AuthService extends BaseService {
       }
     );
 
-    if (responseOtp) {
-      await this.tenantDAO.update(tenantId, { status: UserStatus.Active });
+    await this.tenantDAO.update(tenantId, { status: UserStatus.Active });
 
-      return {
-        success: true,
-        message: "OTP verified, Check email for Login credentials.",
-        tenantId: tenantId,
-        nextStep: "UPDATE_PASSWORD",
-        __v: tenant.__v,
-      };
-    }
+    return {
+      success: true,
+      message: "OTP verified, Check email for Login credentials.",
+      tenantId: tenantId,
+      nextStep: "UPDATE_PASSWORD",
+      __v: tenant.__v,
+    };
   }
 
-  async resendOTP(tenantId: string, otp: string) {
+  async resendOTP(tenantId: string, resendFor: string) {
+    if (!Types.ObjectId.isValid(tenantId)) {
+      throw new BadRequestException("Invalid tenantId");
+    }
     const tenant = await this.tenantDAO.findById(tenantId);
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
     }
-    const responseOtp = await this.otpService.reSendOtp(tenantId, otp);
 
-    if (responseOtp) {
-      return {
-        success: true,
-        message: "OTP resent succesfully",
-        tenantId: tenant.id,
-        emailOtpSent: true,
-        phoneOtpSent: true,
-        nextStep: "VERIFY_OTP",
-        __v: tenant.__v,
-      };
+    // Find the SuperAdmin user for this tenant to update + resend OTP
+    const roleID: RoleDTO[] = await this.roleService.findRoleByName([
+      UserRole.SuperAdmin,
+    ]);
+    const roleIds = roleID.map((role) => role.id);
+
+    const filter = {
+      roles: { $in: roleIds },
+      tenantId: tenant.id,
+    };
+
+    const superadminData = await this.userService.getUserWithouthTenant(filter);
+    if (!superadminData) {
+      throw new NotFoundException("User not found");
     }
+
+    // Generate a fresh 6-digit OTP and persist it
+    const otpValue = Math.floor(100000 + Math.random() * 900000).toString();
+    superadminData.otp = otpValue;
+    await this.userService.updateUser(superadminData.id, superadminData);
+
+    // Send email (template may contain {{otp}} or a hardcoded "otp 123456" snippet)
+    const temaplateData = await this.systemTemplate.getTemplate("OTP Verify");
+    const rawOtpTemplate = `${temaplateData?.contentTemplate ?? ""}`;
+    const otpEmailContent =
+      rawOtpTemplate.includes("{{otp}}") || rawOtpTemplate.includes("{{OTP}}")
+        ? rawOtpTemplate
+            .replaceAll("{{otp}}", otpValue)
+            .replaceAll("{{OTP}}", otpValue)
+        : rawOtpTemplate.match(/\botp\b[^0-9]{0,10}\d{6}\b/i)
+          ? rawOtpTemplate.replace(
+              /\botp\b([^0-9]{0,10})\d{6}\b/i,
+              `otp$1${otpValue}`
+            )
+          : `${rawOtpTemplate}\n\nYour 6-digit OTP is: ${otpValue}`;
+
+    await this.emailService.sendEmail(
+      superadminData.email,
+      temaplateData?.subject ?? "OTP Verify",
+      otpEmailContent
+    );
+
+    return {
+      success: true,
+      message: "OTP resent succesfully",
+      tenantId: tenant.id,
+      emailOtpSent: resendFor?.toLowerCase() === "email",
+      phoneOtpSent: resendFor?.toLowerCase() === "mobile",
+      nextStep: "VERIFY_OTP",
+      __v: tenant.__v,
+    };
   }
 
   async forgotPassword(email: string) {

@@ -1,4 +1,3 @@
-import { ToastContainer } from "react-toastify";
 import Confirmation from "./Confirmation";
 import styles from "../styles/OtpCard.module.css";
 import { useRef } from "react";
@@ -30,6 +29,7 @@ const OtpCard = ({
   onCancel,
 }: OtpCardProps) => {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const otpLength = otp.length;
 
   const handleKeyDown = (
     e: React.KeyboardEvent<HTMLInputElement>,
@@ -38,6 +38,16 @@ const OtpCard = ({
     if (e.key === "Backspace" && otp[index] === "" && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "");
+    if (!pasted) return;
+    e.preventDefault();
+
+    const digits = pasted.slice(0, otpLength).split("");
+    digits.forEach((d, i) => handleChange(d, i));
+    inputRefs.current[Math.min(digits.length, otpLength) - 1]?.focus();
   };
 
   const navigate = useNavigate();
@@ -54,24 +64,30 @@ const OtpCard = ({
               {otp.map((digit, index) => (
                 <input
                   key={index}
+                  id={`otp-input-${index}`}
                   ref={(el) => el && (inputRefs.current[index] = el)}
                   value={digit}
                   maxLength={1}
+                  inputMode="numeric"
+                  autoComplete={index === 0 ? "one-time-code" : "off"}
+                  aria-label={`OTP digit ${index + 1}`}
                   className={`${styles["otp-input"]} ${
                     errorMessage && index === otp.length - 1
                       ? styles["error"]
                       : ""
                   }`}
                   onChange={(e) => {
-                    handleChange(e.target.value, index);
+                    const next = e.target.value.replace(/\D/g, "").slice(-1);
+                    handleChange(next, index);
                     if (
-                      e.target.value !== "" &&
+                      next !== "" &&
                       index < inputRefs.current.length - 1
                     ) {
                       inputRefs.current[index + 1]?.focus();
                     }
                   }}
                   onKeyDown={(e) => handleKeyDown(e, index)}
+                  onPaste={handlePaste}
                 />
               ))}
             </div>
@@ -105,7 +121,6 @@ const OtpCard = ({
       {/* ✅ Modal */}
       {otpConfirmationModal && (
         <div className={styles.modalOverlay}>
-          <ToastContainer />
           <Confirmation
             open={otpConfirmationModal}
             onClose={handleMenuClose}

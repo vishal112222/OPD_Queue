@@ -3,6 +3,24 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import useAxios from '../../../api/useAxios';
 
+const normalizeTenantId = (raw: string | null): string => {
+  if (!raw) return '';
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === 'string') return parsed;
+    if (parsed && typeof parsed === 'object') {
+      const obj = parsed as Record<string, unknown>;
+      const fromObj = obj['tenantId'] ?? obj['id'] ?? obj['_id'];
+      if (typeof fromObj === 'string') return fromObj;
+    }
+  } catch {
+    // ignore
+  }
+  return raw;
+};
+
+const isValidObjectId = (value: string) => /^[a-fA-F0-9]{24}$/.test(value);
+
 const useConfirmPhone = () => {
   const navigate = useNavigate();
   const axiosInstance = useAxios();
@@ -17,7 +35,7 @@ const useConfirmPhone = () => {
   const [tenantIdVerify, setTenantIdVerify] = useState('');
 
   useEffect(() => {
-    setTenantIdVerify(JSON.parse(localStorage.getItem('tenantId') || 'null'));
+    setTenantIdVerify(normalizeTenantId(localStorage.getItem('tenantId')));
   }, []);
 
   const handleMenuopen = () => {
@@ -82,6 +100,12 @@ const useConfirmPhone = () => {
     }
 
     try {
+      if (!isValidObjectId(tenantIdVerify)) {
+        toast.error('Invalid tenant id. Please re-register and try again.');
+        console.error('Invalid tenantId in storage:', tenantIdVerify);
+        return;
+      }
+
       setIsLoading(true);
       const response = await axiosInstance.post('/api/auth/verify-otp',
         { phoneOtp: otp.join(''), tenantId: tenantIdVerify },
@@ -107,9 +131,15 @@ const useConfirmPhone = () => {
 
   const handleResendOtp = async () => {
     try {
+      if (!isValidObjectId(tenantIdVerify)) {
+        toast.error('Invalid tenant id. Please re-register and try again.');
+        console.error('Invalid tenantId in storage:', tenantIdVerify);
+        return;
+      }
+
       console.log('Resending OTP...');
       const response = await axiosInstance.post('/api/auth/resend-otp',
-        { tenantId: tenantIdVerify, resendFor: 'Mobile' },
+        { tenantId: tenantIdVerify, resendFor: 'Email' },
         { withCredentials: true }
       );
 

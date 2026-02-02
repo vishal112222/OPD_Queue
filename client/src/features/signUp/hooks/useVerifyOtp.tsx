@@ -3,6 +3,29 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import useAxios from "../../../api/useAxios";
 
+const normalizeTenantId = (raw: string | null): string => {
+  if (!raw) return "";
+
+  // tenantId is stored as JSON.stringify(response.data.tenantId)
+  // so raw can be: "\"<id>\"" OR "<id>" depending on previous code.
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === "string") return parsed;
+    if (parsed && typeof parsed === "object") {
+      // defensive: support shapes like { tenantId: "..." } or { id: "..." }
+      const fromObj =
+        (parsed as any).tenantId ?? (parsed as any).id ?? (parsed as any)._id;
+      if (typeof fromObj === "string") return fromObj;
+    }
+  } catch {
+    // ignore
+  }
+
+  return raw;
+};
+
+const isValidObjectId = (value: string) => /^[a-fA-F0-9]{24}$/.test(value);
+
 const useVerifyOtp = () => {
   const navigate = useNavigate();
   const axiosInstance = useAxios();
@@ -15,10 +38,12 @@ const useVerifyOtp = () => {
   const [isResendDisabled, setIsResendDisabled] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [tenantIdVerify, setTenantIdVerify] = useState("");
-  const [activestepper, setActivestepper] = useState(1);
+  // Backend currently sends OTP via email; keep UI aligned with that step.
+  const [activestepper] = useState(2);
 
   useEffect(() => {
-    setTenantIdVerify(JSON.parse(localStorage.getItem("tenantId") || "null"));
+    const normalized = normalizeTenantId(localStorage.getItem("tenantId"));
+    setTenantIdVerify(normalized);
   }, []);
 
   const handleMenuopen = () => {
@@ -69,12 +94,6 @@ const useVerifyOtp = () => {
     const newOtp = [...otp];
     newOtp[index] = value;
     setOtp(newOtp);
-
-    // ✅ MOVE TO NEXT INPUT BOX AUTOMATICALLY
-    if (value && index < 5) {
-      const nextInput = document.getElementById(`otp-input-${index + 1}`);
-      nextInput?.focus();
-    }
   };
 
   const handleKeyDown = (
@@ -92,27 +111,16 @@ const useVerifyOtp = () => {
       return;
     }
 
-    const enteredOtp = otp.join("");
-
-    // ✅ HARD CODED OTP FOR PHONE -> EMAIL STEP FLOW
-    if (enteredOtp === "123456") {
-      if (activestepper === 1) {
-        toast.success("Phone verified successfully ✅");
-        setActivestepper(2);
-        setOtp(Array(6).fill(""));
-        return;
-      }
-
-      if (activestepper === 2) {
-        toast.success("Email verified successfully ✅");
-        handleMenuopen(); // Open confirmation modal
-        return;
-      }
+    if (!isValidObjectId(tenantIdVerify)) {
+      toast.error("Invalid tenant id. Please re-register and try again.");
+      console.error("Invalid tenantId in storage:", tenantIdVerify);
+      return;
     }
 
-    // ✅ IF HARD CODED OTP FAILS → CONTINUE TO API VERIFICATION
+    const enteredOtp = otp.join("");
     try {
       setIsLoading(true);
+      setErrorMessage("");
 
       const response = await axiosInstance.post(
         "/api/auth/verify-otp",
@@ -135,8 +143,7 @@ const useVerifyOtp = () => {
         setAttempts((prev) => prev - 1);
       }
     } catch (error) {
-      // toast.error("OTP is invalid or has expired");
-      setErrorMessage("Invaild OTP provided, please try again.");
+      setErrorMessage("Invalid or expired OTP. Please try again.");
       setAttempts((prev) => prev - 1);
       console.error("Error verifying otp: ", error);
     } finally {
@@ -146,10 +153,16 @@ const useVerifyOtp = () => {
 
   const handleResendOtp = async () => {
     try {
+      if (!isValidObjectId(tenantIdVerify)) {
+        toast.error("Invalid tenant id. Please re-register and try again.");
+        console.error("Invalid tenantId in storage:", tenantIdVerify);
+        return;
+      }
+
       console.log("Resending OTP...");
       const response = await axiosInstance.post(
         "/api/auth/resend-otp",
-        { tenantId: tenantIdVerify, resendFor: "Mobile" },
+        { tenantId: tenantIdVerify, resendFor: "Email" },
         { withCredentials: true }
       );
 
