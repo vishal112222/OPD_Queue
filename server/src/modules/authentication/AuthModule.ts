@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
 import { UserDAO } from "../user/dao/User.dao";
@@ -20,7 +20,7 @@ import { OutboxModule } from "src/core/outbox/outbox.module";
 import { EmailService } from "../email/mail.service";
 import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
 import { UserModule } from "../user/user.module";
-import { forwardRef } from "@nestjs/common";
+import { NotificationModule } from "../notifications/notification.module";
 import { RedisService } from "../token-blacklist/redis.service";
 import { TokenBlacklistService } from "../token-blacklist/token-blacklist.service";
 
@@ -36,7 +36,7 @@ import { TokenBlacklistService } from "../token-blacklist/token-blacklist.servic
     OutboxModule,
     SystemTemplateModule,
     forwardRef(() => UserModule),
-    
+    forwardRef(() => NotificationModule),
   ],
   controllers: [AuthController],
   providers: [

@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 import { UsersController } from "./controllers/users.controller";
 import { User, UserSchema } from "./models/user.model";
 import { MongooseModule } from "@nestjs/mongoose";
@@ -14,7 +14,7 @@ import { OutboxMessageDAO } from "src/core/outbox/daos/outbox-message.dao";
 import { OutboxModule } from "src/core/outbox/outbox.module";
 import { ProjectDAO } from "../project/dao/Project.dao";
 import { Project, ProjectSchema } from "../project/model/project.model";
-import { forwardRef } from "@nestjs/common";
+import { NotificationModule } from "../notifications/notification.module";
       
 
 @Module({
@@ -25,7 +25,8 @@ import { forwardRef } from "@nestjs/common";
 
     ]),
     forwardRef(() => AuthModule),
-    OutboxModule
+    OutboxModule,
+    forwardRef(() => NotificationModule),
   ],
   controllers: [UsersController],
   providers: [

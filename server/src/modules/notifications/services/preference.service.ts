@@ -178,7 +178,8 @@ export class PreferenceService extends BaseService {
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SystemAnnouncement',
       [NotificationType.CreateProject]: 'CreateProject',
       [NotificationType.AEPOCCreated]: 'AEPOCCreated',
-      [NotificationType.RegisterTenant]: 'RegisterTenant'
+      [NotificationType.RegisterTenant]: 'RegisterTenant',
+      [NotificationType.UserOnboarding]: 'UserOnboarding'
     };
     
     return mapping[type] || '';
@@ -198,7 +199,8 @@ export class PreferenceService extends BaseService {
       [NotificationType.SYSTEM_ANNOUNCEMENT]: 'SYSTEM',
       [NotificationType.CreateProject]: 'CreateProject',
       [NotificationType.AEPOCCreated]: 'SYSTEM',
-      [NotificationType.RegisterTenant]: 'RegisterTenant'
+      [NotificationType.RegisterTenant]: 'RegisterTenant',
+      [NotificationType.UserOnboarding]: 'UserOnboarding'
     };
     
     return types.reduce((result, type) => {

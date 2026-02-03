@@ -84,13 +84,21 @@ export class EmailService {
     options: Record<string, any> = {}
   ): Promise<{ success: boolean; message: string }> {
     try {
-      const mailOptions = {
+      const mailOptions: any = {
         from: process.env.FROM_EMAIL,
         to,
         subject,
-        text: body,
         ...options, // allows HTML, attachments etc.
       };
+
+      // Handle HTML vs plain text emails
+      if (options.isHtml === true) {
+        mailOptions.html = body;
+        // Also provide plain text fallback for email clients that don't support HTML
+        mailOptions.text = body.replace(/<[^>]*>/g, ''); // Strip HTML tags for text version
+      } else {
+        mailOptions.text = body;
+      }
 
       const info = await this.transporter.sendMail(mailOptions);
 
