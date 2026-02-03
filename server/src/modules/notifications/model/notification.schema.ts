@@ -13,6 +13,7 @@ export enum NotificationType {
   CreateProject = 'CreateProject',
   RegisterTenant='RegisterTenant',
   AEPOCCreated = 'AEPOCCreated',
+  UserOnboarding = 'UserOnboarding',
 }
 
 export enum NotificationPriority {

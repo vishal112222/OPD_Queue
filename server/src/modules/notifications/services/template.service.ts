@@ -280,6 +280,8 @@ export class TemplateService extends BaseService {
         return 'System Announcement';
       case NotificationType.AEPOCCreated:
         return 'User Created';
+      case NotificationType.UserOnboarding:
+        return 'User Onboarding';
       default:
         return 'Notification';
     }

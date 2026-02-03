@@ -116,7 +116,8 @@ import { AuthModule } from '../authentication/AuthModule';
   
   exports: [
     NotificationService,
-    NotificationTemplateDAO
+    NotificationTemplateDAO,
+    TemplateService
   ]
 })
 export class NotificationModule {}

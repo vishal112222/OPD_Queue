@@ -18,6 +18,9 @@ import { AddUserDTO } from "../dtos/addUser.dto";
 import { DEFAULT_QUERY_OPTIONS, FilterOptions, QueryOptions } from "src/core/database/query-options.interface";
 import { OutboxService } from "src/core/outbox/services/outbox.service";
 import { CreateUserEvent } from "src/core/domain-events/createuser-events";
+import { TemplateService } from "src/modules/notifications/services/template.service";
+import { NotificationType } from "src/modules/notifications/model/notification.schema";
+import { NotificationChannel } from "src/modules/notifications/model/notification-delivery.schema";
 import { ProjectDAO } from "src/modules/project/dao/Project.dao";
 import { ResponseUserDTO } from "../dtos/reponseUser.dto";
 
@@ -31,6 +34,7 @@ export class UserService extends BaseService implements UserServiceInterface {
     private readonly passwordHashingService: PasswordHashingService,
     private readonly roleService: RoleService,
     private readonly outBoxService: OutboxService,
+    private readonly templateService: TemplateService,
     @Inject(DATABASE_CONSTANTS.PROJECT_DAO)
     private readonly projectDao: ProjectDAO,
   ) {
@@ -39,8 +43,11 @@ export class UserService extends BaseService implements UserServiceInterface {
 
   @Transactional()
   async createUser(userData: UserDTO): Promise<AddUserDTO> {
+    // Preserve the plain password (or default) so we can share it with the user via email
+    const plainPassword = userData.password || "Test@123";
+
     userData.password = await this.passwordHashingService.hashPassword(
-      userData.password || "Test@123"
+      plainPassword
     );
     
     const getRoles: RoleDTO[] = await this.roleService.findRoleByName(userData.roles)
@@ -49,6 +56,13 @@ export class UserService extends BaseService implements UserServiceInterface {
     const response: UserDTO = await this.userDAO.create(userData);
 
     const {password, ...result} = response;
+
+    // Try to queue onboarding email; do not fail user creation if email enqueue fails
+    try {
+      await this.sendUserOnboardingEmail(response, plainPassword);
+    } catch (error) {
+      console.error("Failed to queue user onboarding email:", error);
+    }
 
      return {
       success: true,
@@ -428,5 +442,58 @@ if (options.sort) {
     userData.roles = roleIds
 
     return this.userDAO.createWithoutTenantFilter(userData);
+  }
+
+  /**
+   * Build and queue the User Onboarding email using the notification template system.
+   */
+  private async sendUserOnboardingEmail(user: UserDTO, temporaryPassword: string) {
+    if (!user?.email) {
+      return;
+    }
+    const loginUrl =
+      process.env.FRONTEND_URL_LOCAL || "";
+
+    const fullName = user.name || user.username || user.email;
+    const username = user.username || user.email;
+
+    const data = {
+      fullName,
+      loginUrl,
+      username,
+      temporaryPassword
+    };
+
+    // Render templates using the notifications template system
+    const renderedTemplates =
+      await this.templateService.processTemplatesForNotification(
+        NotificationType.UserOnboarding,
+        data,
+        user.tenantId || "global",
+      );
+
+    const emailTemplate = renderedTemplates[NotificationChannel.EMAIL];
+
+    if (!emailTemplate) {
+      // No email template configured; nothing to send
+      return;
+    }
+
+    const subject =
+      emailTemplate.subject || "Welcome! Your Account Has Been Created";
+    const body = emailTemplate.content;
+
+    await this.outBoxService.addEmailMessage(
+      user.email,
+      subject,
+      body,
+      {
+        isHtml: true,
+        templateType: "UserOnboarding",
+      },
+      1,
+      undefined,
+      user.tenantId,
+    );
   }
 }
