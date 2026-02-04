@@ -206,7 +206,11 @@ export class NotificationProcessor {
       'AssignTask': NotificationType.TASK_ASSIGNED,
       'AEPOCCreated': NotificationType.AEPOCCreated,
       'CreateProject': NotificationType.CreateProject,
-      'RegisterTenant': NotificationType.RegisterTenant
+      'RegisterTenant': NotificationType.RegisterTenant,
+      'scopeDocumentSent': NotificationType.scopeDocumentSent,
+      'scopeDocumentApproved': NotificationType.scopeDocumentApproved,
+      'scopeDocumentRejected': NotificationType.scopeDocumentRejected
+
       // Add mappings for other event types
     };
     

@@ -14,6 +14,10 @@ export enum NotificationType {
   RegisterTenant='RegisterTenant',
   AEPOCCreated = 'AEPOCCreated',
   UserOnboarding = 'UserOnboarding',
+  scopeDocumentSent = 'scopeDocumentSent',
+  scopeDocumentRejected = 'scopeDocumentRejected',
+  scopeDocumentApproved = 'scopeDocumentApproved'
+
 }
 
 export enum NotificationPriority {
