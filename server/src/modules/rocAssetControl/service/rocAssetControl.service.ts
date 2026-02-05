@@ -22,6 +22,10 @@ import { RocAssetControlQstnService } from "src/modules/rocAssetControlQstn/serv
 import { AxiosResponse } from "axios";
 import { EmailService } from "src/modules/email/mail.service";
 import { SystemTemplate } from "src/modules/systemtemplate/systemTemplate.service";
+import { scopeDocumentSent } from "src/core/domain-events/scopeDocumentSent";
+import { ProjectService } from "src/modules/project/service/project.service";
+import { UserService } from "src/modules/user/services/user.service";
+import { UserRole } from "src/modules/authentication/Constant";
 
 @Injectable()
 export class RocAssetControlService extends BaseService {
@@ -32,10 +36,13 @@ export class RocAssetControlService extends BaseService {
 
     @Inject(forwardRef(() => AssessmentTaskService))
     private readonly assessmentTaskService: AssessmentTaskService,
+    @Inject(forwardRef(() => ProjectService))
+    private readonly projectService: ProjectService,
     private readonly rocAssetControlQstnService: RocAssetControlQstnService,
     private readonly httpService: HttpService,
     private readonly emailService: EmailService,
-    private readonly systemTemplate: SystemTemplate
+    private readonly systemTemplate: SystemTemplate,
+    private readonly userService: UserService
   ) {
     super(connection);
   }
@@ -351,22 +358,21 @@ export class RocAssetControlService extends BaseService {
 
     const getData = await this.RocAssetControlDao.findOne(filter);
     if (!getData) {
-      throw new Error("Roc Asset Controlo Not Found.");
+      throw new Error("Roc Asset Control Not Found.");
     }
 
     const dataa = await this.RocAssetControlDao.update(getData.id, data);
     const temaplateData =
       await this.systemTemplate.getTemplate("GapsIdentified");
 
-    console.log("temaplateData", temaplateData);
     const processedContent = temaplateData.contentTemplate.replace(
       "[Assessor Name]",
-      dataa.AEInternalAssessor
+      dataa.AEInternalAssessorName
     );
 
     await this.emailService.sendEmail(
-      // "vishumark45@gmail.com",
-       dataa.AEInternalAssessorName, 
+
+       dataa.AEInternalAssessor, 
       temaplateData.subject,
       "",
       { html: processedContent }
@@ -443,9 +449,48 @@ async updateRevisedEvidences(
   ];
 
   // ✅ Update ONLY identifiedGaps
-  return await this.RocAssetControlDao.update(assessment.id, {
+  const updatedAssessment = await this.RocAssetControlDao.update(assessment.id, {
     identifiedGaps: assessment.identifiedGaps,
   });
+
+  // ✅ Send email to QSA users
+  try {
+    const project = await this.projectService.getProjectById(assessment.projectId);
+    
+    if (project && project.assignedTo && Array.isArray(project.assignedTo)) {
+      // Filter for QSA users
+      const qsaUsers = project.assignedTo.filter(
+        (user: any) => user.role === UserRole.QSA
+      );
+
+      // Get template
+      const templateData = await this.systemTemplate.getTemplate("GapsResolved");
+      
+      // Send email to each QSA user
+      for (const qsaUser of qsaUsers) {
+        const userDetails = await this.userService.findUserById(qsaUser.id);
+        
+        if (userDetails && userDetails.email) {
+          const processedContent = templateData.contentTemplate.replace(
+            "[Assessor Name]",
+            assessment.AEInternalAssessorName || "Assessor"
+          );
+
+          await this.emailService.sendEmail(
+            userDetails.email,
+            templateData.subject,
+            "",
+            { html: processedContent }
+          );
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Error sending email to QSA users:", error);
+    // Don't throw error - email failure shouldn't block the update
+  }
+
+  return updatedAssessment;
 }
 
   async getAssessmentEvidences(
