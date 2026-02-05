@@ -13,6 +13,8 @@ import { AuthModule } from "../authentication/AuthModule";
 import { RocAssetControlQstnModule } from "../rocAssetControlQstn/rocAssetControlQstn.module";
 import { EmailModule } from "../email/mail.module";
 import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
+import { ProjectModule } from "../project/project.module";
+import { UserModule } from "../user/user.module";
 
 @Module({
   imports: [
@@ -21,9 +23,11 @@ import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
     forwardRef(() => AssessmentTaskModule),
     QuestionnaireModule,
     forwardRef(() => AuthModule),
+    forwardRef(() => ProjectModule),
     RocAssetControlQstnModule,
     EmailModule,
-    SystemTemplateModule
+    SystemTemplateModule,
+    UserModule
   ],
   controllers: [RocAssetControlController],
   providers: [
