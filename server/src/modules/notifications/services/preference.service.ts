@@ -179,7 +179,10 @@ export class PreferenceService extends BaseService {
       [NotificationType.CreateProject]: 'CreateProject',
       [NotificationType.AEPOCCreated]: 'AEPOCCreated',
       [NotificationType.RegisterTenant]: 'RegisterTenant',
-      [NotificationType.UserOnboarding]: 'UserOnboarding'
+      [NotificationType.UserOnboarding]: 'UserOnboarding',
+      [NotificationType.scopeDocumentSent]: 'scopeDocumentSent',
+      [NotificationType.scopeDocumentApproved]: 'scopeDocumentApproved',
+      [NotificationType.scopeDocumentRejected]: 'scopeDocumentRejected'
     };
     
     return mapping[type] || '';
@@ -200,7 +203,10 @@ export class PreferenceService extends BaseService {
       [NotificationType.CreateProject]: 'CreateProject',
       [NotificationType.AEPOCCreated]: 'SYSTEM',
       [NotificationType.RegisterTenant]: 'RegisterTenant',
-      [NotificationType.UserOnboarding]: 'UserOnboarding'
+      [NotificationType.UserOnboarding]: 'UserOnboarding',
+      [NotificationType.scopeDocumentSent]: 'scopeDocumentSent',
+      [NotificationType.scopeDocumentApproved]: 'scopeDocumentApproved',
+      [NotificationType.scopeDocumentRejected]: 'scopeDocumentRejected'
     };
     
     return types.reduce((result, type) => {

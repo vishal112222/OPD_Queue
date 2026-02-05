@@ -49,6 +49,9 @@ import { adminProjectResponse } from "../dtos/adminProjectResponse.dto";
 import { EmailService } from "src/modules/email/mail.service";
 import { SubmitTranscriptDTO } from "../dtos/submitTranscript.dto";
 import { AssessmentTaskService } from "../../assessmentTask/service/assessmentTask.service";
+import { scopeDocumentSent } from "src/core/domain-events/scopeDocumentSent";
+import { scopeDocumentApproved } from "src/core/domain-events/scopeDocumentApproved";
+import { scopeDocumentRejected } from "src/core/domain-events/scopeDocumentRejected";
 
 @Injectable()
 export class ProjectService extends BaseService {
@@ -124,9 +127,9 @@ export class ProjectService extends BaseService {
     projectData.status = ProjectStatus.DRAFT;
     projectData.currentAuditStage = ProjectAuditStage.PRE_SCOPING;
     const response = await this.projectDao.create(projectData);
-    const userId = UserContext.getInstance().getUserId();
-    const event = new CreateProjectEvent([userId]);
-    await this.outBoxService.publishDomainEvent(event);
+    // const userId = UserContext.getInstance().getUserId();
+    // const event = new CreateProjectEvent([userId]);
+    // await this.outBoxService.publishDomainEvent(event);
     if (response) {
       return {
         message: "Project onboarded successfully",
@@ -166,13 +169,13 @@ export class ProjectService extends BaseService {
       for (const { id } of qaUsers) {
         const user = await this.userService.findUserById(id);
         if (user?.email && !sentEmails.has(user.email)) {
-          await this.sendTaskEmailToAEPOC(id, user.email);
+          await this.sendProjectAssignEmail(id, user.email);
           sentEmails.add(user.email);
-          await this.emailService.sendEmail(
-            user.email,
-            "Project Assigned",
-            `project has assigned to you `
-          );
+          // await this.emailService.sendEmail(
+          //   user.email,
+          //   "Project Assigned",
+          //   `project has assigned to you `
+          // );
         }
       }
     }
@@ -822,11 +825,16 @@ export class ProjectService extends BaseService {
   }
 
   async sendTaskEmailToAEPOC(userId: string, recipientEmailId: string) {
-    console.log("userId checking bro", userId);
     const event = new AssignTaskEvent([userId]);
-
     await this.outBoxService.publishDomainEvent(event);
   }
+
+  async sendProjectAssignEmail(userId: string, recipientEmailId: string) {
+    const event = new CreateProjectEvent([userId]);
+    await this.outBoxService.publishDomainEvent(event);
+  }
+
+
   async sendAepocCreatedEmail(qsaId: string, aepocId: string) {
     const recipientEmailId = aepocId;
     const userId = qsaId;
@@ -879,9 +887,9 @@ export class ProjectService extends BaseService {
       await this.projectDao.update(projectId, projectDetails);
     }
 
-    if (isNewUser) {
-      await this.sendAepocCreatedEmail(aepocUser.id, aepocData.pocEmail);
-    }
+    // if (isNewUser) {
+    //   await this.sendAepocCreatedEmail(aepocUser.id, aepocData.pocEmail);
+    // }
     await this.sendTaskEmailToAEPOC(aepocUser.id, aepocData.pocEmail);
     await this.projectStageChange(projectId, ProjectAuditStage.SCOPING);
     return `Email will be sent to AE POC regarding scoping tasks.`;
@@ -1477,12 +1485,27 @@ console.log("options*****************",options.selectedAssessor)
       throw new Error(`Project with ID ${projectId} not found`);
     }
     projectDetails.scopeDocStatus = status;
+    const aepocId = projectDetails.assignedTo.find((assignee) => assignee.role === UserRole.AEPOC)?.id;
+    const qsaId = projectDetails.assignedTo.find((assignee) => assignee.role === UserRole.QSA)?.id;
+
+    if (status === "pending" && aepocId) {
+      const event = new scopeDocumentSent([aepocId]);
+      await this.outBoxService.publishDomainEvent(event);
+    }
+
+    if (status === "approved" && qsaId) {
+      const event = new scopeDocumentApproved([qsaId]);
+      await this.outBoxService.publishDomainEvent(event);
+    }
+
+    if (status === "rejected" && qsaId) {
+      const event = new scopeDocumentRejected([qsaId]);
+      await this.outBoxService.publishDomainEvent(event);
+    }
+    
     await this.projectDao.update(projectId, projectDetails);
     return { message: "Scope Document status updated successfully." };
 }
-
-async 
-
 
   async getTranscript(projectId: string, questionnaireId: string) {
     const project = await this.projectDao.findById(projectId);
