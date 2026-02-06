@@ -27,6 +27,10 @@ const ScopeDocuments: React.FC = () => {
     (state: RootState) => state.projectView.selectedProject?.ScopeDocument
   );
 
+  const scopeDocStatus = useSelector(
+    (state: RootState) => state.projectView.selectedProject?.scopeDocStatus
+  );
+
   const scopeHtml = extractHtml(scopeDocumentState);
 
   return (
@@ -77,6 +81,7 @@ const ScopeDocuments: React.FC = () => {
               value="approve"
               checked={approvalStatus === "approved"}
               onChange={() => setApprovalStatus("approved")}
+              disabled={scopeDocStatus === "approved" || !scopeDocumentState} 
             />
             <span>Approve</span>
           </label>
@@ -88,7 +93,8 @@ const ScopeDocuments: React.FC = () => {
               value="reject"
               checked={approvalStatus === "rejected"}
               onChange={() => setApprovalStatus("rejected")}
-            />
+              disabled={scopeDocStatus === "approved" || !scopeDocumentState} 
+              />
             <span>Reject</span>
           </label>
 
@@ -96,7 +102,7 @@ const ScopeDocuments: React.FC = () => {
             className={styles.sendButton}
             endIcon={<ArrowRight />}
             onClick={handleSend}
-            disabled={!approvalStatus}
+            disabled={scopeDocStatus === "approved" || !scopeDocumentState} 
           >
             Send
           </PrimaryButton>

@@ -23,8 +23,9 @@ import { Evidence } from "../../../../../redux/assessmentSlice";
 import { getAllControlEvidences } from "../../../../../api/project";
 import useAxios from "../../../../../api/useAxios";
 import { RootState, useAppSelector } from "../../../../../redux/store";
+import { SidebarItem } from "../useAssessmentView";
 
-const AssessmentDrawer = () => {
+const AssessmentDrawer = ({ data = [] as SidebarItem[] }) => {
   const {
     expanded,
     handleChange,
@@ -124,6 +125,14 @@ useEffect(() => {
       </div>
     );
   }
+
+   if (!Array.isArray(data) || data.length === 0) {
+      return (
+        <div className={style.noDeviceDataBox}>
+          'No assessment data available'
+        </div>
+      );
+    }
 
   return (
     <div className={style.rightDrawer}>

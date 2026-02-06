@@ -620,7 +620,7 @@ async getAllControlEvidences(
 
       const gapCount = doc.identifiedGaps.length;
       const completed = doc.identifiedGaps.filter(
-        (g) => g.status?.toLowerCase() === "completed"
+        (g) => g.status?.toLowerCase() === "resolved"
       );
       const qsaGaps = doc.identifiedGaps.filter(
         (g) => g.status === "Pending QSA"

@@ -41,6 +41,7 @@ const Device: React.FC = () => {
     rowsPerPage,
     totalCount,
     handlePageChange,
+    selectedProject
   } = useDeviceIdentification();
 
   const dispatch = useDispatch();
@@ -257,8 +258,10 @@ const Device: React.FC = () => {
       )}
 
       <button
-        className={styles.plusAddButton}
+        className={selectedProject?.scopeDocStatus !== "approved" ? styles.plusAddButtonDisabled : styles.plusAddButton }
         onClick={() => dispatch(setModalOpen(true))}
+        disabled={selectedProject?.scopeDocStatus !== "approved"}
+        title={selectedProject?.scopeDocStatus !== "approved" ? "You can add devices only when the scope document is approved.":"Add Assets identified during the scoping."}
       >
         + Add Device
       </button>

@@ -239,7 +239,7 @@ const RequirementAssessment = () => {
                   <span className={style.summaryLabel}>QSA review</span>
                   <span className={style.summaryValue}>0%</span>
                 </div>
-              <AssessmentDrawer />
+              <AssessmentDrawer data={header} />
             </div>
           </div>
         </div>
