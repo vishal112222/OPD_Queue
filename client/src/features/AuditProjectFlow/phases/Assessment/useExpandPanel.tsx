@@ -98,6 +98,7 @@ const useExpandPanel = () => {
               gapDescription: gap.gapDesc || "",
               gaptitle: gap.gapTitle || "",
               oldEvidence: gap.oldEvidence || [],
+              evidence: [],
               status: gap.status || "",
             }));
             setGapRows(enrichedGaps);
@@ -224,7 +225,9 @@ const useExpandPanel = () => {
   const handleSave = async () => {
     const hasInvalidRows = gapRows.some(
       (row) =>
-        !row.gapDescription?.trim() || !Array.isArray(row.evidence)
+        !row.gapDescription?.trim() || 
+        (!Array.isArray(row.evidence) || row.evidence.length === 0) &&
+        (!Array.isArray(row.oldEvidence) || row.oldEvidence.length === 0)
     );
  console.log("hasInvalidRows", gapRows);
     if (hasInvalidRows) {

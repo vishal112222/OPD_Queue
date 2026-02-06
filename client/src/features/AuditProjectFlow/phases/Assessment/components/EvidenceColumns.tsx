@@ -76,10 +76,11 @@ export const gapEvidenceColumns = (
     {
       key: "gapDescription",
       header: "Gap description",
-      render: (_: unknown, row: { id: number; gapDescription: string }) => (
+      render: (_: unknown, row: { id: number; gapDescription: string; status: string }) => (
         <Typography
-          onClick={() => handleAddDescription(row.id)}
-          className={styles.addDescriptionText}
+          onClick={() => row.status !== "Resolved" && handleAddDescription(row.id)}
+          className={`${styles.addDescriptionText} ${row.status === "Resolved" ? styles.disabled : ""}`}
+          style={{ cursor: row.status === "Resolved" ? "not-allowed" : "pointer", opacity: row.status === "Resolved" ? 0.6 : 1 }}
         >
           {row.gapDescription
             ? row.gapDescription.slice(0, 30) + "..."
@@ -95,6 +96,7 @@ export const gapEvidenceColumns = (
         row: {
           oldEvidence: string | string[] | object[] | undefined;
           id: number;
+          status: string;
         }
       ) => (
         <SelectDropdown
@@ -104,6 +106,7 @@ export const gapEvidenceColumns = (
           value={getEvidenceNames(row.oldEvidence)}
           placeholder="Select previous evidence"
           onChange={(e) => handleOnChange(e, row.id, "oldEvidence")}
+          disabled={row.status === "Resolved"}
           renderValue={(selected: unknown) => {
             const selectedArray = Array.isArray(selected)
               ? (selected as string[])
@@ -149,6 +152,7 @@ export const gapEvidenceColumns = (
           value={row.status || statusOptions[0]}
           onChange={(e) => handleOnChangeStatus(e, row.id)}
           placeholder="Select status"
+          disabled={row.status === "Resolved"}
           MenuProps={{
             PaperProps: {
               sx: {
@@ -162,10 +166,11 @@ export const gapEvidenceColumns = (
     {
       key: "action",
       header: "Action",
-      render: (_: unknown, row: { id: number }) => (
+      render: (_: unknown, row: { id: number; status: string }) => (
         <IconButton
           size="small"
-          onClick={() => onDeleteRow(row.id)}
+          onClick={() => row.status !== "Resolved" && onDeleteRow(row.id)}
+          disabled={row.status === "Resolved"}
           className={styles.iconStyle}
         >
           <DeleteIcon />
