@@ -83,6 +83,8 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
     if (!deviceRefName) missing.push("deviceRefName");
     if (!deviceType) missing.push("deviceType");
     if (!questionnaire?.id) missing.push("questionnaireId");
+    if (!primaryAEStakeholder[0]) missing.push("primaryAEStakeholderId");
+    // if (!ipAddress) missing.push("ipAddress");
 
     if (missing.length > 0) {
       setError("*Please fill in all required fields before submitting.");
@@ -193,6 +195,11 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
             <SelectDropdown
               isMultiple={true}
               placeholder="Select an option"
+               className={`${styles.noBorderDropdown} ${
+                missingFields.includes("questionnaireId")
+                  ? styles.errorBorder
+                  : ""
+              }`}
               options={
                 AEInternal?.map(
                   (stakeholder: { name: string; email: string }) => ({
@@ -222,6 +229,8 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ isOpen, onClose }) => {
             />
           </div>
         </div>
+        
+        <p className={styles.infoText}><i>*All the fields are mandatory to be filled before submitting.</i></p>
         <PrimaryButton
           startIcon={<Plus size={18} />}
           children="Add"
