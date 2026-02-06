@@ -32,6 +32,8 @@ const ScopeDocuments: React.FC = () => {
     statusLabelMap,
     statusClassMap,
     scopeStatus,
+    scopeExists,
+    setSnackbarMessage,
   } = useScopeDocument();
 
   const colorInputRef = useRef<HTMLInputElement | null>(null);
@@ -71,18 +73,18 @@ const ScopeDocuments: React.FC = () => {
     try {
       setIsBold(
         Boolean(
-          document.queryCommandState && document.queryCommandState("bold")
-        )
+          document.queryCommandState && document.queryCommandState("bold"),
+        ),
       );
       setIsItalic(
         Boolean(
-          document.queryCommandState && document.queryCommandState("italic")
-        )
+          document.queryCommandState && document.queryCommandState("italic"),
+        ),
       );
       setIsUnderline(
         Boolean(
-          document.queryCommandState && document.queryCommandState("underline")
-        )
+          document.queryCommandState && document.queryCommandState("underline"),
+        ),
       );
     } catch {
       // ignore
@@ -96,6 +98,8 @@ const ScopeDocuments: React.FC = () => {
     return () =>
       document.removeEventListener("selectionchange", updateFormatStates);
   }, []);
+
+  const isReadOnly = scopeStatus === "approved";
 
   return (
     <div className={styles.container}>
@@ -142,7 +146,7 @@ const ScopeDocuments: React.FC = () => {
                   isLoadingReport ? "Generating..." : "Generate Scope Document"
                 }
                 onClick={genrateReport}
-                disabled={isLoadingReport}
+                disabled={isLoadingReport || isReadOnly}
               />
               {isLoadingReport && <span className={styles.loader} />}
             </div>
@@ -153,11 +157,12 @@ const ScopeDocuments: React.FC = () => {
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
+                if (isReadOnly) return;
                 applyFormat("bold");
                 // update state after exec
                 setTimeout(
                   () => setIsBold(document.queryCommandState("bold")),
-                  0
+                  0,
                 );
               }}
               className={`${styles.formatButton} ${
@@ -170,10 +175,11 @@ const ScopeDocuments: React.FC = () => {
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
+                if (isReadOnly) return;
                 applyFormat("italic");
                 setTimeout(
                   () => setIsItalic(document.queryCommandState("italic")),
-                  0
+                  0,
                 );
               }}
               className={`${styles.formatButton} ${
@@ -186,10 +192,11 @@ const ScopeDocuments: React.FC = () => {
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
+                if (isReadOnly) return;
                 applyFormat("underline");
                 setTimeout(
                   () => setIsUnderline(document.queryCommandState("underline")),
-                  0
+                  0,
                 );
               }}
               className={`${styles.formatButton} ${
@@ -209,6 +216,7 @@ const ScopeDocuments: React.FC = () => {
             >
               <input
                 type="color"
+                disabled={isReadOnly}
                 ref={colorInputRef}
                 onChange={handleColorChange}
                 className={styles.colorPicker}
@@ -289,27 +297,48 @@ const ScopeDocuments: React.FC = () => {
               <div
                 key={activeTab}
                 className={styles.editableContainer}
-                contentEditable={true}
+                contentEditable={!isReadOnly}
                 suppressContentEditableWarning={true}
                 onInput={handleContentChange}
                 dangerouslySetInnerHTML={{ __html: editorContent || "" }}
               />
 
-              <div className={styles.bottomActions}>
-                <button
-                  className={styles.approvalButton}
-                  onClick={() => updateStatus("pending")}
-                >
-                  Send For Approval
-                </button>
+              {!isReadOnly && (
+                <div className={styles.bottomActions}>
+                  <button
+                    className={styles.approvalButton}
+                    onClick={() => {
+                      if (isReadOnly) {
+                        setSnackbarMessage(
+                          "This document is already approved and cannot be changed.",
+                        );
+                        setShowSnackbar(true);
+                        return;
+                      }
 
-                <button
-                  onClick={saveCurrentSubContent}
-                  className={styles.saveButton}
-                >
-                  Save
-                </button>
-              </div>
+                      if (!scopeExists) {
+                        setSnackbarMessage(
+                          "Generate the scope document before sending for approval.",
+                        );
+                        setShowSnackbar(true);
+                        return;
+                      }
+
+                      updateStatus("pending");
+                    }}
+                  >
+                    Send For Approval
+                  </button>
+
+                  <button
+                    onClick={saveCurrentSubContent}
+                    className={styles.saveButton}
+                    disabled={isReadOnly}
+                  >
+                    Save
+                  </button>
+                </div>
+              )}
             </>
           ) : (
             <div className={styles.emptyState}>

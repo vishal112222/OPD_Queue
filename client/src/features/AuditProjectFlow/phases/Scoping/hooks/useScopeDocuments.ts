@@ -53,6 +53,8 @@ export const useScopeDocument = () => {
     (state: RootState) => state.projectView.selectedProject?._id
   );
 
+  const [scopeExists, setScopeExists] = useState(true);
+
   const [editorContent, setEditorContent] = useState("");
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -265,9 +267,10 @@ export const useScopeDocument = () => {
       try {
         const resp = await fetchScopeDoc(axiosInstance, selectedProject._id);
         const raw = resp?.data?.scope_document;
-
+        
         if (!raw) {
           dispatch(setScope_document({}));
+          setScopeExists(false);
         } else if (typeof raw === "string") {
           const parsed = parseScopeDocument(raw);
           if (!mounted) return;
@@ -453,6 +456,7 @@ console.log("scopingDataArray", scopingDataArray);
   };
 
   const handleContentChange = (e: React.FormEvent<HTMLDivElement>) => {
+    if (scopeStatus === "approved") return; // prevent edits if approved
     const newContent = e.currentTarget.innerHTML;
     
     if (activeTab) {
@@ -694,7 +698,7 @@ const statusLabelMap: Record<typeof scopeStatus, string> = {
   approved: "Approved",
   rejected: "Rejected",
   pending: "Pending",
-  draft: "Pending",
+  draft: "draft",
 };
 
 const statusClassMap: Record<typeof scopeStatus, string> = {
@@ -761,6 +765,8 @@ const statusClassMap: Record<typeof scopeStatus, string> = {
     updateStatus,
     statusLabelMap,
     statusClassMap,
-    scopeStatus
+    scopeStatus,
+    scopeExists,
+    setSnackbarMessage
   };
 };

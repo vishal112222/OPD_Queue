@@ -16,7 +16,10 @@ import { useQstnrAdmin } from "../QstnrAdmin/useQstnrAdmin";
 import useAxios from "../../../api/useAxios";
 import { getLookup } from "../../../api/lookup";
 import { useDispatch } from "react-redux";
-import { setQstnrPhase, setSelectedQstnrName } from "../../../redux/defineQstnrSlice";
+import {
+  setQstnrPhase,
+  setSelectedQstnrName,
+} from "../../../redux/defineQstnrSlice";
 import { AppDispatch } from "../../../redux/store";
 import CommonTextField from "../../../common/ui/CommonTextField";
 
@@ -57,16 +60,32 @@ const DefineQstr = ({
     setComplianceOptions,
     deviceOptions,
     setDeviceOptions,
-  } = useQstnrAdmin()
+  } = useQstnrAdmin();
+
   const dispatch: AppDispatch = useDispatch();
+  const axiosInstance = useAxios();
+
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
-  const axiosInstance = useAxios()
+
   const isEditMode = mode === "edit";
   const isInline = variant === "inline";
-
   const wasOpen = useRef(false);
 
+  /** ----------------------------
+   * ✅ FORM VALIDATION (single source of truth)
+   ----------------------------- */
+  const isFormValid =
+    title.trim() &&
+    filters.phase &&
+    filters.industryType &&
+    filters.industrySize &&
+    filters.complianceType &&
+    (filters.phase !== "Assessment" || filters.deviceType);
+
+  /** ----------------------------
+   * Reset form on open (create mode)
+   ----------------------------- */
   useEffect(() => {
     if (!isEditMode && open && !wasOpen.current) {
       setName("");
@@ -80,13 +99,22 @@ const DefineQstr = ({
     wasOpen.current = open;
   }, [open, isEditMode, setName, setDescription, updateFilter]);
 
+  /** ----------------------------
+   * Submit handler with validation
+   ----------------------------- */
   const handleSubmit = async () => {
+    if (!isFormValid) {
+      setSnackbarMessage("Please fill in all required fields.");
+      setSnackbarOpen(true);
+      return;
+    }
+
     if (isEditMode) {
       try {
         await onUpdate(
           questionnaireId ?? "",
           setSnackbarMessage,
-          setSnackbarOpen
+          setSnackbarOpen,
         );
         handleClose();
       } catch {
@@ -106,41 +134,56 @@ const DefineQstr = ({
     }
   };
 
+  /** ----------------------------
+   * Lookup data fetch
+   ----------------------------- */
   useEffect(() => {
-      async function fetchData() {
-        try {
-          const categories = ["QuestionnaireType", "Industry", "Size ","ComplianceType", "DeviceType"];
-  
-          const responses = await Promise.all(
-            categories.map((category) => getLookup(category, axiosInstance))
-          );
-  
-          setQuestionnaireTypeOptions(responses[0]);
-          setIndustryOptions(responses[1]);
-          setIndustrySizeOptions(responses[2]);
-          setComplianceOptions(responses[3]);
-          setDeviceOptions(responses[4]);
-        } catch (error) {
-          console.error("Error fetching lookup data:", error);
-        }
-      }
-  
-      fetchData();
-    }, [
-      axiosInstance,
-      setQuestionnaireTypeOptions,
-      setIndustryOptions,
-      setIndustrySizeOptions,
-      setComplianceOptions,
-      setDeviceOptions,
-    ]);
+    async function fetchData() {
+      try {
+        const categories = [
+          "QuestionnaireType",
+          "Industry",
+          "Size ",
+          "ComplianceType",
+          "DeviceType",
+        ];
 
+        const responses = await Promise.all(
+          categories.map((category) => getLookup(category, axiosInstance)),
+        );
+
+        setQuestionnaireTypeOptions(responses[0]);
+        setIndustryOptions(responses[1]);
+        setIndustrySizeOptions(responses[2]);
+        setComplianceOptions(responses[3]);
+        setDeviceOptions(responses[4]);
+      } catch (error) {
+        console.error("Error fetching lookup data:", error);
+      }
+    }
+
+    fetchData();
+  }, [
+    axiosInstance,
+    setQuestionnaireTypeOptions,
+    setIndustryOptions,
+    setIndustrySizeOptions,
+    setComplianceOptions,
+    setDeviceOptions,
+  ]);
+
+  /** ----------------------------
+   * Enter key submit (only if valid)
+   ----------------------------- */
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && isFormValid) {
       handleSubmit();
     }
   };
 
+  /** ----------------------------
+   * Form Fields
+   ----------------------------- */
   const formFields = (
     <>
       <Typography variant="subtitle1" gutterBottom>
@@ -150,47 +193,54 @@ const DefineQstr = ({
         value={title}
         onChange={(e) => setName(e.target.value)}
         placeholder="Write Name Here..."
+        required
       />
 
       <Typography sx={{ marginTop: 2, mb: 2 }}>
         2. Select categories from each <span style={{ color: "red" }}>*</span>
       </Typography>
+
       <div className={styles.categoryGrid}>
         <SelectDropdown
+          title="Phase"
           value={filters.phase}
           onChange={(e) => updateFilter("phase", e.target.value)}
           options={questionnaireTypeOptions}
-          title="Phase"
+          required
         />
         <SelectDropdown
+          title="Industry Type"
           value={filters.industryType}
           onChange={(e) => updateFilter("industryType", e.target.value)}
           options={industryOptions}
-          title="Industry Type"
+          required
         />
         <SelectDropdown
+          title="Industry Size"
           value={filters.industrySize}
           onChange={(e) => updateFilter("industrySize", e.target.value)}
           options={industrySizeOptions}
-          title="Industry Size"
+          required
         />
         <SelectDropdown
+          title="Compliance"
           value={filters.complianceType}
           onChange={(e) => updateFilter("complianceType", e.target.value)}
           options={complianceOptions}
-          title="Compliance"
+          required
         />
         {filters.phase === "Assessment" && (
           <SelectDropdown
+            title="Device Type"
             value={filters.deviceType}
             onChange={(e) => updateFilter("deviceType", e.target.value)}
             options={deviceOptions}
-            title="Device Type"
+            required
           />
         )}
       </div>
 
-      <Typography variant="subtitle1"  gutterBottom sx={{ marginTop: 2 }}>
+      <Typography variant="subtitle1" gutterBottom sx={{ marginTop: 2 }}>
         3. What is the Questionnaire about?
       </Typography>
       <CommonTextField
@@ -200,10 +250,12 @@ const DefineQstr = ({
         multiline
         rows={4}
       />
+
       <PrimaryButton
         className={styles.modalCreateQstnrbutton}
         type="submit"
         onClick={handleSubmit}
+        disabled={!isFormValid}
       >
         {isEditMode ? "Save" : "Create"}
       </PrimaryButton>
