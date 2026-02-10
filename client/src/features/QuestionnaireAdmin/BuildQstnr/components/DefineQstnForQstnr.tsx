@@ -182,10 +182,86 @@ const DefineQstnForQstnr = () => {
     }
   }, [ErrorMessage, dispatch]);
 
-  const handleFileSelect = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files ? event.target.files[0] : null;
-    if (file) setSelectedFile(file);
-  };
+const handleFileSelect = async (
+  event: ChangeEvent<HTMLInputElement>
+) => {
+const file = event.target.files ? event.target.files[0] : null;
+  if (!file) return;
+
+  if (file.size === 0) {
+    dispatch(showSnackbar({
+      message: "File is empty",
+      severity: "error",
+    }));
+    return;
+  }
+
+  if (activeTab === "image") {
+    const allowedImageTypes = [
+      "image/png",
+      "image/jpeg",
+    ];
+
+    const maxImageSize = 2 * 1024 * 1024;
+
+    if (!allowedImageTypes.includes(file.type)) {
+      dispatch(showSnackbar({
+        message: "Only JPG/PNG images allowed",
+        severity: "warning",
+      }));
+      return;
+    }
+
+    if (file.size > maxImageSize) {
+      dispatch(showSnackbar({
+        message: "Image must be under 2MB",
+        severity: "warning",
+      }));
+      return;
+    }
+  }
+
+  if (activeTab === "video") {
+    const allowedVideoTypes = [
+      "video/mp4",
+      "video/quicktime", 
+    ];
+
+    const maxVideoSize = 10 * 1024 * 1024;
+
+    if (!allowedVideoTypes.includes(file.type)) {
+      dispatch(showSnackbar({
+        message: "Only MP4/MOV videos allowed",
+        severity: "warning",
+      }));
+      return;
+    }
+
+    if (file.size > maxVideoSize) {
+      dispatch(showSnackbar({
+        message: "Video must be under 10MB",
+        severity: "warning",
+      }));
+      return;
+    }
+  }
+
+  if (file.type === "text/plain") {
+    const text = await file.text();
+
+    const scriptPattern =
+      /<script|javascript:|onerror=|onload=/i;
+
+    if (scriptPattern.test(text)) {
+      dispatch(showSnackbar({
+        message: "Script content detected — upload blocked",
+        severity: "error",
+      }));
+      return;
+    }
+  }
+  setSelectedFile(file);
+};
 
   const handleSave = async () => {
     if (!selectedFile) {

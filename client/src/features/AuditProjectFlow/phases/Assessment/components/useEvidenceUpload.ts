@@ -38,6 +38,46 @@ export const useEvidenceUpload = (questionId?: string) => {
   const dispatch = useDispatch();
 
 
+const validateEvidenceFile = async (file: File): Promise<string | null> => {
+  const MAX_SIZE = 10 * 1024 * 1024; 
+
+  const allowedMime = [
+    "application/pdf",
+    "image/png",
+    "image/jpeg",
+    "text/plain",
+  ];
+
+  const allowedExt = [".pdf", ".png", ".jpg", ".jpeg", ".txt"];
+  if (file.size === 0) return "File is empty";
+
+  if (file.size > MAX_SIZE)
+    return "File exceeds allowed size (10MB)";
+
+  const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+
+  if (!allowedExt.includes(ext))
+    return "Invalid file extension";
+
+  if (!allowedMime.includes(file.type))
+    return "Invalid file type";
+
+if (/[<>:"/\\|?*]/.test(file.name) || file.name.includes("\0"))
+    return "Unsafe filename";
+
+  if (file.type === "text/plain") {
+    const text = await file.text();
+
+    const scriptPattern =
+      /<script|javascript:|onerror=|onload=|eval\(|document\.cookie/i;
+
+    if (scriptPattern.test(text))
+      return "File contains suspicious script content";
+  }
+
+  return null;
+};
+
   console.log("selected Evidence ----> ", documents)
   // Function to get the current question's evidenceReference
   const getCurrentQuestionEvidenceReference = (): 'document' | 'interview' | 'others' => {
@@ -77,6 +117,17 @@ export const useEvidenceUpload = (questionId?: string) => {
   };
 
   const handleUpload = async (file: File) => {
+      const error = await validateEvidenceFile(file);
+
+      if (error) {
+        dispatch(
+          showSnackbar({
+            message: error,
+            severity: "error",
+          })
+        );
+        return;
+      }
     try {
       const response = await getAssessmentSignedUploadUrl(
         axiosInstance,

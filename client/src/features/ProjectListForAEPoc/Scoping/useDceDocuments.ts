@@ -44,6 +44,38 @@ export const useDecDocuments = () => {
     [selectedProject?.cdeDocs]
   );
 
+
+const validateUploadFile = async (file: File): Promise<string | null> => {
+  if (file.size === 0) return "File is empty";
+
+  const MAX_SIZE = 10 * 1024 * 1024;
+  if (file.size > MAX_SIZE) return "File exceeds 10MB";
+
+  // MIME whitelist
+  const allowedTypes = [
+    "application/pdf",
+    "image/png",
+    "image/jpeg",
+    "text/plain",
+  ];
+
+  if (!allowedTypes.includes(file.type))
+    return "Unsupported file type";
+
+  // script detection for text
+  if (file.type === "text/plain") {
+    const text = await file.text();
+
+    const scriptPattern =
+      /<script|javascript:|onerror=|onload=/i;
+
+    if (scriptPattern.test(text))
+      return "Script content detected";
+  }
+
+  return null;
+};
+
   // Fetch signed URL with proper error handling
   const fetchAndSetSignedUrl = useCallback(
     async (fileName: string) => {
@@ -191,13 +223,29 @@ export const useDecDocuments = () => {
     }
   };
 
-  const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      await handleUpload(file);
-      e.target.value = "";
-    }
-  };
+ const onFileChange = async (
+  e: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  const error = await validateUploadFile(file);
+
+  if (error) {
+    dispatch(
+      showSnackbar({
+        message: error,
+        severity: "error",
+      })
+    );
+
+    e.target.value = "";
+    return;
+  }
+
+  await handleUpload(file);
+  e.target.value = "";
+};
 
   // Rest of your functions remain the same...
   const removeFile = async (s3Path: string) => {

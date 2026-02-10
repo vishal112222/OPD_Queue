@@ -396,7 +396,19 @@ async function fetchAssessorGapsStatus() {
     event: React.ChangeEvent<HTMLInputElement>,
     currentQuestionId: string
   ) => {
-    const file = event.target.files?.[0];
+     const file = event.target.files?.[0];
+      if (!file) return;
+      const error = await validateUploadFile(file);
+         if (error) {
+    dispatch(
+      showSnackbar({
+        message: error,
+        severity: "error",
+      })
+    );
+    event.target.value = "";
+    return;
+  }
     if (file) {
       const handleUpload = async (file: File) => {
         try {
@@ -462,7 +474,7 @@ async function fetchAssessorGapsStatus() {
           console.error("Upload failed:", error);
         }
       };
-      handleUpload(file);
+      await handleUpload(file);
 
       const userResponseToStore = {
         questionId: currentQuestionId,
@@ -646,6 +658,42 @@ const getGapWithMatchingQuestion = (
   };
 };
 
+const validateUploadFile = async (file: File) => {
+  if (file.size === 0)
+    return "File is empty";
+
+  const MAX_SIZE = 10 * 1024 * 1024; 
+
+  if (file.size > MAX_SIZE)
+    return "File exceeds 10MB";
+
+  // MIME whitelist
+  const allowedTypes = [
+    "image/png",
+    "image/jpeg",
+    "application/pdf",
+    "text/plain",
+    "video/mp4",
+    "video/quicktime",
+  ];
+
+  if (!allowedTypes.includes(file.type))
+    return "Unsupported file type";
+
+  // script scan for text
+  if (file.type === "text/plain") {
+    const text = await file.text();
+
+    const scriptPattern =
+      /<script|javascript:|onerror=|onload=/i;
+
+    if (scriptPattern.test(text))
+      return "Script content detected";
+  }
+
+  return null;
+};
+
   const handleSubmitResolution = async (
     resolution: string,
     selectedReviseQstnId: string,
@@ -720,12 +768,25 @@ const handleDownloadEvidence = async (evidenceName: string) => {
 
 
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-    }
-  };
+ const handleFileChange = async (
+  event: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const error = await validateUploadFile(file);
+
+  if (error) {
+    dispatch(
+      showSnackbar({
+        message: error,
+        severity: "error",
+      })
+    );
+    event.target.value = "";
+    return;
+  }
+  setSelectedFile(file);
+};
   const handleSave = async (gapId: string) => {
     if (!selectedFile) {
       dispatch(

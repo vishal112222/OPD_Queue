@@ -150,7 +150,7 @@ const useClientManagement = () => {
   }, [companyLogo, isEditMode, axiosInstance]);
 
   // Handle file selection
-  const handleLogoFileSelect = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleLogoFileSelect =async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files ? event.target.files[0] : null;
     if (file) {
       const validTypes = ["image/jpeg", "image/jpg", "image/png"];
@@ -163,6 +163,34 @@ const useClientManagement = () => {
         );
         return;
       }
+
+       if (file.size === 0) {
+    dispatch(
+      showSnackbar({
+        message: "File is empty",
+        severity: "error",
+      })
+    );
+    return;
+  }
+
+
+   if (file.type === "text/plain") {
+    const text = await file.text();
+
+    const scriptPattern =
+      /<script|<\/script>|javascript:|onerror=|onload=/i;
+
+    if (scriptPattern.test(text)) {
+      dispatch(
+        showSnackbar({
+          message: "Script content detected — upload blocked",
+          severity: "error",
+        })
+      );
+      return;
+    }
+  }
 
       const maxSize = 200 * 1024; // 200KB in bytes
       if (file.size > maxSize) {

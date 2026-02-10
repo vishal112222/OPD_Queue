@@ -204,6 +204,35 @@ const useDigitalAvatar = () => {
     selectedQSTNR?.id,
   ]);
 
+const validateUploadFile = async (file: File): Promise<string | null> => {
+  if (file.size === 0) return "File is empty";
+
+  const MAX_SIZE = 10 * 1024 * 1024;
+  if (file.size > MAX_SIZE) return "File exceeds 10MB";
+
+  const allowedTypes = [
+    "image/png",
+    "image/jpeg",
+    "application/pdf",
+    "text/plain",
+  ];
+
+  if (!allowedTypes.includes(file.type))
+    return "Unsupported file type";
+
+  if (file.type === "text/plain") {
+    const text = await file.text();
+
+    const scriptPattern =
+      /<script|javascript:|onerror=|onload=/i;
+
+    if (scriptPattern.test(text))
+      return "Script content detected";
+  }
+
+  return null;
+};
+
   const saveTranscriptMessage = useCallback(
     async (message: AgentTranscriptMessage) => {
       const latestState = store.getState();
@@ -374,6 +403,13 @@ const useDigitalAvatar = () => {
 
   const onFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    if (!file) return;
+      const error = await validateUploadFile(file);
+
+        if (error) {
+          event.target.value = "";
+          return;
+        }
     if (file) {
       dispatch(setFileName(file.name));
 
