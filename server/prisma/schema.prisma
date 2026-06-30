@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  DOCTOR
+}
+
+enum VisitStatus {
+  REGISTERED
+  IN_QUEUE
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum QueueEntryStatus {
+  WAITING
+  CALLED
+  IN_PROGRESS
+  COMPLETED
+  NO_SHOW
+}
+
+enum DoctorQueueStatus {
+  OPEN
+  CLOSED
+}
+
+enum AuditAction {
+  DOCTOR_CREATED
+  DEPARTMENT_CREATED
+  PATIENT_REGISTERED
+  QUEUE_ASSIGNED
+  PATIENT_CALLED
+  PATIENT_COMPLETED
+  PATIENT_NO_SHOW
+  CONSULTATION_STARTED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  doctor    Doctor?
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model Department {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  doctors              Doctor[]
+  assignedVisits       PatientVisit[]     @relation("AssignedDepartment")
+  triageRecommendations TriageAssessment[] @relation("RecommendedDepartment")
+
+  @@map("departments")
+}
+
+model Doctor {
+  id           String   @id @default(uuid())
+  userId       String   @unique @map("user_id")
+  departmentId String   @map("department_id")
+  doctorCode   String   @unique @map("doctor_code")
+  roomNumber   String   @map("room_number")
+  isAvailable  Boolean  @default(true) @map("is_available")
+  maxQueueSize Int      @default(50) @map("max_queue_size")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user           User             @relation(fields: [userId], references: [id])
+  department     Department       @relation(fields: [departmentId], references: [id])
+  assignedVisits PatientVisit[]
+  doctorQueues   DoctorQueue[]
+  consultationNotes ConsultationNote[]
+
+  @@map("doctors")
+}
+
+model Patient {
+  id                String   @id @default(uuid())
+  patientNumber     String   @unique @map("patient_number")
+  name              String
+  age               Int
+  gender            String
+  phone             String
+  preferredLanguage String   @default("ENGLISH") @map("preferred_language")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  visits PatientVisit[]
+
+  @@map("patients")
+}
+
+model PatientVisit {
+  id                   String      @id @default(uuid())
+  patientId            String      @map("patient_id")
+  assignedDepartmentId String?     @map("assigned_department_id")
+  assignedDoctorId     String?     @map("assigned_doctor_id")
+  visitStatus          VisitStatus @default(REGISTERED) @map("visit_status")
+  visitDate            DateTime    @default(now()) @map("visit_date")
+  createdAt            DateTime    @default(now()) @map("created_at")
+  updatedAt            DateTime    @updatedAt @map("updated_at")
+
+  patient            Patient             @relation(fields: [patientId], references: [id])
+  assignedDepartment Department?         @relation("AssignedDepartment", fields: [assignedDepartmentId], references: [id])
+  assignedDoctor     Doctor?             @relation(fields: [assignedDoctorId], references: [id])
+  triageAssessment   TriageAssessment?
+  queueEntries       QueueEntry[]
+  consultationNotes  ConsultationNote[]
+
+  @@map("patient_visits")
+}
+
+model TriageAssessment {
+  id                      String   @id @default(uuid())
+  visitId                 String   @unique @map("visit_id")
+  recommendedDepartmentId String?  @map("recommended_department_id")
+  confidenceScore         Float?   @map("confidence_score")
+  questions               Json     @default("[]")
+  answers                 Json     @default("[]")
+  createdAt               DateTime @default(now()) @map("created_at")
+
+  visit                 PatientVisit @relation(fields: [visitId], references: [id])
+  recommendedDepartment Department?  @relation("RecommendedDepartment", fields: [recommendedDepartmentId], references: [id])
+
+  @@map("triage_assessments")
+}
+
+model DoctorQueue {
+  id           String            @id @default(uuid())
+  doctorId     String            @map("doctor_id")
+  queueDate    DateTime          @map("queue_date") @db.Date
+  currentToken Int               @default(0) @map("current_token")
+  status       DoctorQueueStatus @default(OPEN)
+  createdAt    DateTime          @default(now()) @map("created_at")
+
+  doctor  Doctor       @relation(fields: [doctorId], references: [id])
+  entries QueueEntry[]
+
+  @@unique([doctorId, queueDate])
+  @@map("doctor_queues")
+}
+
+model QueueEntry {
+  id          String           @id @default(uuid())
+  queueId     String           @map("queue_id")
+  visitId     String           @map("visit_id")
+  tokenNo     Int              @map("token_no")
+  status      QueueEntryStatus @default(WAITING)
+  calledAt    DateTime?        @map("called_at")
+  startedAt   DateTime?        @map("started_at")
+  completedAt DateTime?        @map("completed_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  queue DoctorQueue  @relation(fields: [queueId], references: [id])
+  visit PatientVisit @relation(fields: [visitId], references: [id])
+
+  @@unique([queueId, tokenNo])
+  @@map("queue_entries")
+}
+
+model ConsultationNote {
+  id        String   @id @default(uuid())
+  visitId   String   @map("visit_id")
+  doctorId  String   @map("doctor_id")
+  notes     String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  visit  PatientVisit @relation(fields: [visitId], references: [id])
+  doctor Doctor       @relation(fields: [doctorId], references: [id])
+
+  @@map("consultation_notes")
+}
+ 
+
+
+
+
+model AuditLog {
+  id         String      @id @default(uuid())
+  userId     String?     @map("user_id")
+  action     AuditAction
+  entityType String      @map("entity_type")
+  entityId   String      @map("entity_id")
+  metadata   Json        @default("{}")
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}

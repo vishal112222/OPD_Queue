@@ -11,7 +11,7 @@ import { Visibility, VisibilityOff } from "@mui/icons-material";
 import useLogin from "./useLogin";
 import PrimaryButtonLogin from "../../common/ui/PrimaryButtonLogin";
 import LoginSignupLeftPage from "../../common/component/LoginSignupLeftPage";
-import logo from "../../common/assets/LPlogo.png";
+import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import { validateEmail } from "../../common/utilities/validateEmail";
 
 const Login = () => {
@@ -32,7 +32,7 @@ const Login = () => {
     <section>
       <div className={styles.mobileOnly}>
         <div className={styles.mobileLogoWrapper}>
-          <img src={logo} alt="logo" className={styles.mobileLogo} />
+          <LocalHospitalIcon sx={{ fontSize: 48, color: "#1565C0" }} />
         </div>
       </div>
 
@@ -44,16 +44,16 @@ const Login = () => {
         <div className={styles.rightContainer}>
           <div className={styles.formContainerInner}>
             <div className={styles.formHeader}>
-              <h2 className={styles.formTitle}>Log in to your account</h2>
+              <h2 className={styles.formTitle}>Hospital Staff Login</h2>
               <p className={styles.formSubtitle}>
-                Welcome! Please enter your details.
+                Government District Hospital · OPD Queue System
               </p>
             </div>
 
             <form className={styles.loginForm} onSubmit={handleSubmit}>
               <div className={styles.inputGroup}>
                 <label className={styles.label} htmlFor="username">
-                  Company email
+                  Email
                 </label>
                 <TextField
                   type="email"
@@ -68,7 +68,7 @@ const Login = () => {
                   error={username.length > 0 && !validateEmail(username)}
                   helperText={
                     username.length > 0 && !validateEmail(username)
-                      ? "Enter a valid company email"
+                      ? "Enter a valid email address"
                       : ""
                   }
                   sx={{
@@ -157,9 +157,9 @@ const Login = () => {
               </PrimaryButtonLogin>
 
               <p className={styles.signupText}>
-                Don't have an account?{" "}
-                <a href="/Signup" className={styles.signupLink}>
-                  Sign up
+                Patient registration?{" "}
+                <a href="/kiosk" className={styles.signupLink}>
+                  Open Kiosk
                 </a>
               </p>
             </form>

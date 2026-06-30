@@ -1,107 +1,86 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import mongoose, { Model } from "mongoose";
-import { User } from "../models/user.model";
-import { IUserDAO } from "./user-dao.interface";
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "src/core/database/prisma.service";
+import { UserRole } from "@prisma/client";
 import { UserDTO } from "../dtos/User.dto";
+import { IUserDAO } from "./user-dao.interface";
 import bcrypt from "bcryptjs";
-import { QueryOptions } from "src/core/database/query-options.interface";
-import { TenantDAO } from "src/core/dao/base-tenant.dao";
 
 @Injectable()
-export class UserDAO extends TenantDAO<User, UserDTO> implements IUserDAO {
-  private readonly logger = new Logger(UserDAO.name);
-  constructor(
-    @InjectModel(User.name) private readonly userModel: Model<User>
-  ) {
-    super(userModel, UserDTO);
+export class UserDAO implements IUserDAO {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private toDTO(user: {
+    id: string;
+    name: string;
+    email: string;
+    passwordHash: string;
+    role: UserRole;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+  }): UserDTO {
+    const dto = new UserDTO();
+    dto.id = user.id;
+    dto.name = user.name;
+    dto.email = user.email;
+    dto.password = user.passwordHash;
+    dto.role = user.role;
+    dto.isActive = user.isActive;
+    dto.createDtTime = user.createdAt;
+    dto.updateDtTime = user.updatedAt;
+    return dto;
   }
 
-  protected modelToDTO(model: User | null): UserDTO | null {
-    if (!model) return null;
-    
-    const userDTO = new UserDTO();
-    userDTO.id = model._id.toString();
-    userDTO.name = model.name;
-    userDTO.email = model.email;
-    userDTO.countryCode = model.countryCode;
-    userDTO.mobileNumber = model.mobileNumber;
-    userDTO.status = model.status;
-    userDTO.createDtTime = model.createDtTime;
-    userDTO.updateDtTime = model.updateDtTime;
-    userDTO.createdBy = model.createdBy;
-    userDTO.updatedBy = model.updatedBy;
-    userDTO.password = model.password;
-    userDTO.tenantId = model.tenantId;
-    userDTO.roles = model.roles.map(role => role.toString());
-     userDTO.defaultPasswordchange = model.defaultPasswordchange;
-    userDTO.__v=model.__v;
-    userDTO.password =model.password
-    userDTO.otp = model.otp;
-    
-    return userDTO;
+  async create(data: Partial<UserDTO>): Promise<UserDTO> {
+    const user = await this.prisma.user.create({
+      data: {
+        name: data.name!,
+        email: data.email!,
+        passwordHash: data.password!,
+        role: (data.role as UserRole) ?? UserRole.DOCTOR,
+        isActive: data.isActive ?? true,
+      },
+    });
+    return this.toDTO(user);
   }
 
-  protected modelToDTOArray(models: User[]): UserDTO[] {
-    return models.map(model => this.modelToDTO(model)!);
+  async findById(id: string): Promise<UserDTO | null> {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    return user ? this.toDTO(user) : null;
   }
 
-  protected dtoToModel(dto: Partial<UserDTO>): Partial<User> {
-    if (!dto) return {};
-    
-    const userModel: Partial<User> = {};
-    
-     userModel.name = dto.name;
-     userModel.email = dto.email;
-     userModel.username = dto.username;
-     userModel.password = dto.password;
-     userModel.countryCode = dto.countryCode;
-     userModel.mobileNumber = dto.mobileNumber;
-     userModel.tenantId = dto.tenantId;
-     userModel.status = dto.status;
-     userModel.createdBy = dto.createdBy;
-     if(dto.roles){
-      userModel.roles = dto.roles.map(role => new mongoose.Types.ObjectId(role));
-     }
-
-     if(userModel.defaultPasswordchange){
-      dto.defaultPasswordchange = userModel.defaultPasswordchange || false;
-     }
-     if(userModel.password){
-      dto.password = userModel.password;
-     }
-     // allow clearing otp by passing empty string/null
-     if (dto.otp !== undefined) {
-      userModel.otp = dto.otp as any;
-     }
-     
-     userModel.__v = dto.__v;
-
-    return userModel;
+  async findByEmail(email: string): Promise<UserDTO | null> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    return user ? this.toDTO(user) : null;
   }
 
-  async findByEmail(email: string, options?: QueryOptions): Promise<UserDTO | null> {
-    return this.findOneWithoutTenantFilter({ email }, options);
+  async update(id: string, data: Partial<UserDTO>): Promise<UserDTO | null> {
+    const user = await this.prisma.user.update({
+      where: { id },
+      data: {
+        ...(data.name !== undefined && { name: data.name }),
+        ...(data.email !== undefined && { email: data.email }),
+        ...(data.password !== undefined && { passwordHash: data.password }),
+        ...(data.role !== undefined && { role: data.role as UserRole }),
+        ...(data.isActive !== undefined && { isActive: data.isActive }),
+      },
+    });
+    return this.toDTO(user);
   }
 
-  async validateCredentials(email: string, password: string): Promise<UserDTO | null> {
-    // This is a special case that doesn't use tenant filtering
-    const user = await this.model.findOne({ email }).exec();
-    if (!user) return null;
-    
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    return isPasswordValid ? this.modelToDTO(user) : null;
+  async findAll(): Promise<UserDTO[]> {
+    const users = await this.prisma.user.findMany({ orderBy: { createdAt: "desc" } });
+    return users.map((u) => this.toDTO(u));
   }
 
-  protected isTenantEntity(): boolean {
-    return true;
-  }
-  
-  protected isSharedEntity(): boolean{
-    return false;
-  }
-  
-  protected isSystemEntity(): boolean {
-    return false;
+  async validateCredentials(
+    email: string,
+    password: string,
+  ): Promise<UserDTO | null> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user || !user.isActive) return null;
+
+    const isValid = await bcrypt.compare(password, user.passwordHash);
+    return isValid ? this.toDTO(user) : null;
   }
 }

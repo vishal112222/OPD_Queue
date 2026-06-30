@@ -1,18 +1,14 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import Redis from 'ioredis';
 
 @Injectable()
 export class RedisService implements OnModuleDestroy {
-  public readonly client: Redis;
+  public readonly client: any = null;
 
   constructor() {
-    this.client = new Redis({
-      host: process.env.REDIS_HOST || 'localhost',
-      port: Number(process.env.REDIS_PORT) || 6379,
-    });
+    // Redis connection disabled as per user request.
   }
 
   onModuleDestroy() {
-    this.client.quit();
+    // No-op
   }
 }

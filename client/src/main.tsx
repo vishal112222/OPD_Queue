@@ -15,13 +15,17 @@ if ("serviceWorker" in navigator) {
 }
 registerSW({ immediate: true }); // Registers SW on app start
 
+import { TranslationProvider } from "./common/hooks/translationContext.tsx";
+
 createRoot(document.getElementById("root")!).render(
   <Provider store={store}>
     <PersistGate loading={null} persistor={persistor}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <App />
-      </ThemeProvider>
+      <TranslationProvider>
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
+          <App />
+        </ThemeProvider>
+      </TranslationProvider>
     </PersistGate>
   </Provider>
 );

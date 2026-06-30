@@ -6,24 +6,45 @@
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
-
-    /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
-
-    /* Linting */
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
-
-    //Add this line to fix 'virtual:pwa-register' error */
     "types": ["vite-plugin-pwa/client"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": [
+    "src/features/projectManagement/**",
+    "src/features/userManagement/**",
+    "src/features/signUp/**",
+    "src/features/login/aepocLogin/**",
+    "src/features/login/components/**",
+    "src/api/partOne.ts",
+    "src/api/project.ts",
+    "src/api/qstnr.ts",
+    "src/api/client.ts",
+    "src/api/digitalAvatar.ts",
+    "src/api/GapAndRemediation.ts",
+    "src/api/rocData.ts",
+    "src/api/samplingEvidence.ts",
+    "src/api/AssetControl.ts",
+    "src/api/assessedEntity.ts",
+    "src/api/partTwo.ts",
+    "src/redux/projectManagementSlice.ts",
+    "src/redux/userManagementSlice.ts",
+    "src/redux/clientManagementSlice.ts",
+    "src/redux/assessmentSlice.ts",
+    "src/redux/AddNewUserSlice.ts",
+    "src/redux/AddNewClientSlice.ts",
+    "src/redux/complianceReportSlice.ts",
+    "src/redux/viewSlice.ts",
+    "src/common/component/ThankYouPage.tsx"
+  ]
 }

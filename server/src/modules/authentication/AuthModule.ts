@@ -1,26 +1,13 @@
 import { forwardRef, Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
-import { UserDAO } from "../user/dao/User.dao";
-import { RoleDAO } from "../../core/dao/role.dao";
 import { AuthService } from "./services/auth.service";
-import { RoleService } from "../../core/service/role.service";
 import { JwtAuthGuard } from "../../core/guards/jwt-auth.guard";
-import { PermissionsGuard } from "../../core/guards/permissions.guards";
+import { RolesGuard } from "../../core/guards/roles.guard";
 import { authConfig } from "./config/authConfig";
-import { DATABASE_CONSTANTS } from "../../core/database/constant";
 import { PasswordHashingModule } from "./password-hasing.module";
-import { DatabaseModule } from "src/core/database/database.module";
 import { AuthController } from "./controller/auth.controller";
-import { TenantDAO } from "./dao/tenant.dao";
-import { UserService } from "../user/services/user.service";
-import { OtpService } from "../otp/service/otp.service";
-import { UserContextService } from "src/core/service/user-context.service";
-import { OutboxModule } from "src/core/outbox/outbox.module";
-import { EmailService } from "../email/mail.service";
-import { SystemTemplateModule } from "../systemtemplate/systemTemplate.module";
 import { UserModule } from "../user/user.module";
-import { NotificationModule } from "../notifications/notification.module";
 import { RedisService } from "../token-blacklist/redis.service";
 import { TokenBlacklistService } from "../token-blacklist/token-blacklist.service";
 
@@ -31,48 +18,23 @@ import { TokenBlacklistService } from "../token-blacklist/token-blacklist.servic
       secret: authConfig.JWT_SECRET,
       signOptions: { expiresIn: authConfig.JWT_EXPIRES_IN },
     }),
-    DatabaseModule,
     PasswordHashingModule,
-    OutboxModule,
-    SystemTemplateModule,
     forwardRef(() => UserModule),
-    forwardRef(() => NotificationModule),
   ],
   controllers: [AuthController],
   providers: [
     AuthService,
-    RoleService,
     JwtAuthGuard,
-    PermissionsGuard,
-    UserService,
-    OtpService,
-    EmailService,
-    UserContextService,
-    EmailService,
-      RedisService,
-  TokenBlacklistService,
-    {
-      provide: DATABASE_CONSTANTS.USER_DAO,
-      useClass: UserDAO,
-    },
-    {
-      provide: DATABASE_CONSTANTS.ROLE_DAO,
-      useClass: RoleDAO,
-    },
-    {
-      provide: DATABASE_CONSTANTS.TENANT_DAO,
-      useClass: TenantDAO,
-    },
+    RolesGuard,
+    RedisService,
+    TokenBlacklistService,
   ],
   exports: [
     AuthService,
-    RoleService,
     JwtAuthGuard,
-    PermissionsGuard,
+    RolesGuard,
     JwtModule,
-    UserContextService,
-    EmailService,
-    TokenBlacklistService
+    TokenBlacklistService,
   ],
 })
 export class AuthModule {}
